@@ -1,0 +1,326 @@
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { 
+  Search, 
+  Calendar, 
+  User, 
+  Star,
+  Clock,
+  CheckCircle,
+  XCircle,
+  MessageSquare
+} from "lucide-react";
+import Header from "@/components/Header";
+import SearchForm from "@/components/SearchForm";
+
+const ClientDashboard = () => {
+  const [activeTab, setActiveTab] = useState("search");
+
+  const mockData = {
+    profile: {
+      name: "Ayşe Yılmaz",
+      email: "ayse.yilmaz@email.com",
+      phone: "+90 555 123 4567"
+    },
+    appointments: [
+      {
+        id: 1,
+        lawyer: "Av. Mehmet Demir",
+        specialization: "Ceza Hukuku",
+        service: "Ceza Davası Danışmanlığı",
+        date: "25 Aralık 2024",
+        time: "14:00",
+        status: "confirmed",
+        amount: "1.500₺",
+        rating: null
+      },
+      {
+        id: 2,
+        lawyer: "Av. Fatma Kaya",
+        specialization: "Aile Hukuku",
+        service: "Boşanma Süreci",
+        date: "20 Aralık 2024",
+        time: "10:00",
+        status: "completed",
+        amount: "2.000₺",
+        rating: 5
+      }
+    ],
+    recentSearches: [
+      "Boşanma Avukatı - İstanbul",
+      "Ceza Avukatı - Ankara",
+      "İş Hukuku - İzmir"
+    ]
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "pending": return "bg-yellow-500";
+      case "confirmed": return "bg-blue-500";
+      case "completed": return "bg-green-500";
+      case "cancelled": return "bg-red-500";
+      default: return "bg-gray-500";
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case "pending": return "Bekliyor";
+      case "confirmed": return "Onaylandı";
+      case "completed": return "Tamamlandı";
+      case "cancelled": return "İptal";
+      default: return "Bilinmiyor";
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <div className="container mx-auto px-4 py-8">
+        {/* Dashboard Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Müvekkil Dashboard
+          </h1>
+          <p className="text-muted-foreground">
+            Hoş geldiniz, {mockData.profile.name}
+          </p>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-2">
+                <Calendar className="w-5 h-5 text-primary" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Toplam Randevu</p>
+                  <p className="text-2xl font-bold">{mockData.appointments.length}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-2">
+                <CheckCircle className="w-5 h-5 text-green-500" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Tamamlanan</p>
+                  <p className="text-2xl font-bold">
+                    {mockData.appointments.filter(a => a.status === "completed").length}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-2">
+                <Clock className="w-5 h-5 text-blue-500" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Yaklaşan</p>
+                  <p className="text-2xl font-bold">
+                    {mockData.appointments.filter(a => a.status === "confirmed").length}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Dashboard Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="search">Avukat Ara</TabsTrigger>
+            <TabsTrigger value="appointments">Randevularım</TabsTrigger>
+            <TabsTrigger value="messages">Mesajlar</TabsTrigger>
+            <TabsTrigger value="profile">Profil</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="search" className="mt-6">
+            <div className="space-y-6">
+              {/* Search Section */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Avukat Arama</CardTitle>
+                  <CardDescription>
+                    İhtiyacınıza uygun avukatı bulun
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <SearchForm />
+                </CardContent>
+              </Card>
+
+              {/* Recent Searches */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Son Aramalarım</CardTitle>
+                  <CardDescription>
+                    Daha önce aradığınız avukat türleri
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {mockData.recentSearches.map((search, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <Search className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-sm">{search}</span>
+                        </div>
+                        <Button variant="ghost" size="sm">
+                          Tekrar Ara
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="appointments" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Randevularım</CardTitle>
+                <CardDescription>
+                  Tüm randevu geçmişiniz ve yaklaşan randevularınız
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {mockData.appointments.map((appointment) => (
+                    <div key={appointment.id} className="p-4 border rounded-lg">
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <h3 className="font-medium">{appointment.lawyer}</h3>
+                          <p className="text-sm text-muted-foreground">{appointment.specialization}</p>
+                        </div>
+                        <Badge className={`${getStatusColor(appointment.status)} text-white`}>
+                          {getStatusText(appointment.status)}
+                        </Badge>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">Hizmet</p>
+                          <p className="font-medium">{appointment.service}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Tarih & Saat</p>
+                          <p className="font-medium">{appointment.date} - {appointment.time}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Ücret</p>
+                          <p className="font-medium text-primary">{appointment.amount}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between mt-4">
+                        <div className="flex items-center space-x-2">
+                          {appointment.status === "completed" && appointment.rating && (
+                            <div className="flex items-center space-x-1">
+                              <span className="text-sm text-muted-foreground">Değerlendirme:</span>
+                              <div className="flex">
+                                {[...Array(5)].map((_, i) => (
+                                  <Star
+                                    key={i}
+                                    className={`w-4 h-4 ${
+                                      i < appointment.rating! ? "text-yellow-400 fill-current" : "text-gray-300"
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div className="space-x-2">
+                          {appointment.status === "completed" && !appointment.rating && (
+                            <Button size="sm" variant="outline">
+                              <Star className="w-4 h-4 mr-1" />
+                              Değerlendir
+                            </Button>
+                          )}
+                          {appointment.status === "confirmed" && (
+                            <>
+                              <Button size="sm" className="bg-primary hover:bg-primary/90">
+                                <MessageSquare className="w-4 h-4 mr-1" />
+                                Mesaj
+                              </Button>
+                              <Button size="sm" variant="outline">
+                                İptal Et
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="messages" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Mesajlar</CardTitle>
+                <CardDescription>
+                  Avukatlarınızla olan mesaj geçmişiniz
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <MessageSquare className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">Henüz mesajınız bulunmuyor</p>
+                  <Button className="mt-4 bg-primary hover:bg-primary/90">
+                    Yeni Randevu Al
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="profile" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Profil Bilgileri</CardTitle>
+                <CardDescription>
+                  Hesap bilgilerinizi görüntüleyin ve güncelleyin
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4 max-w-md">
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Ad Soyad</label>
+                    <Input value={mockData.profile.name} className="mt-1" />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">E-posta</label>
+                    <Input value={mockData.profile.email} className="mt-1" />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Telefon</label>
+                    <Input value={mockData.profile.phone} className="mt-1" />
+                  </div>
+                  <Button className="bg-primary hover:bg-primary/90">
+                    Bilgileri Güncelle
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default ClientDashboard;
