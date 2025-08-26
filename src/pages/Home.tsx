@@ -1,5 +1,6 @@
 import SearchForm from "@/components/SearchForm";
 import { Button } from "@/components/ui/button";
+import SplineBackground from "@/components/SplineBackground";
 
 const Home = () => {
   const popularSearches = [
@@ -11,7 +12,8 @@ const Home = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      <SplineBackground />
       {/* Hero Section */}
       <section className="relative pt-20 pb-32 px-4">
         <div className="container mx-auto text-center">
