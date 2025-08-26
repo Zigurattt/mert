@@ -1,0 +1,117 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { MapPin, GraduationCap, Building, FileText, MessageSquare, Phone } from "lucide-react";
+
+interface LawyerCardProps {
+  name: string;
+  experience: string;
+  location: string;
+  status: "available" | "busy";
+  barAssociation: string;
+  university: string;
+  completedCases: number;
+  specializations: string[];
+  price: string;
+  consultationType: string;
+  profileImage: string;
+}
+
+const LawyerCard = ({ 
+  name, 
+  experience, 
+  location, 
+  status, 
+  barAssociation, 
+  university, 
+  completedCases, 
+  specializations, 
+  price, 
+  consultationType,
+  profileImage 
+}: LawyerCardProps) => {
+  return (
+    <Card className="p-6 hover:shadow-lg transition-shadow">
+      <CardContent className="p-0">
+        <div className="flex items-start gap-4 mb-4">
+          <div className="w-16 h-16 rounded-full overflow-hidden bg-muted">
+            <img src={profileImage} alt={name} className="w-full h-full object-cover" />
+          </div>
+          <div className="flex-1">
+            <h3 className="text-lg font-semibold text-foreground">{name}</h3>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+              <Building className="w-4 h-4" />
+              <span>{experience}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+              <MapPin className="w-4 h-4" />
+              <span>{location}</span>
+            </div>
+            <Badge 
+              variant={status === "available" ? "default" : "secondary"} 
+              className="mt-2"
+            >
+              {status === "available" ? "Müsait" : "Yoğun"}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="space-y-3 text-sm">
+          <div className="flex items-center gap-2">
+            <Building className="w-4 h-4 text-primary" />
+            <span className="font-medium">Kayıtlı Olduğu Baro</span>
+          </div>
+          <p className="text-muted-foreground ml-6">{barAssociation}</p>
+
+          <div className="flex items-center gap-2">
+            <GraduationCap className="w-4 h-4 text-primary" />
+            <span className="font-medium">Mezun Olduğu Üniversite</span>
+          </div>
+          <p className="text-muted-foreground ml-6">{university}</p>
+
+          <div className="flex items-center gap-2">
+            <FileText className="w-4 h-4 text-primary" />
+            <span className="font-medium">Tamamlanan Dava Sayısı</span>
+          </div>
+          <p className="text-muted-foreground ml-6">{completedCases}</p>
+
+          <div className="flex items-center gap-2">
+            <Building className="w-4 h-4 text-primary" />
+            <span className="font-medium">Uzmanlık Alanları</span>
+          </div>
+          <div className="ml-6 flex flex-wrap gap-2">
+            {specializations.map((spec) => (
+              <Badge key={spec} variant="outline" className="text-xs">
+                {spec}
+              </Badge>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 p-4 bg-muted/50 rounded-lg">
+          <div className="text-sm font-medium mb-2">Ücret & Çalışma Modeli</div>
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-sm">Danışmanlık: </span>
+              <span className="font-semibold">{price}</span>
+            </div>
+            <Badge variant="outline">{consultationType}</Badge>
+          </div>
+        </div>
+
+        <div className="flex gap-2 mt-4">
+          <Button className="flex-1" size="sm">
+            <MessageSquare className="w-4 h-4 mr-2" />
+            Mesaj Gönder
+          </Button>
+          <Button variant="outline" size="sm">
+            <Phone className="w-4 h-4 mr-2" />
+            Randevu Al
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default LawyerCard;
