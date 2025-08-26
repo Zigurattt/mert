@@ -15,6 +15,7 @@ import {
   XCircle
 } from "lucide-react";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const LawyerDashboard = () => {
   const [activeTab, setActiveTab] = useState("overview");
@@ -359,6 +360,7 @@ const LawyerDashboard = () => {
           </TabsContent>
         </Tabs>
       </div>
+      <Footer />
     </div>
   );
 };

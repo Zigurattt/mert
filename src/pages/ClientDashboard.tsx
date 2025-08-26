@@ -15,6 +15,7 @@ import {
   MessageSquare
 } from "lucide-react";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import SearchForm from "@/components/SearchForm";
 
 const ClientDashboard = () => {
@@ -319,6 +320,7 @@ const ClientDashboard = () => {
           </TabsContent>
         </Tabs>
       </div>
+      <Footer />
     </div>
   );
 };

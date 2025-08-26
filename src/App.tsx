@@ -10,6 +10,11 @@ import ClientDashboard from "./pages/ClientDashboard";
 import SearchResults from "./pages/SearchResults";
 import PricingPlans from "./pages/PricingPlans";
 import Auth from "./pages/Auth";
+import About from "./pages/About";
+import Mission from "./pages/Mission";
+import Features from "./pages/Features";
+import Blog from "./pages/Blog";
+import TermsOfService from "./pages/TermsOfService";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +32,11 @@ const App = () => (
           <Route path="/abonelik-paketleri" element={<PricingPlans />} />
           <Route path="/giris-yap" element={<Auth />} />
           <Route path="/kayit-ol" element={<Auth />} />
+          <Route path="/hakkimizda" element={<About />} />
+          <Route path="/misyonumuz" element={<Mission />} />
+          <Route path="/ozellikler" element={<Features />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/kullanim-sozlesmesi" element={<TermsOfService />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

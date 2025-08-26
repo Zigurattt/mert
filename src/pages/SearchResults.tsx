@@ -14,6 +14,7 @@ import {
   CheckCircle
 } from "lucide-react";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const SearchResults = () => {
   const [sortBy, setSortBy] = useState("relevance");
@@ -254,6 +255,7 @@ const SearchResults = () => {
           </Button>
         </div>
       </div>
+      <Footer />
     </div>
   );
 };

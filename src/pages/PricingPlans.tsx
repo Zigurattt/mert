@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Check } from "lucide-react";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const PricingPlans = () => {
   const plans = [
@@ -178,6 +179,7 @@ const PricingPlans = () => {
           </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 };

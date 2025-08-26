@@ -19,16 +19,28 @@ const Header = () => {
           {/* Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             <Link 
-              to="/neden-avukatimdan" 
+              to="/ozellikler" 
               className="text-foreground hover:text-primary transition-colors"
             >
-              Neden Avukatımdan?
+              Özellikler
+            </Link>
+            <Link 
+              to="/hakkimizda" 
+              className="text-foreground hover:text-primary transition-colors"
+            >
+              Hakkımızda
             </Link>
             <Link 
               to="/blog" 
               className="text-foreground hover:text-primary transition-colors"
             >
               Blog
+            </Link>
+            <Link 
+              to="/abonelik-paketleri" 
+              className="text-foreground hover:text-primary transition-colors"
+            >
+              Fiyatlar
             </Link>
           </nav>
 
