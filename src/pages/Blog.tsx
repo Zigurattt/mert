@@ -4,68 +4,80 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Calendar, User, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import familyLawImage from "@/assets/family-law-blog.jpg";
+import laborLawImage from "@/assets/labor-law-blog.jpg";
+import realEstateLawImage from "@/assets/real-estate-law-blog.jpg";
+import corporateLawImage from "@/assets/corporate-law-blog.jpg";
+import dataProtectionLawImage from "@/assets/data-protection-law-blog.jpg";
+import inheritanceLawImage from "@/assets/inheritance-law-blog.jpg";
 
 const Blog = () => {
   const blogPosts = [
     {
       id: 1,
       title: "Boşanma Davalarında Dikkat Edilmesi Gereken 10 Nokta",
-      excerpt: "Boşanma süreci hem duygusal hem de hukuki açıdan zorlu bir süreçtir. Bu süreçte dikkat edilmesi gereken önemli noktaları uzman avukatlarımızdan derledik.",
+      excerpt: "Boşanma süreci hem duygusal hem de hukuki açıdan zorlu bir süreçtir. Çocuk velayeti, mal paylaşımı ve nafaka gibi kritik konularda dikkat edilmesi gereken önemli noktaları uzman avukatlarımızdan derledik.",
       category: "Aile Hukuku",
       author: "Av. Ayşe Demir",
       date: "15 Ocak 2024",
       readTime: "8 dk okuma",
-      image: "/api/placeholder/400/250"
+      image: familyLawImage,
+      content: "Boşanma sürecinde en kritik konular arasında çocuk velayeti, mal paylaşımı, nafaka ve süreç yönetimi yer alır. Bu rehberde tüm detayları bulabilirsiniz."
     },
     {
       id: 2,
       title: "İş Kazalarında Tazminat Hakları ve Başvuru Süreci",
-      excerpt: "İş kazası geçiren çalışanların hangi haklara sahip olduğu ve tazminat başvuru sürecinin nasıl işlediği hakkında bilmeniz gereken her şey.",
+      excerpt: "İş kazası geçiren çalışanların hangi haklara sahip olduğu ve tazminat başvuru sürecinin nasıl işlediği hakkında bilmeniz gereken her şey. SGK, işveren sorumluluğu ve yasal süreçler.",
       category: "İş Hukuku",
       author: "Av. Mehmet Kaya",
       date: "12 Ocak 2024",
       readTime: "6 dk okuma",
-      image: "/api/placeholder/400/250"
+      image: laborLawImage,
+      content: "İş kazalarında çalışan hakları, SGK süreçleri, işveren sorumluluğu ve tazminat hesaplama yöntemleri detaylı olarak açıklanmaktadır."
     },
     {
       id: 3,
       title: "Gayrimenkul Alım Satımında Hukuki Riskler",
-      excerpt: "Ev alırken karşılaşabileceğiniz hukuki sorunlar ve bunlardan nasıl korunabileceğiniz konusunda uzman tavsiyeleri.",
+      excerpt: "Ev alırken karşılaşabileceğiniz hukuki sorunlar ve bunlardan nasıl korunabileceğiniz konusunda uzman tavsiyeleri. Tapu işlemleri, ipotekler ve yasal yükümlülükler.",
       category: "Gayrimenkul Hukuku",
       author: "Av. Fatma Öz",
       date: "10 Ocak 2024",
       readTime: "7 dk okuma",
-      image: "/api/placeholder/400/250"
+      image: realEstateLawImage,
+      content: "Gayrimenkul alım satımında dikkat edilmesi gereken tapu sorguları, ipotekler, imar durumu ve yasal yükümlülükler."
     },
     {
       id: 4,
       title: "Şirket Kurarken Bilinmesi Gereken Hukuki Düzenlemeler",
-      excerpt: "Yeni bir şirket kurmak isteyenler için güncel mevzuat ve dikkat edilmesi gereken hukuki noktalar.",
+      excerpt: "Yeni bir şirket kurmak isteyenler için güncel mevzuat ve dikkat edilmesi gereken hukuki noktalar. Limited şirket, anonim şirket ve vergi yükümlülükleri.",
       category: "Şirketler Hukuku",
       author: "Av. Ali Yılmaz",
       date: "8 Ocak 2024",
       readTime: "9 dk okuma",
-      image: "/api/placeholder/400/250"
+      image: corporateLawImage,
+      content: "Şirket kuruluş süreçleri, gerekli belgeler, sermaye gereksinimleri ve yasal yükümlülükler hakkında kapsamlı rehber."
     },
     {
       id: 5,
       title: "Dijital Platformlarda Kişisel Verilerin Korunması",
-      excerpt: "KVKK kapsamında dijital platformlarda kişisel verilerinizi nasıl koruyabileceğiniz ve haklarınız nelerdir?",
+      excerpt: "KVKK kapsamında dijital platformlarda kişisel verilerinizi nasıl koruyabileceğiniz ve haklarınız nelerdir? Veri işleme, rıza ve silme hakları.",
       category: "Bilişim Hukuku",
       author: "Av. Zeynep Acar",
       date: "5 Ocak 2024",
       readTime: "5 dk okuma",
-      image: "/api/placeholder/400/250"
+      image: dataProtectionLawImage,
+      content: "KVKK kapsamında kişisel veri hakları, rıza mekanizmaları, veri silme ve düzeltme süreçleri detaylı olarak açıklanmaktadır."
     },
     {
       id: 6,
       title: "Miras Hukuku: Vasiyet ve Mirasbırakma Rehberi",
-      excerpt: "Miras işlemlerinde dikkat edilmesi gereken noktalar ve vasiyet düzenleme süreci hakkında kapsamlı rehber.",
+      excerpt: "Miras işlemlerinde dikkat edilmesi gereken noktalar ve vasiyet düzenleme süreci hakkında kapsamlı rehber. Saklı pay, mirasçılık ve yasal süreçler.",
       category: "Miras Hukuku",
       author: "Av. Hasan Kır",
       date: "3 Ocak 2024",
       readTime: "10 dk okuma",
-      image: "/api/placeholder/400/250"
+      image: inheritanceLawImage,
+      content: "Miras hukuku temel kavramları, vasiyet düzenleme, saklı pay hesaplama ve miras dağılım süreçleri."
     }
   ];
 
@@ -120,12 +132,11 @@ const Blog = () => {
                 style={{ animationDelay: `${index * 100}ms` }}
               >
                 <div className="aspect-video bg-muted rounded-t-lg overflow-hidden">
-                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                    <div className="text-center text-muted-foreground">
-                      <div className="text-6xl mb-2">📚</div>
-                      <p className="text-sm">Blog Görseli</p>
-                    </div>
-                  </div>
+                  <img 
+                    src={post.image} 
+                    alt={post.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
                 </div>
                 
                 <CardHeader>
