@@ -14,7 +14,194 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      appointments: {
+        Row: {
+          appointment_date: string
+          client_id: string
+          consultation_type: string
+          created_at: string
+          end_time: string
+          id: string
+          lawyer_id: string
+          notes: string | null
+          price: number
+          start_time: string
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          appointment_date: string
+          client_id: string
+          consultation_type: string
+          created_at?: string
+          end_time: string
+          id?: string
+          lawyer_id: string
+          notes?: string | null
+          price: number
+          start_time: string
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          appointment_date?: string
+          client_id?: string
+          consultation_type?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          lawyer_id?: string
+          notes?: string | null
+          price?: number
+          start_time?: string
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clients: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      lawyer_availability: {
+        Row: {
+          created_at: string
+          date: string
+          end_time: string
+          id: string
+          is_available: boolean | null
+          lawyer_id: string
+          start_time: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          end_time: string
+          id?: string
+          is_available?: boolean | null
+          lawyer_id: string
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          end_time?: string
+          id?: string
+          is_available?: boolean | null
+          lawyer_id?: string
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_availability_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyers: {
+        Row: {
+          bar_association: string
+          bio: string | null
+          completed_cases: number | null
+          consultation_type: string
+          created_at: string
+          experience: number
+          id: string
+          location: string
+          name: string
+          price: number
+          profile_image: string | null
+          specialization: string
+          status: string | null
+          university: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bar_association: string
+          bio?: string | null
+          completed_cases?: number | null
+          consultation_type: string
+          created_at?: string
+          experience: number
+          id?: string
+          location: string
+          name: string
+          price: number
+          profile_image?: string | null
+          specialization: string
+          status?: string | null
+          university: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bar_association?: string
+          bio?: string | null
+          completed_cases?: number | null
+          consultation_type?: string
+          created_at?: string
+          experience?: number
+          id?: string
+          location?: string
+          name?: string
+          price?: number
+          profile_image?: string | null
+          specialization?: string
+          status?: string | null
+          university?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
