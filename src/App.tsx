@@ -16,6 +16,7 @@ import Features from "./pages/Features";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import TermsOfService from "./pages/TermsOfService";
+import LawyerSearch from "./pages/LawyerSearch";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,7 @@ const App = () => (
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:id" element={<BlogPost />} />
           <Route path="/kullanim-sozlesmesi" element={<TermsOfService />} />
+          <Route path="/avukat-ara" element={<LawyerSearch />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

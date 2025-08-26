@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { LawyerAvailability } from "@/components/LawyerAvailability";
 
 const LawyerDashboard = () => {
   const [activeTab, setActiveTab] = useState("overview");
@@ -320,23 +321,7 @@ const LawyerDashboard = () => {
           </TabsContent>
 
           <TabsContent value="calendar" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Takvim Yönetimi</CardTitle>
-                <CardDescription>
-                  Müsait olduğunuz saatleri ayarlayın
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-12">
-                  <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">Takvim özelliği yakında eklenecek</p>
-                  <Button className="mt-4 bg-primary hover:bg-primary/90">
-                    Müsaitlik Ayarla
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <LawyerAvailability />
           </TabsContent>
 
           <TabsContent value="profile" className="mt-6">

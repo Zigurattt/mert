@@ -149,13 +149,21 @@ const ClientDashboard = () => {
               {/* Search Section */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Avukat Arama</CardTitle>
+                  <CardTitle>Avukat Arama & Randevu</CardTitle>
                   <CardDescription>
-                    İhtiyacınıza uygun avukatı bulun
+                    İhtiyacınıza uygun avukatı bulun ve hemen randevu alın
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <SearchForm />
+                  <div className="mt-6">
+                    <Button 
+                      onClick={() => window.location.href = '/avukat-ara'}
+                      className="w-full"
+                    >
+                      Gelişmiş Avukat Arama ve Randevu Alma
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
 
