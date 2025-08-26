@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Calendar, User, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 import familyLawImage from "@/assets/family-law-blog.jpg";
 import laborLawImage from "@/assets/labor-law-blog.jpg";
 import realEstateLawImage from "@/assets/real-estate-law-blog.jpg";
@@ -12,6 +13,7 @@ import dataProtectionLawImage from "@/assets/data-protection-law-blog.jpg";
 import inheritanceLawImage from "@/assets/inheritance-law-blog.jpg";
 
 const Blog = () => {
+  const navigate = useNavigate();
   const blogPosts = [
     {
       id: 1,
@@ -167,7 +169,11 @@ const Blog = () => {
                     </div>
                   </div>
                   
-                  <Button variant="ghost" className="w-full justify-between group-hover:bg-primary/5">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full justify-between group-hover:bg-primary/5"
+                    onClick={() => navigate(`/blog/${post.id}`)}
+                  >
                     Devamını Oku
                     <ArrowRight className="w-4 h-4" />
                   </Button>

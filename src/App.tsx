@@ -14,6 +14,7 @@ import About from "./pages/About";
 import Mission from "./pages/Mission";
 import Features from "./pages/Features";
 import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 import TermsOfService from "./pages/TermsOfService";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
           <Route path="/misyonumuz" element={<Mission />} />
           <Route path="/ozellikler" element={<Features />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:id" element={<BlogPost />} />
           <Route path="/kullanim-sozlesmesi" element={<TermsOfService />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

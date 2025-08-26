@@ -1,25 +1,34 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import familyLawImage from "@/assets/family-law-blog.jpg";
+import dataProtectionLawImage from "@/assets/data-protection-law-blog.jpg";
+import inheritanceLawImage from "@/assets/inheritance-law-blog.jpg";
 
 const BlogSection = () => {
+  const navigate = useNavigate();
+  
   const articles = [
     {
+      id: 1,
       title: "Yapay Zeka Destekli Sözleşme Analizi Nasıl Çalışır?",
       description: "Yapay zeka modellerinin, bir sözleşmedeki riskli maddeleri saniyeler içinde nasıl tespit ettiğini ve bunun avukatlara sağladığı avantajları inceliyoruz.",
-      image: "/lovable-uploads/4fa14f14-280e-4ce1-990a-58d0e26e49db.png",
+      image: dataProtectionLawImage,
       readTime: "5 dk okuma"
     },
     {
+      id: 2,
       title: "Avukatlar için Veri Güvenliğinin Önemi",
       description: "Müvekkil bilgilerinin gizliliği her şeyden önemlidir. Bulut tabanlı hukuk yazılımlarında veri güvenliğini sağlamanın yollarını keşfedin.",
-      image: "/lovable-uploads/117bb82a-1897-4b15-ac02-4655efbc8007.png",
+      image: familyLawImage,
       readTime: "7 dk okuma"
     },
     {
+      id: 3,
       title: "Geleceğin Hukuk Bürosu: Dijital Dönüşüm Rehberi",
       description: "Küçük veya büyük fark etmeksizin tüm hukuk büroları için dijitalleşme adımları. Nereden başlamalı, hangi araçları kullanmalı?",
-      image: "/lovable-uploads/3d595b29-6f7d-4c01-b924-da7b798bd2a1.png",
+      image: inheritanceLawImage,
       readTime: "10 dk okuma"
     }
   ];
@@ -57,7 +66,12 @@ const BlogSection = () => {
                   <span className="text-xs text-primary font-medium">
                     {article.readTime}
                   </span>
-                  <Button variant="ghost" size="sm" className="text-primary hover:text-primary">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-primary hover:text-primary"
+                    onClick={() => navigate(`/blog/${article.id}`)}
+                  >
                     Devamını Oku
                     <ArrowRight className="w-4 h-4 ml-1" />
                   </Button>
@@ -68,7 +82,11 @@ const BlogSection = () => {
         </div>
 
         <div className="text-center mt-12">
-          <Button variant="outline" size="lg">
+          <Button 
+            variant="outline" 
+            size="lg"
+            onClick={() => navigate('/blog')}
+          >
             <span>Tüm Yazıları Oku</span>
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
