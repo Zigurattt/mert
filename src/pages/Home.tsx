@@ -1,6 +1,6 @@
 import SearchForm from "@/components/SearchForm";
 import { Button } from "@/components/ui/button";
-import SplineBackground from "@/components/SplineBackground";
+import { BeamsBackground } from "@/components/ui/beams-background";
 import PlatformTabs from "@/components/PlatformTabs";
 import PricingSection from "@/components/PricingSection";
 import AboutSection from "@/components/AboutSection";
@@ -52,8 +52,7 @@ const Home = () => {
 
 
   return (
-    <div className="min-h-screen bg-background relative">
-      <SplineBackground />
+    <BeamsBackground intensity="medium">
       {/* Hero Section */}
       <section className="relative pt-20 pb-32 px-4">
         <div className="container mx-auto text-center">
@@ -154,7 +153,7 @@ const Home = () => {
 
       {/* Blog Section */}
       <BlogSection />
-    </div>
+    </BeamsBackground>
   );
 };
 
