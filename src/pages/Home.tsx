@@ -1,6 +1,5 @@
 import SearchForm from "@/components/SearchForm";
 import { Button } from "@/components/ui/button";
-import { BeamsBackground } from "@/components/ui/beams-background";
 import PlatformTabs from "@/components/PlatformTabs";
 import PricingSection from "@/components/PricingSection";
 import AboutSection from "@/components/AboutSection";
@@ -52,7 +51,7 @@ const Home = () => {
 
 
   return (
-    <BeamsBackground intensity="strong" className="min-h-screen">
+    <div className="relative">
       <div className="relative">
         {/* Hero Section */}
         <section className="relative pt-20 pb-32 px-4">
@@ -155,7 +154,7 @@ const Home = () => {
         {/* Blog Section */}
         <BlogSection />
       </div>
-    </BeamsBackground>
+    </div>
   );
 };
 

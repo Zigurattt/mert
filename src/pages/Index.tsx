@@ -1,14 +1,17 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { BeamsBackground } from "@/components/ui/beams-background";
 import Home from "./Home";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Header />
-      <Home />
-      <Footer />
-    </div>
+    <BeamsBackground intensity="strong" className="min-h-screen">
+      <div className="min-h-screen bg-transparent flex flex-col">
+        <Header />
+        <Home />
+        <Footer />
+      </div>
+    </BeamsBackground>
   );
 };
 
