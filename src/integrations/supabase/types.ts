@@ -23,6 +23,7 @@ export type Database = {
           end_time: string
           id: string
           lawyer_id: string
+          meet_link: string | null
           notes: string | null
           price: number
           start_time: string
@@ -37,6 +38,7 @@ export type Database = {
           end_time: string
           id?: string
           lawyer_id: string
+          meet_link?: string | null
           notes?: string | null
           price: number
           start_time: string
@@ -51,6 +53,7 @@ export type Database = {
           end_time?: string
           id?: string
           lawyer_id?: string
+          meet_link?: string | null
           notes?: string | null
           price?: number
           start_time?: string
