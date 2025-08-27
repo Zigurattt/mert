@@ -6,7 +6,7 @@ import PricingSection from "@/components/PricingSection";
 import AboutSection from "@/components/AboutSection";
 import BlogSection from "@/components/BlogSection";
 import FeatureCard from "@/components/FeatureCard";
-import { Search, Shield, Star, Clock, Users, MessageSquare, CheckCircle, Award } from "lucide-react";
+import { Search, Shield, Star, Clock, Users, MessageSquare, CheckCircle, Award, Percent, BarChart3 } from "lucide-react";
 
 const Home = () => {
   const popularSearches = [
@@ -20,44 +20,34 @@ const Home = () => {
   const features = [
     {
       icon: Search,
-      title: "Akıllı Arama",
-      description: "Uzmanlık alanı, konum ve deneyim yılına göre filtreleme ile size en uygun avukatı bulun."
+      title: "Objektif Avukat Arama",
+      description: "Avukatları sadece uzmanlık alanı, şehir ve deneyim gibi somut kriterlere göre arayın. Reklam veya yanıltıcı sıralama olmadan, ihtiyacınıza en uygun profesyonel bulun."
     },
     {
       icon: Shield,
-      title: "Güvenli Platform",
-      description: "Tüm avukatlarımız kimlik doğrulaması ve baro kaydı kontrolünden geçer."
-    },
-    {
-      icon: Star,
-      title: "Değerlendirme Sistemi",
-      description: "Gerçek müvekkil yorumları ve puanlamalarıyla şeffaf değerlendirme sistemi."
-    },
-    {
-      icon: Clock,
-      title: "7/24 Destek",
-      description: "Hukuki acil durumlarınız için 7 gün 24 saat destek hizmeti."
-    },
-    {
-      icon: Users,
-      title: "Uzman Avukatlar",
-      description: "Her alanda uzmanlaşmış binlerce avukat arasından seçim yapın."
+      title: "Güvenli Ödeme Sistemi (Escrow)",
+      description: "Hizmet bedeli, iş tamamlanana kadar platformun güvenli hesabında tutulur. Hizmet onayınızla birlikte avukata aktarılır, ödemeli güvence altına alınır."
     },
     {
       icon: MessageSquare,
-      title: "Anlık İletişim",
-      description: "Avukatlarla anlık mesajlaşma ve görüntülü görüşme imkanı."
+      title: "Platform İçi Güvenli İletişim",
+      description: "Müvekkil neden platformı dışına çıkmasın? Çünkü: Kayıt & görüşme tutanakları eklenebilir (özellikle dolandırıcılık olursa). Fatura & makbuz sistemi platformdan çıkarsa bunları alamaz. Memnuniyet garantisi (puanlama, iade politikası) sadece platform içidir."
     },
     {
-      icon: CheckCircle,
-      title: "Doğrulanmış Profiller",
-      description: "Tüm avukat profillerinde diploma, sertifika ve deneyim doğrulaması."
+      icon: Percent,
+      title: "Şeffaf Komisyon Oranı",
+      description: "Gizli ücretler yok. Platform, tamamlanan her işlem üzerinden %15'lik standart ve şeffaf bir hizmet bedeli alır. Her şey en başından net."
     },
     {
-      icon: Award,
-      title: "Kalite Garantisi",
-      description: "Memnuniyet garantili hizmet. Memnun kalmazsanız ücret iadesi."
-    }
+      icon: Star,
+      title: "Nesnel & Reklam Yasaklarına Uyumlu",
+      description: "Tüm bilgiler nesnel ve doğrulanmış veriler üzerinden sunulur. Kullanıcılar, avukatların sıralamasını veya profillerini manipüle edemez; reklam yasağına tamamen uyulur. Platform, güvenli ödeme (escrow) ve platform içi iletişim ile hem avukat hem de müvekkil için güvence sağlar."
+    },
+    {
+      icon: BarChart3,
+      title: "Serbest Piyasada Fiyatlandırma",
+      description: "Avukatlar, hizmet bedellerini serbest piyasa koşullarında kendileri belirler. Bu, rekabeti artırarak size en uygun fiyat ve kalite dengesini bulma imkanı tanır."
+    },
   ];
 
 
