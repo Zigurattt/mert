@@ -1,6 +1,5 @@
 import { useRef, useMemo } from 'react';
-import { Canvas, useFrame, extend } from '@react-three/fiber';
-import { shaderMaterial } from '@react-three/drei';
+import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -148,39 +147,32 @@ const fragmentShader = `
   }
 `;
 
-const CPPNShaderMaterial = shaderMaterial(
-  { 
-    iTime: 0, 
-    iResolution: new THREE.Vector2(1, 1) 
-  },
-  vertexShader,
-  fragmentShader
-);
-
-// Make the material available to R3F
-extend({ CPPNShaderMaterial });
-
 function ShaderPlane() {
   const meshRef = useRef<THREE.Mesh>(null);
-  const materialRef = useRef<THREE.ShaderMaterial>(null);
+  
+  const shaderMaterial = useMemo(() => {
+    return new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms: {
+        iTime: { value: 0 },
+        iResolution: { value: new THREE.Vector2(1, 1) }
+      },
+      side: THREE.DoubleSide
+    });
+  }, []);
 
   useFrame((state) => {
-    if (materialRef.current) {
-      (materialRef.current as any).iTime = state.clock.elapsedTime;
+    if (shaderMaterial) {
+      shaderMaterial.uniforms.iTime.value = state.clock.elapsedTime;
       const { width, height } = state.size;
-      (materialRef.current as any).iResolution.set(width, height);
+      shaderMaterial.uniforms.iResolution.value.set(width, height);
     }
   });
 
   return (
-    <mesh ref={meshRef} position={[0, -0.75, -0.5]}>
+    <mesh ref={meshRef} position={[0, -0.75, -0.5]} material={shaderMaterial}>
       <planeGeometry args={[4, 4]} />
-      <cPPNShaderMaterial 
-        ref={materialRef} 
-        side={THREE.DoubleSide}
-        iTime={0}
-        iResolution={new THREE.Vector2(1, 1)}
-      />
     </mesh>
   );
 }
@@ -225,12 +217,6 @@ function ShaderBackground() {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/20" />
     </div>
   );
-}
-
-declare module '@react-three/fiber' {
-  interface ThreeElements {
-    cPPNShaderMaterial: any;
-  }
 }
 
 export default ShaderBackground;
