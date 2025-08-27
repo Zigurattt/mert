@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Navigate } from "react-router-dom";
-import { Eye, EyeOff, UserPlus, LogIn } from "lucide-react";
+import { Eye, EyeOff, UserPlus, LogIn, X } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -32,10 +33,117 @@ const Auth = () => {
     name: "",
     userType: "client", // client or lawyer
     phone: "",
-    specialization: "",
+    specializations: [] as string[],
     barAssociation: "",
     experience: ""
   });
+
+  const specializations = [
+    "Ceza Hukuku",
+    "Medeni Hukuk", 
+    "Ticaret Hukuku",
+    "İş Hukuku",
+    "Aile Hukuku",
+    "Miras Hukuku",
+    "Gayrimenkul Hukuku",
+    "İdare Hukuku",
+    "Vergi Hukuku",
+    "İcra İflas Hukuku",
+    "Sigorta Hukuku",
+    "Ulaştırma Hukuku",
+    "Enerji Hukuku",
+    "Çevre Hukuku",
+    "Sağlık Hukuku",
+    "Spor Hukuku",
+    "Telif Hukuku",
+    "Patent Hukuku",
+    "Marka Hukuku",
+    "Rekabet Hukuku"
+  ];
+
+  const turkishBars = [
+    "Adana Barosu",
+    "Adıyaman Barosu", 
+    "Afyonkarahisar Barosu",
+    "Ağrı Barosu",
+    "Amasya Barosu",
+    "Ankara Barosu",
+    "Antalya Barosu",
+    "Artvin Barosu",
+    "Aydın Barosu",
+    "Balıkesir Barosu",
+    "Bilecik Barosu",
+    "Bingöl Barosu",
+    "Bitlis Barosu",
+    "Bolu Barosu",
+    "Burdur Barosu",
+    "Bursa Barosu",
+    "Çanakkale Barosu",
+    "Çankırı Barosu",
+    "Çorum Barosu",
+    "Denizli Barosu",
+    "Diyarbakır Barosu",
+    "Edirne Barosu",
+    "Elazığ Barosu",
+    "Erzincan Barosu",
+    "Erzurum Barosu",
+    "Eskişehir Barosu",
+    "Gaziantep Barosu",
+    "Giresun Barosu",
+    "Gümüşhane Barosu",
+    "Hakkari Barosu",
+    "Hatay Barosu",
+    "Isparta Barosu",
+    "Mersin Barosu",
+    "İstanbul Barosu",
+    "İzmir Barosu",
+    "Kars Barosu",
+    "Kastamonu Barosu",
+    "Kayseri Barosu",
+    "Kırklareli Barosu",
+    "Kırşehir Barosu",
+    "Kocaeli Barosu",
+    "Konya Barosu",
+    "Kütahya Barosu",
+    "Malatya Barosu",
+    "Manisa Barosu",
+    "Kahramanmaraş Barosu",
+    "Mardin Barosu",
+    "Muğla Barosu",
+    "Muş Barosu",
+    "Nevşehir Barosu",
+    "Niğde Barosu",
+    "Ordu Barosu",
+    "Rize Barosu",
+    "Sakarya Barosu",
+    "Samsun Barosu",
+    "Siirt Barosu",
+    "Sinop Barosu",
+    "Sivas Barosu",
+    "Tekirdağ Barosu",
+    "Tokat Barosu",
+    "Trabzon Barosu",
+    "Tunceli Barosu",
+    "Şanlıurfa Barosu",
+    "Uşak Barosu",
+    "Van Barosu",
+    "Yozgat Barosu",
+    "Zonguldak Barosu",
+    "Aksaray Barosu",
+    "Bayburt Barosu",
+    "Karaman Barosu",
+    "Kırıkkale Barosu",
+    "Batman Barosu",
+    "Şırnak Barosu",
+    "Bartın Barosu",
+    "Ardahan Barosu",
+    "Iğdır Barosu",
+    "Yalova Barosu",
+    "Karabük Barosu",
+    "Kilis Barosu",
+    "Osmaniye Barosu",
+    "Düzce Barosu"
+  ];
 
   // Redirect if already authenticated
   if (user) {
@@ -103,7 +211,7 @@ const Auth = () => {
         user_type: signUpData.userType,
         phone: signUpData.phone,
         ...(signUpData.userType === "lawyer" && {
-          specialization: signUpData.specialization,
+          specialization: signUpData.specializations.join(", "),
           bar_association: signUpData.barAssociation,
           experience: signUpData.experience
         })
@@ -277,14 +385,63 @@ const Auth = () => {
                     {signUpData.userType === "lawyer" && (
                       <>
                         <div>
-                          <Label htmlFor="specialization">Uzmanlık Alanı</Label>
-                          <Input
-                            id="specialization"
-                            value={signUpData.specialization}
-                            onChange={(e) => setSignUpData({...signUpData, specialization: e.target.value})}
-                            placeholder="Örn: Ceza Hukuku"
-                            required
-                          />
+                          <Label>Uzmanlık Alanları (En fazla 4 adet seçebilirsiniz)</Label>
+                          <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded-md p-3">
+                            {specializations.map((spec) => (
+                              <div key={spec} className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={`spec-${spec}`}
+                                  checked={signUpData.specializations.includes(spec)}
+                                  disabled={!signUpData.specializations.includes(spec) && signUpData.specializations.length >= 4}
+                                  onCheckedChange={(checked) => {
+                                    if (checked) {
+                                      if (signUpData.specializations.length < 4) {
+                                        setSignUpData({
+                                          ...signUpData,
+                                          specializations: [...signUpData.specializations, spec]
+                                        });
+                                      }
+                                    } else {
+                                      setSignUpData({
+                                        ...signUpData,
+                                        specializations: signUpData.specializations.filter(s => s !== spec)
+                                      });
+                                    }
+                                  }}
+                                />
+                                <Label 
+                                  htmlFor={`spec-${spec}`} 
+                                  className="text-sm cursor-pointer"
+                                >
+                                  {spec}
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                          {signUpData.specializations.length > 0 && (
+                            <div className="mt-2">
+                              <Label className="text-sm text-muted-foreground">Seçilen alanlar:</Label>
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {signUpData.specializations.map((spec) => (
+                                  <span
+                                    key={spec}
+                                    className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded-md text-xs"
+                                  >
+                                    {spec}
+                                    <X
+                                      className="w-3 h-3 cursor-pointer hover:text-destructive"
+                                      onClick={() => {
+                                        setSignUpData({
+                                          ...signUpData,
+                                          specializations: signUpData.specializations.filter(s => s !== spec)
+                                        });
+                                      }}
+                                    />
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                         
                         <div>
@@ -293,12 +450,10 @@ const Auth = () => {
                             <SelectTrigger>
                               <SelectValue placeholder="Baro seçiniz" />
                             </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="İstanbul Barosu">İstanbul Barosu</SelectItem>
-                              <SelectItem value="Ankara Barosu">Ankara Barosu</SelectItem>
-                              <SelectItem value="İzmir Barosu">İzmir Barosu</SelectItem>
-                              <SelectItem value="Antalya Barosu">Antalya Barosu</SelectItem>
-                              <SelectItem value="Bursa Barosu">Bursa Barosu</SelectItem>
+                            <SelectContent className="max-h-60">
+                              {turkishBars.map((bar) => (
+                                <SelectItem key={bar} value={bar}>{bar}</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                         </div>
