@@ -19,6 +19,7 @@ import Footer from "@/components/Footer";
 import { LawyerAvailability } from "@/components/LawyerAvailability";
 import { LawyerProfileForm } from "@/components/LawyerProfileForm";
 import LawyerServicesManager from "@/components/LawyerServicesManager";
+import LawyerAppointmentsManager from "@/components/LawyerAppointmentsManager";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate } from "react-router-dom";
 
@@ -375,43 +376,7 @@ const LawyerDashboard = () => {
           </TabsContent>
 
           <TabsContent value="appointments" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Tüm Randevular</CardTitle>
-                <CardDescription>
-                  Randevu taleplerinizi yönetin
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {mockData.appointments.map((appointment) => (
-                    <div key={appointment.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
-                        <p className="font-medium">{appointment.client}</p>
-                        <p className="text-sm text-muted-foreground">{appointment.service}</p>
-                        <p className="text-sm text-muted-foreground">{appointment.date} - {appointment.time}</p>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Badge className={`${getStatusColor(appointment.status)} text-white`}>
-                          {getStatusText(appointment.status)}
-                        </Badge>
-                        <p className="font-medium">{appointment.amount}</p>
-                        {appointment.status === "pending" && (
-                          <div className="space-x-2">
-                            <Button size="sm" className="bg-green-500 hover:bg-green-600">
-                              Onayla
-                            </Button>
-                            <Button size="sm" variant="outline">
-                              Ertele
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <LawyerAppointmentsManager />
           </TabsContent>
 
           <TabsContent value="services" className="mt-6">
