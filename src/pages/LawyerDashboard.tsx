@@ -21,6 +21,7 @@ import { LawyerProfileForm } from "@/components/LawyerProfileForm";
 import LawyerServicesManager from "@/components/LawyerServicesManager";
 import LawyerAppointmentsManager from "@/components/LawyerAppointmentsManager";
 import QuickActions from "@/components/QuickActions";
+import LawyerCalendar from "@/components/LawyerCalendar";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate } from "react-router-dom";
 
@@ -343,7 +344,7 @@ const LawyerDashboard = () => {
           </TabsContent>
 
           <TabsContent value="calendar" className="mt-6">
-            <LawyerAvailability />
+            <LawyerCalendar />
           </TabsContent>
 
           <TabsContent value="profile" className="mt-6">
