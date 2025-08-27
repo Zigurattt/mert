@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LegalCard } from "@/components/ui/legal-card";
 import { MapPin, Briefcase, Search } from "lucide-react";
 
 const SearchForm = () => {
@@ -16,7 +17,7 @@ const SearchForm = () => {
 
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <div className="bg-white rounded-lg shadow-lg border border-border p-6">
+      <LegalCard variant="legal" className="p-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* City Selection */}
           <div className="space-y-2">
@@ -64,7 +65,8 @@ const SearchForm = () => {
               &nbsp;
             </div>
             <Button 
-              className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-10"
+              variant="legal"
+              className="w-full h-10"
               size="default"
             >
               <Search className="w-4 h-4 mr-2" />
@@ -72,7 +74,7 @@ const SearchForm = () => {
             </Button>
           </div>
         </div>
-      </div>
+      </LegalCard>
     </div>
   );
 };

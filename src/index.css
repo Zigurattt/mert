@@ -2,13 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
-    /* Avukatımdan Brand Colors */
+    /* Legal Platform Brand Colors */
     --background: 0 0% 98%;
     --foreground: 0 0% 13%;
 
@@ -18,29 +14,37 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 13%;
 
-    --primary: 43 96% 56%;  /* Yellow #F9B233 */
+    --primary: 43 96% 56%;  /* Legal Gold #F9B233 */
     --primary-foreground: 0 0% 13%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 33%;
+    --secondary: 210 40% 98%;  /* Legal Blue Tint */
+    --secondary-foreground: 210 40% 15%;
 
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 210 40% 45%;
 
-    --accent: 43 96% 56%;
-    --accent-foreground: 0 0% 13%;
+    --accent: 210 100% 50%;  /* Professional Blue */
+    --accent-foreground: 0 0% 98%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
+    --border: 210 40% 90%;
+    --input: 210 40% 90%;
     --ring: 43 96% 56%;
 
-    /* Brand specific colors */
-    --brand-yellow: 43 96% 56%;  /* #F9B233 */
-    --brand-dark: 0 0% 13%;      /* #222222 */
-    --brand-gray: 0 0% 33%;      /* #555555 */
+    /* Legal Platform Brand Colors */
+    --legal-gold: 43 96% 56%;      /* #F9B233 */
+    --legal-blue: 210 100% 50%;    /* #0080FF */
+    --legal-dark: 0 0% 13%;        /* #222222 */
+    --legal-gray: 210 40% 33%;     /* Professional Gray */
+    --legal-light: 210 40% 98%;    /* Light Background */
+
+    /* Justice & Trust Theme */
+    --justice-gold: 43 96% 56%;
+    --trust-blue: 210 100% 50%;
+    --authority-dark: 0 0% 13%;
+    --professional-gray: 210 40% 33%;
 
     --radius: 0.5rem;
 

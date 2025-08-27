@@ -61,7 +61,18 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				}
+				},
+				// Legal Platform Brand Colors
+				'legal-gold': 'hsl(var(--legal-gold))',
+				'legal-blue': 'hsl(var(--legal-blue))',
+				'legal-dark': 'hsl(var(--legal-dark))',
+				'legal-gray': 'hsl(var(--legal-gray))',
+				'legal-light': 'hsl(var(--legal-light))',
+				// Justice & Trust Theme
+				'justice-gold': 'hsl(var(--justice-gold))',
+				'trust-blue': 'hsl(var(--trust-blue))',
+				'authority-dark': 'hsl(var(--authority-dark))',
+				'professional-gray': 'hsl(var(--professional-gray))'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
