@@ -18,6 +18,7 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import TermsOfService from "./pages/TermsOfService";
 import LawyerSearch from "./pages/LawyerSearch";
+import { GoogleCalendarCallback } from "./pages/GoogleCalendarCallback";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="/blog/:id" element={<BlogPost />} />
             <Route path="/kullanim-sozlesmesi" element={<TermsOfService />} />
             <Route path="/avukat-ara" element={<LawyerSearch />} />
+            <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

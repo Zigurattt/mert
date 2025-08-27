@@ -42,19 +42,22 @@ export const GoogleCalendarIntegration = () => {
 
   const checkConnection = async () => {
     try {
-      const { data, error } = await supabase
-        .from('google_tokens')
-        .select('id')
-        .eq('user_id', user?.id)
-        .single();
+      // Check if user has Google tokens by calling edge function
+      const { data, error } = await supabase.functions.invoke('google-calendar-events', {
+        headers: {
+          Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`,
+        },
+      });
 
-      setIsConnected(!!data && !error);
+      // If we get data without error, connection exists
+      setIsConnected(!error);
       
-      if (data && !error) {
-        fetchEvents();
+      if (!error && data?.items) {
+        setEvents(data.items);
       }
     } catch (error) {
       console.error('Error checking Google Calendar connection:', error);
+      setIsConnected(false);
     }
   };
 

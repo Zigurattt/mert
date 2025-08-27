@@ -22,6 +22,7 @@ import LawyerServicesManager from "@/components/LawyerServicesManager";
 import LawyerAppointmentsManager from "@/components/LawyerAppointmentsManager";
 import QuickActions from "@/components/QuickActions";
 import LawyerCalendar from "@/components/LawyerCalendar";
+import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegration";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
@@ -238,11 +239,12 @@ const LawyerDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview">Genel Bakış</TabsTrigger>
             <TabsTrigger value="appointments">Randevular</TabsTrigger>
             <TabsTrigger value="services">Hizmetler</TabsTrigger>
             <TabsTrigger value="calendar">Takvim</TabsTrigger>
+            <TabsTrigger value="google-cal">Google Takvim</TabsTrigger>
             <TabsTrigger value="profile">Profil</TabsTrigger>
           </TabsList>
 
@@ -398,6 +400,10 @@ const LawyerDashboard = () => {
 
           <TabsContent value="calendar" className="mt-6">
             <LawyerCalendar />
+          </TabsContent>
+
+          <TabsContent value="google-cal" className="mt-6">
+            <GoogleCalendarIntegration />
           </TabsContent>
 
           <TabsContent value="profile" className="mt-6">
