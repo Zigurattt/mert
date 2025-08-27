@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Search, 
   Calendar, 
@@ -12,20 +13,34 @@ import {
   Clock,
   CheckCircle,
   XCircle,
-  MessageSquare
+  Video,
+  CreditCard,
+  Upload,
+  Edit
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SearchForm from "@/components/SearchForm";
+import AppointmentCancellation from "@/components/AppointmentCancellation";
+import AppointmentRating from "@/components/AppointmentRating";
+import DateChangeRequest from "@/components/DateChangeRequest";
+import VideoMeetingLink from "@/components/VideoMeetingLink";
+import PaymentModal from "@/components/PaymentModal";
 
 const ClientDashboard = () => {
   const [activeTab, setActiveTab] = useState("search");
+  const [showCancellation, setShowCancellation] = useState<number | null>(null);
+  const [showRating, setShowRating] = useState<number | null>(null);
+  const [showDateChange, setShowDateChange] = useState<number | null>(null);
+  const [showPayment, setShowPayment] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] = useState<any>(null);
 
   const mockData = {
     profile: {
       name: "Ayşe Yılmaz",
       email: "ayse.yilmaz@email.com",
-      phone: "+90 555 123 4567"
+      phone: "+90 555 123 4567",
+      avatar: ""
     },
     appointments: [
       {
@@ -37,7 +52,9 @@ const ClientDashboard = () => {
         time: "14:00",
         status: "confirmed",
         amount: "1.500₺",
-        rating: null
+        rating: null,
+        meetingUrl: "https://meet.example.com/abc123",
+        cancellationRight: true
       },
       {
         id: 2,
@@ -48,13 +65,26 @@ const ClientDashboard = () => {
         time: "10:00",
         status: "completed",
         amount: "2.000₺",
-        rating: 5
+        rating: 5,
+        meetingUrl: "https://meet.example.com/xyz789",
+        cancellationRight: false
       }
     ],
     recentSearches: [
       "Boşanma Avukatı - İstanbul",
       "Ceza Avukatı - Ankara",
       "İş Hukuku - İzmir"
+    ],
+    meetings: [
+      {
+        id: 1,
+        title: "Ceza Davası Danışmanlığı",
+        lawyer: "Av. Mehmet Demir",
+        date: "25 Aralık 2024",
+        time: "14:00",
+        status: "scheduled",
+        meetingUrl: "https://meet.example.com/abc123"
+      }
     ]
   };
 
@@ -140,7 +170,7 @@ const ClientDashboard = () => {
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="search">Avukat Ara</TabsTrigger>
             <TabsTrigger value="appointments">Randevularım</TabsTrigger>
-            <TabsTrigger value="messages">Mesajlar</TabsTrigger>
+            <TabsTrigger value="meetings">Toplantılarım</TabsTrigger>
             <TabsTrigger value="profile">Profil</TabsTrigger>
           </TabsList>
 
@@ -250,23 +280,55 @@ const ClientDashboard = () => {
                           )}
                         </div>
                         
-                        <div className="space-x-2">
+                        <div className="flex flex-wrap gap-2">
                           {appointment.status === "completed" && !appointment.rating && (
-                            <Button size="sm" variant="outline">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => setShowRating(appointment.id)}
+                            >
                               <Star className="w-4 h-4 mr-1" />
                               Değerlendir
                             </Button>
                           )}
                           {appointment.status === "confirmed" && (
                             <>
-                              <Button size="sm" className="bg-primary hover:bg-primary/90">
-                                <MessageSquare className="w-4 h-4 mr-1" />
-                                Mesaj
+                              <Button 
+                                size="sm" 
+                                className="bg-green-600 hover:bg-green-700"
+                                onClick={() => window.open(appointment.meetingUrl, '_blank')}
+                              >
+                                <Video className="w-4 h-4 mr-1" />
+                                Video Bağlantı
                               </Button>
-                              <Button size="sm" variant="outline">
-                                İptal Et
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => setShowDateChange(appointment.id)}
+                              >
+                                <Calendar className="w-4 h-4 mr-1" />
+                                Tarih Değiştir
                               </Button>
+                              {appointment.cancellationRight && (
+                                <Button 
+                                  size="sm" 
+                                  variant="destructive"
+                                  onClick={() => setShowCancellation(appointment.id)}
+                                >
+                                  <XCircle className="w-4 h-4 mr-1" />
+                                  İptal Et
+                                </Button>
+                              )}
                             </>
+                          )}
+                          {appointment.status === "confirmed" && (
+                            <Button 
+                              size="sm" 
+                              className="bg-blue-600 hover:bg-blue-700"
+                            >
+                              <CreditCard className="w-4 h-4 mr-1" />
+                              Ödeme Detayları
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -277,21 +339,36 @@ const ClientDashboard = () => {
             </Card>
           </TabsContent>
 
-          <TabsContent value="messages" className="mt-6">
+          <TabsContent value="meetings" className="mt-6">
             <Card>
               <CardHeader>
-                <CardTitle>Mesajlar</CardTitle>
+                <CardTitle>Toplantılarım</CardTitle>
                 <CardDescription>
-                  Avukatlarınızla olan mesaj geçmişiniz
+                  Video toplantı linkleriniz ve geçmiş toplantılarınız
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-12">
-                  <MessageSquare className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">Henüz mesajınız bulunmuyor</p>
-                  <Button className="mt-4 bg-primary hover:bg-primary/90">
-                    Yeni Randevu Al
-                  </Button>
+                <div className="space-y-4">
+                  {mockData.meetings.map((meeting) => (
+                    <VideoMeetingLink
+                      key={meeting.id}
+                      appointmentId={meeting.id}
+                      meetingUrl={meeting.meetingUrl}
+                      appointmentDate={meeting.date}
+                      appointmentTime={meeting.time}
+                      lawyerName={meeting.lawyer}
+                      status={meeting.status as "scheduled" | "active" | "completed"}
+                    />
+                  ))}
+                  {mockData.meetings.length === 0 && (
+                    <div className="text-center py-12">
+                      <Video className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                      <p className="text-muted-foreground">Henüz toplantınız bulunmuyor</p>
+                      <Button className="mt-4 bg-primary hover:bg-primary/90">
+                        Yeni Randevu Al
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -306,22 +383,57 @@ const ClientDashboard = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4 max-w-md">
-                  <div>
-                    <label className="text-sm font-medium text-muted-foreground">Ad Soyad</label>
-                    <Input value={mockData.profile.name} className="mt-1" />
+                <div className="space-y-6 max-w-md">
+                  {/* Profile Picture */}
+                  <div className="flex items-center space-x-4">
+                    <Avatar className="w-20 h-20">
+                      <AvatarImage src={mockData.profile.avatar} />
+                      <AvatarFallback className="text-lg">
+                        {mockData.profile.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="space-y-2">
+                      <Button variant="outline" size="sm">
+                        <Upload className="w-4 h-4 mr-2" />
+                        Fotoğraf Yükle
+                      </Button>
+                      <p className="text-xs text-muted-foreground">
+                        JPG, PNG veya GIF (max 5MB)
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium text-muted-foreground">E-posta</label>
-                    <Input value={mockData.profile.email} className="mt-1" />
+
+                  {/* Profile Form */}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-sm font-medium text-muted-foreground">Ad Soyad</label>
+                      <div className="flex space-x-2 mt-1">
+                        <Input value={mockData.profile.name} className="flex-1" />
+                        <Button variant="outline" size="icon">
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-muted-foreground">E-posta</label>
+                      <Input value={mockData.profile.email} className="mt-1" disabled />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        E-posta adresi değiştirilemez
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-muted-foreground">Telefon</label>
+                      <div className="flex space-x-2 mt-1">
+                        <Input value={mockData.profile.phone} className="flex-1" />
+                        <Button variant="outline" size="icon">
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <Button className="w-full bg-primary hover:bg-primary/90">
+                      Bilgileri Güncelle
+                    </Button>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium text-muted-foreground">Telefon</label>
-                    <Input value={mockData.profile.phone} className="mt-1" />
-                  </div>
-                  <Button className="bg-primary hover:bg-primary/90">
-                    Bilgileri Güncelle
-                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -329,6 +441,66 @@ const ClientDashboard = () => {
         </Tabs>
       </div>
       <Footer />
+
+      {/* Modals */}
+      {showCancellation && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <AppointmentCancellation
+            appointmentId={showCancellation}
+            lawyerName={mockData.appointments.find(a => a.id === showCancellation)?.lawyer || ""}
+            appointmentDate={mockData.appointments.find(a => a.id === showCancellation)?.date + " - " + mockData.appointments.find(a => a.id === showCancellation)?.time || ""}
+            onCancel={() => {
+              // Handle cancellation logic
+              console.log("Appointment cancelled");
+            }}
+            onClose={() => setShowCancellation(null)}
+          />
+        </div>
+      )}
+
+      {showRating && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <AppointmentRating
+            appointmentId={showRating}
+            lawyerName={mockData.appointments.find(a => a.id === showRating)?.lawyer || ""}
+            onSubmit={(rating, comment) => {
+              // Handle rating submission
+              console.log("Rating submitted:", { rating, comment });
+            }}
+            onClose={() => setShowRating(null)}
+          />
+        </div>
+      )}
+
+      {showDateChange && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <DateChangeRequest
+            appointmentId={showDateChange}
+            currentDate={mockData.appointments.find(a => a.id === showDateChange)?.date || ""}
+            currentTime={mockData.appointments.find(a => a.id === showDateChange)?.time || ""}
+            lawyerName={mockData.appointments.find(a => a.id === showDateChange)?.lawyer || ""}
+            onSubmit={(newDate, newTime) => {
+              // Handle date change request
+              console.log("Date change requested:", { newDate, newTime });
+            }}
+            onClose={() => setShowDateChange(null)}
+          />
+        </div>
+      )}
+
+      {showPayment && selectedAppointment && (
+        <PaymentModal
+          appointmentDetails={selectedAppointment}
+          onPaymentSuccess={() => {
+            setShowPayment(false);
+            setSelectedAppointment(null);
+          }}
+          onClose={() => {
+            setShowPayment(false);
+            setSelectedAppointment(null);
+          }}
+        />
+      )}
     </div>
   );
 };
