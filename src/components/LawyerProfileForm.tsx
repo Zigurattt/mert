@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Upload, FileText, Camera, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface LawyerProfileFormProps {
   onSave?: () => void;
@@ -18,13 +19,12 @@ interface LawyerProfileFormProps {
 
 export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
   const { toast } = useToast();
+  const { user } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cvInputRef = useRef<HTMLInputElement>(null);
   
   const [loading, setLoading] = useState(false);
-  const [selectedSpecializations, setSelectedSpecializations] = useState<string[]>([
-    "Ceza Hukuku", "Aile Hukuku"
-  ]);
+  const [selectedSpecializations, setSelectedSpecializations] = useState<string[]>([]);
   
   const specializationAreas = [
     "Aile Hukuku", "Ceza Hukuku", "Ticaret Hukuku", "İş Hukuku", "İdare Hukuku",
@@ -46,15 +46,15 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
   ];
 
   const [profileData, setProfileData] = useState({
-    name: "Av. Mehmet Demir",
-    phone: "+90 532 123 45 67",
-    email: "mehmet.demir@email.com",
-    barAssociation: "İstanbul Barosu",
-    barRegistryNumber: "12345",
-    location: "İstanbul, Beşiktaş",
-    experience: "8",
-    university: "İstanbul Üniversitesi Hukuk Fakültesi",
-    bio: "8 yıllık deneyimle ceza ve aile hukuku alanında uzmanlaşmış, müvekkillerine en iyi hukuki hizmeti sunmayı amaçlayan bir avukatım.",
+    name: "",
+    phone: "",
+    email: user?.email || "",
+    barAssociation: "",
+    barRegistryNumber: "",
+    location: "",
+    experience: "",
+    university: "",
+    bio: "",
     profileImage: "",
     cvFile: "",
     isActive: true,
@@ -172,22 +172,73 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
   };
 
   const handleSave = async () => {
+    // Validation
+    if (!profileData.name || !profileData.phone || !profileData.barAssociation || 
+        !profileData.barRegistryNumber || !profileData.experience || !profileData.location ||
+        selectedSpecializations.length === 0) {
+      toast({
+        title: "Eksik Bilgi",
+        description: "Lütfen tüm gerekli alanları doldurun",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (selectedSpecializations.length > 4) {
+      toast({
+        title: "Çok Fazla Uzmanlık",
+        description: "En fazla 4 uzmanlık alanı seçebilirsiniz",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
     try {
-      // Here you would save to Supabase
-      // await updateLawyerProfile(profileData);
+      // Insert or update lawyer profile in the database
+      const { error } = await supabase
+        .from('lawyers')
+        .insert({
+          user_id: user?.id,
+          name: profileData.name,
+          phone: profileData.phone,
+          specialization: selectedSpecializations.join(', '),
+          experience: parseInt(profileData.experience) || 0,
+          bar_association: profileData.barAssociation,
+          bar_registry_number: profileData.barRegistryNumber,
+          university: profileData.university,
+          consultation_type: 'online',
+          price: parseFloat(profileData.price) || 3500,
+          location: profileData.location,
+          bio: profileData.bio,
+          profile_image: profileData.profileImage,
+          cv_file: profileData.cvFile,
+          is_active: profileData.isActive
+        });
+
+      if (error) {
+        throw error;
+      }
       
       toast({
-        title: "Başarılı",
-        description: "Profil bilgileri güncellendi"
+        title: "Başarılı!",
+        description: "Profil bilgileriniz başarıyla kaydedildi. Avukat panelinize yönlendiriliyorsunuz...",
+        variant: "default",
       });
+
+      // Redirect to dashboard after successful save
+      setTimeout(() => {
+        if (onSave) {
+          onSave();
+        }
+      }, 1500);
       
-      onSave?.();
     } catch (error) {
+      console.error('Error saving profile:', error);
       toast({
-        title: "Hata",
-        description: "Profil güncellenirken hata oluştu",
-        variant: "destructive"
+        title: "Hata!",
+        description: "Profil bilgileri kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -358,24 +409,29 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
           </div>
 
           <div>
-            <Label>Uzmanlık Alanları * (En az bir alan seçiniz)</Label>
+            <Label>Uzmanlık Alanları * (En fazla 4 alan seçebilirsiniz)</Label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3 max-h-64 overflow-y-auto border rounded-lg p-4">
               {specializationAreas.map((area) => (
                 <div key={area} className="flex items-center space-x-2">
                   <Checkbox
                     id={area}
                     checked={selectedSpecializations.includes(area)}
+                    disabled={!selectedSpecializations.includes(area) && selectedSpecializations.length >= 4}
                     onCheckedChange={(checked) => {
-                      if (checked) {
+                      if (checked && selectedSpecializations.length < 4) {
                         setSelectedSpecializations(prev => [...prev, area]);
-                      } else {
+                      } else if (!checked) {
                         setSelectedSpecializations(prev => prev.filter(item => item !== area));
                       }
                     }}
                   />
                   <Label 
                     htmlFor={area} 
-                    className="text-sm cursor-pointer hover:text-primary"
+                    className={`text-sm cursor-pointer hover:text-primary ${
+                      !selectedSpecializations.includes(area) && selectedSpecializations.length >= 4 
+                        ? 'opacity-50 cursor-not-allowed' 
+                        : ''
+                    }`}
                   >
                     {area}
                   </Label>
@@ -383,8 +439,13 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
               ))}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
-              Seçilen alanlar: {selectedSpecializations.join(", ") || "Henüz alan seçilmedi"}
+              Seçilen alanlar ({selectedSpecializations.length}/4): {selectedSpecializations.join(", ") || "Henüz alan seçilmedi"}
             </p>
+            {selectedSpecializations.length >= 4 && (
+              <p className="text-sm text-amber-600 mt-1">
+                ⚠️ Maksimum 4 uzmanlık alanı seçebilirsiniz
+              </p>
+            )}
           </div>
 
           <div>
