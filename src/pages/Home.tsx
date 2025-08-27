@@ -5,6 +5,8 @@ import PlatformTabs from "@/components/PlatformTabs";
 import PricingSection from "@/components/PricingSection";
 import AboutSection from "@/components/AboutSection";
 import BlogSection from "@/components/BlogSection";
+import FeatureCard from "@/components/FeatureCard";
+import { Search, Shield, Star, Clock, Users, MessageSquare, CheckCircle, Award } from "lucide-react";
 
 const Home = () => {
   const popularSearches = [
@@ -13,6 +15,49 @@ const Home = () => {
 
   const services = [
     "Dava Analizi", "Sözleşme Karşılaştırıcı", "Uyumluluk Denetimi"
+  ];
+
+  const features = [
+    {
+      icon: Search,
+      title: "Akıllı Arama",
+      description: "Uzmanlık alanı, konum ve deneyim yılına göre filtreleme ile size en uygun avukatı bulun."
+    },
+    {
+      icon: Shield,
+      title: "Güvenli Platform",
+      description: "Tüm avukatlarımız kimlik doğrulaması ve baro kaydı kontrolünden geçer."
+    },
+    {
+      icon: Star,
+      title: "Değerlendirme Sistemi",
+      description: "Gerçek müvekkil yorumları ve puanlamalarıyla şeffaf değerlendirme sistemi."
+    },
+    {
+      icon: Clock,
+      title: "7/24 Destek",
+      description: "Hukuki acil durumlarınız için 7 gün 24 saat destek hizmeti."
+    },
+    {
+      icon: Users,
+      title: "Uzman Avukatlar",
+      description: "Her alanda uzmanlaşmış binlerce avukat arasından seçim yapın."
+    },
+    {
+      icon: MessageSquare,
+      title: "Anlık İletişim",
+      description: "Avukatlarla anlık mesajlaşma ve görüntülü görüşme imkanı."
+    },
+    {
+      icon: CheckCircle,
+      title: "Doğrulanmış Profiller",
+      description: "Tüm avukat profillerinde diploma, sertifika ve deneyim doğrulaması."
+    },
+    {
+      icon: Award,
+      title: "Kalite Garantisi",
+      description: "Memnuniyet garantili hizmet. Memnun kalmazsanız ücret iadesi."
+    }
   ];
 
 
@@ -81,6 +126,32 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Features Section */}
+      <section className="py-20 px-4 bg-background/50">
+        <div className="container mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
+              Platform Özelliklerimiz
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              Avukatımdan platformu, hukuki ihtiyaçlarınızı karşılamak için tasarlanmış 
+              gelişmiş özelliklerle donatılmıştır.
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {features.map((feature, index) => (
+              <FeatureCard
+                key={feature.title}
+                icon={feature.icon}
+                title={feature.title}
+                description={feature.description}
+                delay={index * 100}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Platform Tabs Section */}
       <PlatformTabs />
