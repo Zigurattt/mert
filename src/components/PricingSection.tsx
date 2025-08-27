@@ -178,7 +178,7 @@ const PricingSection = () => {
                 Yıllık
               </Button>
               {isYearly && (
-                <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground px-2 py-1 text-xs animate-pulse">
+                <Badge className="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground px-2 py-1 text-xs animate-pulse">
                   Tasarruf Edin
                 </Badge>
               )}
