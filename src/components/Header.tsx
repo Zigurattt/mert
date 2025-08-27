@@ -67,19 +67,20 @@ const Header = () => {
               <>
                 <Button 
                   variant="ghost" 
-                  className="text-foreground hover:text-primary"
+                  className="text-foreground hover:text-foreground hover:bg-accent/10"
                   asChild
                 >
-                  <Link to="/giris-yap">
+                  <Link to="/auth">
                     <UserCircle className="w-4 h-4 mr-2" />
                     Giriş Yap
                   </Link>
                 </Button>
                 <Button 
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  variant="outline"
+                  className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
                   asChild
                 >
-                  <Link to="/kayit-ol">
+                  <Link to="/auth">
                     Kayıt Ol
                   </Link>
                 </Button>
