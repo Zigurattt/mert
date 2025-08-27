@@ -97,11 +97,11 @@ const LawyerDashboard = () => {
       <div className="container mx-auto px-4 py-8">
         {/* Dashboard Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Avukat Dashboard
+          <h1 className="text-4xl font-bold text-foreground mb-2">
+            Panel
           </h1>
-          <p className="text-muted-foreground">
-            Hoş geldiniz, {mockData.profile.name}
+          <p className="text-lg text-muted-foreground">
+            Hoş geldin, Sayın {mockData.profile.name}!
           </p>
         </div>
 
@@ -168,73 +168,181 @@ const LawyerDashboard = () => {
 
           <TabsContent value="overview" className="mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Recent Appointments */}
+              {/* Yeni Talepler */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Son Randevular</CardTitle>
+                  <CardTitle className="text-xl font-semibold">Yeni Talepler</CardTitle>
                   <CardDescription>
-                    Yaklaşan ve bekleyen randevularınız
+                    Size ulaşan en son 3 danışmanlık talebi.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {mockData.appointments.map((appointment) => (
-                      <div key={appointment.id} className="flex items-center justify-between p-4 bg-secondary rounded-lg">
-                        <div>
-                          <p className="font-medium">{appointment.client}</p>
-                          <p className="text-sm text-muted-foreground">{appointment.service}</p>
-                          <p className="text-sm text-muted-foreground">{appointment.date} - {appointment.time}</p>
-                        </div>
-                        <div className="text-right">
-                          <Badge className={`${getStatusColor(appointment.status)} text-white`}>
-                            {getStatusText(appointment.status)}
-                          </Badge>
-                          <p className="text-sm font-medium mt-1">{appointment.amount}</p>
-                        </div>
-                      </div>
-                    ))}
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
+                    <div>
+                      <p className="font-medium text-foreground">Ticaret Hukuku</p>
+                      <p className="text-sm text-muted-foreground">İzmir</p>
+                    </div>
+                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white">
+                      Görüntüle
+                    </Button>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
+                    <div>
+                      <p className="font-medium text-foreground">İş Hukuku</p>
+                      <p className="text-sm text-muted-foreground">Ankara</p>
+                    </div>
+                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white">
+                      Görüntüle
+                    </Button>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
+                    <div>
+                      <p className="font-medium text-foreground">Ceza Hukuku</p>
+                      <p className="text-sm text-muted-foreground">İstanbul</p>
+                    </div>
+                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white">
+                      Görüntüle
+                    </Button>
+                  </div>
+                  
+                  <div className="mt-4 pt-4 border-t">
+                    <Button variant="ghost" className="w-full text-primary hover:text-primary/90">
+                      Tüm Talepleri Gör →
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Profile Summary */}
+              {/* Aylık Performans ve Gelir Özeti */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Profil Özeti</CardTitle>
+                  <CardTitle className="text-xl font-semibold">Aylık Performans ve Gelir Özeti</CardTitle>
                   <CardDescription>
-                    Hesap bilgileriniz ve paket durumu
+                    Bu aykı finansal performansınızın dökümü.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="mb-6">
+                    <p className="text-sm text-muted-foreground mb-1">Bu Aykı Brüt Gelir</p>
+                    <p className="text-4xl font-bold text-foreground">45.000 TL</p>
+                    <p className="text-sm text-green-600 flex items-center mt-1">
+                      <span className="mr-1">↗</span>
+                      Geçen aya göre %12.5 artış
+                    </p>
+                  </div>
+                  
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
+                      <div className="w-8 h-8 bg-blue-500 rounded-lg mx-auto mb-2 flex items-center justify-center">
+                        <Briefcase className="w-4 h-4 text-white" />
+                      </div>
+                      <p className="text-sm text-muted-foreground">Tamamlanan İş</p>
+                      <p className="text-2xl font-bold">8</p>
+                    </div>
+                    
+                    <div className="text-center p-4 bg-red-50 dark:bg-red-950/20 rounded-lg">
+                      <div className="w-8 h-8 bg-red-500 rounded-lg mx-auto mb-2 flex items-center justify-center">
+                        <CreditCard className="w-4 h-4 text-white" />
+                      </div>
+                      <p className="text-sm text-muted-foreground">Platform Kesintisi</p>
+                      <p className="text-2xl font-bold">6.750 TL</p>
+                    </div>
+                    
+                    <div className="text-center p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
+                      <div className="w-8 h-8 bg-green-500 rounded-lg mx-auto mb-2 flex items-center justify-center">
+                        <CheckCircle className="w-4 h-4 text-white" />
+                      </div>
+                      <p className="text-sm text-muted-foreground">Net Gelir</p>
+                      <p className="text-2xl font-bold">38.250 TL</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+              {/* Hızlı Eylemler */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl font-semibold">Hızlı Eylemler</CardTitle>
+                  <CardDescription>
+                    Sık kullandığınız işlemlere anında erişin.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center p-6 border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer">
+                      <div className="w-12 h-12 bg-blue-500 rounded-lg mx-auto mb-3 flex items-center justify-center">
+                        <Plus className="w-6 h-6 text-white" />
+                      </div>
+                      <p className="font-medium">Yeni Talepleri</p>
+                      <p className="font-medium">Görüntüle</p>
+                    </div>
+                    
+                    <div className="text-center p-6 border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer">
+                      <div className="w-12 h-12 bg-purple-500 rounded-lg mx-auto mb-3 flex items-center justify-center">
+                        <Calendar className="w-6 h-6 text-white" />
+                      </div>
+                      <p className="font-medium">Takvimi Aç</p>
+                    </div>
+                    
+                    <div className="text-center p-6 border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer">
+                      <div className="w-12 h-12 bg-green-500 rounded-lg mx-auto mb-3 flex items-center justify-center">
+                        <User className="w-6 h-6 text-white" />
+                      </div>
+                      <p className="font-medium">Profilini</p>
+                      <p className="font-medium">Düzenle</p>
+                    </div>
+                    
+                    <div className="text-center p-6 border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer">
+                      <div className="w-12 h-12 bg-orange-500 rounded-lg mx-auto mb-3 flex items-center justify-center">
+                        <CreditCard className="w-6 h-6 text-white" />
+                      </div>
+                      <p className="font-medium">Ücretleri</p>
+                      <p className="font-medium">Yönet</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Talep İstatistikleri */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl font-semibold">Talep İstatistikleri</CardTitle>
+                  <CardDescription>
+                    Bu ay uzmanlık alanına göre gelen taleplerin dağılımı.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    <div className="flex items-center space-x-3">
-                      <User className="w-5 h-5 text-primary" />
-                      <div>
-                        <p className="font-medium">{mockData.profile.name}</p>
-                        <p className="text-sm text-muted-foreground">{mockData.profile.baroNo}</p>
+                    <div className="flex items-end justify-between h-48">
+                      <div className="flex flex-col items-center">
+                        <div className="bg-foreground/80 rounded-t-md mb-2" style={{height: '60px', width: '32px'}}></div>
+                        <span className="text-xs text-muted-foreground">Aile H.</span>
+                        <span className="text-xs font-medium">7</span>
                       </div>
-                    </div>
-                    
-                    <div className="flex items-center space-x-3">
-                      <Briefcase className="w-5 h-5 text-primary" />
-                      <div>
-                        <p className="font-medium">Uzmanlık Alanları</p>
-                        <p className="text-sm text-muted-foreground">
-                          {mockData.profile.specializations.join(", ")}
-                        </p>
+                      <div className="flex flex-col items-center">
+                        <div className="bg-foreground/90 rounded-t-md mb-2" style={{height: '90px', width: '32px'}}></div>
+                        <span className="text-xs text-muted-foreground">Ticaret</span>
+                        <span className="text-xs font-medium">14</span>
                       </div>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Aktif Paket</p>
-                        <Badge className="bg-primary text-primary-foreground">
-                          {mockData.profile.plan}
-                        </Badge>
+                      <div className="flex flex-col items-center">
+                        <div className="bg-foreground/70 rounded-t-md mb-2" style={{height: '45px', width: '32px'}}></div>
+                        <span className="text-xs text-muted-foreground">Ceza</span>
+                        <span className="text-xs font-medium">7</span>
                       </div>
-                      <Button variant="outline" size="sm">
-                        Paketi Yükselt
-                      </Button>
+                      <div className="flex flex-col items-center">
+                        <div className="bg-foreground rounded-t-md mb-2" style={{height: '120px', width: '32px'}}></div>
+                        <span className="text-xs text-muted-foreground">İş</span>
+                        <span className="text-xs font-medium">21</span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <div className="bg-foreground/60 rounded-t-md mb-2" style={{height: '30px', width: '32px'}}></div>
+                        <span className="text-xs text-muted-foreground">Miras</span>
+                        <span className="text-xs font-medium">5</span>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
