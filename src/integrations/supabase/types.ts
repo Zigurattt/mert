@@ -148,14 +148,18 @@ export type Database = {
       lawyers: {
         Row: {
           bar_association: string
+          bar_registry_number: string | null
           bio: string | null
           completed_cases: number | null
           consultation_type: string
           created_at: string
+          cv_file: string | null
           experience: number
           id: string
+          is_active: boolean | null
           location: string
           name: string
+          phone: string | null
           price: number
           profile_image: string | null
           specialization: string
@@ -166,14 +170,18 @@ export type Database = {
         }
         Insert: {
           bar_association: string
+          bar_registry_number?: string | null
           bio?: string | null
           completed_cases?: number | null
           consultation_type: string
           created_at?: string
+          cv_file?: string | null
           experience: number
           id?: string
+          is_active?: boolean | null
           location: string
           name: string
+          phone?: string | null
           price: number
           profile_image?: string | null
           specialization: string
@@ -184,14 +192,18 @@ export type Database = {
         }
         Update: {
           bar_association?: string
+          bar_registry_number?: string | null
           bio?: string | null
           completed_cases?: number | null
           consultation_type?: string
           created_at?: string
+          cv_file?: string | null
           experience?: number
           id?: string
+          is_active?: boolean | null
           location?: string
           name?: string
+          phone?: string | null
           price?: number
           profile_image?: string | null
           specialization?: string

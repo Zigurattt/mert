@@ -17,6 +17,7 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { LawyerAvailability } from "@/components/LawyerAvailability";
+import { LawyerProfileForm } from "@/components/LawyerProfileForm";
 
 const LawyerDashboard = () => {
   const [activeTab, setActiveTab] = useState("overview");
@@ -433,23 +434,7 @@ const LawyerDashboard = () => {
           </TabsContent>
 
           <TabsContent value="profile" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Profil Bilgileri</CardTitle>
-                <CardDescription>
-                  Hesap bilgilerinizi güncelleyin
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-12">
-                  <Settings className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">Profil düzenleme özelliği yakında eklenecek</p>
-                  <Button className="mt-4 bg-primary hover:bg-primary/90">
-                    Profili Düzenle
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <LawyerProfileForm />
           </TabsContent>
         </Tabs>
       </div>
