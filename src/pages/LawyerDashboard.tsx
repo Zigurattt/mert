@@ -23,82 +23,137 @@ import LawyerAppointmentsManager from "@/components/LawyerAppointmentsManager";
 import QuickActions from "@/components/QuickActions";
 import LawyerCalendar from "@/components/LawyerCalendar";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
 
 const LawyerDashboard = () => {
   const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
+  const [lawyerData, setLawyerData] = useState<any>(null);
+  const [dashboardStats, setDashboardStats] = useState({
+    totalAppointments: 0,
+    completedAppointments: 0,
+    pendingAppointments: 0,
+    monthlyEarnings: "0₺",
+  });
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
   // Redirect to auth if not logged in
   if (!loading && !user) {
     return <Navigate to="/giris-yap" replace />;
   }
 
-  if (loading) {
+  // Check if user is a lawyer
+  if (!loading && user && user.user_metadata?.user_type !== 'lawyer') {
+    return <Navigate to="/" replace />;
+  }
+
+  useEffect(() => {
+    if (user) {
+      fetchLawyerData();
+    }
+  }, [user]);
+
+  const fetchLawyerData = async () => {
+    if (!user) return;
+    
+    setIsLoadingData(true);
+    try {
+      // Fetch lawyer profile
+      const { data: lawyerProfile, error: lawyerError } = await supabase
+        .from('lawyers')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (lawyerError) {
+        console.log('Lawyer profile not found, user needs to complete profile');
+        setLawyerData(null);
+      } else {
+        setLawyerData(lawyerProfile);
+        
+        // Fetch appointments for this lawyer
+        const { data: appointments, error: appointmentsError } = await supabase
+          .from('appointments')
+          .select('*')
+          .eq('lawyer_id', lawyerProfile.id);
+
+        if (!appointmentsError && appointments) {
+          const totalAppointments = appointments.length;
+          const completedAppointments = appointments.filter(a => a.status === 'completed').length;
+          const pendingAppointments = appointments.filter(a => a.status === 'pending').length;
+          const monthlyEarnings = appointments
+            .filter(a => a.status === 'completed')
+            .reduce((sum, apt) => sum + (apt.price || 0), 0);
+          
+          setDashboardStats({
+            totalAppointments,
+            completedAppointments,
+            pendingAppointments,
+            monthlyEarnings: `${monthlyEarnings.toLocaleString('tr-TR')}₺`,
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching lawyer data:', error);
+    } finally {
+      setIsLoadingData(false);
+    }
+  };
+
+  if (loading || isLoadingData) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Yükleniyor...</p>
+          <p className="text-muted-foreground">Verileriniz yükleniyor...</p>
         </div>
       </div>
     );
   }
 
-  const userName = user?.user_metadata?.name || "Avukat";
-  const userEmail = user?.email || "";
+  // If no lawyer profile exists, show profile completion prompt
+  if (!lawyerData) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          <Card className="max-w-2xl mx-auto">
+            <CardHeader className="text-center">
+              <CardTitle className="text-2xl font-bold">Avukat Profilinizi Tamamlayın</CardTitle>
+              <CardDescription>
+                Sistemi kullanmaya başlamak için önce profilinizi oluşturmanız gerekmektedir.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center space-y-4">
+                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
+                  <User className="w-10 h-10 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold">Hoş geldiniz, {user?.user_metadata?.name || user?.email}</h3>
+                  <p className="text-muted-foreground text-sm">
+                    Avukat paneline erişmek için profilinizi tamamlayın
+                  </p>
+                </div>
+                <Tabs value="profile" onValueChange={setActiveTab}>
+                  <TabsContent value="profile" className="mt-6">
+                    <LawyerProfileForm onSave={() => {
+                      fetchLawyerData();
+                    }} />
+                  </TabsContent>
+                </Tabs>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
-  const mockData = {
-    profile: {
-      name: "Av. Mehmet Demir",
-      baroNo: "İstanbul Barosu / 12345",
-      specializations: ["Ceza Hukuku", "Aile Hukuku"],
-      experience: "8 yıl",
-      plan: "Profesyonel"
-    },
-    stats: {
-      totalAppointments: 24,
-      completedAppointments: 18,
-      pendingAppointments: 3,
-      monthlyEarnings: "12.500₺"
-    },
-    appointments: [
-      {
-        id: 1,
-        client: "Ahmet Y.",
-        service: "Boşanma Danışmanlığı",
-        date: "25 Aralık 2024",
-        time: "14:00",
-        status: "pending",
-        amount: "1.500₺"
-      },
-      {
-        id: 2,
-        client: "Fatma K.",
-        service: "Ceza Davası Temsili",
-        date: "26 Aralık 2024",
-        time: "10:00",
-        status: "confirmed",
-        amount: "3.000₺"
-      }
-    ],
-    services: [
-      {
-        id: 1,
-        name: "Boşanma Danışmanlığı",
-        price: "1.500₺",
-        duration: "60 dk",
-        active: true
-      },
-      {
-        id: 2,
-        name: "Ceza Davası Temsili",
-        price: "3.000₺",
-        duration: "90 dk",
-        active: true
-      }
-    ]
-  };
+  const userName = lawyerData?.name || user?.user_metadata?.name || "Avukat";
+  const userEmail = user?.email || "";
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -140,7 +195,7 @@ const LawyerDashboard = () => {
                 <Calendar className="w-5 h-5 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Toplam Randevu</p>
-                  <p className="text-2xl font-bold">{mockData.stats.totalAppointments}</p>
+                  <p className="text-2xl font-bold">{dashboardStats.totalAppointments}</p>
                 </div>
               </div>
             </CardContent>
@@ -152,7 +207,7 @@ const LawyerDashboard = () => {
                 <CheckCircle className="w-5 h-5 text-green-500" />
                 <div>
                   <p className="text-sm text-muted-foreground">Tamamlanan</p>
-                  <p className="text-2xl font-bold">{mockData.stats.completedAppointments}</p>
+                  <p className="text-2xl font-bold">{dashboardStats.completedAppointments}</p>
                 </div>
               </div>
             </CardContent>
@@ -164,7 +219,7 @@ const LawyerDashboard = () => {
                 <Clock className="w-5 h-5 text-yellow-500" />
                 <div>
                   <p className="text-sm text-muted-foreground">Bekleyen</p>
-                  <p className="text-2xl font-bold">{mockData.stats.pendingAppointments}</p>
+                  <p className="text-2xl font-bold">{dashboardStats.pendingAppointments}</p>
                 </div>
               </div>
             </CardContent>
@@ -176,7 +231,7 @@ const LawyerDashboard = () => {
                 <CreditCard className="w-5 h-5 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Aylık Kazanç</p>
-                  <p className="text-2xl font-bold">{mockData.stats.monthlyEarnings}</p>
+                  <p className="text-2xl font-bold">{dashboardStats.monthlyEarnings}</p>
                 </div>
               </div>
             </CardContent>

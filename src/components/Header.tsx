@@ -1,12 +1,15 @@
 import { Button } from "@/components/ui/button";
-import { UserCircle } from "lucide-react";
+import { UserCircle, Menu } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import UserProfileMenu from "@/components/UserProfileMenu";
 
 const Header = () => {
   const location = useLocation();
+  const { user, loading } = useAuth();
   
   return (
-    <header className="bg-white border-b border-border">
+    <header className="bg-white border-b border-border sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -44,26 +47,44 @@ const Header = () => {
             </Link>
           </nav>
 
-          {/* Auth Buttons */}
+          {/* Auth Section */}
           <div className="flex items-center space-x-4">
-            <Button 
-              variant="ghost" 
-              className="text-foreground hover:text-primary"
-              asChild
-            >
-              <Link to="/giris-yap">
-                <UserCircle className="w-4 h-4 mr-2" />
-                Giriş Yap
-              </Link>
-            </Button>
-            <Button 
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
-              asChild
-            >
-              <Link to="/kayit-ol">
-                Kayıt Ol
-              </Link>
-            </Button>
+            {loading ? (
+              <div className="w-10 h-10 rounded-full bg-muted animate-pulse" />
+            ) : user ? (
+              <div className="flex items-center space-x-3">
+                <div className="hidden sm:block text-right">
+                  <p className="text-sm font-medium">
+                    {user.user_metadata?.name || user.email?.split('@')[0]}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {user.user_metadata?.user_type === 'lawyer' ? 'Avukat' : 'Müvekkil'}
+                  </p>
+                </div>
+                <UserProfileMenu />
+              </div>
+            ) : (
+              <>
+                <Button 
+                  variant="ghost" 
+                  className="text-foreground hover:text-primary"
+                  asChild
+                >
+                  <Link to="/giris-yap">
+                    <UserCircle className="w-4 h-4 mr-2" />
+                    Giriş Yap
+                  </Link>
+                </Button>
+                <Button 
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  asChild
+                >
+                  <Link to="/kayit-ol">
+                    Kayıt Ol
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>
