@@ -26,10 +26,10 @@ const PricingPlans = () => {
     },
     {
       name: "Profesyonel",
-      price: "49.990",
-      originalPrice: "59.988",
+      price: "29.990",
+      originalPrice: "35.988",
       period: "/yıl",
-      savings: "Yıllık -10.000 TL tasarruf edin!",
+      savings: undefined,
       description: "Büyüyen bürolar ve daha fazla müvekkile ulaşmak isteyenler için.",
       features: [
         "Temel Paketteki her şey",
@@ -44,10 +44,10 @@ const PricingPlans = () => {
     },
     {
       name: "Premium",
-      price: "99.990",
-      originalPrice: "119.988",
+      price: "49.990",
+      originalPrice: "59.988",
       period: "/yıl",
-      savings: "Yıllık -20.000 TL tasarruf edin!",
+      savings: undefined,
       description: "Tüm özelliklere sınırsız erişim ve maksimum görünürlük.",
       features: [
         "Profesyonel Paketteki her şey",
