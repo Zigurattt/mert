@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,9 +18,31 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { LawyerAvailability } from "@/components/LawyerAvailability";
 import { LawyerProfileForm } from "@/components/LawyerProfileForm";
+import { useAuth } from "@/contexts/AuthContext";
+import { Navigate } from "react-router-dom";
 
 const LawyerDashboard = () => {
+  const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
+
+  // Redirect to auth if not logged in
+  if (!loading && !user) {
+    return <Navigate to="/giris-yap" replace />;
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Yükleniyor...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const userName = user?.user_metadata?.name || "Avukat";
+  const userEmail = user?.email || "";
 
   const mockData = {
     profile: {
@@ -102,7 +124,7 @@ const LawyerDashboard = () => {
             Panel
           </h1>
           <p className="text-lg text-muted-foreground">
-            Hoş geldin, Sayın {mockData.profile.name}!
+            Hoş geldin, Sayın {userName}!
           </p>
         </div>
 

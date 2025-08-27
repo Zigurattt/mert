@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Upload, FileText, Camera, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -21,6 +22,29 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
   const cvInputRef = useRef<HTMLInputElement>(null);
   
   const [loading, setLoading] = useState(false);
+  const [selectedSpecializations, setSelectedSpecializations] = useState<string[]>([
+    "Ceza Hukuku", "Aile Hukuku"
+  ]);
+  
+  const specializationAreas = [
+    "Aile Hukuku", "Ceza Hukuku", "Ticaret Hukuku", "İş Hukuku", "İdare Hukuku",
+    "Medeni Hukuk", "Borçlar Hukuku", "Eşya Hukuku", "Miras Hukuku", "Sözleşmeler Hukuku",
+    "Sigorta Hukuku", "Bankacılık Hukuku", "Sermaye Piyasası Hukuku", "Fikri Mülkiyet Hukuku",
+    "Patent ve Marka Hukuku", "Telif Hakları", "Rekabet Hukuku", "Tüketici Hukuku",
+    "Gayrimenkul Hukuku", "İnşaat Hukuku", "Kira Hukuku", "Tapu ve Kadastro",
+    "Vergi Hukuku", "Gümrük Hukuku", "Mali Hukuk", "Muhasebe ve Denetim Hukuku",
+    "Çevre Hukuku", "Enerji Hukuku", "Madencilik Hukuku", "Orman Hukuku",
+    "Denizcilik Hukuku", "Havacılık Hukuku", "Ulaştırma Hukuku", "Turizm Hukuku",
+    "Sağlık Hukuku", "Tıp Hukuku", "İlaç ve Eczacılık Hukuku", "Biyomedikal Hukuk",
+    "Bilişim Hukuku", "İnternet Hukuku", "Kişisel Verilerin Korunması", "Siber Güvenlik Hukuku",
+    "Spor Hukuku", "Eğitim Hukuku", "Basın ve Yayın Hukuku", "Medya Hukuku",
+    "İcra ve İflas Hukuku", "Arabuluculuk", "Tahkim", "Uyuşmazlık Çözümü",
+    "Uluslararası Hukuk", "Avrupa Birliği Hukuku", "Yabancılar Hukuku", "Göç Hukuku",
+    "İnsan Hakları Hukuku", "Anayasa Hukuku", "Seçim Hukuku", "Siyasi Partiler Hukuku",
+    "Kooperatifçilik Hukuku", "Dernekler ve Vakıflar Hukuku", "Sosyal Güvenlik Hukuku",
+    "Emeklilik Hukuku", "Özürlüler Hukuku", "Kadın Hakları", "Çocuk Hakları"
+  ];
+
   const [profileData, setProfileData] = useState({
     name: "Av. Mehmet Demir",
     phone: "+90 532 123 45 67",
@@ -28,14 +52,13 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
     barAssociation: "İstanbul Barosu",
     barRegistryNumber: "12345",
     location: "İstanbul, Beşiktaş",
-    specialization: "Ceza Hukuku, Aile Hukuku",
     experience: "8",
     university: "İstanbul Üniversitesi Hukuk Fakültesi",
     bio: "8 yıllık deneyimle ceza ve aile hukuku alanında uzmanlaşmış, müvekkillerine en iyi hukuki hizmeti sunmayı amaçlayan bir avukatım.",
     profileImage: "",
     cvFile: "",
     isActive: true,
-    price: "1500"
+    price: "3500"
   });
 
   const handleInputChange = (field: string, value: any) => {
@@ -309,10 +332,18 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
                 id="price"
                 type="number"
                 value={profileData.price}
-                onChange={(e) => handleInputChange('price', e.target.value)}
-                placeholder="Örn: 1500"
-                min="0"
+                onChange={(e) => {
+                  const value = parseInt(e.target.value);
+                  if (value >= 3500 || e.target.value === '') {
+                    handleInputChange('price', e.target.value);
+                  }
+                }}
+                placeholder="Minimum 3500 TL (TBB)"
+                min="3500"
               />
+              <p className="text-sm text-muted-foreground mt-1">
+                TBB minimum ücreti: 3500 TL
+              </p>
             </div>
           </div>
 
@@ -327,13 +358,33 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
           </div>
 
           <div>
-            <Label htmlFor="specialization">Uzmanlık Alanları *</Label>
-            <Input
-              id="specialization"
-              value={profileData.specialization}
-              onChange={(e) => handleInputChange('specialization', e.target.value)}
-              placeholder="Örn: Ceza Hukuku, Aile Hukuku"
-            />
+            <Label>Uzmanlık Alanları * (En az bir alan seçiniz)</Label>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3 max-h-64 overflow-y-auto border rounded-lg p-4">
+              {specializationAreas.map((area) => (
+                <div key={area} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={area}
+                    checked={selectedSpecializations.includes(area)}
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        setSelectedSpecializations(prev => [...prev, area]);
+                      } else {
+                        setSelectedSpecializations(prev => prev.filter(item => item !== area));
+                      }
+                    }}
+                  />
+                  <Label 
+                    htmlFor={area} 
+                    className="text-sm cursor-pointer hover:text-primary"
+                  >
+                    {area}
+                  </Label>
+                </div>
+              ))}
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">
+              Seçilen alanlar: {selectedSpecializations.join(", ") || "Henüz alan seçilmedi"}
+            </p>
           </div>
 
           <div>

@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import LawyerDashboard from "./pages/LawyerDashboard";
@@ -22,30 +23,32 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/avukat-dashboard" element={<LawyerDashboard />} />
-          <Route path="/musvekkil-dashboard" element={<ClientDashboard />} />
-          <Route path="/arama-sonuclari" element={<SearchResults />} />
-          <Route path="/abonelik-paketleri" element={<PricingPlans />} />
-          <Route path="/giris-yap" element={<Auth />} />
-          <Route path="/kayit-ol" element={<Auth />} />
-          <Route path="/hakkimizda" element={<About />} />
-          <Route path="/misyonumuz" element={<Mission />} />
-          <Route path="/ozellikler" element={<Features />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:id" element={<BlogPost />} />
-          <Route path="/kullanim-sozlesmesi" element={<TermsOfService />} />
-          <Route path="/avukat-ara" element={<LawyerSearch />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/avukat-dashboard" element={<LawyerDashboard />} />
+            <Route path="/musvekkil-dashboard" element={<ClientDashboard />} />
+            <Route path="/arama-sonuclari" element={<SearchResults />} />
+            <Route path="/abonelik-paketleri" element={<PricingPlans />} />
+            <Route path="/giris-yap" element={<Auth />} />
+            <Route path="/kayit-ol" element={<Auth />} />
+            <Route path="/hakkimizda" element={<About />} />
+            <Route path="/misyonumuz" element={<Mission />} />
+            <Route path="/ozellikler" element={<Features />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:id" element={<BlogPost />} />
+            <Route path="/kullanim-sozlesmesi" element={<TermsOfService />} />
+            <Route path="/avukat-ara" element={<LawyerSearch />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
