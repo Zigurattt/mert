@@ -149,28 +149,38 @@ const fragmentShader = `
 `;
 
 const CPPNShaderMaterial = shaderMaterial(
-  { iTime: 0, iResolution: new THREE.Vector2(1, 1) },
+  { 
+    iTime: 0, 
+    iResolution: new THREE.Vector2(1, 1) 
+  },
   vertexShader,
   fragmentShader
 );
 
+// Make the material available to R3F
 extend({ CPPNShaderMaterial });
 
 function ShaderPlane() {
-  const meshRef = useRef<THREE.Mesh>(null!);
-  const materialRef = useRef<any>(null!);
+  const meshRef = useRef<THREE.Mesh>(null);
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
 
   useFrame((state) => {
-    if (!materialRef.current) return;
-    materialRef.current.iTime = state.clock.elapsedTime;
-    const { width, height } = state.size;
-    materialRef.current.iResolution.set(width, height);
+    if (materialRef.current) {
+      (materialRef.current as any).iTime = state.clock.elapsedTime;
+      const { width, height } = state.size;
+      (materialRef.current as any).iResolution.set(width, height);
+    }
   });
 
   return (
     <mesh ref={meshRef} position={[0, -0.75, -0.5]}>
       <planeGeometry args={[4, 4]} />
-      <cPPNShaderMaterial ref={materialRef} side={THREE.DoubleSide} />
+      <cPPNShaderMaterial 
+        ref={materialRef} 
+        side={THREE.DoubleSide}
+        iTime={0}
+        iResolution={new THREE.Vector2(1, 1)}
+      />
     </mesh>
   );
 }
@@ -219,10 +229,7 @@ function ShaderBackground() {
 
 declare module '@react-three/fiber' {
   interface ThreeElements {
-    cPPNShaderMaterial: JSX.IntrinsicElements['shaderMaterial'] & {
-      iTime?: number;
-      iResolution?: THREE.Vector2;
-    };
+    cPPNShaderMaterial: any;
   }
 }
 
