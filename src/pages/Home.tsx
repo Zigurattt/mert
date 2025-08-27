@@ -52,107 +52,109 @@ const Home = () => {
 
 
   return (
-    <BeamsBackground intensity="strong">
-      {/* Hero Section */}
-      <section className="relative pt-20 pb-32 px-4">
-        <div className="container mx-auto text-center">
-          {/* Badge */}
-          <div className="inline-flex items-center px-4 py-2 bg-primary/10 border border-primary/20 rounded-full text-sm font-medium text-primary mb-8">
-            Türkiye'nin Avukat Bulma Platformu
-          </div>
-
-          {/* Main Heading */}
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
-            Doğru Avukatı Güvenle Bulun
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
-            Şehir, uzmanlık alanı ve deneyim yılına göre filtreleyip, size en uygun hukuk 
-            profesyoneline kolayca ulaşın. Şeffaf, objektif ve güvenli.
-          </p>
-
-          {/* Search Form */}
-          <SearchForm />
-
-          {/* Popular Searches */}
-          <div className="mt-8">
-            <p className="text-sm text-muted-foreground mb-4">
-              <strong>Popüler Aramalar:</strong>
-            </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {popularSearches.map((search) => (
-                <Button
-                  key={search}
-                  variant="ghost"
-                  size="sm"
-                  className="text-primary hover:bg-primary/10 border border-primary/20"
-                >
-                  {search}
-                </Button>
-              ))}
+    <BeamsBackground intensity="strong" className="min-h-screen">
+      <div className="relative">
+        {/* Hero Section */}
+        <section className="relative pt-20 pb-32 px-4">
+          <div className="container mx-auto text-center">
+            {/* Badge */}
+            <div className="inline-flex items-center px-4 py-2 bg-primary/10 border border-primary/20 rounded-full text-sm font-medium text-primary mb-8">
+              Türkiye'nin Avukat Bulma Platformu
             </div>
-          </div>
 
-          {/* AI Services Banner */}
-          <div className="mt-12">
-            <p className="text-sm text-muted-foreground mb-4">
-              <span className="inline-flex items-center">
-                🤖 <strong className="ml-2">Avukatlarımız İçin Yapay Zeka Araçlarımız:</strong>
-              </span>
+            {/* Main Heading */}
+            <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
+              Doğru Avukatı Güvenle Bulun
+            </h1>
+
+            {/* Subtitle */}
+            <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
+              Şehir, uzmanlık alanı ve deneyim yılına göre filtreleyip, size en uygun hukuk 
+              profesyoneline kolayca ulaşın. Şeffaf, objektif ve güvenli.
             </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {services.map((service) => (
-                <span
-                  key={service}
-                  className="inline-flex items-center px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm"
-                >
-                  {service}
+
+            {/* Search Form */}
+            <SearchForm />
+
+            {/* Popular Searches */}
+            <div className="mt-8">
+              <p className="text-sm text-muted-foreground mb-4">
+                <strong>Popüler Aramalar:</strong>
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {popularSearches.map((search) => (
+                  <Button
+                    key={search}
+                    variant="ghost"
+                    size="sm"
+                    className="text-primary hover:bg-primary/10 border border-primary/20"
+                  >
+                    {search}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* AI Services Banner */}
+            <div className="mt-12">
+              <p className="text-sm text-muted-foreground mb-4">
+                <span className="inline-flex items-center">
+                  🤖 <strong className="ml-2">Avukatlarımız İçin Yapay Zeka Araçlarımız:</strong>
                 </span>
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {services.map((service) => (
+                  <span
+                    key={service}
+                    className="inline-flex items-center px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm"
+                  >
+                    {service}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section className="py-20 px-4 bg-background/10 backdrop-blur-sm">
+          <div className="container mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
+                Platform Özelliklerimiz
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+                Avukatımdan platformu, hukuki ihtiyaçlarınızı karşılamak için tasarlanmış 
+                gelişmiş özelliklerle donatılmıştır.
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {features.map((feature, index) => (
+                <FeatureCard
+                  key={feature.title}
+                  icon={feature.icon}
+                  title={feature.title}
+                  description={feature.description}
+                  delay={index * 100}
+                />
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Features Section */}
-      <section className="py-20 px-4 bg-background/50">
-        <div className="container mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-              Platform Özelliklerimiz
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Avukatımdan platformu, hukuki ihtiyaçlarınızı karşılamak için tasarlanmış 
-              gelişmiş özelliklerle donatılmıştır.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {features.map((feature, index) => (
-              <FeatureCard
-                key={feature.title}
-                icon={feature.icon}
-                title={feature.title}
-                description={feature.description}
-                delay={index * 100}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+        {/* Platform Tabs Section */}
+        <PlatformTabs />
 
-      {/* Platform Tabs Section */}
-      <PlatformTabs />
+        {/* Pricing Section */}
+        <PricingSection />
 
-      {/* Pricing Section */}
-      <PricingSection />
+        {/* About Section */}
+        <AboutSection />
 
-      {/* About Section */}
-      <AboutSection />
-
-      {/* Blog Section */}
-      <BlogSection />
+        {/* Blog Section */}
+        <BlogSection />
+      </div>
     </BeamsBackground>
   );
 };

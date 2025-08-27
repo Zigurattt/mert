@@ -32,8 +32,8 @@ function createBeam(width: number, height: number): Beam {
         length: height * 2.5,
         angle: angle,
         speed: 0.8 + Math.random() * 1.5,
-        opacity: 0.25 + Math.random() * 0.35,
-        hue: 180 + Math.random() * 120,
+        opacity: 0.15 + Math.random() * 0.25,
+        hue: 0 + Math.random() * 60,
         pulse: Math.random() * Math.PI * 2,
         pulseSpeed: 0.03 + Math.random() * 0.04,
     };
@@ -50,9 +50,9 @@ export function BeamsBackground({
     const MINIMUM_BEAMS = 20;
 
     const opacityMap = {
-        subtle: 1.2,
-        medium: 1.5,
-        strong: 1.8,
+        subtle: 0.8,
+        medium: 1.0,
+        strong: 1.2,
     };
 
     useEffect(() => {
@@ -92,8 +92,8 @@ export function BeamsBackground({
                 (Math.random() - 0.5) * spacing * 0.5;
             beam.width = 120 + Math.random() * 140;
             beam.speed = 0.7 + Math.random() * 0.6;
-            beam.hue = 160 + (index * 140) / totalBeams;
-            beam.opacity = 0.3 + Math.random() * 0.2;
+            beam.hue = 210 + (index * 50) / totalBeams;
+            beam.opacity = 0.2 + Math.random() * 0.15;
             return beam;
         }
 
@@ -111,24 +111,24 @@ export function BeamsBackground({
             const gradient = ctx.createLinearGradient(0, 0, 0, beam.length);
 
             // Enhanced gradient with multiple color stops
-            gradient.addColorStop(0, `hsla(${beam.hue}, 90%, 70%, 0)`);
+            gradient.addColorStop(0, `hsla(${beam.hue}, 20%, 30%, 0)`);
             gradient.addColorStop(
                 0.1,
-                `hsla(${beam.hue}, 90%, 70%, ${pulsingOpacity * 0.7})`
+                `hsla(${beam.hue}, 20%, 30%, ${pulsingOpacity * 0.5})`
             );
             gradient.addColorStop(
                 0.4,
-                `hsla(${beam.hue}, 90%, 70%, ${pulsingOpacity})`
+                `hsla(${beam.hue}, 20%, 30%, ${pulsingOpacity})`
             );
             gradient.addColorStop(
                 0.6,
-                `hsla(${beam.hue}, 90%, 70%, ${pulsingOpacity})`
+                `hsla(${beam.hue}, 20%, 30%, ${pulsingOpacity})`
             );
             gradient.addColorStop(
                 0.9,
-                `hsla(${beam.hue}, 90%, 70%, ${pulsingOpacity * 0.7})`
+                `hsla(${beam.hue}, 20%, 30%, ${pulsingOpacity * 0.5})`
             );
-            gradient.addColorStop(1, `hsla(${beam.hue}, 90%, 70%, 0)`);
+            gradient.addColorStop(1, `hsla(${beam.hue}, 20%, 30%, 0)`);
 
             ctx.fillStyle = gradient;
             ctx.fillRect(-beam.width / 2, 0, beam.width, beam.length);
@@ -170,7 +170,7 @@ export function BeamsBackground({
     return (
         <div
             className={cn(
-                "relative min-h-screen w-full overflow-hidden bg-background",
+                "relative w-full overflow-hidden bg-gray-950",
                 className
             )}
         >
@@ -181,7 +181,7 @@ export function BeamsBackground({
             />
 
             <motion.div
-                className="absolute inset-0 bg-background/5"
+                className="absolute inset-0 bg-gray-950/10"
                 animate={{
                     opacity: [0.05, 0.15, 0.05],
                 }}
