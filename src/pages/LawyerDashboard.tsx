@@ -136,13 +136,11 @@ const LawyerDashboard = () => {
                     Avukat paneline erişmek için profilinizi tamamlayın
                   </p>
                 </div>
-                <Tabs value="profile" onValueChange={setActiveTab}>
-                  <TabsContent value="profile" className="mt-6">
-                    <LawyerProfileForm onSave={() => {
-                      fetchLawyerData();
-                    }} />
-                  </TabsContent>
-                </Tabs>
+                <div className="mt-6">
+                  <LawyerProfileForm onSave={() => {
+                    fetchLawyerData();
+                  }} />
+                </div>
               </div>
             </CardContent>
           </Card>
