@@ -18,6 +18,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { LawyerAvailability } from "@/components/LawyerAvailability";
 import { LawyerProfileForm } from "@/components/LawyerProfileForm";
+import LawyerServicesManager from "@/components/LawyerServicesManager";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate } from "react-router-dom";
 
@@ -414,41 +415,7 @@ const LawyerDashboard = () => {
           </TabsContent>
 
           <TabsContent value="services" className="mt-6">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle>Hizmetlerim</CardTitle>
-                  <CardDescription>
-                    Sunduğunuz hizmetleri yönetin
-                  </CardDescription>
-                </div>
-                <Button className="bg-primary hover:bg-primary/90">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Yeni Hizmet Ekle
-                </Button>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {mockData.services.map((service) => (
-                    <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
-                        <p className="font-medium">{service.name}</p>
-                        <p className="text-sm text-muted-foreground">Süre: {service.duration}</p>
-                      </div>
-                      <div className="flex items-center space-x-4">
-                        <p className="font-bold text-primary">{service.price}</p>
-                        <Badge variant={service.active ? "default" : "secondary"}>
-                          {service.active ? "Aktif" : "Pasif"}
-                        </Badge>
-                        <Button variant="outline" size="sm">
-                          Düzenle
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <LawyerServicesManager />
           </TabsContent>
 
           <TabsContent value="calendar" className="mt-6">
