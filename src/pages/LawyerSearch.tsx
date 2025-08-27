@@ -5,12 +5,29 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Search, Star, MapPin, User, Calendar, Phone, MessageSquare } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { 
+  Search, 
+  Star, 
+  MapPin, 
+  User, 
+  Calendar, 
+  Phone, 
+  MessageSquare, 
+  Filter,
+  GraduationCap,
+  Scale,
+  FileText,
+  Clock,
+  DollarSign,
+  Wifi,
+  FileImage
+} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { AppointmentBooking } from '@/components/AppointmentBooking';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 interface Lawyer {
   id: string;
@@ -35,6 +52,8 @@ const LawyerSearch: React.FC = () => {
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [loading, setLoading] = useState(true);
+  const [showAllFilters, setShowAllFilters] = useState(false);
+  const { toast } = useToast();
 
   const cities = [
     'İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Adana', 'Konya', 'Gaziantep'
@@ -62,49 +81,52 @@ const LawyerSearch: React.FC = () => {
 
       if (error) throw error;
 
-      // Mock data if no lawyers in database
+      // Enhanced mock data matching the design
       const mockLawyers: Lawyer[] = [
         {
           id: 'mock-1',
-          name: 'Av. Mehmet Demir',
-          specialization: 'Ceza Hukuku',
-          experience: 8,
+          name: 'Av. Ayşe Yılmaz',
+          specialization: 'Aile Hukuku',
+          experience: 12,
           location: 'İstanbul',
           bar_association: 'İstanbul Barosu',
-          university: 'İstanbul Üniversitesi',
-          completed_cases: 156,
-          price: 1500,
-          consultation_type: 'Görüşme',
+          university: 'İstanbul Üniversitesi Hukuk Fakültesi',
+          completed_cases: 152,
+          price: 2000,
+          consultation_type: 'Online Görüşme',
           status: 'available',
-          bio: 'Ceza hukuku alanında 8 yıllık deneyime sahip, başarılı dava geçmişi olan avukat.'
+          profile_image: '',
+          bio: 'Aile hukuku alanında 12 yıllık deneyime sahip, başarılı dava geçmişi olan avukat.'
         },
         {
           id: 'mock-2',
-          name: 'Av. Ayşe Kaya',
-          specialization: 'Aile Hukuku',
-          experience: 12,
+          name: 'Av. Mehmet Kaya',
+          specialization: 'Ceza Hukuku',
+          experience: 8,
           location: 'Ankara',
           bar_association: 'Ankara Barosu',
-          university: 'Ankara Üniversitesi',
-          completed_cases: 234,
-          price: 2000,
-          consultation_type: 'Görüşme',
-          status: 'available',
-          bio: 'Aile hukuku ve boşanma davalarında uzman, müvekkillerine kapsamlı hukuki destek sağlar.'
+          university: 'Ankara Üniversitesi Hukuk Fakültesi',
+          completed_cases: 89,
+          price: 1200,
+          consultation_type: 'Yalnızca Ofiste',
+          status: 'busy',
+          profile_image: '',
+          bio: 'Ceza hukuku ve bilişim suçları alanında uzman, 8 yıllık tecrübe.'
         },
         {
           id: 'mock-3',
-          name: 'Av. Fatma Öztürk',
-          specialization: 'İş Hukuku',
-          experience: 6,
+          name: 'Av. Fatma Demir',
+          specialization: 'Ticaret Hukuku',
+          experience: 15,
           location: 'İzmir',
           bar_association: 'İzmir Barosu',
-          university: 'Ege Üniversitesi',
-          completed_cases: 89,
-          price: 1200,
-          consultation_type: 'Görüşme',
+          university: 'Dokuz Eylül Üniversitesi Hukuk Fakültesi',
+          completed_cases: 210,
+          price: 3000,
+          consultation_type: 'Online Görüşme',
           status: 'available',
-          bio: 'İş hukuku ve sosyal güvenlik konularında deneyimli, çalışan hakları savunucusu.'
+          profile_image: '',
+          bio: 'Şirketler hukuku ve ticaret hukuku alanında 15 yıllık deneyim.'
         }
       ];
 
@@ -159,185 +181,235 @@ const LawyerSearch: React.FC = () => {
       <Header />
       <div className="container mx-auto px-4 py-8">
         {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Avukat Ara & Randevu Al
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-foreground mb-4">
+            Avukat Arama Sonuçları
           </h1>
-          <p className="text-muted-foreground">
-            İhtiyacınıza uygun avukatı bulun ve hemen randevu alın
+          <p className="text-muted-foreground text-lg">
+            Kriterlerinize uygun hukuk profesyonellerini keşfedin.
           </p>
         </div>
 
         {/* Search Filters */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Search className="h-5 w-5" />
-              Avukat Arama Filtreleri
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Arama</label>
-                <Input
-                  placeholder="Avukat adı veya uzmanlık..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Uzmanlık Alanı</label>
-                <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Uzmanlık seçin" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tüm Uzmanlıklar</SelectItem>
-                    {specializations.map(spec => (
-                      <SelectItem key={spec} value={spec}>{spec}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Şehir</label>
-                <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Şehir seçin" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tüm Şehirler</SelectItem>
-                    {cities.map(city => (
-                      <SelectItem key={city} value={city}>{city}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex items-end">
-                <Button 
-                  onClick={filterLawyers}
-                  className="w-full"
-                >
-                  <Search className="h-4 w-4 mr-2" />
-                  Ara
-                </Button>
-              </div>
+        <div className="mb-8">
+          <div className="flex flex-col md:flex-row gap-4 items-end">
+            {/* Specialization Filter */}
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-sm font-medium mb-2 block">Uzmanlık Alanı</label>
+              <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tümü" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tümü</SelectItem>
+                  {specializations.map(spec => (
+                    <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Lawyers List */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-semibold">
-              Bulunan Avukatlar ({filteredLawyers.length})
-            </h2>
+            {/* City Filter */}
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-sm font-medium mb-2 block">Şehir</label>
+              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tümü" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tümü</SelectItem>
+                  {cities.map(city => (
+                    <SelectItem key={city} value={city}>{city}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Filter Buttons */}
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowAllFilters(!showAllFilters)}
+                className="flex items-center gap-2"
+              >
+                <Filter className="h-4 w-4" />
+                Tüm Filtreler
+              </Button>
+              <Button 
+                onClick={filterLawyers}
+                className="bg-yellow-500 hover:bg-yellow-600 text-white px-8"
+              >
+                <Filter className="h-4 w-4 mr-2" />
+                Filtrele
+              </Button>
+            </div>
           </div>
+        </div>
 
+        {/* Lawyers Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredLawyers.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-12">
-                <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                <p className="text-muted-foreground">Arama kriterlerinize uygun avukat bulunamadı.</p>
-                <Button 
-                  onClick={() => {
-                    setSearchTerm('');
-                    setSelectedSpecialization('all');
-                    setSelectedLocation('all');
-                  }}
-                  variant="outline"
-                  className="mt-4"
-                >
-                  Filtreleri Temizle
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="col-span-full">
+              <Card>
+                <CardContent className="text-center py-12">
+                  <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <p className="text-muted-foreground">Arama kriterlerinize uygun avukat bulunamadı.</p>
+                  <Button 
+                    onClick={() => {
+                      setSearchTerm('');
+                      setSelectedSpecialization('all');
+                      setSelectedLocation('all');
+                    }}
+                    variant="outline"
+                    className="mt-4"
+                  >
+                    Filtreleri Temizle
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
           ) : (
-            <div className="grid gap-6">
-              {filteredLawyers.map((lawyer) => (
-                <Card key={lawyer.id} className="overflow-hidden">
-                  <CardContent className="p-6">
-                    <div className="flex flex-col lg:flex-row gap-6">
-                      {/* Lawyer Info */}
-                      <div className="flex-1 space-y-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-4">
-                            <div className="h-16 w-16 bg-primary/20 rounded-full flex items-center justify-center">
-                              <User className="h-8 w-8 text-primary" />
-                            </div>
-                            <div>
-                              <h3 className="text-xl font-semibold">{lawyer.name}</h3>
-                              <p className="text-muted-foreground">{lawyer.bar_association}</p>
-                              <div className="flex items-center gap-2 mt-1">
-                                <Badge variant="outline">{lawyer.specialization}</Badge>
-                                <Badge variant={lawyer.status === 'available' ? 'default' : 'secondary'}>
-                                  {lawyer.status === 'available' ? 'Müsait' : 'Meşgul'}
-                                </Badge>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-2xl font-bold text-primary">{lawyer.price} TL</p>
-                            <p className="text-sm text-muted-foreground">{lawyer.consultation_type}</p>
-                          </div>
-                        </div>
+            filteredLawyers.map((lawyer) => (
+              <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                <CardContent className="p-6 space-y-4">
+                  {/* Lawyer Header */}
+                  <div className="flex items-start gap-4">
+                    <Avatar className="w-16 h-16">
+                      <AvatarImage src={lawyer.profile_image} />
+                      <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
+                        {lawyer.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg">{lawyer.name}</h3>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Clock className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">{lawyer.location}</span>
+                      </div>
+                      <Badge 
+                        className={`mt-2 ${
+                          lawyer.status === 'available' 
+                            ? 'bg-green-100 text-green-800 border-green-200' 
+                            : 'bg-yellow-100 text-yellow-800 border-yellow-200'
+                        }`}
+                        variant="outline"
+                      >
+                        {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
+                      </Badge>
+                    </div>
+                  </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                          <div className="flex items-center gap-2">
-                            <Star className="h-4 w-4 text-muted-foreground" />
-                            <span>{lawyer.experience} yıl deneyim</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-muted-foreground" />
-                            <span>{lawyer.location}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-muted-foreground" />
-                            <span>{lawyer.completed_cases} tamamlanan dava</span>
-                          </div>
-                        </div>
+                  {/* Credentials */}
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-2">
+                      <Scale className="h-4 w-4 text-muted-foreground mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium">Kayıtlı Olduğu Baro</p>
+                        <p className="text-sm text-muted-foreground">{lawyer.bar_association}</p>
+                      </div>
+                    </div>
 
-                        {lawyer.bio && (
-                          <p className="text-muted-foreground">{lawyer.bio}</p>
-                        )}
+                    <div className="flex items-start gap-2">
+                      <GraduationCap className="h-4 w-4 text-muted-foreground mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium">Mezun Olduğu Üniversite</p>
+                        <p className="text-sm text-muted-foreground">{lawyer.university}</p>
+                      </div>
+                    </div>
 
-                        <div className="flex items-center gap-3">
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button className="flex-1 max-w-xs">
-                                <Calendar className="h-4 w-4 mr-2" />
-                                Randevu Al
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                              <DialogHeader>
-                                <DialogTitle>
-                                  {lawyer.name} ile Randevu Al
-                                </DialogTitle>
-                              </DialogHeader>
-                              <AppointmentBooking lawyer={lawyer} />
-                            </DialogContent>
-                          </Dialog>
-                          
-                          <Button variant="outline">
-                            <MessageSquare className="h-4 w-4 mr-2" />
-                            Mesaj Gönder
-                          </Button>
-                          
-                          <Button variant="outline" size="icon">
-                            <Phone className="h-4 w-4" />
-                          </Button>
+                    <div className="flex items-start gap-2">
+                      <FileText className="h-4 w-4 text-muted-foreground mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium">Tamamlanan Dava Sayısı</p>
+                        <p className="text-sm text-muted-foreground">{lawyer.completed_cases}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-2">
+                      <Star className="h-4 w-4 text-muted-foreground mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium">Uzmanlık Alanları</p>
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          <Badge variant="secondary" className="text-xs">
+                            {lawyer.specialization}
+                          </Badge>
+                          {lawyer.specialization === 'Aile Hukuku' && (
+                            <Badge variant="secondary" className="text-xs">Miras Hukuku</Badge>
+                          )}
+                          {lawyer.specialization === 'Ceza Hukuku' && (
+                            <Badge variant="secondary" className="text-xs">Bilişim Hukuku</Badge>
+                          )}
+                          {lawyer.specialization === 'Ticaret Hukuku' && (
+                            <Badge variant="secondary" className="text-xs">Şirketler Hukuku</Badge>
+                          )}
                         </div>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                  </div>
+
+                  {/* Pricing & Services */}
+                  <div className="border-t pt-4">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <p className="text-sm font-medium">Ücret & Çalışma Modeli</p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-lg font-bold text-primary">Danışmanlık: {lawyer.price} TL</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                          {lawyer.consultation_type === 'Online Görüşme' ? (
+                            <>
+                              <Wifi className="h-4 w-4" />
+                              Online Görüşme
+                            </>
+                          ) : (
+                            <>
+                              <FileImage className="h-4 w-4" />
+                              Yalnızca Ofiste
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button 
+                        variant="outline" 
+                        className="bg-yellow-500 hover:bg-yellow-600 text-white border-yellow-500"
+                      >
+                        <MessageSquare className="h-4 w-4 mr-2" />
+                        Mesaj Gönder
+                      </Button>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button 
+                            className="bg-primary hover:bg-primary/90"
+                            disabled={lawyer.status !== 'available'}
+                          >
+                            <Calendar className="h-4 w-4 mr-2" />
+                            Randevu Al
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                          <DialogHeader>
+                            <DialogTitle>
+                              {lawyer.name} ile Randevu Al
+                            </DialogTitle>
+                          </DialogHeader>
+                          <AppointmentBooking lawyer={lawyer} />
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
           )}
         </div>
       </div>
