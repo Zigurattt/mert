@@ -60,6 +60,7 @@ interface CalendarIntegration {
 }
 
 const HOUR_SLOTS = Array.from({ length: 13 }, (_, i) => 7 + i); // 7:00 to 19:00
+const SLOT_HEIGHT = 80; // Height per hour slot
 
 const EVENT_TYPES = [
   { id: 'hearing', label: 'Duruşma', color: 'bg-red-500', icon: Scale },
@@ -132,6 +133,9 @@ const LawyerCalendar: React.FC = () => {
   const [editingEvent, setEditingEvent] = useState<LegalEvent | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<LegalEvent | null>(null);
   const [isEventDetailOpen, setIsEventDetailOpen] = useState(false);
+  const [isConflictDialogOpen, setIsConflictDialogOpen] = useState(false);
+  const [conflictingEvent, setConflictingEvent] = useState<LegalEvent | null>(null);
+  const [pendingConfirmEvent, setPendingConfirmEvent] = useState<LegalEvent | null>(null);
 
   const [newEvent, setNewEvent] = useState<Partial<LegalEvent>>({
     title: '',
@@ -145,6 +149,64 @@ const LawyerCalendar: React.FC = () => {
   });
 
   const { toast } = useToast();
+
+  // Helper functions for event duration and positioning
+  const calculateEventHeight = (startTime: string, endTime: string) => {
+    const start = parseFloat(startTime.replace(':', '.'));
+    const end = parseFloat(endTime.replace(':', '.'));
+    const duration = end - start;
+    return Math.max(duration * SLOT_HEIGHT, 40); // Minimum 40px height
+  };
+
+  const calculateEventTop = (startTime: string, hour: number) => {
+    const eventStartHour = parseFloat(startTime.replace(':', '.'));
+    const minutes = (eventStartHour - hour) * 60;
+    return Math.max(minutes * (SLOT_HEIGHT / 60), 0);
+  };
+
+  const checkTimeConflict = (newEvent: LegalEvent, existingEvents: LegalEvent[]): LegalEvent | null => {
+    for (const event of existingEvents) {
+      if (event.id === newEvent.id) continue;
+      if (!isSameDay(event.date, newEvent.date)) continue;
+
+      const newStart = parseFloat(newEvent.startTime.replace(':', '.'));
+      const newEnd = parseFloat(newEvent.endTime.replace(':', '.'));
+      const existingStart = parseFloat(event.startTime.replace(':', '.'));
+      const existingEnd = parseFloat(event.endTime.replace(':', '.'));
+
+      // Check for overlap
+      if ((newStart < existingEnd && newEnd > existingStart)) {
+        return event;
+      }
+    }
+    return null;
+  };
+
+  const handleConfirmWithConflict = (eventToConfirm: LegalEvent) => {
+    const conflict = checkTimeConflict(eventToConfirm, events);
+    
+    if (conflict) {
+      setConflictingEvent(conflict);
+      setPendingConfirmEvent(eventToConfirm);
+      setIsConflictDialogOpen(true);
+    } else {
+      handleStatusChange(eventToConfirm.id, 'confirmed');
+    }
+  };
+
+  const handleForceConfirm = () => {
+    if (pendingConfirmEvent) {
+      handleStatusChange(pendingConfirmEvent.id, 'confirmed');
+      setIsConflictDialogOpen(false);
+      setPendingConfirmEvent(null);
+      setConflictingEvent(null);
+      
+      toast({
+        title: "Etkinlik onaylandı",
+        description: "Çakışan etkinliğe rağmen etkinlik onaylandı.",
+      });
+    }
+  };
 
   const getWeekDays = () => {
     const start = startOfWeek(currentDate, { weekStartsOn: 1 });
@@ -347,71 +409,120 @@ const LawyerCalendar: React.FC = () => {
 
                 {/* Week Grid */}
                 <div className="relative">
-                  {HOUR_SLOTS.map((hour) => (
-                    <div key={hour} className="grid grid-cols-8 gap-1 border-b border-border/50 min-h-[60px]">
-                      <div className="text-xs text-muted-foreground py-1">
-                        {hour.toString().padStart(2, '0')}:00
-                      </div>
-                      {getWeekDays().map((day) => {
-                        const dayEvents = getEventsForDate(day).filter(event => {
-                          const eventHour = parseInt(event.startTime.split(':')[0]);
-                          return eventHour === hour;
-                        });
+                  {HOUR_SLOTS.map((hour) => {
+                    // Check if this hour has any events starting
+                    const hasEvents = getWeekDays().some(day => 
+                      getEventsForDate(day).some(event => {
+                        const eventStartHour = parseInt(event.startTime.split(':')[0]);
+                        return eventStartHour === hour;
+                      })
+                    );
 
-                        return (
-                          <div key={`${day.getTime()}-${hour}`} className="relative min-h-[60px] border-r border-border/50">
-                            {dayEvents.map((event) => {
-                              const typeInfo = getEventTypeInfo(event.type);
-                              const TypeIcon = typeInfo.icon;
-                              
-                              return (
-                                <div
-                                  key={event.id}
-                                  className={cn(
-                                    "absolute inset-x-1 top-1 p-2 rounded-md text-xs cursor-pointer border-l-4 shadow-sm",
-                                    typeInfo.color,
-                                    "text-white min-h-[50px] backdrop-blur-sm",
-                                    event.priority === 'urgent' && "ring-2 ring-red-300 ring-opacity-50",
-                                    event.priority === 'high' && "ring-1 ring-orange-200",
-                                    "hover:shadow-md transition-all duration-200"
-                                  )}
-                                  style={{ 
-                                    backgroundColor: typeInfo.color.replace('bg-', '').includes('red') ? '#dc2626' :
-                                                   typeInfo.color.replace('bg-', '').includes('yellow') ? '#ca8a04' :
-                                                   typeInfo.color.replace('bg-', '').includes('blue') ? '#2563eb' :
-                                                   typeInfo.color.replace('bg-', '').includes('green') ? '#16a34a' :
-                                                   typeInfo.color.replace('bg-', '').includes('purple') ? '#9333ea' :
-                                                   typeInfo.color.replace('bg-', '').includes('orange') ? '#ea580c' : '#6b7280',
-                                    opacity: 0.9
-                                  }}
-                                  onClick={() => {
-                                    setSelectedEvent(event);
-                                    setIsEventDetailOpen(true);
-                                  }}
-                                >
-                                  <div className="flex items-start space-x-2">
-                                    <TypeIcon className="w-4 h-4 mt-0.5 flex-shrink-0 text-white" />
-                                    <div className="flex-1 min-w-0">
-                                      <p className="font-semibold truncate text-white">{event.title}</p>
-                                      <p className="text-xs text-white/90 truncate">
-                                        {event.startTime} - {event.endTime}
-                                      </p>
-                                      {event.caseNumber && (
-                                        <p className="text-xs text-white/80 font-medium">{event.caseNumber}</p>
-                                      )}
-                                      {event.clientName && (
-                                        <p className="text-xs text-white/75 truncate">{event.clientName}</p>
+                    return (
+                      <div 
+                        key={hour} 
+                        className={cn(
+                          "grid grid-cols-8 gap-1 border-b border-border/50",
+                          hasEvents ? "min-h-[80px]" : "min-h-[40px]" // Compress empty slots
+                        )}
+                        style={{ height: hasEvents ? `${SLOT_HEIGHT}px` : '40px' }}
+                      >
+                        <div className="text-xs text-muted-foreground py-1">
+                          {hour.toString().padStart(2, '0')}:00
+                        </div>
+                        {getWeekDays().map((day) => {
+                          const dayEvents = getEventsForDate(day).filter(event => {
+                            const eventStartHour = parseInt(event.startTime.split(':')[0]);
+                            return eventStartHour === hour;
+                          });
+
+                          return (
+                            <div 
+                              key={`${day.getTime()}-${hour}`} 
+                              className="relative border-r border-border/50"
+                              style={{ height: hasEvents ? `${SLOT_HEIGHT}px` : '40px' }}
+                            >
+                              {dayEvents.map((event) => {
+                                const typeInfo = getEventTypeInfo(event.type);
+                                const TypeIcon = typeInfo.icon;
+                                const eventHeight = calculateEventHeight(event.startTime, event.endTime);
+                                const eventTop = calculateEventTop(event.startTime, hour);
+                                
+                                return (
+                                  <div
+                                    key={event.id}
+                                    className={cn(
+                                      "absolute inset-x-1 p-2 rounded-md text-xs cursor-pointer border-l-4 shadow-md z-10",
+                                      "text-white backdrop-blur-sm overflow-hidden",
+                                      event.priority === 'urgent' && "ring-2 ring-red-300 ring-opacity-60 animate-pulse",
+                                      event.priority === 'high' && "ring-1 ring-orange-200",
+                                      "hover:shadow-lg hover:z-20 transition-all duration-200 hover:scale-105"
+                                    )}
+                                    style={{ 
+                                      backgroundColor: typeInfo.color.replace('bg-', '').includes('red') ? '#dc2626' :
+                                                     typeInfo.color.replace('bg-', '').includes('yellow') ? '#ca8a04' :
+                                                     typeInfo.color.replace('bg-', '').includes('blue') ? '#2563eb' :
+                                                     typeInfo.color.replace('bg-', '').includes('green') ? '#16a34a' :
+                                                     typeInfo.color.replace('bg-', '').includes('purple') ? '#9333ea' :
+                                                     typeInfo.color.replace('bg-', '').includes('orange') ? '#ea580c' : '#6b7280',
+                                      opacity: 0.92,
+                                      height: `${eventHeight}px`,
+                                      top: `${eventTop}px`,
+                                      minHeight: '60px'
+                                    }}
+                                    onClick={() => {
+                                      setSelectedEvent(event);
+                                      setIsEventDetailOpen(true);
+                                    }}
+                                  >
+                                    <div className="flex flex-col h-full">
+                                      <div className="flex items-start space-x-2 mb-1">
+                                        <TypeIcon className="w-4 h-4 flex-shrink-0 text-white" />
+                                        <div className="flex-1 min-w-0">
+                                          <p className="font-bold text-white text-sm leading-tight truncate">
+                                            {event.title}
+                                          </p>
+                                        </div>
+                                      </div>
+                                      
+                                      <div className="flex-1 space-y-1">
+                                        <p className="text-xs text-white/95 font-medium">
+                                          {event.startTime} - {event.endTime}
+                                        </p>
+                                        {event.caseNumber && (
+                                          <p className="text-xs text-white/90 font-semibold bg-white/20 px-1 rounded">
+                                            {event.caseNumber}
+                                          </p>
+                                        )}
+                                        {event.clientName && (
+                                          <p className="text-xs text-white/85 truncate">
+                                            👤 {event.clientName}
+                                          </p>
+                                        )}
+                                        {event.location && (
+                                          <p className="text-xs text-white/80 truncate">
+                                            📍 {event.location}
+                                          </p>
+                                        )}
+                                      </div>
+                                      
+                                      {event.status === 'pending' && (
+                                        <div className="mt-1">
+                                          <Badge className="bg-yellow-500 text-xs px-1 py-0">
+                                            ONAY BEKLİYOR
+                                          </Badge>
+                                        </div>
                                       )}
                                     </div>
                                   </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
+                                );
+                              })}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </CardContent>
@@ -494,7 +605,7 @@ const LawyerCalendar: React.FC = () => {
                               size="sm"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleStatusChange(event.id, 'confirmed');
+                                handleConfirmWithConflict(event);
                               }}
                               className="h-6 text-xs bg-green-500 hover:bg-green-600 px-2"
                             >
@@ -1014,6 +1125,83 @@ const LawyerCalendar: React.FC = () => {
               </div>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Conflict Resolution Dialog */}
+      <Dialog open={isConflictDialogOpen} onOpenChange={setIsConflictDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <AlertTriangle className="w-5 h-5 text-red-500" />
+              <span>Zaman Çakışması Tespit Edildi!</span>
+            </DialogTitle>
+            <DialogDescription>
+              Bu etkinlikle çakışan başka bir etkinlik bulundu.
+            </DialogDescription>
+          </DialogHeader>
+
+          {pendingConfirmEvent && conflictingEvent && (
+            <div className="space-y-4">
+              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="font-medium text-sm text-yellow-800 mb-2">
+                  ⚠️ Onaylamak istediğiniz etkinlik:
+                </p>
+                <div className="text-sm">
+                  <p className="font-semibold">{pendingConfirmEvent.title}</p>
+                  <p className="text-muted-foreground">
+                    {format(pendingConfirmEvent.date, 'dd MMM yyyy', { locale: tr })} - 
+                    {pendingConfirmEvent.startTime} / {pendingConfirmEvent.endTime}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                <p className="font-medium text-sm text-red-800 mb-2">
+                  🚫 Çakışan etkinlik:
+                </p>
+                <div className="text-sm">
+                  <p className="font-semibold">{conflictingEvent.title}</p>
+                  <p className="text-muted-foreground">
+                    {format(conflictingEvent.date, 'dd MMM yyyy', { locale: tr })} - 
+                    {conflictingEvent.startTime} / {conflictingEvent.endTime}
+                  </p>
+                  {conflictingEvent.clientName && (
+                    <p className="text-muted-foreground">
+                      Müvekkil: {conflictingEvent.clientName}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex space-x-2">
+                <Button
+                  onClick={handleForceConfirm}
+                  variant="destructive"
+                  className="flex-1"
+                >
+                  <CheckCircle className="w-4 h-4 mr-1" />
+                  Yine de Onayla
+                </Button>
+                <Button
+                  onClick={() => {
+                    setIsConflictDialogOpen(false);
+                    setPendingConfirmEvent(null);
+                    setConflictingEvent(null);
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  <XCircle className="w-4 h-4 mr-1" />
+                  İptal Et
+                </Button>
+              </div>
+
+              <div className="text-xs text-muted-foreground text-center">
+                💡 <strong>Öneri:</strong> Çakışan etkinlikleri farklı saatlere erteleyin
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
