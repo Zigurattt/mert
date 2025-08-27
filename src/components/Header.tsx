@@ -39,12 +39,12 @@ const Header = () => {
             >
               Blog
             </Link>
-            <Link 
-              to="/abonelik-paketleri" 
+            <a 
+              href="/#pricing" 
               className="text-foreground hover:text-primary transition-colors"
             >
               Fiyatlar
-            </Link>
+            </a>
           </nav>
 
           {/* Auth Section */}

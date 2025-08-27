@@ -28,7 +28,7 @@ const PricingSection = () => {
     {
       name: "Profesyonel",
       description: "Büyüyen bürolar ve daha fazla müvekkile ulaşmak isteyenler için.",
-      price: "4.999₺",
+      price: "2.999₺",
       period: "/ay",
       originalPrice: undefined,
       discount: undefined,
@@ -47,7 +47,7 @@ const PricingSection = () => {
     {
       name: "Premium",
       description: "Tüm özelliklere sınırsız erişim ve maksimum görünürlük.",
-      price: "9.999₺",
+      price: "4.999₺",
       period: "/ay",
       originalPrice: undefined,
       discount: undefined,
@@ -102,10 +102,10 @@ const PricingSection = () => {
     {
       name: "Profesyonel",
       description: "Büyüyen bürolar ve daha fazla müvekkile ulaşmak isteyenler için.",
-      price: "49.990₺",
+      price: "29.990₺",
       period: "/yıl",
-      originalPrice: "59.988₺",
-      discount: "10.000 TL tasarruf!",
+      originalPrice: "35.988₺",
+      discount: undefined,
       isPopular: true,
       features: [
         "Temel Paketteki her şey",
@@ -121,10 +121,10 @@ const PricingSection = () => {
     {
       name: "Premium",
       description: "Tüm özelliklere sınırsız erişim ve maksimum görünürlük.",
-      price: "99.990₺",
+      price: "49.990₺",
       period: "/yıl",
-      originalPrice: "119.988₺",
-      discount: "20.000 TL tasarruf!",
+      originalPrice: "59.988₺",
+      discount: undefined,
       features: [
         "Profesyonel Paketteki her şey",
         "Sınırsız hizmet listeleme",
@@ -156,7 +156,7 @@ const PricingSection = () => {
   const currentPlans = isYearly ? yearlyPlans : monthlyPlans;
 
   return (
-    <section className="py-16 px-4">
+    <section id="pricing" className="py-16 px-4">
       <div className="container mx-auto">
         <div className="text-center mb-12">
           <div className="flex items-center justify-center gap-2 mb-4">
@@ -177,11 +177,6 @@ const PricingSection = () => {
               >
                 Yıllık
               </Button>
-              {isYearly && (
-                <Badge className="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground px-2 py-1 text-xs animate-pulse">
-                  Tasarruf Edin
-                </Badge>
-              )}
             </div>
           </div>
         </div>
