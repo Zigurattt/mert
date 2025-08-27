@@ -149,7 +149,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onTabChange, activeTab }) =
               <p className="font-medium">Yeni Talepleri</p>
               <p className="font-medium">Görüntüle</p>
               {newRequests.filter(r => r.status === 'new').length > 0 && (
-                <Badge className="mt-2 bg-red-500">
+                <Badge className="mt-2 bg-red-500 animate-pulse">
                   {newRequests.filter(r => r.status === 'new').length} yeni
                 </Badge>
               )}
@@ -163,6 +163,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onTabChange, activeTab }) =
                 <Calendar className="w-6 h-6 text-white" />
               </div>
               <p className="font-medium">Takvimi Aç</p>
+              <p className="text-xs text-muted-foreground mt-1">Dava takviminizi yönetin</p>
             </div>
             
             <div 
@@ -174,6 +175,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onTabChange, activeTab }) =
               </div>
               <p className="font-medium">Profilini</p>
               <p className="font-medium">Düzenle</p>
+              <p className="text-xs text-muted-foreground mt-1">Bilgilerinizi güncelleyin</p>
             </div>
             
             <div 
@@ -185,6 +187,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onTabChange, activeTab }) =
               </div>
               <p className="font-medium">Ücretleri</p>
               <p className="font-medium">Yönet</p>
+              <p className="text-xs text-muted-foreground mt-1">Gelir ve hizmet ücretleri</p>
             </div>
           </div>
         </CardContent>

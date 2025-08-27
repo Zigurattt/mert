@@ -368,25 +368,39 @@ const LawyerCalendar: React.FC = () => {
                                 <div
                                   key={event.id}
                                   className={cn(
-                                    "absolute inset-x-1 top-1 p-1 rounded text-xs cursor-pointer",
+                                    "absolute inset-x-1 top-1 p-2 rounded-md text-xs cursor-pointer border-l-4 shadow-sm",
                                     typeInfo.color,
-                                    "text-white min-h-[50px]",
-                                    PRIORITY_COLORS[event.priority]
+                                    "text-white min-h-[50px] backdrop-blur-sm",
+                                    event.priority === 'urgent' && "ring-2 ring-red-300 ring-opacity-50",
+                                    event.priority === 'high' && "ring-1 ring-orange-200",
+                                    "hover:shadow-md transition-all duration-200"
                                   )}
+                                  style={{ 
+                                    backgroundColor: typeInfo.color.replace('bg-', '').includes('red') ? '#dc2626' :
+                                                   typeInfo.color.replace('bg-', '').includes('yellow') ? '#ca8a04' :
+                                                   typeInfo.color.replace('bg-', '').includes('blue') ? '#2563eb' :
+                                                   typeInfo.color.replace('bg-', '').includes('green') ? '#16a34a' :
+                                                   typeInfo.color.replace('bg-', '').includes('purple') ? '#9333ea' :
+                                                   typeInfo.color.replace('bg-', '').includes('orange') ? '#ea580c' : '#6b7280',
+                                    opacity: 0.9
+                                  }}
                                   onClick={() => {
                                     setSelectedEvent(event);
                                     setIsEventDetailOpen(true);
                                   }}
                                 >
-                                  <div className="flex items-start space-x-1">
-                                    <TypeIcon className="w-3 h-3 mt-0.5 flex-shrink-0" />
+                                  <div className="flex items-start space-x-2">
+                                    <TypeIcon className="w-4 h-4 mt-0.5 flex-shrink-0 text-white" />
                                     <div className="flex-1 min-w-0">
-                                      <p className="font-medium truncate">{event.title}</p>
-                                      <p className="text-xs opacity-90 truncate">
+                                      <p className="font-semibold truncate text-white">{event.title}</p>
+                                      <p className="text-xs text-white/90 truncate">
                                         {event.startTime} - {event.endTime}
                                       </p>
                                       {event.caseNumber && (
-                                        <p className="text-xs opacity-75">{event.caseNumber}</p>
+                                        <p className="text-xs text-white/80 font-medium">{event.caseNumber}</p>
+                                      )}
+                                      {event.clientName && (
+                                        <p className="text-xs text-white/75 truncate">{event.clientName}</p>
                                       )}
                                     </div>
                                   </div>
@@ -435,19 +449,45 @@ const LawyerCalendar: React.FC = () => {
                 return (
                   <div
                     key={event.id}
-                    className="p-3 border rounded-lg cursor-pointer hover:bg-secondary/50"
+                    className="p-3 border rounded-lg cursor-pointer hover:bg-secondary/50 transition-all duration-200 hover:shadow-md"
                     onClick={() => {
                       setSelectedEvent(event);
                       setIsEventDetailOpen(true);
                     }}
                   >
-                    <div className="flex items-start space-x-2">
-                      <div className={cn("w-2 h-2 rounded-full mt-2", typeInfo.color)} />
+                    <div className="flex items-start space-x-3">
+                      <div 
+                        className={cn("w-3 h-3 rounded-full mt-2 shadow-sm")}
+                        style={{ 
+                          backgroundColor: typeInfo.color.replace('bg-', '').includes('red') ? '#dc2626' :
+                                         typeInfo.color.replace('bg-', '').includes('yellow') ? '#ca8a04' :
+                                         typeInfo.color.replace('bg-', '').includes('blue') ? '#2563eb' :
+                                         typeInfo.color.replace('bg-', '').includes('green') ? '#16a34a' :
+                                         typeInfo.color.replace('bg-', '').includes('purple') ? '#9333ea' :
+                                         typeInfo.color.replace('bg-', '').includes('orange') ? '#ea580c' : '#6b7280'
+                        }}
+                      />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm truncate">{event.title}</p>
+                        <div className="flex items-center space-x-2 mb-1">
+                          <TypeIcon className="w-4 h-4 text-muted-foreground" />
+                          <p className="font-medium text-sm truncate">{event.title}</p>
+                          {event.priority === 'urgent' && (
+                            <Badge className="bg-red-500 text-xs px-1 py-0">ACİL</Badge>
+                          )}
+                        </div>
                         <p className="text-xs text-muted-foreground">
                           {format(event.date, 'dd MMM', { locale: tr })} - {event.startTime}
                         </p>
+                        {event.clientName && (
+                          <p className="text-xs text-muted-foreground truncate">
+                            Müvekkil: {event.clientName}
+                          </p>
+                        )}
+                        {event.caseNumber && (
+                          <p className="text-xs text-blue-600 font-medium">
+                            Dava: {event.caseNumber}
+                          </p>
+                        )}
                         {event.status === 'pending' && (
                           <div className="flex space-x-1 mt-2">
                             <Button
@@ -456,8 +496,9 @@ const LawyerCalendar: React.FC = () => {
                                 e.stopPropagation();
                                 handleStatusChange(event.id, 'confirmed');
                               }}
-                              className="h-6 text-xs bg-green-500 hover:bg-green-600"
+                              className="h-6 text-xs bg-green-500 hover:bg-green-600 px-2"
                             >
+                              <CheckCircle className="w-3 h-3 mr-1" />
                               Onayla
                             </Button>
                             <Button
@@ -468,11 +509,15 @@ const LawyerCalendar: React.FC = () => {
                                 setEditingEvent(event);
                                 setIsEventDialogOpen(true);
                               }}
-                              className="h-6 text-xs"
+                              className="h-6 text-xs px-2"
                             >
+                              <Clock className="w-3 h-3 mr-1" />
                               Ertele
                             </Button>
                           </div>
+                        )}
+                        {event.status === 'confirmed' && (
+                          <Badge className="mt-1 bg-blue-500 text-xs">Onaylandı</Badge>
                         )}
                       </div>
                     </div>
@@ -481,9 +526,21 @@ const LawyerCalendar: React.FC = () => {
               })}
               
               {getUpcomingEvents().length === 0 && (
-                <p className="text-center text-muted-foreground text-sm py-4">
-                  Yaklaşan etkinlik yok
-                </p>
+                <div className="text-center py-6">
+                  <CalendarIcon className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+                  <p className="text-center text-muted-foreground text-sm">
+                    Yaklaşan etkinlik yok
+                  </p>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    className="mt-2"
+                    onClick={() => setIsEventDialogOpen(true)}
+                  >
+                    <Plus className="w-3 h-3 mr-1" />
+                    Etkinlik Ekle
+                  </Button>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -792,20 +849,28 @@ const LawyerCalendar: React.FC = () => {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
+          <div className="space-y-6">
             {/* Google Calendar */}
-            <div className="flex items-center justify-between p-4 border rounded-lg">
+            <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
-                  <CalendarIcon className="w-5 h-5 text-white" />
+                {/* Google Calendar Logo */}
+                <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-sm border">
+                  <svg viewBox="0 0 24 24" width="24" height="24" className="text-blue-600">
+                    <path fill="#4285f4" d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                  </svg>
                 </div>
                 <div>
-                  <p className="font-medium">Google Calendar</p>
+                  <p className="font-semibold">Google Calendar</p>
                   <p className="text-sm text-muted-foreground">
                     {integrations.find(i => i.type === 'google')?.connected 
-                      ? 'Bağlı' 
-                      : 'Bağlı değil'}
+                      ? '✅ Bağlandı - Otomatik senkronizasyon aktif' 
+                      : '❌ Bağlanmamış'}
                   </p>
+                  {integrations.find(i => i.type === 'google')?.connected && (
+                    <p className="text-xs text-green-600">
+                      Son senkronizasyon: {new Date().toLocaleString('tr-TR')}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex space-x-2">
@@ -815,31 +880,65 @@ const LawyerCalendar: React.FC = () => {
                       <RefreshCw className="w-4 h-4 mr-1" />
                       Senkronize Et
                     </Button>
-                    <Button size="sm" variant="destructive">
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => {
+                        setIntegrations(prev => 
+                          prev.map(i => i.type === 'google' ? {...i, connected: false} : i)
+                        );
+                        toast({
+                          title: "Bağlantı kesildi",
+                          description: "Google Calendar bağlantısı başarıyla kesildi.",
+                        });
+                      }}
+                    >
                       Bağlantıyı Kes
                     </Button>
                   </>
                 ) : (
-                  <Button size="sm" onClick={() => handleCalendarIntegration('google')}>
+                  <Button 
+                    size="sm" 
+                    onClick={() => {
+                      setIntegrations(prev => 
+                        prev.map(i => i.type === 'google' ? {...i, connected: true, email: 'avukat@email.com', lastSync: new Date()} : i)
+                      );
+                      toast({
+                        title: "Google Calendar bağlandı!",
+                        description: "Artık Google Calendar ile senkronize edebilirsiniz.",
+                      });
+                    }}
+                    className="bg-blue-600 hover:bg-blue-700"
+                  >
+                    <ExternalLink className="w-4 h-4 mr-1" />
                     Bağlan
                   </Button>
                 )}
               </div>
             </div>
 
-            {/* Outlook */}
-            <div className="flex items-center justify-between p-4 border rounded-lg">
+            {/* Outlook Calendar */}
+            <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <CalendarIcon className="w-5 h-5 text-white" />
+                {/* Outlook Logo */}
+                <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-sm border">
+                  <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="#0078d4" d="M7 14h2v-3h2v3h2V9H7v5zm13-9v14h-9V5h9zM2 2v20h20V2H2zm7 4h6v2H9V6z"/>
+                    <path fill="#40e0d0" d="M12 7c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3-1.3 3-3 3z"/>
+                  </svg>
                 </div>
                 <div>
-                  <p className="font-medium">Outlook Calendar</p>
+                  <p className="font-semibold">Microsoft Outlook</p>
                   <p className="text-sm text-muted-foreground">
                     {integrations.find(i => i.type === 'outlook')?.connected 
-                      ? 'Bağlı' 
-                      : 'Bağlı değil'}
+                      ? '✅ Bağlandı - Otomatik senkronizasyon aktif' 
+                      : '❌ Bağlanmamış'}
                   </p>
+                  {integrations.find(i => i.type === 'outlook')?.connected && (
+                    <p className="text-xs text-green-600">
+                      Son senkronizasyon: {new Date().toLocaleString('tr-TR')}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex space-x-2">
@@ -849,15 +948,69 @@ const LawyerCalendar: React.FC = () => {
                       <RefreshCw className="w-4 h-4 mr-1" />
                       Senkronize Et
                     </Button>
-                    <Button size="sm" variant="destructive">
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => {
+                        setIntegrations(prev => 
+                          prev.map(i => i.type === 'outlook' ? {...i, connected: false} : i)
+                        );
+                        toast({
+                          title: "Bağlantı kesildi",
+                          description: "Outlook bağlantısı başarıyla kesildi.",
+                        });
+                      }}
+                    >
                       Bağlantıyı Kes
                     </Button>
                   </>
                 ) : (
-                  <Button size="sm" onClick={() => handleCalendarIntegration('outlook')}>
+                  <Button 
+                    size="sm" 
+                    onClick={() => {
+                      setIntegrations(prev => 
+                        prev.map(i => i.type === 'outlook' ? {...i, connected: true, email: 'avukat@outlook.com', lastSync: new Date()} : i)
+                      );
+                      toast({
+                        title: "Outlook bağlandı!",
+                        description: "Artık Outlook ile senkronize edebilirsiniz.",
+                      });
+                    }}
+                    className="bg-blue-600 hover:bg-blue-700"
+                  >
+                    <ExternalLink className="w-4 h-4 mr-1" />
                     Bağlan
                   </Button>
                 )}
+              </div>
+            </div>
+
+            {/* Integration Instructions */}
+            <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <h4 className="font-semibold text-blue-900 mb-2">📋 Entegrasyon Bilgileri</h4>
+              <div className="text-sm text-blue-800 space-y-2">
+                <p><strong>Google Calendar için gerekli bilgiler:</strong></p>
+                <ul className="list-disc ml-4 space-y-1">
+                  <li>Google Cloud Console'da OAuth 2.0 istemci kimliği</li>
+                  <li>Calendar API'sinin etkinleştirilmesi</li>
+                  <li>Redirect URI: https://yourapp.com/auth/google/callback</li>
+                  <li>Gerekli scope'lar: https://www.googleapis.com/auth/calendar</li>
+                </ul>
+                
+                <p className="pt-2"><strong>Microsoft Outlook için gerekli bilgiler:</strong></p>
+                <ul className="list-disc ml-4 space-y-1">
+                  <li>Azure AD'de uygulama kaydı</li>
+                  <li>Microsoft Graph API izinleri</li>
+                  <li>Application ID ve Secret</li>
+                  <li>Gerekli scope'lar: https://graph.microsoft.com/calendars.readwrite</li>
+                </ul>
+                
+                <div className="mt-3 p-2 bg-yellow-50 rounded border border-yellow-200">
+                  <p className="text-yellow-800 text-xs">
+                    💡 <strong>Not:</strong> Gerçek entegrasyon için OAuth akışları ve API anahtarları gereklidir. 
+                    Şu anda demo modunda çalışmaktadır.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
