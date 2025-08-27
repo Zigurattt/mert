@@ -52,7 +52,7 @@ const Home = () => {
 
 
   return (
-    <BeamsBackground intensity="medium">
+    <BeamsBackground intensity="strong">
       {/* Hero Section */}
       <section className="relative pt-20 pb-32 px-4">
         <div className="container mx-auto text-center">
