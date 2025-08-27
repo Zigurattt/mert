@@ -20,6 +20,7 @@ import { LawyerAvailability } from "@/components/LawyerAvailability";
 import { LawyerProfileForm } from "@/components/LawyerProfileForm";
 import LawyerServicesManager from "@/components/LawyerServicesManager";
 import LawyerAppointmentsManager from "@/components/LawyerAppointmentsManager";
+import QuickActions from "@/components/QuickActions";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate } from "react-router-dom";
 
@@ -288,49 +289,7 @@ const LawyerDashboard = () => {
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-              {/* Hızlı Eylemler */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl font-semibold">Hızlı Eylemler</CardTitle>
-                  <CardDescription>
-                    Sık kullandığınız işlemlere anında erişin.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-center p-6 border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer">
-                      <div className="w-12 h-12 bg-blue-500 rounded-lg mx-auto mb-3 flex items-center justify-center">
-                        <Plus className="w-6 h-6 text-white" />
-                      </div>
-                      <p className="font-medium">Yeni Talepleri</p>
-                      <p className="font-medium">Görüntüle</p>
-                    </div>
-                    
-                    <div className="text-center p-6 border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer">
-                      <div className="w-12 h-12 bg-purple-500 rounded-lg mx-auto mb-3 flex items-center justify-center">
-                        <Calendar className="w-6 h-6 text-white" />
-                      </div>
-                      <p className="font-medium">Takvimi Aç</p>
-                    </div>
-                    
-                    <div className="text-center p-6 border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer">
-                      <div className="w-12 h-12 bg-green-500 rounded-lg mx-auto mb-3 flex items-center justify-center">
-                        <User className="w-6 h-6 text-white" />
-                      </div>
-                      <p className="font-medium">Profilini</p>
-                      <p className="font-medium">Düzenle</p>
-                    </div>
-                    
-                    <div className="text-center p-6 border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer">
-                      <div className="w-12 h-12 bg-orange-500 rounded-lg mx-auto mb-3 flex items-center justify-center">
-                        <CreditCard className="w-6 h-6 text-white" />
-                      </div>
-                      <p className="font-medium">Ücretleri</p>
-                      <p className="font-medium">Yönet</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <QuickActions onTabChange={setActiveTab} activeTab={activeTab} />
 
               {/* Talep İstatistikleri */}
               <Card>
