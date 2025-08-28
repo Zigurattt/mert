@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import LegalShaderBackground from "@/components/ui/legal-shader-background";
+import SafeLegalBackground from "@/components/ui/safe-legal-background";
 import SearchForm from "@/components/SearchForm";
 import AppointmentCancellation from "@/components/AppointmentCancellation";
 import AppointmentRating from "@/components/AppointmentRating";
@@ -110,7 +110,7 @@ const ClientDashboard = () => {
   };
 
   return (
-    <LegalShaderBackground className="min-h-screen">
+    <SafeLegalBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1">
@@ -504,7 +504,7 @@ const ClientDashboard = () => {
           }}
         />
       )}
-    </LegalShaderBackground>
+    </SafeLegalBackground>
   );
 };
 

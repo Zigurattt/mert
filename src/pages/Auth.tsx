@@ -12,7 +12,7 @@ import { Navigate } from "react-router-dom";
 import { Eye, EyeOff, UserPlus, LogIn, X } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import LegalShaderBackground from "@/components/ui/legal-shader-background";
+import SafeLegalBackground from "@/components/ui/safe-legal-background";
 
 const Auth = () => {
   const { user, signIn, signUp, signInWithGoogle } = useAuth();
@@ -275,7 +275,7 @@ const Auth = () => {
   };
 
   return (
-    <LegalShaderBackground className="min-h-screen">
+    <SafeLegalBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1">
@@ -613,7 +613,7 @@ const Auth = () => {
         </div>
         <Footer />
       </div>
-    </LegalShaderBackground>
+    </SafeLegalBackground>
   );
 };
 

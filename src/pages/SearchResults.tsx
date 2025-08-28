@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import LegalShaderBackground from "@/components/ui/legal-shader-background";
+import SafeLegalBackground from "@/components/ui/safe-legal-background";
 
 const SearchResults = () => {
   const [sortBy, setSortBy] = useState("relevance");
@@ -81,185 +81,150 @@ const SearchResults = () => {
   ];
 
   return (
-    <LegalShaderBackground className="min-h-screen">
+    <SafeLegalBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Arama Sonuçları
-          </h1>
-          <p className="text-muted-foreground">
-            İstanbul'da Ceza Hukuku alanında {mockLawyers.length} avukat bulundu
-          </p>
-        </div>
-
-        {/* Filters and Sort */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-          <div className="flex items-center space-x-4">
-            <Button variant="outline" size="sm">
-              <Filter className="w-4 h-4 mr-2" />
-              Filtreler
-            </Button>
-            <Badge variant="secondary" className="text-sm">
-              Müsait Olanlar
-            </Badge>
-            <Badge variant="secondary" className="text-sm">
-              Doğrulanmış
-            </Badge>
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-foreground mb-4">
+              Arama Sonuçları
+            </h1>
+            <p className="text-muted-foreground">
+              Aradığınız kriterlere uygun avukatlar
+            </p>
           </div>
-          
-          <div className="flex items-center space-x-2">
-            <span className="text-sm text-muted-foreground">Sırala:</span>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-white">
-                <SelectItem value="relevance">İlgili</SelectItem>
-                <SelectItem value="rating">Puan</SelectItem>
-                <SelectItem value="experience">Deneyim</SelectItem>
-                <SelectItem value="availability">Müsaitlik</SelectItem>
-                <SelectItem value="price">Fiyat</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
 
-        {/* Lawyer Cards */}
-        <div className="space-y-6">
-          {mockLawyers.map((lawyer) => (
-            <Card key={lawyer.id} className="hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex flex-col lg:flex-row gap-6">
-                  {/* Lawyer Info */}
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center space-x-4">
-                        <Avatar className="w-16 h-16">
-                          <AvatarImage src={`/api/placeholder/64/64`} />
-                          <AvatarFallback className="bg-primary text-primary-foreground text-lg">
-                            {lawyer.name.split(' ').map(n => n[0]).join('')}
-                          </AvatarFallback>
-                        </Avatar>
-                        
-                        <div>
-                          <div className="flex items-center space-x-2 mb-1">
-                            <h3 className="text-xl font-semibold">{lawyer.name}</h3>
-                            {lawyer.isVerified && (
-                              <CheckCircle className="w-5 h-5 text-green-500" />
-                            )}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            {/* Filters Sidebar */}
+            <div className="lg:col-span-1">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Filtreler</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <h4 className="font-medium mb-2">Uzmanlık Alanı</h4>
+                    <div className="space-y-2">
+                      {["Aile Hukuku", "Ticaret Hukuku", "Ceza Hukuku", "İş Hukuku", "Gayrimenkul Hukuku"].map((specialty) => (
+                        <label key={specialty} className="flex items-center space-x-2">
+                          <input type="checkbox" className="rounded" />
+                          <span className="text-sm">{specialty}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium mb-2">Deneyim</h4>
+                    <div className="space-y-2">
+                      {["1-5 yıl", "5-10 yıl", "10+ yıl"].map((experience) => (
+                        <label key={experience} className="flex items-center space-x-2">
+                          <input type="checkbox" className="rounded" />
+                          <span className="text-sm">{experience}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium mb-2">Fiyat Aralığı</h4>
+                    <div className="space-y-2">
+                      {["0-500₺", "500-1000₺", "1000₺+"].map((price) => (
+                        <label key={price} className="flex items-center space-x-2">
+                          <input type="checkbox" className="rounded" />
+                          <span className="text-sm">{price}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Results */}
+            <div className="lg:col-span-3">
+              <div className="flex items-center justify-between mb-6">
+                <p className="text-muted-foreground">{mockLawyers.length} avukat bulundu</p>
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm">Sırala:</span>
+                  <select className="border rounded px-3 py-1 text-sm">
+                    <option>En uygun</option>
+                    <option>En yüksek puan</option>
+                    <option>En düşük fiyat</option>
+                    <option>En yüksek fiyat</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid gap-6">
+                {mockLawyers.map((lawyer) => (
+                  <Card key={lawyer.id} className="p-6">
+                    <div className="flex items-start gap-4">
+                      <Avatar className="w-16 h-16">
+                        <AvatarFallback>{lawyer.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="text-xl font-bold">{lawyer.name}</h3>
+                          {lawyer.isVerified && (
+                            <CheckCircle className="w-5 h-5 text-green-500" />
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground mb-2">{lawyer.baroNo}</p>
+                        <div className="flex flex-wrap gap-2 mb-3">
+                          {lawyer.specializations.map((spec) => (
+                            <Badge key={spec} variant="secondary">{spec}</Badge>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+                          <div className="flex items-center gap-2">
+                            <Briefcase className="w-4 h-4 text-muted-foreground" />
+                            <span>{lawyer.experience} yıl deneyim</span>
                           </div>
-                          <p className="text-sm text-muted-foreground mb-1">{lawyer.baroNo}</p>
-                          
-                          <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-                            <div className="flex items-center space-x-1">
-                              <MapPin className="w-4 h-4" />
-                              <span>{lawyer.city}, {lawyer.district}</span>
-                            </div>
-                            <div className="flex items-center space-x-1">
-                              <Briefcase className="w-4 h-4" />
-                              <span>{lawyer.experience} yıl deneyim</span>
-                            </div>
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-4 h-4 text-muted-foreground" />
+                            <span>{lawyer.city}, {lawyer.district}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Star className="w-4 h-4 text-yellow-500" />
+                            <span>{lawyer.rating} ({lawyer.reviewCount} değerlendirme)</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="w-4 h-4 text-muted-foreground" />
+                            <span>{lawyer.nextAvailable}</span>
                           </div>
                         </div>
-                      </div>
-
-                      {/* Rating */}
-                      <div className="text-right">
-                        <div className="flex items-center space-x-1 mb-1">
-                          <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                          <span className="font-medium">{lawyer.rating}</span>
-                          <span className="text-sm text-muted-foreground">
-                            ({lawyer.reviewCount} değerlendirme)
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{lawyer.responseTime}</p>
-                      </div>
-                    </div>
-
-                    {/* Specializations */}
-                    <div className="mb-4">
-                      <div className="flex flex-wrap gap-2">
-                        {lawyer.specializations.map((spec, index) => (
-                          <Badge key={index} variant="outline" className="text-sm">
-                            {spec}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Services */}
-                    <div className="mb-4">
-                      <h4 className="font-medium mb-2">Sunduğu Hizmetler:</h4>
-                      <div className="space-y-2">
-                        {lawyer.services.map((service, index) => (
-                          <div key={index} className="flex items-center justify-between p-3 bg-secondary rounded-lg">
-                            <div>
-                              <p className="font-medium text-sm">{service.name}</p>
-                              <p className="text-xs text-muted-foreground">Süre: {service.duration}</p>
-                            </div>
-                            <div className="text-right">
+                        <div className="space-y-2 mb-4">
+                          {lawyer.services.map((service, index) => (
+                            <div key={index} className="flex justify-between items-center p-3 bg-secondary rounded-lg">
+                              <div>
+                                <p className="font-medium">{service.name}</p>
+                                <p className="text-sm text-muted-foreground">{service.duration}</p>
+                              </div>
                               <p className="font-bold text-primary">{service.price}</p>
                             </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
+                        <div className="flex gap-2">
+                          <Button variant="outline" className="flex-1">
+                            Profil İncele
+                          </Button>
+                          <Button className="flex-1">
+                            <Calendar className="w-4 h-4 mr-2" />
+                            Randevu Al
+                          </Button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Availability & Action */}
-                  <div className="lg:w-64 space-y-4">
-                    <Card className="bg-secondary/50">
-                      <CardContent className="p-4 text-center">
-                        <div className="flex items-center justify-center space-x-2 mb-2">
-                          <Clock className="w-4 h-4 text-primary" />
-                          <span className="font-medium">Müsaitlik</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground mb-2">
-                          {lawyer.nextAvailable}
-                        </p>
-                        {lawyer.availableToday && (
-                          <Badge className="bg-green-500 text-white text-xs">
-                            Bugün müsait
-                          </Badge>
-                        )}
-                      </CardContent>
-                    </Card>
-
-                    <div className="space-y-2">
-                      <Button className="w-full bg-primary hover:bg-primary/90">
-                        <Calendar className="w-4 h-4 mr-2" />
-                        Randevu Al
-                      </Button>
-                      <Button variant="outline" className="w-full">
-                        Profili Görüntüle
-                      </Button>
-                    </div>
-
-                    <div className="text-center">
-                      <p className="text-xs text-muted-foreground">
-                        AAÜT uyumlu minimum ücret
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Load More */}
-        <div className="text-center mt-8">
-          <Button variant="outline" size="lg">
-            Daha Fazla Avukat Göster
-          </Button>
-        </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
         <Footer />
       </div>
-    </LegalShaderBackground>
+    </SafeLegalBackground>
   );
 };
 

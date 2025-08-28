@@ -25,7 +25,8 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import LegalShaderBackground from '@/components/ui/legal-shader-background';
+import SafeLegalBackground from '@/components/ui/safe-legal-background';
+import SearchForm from '@/components/SearchForm';
 import { AppointmentBooking } from '@/components/AppointmentBooking';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -166,21 +167,31 @@ const LawyerSearch: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <LegalShaderBackground className="min-h-screen">
-        <div className="min-h-screen bg-transparent flex flex-col">
-          <Header />
-          <div className="container mx-auto px-4 py-8 flex-1">
-            <div className="text-center">Avukatlar yükleniyor...</div>
+  return (
+    <SafeLegalBackground className="min-h-screen">
+      <div className="min-h-screen bg-transparent flex flex-col">
+        <Header />
+        <div className="container mx-auto px-4 py-8 flex-1">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-8">
+              <h1 className="text-4xl font-bold text-foreground mb-4">
+                Avukat Ara
+              </h1>
+              <p className="text-lg text-muted-foreground">
+                İhtiyacınıza uygun avukatı bulun ve randevu alın
+              </p>
+            </div>
+            <SearchForm />
           </div>
-          <Footer />
         </div>
-      </LegalShaderBackground>
-    );
+        <Footer />
+      </div>
+    </SafeLegalBackground>
+  );
   }
 
   return (
-    <LegalShaderBackground className="min-h-screen">
+    <SafeLegalBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1">
@@ -419,7 +430,7 @@ const LawyerSearch: React.FC = () => {
         </div>
         <Footer />
       </div>
-    </LegalShaderBackground>
+    </SafeLegalBackground>
   );
 };
 
