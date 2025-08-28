@@ -37,17 +37,17 @@ const BlogSection = () => {
     <section className="py-16 px-4">
       <div className="container mx-auto">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
             Blog & Kaynaklar
           </h2>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-lg text-white/80">
             Hukuk ve Teknoloji Dünyasından En Son Gelişmeler
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {articles.map((article) => (
-            <Card key={article.title} className="overflow-hidden hover:shadow-lg transition-shadow">
+            <Card key={article.title} className="overflow-hidden hover:shadow-xl transition-shadow bg-white/10 backdrop-blur-md border-legal-gold/30 text-white">
               <div className="aspect-video bg-muted relative overflow-hidden">
                 <img 
                   src={article.image} 
@@ -56,20 +56,20 @@ const BlogSection = () => {
                 />
               </div>
               <CardContent className="p-6">
-                <h3 className="text-lg font-semibold text-foreground mb-3 line-clamp-2">
+                <h3 className="text-lg font-semibold text-white mb-3 line-clamp-2">
                   {article.title}
                 </h3>
-                <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
+                <p className="text-white/80 text-sm mb-4 line-clamp-3">
                   {article.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-primary font-medium">
+                  <span className="text-xs text-legal-gold font-medium">
                     {article.readTime}
                   </span>
                   <Button 
                     variant="ghost" 
                     size="sm" 
-                    className="text-primary hover:text-primary"
+                    className="text-legal-gold hover:text-white hover:bg-legal-gold/20"
                     onClick={() => navigate(`/blog/${article.id}`)}
                   >
                     Devamını Oku
@@ -85,6 +85,7 @@ const BlogSection = () => {
           <Button 
             variant="outline" 
             size="lg"
+            className="bg-white/10 backdrop-blur-sm border-legal-gold/30 text-white hover:bg-legal-gold/20"
             onClick={() => navigate('/blog')}
           >
             <span>Tüm Yazıları Oku</span>

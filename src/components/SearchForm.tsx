@@ -17,19 +17,19 @@ const SearchForm = () => {
 
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <LegalCard variant="legal" className="p-6">
+      <LegalCard variant="legal" className="p-6 bg-white/10 backdrop-blur-md border-legal-gold/30 shadow-xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* City Selection */}
           <div className="space-y-2">
-            <div className="flex items-center space-x-2 text-sm font-medium text-muted-foreground">
-              <MapPin className="w-4 h-4" />
+            <div className="flex items-center space-x-2 text-sm font-medium text-white/90">
+              <MapPin className="w-4 h-4 text-legal-gold" />
               <span>Şehir Seçin</span>
             </div>
             <Select>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full bg-white/20 backdrop-blur-sm border-legal-gold/30 text-white placeholder:text-white/60">
                 <SelectValue placeholder="Şehir seçiniz" />
               </SelectTrigger>
-              <SelectContent className="bg-white">
+              <SelectContent className="bg-legal-dark/95 backdrop-blur-md border-legal-gold/30 text-white">
                 {cities.map((city) => (
                   <SelectItem key={city} value={city.toLowerCase()}>
                     {city}
@@ -41,15 +41,15 @@ const SearchForm = () => {
 
           {/* Specialization Selection */}
           <div className="space-y-2">
-            <div className="flex items-center space-x-2 text-sm font-medium text-muted-foreground">
-              <Briefcase className="w-4 h-4" />
+            <div className="flex items-center space-x-2 text-sm font-medium text-white/90">
+              <Briefcase className="w-4 h-4 text-trust-blue" />
               <span>Uzmanlık Alanı Seçin</span>
             </div>
             <Select>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full bg-white/20 backdrop-blur-sm border-legal-gold/30 text-white placeholder:text-white/60">
                 <SelectValue placeholder="Uzmanlık alanı seçiniz" />
               </SelectTrigger>
-              <SelectContent className="bg-white">
+              <SelectContent className="bg-legal-dark/95 backdrop-blur-md border-legal-gold/30 text-white">
                 {specializations.map((spec) => (
                   <SelectItem key={spec} value={spec.toLowerCase()}>
                     {spec}

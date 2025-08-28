@@ -161,19 +161,19 @@ const PricingSection = () => {
         <div className="text-center mb-12">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Button 
-              variant={!isYearly ? "default" : "ghost"} 
+              variant={!isYearly ? "legal" : "outline"} 
               size="sm"
               onClick={() => setIsYearly(false)}
-              className="transition-all duration-300"
+              className="transition-all duration-300 bg-white/20 backdrop-blur-sm border-legal-gold/30 text-white hover:bg-legal-gold/20"
             >
               Aylık
             </Button>
             <div className="relative">
               <Button 
-                variant={isYearly ? "default" : "ghost"} 
+                variant={isYearly ? "legal" : "outline"} 
                 size="sm"
                 onClick={() => setIsYearly(true)}
-                className="transition-all duration-300"
+                className="transition-all duration-300 bg-white/20 backdrop-blur-sm border-legal-gold/30 text-white hover:bg-legal-gold/20"
               >
                 Yıllık
               </Button>
@@ -185,8 +185,8 @@ const PricingSection = () => {
           {currentPlans.map((plan, index) => (
             <Card 
               key={plan.name} 
-              className={`relative transition-all duration-500 hover:scale-105 ${
-                plan.isPopular ? 'border-primary shadow-lg scale-105' : ''
+              className={`relative transition-all duration-500 hover:scale-105 bg-white/10 backdrop-blur-md border-legal-gold/30 text-white ${
+                plan.isPopular ? 'border-legal-gold shadow-2xl scale-105 bg-white/15' : ''
               }`}
               style={{
                 animationDelay: `${index * 0.1}s`,
@@ -195,17 +195,17 @@ const PricingSection = () => {
             >
               {plan.isPopular && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-primary text-primary-foreground animate-bounce">En Popüler</Badge>
+                  <Badge className="bg-legal-gold text-legal-dark animate-bounce font-bold">En Popüler</Badge>
                 </div>
               )}
               
               <CardHeader className="text-center">
-                <CardTitle className="text-xl">{plan.name}</CardTitle>
-                <p className="text-sm text-muted-foreground">{plan.description}</p>
+                <CardTitle className="text-xl text-white">{plan.name}</CardTitle>
+                <p className="text-sm text-white/70">{plan.description}</p>
                 
                 <div className="mt-4">
                   <div 
-                    className="text-3xl font-bold transition-all duration-500 transform"
+                    className="text-3xl font-bold transition-all duration-500 transform text-legal-gold"
                     key={`${plan.price}-${isYearly}`}
                     style={{
                       animation: 'slide-in 0.5s ease-out forwards'
@@ -214,13 +214,13 @@ const PricingSection = () => {
                     {plan.price}
                   </div>
                   {plan.period && (
-                    <span className="text-muted-foreground transition-opacity duration-300">
+                    <span className="text-white/70 transition-opacity duration-300">
                       {plan.period}
                     </span>
                   )}
                   {plan.originalPrice && (
                     <div 
-                      className="text-sm text-muted-foreground line-through transition-all duration-300"
+                      className="text-sm text-white/60 line-through transition-all duration-300"
                       style={{
                         animation: 'fade-in 0.8s ease-out forwards'
                       }}
@@ -230,7 +230,7 @@ const PricingSection = () => {
                   )}
                   {plan.discount && (
                     <div 
-                      className="text-sm font-medium text-primary mt-2 transition-all duration-500"
+                      className="text-sm font-medium text-legal-gold mt-2 transition-all duration-500"
                       style={{
                         animation: 'slide-up 0.7s ease-out forwards'
                       }}
@@ -246,13 +246,13 @@ const PricingSection = () => {
                   {plan.features.map((feature, featureIndex) => (
                     <li 
                       key={featureIndex} 
-                      className="flex items-start gap-2 text-sm transition-all duration-300 hover:text-primary"
+                      className="flex items-start gap-2 text-sm transition-all duration-300 hover:text-legal-gold text-white/90"
                       style={{
                         animationDelay: `${(index * 0.1) + (featureIndex * 0.05)}s`,
                         animation: 'slide-in-left 0.4s ease-out forwards'
                       }}
                     >
-                      <Check className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <Check className="w-4 h-4 text-legal-gold mt-0.5 flex-shrink-0" />
                       <span>{feature}</span>
                     </li>
                   ))}
