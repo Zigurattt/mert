@@ -94,7 +94,7 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="py-6 border-t border-legal-gold/20">
+        <div className="py-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-2 md:space-y-0">
             <p className="text-sm text-white/70">
               © 2024 Avukatımdan. Tüm hakları saklıdır.

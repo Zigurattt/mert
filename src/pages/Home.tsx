@@ -58,15 +58,15 @@ const Home = () => {
           <AnimatedHero />
         </section>
 
-        {/* Search Form Section */}
-        <section className="relative py-16 px-4">
+        {/* Search Form Section - Seamless transition */}
+        <section className="relative py-8 px-4 -mt-8">
           <div className="max-w-6xl mx-auto">
             <SearchForm />
           </div>
         </section>
 
-        {/* Features Section */}
-        <section className="py-20 px-4 bg-background/10 backdrop-blur-sm">
+        {/* Features Section - Flowing background */}
+        <section className="relative py-12 px-4 bg-gradient-to-b from-transparent via-background/5 to-transparent">
           <div className="container mx-auto">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
@@ -92,16 +92,16 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Platform Tabs Section */}
+        {/* Platform Tabs Section - Enhanced gradients */}
         <PlatformTabs />
 
-        {/* Pricing Section */}
+        {/* Pricing Section - Seamless flow */}
         <PricingSection />
 
-        {/* About Section */}
+        {/* About Section - Seamless flow */}
         <AboutSection />
 
-        {/* Blog Section */}
+        {/* Blog Section - Seamless flow */}
         <BlogSection />
       </div>
     </div>

@@ -4,8 +4,12 @@ import { Card, CardContent } from "@/components/ui/card";
 
 const PlatformTabs = () => {
   return (
-    <section className="py-16 px-4">
-      <div className="container mx-auto">
+    <section className="relative py-12 px-4 bg-gradient-to-br from-legal-gold/5 via-trust-blue/5 to-legal-gold/5 backdrop-blur-sm">
+      {/* Enhanced gradient overlay for intense transitions */}
+      <div className="absolute inset-0 bg-gradient-to-r from-legal-gold/10 via-transparent via-trust-blue/10 to-legal-gold/10 opacity-50"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/10 to-transparent"></div>
+      
+      <div className="relative container mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
             Platformumuz Her İki Taraf İçin Tasarlandı

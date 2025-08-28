@@ -156,7 +156,7 @@ const PricingSection = () => {
   const currentPlans = isYearly ? yearlyPlans : monthlyPlans;
 
   return (
-    <section id="pricing" className="py-16 px-4">
+    <section id="pricing" className="relative py-12 px-4 bg-gradient-to-b from-transparent via-background/5 to-transparent">
       <div className="container mx-auto">
         <div className="text-center mb-12">
           <div className="flex items-center justify-center gap-2 mb-4">
