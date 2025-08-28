@@ -40,6 +40,12 @@ const LawyerDashboard = () => {
   });
   const [isLoadingData, setIsLoadingData] = useState(true);
 
+  useEffect(() => {
+    if (user) {
+      fetchLawyerData();
+    }
+  }, [user]);
+
   // Redirect to auth if not logged in
   if (!loading && !user) {
     return <Navigate to="/giris-yap" replace />;
@@ -49,12 +55,6 @@ const LawyerDashboard = () => {
   if (!loading && user && user.user_metadata?.user_type !== 'lawyer') {
     return <Navigate to="/" replace />;
   }
-
-  useEffect(() => {
-    if (user) {
-      fetchLawyerData();
-    }
-  }, [user]);
 
   const fetchLawyerData = async () => {
     if (!user) return;
