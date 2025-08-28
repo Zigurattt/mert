@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import LegalShaderBackground from "@/components/ui/legal-shader-background";
 
 const SearchResults = () => {
   const [sortBy, setSortBy] = useState("relevance");
@@ -80,9 +81,10 @@ const SearchResults = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="container mx-auto px-4 py-8">
+    <LegalShaderBackground className="min-h-screen">
+      <div className="min-h-screen bg-transparent flex flex-col">
+        <Header />
+        <div className="container mx-auto px-4 py-8 flex-1">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">
@@ -254,9 +256,10 @@ const SearchResults = () => {
             Daha Fazla Avukat Göster
           </Button>
         </div>
+        </div>
+        <Footer />
       </div>
-      <Footer />
-    </div>
+    </LegalShaderBackground>
   );
 };
 

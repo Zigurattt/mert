@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import LegalShaderBackground from "@/components/ui/legal-shader-background";
 import { LawyerAvailability } from "@/components/LawyerAvailability";
 import { LawyerProfileForm } from "@/components/LawyerProfileForm";
 import LawyerServicesManager from "@/components/LawyerServicesManager";
@@ -104,21 +105,24 @@ const LawyerDashboard = () => {
 
   if (loading || isLoadingData) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Verileriniz yükleniyor...</p>
+      <LegalShaderBackground className="min-h-screen">
+        <div className="min-h-screen bg-transparent flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Verileriniz yükleniyor...</p>
+          </div>
         </div>
-      </div>
+      </LegalShaderBackground>
     );
   }
 
   // If no lawyer profile exists, show profile completion prompt
   if (!lawyerData) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-8">
+      <LegalShaderBackground className="min-h-screen">
+        <div className="min-h-screen bg-transparent flex flex-col">
+          <Header />
+          <div className="container mx-auto px-4 py-8 flex-1">
           <Card className="max-w-2xl mx-auto">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl font-bold">Avukat Profilinizi Tamamlayın</CardTitle>
@@ -145,9 +149,10 @@ const LawyerDashboard = () => {
               </div>
             </CardContent>
           </Card>
+          </div>
+          <Footer />
         </div>
-        <Footer />
-      </div>
+      </LegalShaderBackground>
     );
   }
 
@@ -173,9 +178,10 @@ const LawyerDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="container mx-auto px-4 py-8">
+    <LegalShaderBackground className="min-h-screen">
+      <div className="min-h-screen bg-transparent flex flex-col">
+        <Header />
+        <div className="container mx-auto px-4 py-8 flex-1">
         {/* Dashboard Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-foreground mb-2">
@@ -410,9 +416,10 @@ const LawyerDashboard = () => {
             <LawyerProfileForm />
           </TabsContent>
         </Tabs>
+        </div>
+        <Footer />
       </div>
-      <Footer />
-    </div>
+    </LegalShaderBackground>
   );
 };
 

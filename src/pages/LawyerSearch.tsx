@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import LegalShaderBackground from '@/components/ui/legal-shader-background';
 import { AppointmentBooking } from '@/components/AppointmentBooking';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -166,20 +167,23 @@ const LawyerSearch: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center">Avukatlar yükleniyor...</div>
+      <LegalShaderBackground className="min-h-screen">
+        <div className="min-h-screen bg-transparent flex flex-col">
+          <Header />
+          <div className="container mx-auto px-4 py-8 flex-1">
+            <div className="text-center">Avukatlar yükleniyor...</div>
+          </div>
+          <Footer />
         </div>
-        <Footer />
-      </div>
+      </LegalShaderBackground>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="container mx-auto px-4 py-8">
+    <LegalShaderBackground className="min-h-screen">
+      <div className="min-h-screen bg-transparent flex flex-col">
+        <Header />
+        <div className="container mx-auto px-4 py-8 flex-1">
         {/* Page Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-foreground mb-4">
@@ -412,9 +416,10 @@ const LawyerSearch: React.FC = () => {
             ))
           )}
         </div>
+        </div>
+        <Footer />
       </div>
-      <Footer />
-    </div>
+    </LegalShaderBackground>
   );
 };
 

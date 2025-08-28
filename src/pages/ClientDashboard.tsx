@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import LegalShaderBackground from "@/components/ui/legal-shader-background";
 import SearchForm from "@/components/SearchForm";
 import AppointmentCancellation from "@/components/AppointmentCancellation";
 import AppointmentRating from "@/components/AppointmentRating";
@@ -109,9 +110,10 @@ const ClientDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="container mx-auto px-4 py-8">
+    <LegalShaderBackground className="min-h-screen">
+      <div className="min-h-screen bg-transparent flex flex-col">
+        <Header />
+        <div className="container mx-auto px-4 py-8 flex-1">
         {/* Dashboard Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">
@@ -439,8 +441,9 @@ const ClientDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
+        </div>
+        <Footer />
       </div>
-      <Footer />
 
       {/* Modals */}
       {showCancellation && (
@@ -501,7 +504,7 @@ const ClientDashboard = () => {
           }}
         />
       )}
-    </div>
+    </LegalShaderBackground>
   );
 };
 

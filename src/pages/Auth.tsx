@@ -12,6 +12,7 @@ import { Navigate } from "react-router-dom";
 import { Eye, EyeOff, UserPlus, LogIn, X } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import LegalShaderBackground from "@/components/ui/legal-shader-background";
 
 const Auth = () => {
   const { user, signIn, signUp, signInWithGoogle } = useAuth();
@@ -274,10 +275,11 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-md mx-auto">
+    <LegalShaderBackground className="min-h-screen">
+      <div className="min-h-screen bg-transparent flex flex-col">
+        <Header />
+        <div className="container mx-auto px-4 py-8 flex-1">
+          <div className="max-w-md mx-auto">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Giriş Yap</TabsTrigger>
@@ -607,10 +609,11 @@ const Auth = () => {
               </Card>
             </TabsContent>
           </Tabs>
+          </div>
         </div>
+        <Footer />
       </div>
-      <Footer />
-    </div>
+    </LegalShaderBackground>
   );
 };
 
