@@ -1,8 +1,24 @@
 import { Sparkles } from "@/components/ui/sparkles";
-import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 
 const TechnologySection = () => {
-  const { theme } = useTheme();
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkTheme = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    
+    checkTheme();
+    
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+    
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section className="relative py-20 bg-gradient-to-b from-transparent via-background/10 to-transparent overflow-hidden">
@@ -33,7 +49,7 @@ const TechnologySection = () => {
         <Sparkles
           density={1200}
           className="absolute inset-x-0 bottom-0 h-full w-full [mask-image:radial-gradient(50%_50%,white,transparent_85%)]"
-          color={theme === "dark" ? "#ffffff" : "#000000"}
+          color={isDark ? "#ffffff" : "#000000"}
         />
       </div>
     </section>
