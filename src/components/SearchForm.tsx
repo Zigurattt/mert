@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LegalCard } from "@/components/ui/legal-card";
 import { GradientButton } from "@/components/ui/gradient-button";
+import { FlowButton } from "@/components/ui/flow-button";
 import SearchComponent from "@/components/ui/animated-glowing-search-bar";
 import { MapPin, Briefcase, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -80,13 +81,11 @@ const SearchForm = () => {
           {/* Discover Button */}
           <div className="space-y-3">
             <div className="h-6"></div> {/* Spacer to align with other fields */}
-            <Button 
+            <FlowButton 
+              text="Avukatını Keşfet"
               onClick={handleDiscoverLawyers}
-              className="w-full h-12 bg-yellow-500 hover:bg-yellow-400 text-black font-semibold transition-all duration-300 shadow-lg hover:shadow-xl"
-            >
-              <Search className="w-4 h-4 mr-2" />
-              Avukatını Keşfet
-            </Button>
+              className="w-full h-12"
+            />
           </div>
         </div>
       </LegalCard>
