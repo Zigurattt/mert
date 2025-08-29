@@ -47,7 +47,7 @@ export const FAQ: React.FC<FAQProps> = ({
   return (
     <section 
       className={cn(
-        "relative overflow-hidden bg-black/40 backdrop-blur-md px-4 py-16 text-white",
+        "relative overflow-hidden bg-transparent px-4 py-16 text-white",
         className
       )}
       {...props}
