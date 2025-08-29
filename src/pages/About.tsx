@@ -1,112 +1,141 @@
+import SafeLegalBackground from "@/components/ui/safe-legal-background";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Target, Lightbulb } from "lucide-react";
+import { Scale, Users, Shield, Clock, Award, Heart } from "lucide-react";
 
 const About = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <SafeLegalBackground>
       <Header />
       
-      {/* Hero Section */}
-      <section className="py-20 px-4">
-        <div className="container mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-            Hakkımızda
-          </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            2024 yılında kurulan Avukatımdan, Türkiye'de hukuki hizmetlere erişimi 
-            demokratikleştirmeyi hedefleyen bir teknoloji platformudur.
-          </p>
-        </div>
-      </section>
+      <div className="min-h-screen py-20">
+        <div className="container mx-auto px-4 max-w-4xl">
+          {/* Hero Section */}
+          <div className="text-center mb-16">
+            <div className="flex justify-center mb-6">
+              <Scale className="w-16 h-16 text-legal-gold" />
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
+              Hakkımızda
+            </h1>
+            <p className="text-xl text-white/80 leading-relaxed">
+              Avukatımdan, Türkiye'nin önde gelen dijital hukuk platformudur. 
+              Hukuki danışmanlığı herkes için erişilebilir kılmak amacıyla kurulmuş olan platformumuz, 
+              vatandaşlar ile deneyimli avukatları bir araya getiriyor.
+            </p>
+          </div>
 
-      {/* Story Section */}
-      <section className="py-16 px-4">
-        <div className="container mx-auto">
-          <div className="max-w-4xl mx-auto">
-            <div className="prose prose-lg mx-auto text-muted-foreground">
-              <p className="text-lg leading-relaxed mb-6">
-                Avukatımdan'ın hikayesi, hukuki yardıma ihtiyaç duyan vatandaşların karşılaştığı 
-                zorlukları gözlemlemekle başladı. Doğru avukatı bulmanın ne kadar zor olduğunu, 
-                şeffaf fiyatlandırmanın ne kadar önemli olduğunu ve güvenilir referansların 
-                değerini anladık.
+          {/* Mission & Vision */}
+          <div className="grid md:grid-cols-2 gap-8 mb-16">
+            <div className="bg-white/5 backdrop-blur-sm border border-legal-gold/20 rounded-xl p-8">
+              <div className="flex items-center gap-4 mb-6">
+                <Heart className="w-8 h-8 text-legal-gold" />
+                <h2 className="text-2xl font-bold text-white">Misyonumuz</h2>
+              </div>
+              <p className="text-white/80 leading-relaxed">
+                Hukuki hizmetleri dijitalleştirerek, her vatandaşın kaliteli hukuki danışmanlığa 
+                erişimini kolaylaştırmak ve hukuk sistemini daha şeffaf, hızlı ve etkili hale getirmektir.
               </p>
-              
-              <p className="text-lg leading-relaxed mb-6">
-                Bu ihtiyaçtan yola çıkarak, teknolojinin gücünü hukuk dünyasıyla birleştirdik. 
-                Amacımız, hem vatandaşların doğru hukuki yardıma ulaşmasını kolaylaştırmak, 
-                hem de avukatların müvekkillerine daha etkili hizmet vermesini sağlamaktır.
-              </p>
-              
-              <p className="text-lg leading-relaxed mb-6">
-                Bugün binlerce avukat ve on binlerce müvekkil tarafından güvenilen bir platform 
-                haline geldik. Her geçen gün büyüyen ekibimizle, Türkiye'nin hukuki altyapısına 
-                katkıda bulunmaya devam ediyoruz.
+            </div>
+            
+            <div className="bg-white/5 backdrop-blur-sm border border-legal-gold/20 rounded-xl p-8">
+              <div className="flex items-center gap-4 mb-6">
+                <Shield className="w-8 h-8 text-trust-blue" />
+                <h2 className="text-2xl font-bold text-white">Vizyonumuz</h2>
+              </div>
+              <p className="text-white/80 leading-relaxed">
+                Türkiye'de hukuki danışmanlığın dijital dönüşümüne öncülük ederek, 
+                adaletin herkese eşit mesafede olduğu bir gelecek inşa etmektir.
               </p>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Values Section */}
-      <section className="py-16 px-4 bg-muted/30">
-        <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center text-foreground mb-12">
-            Değerlerimiz
-          </h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <Card className="text-center">
-              <CardHeader>
-                <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                  <Users className="w-8 h-8 text-primary" />
+          {/* Values */}
+          <div className="mb-16">
+            <h2 className="text-3xl font-bold text-white text-center mb-12">Değerlerimiz</h2>
+            <div className="grid md:grid-cols-3 gap-8">
+              <div className="text-center">
+                <div className="flex justify-center mb-4">
+                  <Users className="w-12 h-12 text-legal-gold" />
                 </div>
-                <CardTitle>İnsana Değer</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="leading-relaxed">
-                  Her bireyin hukuki haklarına erişimi olması gerektiğine inanıyoruz. 
-                  Platformumuz insanı merkeze alır.
-                </CardDescription>
-              </CardContent>
-            </Card>
+                <h3 className="text-xl font-semibold text-white mb-3">Güvenilirlik</h3>
+                <p className="text-white/70">
+                  Tüm avukatlarımız lisanslı ve deneyimli profesyonellerdir. 
+                  Müvekkillerimizin güvenini korumak önceliğimizdir.
+                </p>
+              </div>
+              
+              <div className="text-center">
+                <div className="flex justify-center mb-4">
+                  <Clock className="w-12 h-12 text-trust-blue" />
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-3">Hız</h3>
+                <p className="text-white/70">
+                  Dijital platformumuz sayesinde hukuki danışmanlığa 7/24 erişim sağlıyoruz. 
+                  Zaman kaybetmeden çözüm bulun.
+                </p>
+              </div>
+              
+              <div className="text-center">
+                <div className="flex justify-center mb-4">
+                  <Award className="w-12 h-12 text-legal-gold" />
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-3">Kalite</h3>
+                <p className="text-white/70">
+                  Müvekkillerimize en yüksek kalitede hizmet sunmak için 
+                  sürekli kendimizi geliştiriyor ve yenilikleri takip ediyoruz.
+                </p>
+              </div>
+            </div>
+          </div>
 
-            <Card className="text-center">
-              <CardHeader>
-                <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                  <Target className="w-8 h-8 text-primary" />
-                </div>
-                <CardTitle>Şeffaflık</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="leading-relaxed">
-                  Tüm süreçlerimizde açıklık ve dürüstlük ilkesiyle hareket ederiz. 
-                  Gizli maliyet ve sürpriz yoktur.
-                </CardDescription>
-              </CardContent>
-            </Card>
+          {/* Story */}
+          <div className="bg-white/5 backdrop-blur-sm border border-legal-gold/20 rounded-xl p-8">
+            <h2 className="text-3xl font-bold text-white mb-6">Hikayemiz</h2>
+            <div className="space-y-4 text-white/80 leading-relaxed">
+              <p>
+                Avukatımdan, 2024 yılında hukuki hizmetlerdeki dijital açığı kapatmak amacıyla kuruldu. 
+                Kurucu ekibimiz, hukuk ve teknoloji alanlarında uzman kişilerden oluşmaktadır.
+              </p>
+              <p>
+                Platformumuz, geleneksel hukuk pratiğini modern teknoloji ile birleştirerek, 
+                hem avukatlar hem de müvekkiller için daha verimli bir çalışma ortamı yaratmaktadır.
+              </p>
+              <p>
+                Bugün itibariyle 500+ lisanslı avukat ve 10.000+ memnun müvekkil ile 
+                Türkiye'nin en güvenilir dijital hukuk platformu olma yolunda emin adımlarla ilerliyoruz.
+              </p>
+            </div>
+          </div>
 
-            <Card className="text-center">
-              <CardHeader>
-                <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                  <Lightbulb className="w-8 h-8 text-primary" />
-                </div>
-                <CardTitle>İnovasyon</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="leading-relaxed">
-                  Teknoloji ve hukuku bir araya getirerek sürekli yenilik yapıyor, 
-                  daha iyi çözümler geliştiriyoruz.
-                </CardDescription>
-              </CardContent>
-            </Card>
+          {/* Contact CTA */}
+          <div className="text-center mt-16">
+            <h2 className="text-2xl font-bold text-white mb-4">
+              Bizimle İletişime Geçin
+            </h2>
+            <p className="text-white/80 mb-8">
+              Sorularınız için 7/24 müşteri hizmetlerimiz hizmetinizde
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <a 
+                href="mailto:info@avukatimdann.com" 
+                className="bg-legal-gold text-black px-8 py-3 rounded-lg font-semibold hover:bg-legal-gold/90 transition-colors"
+              >
+                E-posta Gönder
+              </a>
+              <a 
+                href="tel:+905001234567" 
+                className="bg-white/10 text-white border border-legal-gold/50 px-8 py-3 rounded-lg font-semibold hover:bg-white/20 transition-colors"
+              >
+                Bizi Arayın
+              </a>
+            </div>
           </div>
         </div>
-      </section>
-
+      </div>
+      
       <Footer />
-    </div>
+    </SafeLegalBackground>
   );
 };
 

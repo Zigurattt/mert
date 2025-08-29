@@ -63,7 +63,7 @@ const LegalNavbar = ({
     title: "Avukatımdan",
   },
   menu = [
-    { title: "Ana Sayfa", url: "/" },
+    
     {
       title: "Hizmetler",
       url: "#",
@@ -71,26 +71,26 @@ const LegalNavbar = ({
         {
           title: "Avukat Ara",
           description: "Size en uygun avukatı bulun ve randevu alın",
-          icon: <Users className="size-5 shrink-0 text-legal-gold" />,
-          url: "/lawyer-search",
+          icon: <Users className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
+          url: "/#features",
         },
         {
           title: "Online Danışmanlık",
           description: "Video görüşme ile hukuki danışmanlık alın",
-          icon: <Phone className="size-5 shrink-0 text-trust-blue" />,
-          url: "/consultation",
+          icon: <Phone className="size-5 shrink-0 text-white group-hover:text-trust-blue transition-colors duration-300" />,
+          url: "/#features",
         },
         {
           title: "Sözleşme İnceleme",
           description: "Sözleşmelerinizi uzmanlarla inceleyin",
-          icon: <FileText className="size-5 shrink-0 text-legal-gold" />,
-          url: "/contract-review",
+          icon: <FileText className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
+          url: "/#features",
         },
         {
           title: "Dava Takibi",
           description: "Davalarınızı dijital ortamda takip edin",
-          icon: <Gavel className="size-5 shrink-0 text-trust-blue" />,
-          url: "/case-tracking",
+          icon: <Gavel className="size-5 shrink-0 text-white group-hover:text-trust-blue transition-colors duration-300" />,
+          url: "/#features",
         },
       ],
     },
@@ -101,36 +101,40 @@ const LegalNavbar = ({
         {
           title: "Boşanma Hukuku",
           description: "Aile hukuku ve boşanma işlemleri",
-          icon: <Shield className="size-5 shrink-0 text-legal-gold" />,
-          url: "/specialization/divorce",
+          icon: <Shield className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
+          url: "/avukat-ara?specialization=Aile%20Hukuku",
         },
         {
           title: "Ceza Hukuku",
           description: "Ceza davalarında hukuki destek",
-          icon: <Gavel className="size-5 shrink-0 text-trust-blue" />,
-          url: "/specialization/criminal",
+          icon: <Gavel className="size-5 shrink-0 text-white group-hover:text-trust-blue transition-colors duration-300" />,
+          url: "/avukat-ara?specialization=Ceza%20Hukuku",
         },
         {
           title: "İş Hukuku",
           description: "İşçi ve işveren hakları konusunda danışmanlık",
-          icon: <Users className="size-5 shrink-0 text-legal-gold" />,
-          url: "/specialization/labor",
+          icon: <Users className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
+          url: "/avukat-ara?specialization=İş%20Hukuku",
         },
         {
           title: "Gayrimenkul Hukuku",
           description: "Emlak alım-satım ve kiralama işlemleri",
-          icon: <MapPin className="size-5 shrink-0 text-trust-blue" />,
-          url: "/specialization/real-estate",
+          icon: <MapPin className="size-5 shrink-0 text-white group-hover:text-trust-blue transition-colors duration-300" />,
+          url: "/avukat-ara?specialization=Gayrimenkul%20Hukuku",
         },
       ],
     },
     {
       title: "Fiyatlar",
-      url: "/pricing",
+      url: "/#pricing",
     },
     {
       title: "Hakkımızda",
       url: "/about",
+    },
+    {
+      title: "Sıkça Sorulan Sorular",
+      url: "/#faq",
     },
   ],
   mobileExtraLinks = [

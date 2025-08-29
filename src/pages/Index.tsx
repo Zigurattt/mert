@@ -93,13 +93,15 @@ const Index = () => {
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <Home />
-        <FAQ 
-          title="Sıkça Sorulan Sorular"
-          subtitle="Merak Ettikleriniz"
-          categories={faqCategories}
-          faqData={faqData}
-          className="bg-transparent"
-        />
+        <div id="faq">
+          <FAQ 
+            title="Sıkça Sorulan Sorular"
+            subtitle="Merak Ettikleriniz"
+            categories={faqCategories}
+            faqData={faqData}
+            className="bg-transparent"
+          />
+        </div>
         <TechnologySection />
         <Footer />
       </div>

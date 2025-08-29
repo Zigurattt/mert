@@ -35,9 +35,8 @@ const App = () => (
             <Route path="/musvekkil-dashboard" element={<ClientDashboard />} />
             <Route path="/arama-sonuclari" element={<SearchResults />} />
             <Route path="/abonelik-paketleri" element={<PricingPlans />} />
-            <Route path="/giris-yap" element={<Auth />} />
-            <Route path="/kayit-ol" element={<Auth />} />
-            <Route path="/hakkimizda" element={<About />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/about" element={<About />} />
             <Route path="/misyonumuz" element={<Mission />} />
             <Route path="/ozellikler" element={<Features />} />
             <Route path="/blog" element={<Blog />} />

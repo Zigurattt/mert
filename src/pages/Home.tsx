@@ -113,7 +113,9 @@ const Home = () => {
         <PlatformTabs />
 
         {/* Pricing Section - Seamless flow */}
+      <div id="pricing">
         <PricingSection />
+      </div>
 
         {/* About Section - Seamless flow */}
         <AboutSection />
