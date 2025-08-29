@@ -59,7 +59,7 @@ const Home = () => {
         </section>
 
         {/* Search Form Section - Seamless transition */}
-        <section className="relative py-8 px-4 -mt-8">
+        <section className="relative py-4 px-4 -mt-16">
           <div className="max-w-6xl mx-auto">
             <SearchForm />
           </div>

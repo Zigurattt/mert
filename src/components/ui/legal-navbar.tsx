@@ -167,7 +167,7 @@ const LegalNavbar = ({
             <Button asChild variant="outline" size="sm" className="border-legal-gold/50 text-white bg-white/10 hover:bg-legal-gold/20 hover:text-white">
               <Link to={auth.login.url}>{auth.login.text}</Link>
             </Button>
-            <Button asChild size="sm" variant="legal">
+            <Button asChild size="sm" className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold">
               <Link to={auth.signup.url}>{auth.signup.text}</Link>
             </Button>
           </div>
@@ -222,7 +222,7 @@ const LegalNavbar = ({
                     <Button asChild variant="outline" className="border-legal-gold/50 text-white bg-white/10 hover:bg-legal-gold/20">
                       <Link to={auth.login.url}>{auth.login.text}</Link>
                     </Button>
-                    <Button asChild variant="legal">
+                    <Button asChild className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold">
                       <Link to={auth.signup.url}>{auth.signup.text}</Link>
                     </Button>
                   </div>
@@ -244,7 +244,10 @@ const renderMenuItem = (item: MenuItem) => {
           {item.title}
         </NavigationMenuTrigger>
         <NavigationMenuContent>
-          <ul className="w-80 p-3 bg-legal-dark/95 backdrop-blur-md border border-legal-gold/20 rounded-lg">
+          <ul className="w-80 p-3 bg-slate-900/95 backdrop-blur-md border border-legal-gold/20 rounded-lg">
+            <div className="text-yellow-500 font-bold text-sm mb-2 px-3 pt-1">
+              {item.title}
+            </div>
             <NavigationMenuLink>
               {item.items.map((subItem) => (
                 <li key={subItem.title}>
