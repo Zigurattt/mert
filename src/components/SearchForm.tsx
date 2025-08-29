@@ -33,10 +33,6 @@ const SearchForm = () => {
 
   return (
     <div className="w-full max-w-6xl mx-auto space-y-8">
-      {/* Animated Glowing Search Bar */}
-      <div className="flex justify-center">
-        <SearchComponent />
-      </div>
 
       {/* Filters - Enhanced Design */}
       <LegalCard variant="legal" className="p-6 bg-black/40 backdrop-blur-md border-legal-gold/20 shadow-xl">
