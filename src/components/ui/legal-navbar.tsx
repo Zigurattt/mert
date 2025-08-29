@@ -1,5 +1,6 @@
 import { Scale, Menu, Users, FileText, Gavel, Shield, Phone, Mail, MapPin, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
+import UserProfileMenu from "@/components/UserProfileMenu";
 
 import {
   Accordion,
@@ -54,6 +55,7 @@ interface LegalNavbarProps {
       url: string;
     };
   };
+  showUserProfile?: boolean;
 }
 
 const LegalNavbar = ({
@@ -147,6 +149,7 @@ const LegalNavbar = ({
     login: { text: "Giriş Yap", url: "/auth" },
     signup: { text: "Üye Ol", url: "/auth" },
   },
+  showUserProfile = false,
 }: LegalNavbarProps) => {
   return (
     <section className="py-4 bg-transparent backdrop-blur-md border-b border-legal-gold/10 sticky top-0 z-50">
@@ -168,12 +171,18 @@ const LegalNavbar = ({
             </div>
           </div>
           <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm" className="border-legal-gold/50 text-white bg-white/10 hover:bg-legal-gold/20 hover:text-white">
-              <Link to={auth.login.url}>{auth.login.text}</Link>
-            </Button>
-            <Button asChild size="sm" className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold">
-              <Link to={auth.signup.url}>{auth.signup.text}</Link>
-            </Button>
+            {showUserProfile ? (
+              <UserProfileMenu />
+            ) : (
+              <>
+                <Button asChild variant="outline" size="sm" className="border-legal-gold/50 text-white bg-white/10 hover:bg-legal-gold/20 hover:text-white">
+                  <Link to={auth.login.url}>{auth.login.text}</Link>
+                </Button>
+                <Button asChild size="sm" className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold">
+                  <Link to={auth.signup.url}>{auth.signup.text}</Link>
+                </Button>
+              </>
+            )}
           </div>
         </nav>
         <div className="block lg:hidden">
@@ -223,12 +232,20 @@ const LegalNavbar = ({
                     </div>
                   </div>
                   <div className="flex flex-col gap-3">
-                    <Button asChild variant="outline" className="border-legal-gold/50 text-white bg-white/10 hover:bg-legal-gold/20">
-                      <Link to={auth.login.url}>{auth.login.text}</Link>
-                    </Button>
-                    <Button asChild className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold">
-                      <Link to={auth.signup.url}>{auth.signup.text}</Link>
-                    </Button>
+                    {showUserProfile ? (
+                      <div className="flex justify-center">
+                        <UserProfileMenu />
+                      </div>
+                    ) : (
+                      <>
+                        <Button asChild variant="outline" className="border-legal-gold/50 text-white bg-white/10 hover:bg-legal-gold/20">
+                          <Link to={auth.login.url}>{auth.login.text}</Link>
+                        </Button>
+                        <Button asChild className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold">
+                          <Link to={auth.signup.url}>{auth.signup.text}</Link>
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </SheetContent>
