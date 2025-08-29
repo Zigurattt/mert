@@ -70,13 +70,13 @@ const Home = () => {
           <div className="container mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl mx-auto">
               <div className="text-center">
-                <p className="text-white text-lg font-medium">Baro Sicilli Avukatlar</p>
+                <p className="text-white text-lg font-medium">Sistemdeki tüm avukatlarımız, baro sicil kayıtlarıyla doğrulanır</p>
               </div>
               <div className="text-center">
-                <p className="text-white text-lg font-medium">Ödemeniz İki Taraf Onaylayana Kadar Güvende</p>
+                <p className="text-white text-lg font-medium">Ödemeniz, her iki taraf onaylayana kadar tamamen güvende.</p>
               </div>
               <div className="text-center">
-                <p className="text-white text-lg font-medium">Fiyatlar Önceden Belli, Ek Masraf Yok</p>
+                <p className="text-white text-lg font-medium">Fiyatlar baştan belli, sürpriz ek masraf yok</p>
               </div>
             </div>
           </div>
