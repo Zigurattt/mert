@@ -27,7 +27,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SafeLegalBackground from '@/components/ui/safe-legal-background';
 import SearchForm from '@/components/SearchForm';
-import { AppointmentBooking } from '@/components/AppointmentBooking';
+import { LawyerSchedulingCard } from '@/components/ui/lawyer-scheduling-card';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -55,7 +56,11 @@ const LawyerSearch: React.FC = () => {
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [showAllFilters, setShowAllFilters] = useState(false);
+  const [showLoginWarning, setShowLoginWarning] = useState(false);
+  const [selectedLawyer, setSelectedLawyer] = useState<Lawyer | null>(null);
+  const [showScheduling, setShowScheduling] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const cities = [
     'İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Adana', 'Konya', 'Gaziantep'
@@ -164,6 +169,19 @@ const LawyerSearch: React.FC = () => {
     }
 
     setFilteredLawyers(filtered);
+  };
+
+  const handleAppointmentClick = (lawyer: Lawyer) => {
+    if (!user) {
+      setShowLoginWarning(true);
+      setTimeout(() => setShowLoginWarning(false), 5000);
+      // Redirect to auth page
+      window.location.href = '/auth';
+      return;
+    }
+    
+    setSelectedLawyer(lawyer);
+    setShowScheduling(true);
   };
 
   if (loading) {
@@ -392,34 +410,16 @@ const LawyerSearch: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Action Buttons */}
-                    <div className="grid grid-cols-2 gap-2">
+                    {/* Action Button */}
+                    <div className="flex justify-center">
                       <Button 
-                        variant="outline" 
-                        className="bg-yellow-500 hover:bg-yellow-600 text-white border-yellow-500"
+                        onClick={() => handleAppointmentClick(lawyer)}
+                        className="bg-primary hover:bg-primary/90 w-full max-w-xs"
+                        disabled={lawyer.status !== 'available'}
                       >
-                        <MessageSquare className="h-4 w-4 mr-2" />
-                        Mesaj Gönder
+                        <Calendar className="h-4 w-4 mr-2" />
+                        Randevu Al
                       </Button>
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button 
-                            className="bg-primary hover:bg-primary/90"
-                            disabled={lawyer.status !== 'available'}
-                          >
-                            <Calendar className="h-4 w-4 mr-2" />
-                            Randevu Al
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                          <DialogHeader>
-                            <DialogTitle>
-                              {lawyer.name} ile Randevu Al
-                            </DialogTitle>
-                          </DialogHeader>
-                          <AppointmentBooking lawyer={lawyer} />
-                        </DialogContent>
-                      </Dialog>
                     </div>
                   </div>
                 </CardContent>
@@ -427,6 +427,30 @@ const LawyerSearch: React.FC = () => {
             ))
           )}
         </div>
+        
+        {/* Login Warning */}
+        {showLoginWarning && (
+          <div className="fixed bottom-4 right-4 bg-yellow-500 text-slate-900 p-4 rounded-lg shadow-lg z-50 max-w-sm">
+            <p className="text-sm font-medium">
+              Randevu alabilmek için müvekkil girişi yapmanız gerekiyor.
+            </p>
+          </div>
+        )}
+
+        {/* Scheduling Modal */}
+        {showScheduling && selectedLawyer && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="w-full max-w-2xl">
+              <LawyerSchedulingCard
+                lawyer={selectedLawyer}
+                onClose={() => {
+                  setShowScheduling(false);
+                  setSelectedLawyer(null);
+                }}
+              />
+            </div>
+          </div>
+        )}
         </div>
         <Footer />
       </div>
