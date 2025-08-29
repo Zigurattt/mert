@@ -5,7 +5,7 @@ interface SafeLegalBackgroundProps {
   className?: string;
 }
 
-export default function SafeLegalBackground({ children, className = "" }: SafeLegalBackgroundProps) {
+const SafeLegalBackground = ({ children, className = "" }: SafeLegalBackgroundProps) => {
   return (
     <div className={`min-h-screen relative overflow-hidden ${className}`}>
       {/* Animated gradient background */}
@@ -29,4 +29,6 @@ export default function SafeLegalBackground({ children, className = "" }: SafeLe
       </div>
     </div>
   );
-}
+};
+
+export default SafeLegalBackground;
