@@ -27,16 +27,6 @@ function AnimatedHero() {
     <div className="w-full">
       <div className="container mx-auto">
         <div className="flex gap-8 py-20 lg:py-40 items-center justify-center flex-col">
-          <div 
-            className={`transition-all duration-500 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
-            style={{ transitionDelay: '0ms' }}
-          >
-            <Button variant="legal" size="sm" className="gap-4">
-              <Scale className="w-4 h-4" />
-              Hukuki Danışmanlık Platformu <MoveRight className="w-4 h-4" />
-            </Button>
-          </div>
-          
           <div className="flex gap-4 flex-col">
             <h1 
               className={`text-5xl md:text-7xl max-w-4xl tracking-tighter text-center font-regular transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
