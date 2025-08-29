@@ -72,19 +72,6 @@ function AnimatedHero() {
             </p>
           </div>
           
-          <div 
-            className={`flex flex-col sm:flex-row gap-3 transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
-            style={{ transitionDelay: '600ms' }}
-          >
-            <Button size="lg" className="gap-4" variant="consultation">
-              <PhoneCall className="w-4 h-4" />
-              Ücretsiz Danışmanlık
-            </Button>
-            <Button size="lg" className="gap-4" variant="legal">
-              <Shield className="w-4 h-4" />
-              Avukat Ara <MoveRight className="w-4 h-4" />
-            </Button>
-          </div>
 
           {/* Legal Stats Animation */}
           <div 
