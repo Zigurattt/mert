@@ -65,6 +65,23 @@ const Home = () => {
           </div>
         </section>
 
+        {/* Legal Stats Section */}
+        <section className="relative py-12 px-4">
+          <div className="container mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl mx-auto">
+              <div className="text-center">
+                <p className="text-white text-lg font-medium">Baro Sicilli Avukatlar</p>
+              </div>
+              <div className="text-center">
+                <p className="text-white text-lg font-medium">Ödemeniz İki Taraf Onaylayana Kadar Güvende</p>
+              </div>
+              <div className="text-center">
+                <p className="text-white text-lg font-medium">Fiyatlar Önceden Belli, Ek Masraf Yok</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Features Section - Flowing background */}
         <section className="relative py-12 px-4 bg-gradient-to-b from-transparent via-background/5 to-transparent">
           <div className="container mx-auto">

@@ -71,41 +71,6 @@ function AnimatedHero() {
               size en yakın ve deneyimli hukuk danışmanını seçin. Güvenli, hızlı ve profesyonel hizmet.
             </p>
           </div>
-          
-
-          {/* Legal Stats Animation */}
-          <div 
-            className={`grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 w-full max-w-4xl transition-all duration-800 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-            style={{ transitionDelay: '800ms' }}
-          >
-            <div className="text-center">
-              <div 
-                className={`text-3xl font-bold text-legal-gold mb-2 transition-all duration-500 ${isLoaded ? 'scale-100' : 'scale-0'}`}
-                style={{ transitionDelay: '1000ms' }}
-              >
-                10,000+
-              </div>
-              <p className="text-professional-gray">Uzman Avukat</p>
-            </div>
-            <div className="text-center">
-              <div 
-                className={`text-3xl font-bold text-trust-blue mb-2 transition-all duration-500 ${isLoaded ? 'scale-100' : 'scale-0'}`}
-                style={{ transitionDelay: '1200ms' }}
-              >
-                50,000+
-              </div>
-              <p className="text-professional-gray">Başarılı Dava</p>
-            </div>
-            <div className="text-center">
-              <div 
-                className={`text-3xl font-bold text-legal-gold mb-2 transition-all duration-500 ${isLoaded ? 'scale-100' : 'scale-0'}`}
-                style={{ transitionDelay: '1400ms' }}
-              >
-                7/24
-              </div>
-              <p className="text-professional-gray">Hukuki Destek</p>
-            </div>
-          </div>
         </div>
       </div>
     </div>
