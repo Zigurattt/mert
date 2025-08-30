@@ -27,6 +27,7 @@ import AppointmentRating from "@/components/AppointmentRating";
 import DateChangeRequest from "@/components/DateChangeRequest";
 import VideoMeetingLink from "@/components/VideoMeetingLink";
 import PaymentModal from "@/components/PaymentModal";
+import { ClientSidebar } from "@/components/ClientSidebar";
 
 const ClientDashboard = () => {
   const [activeTab, setActiveTab] = useState("search");
@@ -113,7 +114,10 @@ const ClientDashboard = () => {
     <SafeLegalBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
-        <div className="container mx-auto px-4 py-8 flex-1">
+        <div className="flex min-h-screen w-full">
+          <ClientSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+          <div className="flex-1 flex flex-col">
+            <div className="container mx-auto px-4 py-8 flex-1">
         {/* Dashboard Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">
@@ -441,6 +445,8 @@ const ClientDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
+            </div>
+          </div>
         </div>
         <Footer />
       </div>

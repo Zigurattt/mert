@@ -24,6 +24,7 @@ import LawyerAppointmentsManager from "@/components/LawyerAppointmentsManager";
 import QuickActions from "@/components/QuickActions";
 import LawyerCalendar from "@/components/LawyerCalendar";
 import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegration";
+import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
@@ -181,7 +182,10 @@ const LawyerDashboard = () => {
     <SafeLegalBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
-        <div className="container mx-auto px-4 py-8 flex-1">
+        <div className="flex min-h-screen w-full">
+          <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+          <div className="flex-1 flex flex-col">
+            <div className="container mx-auto px-4 py-8 flex-1">
         {/* Dashboard Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-foreground mb-2">
@@ -243,7 +247,8 @@ const LawyerDashboard = () => {
           </Card>
         </div>
 
-        {/* Main Dashboard Tabs */}
+        {/* Main Dashboard Tabs - Hidden since navigation moved to sidebar */}
+        <div className="hidden">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview">Genel Bakış</TabsTrigger>
@@ -253,8 +258,13 @@ const LawyerDashboard = () => {
             <TabsTrigger value="google-cal">Google Takvim</TabsTrigger>
             <TabsTrigger value="profile">Profil</TabsTrigger>
           </TabsList>
+        </Tabs>
+        </div>
 
-          <TabsContent value="overview" className="mt-6">
+        {/* Tab Content */}
+        <div>
+          {activeTab === "overview" && (
+            <div className="mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Yeni Talepler */}
               <Card>
@@ -394,28 +404,41 @@ const LawyerDashboard = () => {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
+            </div>
+          )}
 
-          <TabsContent value="appointments" className="mt-6">
-            <LawyerAppointmentsManager />
-          </TabsContent>
+          {activeTab === "appointments" && (
+            <div className="mt-6">
+              <LawyerAppointmentsManager />
+            </div>
+          )}
 
-          <TabsContent value="services" className="mt-6">
-            <LawyerServicesManager />
-          </TabsContent>
+          {activeTab === "services" && (
+            <div className="mt-6">
+              <LawyerServicesManager />
+            </div>
+          )}
 
-          <TabsContent value="calendar" className="mt-6">
-            <LawyerCalendar />
-          </TabsContent>
+          {activeTab === "calendar" && (
+            <div className="mt-6">
+              <LawyerCalendar />
+            </div>
+          )}
 
-          <TabsContent value="google-cal" className="mt-6">
-            <GoogleCalendarIntegration />
-          </TabsContent>
+          {activeTab === "google-cal" && (
+            <div className="mt-6">
+              <GoogleCalendarIntegration />
+            </div>
+          )}
 
-          <TabsContent value="profile" className="mt-6">
-            <LawyerProfileForm />
-          </TabsContent>
-        </Tabs>
+          {activeTab === "profile" && (
+            <div className="mt-6">
+              <LawyerProfileForm />
+            </div>
+          )}
+        </div>
+            </div>
+          </div>
         </div>
         <Footer />
       </div>
