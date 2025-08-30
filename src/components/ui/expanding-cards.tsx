@@ -1,6 +1,4 @@
-"use client";
-
-import * as React from "react";
+import React, { useState, useEffect, useMemo, forwardRef } from "react";
 import { cn } from "@/lib/utils"; 
 
 export interface CardItem {
@@ -17,17 +15,14 @@ interface ExpandingCardsProps extends React.HTMLAttributes<HTMLUListElement> {
   defaultActiveIndex?: number;
 }
 
-export const ExpandingCards = React.forwardRef<
+export const ExpandingCards = forwardRef<
   HTMLUListElement,
   ExpandingCardsProps
 >(({ className, items, defaultActiveIndex = 0, ...props }, ref) => {
-  const [activeIndex, setActiveIndex] = React.useState<number | null>(
-    defaultActiveIndex,
-  );
-  
-  const [isDesktop, setIsDesktop] = React.useState(false);
+  const [activeIndex, setActiveIndex] = useState<number | null>(defaultActiveIndex);
+  const [isDesktop, setIsDesktop] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const handleResize = () => {
       setIsDesktop(window.innerWidth >= 768);
     };
@@ -36,7 +31,7 @@ export const ExpandingCards = React.forwardRef<
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const gridStyle = React.useMemo(() => {
+  const gridStyle = useMemo(() => {
     if (activeIndex === null) return {};
     
     if (isDesktop) {
