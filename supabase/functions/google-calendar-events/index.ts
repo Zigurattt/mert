@@ -32,21 +32,20 @@ serve(async (req) => {
       throw new Error('Invalid authentication');
     }
 
-    // Get stored Google tokens for this user
+    // Get stored Google tokens for this user using secure function
     const { data: tokenData, error: tokenError } = await supabase
-      .from('google_tokens')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
+      .rpc('get_user_google_token');
 
-    if (tokenError || !tokenData) {
+    if (tokenError || !tokenData || tokenData.length === 0) {
       throw new Error('Google Calendar not connected');
     }
 
-    let accessToken = tokenData.access_token;
+    const userToken = tokenData[0]; // Function returns array
+
+    let accessToken = userToken.access_token;
 
     // Check if token needs refresh
-    if (new Date(tokenData.expires_at) <= new Date()) {
+    if (new Date(userToken.expires_at) <= new Date()) {
       const CLIENT_ID = Deno.env.get('CLIENT_ID');
       const CLIENT_SECRET = Deno.env.get('CLIENT_SECRET');
 
@@ -58,7 +57,7 @@ serve(async (req) => {
         body: new URLSearchParams({
           client_id: CLIENT_ID!,
           client_secret: CLIENT_SECRET!,
-          refresh_token: tokenData.refresh_token,
+          refresh_token: userToken.refresh_token,
           grant_type: 'refresh_token',
         }),
       });
@@ -66,14 +65,15 @@ serve(async (req) => {
       const refreshData = await refreshResponse.json();
       accessToken = refreshData.access_token;
 
-      // Update stored token
-      await supabase
-        .from('google_tokens')
-        .update({
-          access_token: refreshData.access_token,
-          expires_at: new Date(Date.now() + refreshData.expires_in * 1000).toISOString(),
-        })
-        .eq('user_id', user.id);
+      // Update stored token using secure function
+      await supabase.rpc('update_encrypted_google_token', {
+        p_user_id: user.id,
+        p_access_token: refreshData.access_token,
+        p_refresh_token: userToken.refresh_token,
+        p_expires_at: new Date(Date.now() + refreshData.expires_in * 1000).toISOString(),
+        p_google_user_id: userToken.google_user_id,
+        p_email: userToken.email,
+      });
     }
 
     const url = new URL(req.url);

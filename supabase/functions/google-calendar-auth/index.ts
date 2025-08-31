@@ -58,19 +58,32 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    // Store tokens securely in Supabase
-    const { error } = await supabase
-      .from('google_tokens')
-      .upsert({
-        user_id: state, // Assuming state contains user ID
-        access_token: tokenData.access_token,
-        refresh_token: tokenData.refresh_token,
-        expires_at: new Date(Date.now() + tokenData.expires_in * 1000).toISOString(),
-        google_user_id: userData.id,
-        email: userData.email,
-      });
+    // Store tokens securely using encrypted functions
+    const { data, error } = await supabase.rpc('insert_encrypted_google_token', {
+      p_user_id: state, // Assuming state contains user ID
+      p_access_token: tokenData.access_token,
+      p_refresh_token: tokenData.refresh_token,
+      p_expires_at: new Date(Date.now() + tokenData.expires_in * 1000).toISOString(),
+      p_google_user_id: userData.id,
+      p_email: userData.email,
+    });
 
-    if (error) {
+    // Try to update if insert fails (token already exists)
+    if (error && error.code === '23505') { // Unique violation
+      const { error: updateError } = await supabase.rpc('update_encrypted_google_token', {
+        p_user_id: state,
+        p_access_token: tokenData.access_token,
+        p_refresh_token: tokenData.refresh_token,
+        p_expires_at: new Date(Date.now() + tokenData.expires_in * 1000).toISOString(),
+        p_google_user_id: userData.id,
+        p_email: userData.email,
+      });
+      
+      if (updateError) {
+        console.error('Error updating tokens:', updateError);
+        throw new Error('Failed to store authentication tokens');
+      }
+    } else if (error) {
       console.error('Error storing tokens:', error);
       throw new Error('Failed to store authentication tokens');
     }

@@ -255,42 +255,7 @@ export type Database = {
       }
     }
     Views: {
-      google_tokens_decrypted: {
-        Row: {
-          access_token: string | null
-          created_at: string | null
-          email: string | null
-          expires_at: string | null
-          google_user_id: string | null
-          id: string | null
-          refresh_token: string | null
-          updated_at: string | null
-          user_id: string | null
-        }
-        Insert: {
-          access_token?: never
-          created_at?: string | null
-          email?: string | null
-          expires_at?: string | null
-          google_user_id?: string | null
-          id?: string | null
-          refresh_token?: never
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          access_token?: never
-          created_at?: string | null
-          email?: string | null
-          expires_at?: string | null
-          google_user_id?: string | null
-          id?: string | null
-          refresh_token?: never
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       decrypt_token: {
@@ -300,6 +265,20 @@ export type Database = {
       encrypt_token: {
         Args: { token: string }
         Returns: string
+      }
+      get_user_google_token: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          access_token: string
+          created_at: string
+          email: string
+          expires_at: string
+          google_user_id: string
+          id: string
+          refresh_token: string
+          updated_at: string
+          user_id: string
+        }[]
       }
       insert_encrypted_google_token: {
         Args: {
