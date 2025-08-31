@@ -128,7 +128,7 @@ const LegalNavbar = ({
     },
     {
       title: "Fiyatlar",
-      url: "/#pricing",
+      url: "#pricing",
     },
     {
       title: "Hakkımızda",
@@ -136,7 +136,7 @@ const LegalNavbar = ({
     },
     {
       title: "Sıkça Sorulan Sorular",
-      url: "/#faq",
+      url: "#faq",
     },
   ],
   mobileExtraLinks = [
@@ -299,11 +299,22 @@ const renderMenuItem = (item: MenuItem) => {
     );
   }
 
+  const handleClick = (e: React.MouseEvent) => {
+    if (item.url.startsWith('#')) {
+      e.preventDefault();
+      const element = document.getElementById(item.url.substring(1));
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
   return (
     <Link
       key={item.title}
       className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-legal-gold/20 hover:text-legal-gold"
       to={item.url}
+      onClick={handleClick}
     >
       {item.title}
     </Link>
@@ -342,8 +353,23 @@ const renderMobileMenuItem = (item: MenuItem) => {
     );
   }
 
+  const handleMobileClick = (e: React.MouseEvent) => {
+    if (item.url.startsWith('#')) {
+      e.preventDefault();
+      const element = document.getElementById(item.url.substring(1));
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
   return (
-    <Link key={item.title} to={item.url} className="font-semibold text-white hover:text-legal-gold transition-colors">
+    <Link 
+      key={item.title} 
+      to={item.url} 
+      className="font-semibold text-white hover:text-legal-gold transition-colors"
+      onClick={handleMobileClick}
+    >
       {item.title}
     </Link>
   );
