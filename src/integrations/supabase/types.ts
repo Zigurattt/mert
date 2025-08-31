@@ -255,10 +255,74 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      google_tokens_decrypted: {
+        Row: {
+          access_token: string | null
+          created_at: string | null
+          email: string | null
+          expires_at: string | null
+          google_user_id: string | null
+          id: string | null
+          refresh_token: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          access_token?: never
+          created_at?: string | null
+          email?: string | null
+          expires_at?: string | null
+          google_user_id?: string | null
+          id?: string | null
+          refresh_token?: never
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          access_token?: never
+          created_at?: string | null
+          email?: string | null
+          expires_at?: string | null
+          google_user_id?: string | null
+          id?: string | null
+          refresh_token?: never
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      decrypt_token: {
+        Args: { encrypted_token: string }
+        Returns: string
+      }
+      encrypt_token: {
+        Args: { token: string }
+        Returns: string
+      }
+      insert_encrypted_google_token: {
+        Args: {
+          p_access_token: string
+          p_email: string
+          p_expires_at: string
+          p_google_user_id: string
+          p_refresh_token: string
+          p_user_id: string
+        }
+        Returns: string
+      }
+      update_encrypted_google_token: {
+        Args: {
+          p_access_token: string
+          p_email: string
+          p_expires_at: string
+          p_google_user_id: string
+          p_refresh_token: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
