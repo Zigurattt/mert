@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
@@ -34,9 +35,9 @@ const BlogSection = () => {
   ];
 
   return (
-    <section className="relative py-12 px-4 bg-gradient-to-t from-background/10 via-transparent to-transparent">
+    <section className="relative py-20 px-4">
       <div className="container mx-auto">
-        <div className="text-center mb-12">
+        <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
             Blog & Kaynaklar
           </h2>

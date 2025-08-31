@@ -1,3 +1,4 @@
+
 import SearchForm from "@/components/SearchForm";
 import { AnimatedHero } from "@/components/ui/animated-hero";
 import PlatformTabs from "@/components/PlatformTabs";
@@ -49,80 +50,83 @@ const Home = () => {
     },
   ];
 
-
   return (
-    <div className="relative">
-      <div className="relative">
-        {/* Animated Hero Section */}
-        <section className="relative">
-          <AnimatedHero />
-        </section>
+    <div className="relative min-h-screen">
+      {/* Animated Hero Section - No background changes */}
+      <section className="relative">
+        <AnimatedHero />
+      </section>
 
-        {/* Search Form Section - Seamless transition */}
-        <section className="relative py-4 px-4 -mt-16">
-          <div className="max-w-6xl mx-auto">
-            <SearchForm />
-          </div>
-        </section>
+      {/* Search Form Section - Seamless integration */}
+      <section className="relative py-8 px-4 -mt-16">
+        <div className="max-w-6xl mx-auto">
+          <SearchForm />
+        </div>
+      </section>
 
-        {/* Legal Stats Section */}
-        <section className="relative py-12 px-4">
-          <div className="container mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl mx-auto">
-              <div className="text-center">
-                <p className="text-white text-lg font-medium">Sistemdeki tüm avukatlarımız, baro sicil kayıtlarıyla doğrulanır</p>
-              </div>
-              <div className="text-center">
-                <p className="text-white text-lg font-medium">Ödemeniz, her iki taraf onaylayana kadar tamamen güvende.</p>
-              </div>
-              <div className="text-center">
-                <p className="text-white text-lg font-medium">Fiyatlar baştan belli, sürpriz ek masraf yok</p>
-              </div>
+      {/* Legal Stats Section - Smooth gradient continuation */}
+      <section className="relative py-16 px-4">
+        <div className="container mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl mx-auto">
+            <div className="text-center">
+              <p className="text-white text-lg font-medium">Sistemdeki tüm avukatlarımız, baro sicil kayıtlarıyla doğrulanır</p>
+            </div>
+            <div className="text-center">
+              <p className="text-white text-lg font-medium">Ödemeniz, her iki taraf onaylayana kadar tamamen güvende.</p>
+            </div>
+            <div className="text-center">
+              <p className="text-white text-lg font-medium">Fiyatlar baştan belli, sürpriz ek masraf yok</p>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Features Section - Flowing background */}
-        <section className="relative py-12 px-4 bg-gradient-to-b from-transparent via-background/5 to-transparent">
-          <div className="container mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-                Platform Özelliklerimiz
-              </h2>
-              <p className="text-lg text-[#93C5FD] max-w-3xl mx-auto leading-relaxed">
-                Avukatımdan platformu, hukuki ihtiyaçlarınızı karşılamak için tasarlanmış 
-                gelişmiş özelliklerle donatılmıştır.
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {features.map((feature, index) => (
-                <FeatureCard
-                  key={feature.title}
-                  icon={feature.icon}
-                  title={feature.title}
-                  description={feature.description}
-                  delay={index * 100}
-                />
-              ))}
-            </div>
+      {/* Features Section - Unified background */}
+      <section className="relative py-20 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+              Platform Özelliklerimiz
+            </h2>
+            <p className="text-lg text-[#93C5FD] max-w-3xl mx-auto leading-relaxed">
+              Avukatımdan platformu, hukuki ihtiyaçlarınızı karşılamak için tasarlanmış 
+              gelişmiş özelliklerle donatılmıştır.
+            </p>
           </div>
-        </section>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {features.map((feature, index) => (
+              <FeatureCard
+                key={feature.title}
+                icon={feature.icon}
+                title={feature.title}
+                description={feature.description}
+                delay={index * 100}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
 
-        {/* Platform Tabs Section - Enhanced gradients */}
+      {/* Platform Tabs Section - Seamless flow */}
+      <section className="relative">
         <PlatformTabs />
+      </section>
 
-        {/* Pricing Section - Seamless flow */}
-      <div id="pricing">
+      {/* Pricing Section - Unified with background */}
+      <section id="pricing" className="relative">
         <PricingSection />
-      </div>
+      </section>
 
-        {/* About Section - Seamless flow */}
+      {/* About Section - Consistent background */}
+      <section className="relative">
         <AboutSection />
+      </section>
 
-        {/* Blog Section - Seamless flow */}
+      {/* Blog Section - Final seamless section */}
+      <section className="relative">
         <BlogSection />
-      </div>
+      </section>
     </div>
   );
 };

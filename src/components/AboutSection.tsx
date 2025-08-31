@@ -1,3 +1,4 @@
+
 import { Target, Eye, Shield } from "lucide-react";
 
 const AboutSection = () => {
@@ -20,13 +21,13 @@ const AboutSection = () => {
   ];
 
   return (
-    <section className="relative py-12 px-4 bg-gradient-to-br from-background/5 via-transparent to-background/5">
+    <section className="relative py-20 px-4">
       <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
             Hakkımızda
           </h2>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-lg text-white/80">
             Hukuki Hizmetlere Erişimi Kolaylaştırıyoruz
           </p>
         </div>
@@ -37,10 +38,10 @@ const AboutSection = () => {
               <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
                 <value.icon className="w-10 h-10 text-primary" />
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-4">
+              <h3 className="text-xl font-semibold text-white mb-4">
                 {value.title}
               </h3>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-white/80 leading-relaxed">
                 {value.description}
               </p>
             </div>

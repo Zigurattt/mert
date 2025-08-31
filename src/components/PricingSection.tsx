@@ -1,3 +1,4 @@
+
 import { Pricing } from "@/components/ui/pricing";
 
 const PricingSection = () => {
@@ -59,7 +60,7 @@ const PricingSection = () => {
   ];
 
   return (
-    <section id="pricing" className="relative py-20 bg-gradient-to-b from-transparent via-background/10 to-transparent">
+    <section id="pricing" className="relative py-20">
       <Pricing 
         plans={pricingPlans}
         title="Şeffaf ve Adil Fiyatlandırma"
