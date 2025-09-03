@@ -1,4 +1,5 @@
 import { Sparkles } from "@/components/ui/sparkles";
+import LogoLoop from "@/components/ui/logo-loop";
 import { useEffect, useState } from "react";
 
 const TechnologySection = () => {
@@ -20,6 +21,44 @@ const TechnologySection = () => {
     return () => observer.disconnect();
   }, []);
 
+  const techLogos = [
+    { 
+      node: <ReactLogo />, 
+      title: "React",
+      href: "https://react.dev"
+    },
+    { 
+      node: <TypeScriptLogo />, 
+      title: "TypeScript",
+      href: "https://www.typescriptlang.org"
+    },
+    { 
+      node: <TailwindLogo />, 
+      title: "Tailwind CSS",
+      href: "https://tailwindcss.com"
+    },
+    { 
+      node: <SupabaseLogo />, 
+      title: "Supabase",
+      href: "https://supabase.com"
+    },
+    { 
+      node: <NextJsLogo />, 
+      title: "Next.js",
+      href: "https://nextjs.org"
+    },
+    { 
+      node: <GoogleLogo />, 
+      title: "Google",
+      href: "https://developers.google.com"
+    },
+    { 
+      node: <MicrosoftLogo />, 
+      title: "Microsoft",
+      href: "https://developer.microsoft.com"
+    },
+  ];
+
   return (
     <section className="relative py-20 bg-gradient-to-b from-transparent via-background/10 to-transparent overflow-hidden">
       <div className="container mx-auto">
@@ -33,28 +72,19 @@ const TechnologySection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-7 gap-8 items-center justify-items-center opacity-60 hover:opacity-100 transition-all duration-500">
-          <div className="transform hover:scale-110 transition-all duration-300 hover:translate-y-[-4px]">
-            <ReactLogo />
-          </div>
-          <div className="transform hover:scale-110 transition-all duration-300 hover:translate-y-[-4px] animation-delay-100">
-            <TypeScriptLogo />
-          </div>
-          <div className="transform hover:scale-110 transition-all duration-300 hover:translate-y-[-4px] animation-delay-200">
-            <TailwindLogo />
-          </div>
-          <div className="transform hover:scale-110 transition-all duration-300 hover:translate-y-[-4px] animation-delay-300">
-            <SupabaseLogo />
-          </div>
-          <div className="transform hover:scale-110 transition-all duration-300 hover:translate-y-[-4px] animation-delay-400">
-            <NextJsLogo />
-          </div>
-          <div className="transform hover:scale-110 transition-all duration-300 hover:translate-y-[-4px] animation-delay-500">
-            <GoogleLogo />
-          </div>
-          <div className="transform hover:scale-110 transition-all duration-300 hover:translate-y-[-4px] animation-delay-600">
-            <MicrosoftLogo />
-          </div>
+        <div className="h-24 relative overflow-hidden">
+          <LogoLoop
+            logos={techLogos}
+            speed={50}
+            direction="left"
+            logoHeight={64}
+            gap={80}
+            pauseOnHover
+            scaleOnHover
+            fadeOut
+            fadeOutColor="rgba(0, 0, 0, 0.1)"
+            ariaLabel="Kullanılan teknolojiler"
+          />
         </div>
       </div>
 
