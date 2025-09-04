@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SafeLegalBackground from "@/components/ui/safe-legal-background";
+import Silk from "@/components/ui/silk";
 import TechnologySection from "@/components/TechnologySection";
 import { FAQ } from "@/components/ui/faq-tabs";
 import Home from "./Home";
@@ -89,8 +89,20 @@ const Index = () => {
   };
 
   return (
-    <SafeLegalBackground className="min-h-screen">
-      <div className="min-h-screen bg-transparent flex flex-col">
+    <div className="relative min-h-screen overflow-hidden">
+      {/* Silk Background */}
+      <div className="fixed inset-0 w-full h-full -z-10">
+        <Silk
+          speed={2}
+          scale={1.5}
+          color="#1e293b"
+          noiseIntensity={0.5}
+          rotation={0}
+        />
+      </div>
+      
+      {/* Content */}
+      <div className="relative z-10 min-h-screen bg-transparent flex flex-col">
         <Header />
         <Home />
         <div id="faq">
@@ -105,7 +117,7 @@ const Index = () => {
         <TechnologySection />
         <Footer />
       </div>
-    </SafeLegalBackground>
+    </div>
   );
 };
 

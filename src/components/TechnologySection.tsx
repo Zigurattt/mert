@@ -60,13 +60,13 @@ const TechnologySection = () => {
   ];
 
   return (
-    <section className="relative py-20 bg-gradient-to-b from-transparent via-background/10 to-transparent overflow-hidden">
+    <section className="relative py-20 bg-transparent overflow-hidden">
       <div className="container mx-auto">
         <div className="text-center space-y-4 mb-16">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl text-white">
             Kullanılan Teknolojiler
           </h2>
-          <p className="text-[#93C5FD] text-lg max-w-2xl mx-auto">
+          <p className="text-white/80 text-lg max-w-2xl mx-auto">
             Modern ve güvenilir teknolojilerle geliştirilen platformumuz, 
             dünya çapında güvenilen teknoloji devleriyle size en iyi deneyimi sunuyor.
           </p>
@@ -82,22 +82,10 @@ const TechnologySection = () => {
             pauseOnHover
             scaleOnHover
             fadeOut
-            fadeOutColor="rgba(0, 0, 0, 0.1)"
+            fadeOutColor="rgba(30, 41, 59, 0.3)"
             ariaLabel="Kullanılan teknolojiler"
           />
         </div>
-      </div>
-
-      {/* Sparkles Effect */}
-      <div className="relative -mt-32 h-96 w-full overflow-hidden [mask-image:radial-gradient(50%_50%,white,transparent)]">
-        <div className="absolute inset-0 before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_bottom_center,#1e293b,transparent_50%)] before:opacity-80" />
-        <div className="absolute inset-0 before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_bottom_center,#0f172a,transparent_70%)] before:opacity-60" />
-        <div className="absolute -left-1/2 top-1/2 aspect-[1/0.7] z-10 w-[200%] rounded-[100%] border-t border-slate-700/50 bg-slate-900/90 shadow-2xl" />
-        <Sparkles
-          density={1200}
-          className="absolute inset-x-0 bottom-0 h-full w-full [mask-image:radial-gradient(50%_50%,white,transparent_85%)]"
-          color={isDark ? "#ffffff" : "#000000"}
-        />
       </div>
     </section>
   );
