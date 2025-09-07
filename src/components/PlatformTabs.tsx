@@ -14,6 +14,7 @@ import {
   Shield,
   Clock
 } from "lucide-react";
+import paymentTrackingImage from "@/assets/payment-tracking-dashboard.jpg";
 
 const PlatformTabs = () => {
   const lawyerFeatures: CardItem[] = [
@@ -53,7 +54,7 @@ const PlatformTabs = () => {
       id: "payment-tracking",
       title: "Ödeme Takibi",
       description: "Escrow sistemi ile güvenli ödemeler. Hizmet tamamlanana kadar ödeme güvende tutulur, şeffaf ücret yapısı.",
-      imgSrc: "https://images.unsplash.com/photo-1554224154-26032fced8bd?auto=format&fit=crop&w=1200",
+      imgSrc: paymentTrackingImage,
       icon: <CreditCard size={24} />,
       linkHref: "#",
     }
