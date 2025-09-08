@@ -128,7 +128,7 @@ const LegalNavbar = ({
     },
     {
       title: "Fiyatlar",
-      url: "#pricing",
+      url: "/#pricing",
     },
     {
       title: "Hakkımızda",
@@ -136,7 +136,7 @@ const LegalNavbar = ({
     },
     {
       title: "Sıkça Sorulan Sorular",
-      url: "#faq",
+      url: "/#faq",
     },
   ],
   mobileExtraLinks = [
