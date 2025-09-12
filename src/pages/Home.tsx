@@ -51,13 +51,7 @@ const Home = () => {
       <section className="relative py-20 px-4">
         <div className="container mx-auto">
           <div className="text-center max-w-7xl mx-auto">
-            <div className="mb-12">
-              <InteractiveHoverButton 
-                text="Dava İlanı Oluştur"
-                onClick={handleCaseListingClick}
-              />
-            </div>
-            <div className="max-w-6xl mx-auto px-4">
+            <div className="max-w-6xl mx-auto px-4 mb-12">
               <BlurText
                 text="Davanızı ilan edin, bütçenizi belirleyin, uzman avukatlardan teklifler alın"
                 delay={100}
@@ -66,6 +60,12 @@ const Home = () => {
                 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-relaxed tracking-wide text-center"
                 stepDuration={0.4}
                 highlightWords={['davanızı', 'bütçenizi', 'uzman', 'teklifler']}
+              />
+            </div>
+            <div className="mb-12">
+              <InteractiveHoverButton 
+                text="Dava İlanı Oluştur"
+                onClick={handleCaseListingClick}
               />
             </div>
             <div className="mt-8 text-center">
