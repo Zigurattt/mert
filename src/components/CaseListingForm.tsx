@@ -28,6 +28,7 @@ const CaseListingForm = () => {
     title: "",
     description: "",
     specialization: "",
+    subSpecialization: "",
     budget: ""
   });
 
@@ -53,6 +54,93 @@ const CaseListingForm = () => {
     "Marka Hukuku",
     "Rekabet Hukuku"
   ];
+
+  const subSpecializations = {
+    "Ceza Hukuku": [
+      { name: "Ağır Ceza Mahkemesi Davası", minFee: 15000 },
+      { name: "Asliye Ceza Mahkemesi Davası", minFee: 8000 },
+      { name: "Sulh Ceza Mahkemesi Davası", minFee: 5000 },
+      { name: "Ceza Temyizi", minFee: 12000 },
+      { name: "Kabahat Davası", minFee: 3000 },
+      { name: "Savunma İddianamesi", minFee: 4000 },
+      { name: "Beraat Davası", minFee: 10000 }
+    ],
+    "Medeni Hukuk": [
+      { name: "Tazminat Davası", minFee: 8000 },
+      { name: "Sözleşme İhlali", minFee: 6000 },
+      { name: "Haksız Fiil", minFee: 7000 },
+      { name: "Eşya Hukuku Davası", minFee: 5000 },
+      { name: "Kişi Varlığı Hakları", minFee: 6000 },
+      { name: "İyiniyetli Üçüncü Kişi", minFee: 4000 }
+    ],
+    "Aile Hukuku": [
+      { name: "Boşanma Davası", minFee: 8000 },
+      { name: "Velayet Davası", minFee: 6000 },
+      { name: "Nafaka Davası", minFee: 5000 },
+      { name: "Mal Rejimi Davası", minFee: 7000 },
+      { name: "Evlilik İptali", minFee: 6000 },
+      { name: "Nişan İptali", minFee: 3000 },
+      { name: "Soybağı Tespiti", minFee: 5000 }
+    ],
+    "İş Hukuku": [
+      { name: "İşçi Alacakları", minFee: 5000 },
+      { name: "Kıdem Tazminatı", minFee: 4000 },
+      { name: "İhbar Tazminatı", minFee: 3000 },
+      { name: "Mobbing Davası", minFee: 8000 },
+      { name: "İş Kazası Tazminatı", minFee: 10000 },
+      { name: "Sendikal Haklar", minFee: 4000 },
+      { name: "İşe İade Davası", minFee: 6000 }
+    ],
+    "Ticaret Hukuku": [
+      { name: "Şirket Hukuku", minFee: 10000 },
+      { name: "Konkordato", minFee: 15000 },
+      { name: "Kira Hukuku", minFee: 5000 },
+      { name: "Ticari Sözleşmeler", minFee: 6000 },
+      { name: "Marka Hukuku", minFee: 8000 },
+      { name: "Rekabetle İlgili", minFee: 12000 },
+      { name: "Ticari Dava", minFee: 7000 }
+    ],
+    "Miras Hukuku": [
+      { name: "Mirasın Reddi", minFee: 4000 },
+      { name: "Mirastan Mal Kaçırma", minFee: 8000 },
+      { name: "Vasiyet İptal Davası", minFee: 6000 },
+      { name: "Tenkis Davası", minFee: 10000 },
+      { name: "Miras Taksimi", minFee: 8000 },
+      { name: "Saklı Pay Davası", minFee: 7000 }
+    ],
+    "Gayrimenkul Hukuku": [
+      { name: "Tapu İptali", minFee: 8000 },
+      { name: "Tescil Davası", minFee: 6000 },
+      { name: "İzale-i Şuyu", minFee: 7000 },
+      { name: "Kamulaştırma", minFee: 10000 },
+      { name: "Kat Mülkiyeti", minFee: 5000 },
+      { name: "Emlak Vergisi", minFee: 3000 }
+    ],
+    "İdare Hukuku": [
+      { name: "İptal Davası", minFee: 8000 },
+      { name: "Tam Yargı Davası", minFee: 10000 },
+      { name: "İcra Edilemezlik", minFee: 5000 },
+      { name: "Personel Davaları", minFee: 6000 },
+      { name: "Vergi Davaları", minFee: 7000 },
+      { name: "İmار Davaları", minFee: 8000 }
+    ],
+    "Vergi Hukuku": [
+      { name: "Vergi Davası", minFee: 6000 },
+      { name: "Ceza Kesme", minFee: 4000 },
+      { name: "Tahakkuk İptali", minFee: 5000 },
+      { name: "KDV Davası", minFee: 5000 },
+      { name: "Gelir Vergisi", minFee: 4000 },
+      { name: "Kurumlar Vergisi", minFee: 6000 }
+    ],
+    "İcra İflas Hukuku": [
+      { name: "İcra Takibi", minFee: 3000 },
+      { name: "İflas Davası", minFee: 8000 },
+      { name: "Menfi Tespit", minFee: 4000 },
+      { name: "İstirdat Davası", minFee: 5000 },
+      { name: "Konkordato Davası", minFee: 10000 },
+      { name: "Haciz İptali", minFee: 4000 }
+    ]
+  };
 
   useEffect(() => {
     if (user) {
@@ -113,9 +201,18 @@ const CaseListingForm = () => {
     }
   };
 
-  const getMinPrice = (specialization: string) => {
+  const getMinPrice = (specialization: string, subSpecialization?: string) => {
+    if (subSpecialization && subSpecializations[specialization]) {
+      const subSpec = subSpecializations[specialization].find(sub => sub.name === subSpecialization);
+      if (subSpec) return subSpec.minFee;
+    }
+    
     const minPrice = minPrices.find(mp => mp.specialization === specialization);
     return minPrice ? minPrice.min_price : 500;
+  };
+
+  const getAvailableSubSpecializations = () => {
+    return formData.specialization ? (subSpecializations[formData.specialization] || []) : [];
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -139,7 +236,7 @@ const CaseListingForm = () => {
       return;
     }
 
-    const minPrice = getMinPrice(formData.specialization);
+    const minPrice = getMinPrice(formData.specialization, formData.subSpecialization);
     const budget = parseFloat(formData.budget);
 
     if (budget < minPrice) {
@@ -160,7 +257,7 @@ const CaseListingForm = () => {
           client_id: clientId,
           title: formData.title,
           description: formData.description,
-          specialization: formData.specialization,
+          specialization: formData.subSpecialization || formData.specialization,
           budget: budget
         });
 
@@ -176,6 +273,7 @@ const CaseListingForm = () => {
         title: "",
         description: "",
         specialization: "",
+        subSpecialization: "",
         budget: ""
       });
 
@@ -234,7 +332,14 @@ const CaseListingForm = () => {
 
           <div>
             <Label htmlFor="specialization">Uzmanlık Alanı</Label>
-            <Select value={formData.specialization} onValueChange={(value) => setFormData({...formData, specialization: value})}>
+            <Select 
+              value={formData.specialization} 
+              onValueChange={(value) => setFormData({
+                ...formData, 
+                specialization: value,
+                subSpecialization: "" // Reset sub-specialization when main specialization changes
+              })}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Uzmanlık alanı seçin" />
               </SelectTrigger>
@@ -248,6 +353,30 @@ const CaseListingForm = () => {
             </Select>
           </div>
 
+          {formData.specialization && getAvailableSubSpecializations().length > 0 && (
+            <div>
+              <Label htmlFor="subSpecialization">Alt Uzmanlık Alanı</Label>
+              <Select 
+                value={formData.subSpecialization} 
+                onValueChange={(value) => setFormData({...formData, subSpecialization: value})}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Alt uzmanlık alanı seçin" />
+                </SelectTrigger>
+                <SelectContent>
+                  {getAvailableSubSpecializations().map((subSpec) => (
+                    <SelectItem key={subSpec.name} value={subSpec.name}>
+                      {subSpec.name} (Min: {subSpec.minFee.toLocaleString('tr-TR')} TL)
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground mt-1">
+                *Türkiye Barolar Birliği 2024-2025 Asgari Ücret Tarifesi
+              </p>
+            </div>
+          )}
+
           <div>
             <Label htmlFor="budget">Bütçe (TL)</Label>
             <Input
@@ -255,13 +384,26 @@ const CaseListingForm = () => {
               type="number"
               value={formData.budget}
               onChange={(e) => setFormData({...formData, budget: e.target.value})}
-              placeholder={formData.specialization ? `Minimum ${getMinPrice(formData.specialization)} TL` : "Bütçenizi belirtin"}
-              min={formData.specialization ? getMinPrice(formData.specialization) : 500}
+              placeholder={formData.subSpecialization 
+                ? `Minimum ${getMinPrice(formData.specialization, formData.subSpecialization).toLocaleString('tr-TR')} TL` 
+                : formData.specialization 
+                  ? `Minimum ${getMinPrice(formData.specialization).toLocaleString('tr-TR')} TL` 
+                  : "Bütçenizi belirtin"
+              }
+              min={formData.subSpecialization 
+                ? getMinPrice(formData.specialization, formData.subSpecialization) 
+                : formData.specialization 
+                  ? getMinPrice(formData.specialization) 
+                  : 500
+              }
               required
             />
-            {formData.specialization && (
+            {(formData.specialization || formData.subSpecialization) && (
               <p className="text-sm text-muted-foreground mt-1">
-                {formData.specialization} için minimum bütçe: {getMinPrice(formData.specialization)} TL
+                {formData.subSpecialization 
+                  ? `${formData.subSpecialization} için minimum bütçe: ${getMinPrice(formData.specialization, formData.subSpecialization).toLocaleString('tr-TR')} TL`
+                  : `${formData.specialization} için minimum bütçe: ${getMinPrice(formData.specialization).toLocaleString('tr-TR')} TL`
+                }
               </p>
             )}
           </div>
