@@ -52,7 +52,7 @@ const Home = () => {
             </div>
             <div className="max-w-6xl mx-auto px-4">
               <BlurText
-                text="Hukuki davanızı platformumuzda ilan edin ve istediğiniz bütçe ile uzman avukatlardan teklifler alın. Rekabetçi fiyatlarla en kaliteli hukuki hizmeti almanın yeni yolu."
+                text="Davanızı ilan edin, bütçenizi belirleyin, uzman avukatlardan teklifler alın"
                 delay={100}
                 animateBy="words"
                 direction="top"
