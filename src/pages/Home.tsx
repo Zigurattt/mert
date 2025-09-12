@@ -6,6 +6,9 @@ import PricingSection from "@/components/PricingSection";
 import AboutSection from "@/components/AboutSection";
 import BlogSection from "@/components/BlogSection";
 import MagicBento from "@/components/ui/magic-bento";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Home = () => {
   const popularSearches = [
@@ -28,6 +31,28 @@ const Home = () => {
       <section className="relative py-8 px-4 -mt-16">
         <div className="max-w-6xl mx-auto">
           <SearchForm />
+        </div>
+      </section>
+
+      {/* Case Listing Call-to-Action Section */}
+      <section className="relative py-16 px-4">
+        <div className="container mx-auto">
+          <div className="text-center max-w-4xl mx-auto">
+            <div className="mb-8">
+              <Link to="/auth">
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-to-r from-legal-gold to-yellow-500 hover:from-yellow-500 hover:to-legal-gold text-black font-semibold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                >
+                  <Plus className="mr-2 h-5 w-5" />
+                  Dava İlanı Oluştur
+                </Button>
+              </Link>
+            </div>
+            <h3 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+              Dava ilanını aç, senin belirlediğin fiyat ile ve sana uygun avukatlar dönüş yapsınlar
+            </h3>
+          </div>
         </div>
       </section>
 
