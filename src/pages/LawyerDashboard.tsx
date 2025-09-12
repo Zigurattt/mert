@@ -41,22 +41,6 @@ const LawyerDashboard = () => {
   });
   const [isLoadingData, setIsLoadingData] = useState(true);
 
-  useEffect(() => {
-    if (user) {
-      fetchLawyerData();
-    }
-  }, [user]);
-
-  // Redirect to auth if not logged in
-  if (!loading && !user) {
-    return <Navigate to="/giris-yap" replace />;
-  }
-
-  // Check if user is a lawyer
-  if (!loading && user && user.user_metadata?.user_type !== 'lawyer') {
-    return <Navigate to="/" replace />;
-  }
-
   const fetchLawyerData = async () => {
     if (!user) return;
     
@@ -103,6 +87,22 @@ const LawyerDashboard = () => {
       setIsLoadingData(false);
     }
   };
+
+  useEffect(() => {
+    if (user) {
+      fetchLawyerData();
+    }
+  }, [user]);
+
+  // Redirect to auth if not logged in
+  if (!loading && !user) {
+    return <Navigate to="/giris-yap" replace />;
+  }
+
+  // Check if user is a lawyer
+  if (!loading && user && user.user_metadata?.user_type !== 'lawyer') {
+    return <Navigate to="/" replace />;
+  }
 
   if (loading || isLoadingData) {
     return (
