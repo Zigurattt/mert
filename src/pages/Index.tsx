@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Silk from "@/components/ui/silk";
@@ -6,6 +8,22 @@ import { FAQ } from "@/components/ui/faq-tabs";
 import Home from "./Home";
 
 const Index = () => {
+  const location = useLocation();
+  
+  useEffect(() => {
+    // Handle hash navigation when component mounts
+    if (location.hash) {
+      const elementId = location.hash.substring(1);
+      const element = document.getElementById(elementId);
+      if (element) {
+        // Delay scrolling to ensure all components are rendered
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+      }
+    }
+  }, [location.hash]);
+
   const faqCategories = {
     "platform": "Platform",
     "lawyers": "Avukatlar",

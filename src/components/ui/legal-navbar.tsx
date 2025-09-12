@@ -300,7 +300,10 @@ const renderMenuItem = (item: MenuItem) => {
   }
 
   const handleClick = (e: React.MouseEvent) => {
-    if (item.url.startsWith('#')) {
+    if (item.url.startsWith('/#')) {
+      // For cross-page hash links, let React Router handle it
+      return;
+    } else if (item.url.startsWith('#')) {
       e.preventDefault();
       const element = document.getElementById(item.url.substring(1));
       if (element) {
@@ -354,7 +357,10 @@ const renderMobileMenuItem = (item: MenuItem) => {
   }
 
   const handleMobileClick = (e: React.MouseEvent) => {
-    if (item.url.startsWith('#')) {
+    if (item.url.startsWith('/#')) {
+      // For cross-page hash links, let React Router handle it
+      return;
+    } else if (item.url.startsWith('#')) {
       e.preventDefault();
       const element = document.getElementById(item.url.substring(1));
       if (element) {
