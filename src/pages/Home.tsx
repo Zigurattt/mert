@@ -6,12 +6,16 @@ import PricingSection from "@/components/PricingSection";
 import AboutSection from "@/components/AboutSection";
 import BlogSection from "@/components/BlogSection";
 import MagicBento from "@/components/ui/magic-bento";
-import { Button } from "@/components/ui/button";
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { Plus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import BlurText from "@/components/ui/blur-text";
 
 const Home = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  
   const popularSearches = [
     "Boşanma Avukatı", "Ceza Avukatı", "İcra Avukatı", "Bilişim Hukuku"
   ];
@@ -19,6 +23,14 @@ const Home = () => {
   const services = [
     "Dava Analizi", "Sözleşme Karşılaştırıcı", "Uyumluluk Denetimi"
   ];
+
+  const handleCaseListingClick = () => {
+    if (!user) {
+      navigate("/auth");
+    } else {
+      navigate("/client-dashboard?tab=caseListing");
+    }
+  };
 
 
   return (
@@ -40,15 +52,10 @@ const Home = () => {
         <div className="container mx-auto">
           <div className="text-center max-w-7xl mx-auto">
             <div className="mb-12">
-              <Link to="/auth">
-                <Button 
-                  size="lg" 
-                  className="bg-gradient-to-r from-legal-gold to-yellow-500 hover:from-yellow-500 hover:to-legal-gold text-black font-semibold px-10 py-5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 text-lg"
-                >
-                  <Plus className="mr-2 h-6 w-6" />
-                  Dava İlanı Oluştur
-                </Button>
-              </Link>
+              <InteractiveHoverButton 
+                text="Dava İlanı Oluştur"
+                onClick={handleCaseListingClick}
+              />
             </div>
             <div className="max-w-6xl mx-auto px-4">
               <BlurText
