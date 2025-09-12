@@ -346,7 +346,7 @@ const CaseListingForm = () => {
               <SelectContent>
                 {specializations.map((spec) => (
                   <SelectItem key={spec} value={spec}>
-                    {spec} (Min: {getMinPrice(spec)} TL)
+                    {spec}
                   </SelectItem>
                 ))}
               </SelectContent>
