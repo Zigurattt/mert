@@ -15,7 +15,7 @@ const InteractiveHoverButton = React.forwardRef<
     <button
       ref={ref}
       className={cn(
-        "group relative w-64 cursor-pointer overflow-hidden rounded-xl bg-gradient-to-r from-legal-gold to-yellow-500 p-4 text-center font-semibold text-black shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105",
+        "group relative w-64 cursor-pointer overflow-hidden rounded-xl bg-yellow-500 p-4 text-center font-semibold text-black shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105",
         className,
       )}
       {...props}
