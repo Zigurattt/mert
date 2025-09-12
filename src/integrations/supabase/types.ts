@@ -77,6 +77,78 @@ export type Database = {
           },
         ]
       }
+      case_applications: {
+        Row: {
+          case_listing_id: string
+          created_at: string
+          id: string
+          lawyer_id: string
+          message: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          case_listing_id: string
+          created_at?: string
+          id?: string
+          lawyer_id: string
+          message?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          case_listing_id?: string
+          created_at?: string
+          id?: string
+          lawyer_id?: string
+          message?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      case_listings: {
+        Row: {
+          budget: number
+          client_id: string
+          created_at: string
+          description: string
+          expires_at: string
+          id: string
+          lawyer_id: string | null
+          specialization: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          budget: number
+          client_id: string
+          created_at?: string
+          description: string
+          expires_at?: string
+          id?: string
+          lawyer_id?: string | null
+          specialization: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          budget?: number
+          client_id?: string
+          created_at?: string
+          description?: string
+          expires_at?: string
+          id?: string
+          lawyer_id?: string | null
+          specialization?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           created_at: string
@@ -253,11 +325,39 @@ export type Database = {
         }
         Relationships: []
       }
+      specialization_min_prices: {
+        Row: {
+          created_at: string
+          id: string
+          min_price: number
+          specialization: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          min_price?: number
+          specialization: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          min_price?: number
+          specialization?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      check_daily_listing_limit: {
+        Args: { client_uuid: string }
+        Returns: boolean
+      }
       decrypt_token: {
         Args: { encrypted_token: string }
         Returns: string

@@ -28,9 +28,12 @@ import DateChangeRequest from "@/components/DateChangeRequest";
 import VideoMeetingLink from "@/components/VideoMeetingLink";
 import PaymentModal from "@/components/PaymentModal";
 import { ClientSidebar } from "@/components/ClientSidebar";
+import CaseListingForm from "@/components/CaseListingForm";
+import CaseListings from "@/components/CaseListings";
+import CaseApplications from "@/components/CaseApplications";
 
 const ClientDashboard = () => {
-  const [activeTab, setActiveTab] = useState("search");
+  const [activeTab, setActiveTab] = useState("case-listings");
   const [showCancellation, setShowCancellation] = useState<number | null>(null);
   const [showRating, setShowRating] = useState<number | null>(null);
   const [showDateChange, setShowDateChange] = useState<number | null>(null);
@@ -173,12 +176,26 @@ const ClientDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-6">
+            <TabsTrigger value="case-listings">Dava İlanlarım</TabsTrigger>
+            <TabsTrigger value="create-case">İlan Oluştur</TabsTrigger>
+            <TabsTrigger value="applications">Başvurular</TabsTrigger>
             <TabsTrigger value="search">Avukat Ara</TabsTrigger>
             <TabsTrigger value="appointments">Randevularım</TabsTrigger>
-            <TabsTrigger value="meetings">Toplantılarım</TabsTrigger>
             <TabsTrigger value="profile">Profil</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="case-listings" className="mt-6">
+            <CaseListings userType="client" />
+          </TabsContent>
+
+          <TabsContent value="create-case" className="mt-6">
+            <CaseListingForm />
+          </TabsContent>
+
+          <TabsContent value="applications" className="mt-6">
+            <CaseApplications />
+          </TabsContent>
 
           <TabsContent value="search" className="mt-6">
             <div className="space-y-6">
