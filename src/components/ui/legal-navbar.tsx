@@ -1,6 +1,7 @@
-import { Scale, Menu, Users, FileText, Gavel, Shield, Phone, Mail, MapPin, Clock } from "lucide-react";
+import { Scale, Menu, Users, FileText, Gavel, Shield, Phone, Mail, MapPin, Clock, LayoutDashboard } from "lucide-react";
 import { Link } from "react-router-dom";
 import UserProfileMenu from "@/components/UserProfileMenu";
+import { useAuth } from "@/contexts/AuthContext";
 
 import {
   Accordion,
@@ -31,6 +32,7 @@ interface MenuItem {
   description?: string;
   icon?: JSX.Element;
   items?: MenuItem[];
+  requiresAuth?: boolean;
 }
 
 interface LegalNavbarProps {
@@ -65,7 +67,12 @@ const LegalNavbar = ({
     title: "Avukatımdan",
   },
   menu = [
-    
+    {
+      title: "Panelim",
+      url: "#",
+      icon: <LayoutDashboard className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
+      requiresAuth: true,
+    },
     {
       title: "Hizmetler",
       url: "#",
@@ -151,6 +158,15 @@ const LegalNavbar = ({
   },
   showUserProfile = false,
 }: LegalNavbarProps) => {
+  const { user } = useAuth();
+
+  const getDashboardUrl = () => {
+    if (!user) return "/auth";
+    // You can add logic here to determine user type and redirect accordingly
+    // For now, defaulting to client dashboard
+    return "/musvekkil-dashboard";
+  };
+
   return (
     <section className="py-4 bg-transparent backdrop-blur-md border-b border-legal-gold/10 sticky top-0 z-50">
       <div className="container">
@@ -165,7 +181,7 @@ const LegalNavbar = ({
             <div className="flex items-center">
               <NavigationMenu>
                 <NavigationMenuList>
-                  {menu.map((item) => renderMenuItem(item))}
+                  {menu.filter(item => !item.requiresAuth || user).map((item) => renderMenuItem(item, getDashboardUrl))}
                 </NavigationMenuList>
               </NavigationMenu>
             </div>
@@ -257,7 +273,7 @@ const LegalNavbar = ({
   );
 };
 
-const renderMenuItem = (item: MenuItem) => {
+const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
   if (item.items) {
     return (
       <NavigationMenuItem key={item.title} className="text-white/80">
@@ -300,6 +316,11 @@ const renderMenuItem = (item: MenuItem) => {
   }
 
   const handleClick = (e: React.MouseEvent) => {
+    if (item.requiresAuth && getDashboardUrl) {
+      // Redirect to dashboard for auth-required items
+      window.location.href = getDashboardUrl();
+      return;
+    }
     if (item.url.startsWith('/#')) {
       // For cross-page hash links, let React Router handle it
       return;
@@ -312,11 +333,13 @@ const renderMenuItem = (item: MenuItem) => {
     }
   };
 
+  const linkUrl = item.requiresAuth && getDashboardUrl ? getDashboardUrl() : item.url;
+
   return (
     <Link
       key={item.title}
       className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-legal-gold/20 hover:text-legal-gold"
-      to={item.url}
+      to={linkUrl}
       onClick={handleClick}
     >
       {item.title}
