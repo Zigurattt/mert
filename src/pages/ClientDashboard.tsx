@@ -179,7 +179,7 @@ const ClientDashboard = () => {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="case-listings">Dava İlanlarım</TabsTrigger>
-            <TabsTrigger value="create-case">İlan Oluştur</TabsTrigger>
+            <TabsTrigger value="caseListing">İlan Oluştur</TabsTrigger>
             <TabsTrigger value="applications">Başvurular</TabsTrigger>
             <TabsTrigger value="notifications">Bildirimler</TabsTrigger>
             <TabsTrigger value="case-tracker">Dava Takip</TabsTrigger>
@@ -192,7 +192,7 @@ const ClientDashboard = () => {
             <CaseListings userType="client" />
           </TabsContent>
 
-          <TabsContent value="create-case" className="mt-6">
+          <TabsContent value="caseListing" className="mt-6">
             <CaseListingForm />
           </TabsContent>
 

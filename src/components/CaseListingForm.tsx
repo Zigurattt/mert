@@ -295,6 +295,16 @@ const CaseListingForm = () => {
     return formData.specialization ? (subSpecializations[formData.specialization] || []) : [];
   };
 
+  const containsContactInfo = (text: string) => {
+    // Check for phone numbers (various Turkish formats)
+    const phoneRegex = /(\+90|0)?\s?[5][0-9]{2}\s?[0-9]{3}\s?[0-9]{2}\s?[0-9]{2}|(\+90|0)?\s?[2-4][0-9]{2}\s?[0-9]{3}\s?[0-9]{2}\s?[0-9]{2}|[0-9]{10,11}/;
+    
+    // Check for email addresses
+    const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+    
+    return phoneRegex.test(text) || emailRegex.test(text);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -302,6 +312,16 @@ const CaseListingForm = () => {
       toast({
         title: "Günlük Limit",
         description: "Günde sadece bir dava ilanı oluşturabilirsiniz",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Check for contact information in description
+    if (containsContactInfo(formData.description)) {
+      toast({
+        title: "Uyarı",
+        description: "Dava açıklamasında telefon numarası veya e-posta adresi paylaşamazsınız",
         variant: "destructive"
       });
       return;

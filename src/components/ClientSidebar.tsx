@@ -5,7 +5,8 @@ import {
   Calendar, 
   Video, 
   User, 
-  LogOut
+  LogOut,
+  PlusCircle
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,6 +26,12 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       href: "#",
       icon: <Search className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("search")
+    },
+    {
+      label: "Dava İlanı Oluştur",
+      href: "#",
+      icon: <PlusCircle className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("caseListing")
     },
     {
       label: "Randevularım",
