@@ -31,6 +31,7 @@ import { ClientSidebar } from "@/components/ClientSidebar";
 import CaseListingForm from "@/components/CaseListingForm";
 import CaseListings from "@/components/CaseListings";
 import CaseApplications from "@/components/CaseApplications";
+import { NotificationSystem, CaseTracker, PaymentIntegration } from "@/components/DashboardExtensions";
 
 const ClientDashboard = () => {
   const [activeTab, setActiveTab] = useState("case-listings");
@@ -176,13 +177,15 @@ const ClientDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="case-listings">Dava İlanlarım</TabsTrigger>
             <TabsTrigger value="create-case">İlan Oluştur</TabsTrigger>
             <TabsTrigger value="applications">Başvurular</TabsTrigger>
+            <TabsTrigger value="notifications">Bildirimler</TabsTrigger>
+            <TabsTrigger value="case-tracker">Dava Takip</TabsTrigger>
+            <TabsTrigger value="payments">Ödemeler</TabsTrigger>
             <TabsTrigger value="search">Avukat Ara</TabsTrigger>
             <TabsTrigger value="appointments">Randevularım</TabsTrigger>
-            <TabsTrigger value="profile">Profil</TabsTrigger>
           </TabsList>
 
           <TabsContent value="case-listings" className="mt-6">
@@ -195,6 +198,18 @@ const ClientDashboard = () => {
 
           <TabsContent value="applications" className="mt-6">
             <CaseApplications />
+          </TabsContent>
+
+          <TabsContent value="notifications" className="mt-6">
+            <NotificationSystem />
+          </TabsContent>
+
+          <TabsContent value="case-tracker" className="mt-6">
+            <CaseTracker />
+          </TabsContent>
+
+          <TabsContent value="payments" className="mt-6">
+            <PaymentIntegration />
           </TabsContent>
 
           <TabsContent value="search" className="mt-6">
