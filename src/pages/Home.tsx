@@ -28,7 +28,7 @@ const Home = () => {
     if (!user) {
       navigate("/auth");
     } else {
-      navigate("/client-dashboard?tab=caseListing");
+      navigate("/musvekkil-dashboard?tab=caseListing");
     }
   };
 
