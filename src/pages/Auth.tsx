@@ -36,6 +36,7 @@ const Auth = () => {
     phone: "",
     specializations: [] as string[],
     barAssociation: "",
+    barRegistrationDate: "",
     experience: ""
   });
 
@@ -214,6 +215,7 @@ const Auth = () => {
         ...(signUpData.userType === "lawyer" && {
           specialization: signUpData.specializations.join(", "),
           bar_association: signUpData.barAssociation,
+          bar_registration_date: signUpData.barRegistrationDate,
           experience: signUpData.experience
         })
       };
@@ -522,17 +524,57 @@ const Auth = () => {
                         </div>
                         
                         <div>
-                          <Label htmlFor="experience">Deneyim (Yıl)</Label>
+                          <Label htmlFor="barRegistrationDate">Baroya Kayıt Tarihi</Label>
+                          <Input
+                            id="barRegistrationDate"
+                            type="date"
+                            value={signUpData.barRegistrationDate}
+                            onChange={(e) => {
+                              const newDate = e.target.value;
+                              setSignUpData({...signUpData, barRegistrationDate: newDate});
+                              
+                              // Automatically calculate experience years
+                              if (newDate) {
+                                const registrationDate = new Date(newDate);
+                                const currentDate = new Date();
+                                const yearsDiff = currentDate.getFullYear() - registrationDate.getFullYear();
+                                const monthsDiff = currentDate.getMonth() - registrationDate.getMonth();
+                                
+                                // Adjust if current month/day is before registration month/day
+                                let experienceYears = yearsDiff;
+                                if (monthsDiff < 0 || (monthsDiff === 0 && currentDate.getDate() < registrationDate.getDate())) {
+                                  experienceYears--;
+                                }
+                                
+                                // Ensure experience is not negative
+                                experienceYears = Math.max(0, experienceYears);
+                                
+                                setSignUpData(prev => ({...prev, experience: experienceYears.toString()}));
+                              }
+                            }}
+                            required
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="experience">Deneyim (Yıl) - Otomatik Hesaplanır</Label>
                           <Input
                             id="experience"
                             type="number"
                             value={signUpData.experience}
                             onChange={(e) => setSignUpData({...signUpData, experience: e.target.value})}
-                            placeholder="Örn: 5"
+                            placeholder="Baroya kayıt tarihinden otomatik hesaplanır"
                             min="0"
                             max="50"
+                            readOnly={!!signUpData.barRegistrationDate}
+                            className={signUpData.barRegistrationDate ? "bg-muted" : ""}
                             required
                           />
+                          {signUpData.barRegistrationDate && (
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Baroya kayıt tarihine göre otomatik hesaplandı
+                            </p>
+                          )}
                         </div>
                       </>
                     )}
