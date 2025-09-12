@@ -139,6 +139,86 @@ const CaseListingForm = () => {
       { name: "İstirdat Davası", minFee: 5000 },
       { name: "Konkordato Davası", minFee: 10000 },
       { name: "Haciz İptali", minFee: 4000 }
+    ],
+    "Sigorta Hukuku": [
+      { name: "Trafik Sigortası Davası", minFee: 5000 },
+      { name: "Kasko Sigortası Davası", minFee: 6000 },
+      { name: "Sağlık Sigortası Davası", minFee: 4000 },
+      { name: "Hayat Sigortası Davası", minFee: 7000 },
+      { name: "İş Kazası Sigortası", minFee: 8000 },
+      { name: "Sigorta Tazminat Davası", minFee: 6000 }
+    ],
+    "Ulaştırma Hukuku": [
+      { name: "Trafik Kazası Davası", minFee: 6000 },
+      { name: "Kargo Hasarı Davası", minFee: 4000 },
+      { name: "Denizcilik Hukuku", minFee: 8000 },
+      { name: "Havacılık Hukuku", minFee: 10000 },
+      { name: "Demiryolu Hukuku", minFee: 7000 },
+      { name: "Lojistik Sözleşmeleri", minFee: 5000 }
+    ],
+    "Enerji Hukuku": [
+      { name: "Elektrik Enerjisi Hukuku", minFee: 8000 },
+      { name: "Doğalgaz Hukuku", minFee: 7000 },
+      { name: "Yenilenebilir Enerji", minFee: 10000 },
+      { name: "Maden Hukuku", minFee: 12000 },
+      { name: "Petrol ve Gaz Hukuku", minFee: 15000 },
+      { name: "Enerji Lisansları", minFee: 6000 }
+    ],
+    "Çevre Hukuku": [
+      { name: "Çevre Kirliliği Davası", minFee: 8000 },
+      { name: "ÇED Raporları", minFee: 6000 },
+      { name: "Atık Yönetimi Hukuku", minFee: 5000 },
+      { name: "Su Hukuku", minFee: 7000 },
+      { name: "Orman Hukuku", minFee: 6000 },
+      { name: "İklim Değişikliği Hukuku", minFee: 10000 }
+    ],
+    "Sağlık Hukuku": [
+      { name: "Tıbbi Malpraktis", minFee: 10000 },
+      { name: "Hasta Hakları", minFee: 6000 },
+      { name: "İlaç Hukuku", minFee: 8000 },
+      { name: "Sağlık Sigortası", minFee: 5000 },
+      { name: "Biyomedikal Hukuk", minFee: 12000 },
+      { name: "Sağlık Tesisleri Hukuku", minFee: 7000 }
+    ],
+    "Spor Hukuku": [
+      { name: "Sporcu Sözleşmeleri", minFee: 8000 },
+      { name: "Transfer Hukuku", minFee: 10000 },
+      { name: "Doping Davaları", minFee: 12000 },
+      { name: "Spor Kulübü Hukuku", minFee: 7000 },
+      { name: "Spor Sponsorluk", minFee: 6000 },
+      { name: "Hakem Kararları", minFee: 5000 }
+    ],
+    "Telif Hukuku": [
+      { name: "Eser Sahibi Hakları", minFee: 6000 },
+      { name: "Bağlantılı Haklar", minFee: 5000 },
+      { name: "Telif İhlali Davası", minFee: 8000 },
+      { name: "Yazılım Telif Hakkı", minFee: 10000 },
+      { name: "Müzik Telif Hakkı", minFee: 7000 },
+      { name: "Edebiyat Eserleri", minFee: 5000 }
+    ],
+    "Patent Hukuku": [
+      { name: "Patent Başvurusu", minFee: 8000 },
+      { name: "Patent İhlali Davası", minFee: 12000 },
+      { name: "Faydalı Model", minFee: 6000 },
+      { name: "Endüstriyel Tasarım", minFee: 7000 },
+      { name: "Patent İptali", minFee: 10000 },
+      { name: "Teknik Buluşlar", minFee: 9000 }
+    ],
+    "Marka Hukuku": [
+      { name: "Marka Tescili", minFee: 5000 },
+      { name: "Marka İhlali Davası", minFee: 8000 },
+      { name: "Marka İptali", minFee: 7000 },
+      { name: "Coğrafi İşaret", minFee: 6000 },
+      { name: "Marka Lisansı", minFee: 5000 },
+      { name: "Domain Uyuşmazlıkları", minFee: 4000 }
+    ],
+    "Rekabet Hukuku": [
+      { name: "Haksız Rekabet", minFee: 10000 },
+      { name: "Kartel İnceleme", minFee: 15000 },
+      { name: "Birleşme ve Devralma", minFee: 20000 },
+      { name: "Piyasada Hakimlik", minFee: 18000 },
+      { name: "Rekabet Kurulu Davaları", minFee: 12000 },
+      { name: "Tüketici Rekabeti", minFee: 8000 }
     ]
   };
 
