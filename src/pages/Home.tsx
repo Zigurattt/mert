@@ -56,8 +56,9 @@ const Home = () => {
                 delay={100}
                 animateBy="words"
                 direction="top"
-                className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-relaxed tracking-wide"
+                className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-relaxed tracking-wide text-center"
                 stepDuration={0.4}
+                highlightWords={['davanızı', 'bütçenizi', 'uzman', 'teklifler']}
               />
             </div>
             <div className="mt-8 text-center">
