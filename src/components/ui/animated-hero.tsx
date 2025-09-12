@@ -7,7 +7,7 @@ function AnimatedHero() {
   const [isLoaded, setIsLoaded] = useState(false);
   
   const titles = useMemo(
-    () => ["güvenilir", "uzman", "deneyimli", "başarılı", "profesyonel"],
+    () => ["güvenilir", "uzman", "deneyimli", "profesyonel", "lisanslı"],
     []
   );
 
@@ -32,7 +32,7 @@ function AnimatedHero() {
               className={`text-5xl md:text-7xl max-w-4xl tracking-tighter text-center font-regular transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
               style={{ transitionDelay: '200ms' }}
             >
-              <span className="text-white">Türkiye'nin en</span>
+              <span className="text-white">Türkiye'de</span>
               <span className="relative flex w-full justify-center overflow-hidden text-center md:pb-4 md:pt-1">
                 &nbsp;
                 {titles.map((title, index) => (
