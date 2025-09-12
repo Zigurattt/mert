@@ -9,6 +9,7 @@ import MagicBento from "@/components/ui/magic-bento";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
+import BlurText from "@/components/ui/blur-text";
 
 const Home = () => {
   const popularSearches = [
@@ -35,23 +36,35 @@ const Home = () => {
       </section>
 
       {/* Case Listing Call-to-Action Section */}
-      <section className="relative py-16 px-4">
+      <section className="relative py-20 px-4">
         <div className="container mx-auto">
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="mb-8">
+          <div className="text-center max-w-7xl mx-auto">
+            <div className="mb-12">
               <Link to="/auth">
                 <Button 
                   size="lg" 
-                  className="bg-gradient-to-r from-legal-gold to-yellow-500 hover:from-yellow-500 hover:to-legal-gold text-black font-semibold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                  className="bg-gradient-to-r from-legal-gold to-yellow-500 hover:from-yellow-500 hover:to-legal-gold text-black font-semibold px-10 py-5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 text-lg"
                 >
-                  <Plus className="mr-2 h-5 w-5" />
+                  <Plus className="mr-2 h-6 w-6" />
                   Dava İlanı Oluştur
                 </Button>
               </Link>
             </div>
-            <h3 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
-              Dava ilanını aç, senin belirlediğin fiyat ile ve sana uygun avukatlar dönüş yapsınlar
-            </h3>
+            <div className="max-w-6xl mx-auto px-4">
+              <BlurText
+                text="Hukuki davanızı platformumuzda ilan edin ve istediğiniz bütçe ile uzman avukatlardan teklifler alın. Rekabetçi fiyatlarla en kaliteli hukuki hizmeti almanın yeni yolu."
+                delay={100}
+                animateBy="words"
+                direction="top"
+                className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-relaxed tracking-wide"
+                stepDuration={0.4}
+              />
+            </div>
+            <div className="mt-8 text-center">
+              <p className="text-xl md:text-2xl text-legal-gold/90 font-medium leading-relaxed">
+                <span className="text-yellow-400">Şeffaf fiyatlandırma</span> • <span className="text-yellow-400">Uzman avukatlar</span> • <span className="text-yellow-400">Güvenli ödeme</span>
+              </p>
+            </div>
           </div>
         </div>
       </section>
