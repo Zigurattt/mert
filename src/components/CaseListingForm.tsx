@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PlusCircle, AlertCircle } from "lucide-react";
+import { SPECIALIZATIONS } from "@/constants/specializations";
 
 interface SpecializationMinPrice {
   specialization: string;
@@ -32,28 +33,7 @@ const CaseListingForm = () => {
     budget: ""
   });
 
-  const specializations = [
-    "Ceza Hukuku",
-    "Medeni Hukuk", 
-    "Ticaret Hukuku",
-    "İş Hukuku",
-    "Aile Hukuku",
-    "Miras Hukuku",
-    "Gayrimenkul Hukuku",
-    "İdare Hukuku",
-    "Vergi Hukuku",
-    "İcra İflas Hukuku",
-    "Sigorta Hukuku",
-    "Ulaştırma Hukuku",
-    "Enerji Hukuku",
-    "Çevre Hukuku",
-    "Sağlık Hukuku",
-    "Spor Hukuku",
-    "Telif Hukuku",
-    "Patent Hukuku",
-    "Marka Hukuku",
-    "Rekabet Hukuku"
-  ];
+  const specializations = SPECIALIZATIONS;
 
   const subSpecializations = {
     "Ceza Hukuku": [

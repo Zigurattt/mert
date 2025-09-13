@@ -18,9 +18,9 @@ const AnimatedItem: React.FC<AnimatedItemProps> = ({ children, delay = 0, index,
       data-index={index}
       onMouseEnter={onMouseEnter}
       onClick={onClick}
-      initial={{ scale: 0.7, opacity: 0 }}
-      animate={inView ? { scale: 1, opacity: 1 } : { scale: 0.7, opacity: 0 }}
-      transition={{ duration: 0.2, delay }}
+      initial={{ scale: 0.8, opacity: 0 }}
+      animate={inView ? { scale: 1, opacity: 1 } : { scale: 0.8, opacity: 0 }}
+      transition={{ duration: 0.15, delay: delay * 0.05 }}
       className="mb-4 cursor-pointer"
     >
       {children}
@@ -117,7 +117,7 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
     <div className={`relative w-full ${className}`}>
       <div
         ref={listRef}
-        className={`max-h-[400px] overflow-y-auto p-4 ${
+        className={`max-h-[300px] overflow-y-auto p-2 ${
           displayScrollbar
             ? '[&::-webkit-scrollbar]:w-[8px] [&::-webkit-scrollbar-track]:bg-background/20 [&::-webkit-scrollbar-thumb]:bg-primary/30 [&::-webkit-scrollbar-thumb]:rounded-[4px] [&::-webkit-scrollbar-thumb:hover]:bg-primary/50'
             : 'scrollbar-hide'
@@ -131,7 +131,7 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
         {displayItems.map((item, index) => (
           <AnimatedItem
             key={index}
-            delay={index * 0.1}
+            delay={index * 0.03}
             index={index}
             onMouseEnter={() => setSelectedIndex(index)}
             onClick={() => {

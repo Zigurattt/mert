@@ -32,6 +32,7 @@ import { LawyerSchedulingCard } from '@/components/ui/lawyer-scheduling-card';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { CITIES, SPECIALIZATIONS } from '@/constants/specializations';
 
 interface Lawyer {
   id: string;
@@ -63,14 +64,8 @@ const LawyerSearch: React.FC = () => {
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const cities = [
-    'İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Adana', 'Konya', 'Gaziantep'
-  ];
-
-  const specializations = [
-    'Aile Hukuku', 'Ceza Hukuku', 'İş Hukuku', 'Miras Hukuku', 
-    'Gayrimenkul Hukuku', 'Ticaret Hukuku', 'Kişisel Verilerin Korunması'
-  ];
+  const cities = CITIES;
+  const specializations = SPECIALIZATIONS;
 
   useEffect(() => {
     fetchLawyers();

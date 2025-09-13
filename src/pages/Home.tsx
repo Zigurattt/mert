@@ -11,17 +11,16 @@ import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import BlurText from "@/components/ui/blur-text";
+import { POPULAR_SPECIALIZATIONS } from "@/constants/specializations";
 
 const Home = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   
-  const popularSearches = [
-    { name: "Boşanma Avukatı", specialization: "Boşanma Hukuku" },
-    { name: "Ceza Avukatı", specialization: "Ceza Hukuku" },
-    { name: "İcra Avukatı", specialization: "İcra Hukuku" },
-    { name: "Bilişim Hukuku", specialization: "Bilişim Hukuku" }
-  ];
+  const popularSearches = POPULAR_SPECIALIZATIONS.slice(0, 8).map(spec => ({
+    name: spec,
+    specialization: spec
+  }));
 
   const services = [
     { name: "Avukat Arama", path: "/avukat-ara" },
