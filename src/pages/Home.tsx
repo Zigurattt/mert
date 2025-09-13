@@ -17,11 +17,16 @@ const Home = () => {
   const { user } = useAuth();
   
   const popularSearches = [
-    "Boşanma Avukatı", "Ceza Avukatı", "İcra Avukatı", "Bilişim Hukuku"
+    { name: "Boşanma Avukatı", specialization: "Boşanma Hukuku" },
+    { name: "Ceza Avukatı", specialization: "Ceza Hukuku" },
+    { name: "İcra Avukatı", specialization: "İcra Hukuku" },
+    { name: "Bilişim Hukuku", specialization: "Bilişim Hukuku" }
   ];
 
   const services = [
-    "Dava Analizi", "Sözleşme Karşılaştırıcı", "Uyumluluk Denetimi"
+    { name: "Dava Analizi", path: "/dava-analizi" },
+    { name: "Sözleşme Karşılaştırıcı", path: "/sozlesme-karsilastirici" },
+    { name: "Uyumluluk Denetimi", path: "/uyumluluk-denetimi" }
   ];
 
   const handleCaseListingClick = () => {
@@ -30,6 +35,14 @@ const Home = () => {
     } else {
       navigate("/musvekkil-dashboard?tab=caseListing");
     }
+  };
+
+  const handleSpecializationClick = (specialization: string) => {
+    navigate(`/avukat-ara?specialization=${encodeURIComponent(specialization)}`);
+  };
+
+  const handleServiceClick = (path: string) => {
+    navigate(path);
   };
 
 
@@ -90,6 +103,65 @@ const Home = () => {
             <div className="text-center">
               <p className="text-white text-lg font-medium">Fiyatlar baştan belli, sürpriz ek masraf yok</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Popular Specializations Section */}
+      <section className="relative py-16 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+              Popüler Uzmanlık Alanları
+            </h2>
+            <p className="text-lg text-[#93C5FD] max-w-3xl mx-auto">
+              En çok aranan uzmanlık alanlarından birini seçin ve uzman avukatları keşfedin
+            </p>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            {popularSearches.map((search, index) => (
+              <button
+                key={index}
+                onClick={() => handleSpecializationClick(search.specialization)}
+                className="bg-white/10 hover:bg-white/20 border border-white/20 hover:border-primary/50 rounded-lg p-4 text-white hover:text-primary transition-all duration-300 backdrop-blur-sm"
+              >
+                <span className="font-medium">{search.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section className="relative py-16 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+              Hizmetlerimiz
+            </h2>
+            <p className="text-lg text-[#93C5FD] max-w-3xl mx-auto">
+              Hukuki süreçlerinizi kolaylaştıran dijital araçlarımız
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            {services.map((service, index) => (
+              <button
+                key={index}
+                onClick={() => handleServiceClick(service.path)}
+                className="bg-gradient-to-br from-primary/20 to-purple-600/20 hover:from-primary/30 hover:to-purple-600/30 border border-primary/30 hover:border-primary/50 rounded-xl p-6 text-white transition-all duration-300 backdrop-blur-sm group"
+              >
+                <div className="text-center">
+                  <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+                    {service.name}
+                  </h3>
+                  <p className="text-white/80 text-sm">
+                    {service.name === "Dava Analizi" && "Davanızın güçlü ve zayıf yönlerini analiz edin"}
+                    {service.name === "Sözleşme Karşılaştırıcı" && "Sözleşmeleri karşılaştırın ve farklılıkları tespit edin"}
+                    {service.name === "Uyumluluk Denetimi" && "Mevzuat uyumluluğunuzu kontrol edin"}
+                  </p>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       </section>
