@@ -1,4 +1,4 @@
-import { Scale, Menu, Users, FileText, Gavel, Shield, Phone, Mail, MapPin, Clock, LayoutDashboard } from "lucide-react";
+import { Scale, Menu, Users, FileText, Gavel, Shield, Phone, Mail, MapPin, Clock, LayoutDashboard, Search, PlusCircle, Video, CreditCard } from "lucide-react";
 import { Link } from "react-router-dom";
 import UserProfileMenu from "@/components/UserProfileMenu";
 import { useAuth } from "@/contexts/AuthContext";
@@ -78,28 +78,31 @@ const LegalNavbar = ({
       url: "#",
       items: [
         {
-          title: "Avukat Ara",
+          title: "Avukat Arama",
           description: "Size en uygun avukatı bulun ve randevu alın",
-          icon: <Users className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
-          url: "/#features",
+          icon: <Search className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
+          url: "/avukat-ara",
         },
         {
-          title: "Online Danışmanlık",
-          description: "Video görüşme ile hukuki danışmanlık alın",
-          icon: <Phone className="size-5 shrink-0 text-white group-hover:text-trust-blue transition-colors duration-300" />,
-          url: "/#features",
+          title: "Dava İlanı",
+          description: "Davanızı ilan edin, bütçenizi belirleyin, teklifler alın",
+          icon: <PlusCircle className="size-5 shrink-0 text-white group-hover:text-trust-blue transition-colors duration-300" />,
+          url: "/musvekkil-dashboard?tab=caseListing",
+          requiresAuth: true,
         },
         {
-          title: "Sözleşme İnceleme",
-          description: "Sözleşmelerinizi uzmanlarla inceleyin",
-          icon: <FileText className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
-          url: "/#features",
+          title: "Kişileştirilmiş Görüşmeler",
+          description: "Avukatınızla güvenli video görüşmeler yapın",
+          icon: <Video className="size-5 shrink-0 text-white group-hover:text-legal-gold transition-colors duration-300" />,
+          url: "/musvekkil-dashboard?tab=meetings",
+          requiresAuth: true,
         },
         {
-          title: "Dava Takibi",
-          description: "Davalarınızı dijital ortamda takip edin",
-          icon: <Gavel className="size-5 shrink-0 text-white group-hover:text-trust-blue transition-colors duration-300" />,
-          url: "/#features",
+          title: "Escrow Ödeme",
+          description: "Ödemeniz iki taraf tarafından onaylanınca aktarılır",
+          icon: <CreditCard className="size-5 shrink-0 text-white group-hover:text-trust-blue transition-colors duration-300" />,
+          url: "/musvekkil-dashboard?tab=payments",
+          requiresAuth: true,
         },
       ],
     },
@@ -286,28 +289,40 @@ const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
               {item.title}
             </div>
             <NavigationMenuLink>
-              {item.items.map((subItem) => (
-                <li key={subItem.title}>
-                  <Link
-                    className="flex select-none gap-4 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-legal-gold/20 hover:text-white group"
-                    to={subItem.url}
-                  >
-                    <div className="group-hover:scale-110 transition-transform duration-300">
-                      {subItem.icon}
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">
-                        {subItem.title}
+              {item.items.map((subItem) => {
+                const { user } = useAuth();
+                const handleSubItemClick = (e: React.MouseEvent) => {
+                  if (subItem.requiresAuth && !user) {
+                    e.preventDefault();
+                    window.location.href = "/auth";
+                    return;
+                  }
+                };
+
+                return (
+                  <li key={subItem.title}>
+                    <Link
+                      className="flex select-none gap-4 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-legal-gold/20 hover:text-white group"
+                      to={subItem.url}
+                      onClick={handleSubItemClick}
+                    >
+                      <div className="group-hover:scale-110 transition-transform duration-300">
+                        {subItem.icon}
                       </div>
-                      {subItem.description && (
-                        <p className="text-sm leading-snug text-white/70">
-                          {subItem.description}
-                        </p>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              ))}
+                      <div>
+                        <div className="text-sm font-semibold text-white">
+                          {subItem.title}
+                        </div>
+                        {subItem.description && (
+                          <p className="text-sm leading-snug text-white/70">
+                            {subItem.description}
+                          </p>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
             </NavigationMenuLink>
           </ul>
         </NavigationMenuContent>
