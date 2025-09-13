@@ -24,9 +24,10 @@ const Home = () => {
   ];
 
   const services = [
-    { name: "Dava Analizi", path: "/dava-analizi" },
-    { name: "Sözleşme Karşılaştırıcı", path: "/sozlesme-karsilastirici" },
-    { name: "Uyumluluk Denetimi", path: "/uyumluluk-denetimi" }
+    { name: "Avukat Arama", path: "/avukat-ara" },
+    { name: "Dava İlanı", path: "caseListing" },
+    { name: "Kişileştirilmiş Görüşmeler", path: "/musvekkil-dashboard?tab=meetings" },
+    { name: "Escrow Ödeme", path: "/musvekkil-dashboard?tab=payments" }
   ];
 
   const handleCaseListingClick = () => {
@@ -42,7 +43,17 @@ const Home = () => {
   };
 
   const handleServiceClick = (path: string) => {
-    navigate(path);
+    if (path === "caseListing") {
+      handleCaseListingClick();
+    } else if (path.includes("musvekkil-dashboard")) {
+      if (!user) {
+        navigate("/auth");
+      } else {
+        navigate(path);
+      }
+    } else {
+      navigate(path);
+    }
   };
 
 
@@ -155,9 +166,10 @@ const Home = () => {
                     {service.name}
                   </h3>
                   <p className="text-white/80 text-sm">
-                    {service.name === "Dava Analizi" && "Davanızın güçlü ve zayıf yönlerini analiz edin"}
-                    {service.name === "Sözleşme Karşılaştırıcı" && "Sözleşmeleri karşılaştırın ve farklılıkları tespit edin"}
-                    {service.name === "Uyumluluk Denetimi" && "Mevzuat uyumluluğunuzu kontrol edin"}
+                    {service.name === "Avukat Arama" && "Size uygun uzman avukatları keşfedin ve randevu alın"}
+                    {service.name === "Dava İlanı" && "Davanızı ilan edin, bütçenizi belirleyin, teklifler alın"}
+                    {service.name === "Kişileştirilmiş Görüşmeler" && "Avukatınızla güvenli video görüşmeler yapın"}
+                    {service.name === "Escrow Ödeme" && "Ödemeniz iki taraf tarafından onaylanınca aktarılır"}
                   </p>
                 </div>
               </button>
