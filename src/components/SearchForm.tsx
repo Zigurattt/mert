@@ -39,17 +39,13 @@ const SearchForm = () => {
               <span>Şehir Seçin</span>
             </div>
             <Select value={selectedCity} onValueChange={setSelectedCity}>
-              <SelectTrigger className="w-full bg-background/95 backdrop-blur-sm border-border text-foreground placeholder:text-muted-foreground h-12 rounded-xl">
+              <SelectTrigger className="w-full bg-black/30 backdrop-blur-sm border-legal-gold/30 text-white placeholder:text-white/60 h-12">
                 <SelectValue placeholder="Şehir seçiniz" />
               </SelectTrigger>
-              <SelectContent className="bg-background/98 backdrop-blur-lg border-border text-foreground max-h-[350px] overflow-hidden z-50 rounded-xl shadow-lg">
-                <div className="max-h-[320px] overflow-y-auto p-1">
+              <SelectContent className="bg-background/95 backdrop-blur-md border-border text-foreground max-h-[350px] overflow-hidden z-50">
+                <div className="max-h-[320px] overflow-y-auto">
                   {cities.map((city) => (
-                    <SelectItem 
-                      key={city} 
-                      value={city.toLowerCase()} 
-                      className="hover:bg-muted focus:bg-muted rounded-lg px-3 py-2 mx-1 cursor-pointer transition-colors data-[highlighted]:bg-muted"
-                    >
+                    <SelectItem key={city} value={city.toLowerCase()} className="hover:bg-muted focus:bg-muted">
                       {city}
                     </SelectItem>
                   ))}
@@ -65,17 +61,13 @@ const SearchForm = () => {
               <span>Uzmanlık Alanı Seçin</span>
             </div>
             <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
-              <SelectTrigger className="w-full bg-background/95 backdrop-blur-sm border-border text-foreground placeholder:text-muted-foreground h-12 rounded-xl">
+              <SelectTrigger className="w-full bg-black/30 backdrop-blur-sm border-legal-gold/30 text-white placeholder:text-white/60 h-12">
                 <SelectValue placeholder="Uzmanlık alanı seçiniz" />
               </SelectTrigger>
-              <SelectContent className="bg-background/98 backdrop-blur-lg border-border text-foreground max-h-[350px] overflow-hidden z-50 rounded-xl shadow-lg">
-                <div className="max-h-[320px] overflow-y-auto p-1">
+              <SelectContent className="bg-background/95 backdrop-blur-md border-border text-foreground max-h-[350px] overflow-hidden z-50">
+                <div className="max-h-[320px] overflow-y-auto">
                   {specializations.map((spec) => (
-                    <SelectItem 
-                      key={spec} 
-                      value={spec.toLowerCase()} 
-                      className="hover:bg-muted focus:bg-muted rounded-lg px-3 py-2 mx-1 cursor-pointer transition-colors data-[highlighted]:bg-muted"
-                    >
+                    <SelectItem key={spec} value={spec.toLowerCase()} className="hover:bg-muted focus:bg-muted">
                       {spec}
                     </SelectItem>
                   ))}

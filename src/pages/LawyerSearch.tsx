@@ -226,16 +226,14 @@ const LawyerSearch: React.FC = () => {
             <div className="flex-1 min-w-[200px]">
               <label className="text-sm font-medium mb-2 block">Uzmanlık Alanı</label>
               <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
-                <SelectTrigger className="bg-background/95 backdrop-blur-sm border-border text-foreground h-11 rounded-xl">
+                <SelectTrigger>
                   <SelectValue placeholder="Tümü" />
                 </SelectTrigger>
-                <SelectContent className="bg-background/98 backdrop-blur-lg border-border text-foreground max-h-[350px] overflow-hidden z-50 rounded-xl shadow-lg">
-                  <div className="max-h-[320px] overflow-y-auto p-1">
-                    <SelectItem value="all" className="hover:bg-muted focus:bg-muted rounded-lg px-3 py-2 mx-1 cursor-pointer transition-colors data-[highlighted]:bg-muted">Tümü</SelectItem>
-                    {specializations.map(spec => (
-                      <SelectItem key={spec} value={spec} className="hover:bg-muted focus:bg-muted rounded-lg px-3 py-2 mx-1 cursor-pointer transition-colors data-[highlighted]:bg-muted">{spec}</SelectItem>
-                    ))}
-                  </div>
+                <SelectContent>
+                  <SelectItem value="all">Tümü</SelectItem>
+                  {specializations.map(spec => (
+                    <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -244,16 +242,14 @@ const LawyerSearch: React.FC = () => {
             <div className="flex-1 min-w-[200px]">
               <label className="text-sm font-medium mb-2 block">Şehir</label>
               <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                <SelectTrigger className="bg-background/95 backdrop-blur-sm border-border text-foreground h-11 rounded-xl">
+                <SelectTrigger>
                   <SelectValue placeholder="Tümü" />
                 </SelectTrigger>
-                <SelectContent className="bg-background/98 backdrop-blur-lg border-border text-foreground max-h-[350px] overflow-hidden z-50 rounded-xl shadow-lg">
-                  <div className="max-h-[320px] overflow-y-auto p-1">
-                    <SelectItem value="all" className="hover:bg-muted focus:bg-muted rounded-lg px-3 py-2 mx-1 cursor-pointer transition-colors data-[highlighted]:bg-muted">Tümü</SelectItem>
-                    {cities.map(city => (
-                      <SelectItem key={city} value={city} className="hover:bg-muted focus:bg-muted rounded-lg px-3 py-2 mx-1 cursor-pointer transition-colors data-[highlighted]:bg-muted">{city}</SelectItem>
-                    ))}
-                  </div>
+                <SelectContent>
+                  <SelectItem value="all">Tümü</SelectItem>
+                  {cities.map(city => (
+                    <SelectItem key={city} value={city}>{city}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
