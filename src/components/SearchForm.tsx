@@ -42,10 +42,10 @@ const SearchForm = () => {
               <SelectTrigger className="w-full bg-black/30 backdrop-blur-sm border-legal-gold/30 text-white placeholder:text-white/60 h-12">
                 <SelectValue placeholder="Şehir seçiniz" />
               </SelectTrigger>
-              <SelectContent className="bg-background/95 backdrop-blur-md border-border text-foreground max-h-[350px] overflow-hidden z-50">
+              <SelectContent className="bg-legal-dark/95 backdrop-blur-md border-legal-gold/30 text-white max-h-[350px] overflow-hidden z-50">
                 <div className="max-h-[320px] overflow-y-auto">
                   {cities.map((city) => (
-                    <SelectItem key={city} value={city.toLowerCase()} className="hover:bg-muted focus:bg-muted">
+                    <SelectItem key={city} value={city.toLowerCase()} className="hover:bg-primary/20 focus:bg-primary/20">
                       {city}
                     </SelectItem>
                   ))}
@@ -64,10 +64,10 @@ const SearchForm = () => {
               <SelectTrigger className="w-full bg-black/30 backdrop-blur-sm border-legal-gold/30 text-white placeholder:text-white/60 h-12">
                 <SelectValue placeholder="Uzmanlık alanı seçiniz" />
               </SelectTrigger>
-              <SelectContent className="bg-background/95 backdrop-blur-md border-border text-foreground max-h-[350px] overflow-hidden z-50">
+              <SelectContent className="bg-legal-dark/95 backdrop-blur-md border-legal-gold/30 text-white max-h-[350px] overflow-hidden z-50">
                 <div className="max-h-[320px] overflow-y-auto">
                   {specializations.map((spec) => (
-                    <SelectItem key={spec} value={spec.toLowerCase()} className="hover:bg-muted focus:bg-muted">
+                    <SelectItem key={spec} value={spec.toLowerCase()} className="hover:bg-primary/20 focus:bg-primary/20">
                       {spec}
                     </SelectItem>
                   ))}
