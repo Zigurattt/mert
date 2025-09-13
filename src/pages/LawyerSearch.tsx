@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import AnimatedList from '@/components/ui/animated-list';
 import { 
   Search, 
   Star, 
@@ -280,151 +281,157 @@ const LawyerSearch: React.FC = () => {
         </div>
 
         {/* Lawyers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="w-full">
           {filteredLawyers.length === 0 ? (
-            <div className="col-span-full">
-              <Card>
-                <CardContent className="text-center py-12">
-                  <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                  <p className="text-muted-foreground">Arama kriterlerinize uygun avukat bulunamadı.</p>
-                  <Button 
-                    onClick={() => {
-                      setSearchTerm('');
-                      setSelectedSpecialization('all');
-                      setSelectedLocation('all');
-                    }}
-                    variant="outline"
-                    className="mt-4"
-                  >
-                    Filtreleri Temizle
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+            <Card>
+              <CardContent className="text-center py-12">
+                <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                <p className="text-muted-foreground">Arama kriterlerinize uygun avukat bulunamadı.</p>
+                <Button 
+                  onClick={() => {
+                    setSearchTerm('');
+                    setSelectedSpecialization('all');
+                    setSelectedLocation('all');
+                  }}
+                  variant="outline"
+                  className="mt-4"
+                >
+                  Filtreleri Temizle
+                </Button>
+              </CardContent>
+            </Card>
           ) : (
-            filteredLawyers.map((lawyer) => (
-              <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <CardContent className="p-6 space-y-4">
-                  {/* Lawyer Header */}
-                  <div className="flex items-start gap-4">
-                    <Avatar className="w-16 h-16">
-                      <AvatarImage src={lawyer.profile_image} />
-                      <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
-                        {lawyer.name.split(' ').map(n => n[0]).join('')}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg">{lawyer.name}</h3>
-                      <div className="flex items-center gap-2 mb-2">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">{lawyer.location}</span>
-                      </div>
-                      <Badge 
-                        className={`mt-2 ${
-                          lawyer.status === 'available' 
-                            ? 'bg-green-100 text-green-800 border-green-200' 
-                            : 'bg-yellow-100 text-yellow-800 border-yellow-200'
-                        }`}
-                        variant="outline"
-                      >
-                        {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
-                      </Badge>
-                    </div>
-                  </div>
-
-                  {/* Credentials */}
-                  <div className="space-y-3">
-                    <div className="flex items-start gap-2">
-                      <Scale className="h-4 w-4 text-muted-foreground mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Kayıtlı Olduğu Baro</p>
-                        <p className="text-sm text-muted-foreground">{lawyer.bar_association}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-2">
-                      <GraduationCap className="h-4 w-4 text-muted-foreground mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Mezun Olduğu Üniversite</p>
-                        <p className="text-sm text-muted-foreground">{lawyer.university}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-2">
-                      <FileText className="h-4 w-4 text-muted-foreground mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Tamamlanan Dava Sayısı</p>
-                        <p className="text-sm text-muted-foreground">{lawyer.completed_cases}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-2">
-                      <Star className="h-4 w-4 text-muted-foreground mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Uzmanlık Alanları</p>
-                        <div className="flex flex-wrap gap-1 mt-1">
-                          <Badge variant="secondary" className="text-xs">
-                            {lawyer.specialization}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <AnimatedList 
+                customItems={filteredLawyers.map((lawyer, index) => (
+                  <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-shadow w-full">
+                    <CardContent className="p-6 space-y-4">
+                      {/* Lawyer Header */}
+                      <div className="flex items-start gap-4">
+                        <Avatar className="w-16 h-16">
+                          <AvatarImage src={lawyer.profile_image} />
+                          <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
+                            {lawyer.name.split(' ').map(n => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <h3 className="font-bold text-lg">{lawyer.name}</h3>
+                          <div className="flex items-center gap-2 mb-2">
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm text-muted-foreground">{lawyer.location}</span>
+                          </div>
+                          <Badge 
+                            className={`mt-2 ${
+                              lawyer.status === 'available' 
+                                ? 'bg-green-100 text-green-800 border-green-200' 
+                                : 'bg-yellow-100 text-yellow-800 border-yellow-200'
+                            }`}
+                            variant="outline"
+                          >
+                            {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
                           </Badge>
-                          {lawyer.specialization === 'Aile Hukuku' && (
-                            <Badge variant="secondary" className="text-xs">Miras Hukuku</Badge>
-                          )}
-                          {lawyer.specialization === 'Ceza Hukuku' && (
-                            <Badge variant="secondary" className="text-xs">Bilişim Hukuku</Badge>
-                          )}
-                          {lawyer.specialization === 'Ticaret Hukuku' && (
-                            <Badge variant="secondary" className="text-xs">Şirketler Hukuku</Badge>
-                          )}
                         </div>
                       </div>
-                    </div>
-                  </div>
 
-                  {/* Pricing & Services */}
-                  <div className="border-t pt-4">
-                    <div className="flex items-center justify-between mb-4">
-                      <div>
-                        <p className="text-sm font-medium">Ücret & Çalışma Modeli</p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className="text-lg font-bold text-primary">Danışmanlık: {lawyer.price} TL</span>
+                      {/* Credentials */}
+                      <div className="space-y-3">
+                        <div className="flex items-start gap-2">
+                          <Scale className="h-4 w-4 text-muted-foreground mt-0.5" />
+                          <div>
+                            <p className="text-sm font-medium">Kayıtlı Olduğu Baro</p>
+                            <p className="text-sm text-muted-foreground">{lawyer.bar_association}</p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                          {lawyer.consultation_type === 'Online Görüşme' ? (
-                            <>
-                              <Wifi className="h-4 w-4" />
-                              Online Görüşme
-                            </>
-                          ) : (
-                            <>
-                              <FileImage className="h-4 w-4" />
-                              Yalnızca Ofiste
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </div>
 
-                    {/* Action Button */}
-                    <div className="flex justify-center">
-                      <Button 
-                        onClick={() => handleAppointmentClick(lawyer)}
-                        className="bg-primary hover:bg-primary/90 w-full max-w-xs"
-                        disabled={lawyer.status !== 'available'}
-                      >
-                        <Calendar className="h-4 w-4 mr-2" />
-                        Randevu Al
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
+                        <div className="flex items-start gap-2">
+                          <GraduationCap className="h-4 w-4 text-muted-foreground mt-0.5" />
+                          <div>
+                            <p className="text-sm font-medium">Mezun Olduğu Üniversite</p>
+                            <p className="text-sm text-muted-foreground">{lawyer.university}</p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-2">
+                          <FileText className="h-4 w-4 text-muted-foreground mt-0.5" />
+                          <div>
+                            <p className="text-sm font-medium">Tamamlanan Dava Sayısı</p>
+                            <p className="text-sm text-muted-foreground">{lawyer.completed_cases}</p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-2">
+                          <Star className="h-4 w-4 text-muted-foreground mt-0.5" />
+                          <div>
+                            <p className="text-sm font-medium">Uzmanlık Alanları</p>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              <Badge variant="secondary" className="text-xs">
+                                {lawyer.specialization}
+                              </Badge>
+                              {lawyer.specialization === 'Aile Hukuku' && (
+                                <Badge variant="secondary" className="text-xs">Miras Hukuku</Badge>
+                              )}
+                              {lawyer.specialization === 'Ceza Hukuku' && (
+                                <Badge variant="secondary" className="text-xs">Bilişim Hukuku</Badge>
+                              )}
+                              {lawyer.specialization === 'Ticaret Hukuku' && (
+                                <Badge variant="secondary" className="text-xs">Şirketler Hukuku</Badge>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Pricing & Services */}
+                      <div className="border-t pt-4">
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <p className="text-sm font-medium">Ücret & Çalışma Modeli</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className="text-lg font-bold text-primary">Danışmanlık: {lawyer.price} TL</span>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                              {lawyer.consultation_type === 'Online Görüşme' ? (
+                                <>
+                                  <Wifi className="h-4 w-4" />
+                                  Online Görüşme
+                                </>
+                              ) : (
+                                <>
+                                  <FileImage className="h-4 w-4" />
+                                  Yalnızca Ofiste
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Action Button */}
+                        <div className="flex justify-center">
+                          <Button 
+                            onClick={() => handleAppointmentClick(lawyer)}
+                            className="bg-primary hover:bg-primary/90 w-full max-w-xs"
+                            disabled={lawyer.status !== 'available'}
+                          >
+                            <Calendar className="h-4 w-4 mr-2" />
+                            Randevu Al
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+                className="w-full col-span-full"
+                showGradients={false}
+                enableArrowNavigation={false}
+                displayScrollbar={false}
+              />
+            </div>
           )}
         </div>
         

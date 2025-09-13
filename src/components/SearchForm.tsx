@@ -5,6 +5,7 @@ import { LegalCard } from "@/components/ui/legal-card";
 import { GradientButton } from "@/components/ui/gradient-button";
 import { FlowButton } from "@/components/ui/flow-button";
 import SearchComponent from "@/components/ui/animated-glowing-search-bar";
+import AnimatedList from "@/components/ui/animated-list";
 import { MapPin, Briefcase, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -48,12 +49,18 @@ const SearchForm = () => {
               <SelectTrigger className="w-full bg-black/30 backdrop-blur-sm border-legal-gold/30 text-white placeholder:text-white/60 h-12">
                 <SelectValue placeholder="Şehir seçiniz" />
               </SelectTrigger>
-              <SelectContent className="bg-legal-dark/95 backdrop-blur-md border-legal-gold/30 text-white">
-                {cities.map((city) => (
-                  <SelectItem key={city} value={city.toLowerCase()}>
-                    {city}
-                  </SelectItem>
-                ))}
+               <SelectContent className="bg-legal-dark/95 backdrop-blur-md border-legal-gold/30 text-white max-h-[200px] overflow-hidden">
+                <AnimatedList 
+                  customItems={cities.map((city, index) => (
+                    <SelectItem key={city} value={city.toLowerCase()}>
+                      {city}
+                    </SelectItem>
+                  ))}
+                  className="w-full"
+                  showGradients={false}
+                  enableArrowNavigation={false}
+                  displayScrollbar={true}
+                />
               </SelectContent>
             </Select>
           </div>
@@ -68,12 +75,18 @@ const SearchForm = () => {
               <SelectTrigger className="w-full bg-black/30 backdrop-blur-sm border-legal-gold/30 text-white placeholder:text-white/60 h-12">
                 <SelectValue placeholder="Uzmanlık alanı seçiniz" />
               </SelectTrigger>
-              <SelectContent className="bg-legal-dark/95 backdrop-blur-md border-legal-gold/30 text-white">
-                {specializations.map((spec) => (
-                  <SelectItem key={spec} value={spec.toLowerCase()}>
-                    {spec}
-                  </SelectItem>
-                ))}
+               <SelectContent className="bg-legal-dark/95 backdrop-blur-md border-legal-gold/30 text-white max-h-[200px] overflow-hidden">
+                <AnimatedList 
+                  customItems={specializations.map((spec, index) => (
+                    <SelectItem key={spec} value={spec.toLowerCase()}>
+                      {spec}
+                    </SelectItem>
+                  ))}
+                  className="w-full"
+                  showGradients={false}
+                  enableArrowNavigation={false}
+                  displayScrollbar={true}
+                />
               </SelectContent>
             </Select>
           </div>

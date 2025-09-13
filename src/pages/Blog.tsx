@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, User, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import AnimatedList from "@/components/ui/animated-list";
 import familyLawImage from "@/assets/family-law-blog.jpg";
 import laborLawImage from "@/assets/labor-law-blog.jpg";
 import realEstateLawImage from "@/assets/real-estate-law-blog.jpg";
@@ -127,59 +128,65 @@ const Blog = () => {
       <section className="py-8 px-4">
         <div className="container mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {blogPosts.map((post, index) => (
-              <Card 
-                key={post.id} 
-                className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 animate-fade-in"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="aspect-video bg-muted rounded-t-lg overflow-hidden">
-                  <img 
-                    src={post.image} 
-                    alt={post.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                
-                <CardHeader>
-                  <div className="flex items-center justify-between mb-2">
-                    <Badge variant="secondary" className="text-xs">
-                      {post.category}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">{post.readTime}</span>
+            <AnimatedList 
+              customItems={blogPosts.map((post, index) => (
+                <Card 
+                  key={post.id} 
+                  className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 animate-fade-in w-full"
+                  style={{ animationDelay: `${index * 100}ms` }}
+                >
+                  <div className="aspect-video bg-muted rounded-t-lg overflow-hidden">
+                    <img 
+                      src={post.image} 
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
                   </div>
-                  <CardTitle className="line-clamp-2 group-hover:text-primary transition-colors">
-                    {post.title}
-                  </CardTitle>
-                </CardHeader>
-                
-                <CardContent className="space-y-4">
-                  <CardDescription className="line-clamp-3">
-                    {post.excerpt}
-                  </CardDescription>
                   
-                  <div className="flex items-center justify-between text-sm text-muted-foreground">
-                    <div className="flex items-center space-x-2">
-                      <User className="w-4 h-4" />
-                      <span>{post.author}</span>
+                  <CardHeader>
+                    <div className="flex items-center justify-between mb-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {post.category}
+                      </Badge>
+                      <span className="text-xs text-muted-foreground">{post.readTime}</span>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <CardTitle className="line-clamp-2 group-hover:text-primary transition-colors">
+                      {post.title}
+                    </CardTitle>
+                  </CardHeader>
+                  
+                  <CardContent className="space-y-4">
+                    <CardDescription className="line-clamp-3">
+                      {post.excerpt}
+                    </CardDescription>
+                    
+                    <div className="flex items-center justify-between text-sm text-muted-foreground">
+                      <div className="flex items-center space-x-2">
+                        <User className="w-4 h-4" />
+                        <span>{post.author}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
                       <Calendar className="w-4 h-4" />
-                      <span>{post.date}</span>
+                        <span>{post.date}</span>
+                      </div>
                     </div>
-                  </div>
-                  
-                  <Button 
-                    variant="ghost" 
-                    className="w-full justify-between group-hover:bg-primary/5"
-                    onClick={() => navigate(`/blog/${post.id}`)}
-                  >
-                    Devamını Oku
-                    <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+                    
+                    <Button 
+                      variant="ghost" 
+                      className="w-full justify-between group-hover:bg-primary/5"
+                      onClick={() => navigate(`/blog/${post.id}`)}
+                    >
+                      Devamını Oku
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+              className="w-full col-span-full"
+              showGradients={false}
+              enableArrowNavigation={false}
+              displayScrollbar={false}
+            />
           </div>
         </div>
       </section>

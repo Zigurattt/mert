@@ -118,65 +118,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Popular Specializations Section */}
-      <section className="relative py-16 px-4">
-        <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-              Popüler Uzmanlık Alanları
-            </h2>
-            <p className="text-lg text-[#93C5FD] max-w-3xl mx-auto">
-              En çok aranan uzmanlık alanlarından birini seçin ve uzman avukatları keşfedin
-            </p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            {popularSearches.map((search, index) => (
-              <button
-                key={index}
-                onClick={() => handleSpecializationClick(search.specialization)}
-                className="bg-white/10 hover:bg-white/20 border border-white/20 hover:border-primary/50 rounded-lg p-4 text-white hover:text-primary transition-all duration-300 backdrop-blur-sm"
-              >
-                <span className="font-medium">{search.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Services Section */}
-      <section className="relative py-16 px-4">
-        <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-              Hizmetlerimiz
-            </h2>
-            <p className="text-lg text-[#93C5FD] max-w-3xl mx-auto">
-              Hukuki süreçlerinizi kolaylaştıran dijital araçlarımız
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {services.map((service, index) => (
-              <button
-                key={index}
-                onClick={() => handleServiceClick(service.path)}
-                className="bg-gradient-to-br from-primary/20 to-purple-600/20 hover:from-primary/30 hover:to-purple-600/30 border border-primary/30 hover:border-primary/50 rounded-xl p-6 text-white transition-all duration-300 backdrop-blur-sm group"
-              >
-                <div className="text-center">
-                  <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
-                    {service.name}
-                  </h3>
-                  <p className="text-white/80 text-sm">
-                    {service.name === "Avukat Arama" && "Size uygun uzman avukatları keşfedin ve randevu alın"}
-                    {service.name === "Dava İlanı" && "Davanızı ilan edin, bütçenizi belirleyin, teklifler alın"}
-                    {service.name === "Kişileştirilmiş Görüşmeler" && "Avukatınızla güvenli video görüşmeler yapın"}
-                    {service.name === "Escrow Ödeme" && "Ödemeniz iki taraf tarafından onaylanınca aktarılır"}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Features Section - Magic Bento Grid */}
       <section className="relative py-20 px-4">

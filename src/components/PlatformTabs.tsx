@@ -57,6 +57,22 @@ const PlatformTabs = () => {
       imgSrc: realisticPaymentImage,
       icon: <CreditCard size={24} />,
       linkHref: "#",
+    },
+    {
+      id: "dava-ilani",
+      title: "Dava İlanı",
+      description: "Davanızı ilan edin, bütçenizi belirleyin ve uzman avukatlardan teklifler alın. Şeffaf süreç, güvenli ödeme.",
+      imgSrc: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200",
+      icon: <Scale size={24} />,
+      linkHref: "#",
+    },
+    {
+      id: "kisilestirilmis-gorusmeler",
+      title: "Kişileştirilmiş Görüşmeler",
+      description: "Avukatınızla güvenli video görüşmeler yapın. Kayıtlı oturumlar ve yasal süreçte kullanılabilir belgeler.",
+      imgSrc: "https://images.unsplash.com/photo-1551836022-deb4988cc6c0?auto=format&fit=crop&w=1200",
+      icon: <MessageSquare size={24} />,
+      linkHref: "#",
     }
   ];
 
@@ -79,8 +95,8 @@ const PlatformTabs = () => {
     },
     {
       id: "secure-payment",
-      title: "Güvenli Ödeme",
-      description: "Escrow sistemi ile ödemeniz güvende. Hizmet tamamlanana kadar ödeme avukata geçmez, memnuniyet garantisi.",
+      title: "Escrow Ödeme",
+      description: "Escrow sistemi ile ödemeniz güvende. Ödemeniz iki taraf tarafından onaylanınca aktarılır, memnuniyet garantisi.",
       imgSrc: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1200",
       icon: <Shield size={24} />,
       linkHref: "#",
@@ -94,9 +110,9 @@ const PlatformTabs = () => {
       linkHref: "#",
     },
     {
-      id: "quick-consultation",
-      title: "Hızlı Danışmanlık",
-      description: "Acil hukuki sorularınız için hızlı danışmanlık hizmeti. Uzman avukatlardan kısa sürede yanıt alın.",
+      id: "kisilestirilmis-gorusmeler",
+      title: "Kişileştirilmiş Görüşmeler",
+      description: "Avukatınızla güvenli video görüşmeler yapın. Kayıtlı oturumlar ve hukuki süreçte kullanılabilir belgeler.",
       imgSrc: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200",
       icon: <Clock size={24} />,
       linkHref: "#",
