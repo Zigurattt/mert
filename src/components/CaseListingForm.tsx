@@ -199,6 +199,98 @@ const CaseListingForm = () => {
       { name: "Piyasada Hakimlik", minFee: 18000 },
       { name: "Rekabet Kurulu Davaları", minFee: 12000 },
       { name: "Tüketici Rekabeti", minFee: 8000 }
+    ],
+    "Bilişim Hukuku": [
+      { name: "Veri Koruma ve KVKK", minFee: 8000 },
+      { name: "Siber Güvenlik Hukuku", minFee: 10000 },
+      { name: "E-Ticaret Hukuku", minFee: 6000 },
+      { name: "Yazılım Lisans Sözleşmeleri", minFee: 7000 },
+      { name: "Domain ve Hosting", minFee: 4000 },
+      { name: "Sosyal Medya Hukuku", minFee: 5000 },
+      { name: "Dijital İçerik Hukuku", minFee: 6000 },
+      { name: "Blockchain ve Kripto", minFee: 12000 }
+    ],
+    "Finans Hukuku": [
+      { name: "Sermaye Piyasası Hukuku", minFee: 12000 },
+      { name: "Borsa İşlemleri", minFee: 10000 },
+      { name: "Yatırım Danışmanlığı", minFee: 8000 },
+      { name: "Fon Yönetimi", minFee: 9000 },
+      { name: "Risk Yönetimi", minFee: 7000 },
+      { name: "Finansal Türevler", minFee: 11000 },
+      { name: "Leasing ve Faktoring", minFee: 6000 }
+    ],
+    "Bankacılık Hukuku": [
+      { name: "Kredi Sözleşmeleri", minFee: 6000 },
+      { name: "Mortgage ve Konut Kredisi", minFee: 7000 },
+      { name: "Kredi Kartı Uyuşmazlıkları", minFee: 4000 },
+      { name: "Banka Sorumluluk Davaları", minFee: 8000 },
+      { name: "Mevduat Sigortası", minFee: 5000 },
+      { name: "BDDK Düzenlemeleri", minFee: 9000 },
+      { name: "Elektronik Bankacılık", minFee: 6000 }
+    ],
+    "Gümrük Hukuku": [
+      { name: "Gümrük Vergileri", minFee: 6000 },
+      { name: "İthalat-İhracat Hukuku", minFee: 7000 },
+      { name: "Gümrük Birliği Hukuku", minFee: 8000 },
+      { name: "Kaçakçılık Suçları", minFee: 10000 },
+      { name: "Menşe Kuralları", minFee: 5000 },
+      { name: "Tercihli Ticaret", minFee: 6000 },
+      { name: "Serbest Bölgeler", minFee: 7000 }
+    ],
+    "Denizcilik Hukuku": [
+      { name: "Deniz Ticareti Hukuku", minFee: 10000 },
+      { name: "Gemi İpoteği", minFee: 8000 },
+      { name: "Deniz Sigortaları", minFee: 9000 },
+      { name: "Kargo ve Navlun", minFee: 7000 },
+      { name: "Deniz Kazaları", minFee: 12000 },
+      { name: "Liman Hukuku", minFee: 8000 },
+      { name: "Balıkçılık Hukuku", minFee: 6000 }
+    ],
+    "Havacılık Hukuku": [
+      { name: "Havayolu Yolcu Hakları", minFee: 6000 },
+      { name: "Uçak Kazaları", minFee: 15000 },
+      { name: "Havacılık Sigortaları", minFee: 10000 },
+      { name: "Hava Kargo Taşımacılığı", minFee: 8000 },
+      { name: "Havaalanı İşletmeciliği", minFee: 9000 },
+      { name: "SHGM Düzenlemeleri", minFee: 7000 },
+      { name: "Drone ve İHA Hukuku", minFee: 8000 }
+    ],
+    "İnsan Hakları": [
+      { name: "Avrupa İnsan Hakları Mahkemesi", minFee: 12000 },
+      { name: "Anayasal Haklar İhlali", minFee: 10000 },
+      { name: "İfade Özgürlüğü", minFee: 8000 },
+      { name: "Özel Yaşamın Gizliliği", minFee: 7000 },
+      { name: "Ayrımcılık Yasağı", minFee: 6000 },
+      { name: "Mülteci ve Sığınmacı Hukuku", minFee: 8000 },
+      { name: "Çocuk Hakları", minFee: 7000 }
+    ],
+    "Anayasa Hukuku": [
+      { name: "Anayasa Mahkemesi Başvurusu", minFee: 15000 },
+      { name: "Bireysel Başvuru", minFee: 10000 },
+      { name: "Norm Denetimi", minFee: 12000 },
+      { name: "Temel Haklar ve Özgürlükler", minFee: 9000 },
+      { name: "Devlet Örgütü Hukuku", minFee: 8000 },
+      { name: "Seçim Hukuku", minFee: 7000 },
+      { name: "Parti Kapatma Davaları", minFee: 20000 }
+    ],
+    "Tıbbi Malpraktis": [
+      { name: "Ameliyat Hatası", minFee: 15000 },
+      { name: "Tanı Hatası", minFee: 12000 },
+      { name: "İlaç Hatası", minFee: 10000 },
+      { name: "Doğum Komplikasyonları", minFee: 18000 },
+      { name: "Anestezi Hatası", minFee: 16000 },
+      { name: "Enfeksiyon Kaynaklı", minFee: 14000 },
+      { name: "Ölümle Sonuçlanan", minFee: 25000 }
+    ],
+    "İnşaat Hukuku": [
+      { name: "Yapı Denetim Hukuku", minFee: 8000 },
+      { name: "İnşaat Sözleşmeleri", minFee: 10000 },
+      { name: "Yapı Hasarları", minFee: 12000 },
+      { name: "Müteahhitlik Hukuku", minFee: 9000 },
+      { name: "İmar Planı Uyuşmazlıkları", minFee: 11000 },
+      { name: "Yapı Kullanma İzni", minFee: 6000 },
+      { name: "Yapı Kooperatifleri", minFee: 8000 },
+      { name: "Kentsel Dönüşüm", minFee: 15000 }
     ]
   };
 
