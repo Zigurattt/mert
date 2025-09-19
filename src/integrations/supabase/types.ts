@@ -258,6 +258,9 @@ export type Database = {
       }
       lawyers: {
         Row: {
+          approval_status: string | null
+          approved_at: string | null
+          approved_by: string | null
           bar_association: string
           bar_registry_number: string | null
           bio: string | null
@@ -273,6 +276,8 @@ export type Database = {
           phone: string | null
           price: number
           profile_image: string | null
+          registration_date: string | null
+          rejection_reason: string | null
           specialization: string
           status: string | null
           university: string
@@ -280,6 +285,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
           bar_association: string
           bar_registry_number?: string | null
           bio?: string | null
@@ -295,6 +303,8 @@ export type Database = {
           phone?: string | null
           price: number
           profile_image?: string | null
+          registration_date?: string | null
+          rejection_reason?: string | null
           specialization: string
           status?: string | null
           university: string
@@ -302,6 +312,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
           bar_association?: string
           bar_registry_number?: string | null
           bio?: string | null
@@ -317,6 +330,8 @@ export type Database = {
           phone?: string | null
           price?: number
           profile_image?: string | null
+          registration_date?: string | null
+          rejection_reason?: string | null
           specialization?: string
           status?: string | null
           university?: string
