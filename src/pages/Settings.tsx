@@ -137,13 +137,27 @@ const Settings = () => {
   };
 
   const updateSetting = (section: keyof SettingsData, key: string, value: any) => {
-    setSettings(prev => ({
-      ...prev,
-      [section]: {
-        ...(prev[section] as any),
+    if (section === 'theme' && key === 'theme') {
+      // Handle theme separately
+      setSettings(prev => ({
+        ...prev,
         [key]: value
-      }
-    }));
+      }));
+    } else if (section === 'language' && key === 'language') {
+      // Handle language separately  
+      setSettings(prev => ({
+        ...prev,
+        [key]: value
+      }));
+    } else {
+      setSettings(prev => ({
+        ...prev,
+        [section]: {
+          ...(prev[section] as any),
+          [key]: value
+        }
+      }));
+    }
   };
 
   const resetToDefaults = () => {

@@ -53,6 +53,20 @@ interface UserProfile {
   registration_date?: string;
 }
 
+interface WorkingHours {
+  start: string;
+  end: string;
+}
+
+interface LawyerSettings {
+  workingHours: WorkingHours;
+  availableDays: string[];
+  consultationTypes: string[];
+  defaultMeetingDuration: number;
+  bufferTime: number;
+  autoAcceptAppointments: boolean;
+}
+
 const ProfileSettings = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -73,6 +87,18 @@ const ProfileSettings = () => {
     smsNotifications: false,
     appointmentReminders: true,
     marketingEmails: false
+  });
+
+  const [lawyerSettings, setLawyerSettings] = useState<LawyerSettings>({
+    workingHours: {
+      start: "09:00",
+      end: "18:00"
+    },
+    availableDays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
+    consultationTypes: ["online", "office"],
+    defaultMeetingDuration: 60,
+    bufferTime: 15,
+    autoAcceptAppointments: false
   });
 
   useEffect(() => {
@@ -333,10 +359,13 @@ const ProfileSettings = () => {
           </div>
 
           <Tabs defaultValue="profile" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="profile">Profil Bilgileri</TabsTrigger>
               <TabsTrigger value="security">Güvenlik</TabsTrigger>
               <TabsTrigger value="notifications">Bildirimler</TabsTrigger>
+              {userType === "lawyer" && (
+                <TabsTrigger value="schedule">Çalışma Saatleri</TabsTrigger>
+              )}
             </TabsList>
 
             <TabsContent value="profile" className="space-y-6">
