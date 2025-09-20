@@ -31,6 +31,7 @@ import {
   Info
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SafeLegalBackground from "@/components/ui/safe-legal-background";
@@ -108,25 +109,76 @@ const Settings = () => {
       return;
     }
     
-    // Load settings from localStorage or API
+    // Load settings from database or localStorage
     loadSettings();
   }, [user, navigate]);
 
-  const loadSettings = () => {
+  const loadSettings = async () => {
     try {
+      if (user) {
+        // Try to load from database first
+        const { data: userSettings } = await supabase
+          .from("user_settings")
+          .select("*")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (userSettings) {
+          setSettings({
+            theme: userSettings.theme as "light" | "dark" | "system",
+            language: userSettings.language as "tr" | "en",
+            notifications: userSettings.notifications as any,
+            privacy: userSettings.privacy as any,
+            calendar: userSettings.calendar as any,
+            sound: userSettings.sound as any
+          });
+        } else {
+          // Create default settings in database
+          await supabase
+            .from("user_settings")
+            .insert([{ user_id: user.id }]);
+        }
+      } else {
+        // Load from localStorage for non-authenticated users
+        const savedSettings = localStorage.getItem("app-settings");
+        if (savedSettings) {
+          setSettings(JSON.parse(savedSettings));
+        }
+      }
+    } catch (error) {
+      console.error("Error loading settings:", error);
+      // Fallback to localStorage
       const savedSettings = localStorage.getItem("app-settings");
       if (savedSettings) {
         setSettings(JSON.parse(savedSettings));
       }
-    } catch (error) {
-      console.error("Error loading settings:", error);
     }
   };
 
   const saveSettings = async () => {
     try {
       setLoading(true);
-      localStorage.setItem("app-settings", JSON.stringify(settings));
+      
+      if (user) {
+        // Save to database
+        const { error } = await supabase
+          .from("user_settings")
+          .upsert({
+            user_id: user.id,
+            theme: settings.theme,
+            language: settings.language,
+            notifications: settings.notifications,
+            privacy: settings.privacy,
+            calendar: settings.calendar,
+            sound: settings.sound
+          });
+
+        if (error) throw error;
+      } else {
+        // Save to localStorage for non-authenticated users
+        localStorage.setItem("app-settings", JSON.stringify(settings));
+      }
+      
       toast.success("Ayarlar kaydedildi");
     } catch (error) {
       console.error("Error saving settings:", error);

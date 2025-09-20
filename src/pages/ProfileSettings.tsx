@@ -738,6 +738,195 @@ const ProfileSettings = () => {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {userType === "lawyer" && (
+              <TabsContent value="schedule" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Çalışma Saatleri</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="start-time">Başlangıç Saati</Label>
+                        <Select
+                          value={lawyerSettings.workingHours.start}
+                          onValueChange={(value) => setLawyerSettings(prev => ({
+                            ...prev,
+                            workingHours: { ...prev.workingHours, start: value }
+                          }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Array.from({ length: 24 }, (_, i) => {
+                              const hour = i.toString().padStart(2, '0');
+                              return (
+                                <SelectItem key={hour} value={`${hour}:00`}>
+                                  {hour}:00
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="end-time">Bitiş Saati</Label>
+                        <Select
+                          value={lawyerSettings.workingHours.end}
+                          onValueChange={(value) => setLawyerSettings(prev => ({
+                            ...prev,
+                            workingHours: { ...prev.workingHours, end: value }
+                          }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Array.from({ length: 24 }, (_, i) => {
+                              const hour = i.toString().padStart(2, '0');
+                              return (
+                                <SelectItem key={hour} value={`${hour}:00`}>
+                                  {hour}:00
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="space-y-4">
+                      <Label>Çalışma Günleri</Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { key: "monday", label: "Pazartesi" },
+                          { key: "tuesday", label: "Salı" },
+                          { key: "wednesday", label: "Çarşamba" },
+                          { key: "thursday", label: "Perşembe" },
+                          { key: "friday", label: "Cuma" },
+                          { key: "saturday", label: "Cumartesi" },
+                          { key: "sunday", label: "Pazar" }
+                        ].map(day => (
+                          <div key={day.key} className="flex items-center space-x-2">
+                            <Switch
+                              id={day.key}
+                              checked={lawyerSettings.availableDays.includes(day.key)}
+                              onCheckedChange={(checked) => {
+                                setLawyerSettings(prev => ({
+                                  ...prev,
+                                  availableDays: checked
+                                    ? [...prev.availableDays, day.key]
+                                    : prev.availableDays.filter(d => d !== day.key)
+                                }));
+                              }}
+                            />
+                            <Label htmlFor={day.key}>{day.label}</Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="meeting-duration">Varsayılan Randevu Süresi (dakika)</Label>
+                        <Select
+                          value={lawyerSettings.defaultMeetingDuration.toString()}
+                          onValueChange={(value) => setLawyerSettings(prev => ({
+                            ...prev,
+                            defaultMeetingDuration: parseInt(value)
+                          }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="30">30 dakika</SelectItem>
+                            <SelectItem value="45">45 dakika</SelectItem>
+                            <SelectItem value="60">60 dakika</SelectItem>
+                            <SelectItem value="90">90 dakika</SelectItem>
+                            <SelectItem value="120">120 dakika</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="buffer-time">Randevular Arası Süre (dakika)</Label>
+                        <Select
+                          value={lawyerSettings.bufferTime.toString()}
+                          onValueChange={(value) => setLawyerSettings(prev => ({
+                            ...prev,
+                            bufferTime: parseInt(value)
+                          }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="0">0 dakika</SelectItem>
+                            <SelectItem value="10">10 dakika</SelectItem>
+                            <SelectItem value="15">15 dakika</SelectItem>
+                            <SelectItem value="30">30 dakika</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Label className="text-base font-medium">Otomatik Randevu Onayı</Label>
+                        <p className="text-sm text-muted-foreground">
+                          Randevu talepleri otomatik olarak onaylansın
+                        </p>
+                      </div>
+                      <Switch
+                        checked={lawyerSettings.autoAcceptAppointments}
+                        onCheckedChange={(checked) => setLawyerSettings(prev => ({
+                          ...prev,
+                          autoAcceptAppointments: checked
+                        }))}
+                      />
+                    </div>
+
+                    <div className="pt-4">
+                      <Button 
+                        onClick={async () => {
+                          try {
+                            const { error } = await supabase
+                              .from("lawyer_schedule_settings")
+                              .upsert({
+                                lawyer_id: profile!.id,
+                                working_hours: lawyerSettings.workingHours as any,
+                                available_days: lawyerSettings.availableDays,
+                                consultation_types: lawyerSettings.consultationTypes,
+                                default_meeting_duration: lawyerSettings.defaultMeetingDuration,
+                                buffer_time: lawyerSettings.bufferTime,
+                                auto_accept_appointments: lawyerSettings.autoAcceptAppointments
+                              });
+                            
+                            if (error) throw error;
+                            toast.success("Çalışma saatleri kaydedildi");
+                          } catch (error) {
+                            console.error("Error saving schedule:", error);
+                            toast.error("Çalışma saatleri kaydedilirken hata oluştu");
+                          }
+                        }}
+                      >
+                        Çalışma Saatlerini Kaydet
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            )}
           </Tabs>
 
           <div className="mt-8 flex justify-center">

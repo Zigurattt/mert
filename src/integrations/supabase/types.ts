@@ -256,6 +256,45 @@ export type Database = {
           },
         ]
       }
+      lawyer_schedule_settings: {
+        Row: {
+          auto_accept_appointments: boolean
+          available_days: string[]
+          buffer_time: number
+          consultation_types: string[]
+          created_at: string
+          default_meeting_duration: number
+          id: string
+          lawyer_id: string
+          updated_at: string
+          working_hours: Json
+        }
+        Insert: {
+          auto_accept_appointments?: boolean
+          available_days?: string[]
+          buffer_time?: number
+          consultation_types?: string[]
+          created_at?: string
+          default_meeting_duration?: number
+          id?: string
+          lawyer_id: string
+          updated_at?: string
+          working_hours?: Json
+        }
+        Update: {
+          auto_accept_appointments?: boolean
+          available_days?: string[]
+          buffer_time?: number
+          consultation_types?: string[]
+          created_at?: string
+          default_meeting_duration?: number
+          id?: string
+          lawyer_id?: string
+          updated_at?: string
+          working_hours?: Json
+        }
+        Relationships: []
+      }
       lawyers: {
         Row: {
           approval_status: string | null
@@ -361,6 +400,45 @@ export type Database = {
           min_price?: number
           specialization?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          calendar: Json
+          created_at: string
+          id: string
+          language: string
+          notifications: Json
+          privacy: Json
+          sound: Json
+          theme: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          calendar?: Json
+          created_at?: string
+          id?: string
+          language?: string
+          notifications?: Json
+          privacy?: Json
+          sound?: Json
+          theme?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          calendar?: Json
+          created_at?: string
+          id?: string
+          language?: string
+          notifications?: Json
+          privacy?: Json
+          sound?: Json
+          theme?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
