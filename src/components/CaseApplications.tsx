@@ -97,8 +97,9 @@ const CaseApplications = () => {
         if (clientApplications.length > 0) {
           // Fetch lawyer data
           const lawyerIds = [...new Set(clientApplications.map(app => app.lawyer_id))];
+          // Use public view for lawyer data - no sensitive info exposed
           const { data: lawyersData } = await supabase
-            .from('lawyers')
+            .from('lawyer_public_profiles')
             .select('id, name, specialization, experience, location, price, profile_image')
             .in('id', lawyerIds);
 

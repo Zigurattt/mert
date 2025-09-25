@@ -77,8 +77,9 @@ const LawyerSearch: React.FC = () => {
 
   const fetchLawyers = async () => {
     try {
+      // Use the public view that only shows approved lawyers with safe data
       const { data, error } = await supabase
-        .from('lawyers')
+        .from('lawyer_public_profiles')
         .select('*')
         .eq('status', 'available');
 
