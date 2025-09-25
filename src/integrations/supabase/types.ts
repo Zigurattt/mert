@@ -536,6 +536,10 @@ export type Database = {
           phone: string
         }[]
       }
+      get_lawyer_phone: {
+        Args: { lawyer_uuid: string }
+        Returns: string
+      }
       get_user_google_token: {
         Args: Record<PropertyKey, never>
         Returns: {
