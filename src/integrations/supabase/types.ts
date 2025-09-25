@@ -72,6 +72,13 @@ export type Database = {
             foreignKeyName: "appointments_lawyer_id_fkey"
             columns: ["lawyer_id"]
             isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
             referencedRelation: "lawyers"
             referencedColumns: ["id"]
           },
@@ -247,6 +254,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "lawyer_availability_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "lawyer_availability_lawyer_id_fkey"
             columns: ["lawyer_id"]
@@ -444,7 +458,63 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      lawyer_public_profiles: {
+        Row: {
+          approval_status: string | null
+          bar_association: string | null
+          bio: string | null
+          completed_cases: number | null
+          consultation_type: string | null
+          created_at: string | null
+          experience: number | null
+          id: string | null
+          is_active: boolean | null
+          location: string | null
+          name: string | null
+          price: number | null
+          profile_image: string | null
+          specialization: string | null
+          status: string | null
+          university: string | null
+        }
+        Insert: {
+          approval_status?: string | null
+          bar_association?: string | null
+          bio?: string | null
+          completed_cases?: number | null
+          consultation_type?: string | null
+          created_at?: string | null
+          experience?: number | null
+          id?: string | null
+          is_active?: boolean | null
+          location?: string | null
+          name?: string | null
+          price?: number | null
+          profile_image?: string | null
+          specialization?: string | null
+          status?: string | null
+          university?: string | null
+        }
+        Update: {
+          approval_status?: string | null
+          bar_association?: string | null
+          bio?: string | null
+          completed_cases?: number | null
+          consultation_type?: string | null
+          created_at?: string | null
+          experience?: number | null
+          id?: string | null
+          is_active?: boolean | null
+          location?: string | null
+          name?: string | null
+          price?: number | null
+          profile_image?: string | null
+          specialization?: string | null
+          status?: string | null
+          university?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       check_daily_listing_limit: {
@@ -458,6 +528,13 @@ export type Database = {
       encrypt_token: {
         Args: { token: string }
         Returns: string
+      }
+      get_lawyer_contact_info: {
+        Args: { lawyer_id: string }
+        Returns: {
+          email: string
+          phone: string
+        }[]
       }
       get_user_google_token: {
         Args: Record<PropertyKey, never>
