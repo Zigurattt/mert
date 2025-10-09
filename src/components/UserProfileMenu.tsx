@@ -99,7 +99,7 @@ const UserProfileMenu: React.FC = () => {
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-80" align="end" forceMount>
+      <DropdownMenuContent className="w-80 bg-background z-50" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-2">
             <div className="flex items-center space-x-2">
@@ -122,20 +122,16 @@ const UserProfileMenu: React.FC = () => {
         
         <DropdownMenuSeparator />
         
-        {/* Admin Panel */}
+        {/* Navigation based on user role */}
         {isAdmin && (
-          <>
-            <DropdownMenuItem asChild>
-              <Link to="/admin-dashboard" className="flex items-center w-full bg-yellow-500/10 hover:bg-yellow-500/20">
-                <ShieldCheck className="mr-2 h-4 w-4 text-yellow-500" />
-                <span className="font-semibold text-yellow-600">Admin Paneli</span>
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-          </>
+          <DropdownMenuItem asChild>
+            <Link to="/admin-dashboard" className="flex items-center w-full">
+              <ShieldCheck className="mr-2 h-4 w-4 text-yellow-600" />
+              <span className="font-semibold text-yellow-600">Admin Paneli</span>
+            </Link>
+          </DropdownMenuItem>
         )}
         
-        {/* Navigation based on user role */}
         {userRole === 'lawyer' && (
           <>
             <DropdownMenuItem asChild>
