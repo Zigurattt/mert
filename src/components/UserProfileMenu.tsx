@@ -123,14 +123,6 @@ const UserProfileMenu: React.FC = () => {
         <DropdownMenuSeparator />
         
         {/* Navigation based on user role */}
-        {isAdmin && (
-          <DropdownMenuItem asChild>
-            <Link to="/admin-dashboard" className="flex items-center w-full">
-              <ShieldCheck className="mr-2 h-4 w-4 text-yellow-600" />
-              <span className="font-semibold text-yellow-600">Admin Paneli</span>
-            </Link>
-          </DropdownMenuItem>
-        )}
         
         {userRole === 'lawyer' && (
           <>
@@ -174,6 +166,15 @@ const UserProfileMenu: React.FC = () => {
             <span>Profil Bilgileri</span>
           </Link>
         </DropdownMenuItem>
+        
+        {isAdmin && (
+          <DropdownMenuItem asChild>
+            <Link to="/admin-dashboard" className="flex items-center w-full">
+              <ShieldCheck className="mr-2 h-4 w-4 text-yellow-600" />
+              <span className="font-semibold text-yellow-600">Admin Paneli</span>
+            </Link>
+          </DropdownMenuItem>
+        )}
         
         <DropdownMenuItem asChild>
           <Link to="/ayarlar" className="flex items-center w-full">
