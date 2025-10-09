@@ -6,6 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { CreditCard, Calendar, User, DollarSign } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { paymentSchema } from "@/lib/validations/payment";
+import type { ZodError } from "zod";
 
 interface PaymentModalProps {
   appointmentDetails: {
@@ -43,26 +45,45 @@ const PaymentModal = ({ appointmentDetails, onPaymentSuccess, onClose }: Payment
   };
 
   const handlePayment = async () => {
-    if (!cardNumber || !expiryDate || !cvv || !cardHolder) {
-      toast({
-        title: "Eksik Bilgi",
-        description: "Lütfen tüm kart bilgilerini doldurun",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsProcessing(true);
     
-    // Simulate payment processing
-    setTimeout(() => {
-      toast({
-        title: "Ödeme Başarılı",
-        description: "Randevunuz onaylandı ve takvime eklendi",
+    try {
+      // Validate with Zod
+      const validatedData = paymentSchema.parse({
+        cardHolder,
+        cardNumber,
+        expiryDate,
+        cvv,
+        paymentMethod
       });
-      onPaymentSuccess();
+
+      // Simulate payment processing (in production, this would call a payment gateway)
+      setTimeout(() => {
+        toast({
+          title: "Ödeme Başarılı",
+          description: "Randevunuz onaylandı ve takvime eklendi",
+        });
+        onPaymentSuccess();
+        setIsProcessing(false);
+      }, 2000);
+    } catch (error) {
       setIsProcessing(false);
-    }, 2000);
+      if ((error as any)?.issues) {
+        // Zod validation error
+        const zodError = error as ZodError;
+        toast({
+          title: "Doğrulama Hatası",
+          description: zodError.issues[0]?.message || "Lütfen kart bilgilerinizi kontrol edin",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Hata",
+          description: "Ödeme işlemi başarısız oldu",
+          variant: "destructive",
+        });
+      }
+    }
   };
 
   return (

@@ -10,6 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PlusCircle, AlertCircle } from "lucide-react";
 import { SPECIALIZATIONS } from "@/constants/specializations";
+import { caseListingSchema } from "@/lib/validations/case-listing";
+import type { ZodError } from "zod";
 
 interface SpecializationMinPrice {
   specialization: string;
@@ -315,7 +317,8 @@ const CaseListingForm = () => {
         setClientId(client.id);
       }
     } catch (error) {
-      console.error('Error fetching client data:', error);
+      // Log error without sensitive data
+      console.error('Error fetching client data');
     }
   };
 
@@ -328,7 +331,8 @@ const CaseListingForm = () => {
       if (error) throw error;
       setMinPrices(data || []);
     } catch (error) {
-      console.error('Error fetching minimum prices:', error);
+      // Log error without sensitive data
+      console.error('Error fetching minimum prices');
     }
   };
 
@@ -349,7 +353,8 @@ const CaseListingForm = () => {
         setCanCreateToday(data);
       }
     } catch (error) {
-      console.error('Error checking daily limit:', error);
+      // Log error without sensitive data
+      console.error('Error checking daily limit');
     }
   };
 
@@ -389,16 +394,6 @@ const CaseListingForm = () => {
       return;
     }
 
-    // Check for contact information in description
-    if (containsContactInfo(formData.description)) {
-      toast({
-        title: "Uyarı",
-        description: "Dava açıklamasında telefon numarası veya e-posta adresi paylaşamazsınız",
-        variant: "destructive"
-      });
-      return;
-    }
-
     if (!clientId) {
       toast({
         title: "Hata",
@@ -408,28 +403,32 @@ const CaseListingForm = () => {
       return;
     }
 
-    const minPrice = getMinPrice(formData.specialization, formData.subSpecialization);
-    const budget = parseFloat(formData.budget);
-
-    if (budget < minPrice) {
-      toast({
-        title: "Yetersiz Bütçe",
-        description: `${formData.specialization} için minimum bütçe ${minPrice} TL olmalıdır`,
-        variant: "destructive"
-      });
-      return;
-    }
-
     setLoading(true);
 
     try {
+      // Validate with Zod
+      const validatedData = caseListingSchema.parse(formData);
+      
+      const minPrice = getMinPrice(validatedData.specialization, validatedData.subSpecialization);
+      const budget = parseFloat(validatedData.budget);
+
+      if (budget < minPrice) {
+        toast({
+          title: "Yetersiz Bütçe",
+          description: `${validatedData.specialization} için minimum bütçe ${minPrice} TL olmalıdır`,
+          variant: "destructive"
+        });
+        setLoading(false);
+        return;
+      }
+
       const { error } = await supabase
         .from('case_listings')
         .insert({
           client_id: clientId,
-          title: formData.title,
-          description: formData.description,
-          specialization: formData.subSpecialization || formData.specialization,
+          title: validatedData.title,
+          description: validatedData.description,
+          specialization: validatedData.subSpecialization || validatedData.specialization,
           budget: budget
         });
 
@@ -451,12 +450,23 @@ const CaseListingForm = () => {
 
       setCanCreateToday(false);
     } catch (error) {
-      console.error('Error creating case listing:', error);
-      toast({
-        title: "Hata",
-        description: "Dava ilanı oluşturulamadı",
-        variant: "destructive"
-      });
+      if ((error as any)?.issues) {
+        // Zod validation error
+        const zodError = error as ZodError;
+        toast({
+          title: "Doğrulama Hatası",
+          description: zodError.issues[0]?.message || "Lütfen bilgilerinizi kontrol edin",
+          variant: "destructive"
+        });
+      } else {
+        // Log error without sensitive data
+        console.error('Error creating case listing');
+        toast({
+          title: "Hata",
+          description: "Dava ilanı oluşturulamadı",
+          variant: "destructive"
+        });
+      }
     } finally {
       setLoading(false);
     }

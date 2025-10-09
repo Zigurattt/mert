@@ -13,6 +13,8 @@ import { Eye, EyeOff, UserPlus, LogIn, X } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SafeLegalBackground from "@/components/ui/safe-legal-background";
+import { signInSchema, signUpSchema } from "@/lib/validations/auth";
+import type { ZodError } from "zod";
 
 const Auth = () => {
   const { user, signIn, signUp, signInWithGoogle } = useAuth();
@@ -157,14 +159,17 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      const { error } = await signIn(signInData.email, signInData.password);
+      // Validate input with Zod
+      const validatedData = signInSchema.parse(signInData);
+      
+      const { error } = await signIn(validatedData.email, validatedData.password);
       
       if (error) {
         toast({
           title: "Giriş Hatası",
           description: error.message === "Invalid login credentials" 
             ? "E-posta veya şifre hatalı" 
-            : error.message,
+            : "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.",
           variant: "destructive"
         });
       } else {
@@ -174,11 +179,21 @@ const Auth = () => {
         });
       }
     } catch (error) {
-      toast({
-        title: "Hata",
-        description: "Bir hata oluştu",
-        variant: "destructive"
-      });
+      if ((error as any)?.issues) {
+        // Zod validation error
+        const zodError = error as ZodError;
+        toast({
+          title: "Doğrulama Hatası",
+          description: zodError.issues[0]?.message || "Lütfen bilgilerinizi kontrol edin",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Hata",
+          description: "Bir hata oluştu",
+          variant: "destructive"
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -186,44 +201,28 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (signUpData.password !== signUpData.confirmPassword) {
-      toast({
-        title: "Hata",
-        description: "Şifreler eşleşmiyor",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (signUpData.password.length < 6) {
-      toast({
-        title: "Hata",
-        description: "Şifre en az 6 karakter olmalıdır",
-        variant: "destructive"
-      });
-      return;
-    }
-
     setLoading(true);
 
     try {
+      // Validate input with Zod
+      const validatedData = signUpSchema.parse(signUpData);
+      
       const userData = {
-        name: signUpData.name,
-        user_type: signUpData.userType,
-        phone: signUpData.phone,
-        ...(signUpData.userType === "lawyer" && {
-          specialization: signUpData.specializations.join(", "),
-          bar_association: signUpData.barAssociation,
-          bar_registration_date: signUpData.barRegistrationDate,
-          experience: signUpData.experience
+        name: validatedData.name,
+        user_type: validatedData.userType,
+        phone: validatedData.phone,
+        ...(validatedData.userType === "lawyer" && {
+          specialization: validatedData.specializations?.join(", "),
+          bar_association: validatedData.barAssociation,
+          bar_registration_date: validatedData.barRegistrationDate,
+          experience: validatedData.experience
         })
       };
 
-      const { error } = await signUp(signUpData.email, signUpData.password, userData);
+      const { error } = await signUp(validatedData.email, validatedData.password, userData);
       
       if (error) {
-        if (error.message?.includes("already registered")) {
+        if (error.message?.includes("already registered") || error.message?.includes("User already registered")) {
           toast({
             title: "Kayıt Hatası",
             description: "Bu e-posta adresi zaten kayıtlı",
@@ -232,7 +231,7 @@ const Auth = () => {
         } else {
           toast({
             title: "Kayıt Hatası",
-            description: error.message,
+            description: "Kayıt yapılamadı. Lütfen bilgilerinizi kontrol edin.",
             variant: "destructive"
           });
         }
@@ -244,11 +243,21 @@ const Auth = () => {
         setActiveTab("signin");
       }
     } catch (error) {
-      toast({
-        title: "Hata",
-        description: "Bir hata oluştu",
-        variant: "destructive"
-      });
+      if ((error as any)?.issues) {
+        // Zod validation error
+        const zodError = error as ZodError;
+        toast({
+          title: "Doğrulama Hatası",
+          description: zodError.issues[0]?.message || "Lütfen bilgilerinizi kontrol edin",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Hata",
+          description: "Bir hata oluştu",
+          variant: "destructive"
+        });
+      }
     } finally {
       setLoading(false);
     }
