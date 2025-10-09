@@ -10,10 +10,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { UserCircle, Settings, User, LogOut, Shield, Calendar, CreditCard } from "lucide-react";
+import { UserCircle, Settings, User, LogOut, Shield, Calendar, CreditCard, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const UserProfileMenu: React.FC = () => {
   const { user, signOut } = useAuth();
@@ -55,10 +56,31 @@ const UserProfileMenu: React.FC = () => {
         return { label: 'Avukat', color: 'bg-blue-500' };
       case 'client':
         return { label: 'Müvekkil', color: 'bg-green-500' };
+      case 'admin':
+        return { label: 'Admin', color: 'bg-yellow-500' };
       default:
         return { label: 'Kullanıcı', color: 'bg-gray-500' };
     }
   };
+
+  const [isAdmin, setIsAdmin] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkAdminRole = async () => {
+      if (!user) return;
+      
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .single();
+      
+      setIsAdmin(!!data);
+    };
+    
+    checkAdminRole();
+  }, [user]);
 
   if (!user) return null;
 
@@ -99,6 +121,19 @@ const UserProfileMenu: React.FC = () => {
         </DropdownMenuLabel>
         
         <DropdownMenuSeparator />
+        
+        {/* Admin Panel */}
+        {isAdmin && (
+          <>
+            <DropdownMenuItem asChild>
+              <Link to="/admin-dashboard" className="flex items-center w-full bg-yellow-500/10 hover:bg-yellow-500/20">
+                <ShieldCheck className="mr-2 h-4 w-4 text-yellow-500" />
+                <span className="font-semibold text-yellow-600">Admin Paneli</span>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         
         {/* Navigation based on user role */}
         {userRole === 'lawyer' && (
