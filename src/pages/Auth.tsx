@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import Footer from "@/components/Footer";
 import SafeLegalBackground from "@/components/ui/safe-legal-background";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import type { ZodError } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 
 const Auth = () => {
   const { user, signIn, signUp, signInWithGoogle } = useAuth();
@@ -23,6 +24,7 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState("signin");
+  const [redirectPath, setRedirectPath] = useState<string | null>(null);
   
   const [signInData, setSignInData] = useState({
     email: "",
@@ -149,9 +151,53 @@ const Auth = () => {
     "Düzce Barosu"
   ];
 
+  // Check user role and set redirect path
+  useEffect(() => {
+    const checkUserRole = async () => {
+      if (!user) {
+        setRedirectPath(null);
+        return;
+      }
+
+      try {
+        // Check if user is a lawyer
+        const { data: lawyerData } = await supabase
+          .from('lawyers')
+          .select('id')
+          .eq('user_id', user.id)
+          .single();
+
+        if (lawyerData) {
+          setRedirectPath('/avukat-dashboard');
+          return;
+        }
+
+        // Check if user is a client
+        const { data: clientData } = await supabase
+          .from('clients')
+          .select('id')
+          .eq('user_id', user.id)
+          .single();
+
+        if (clientData) {
+          setRedirectPath('/musvekkil-dashboard');
+          return;
+        }
+
+        // Default redirect if no role found
+        setRedirectPath('/');
+      } catch (error) {
+        console.error('Error checking user role');
+        setRedirectPath('/');
+      }
+    };
+
+    checkUserRole();
+  }, [user]);
+
   // Redirect if already authenticated
-  if (user) {
-    return <Navigate to="/avukat-dashboard" replace />;
+  if (user && redirectPath) {
+    return <Navigate to={redirectPath} replace />;
   }
 
   const handleSignIn = async (e: React.FormEvent) => {
