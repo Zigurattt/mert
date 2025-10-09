@@ -160,6 +160,19 @@ const Auth = () => {
       }
 
       try {
+        // Check if user is admin
+        const { data: adminData } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', user.id)
+          .eq('role', 'admin')
+          .single();
+
+        if (adminData) {
+          setRedirectPath('/admin-dashboard');
+          return;
+        }
+
         // Check if user is a lawyer
         const { data: lawyerData } = await supabase
           .from('lawyers')

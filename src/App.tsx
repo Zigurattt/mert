@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import LawyerDashboard from "./pages/LawyerDashboard";
 import ClientDashboard from "./pages/ClientDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import SearchResults from "./pages/SearchResults";
 import PricingPlans from "./pages/PricingPlans";
 import Auth from "./pages/Auth";
@@ -36,6 +37,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/avukat-dashboard" element={<LawyerDashboard />} />
             <Route path="/musvekkil-dashboard" element={<ClientDashboard />} />
+            <Route path="/admin-dashboard" element={<AdminDashboard />} />
             <Route path="/arama-sonuclari" element={<SearchResults />} />
             <Route path="/abonelik-paketleri" element={<PricingPlans />} />
             <Route path="/auth" element={<Auth />} />
