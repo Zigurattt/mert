@@ -2,15 +2,19 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Video, ExternalLink, Copy, Calendar, Clock } from "lucide-react";
+import { Video, Copy, Calendar, Clock } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { JitsiMeet } from "@/components/JitsiMeet";
 
 interface VideoMeetingLinkProps {
-  appointmentId: number;
+  appointmentId: string;
   meetingUrl: string;
   appointmentDate: string;
   appointmentTime: string;
   lawyerName: string;
+  displayName: string;
+  userRole: 'lawyer' | 'client';
   status: "scheduled" | "active" | "completed";
 }
 
@@ -19,10 +23,16 @@ const VideoMeetingLink = ({
   meetingUrl, 
   appointmentDate, 
   appointmentTime, 
-  lawyerName, 
+  lawyerName,
+  displayName,
+  userRole,
   status 
 }: VideoMeetingLinkProps) => {
   const { toast } = useToast();
+  const [showMeeting, setShowMeeting] = useState(false);
+  
+  // Extract room name from meeting URL
+  const roomName = meetingUrl.split('/').pop() || '';
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(meetingUrl);
@@ -33,7 +43,7 @@ const VideoMeetingLink = ({
   };
 
   const openMeeting = () => {
-    window.open(meetingUrl, '_blank');
+    setShowMeeting(true);
   };
 
   const getStatusColor = () => {
@@ -113,6 +123,21 @@ const VideoMeetingLink = ({
           <p className="text-sm font-mono break-all">{meetingUrl}</p>
         </div>
       </CardContent>
+
+      <Dialog open={showMeeting} onOpenChange={setShowMeeting}>
+        <DialogContent className="max-w-4xl h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>Video Görüşme - {lawyerName}</DialogTitle>
+          </DialogHeader>
+          <JitsiMeet
+            appointmentId={appointmentId}
+            roomName={roomName}
+            displayName={displayName}
+            userRole={userRole}
+            onClose={() => setShowMeeting(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 };

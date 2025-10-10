@@ -480,6 +480,50 @@ export type Database = {
         }
         Relationships: []
       }
+      video_meeting_logs: {
+        Row: {
+          appointment_id: string
+          created_at: string
+          event_type: string
+          id: string
+          participant_id: string
+          participant_name: string
+          participant_role: string
+          room_name: string
+          timestamp: string
+        }
+        Insert: {
+          appointment_id: string
+          created_at?: string
+          event_type: string
+          id?: string
+          participant_id: string
+          participant_name: string
+          participant_role: string
+          room_name: string
+          timestamp?: string
+        }
+        Update: {
+          appointment_id?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          participant_id?: string
+          participant_name?: string
+          participant_role?: string
+          room_name?: string
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_meeting_logs_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       lawyer_public_profiles: {

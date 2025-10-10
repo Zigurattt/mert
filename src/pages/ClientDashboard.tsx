@@ -390,11 +390,13 @@ const ClientDashboard = () => {
                   {mockData.meetings.map((meeting) => (
                     <VideoMeetingLink
                       key={meeting.id}
-                      appointmentId={meeting.id}
+                      appointmentId={meeting.id.toString()}
                       meetingUrl={meeting.meetingUrl}
                       appointmentDate={meeting.date}
                       appointmentTime={meeting.time}
                       lawyerName={meeting.lawyer}
+                      displayName="Ayşe Yılmaz"
+                      userRole="client"
                       status={meeting.status as "scheduled" | "active" | "completed"}
                     />
                   ))}

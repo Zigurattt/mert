@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Clock, User, MapPin, Star, Calendar as CalendarIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
+import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
 
 interface Lawyer {
   id: string;
@@ -108,6 +109,11 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         return;
       }
 
+      // Generate meeting link for online consultations
+      const meetLink = lawyer.consultation_type === 'online' 
+        ? generateMeetingUrl(generateRoomName(lawyer.id, clientData.id))
+        : null;
+
       // Create appointment
       const { error: appointmentError } = await supabase
         .from('appointments')
@@ -120,7 +126,8 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           consultation_type: lawyer.consultation_type,
           price: lawyer.price,
           notes: notes,
-          status: 'pending'
+          status: 'pending',
+          meet_link: meetLink
         });
 
       if (appointmentError) throw appointmentError;
