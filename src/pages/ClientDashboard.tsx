@@ -1,4 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
+import { format, parseISO } from 'date-fns';
+import { tr } from 'date-fns/locale';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,63 +39,84 @@ import CaseApplications from "@/components/CaseApplications";
 import { NotificationSystem, CaseTracker, PaymentIntegration } from "@/components/DashboardExtensions";
 
 const ClientDashboard = () => {
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("case-listings");
   const [showCancellation, setShowCancellation] = useState<number | null>(null);
   const [showRating, setShowRating] = useState<number | null>(null);
   const [showDateChange, setShowDateChange] = useState<number | null>(null);
   const [showPayment, setShowPayment] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<any>(null);
+  const [appointments, setAppointments] = useState<any[]>([]);
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [clientName, setClientName] = useState<string>('');
+
+  useEffect(() => {
+    if (user) {
+      fetchClientProfile();
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (clientId) {
+      fetchAppointments();
+    }
+  }, [clientId]);
+
+  const fetchClientProfile = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('clients')
+        .select('id, name')
+        .eq('user_id', user?.id)
+        .single();
+
+      if (error) throw error;
+      setClientId(data.id);
+      setClientName(data.name);
+    } catch (error) {
+      console.error('Error fetching client profile:', error);
+    }
+  };
+
+  const fetchAppointments = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('appointments')
+        .select(`
+          *,
+          lawyers (
+            name,
+            specialization
+          )
+        `)
+        .eq('client_id', clientId)
+        .order('appointment_date', { ascending: false })
+        .order('start_time', { ascending: false });
+
+      if (error) throw error;
+      setAppointments((data as any) || []);
+    } catch (error) {
+      console.error('Error fetching appointments:', error);
+      toast({
+        title: "Hata",
+        description: "Randevular yüklenirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const mockData = {
     profile: {
-      name: "Ayşe Yılmaz",
-      email: "ayse.yilmaz@email.com",
+      name: clientName || "Müvekkil",
+      email: user?.email || "",
       phone: "+90 555 123 4567",
       avatar: ""
     },
-    appointments: [
-      {
-        id: 1,
-        lawyer: "Av. Mehmet Demir",
-        specialization: "Ceza Hukuku",
-        service: "Ceza Davası Danışmanlığı",
-        date: "25 Aralık 2024",
-        time: "14:00",
-        status: "confirmed",
-        amount: "1.500₺",
-        rating: null,
-        meetingUrl: "https://meet.example.com/abc123",
-        cancellationRight: true
-      },
-      {
-        id: 2,
-        lawyer: "Av. Fatma Kaya",
-        specialization: "Aile Hukuku",
-        service: "Boşanma Süreci",
-        date: "20 Aralık 2024",
-        time: "10:00",
-        status: "completed",
-        amount: "2.000₺",
-        rating: 5,
-        meetingUrl: "https://meet.example.com/xyz789",
-        cancellationRight: false
-      }
-    ],
     recentSearches: [
       "Boşanma Avukatı - İstanbul",
       "Ceza Avukatı - Ankara",
       "İş Hukuku - İzmir"
-    ],
-    meetings: [
-      {
-        id: 1,
-        title: "Ceza Davası Danışmanlığı",
-        lawyer: "Av. Mehmet Demir",
-        date: "25 Aralık 2024",
-        time: "14:00",
-        status: "scheduled",
-        meetingUrl: "https://meet.example.com/abc123"
-      }
     ]
   };
 
@@ -140,7 +166,7 @@ const ClientDashboard = () => {
                 <Calendar className="w-5 h-5 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Toplam Randevu</p>
-                  <p className="text-2xl font-bold">{mockData.appointments.length}</p>
+                  <p className="text-2xl font-bold">{appointments.length}</p>
                 </div>
               </div>
             </CardContent>
@@ -153,7 +179,7 @@ const ClientDashboard = () => {
                 <div>
                   <p className="text-sm text-muted-foreground">Tamamlanan</p>
                   <p className="text-2xl font-bold">
-                    {mockData.appointments.filter(a => a.status === "completed").length}
+                    {appointments.filter(a => a.status === "completed").length}
                   </p>
                 </div>
               </div>
@@ -167,7 +193,7 @@ const ClientDashboard = () => {
                 <div>
                   <p className="text-sm text-muted-foreground">Yaklaşan</p>
                   <p className="text-2xl font-bold">
-                    {mockData.appointments.filter(a => a.status === "confirmed").length}
+                    {appointments.filter(a => a.status === "confirmed").length}
                   </p>
                 </div>
               </div>
@@ -272,12 +298,12 @@ const ClientDashboard = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {mockData.appointments.map((appointment) => (
+                  {appointments.map((appointment) => (
                     <div key={appointment.id} className="p-4 border rounded-lg">
                       <div className="flex items-center justify-between mb-3">
                         <div>
-                          <h3 className="font-medium">{appointment.lawyer}</h3>
-                          <p className="text-sm text-muted-foreground">{appointment.specialization}</p>
+                          <h3 className="font-medium">{appointment.lawyers?.name || 'Avukat'}</h3>
+                          <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
                         </div>
                         <Badge className={`${getStatusColor(appointment.status)} text-white`}>
                           {getStatusText(appointment.status)}
@@ -387,20 +413,20 @@ const ClientDashboard = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {mockData.meetings.map((meeting) => (
+                  {appointments.filter(app => app.consultation_type === 'online' && app.meet_link).map((appointment) => (
                     <VideoMeetingLink
-                      key={meeting.id}
-                      appointmentId={meeting.id.toString()}
-                      meetingUrl={meeting.meetingUrl}
-                      appointmentDate={meeting.date}
-                      appointmentTime={meeting.time}
-                      lawyerName={meeting.lawyer}
-                      displayName="Ayşe Yılmaz"
+                      key={appointment.id}
+                      appointmentId={appointment.id}
+                      meetingUrl={appointment.meet_link}
+                      appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', { locale: tr })}
+                      appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
+                      lawyerName={appointment.lawyers?.name || 'Avukat'}
+                      displayName={clientName}
                       userRole="client"
-                      status={meeting.status as "scheduled" | "active" | "completed"}
+                      status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any}
                     />
                   ))}
-                  {mockData.meetings.length === 0 && (
+                  {appointments.filter(app => app.consultation_type === 'online' && app.meet_link).length === 0 && (
                     <div className="text-center py-12">
                       <Video className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                       <p className="text-muted-foreground">Henüz toplantınız bulunmuyor</p>
@@ -490,8 +516,10 @@ const ClientDashboard = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <AppointmentCancellation
             appointmentId={showCancellation}
-            lawyerName={mockData.appointments.find(a => a.id === showCancellation)?.lawyer || ""}
-            appointmentDate={mockData.appointments.find(a => a.id === showCancellation)?.date + " - " + mockData.appointments.find(a => a.id === showCancellation)?.time || ""}
+            lawyerName={appointments.find(a => a.id === showCancellation)?.lawyers?.name || ""}
+            appointmentDate={(appointments.find(a => a.id === showCancellation) ? 
+              `${format(parseISO(appointments.find(a => a.id === showCancellation)!.appointment_date), 'dd MMMM yyyy', { locale: tr })} - ${appointments.find(a => a.id === showCancellation)!.start_time.slice(0, 5)}` 
+              : "")}
             onCancel={() => {
               // Handle cancellation logic
               console.log("Appointment cancelled");
@@ -505,7 +533,7 @@ const ClientDashboard = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <AppointmentRating
             appointmentId={showRating}
-            lawyerName={mockData.appointments.find(a => a.id === showRating)?.lawyer || ""}
+            lawyerName={appointments.find(a => a.id === showRating)?.lawyers?.name || ""}
             onSubmit={(rating, comment) => {
               // Handle rating submission
               console.log("Rating submitted:", { rating, comment });
@@ -519,9 +547,9 @@ const ClientDashboard = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <DateChangeRequest
             appointmentId={showDateChange}
-            currentDate={mockData.appointments.find(a => a.id === showDateChange)?.date || ""}
-            currentTime={mockData.appointments.find(a => a.id === showDateChange)?.time || ""}
-            lawyerName={mockData.appointments.find(a => a.id === showDateChange)?.lawyer || ""}
+            currentDate={appointments.find(a => a.id === showDateChange) ? format(parseISO(appointments.find(a => a.id === showDateChange)!.appointment_date), 'dd MMMM yyyy', { locale: tr }) : ""}
+            currentTime={appointments.find(a => a.id === showDateChange)?.start_time.slice(0, 5) || ""}
+            lawyerName={appointments.find(a => a.id === showDateChange)?.lawyers?.name || ""}
             onSubmit={(newDate, newTime) => {
               // Handle date change request
               console.log("Date change requested:", { newDate, newTime });
