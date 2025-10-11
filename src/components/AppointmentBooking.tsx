@@ -12,9 +12,11 @@ import { Clock, User, MapPin, Star, Calendar as CalendarIcon } from 'lucide-reac
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
+import PaymentModal from './PaymentModal';
 
 interface Lawyer {
   id: string;
+  user_id: string;
   name: string;
   specialization: string;
   experience: number;
@@ -43,6 +45,8 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
   const [notes, setNotes] = useState('');
   const [isBooking, setIsBooking] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [createdAppointmentId, setCreatedAppointmentId] = useState<string | null>(null);
 
   useEffect(() => {
     if (selectedDate) {
@@ -115,7 +119,7 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         : null;
 
       // Create appointment
-      const { error: appointmentError } = await supabase
+      const { data: appointmentData, error: appointmentError } = await supabase
         .from('appointments')
         .insert({
           client_id: clientData.id,
@@ -128,7 +132,9 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           notes: notes,
           status: 'pending',
           meet_link: meetLink
-        });
+        })
+        .select()
+        .single();
 
       if (appointmentError) throw appointmentError;
 
@@ -138,14 +144,46 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         .update({ is_available: false })
         .eq('id', selectedTimeSlot.id);
 
+      // Get client name for email
+      const { data: clientInfo } = await supabase
+        .from('clients')
+        .select('name')
+        .eq('id', clientData.id)
+        .single();
+
+      // Send email notification to lawyer
+      try {
+        const { data: userData } = await supabase.auth.admin.getUserById(lawyer.user_id);
+        
+        if (userData.user?.email) {
+          await supabase.functions.invoke('send-email-notification', {
+            body: {
+              to: userData.user.email,
+              subject: 'Yeni Randevu Talebi',
+              template: 'appointment_request',
+              data: {
+                lawyerName: lawyer.name,
+                clientName: clientInfo?.name || 'Müvekkil',
+                appointmentDate: format(selectedDate, 'dd MMMM yyyy', { locale: tr }),
+                appointmentTime: `${selectedTimeSlot.start_time.slice(0, 5)} - ${selectedTimeSlot.end_time.slice(0, 5)}`,
+                consultationType: lawyer.consultation_type,
+                price: lawyer.price,
+                notes: notes
+              }
+            }
+          });
+        }
+      } catch (emailError) {
+        console.error('Email notification error:', emailError);
+      }
+
       toast({
         title: "Başarılı",
         description: "Randevunuz başarıyla oluşturuldu. Avukat onayı bekleniyor.",
       });
 
+      setCreatedAppointmentId(appointmentData.id);
       setIsDialogOpen(false);
-      setSelectedTimeSlot(null);
-      setNotes('');
       fetchTimeSlots(); // Refresh time slots
 
     } catch (error) {
@@ -157,6 +195,35 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
       });
     } finally {
       setIsBooking(false);
+    }
+  };
+
+  const handlePaymentSuccess = async () => {
+    try {
+      // Update appointment status to confirmed after payment
+      if (createdAppointmentId) {
+        await supabase
+          .from('appointments')
+          .update({ status: 'confirmed' })
+          .eq('id', createdAppointmentId);
+
+        toast({
+          title: "Ödeme Başarılı",
+          description: "Randevunuz onaylandı ve takvime eklendi.",
+        });
+      }
+
+      setShowPayment(false);
+      setCreatedAppointmentId(null);
+      setSelectedTimeSlot(null);
+      setNotes('');
+    } catch (error) {
+      console.error('Error confirming appointment:', error);
+      toast({
+        title: "Hata",
+        description: "Randevu onaylanırken bir hata oluştu.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -304,6 +371,20 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           </Dialog>
         )}
       </CardContent>
+      
+      {showPayment && selectedDate && selectedTimeSlot && (
+        <PaymentModal
+          appointmentDetails={{
+            lawyerName: lawyer.name,
+            service: lawyer.specialization,
+            date: format(selectedDate, 'dd MMMM yyyy', { locale: tr }),
+            time: `${selectedTimeSlot.start_time.slice(0, 5)} - ${selectedTimeSlot.end_time.slice(0, 5)}`,
+            amount: `${lawyer.price.toLocaleString('tr-TR')} TL`
+          }}
+          onPaymentSuccess={handlePaymentSuccess}
+          onClose={() => setShowPayment(false)}
+        />
+      )}
     </Card>
   );
 };

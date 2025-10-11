@@ -12,12 +12,31 @@ const corsHeaders = {
 interface EmailRequest {
   to: string;
   subject: string;
-  template: "appointment_reminder" | "application_status" | "profile_approved" | "general";
+  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "application_status" | "profile_approved" | "general";
   data: any;
 }
 
 const getEmailTemplate = (template: string, data: any) => {
   switch (template) {
+    case "appointment_request":
+      return `
+        <h1>Yeni Randevu Talebi</h1>
+        <p>Sayın ${data.lawyerName},</p>
+        <p>${data.clientName} adlı müvekkil ${data.appointmentDate} tarihinde saat ${data.appointmentTime}'da ${data.consultationType === 'online' ? 'online' : 'ofis'} randevusu talep etti.</p>
+        ${data.notes ? `<p>Not: ${data.notes}</p>` : ''}
+        <p>Ücret: ${data.price} TL</p>
+        <p>Lütfen panelinizden randevuyu onaylayın veya reddedin.</p>
+        <p>İyi günler dileriz.</p>
+      `;
+    case "appointment_confirmed":
+      return `
+        <h1>Randevunuz Onaylandı</h1>
+        <p>Sayın ${data.clientName},</p>
+        <p>${data.lawyerName} ile ${data.appointmentDate} tarihinde saat ${data.appointmentTime}'daki randevunuz onaylandı.</p>
+        <p>Lütfen ödemeyi tamamlayarak randevunuzu kesinleştirin.</p>
+        ${data.meetLink ? `<p>Görüşme linki: <a href="${data.meetLink}">${data.meetLink}</a></p>` : ''}
+        <p>İyi günler dileriz.</p>
+      `;
     case "appointment_reminder":
       return `
         <h1>Randevu Hatırlatması</h1>
