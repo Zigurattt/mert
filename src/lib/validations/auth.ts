@@ -10,7 +10,7 @@ export const signInSchema = z.object({
     .max(255, { message: "E-posta adresi çok uzun" }),
   password: z
     .string()
-    .min(6, { message: "Şifre en az 6 karakter olmalıdır" })
+    .min(8, { message: "Şifre en az 8 karakter olmalıdır" })
     .max(100, { message: "Şifre çok uzun" })
 });
 
@@ -24,8 +24,12 @@ export const signUpSchema = z.object({
     .max(255, { message: "E-posta adresi çok uzun" }),
   password: z
     .string()
-    .min(6, { message: "Şifre en az 6 karakter olmalıdır" })
-    .max(100, { message: "Şifre çok uzun" }),
+    .min(8, { message: "Şifre en az 8 karakter olmalıdır" })
+    .max(100, { message: "Şifre çok uzun" })
+    .regex(/[A-Z]/, { message: "Şifre en az bir büyük harf içermelidir" })
+    .regex(/[a-z]/, { message: "Şifre en az bir küçük harf içermelidir" })
+    .regex(/[0-9]/, { message: "Şifre en az bir rakam içermelidir" })
+    .regex(/[^A-Za-z0-9]/, { message: "Şifre en az bir özel karakter içermelidir" }),
   confirmPassword: z
     .string()
     .min(1, { message: "Şifre tekrarı gereklidir" }),
