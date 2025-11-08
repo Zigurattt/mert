@@ -84,6 +84,42 @@ export type Database = {
           },
         ]
       }
+      audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          ip_address: unknown
+          metadata: Json | null
+          resource_id: string | null
+          resource_type: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       case_applications: {
         Row: {
           case_listing_id: string
@@ -183,6 +219,72 @@ export type Database = {
           phone?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      failed_login_attempts: {
+        Row: {
+          attempt_count: number | null
+          blocked_until: string | null
+          created_at: string
+          email: string
+          id: string
+          ip_address: unknown
+          last_attempt: string
+        }
+        Insert: {
+          attempt_count?: number | null
+          blocked_until?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          ip_address: unknown
+          last_attempt?: string
+        }
+        Update: {
+          attempt_count?: number | null
+          blocked_until?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip_address?: unknown
+          last_attempt?: string
+        }
+        Relationships: []
+      }
+      file_uploads: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_size: number
+          id: string
+          mime_type: string
+          storage_path: string
+          upload_type: string
+          user_id: string
+          virus_scan_status: string | null
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_size: number
+          id?: string
+          mime_type: string
+          storage_path: string
+          upload_type: string
+          user_id: string
+          virus_scan_status?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_size?: number
+          id?: string
+          mime_type?: string
+          storage_path?: string
+          upload_type?: string
+          user_id?: string
+          virus_scan_status?: string | null
         }
         Relationships: []
       }
@@ -393,6 +495,36 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limit_logs: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: string
+          ip_address: unknown
+          request_count: number | null
+          user_id: string | null
+          window_start: string
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: string
+          ip_address: unknown
+          request_count?: number | null
+          user_id?: string | null
+          window_start?: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: string
+          ip_address?: unknown
+          request_count?: number | null
+          user_id?: string | null
+          window_start?: string
+        }
+        Relationships: []
+      }
       specialization_min_prices: {
         Row: {
           created_at: string
@@ -589,14 +721,13 @@ export type Database = {
         Args: { client_uuid: string }
         Returns: boolean
       }
-      decrypt_token: {
-        Args: { encrypted_token: string }
-        Returns: string
+      check_login_attempts: {
+        Args: { p_email: string; p_ip: unknown }
+        Returns: boolean
       }
-      encrypt_token: {
-        Args: { token: string }
-        Returns: string
-      }
+      cleanup_rate_limits: { Args: never; Returns: undefined }
+      decrypt_token: { Args: { encrypted_token: string }; Returns: string }
+      encrypt_token: { Args: { token: string }; Returns: string }
       get_lawyer_contact_info: {
         Args: { lawyer_id: string }
         Returns: {
@@ -604,12 +735,9 @@ export type Database = {
           phone: string
         }[]
       }
-      get_lawyer_phone: {
-        Args: { lawyer_uuid: string }
-        Returns: string
-      }
+      get_lawyer_phone: { Args: { lawyer_uuid: string }; Returns: string }
       get_user_google_token: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           access_token: string
           created_at: string
@@ -640,10 +768,7 @@ export type Database = {
         }
         Returns: string
       }
-      is_admin: {
-        Args: { _user_id: string }
-        Returns: boolean
-      }
+      is_admin: { Args: { _user_id: string }; Returns: boolean }
       update_encrypted_google_token: {
         Args: {
           p_access_token: string
