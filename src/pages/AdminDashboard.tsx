@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Users, Briefcase, FileText, Calendar, Activity, Shield } from "lucide-react";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
+import { AuditLogViewer } from "@/components/AuditLogViewer";
 
 interface Stats {
   totalLawyers: number;
@@ -237,6 +238,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="clients">Müvekkiller</TabsTrigger>
             <TabsTrigger value="appointments">Randevular</TabsTrigger>
             <TabsTrigger value="cases">Vakalar</TabsTrigger>
+            <TabsTrigger value="audit">Audit Logları</TabsTrigger>
           </TabsList>
 
           <TabsContent value="lawyers" className="space-y-4">
@@ -425,6 +427,20 @@ const AdminDashboard = () => {
                     ))}
                   </TableBody>
                 </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="audit" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Audit Log Yönetimi</CardTitle>
+                <CardDescription>
+                  Sistem aktivitelerini ve kullanıcı işlemlerini görüntüleyin
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <AuditLogViewer />
               </CardContent>
             </Card>
           </TabsContent>
