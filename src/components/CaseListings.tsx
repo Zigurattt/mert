@@ -64,7 +64,6 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
 
   const fetchListings = async () => {
     try {
-      setLoading(true);
       let query = supabase
         .from('case_listings')
         .select('*')
@@ -77,7 +76,7 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
           .from('clients')
           .select('id')
           .eq('user_id', user?.id)
-          .single();
+          .maybeSingle();
 
         if (client) {
           query = query.eq('client_id', client.id);
@@ -167,26 +166,6 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
       });
     }
   };
-
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        {[1, 2, 3].map((i) => (
-          <Card key={i} className="animate-pulse">
-            <CardContent className="p-6">
-              <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
-              <div className="h-3 bg-muted rounded w-1/2 mb-4"></div>
-              <div className="h-20 bg-muted rounded mb-4"></div>
-              <div className="flex justify-between">
-                <div className="h-8 bg-muted rounded w-24"></div>
-                <div className="h-8 bg-muted rounded w-20"></div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  }
 
   if (listings.length === 0) {
     return (
