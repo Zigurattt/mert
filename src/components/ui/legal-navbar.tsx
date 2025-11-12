@@ -2,6 +2,7 @@ import { Scale, Menu, Users, FileText, Gavel, Shield, Phone, Mail, MapPin, Clock
 import { Link } from "react-router-dom";
 import UserProfileMenu from "@/components/UserProfileMenu";
 import { useAuth } from "@/contexts/AuthContext";
+import { NotificationBell } from "@/components/NotificationBell";
 
 import {
   Accordion,
@@ -189,9 +190,12 @@ const LegalNavbar = ({
               </NavigationMenu>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
             {showUserProfile ? (
-              <UserProfileMenu />
+              <>
+                <NotificationBell />
+                <UserProfileMenu />
+              </>
             ) : (
               <>
                 <Button asChild variant="outline" size="sm" className="border-legal-gold/50 text-white bg-white/10 hover:bg-legal-gold/20 hover:text-white">
@@ -252,7 +256,8 @@ const LegalNavbar = ({
                   </div>
                   <div className="flex flex-col gap-3">
                     {showUserProfile ? (
-                      <div className="flex justify-center">
+                      <div className="flex justify-center gap-2 items-center">
+                        <NotificationBell />
                         <UserProfileMenu />
                       </div>
                     ) : (

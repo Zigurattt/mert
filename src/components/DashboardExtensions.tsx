@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Bell, Check, X, Clock, DollarSign, User, FileText, Star } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { CaseAnalytics } from "./CaseAnalytics";
+import { CaseTimeline } from "./CaseTimeline";
 
 interface Notification {
   id: string;
@@ -257,7 +259,13 @@ const CaseTracker = () => {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      {/* Analytics Section */}
+      <CaseAnalytics />
+
+      {/* Timeline Section */}
+      <CaseTimeline showAll={true} />
+
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <FileText className="w-5 h-5" />
