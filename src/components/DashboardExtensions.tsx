@@ -10,6 +10,8 @@ import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { CaseAnalytics } from "./CaseAnalytics";
 import { CaseTimeline } from "./CaseTimeline";
+import { CaseReportExport } from "./CaseReportExport";
+import { CalendarView } from "./CalendarView";
 
 interface Notification {
   id: string;
@@ -263,6 +265,9 @@ const CaseTracker = () => {
       {/* Analytics Section */}
       <CaseAnalytics />
 
+      {/* Calendar View */}
+      <CalendarView />
+
       {/* Timeline Section */}
       <CaseTimeline showAll={true} />
 
@@ -338,6 +343,10 @@ const CaseTracker = () => {
                     <div className={`px-3 py-1 rounded-full text-xs text-white ${getStatusColor(caseItem.status)}`}>
                       {getStatusText(caseItem.status)}
                     </div>
+                    <CaseReportExport 
+                      caseId={caseItem.id}
+                      caseTitle={caseItem.title}
+                    />
                   </div>
                 </div>
               </CardHeader>
