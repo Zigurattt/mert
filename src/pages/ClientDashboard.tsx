@@ -37,6 +37,7 @@ import CaseListingForm from "@/components/CaseListingForm";
 import CaseListings from "@/components/CaseListings";
 import CaseApplications from "@/components/CaseApplications";
 import { NotificationSystem, CaseTracker, PaymentIntegration } from "@/components/DashboardExtensions";
+import { SecureMessaging } from "@/components/SecureMessaging";
 
 const ClientDashboard = () => {
   const { user } = useAuth();
@@ -404,40 +405,46 @@ const ClientDashboard = () => {
           </TabsContent>
 
           <TabsContent value="meetings" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Toplantılarım</CardTitle>
-                <CardDescription>
-                  Video toplantı linkleriniz ve geçmiş toplantılarınız
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {appointments.filter(app => app.consultation_type === 'online' && app.meet_link).map((appointment) => (
-                    <VideoMeetingLink
-                      key={appointment.id}
-                      appointmentId={appointment.id}
-                      meetingUrl={appointment.meet_link}
-                      appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', { locale: tr })}
-                      appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
-                      lawyerName={appointment.lawyers?.name || 'Avukat'}
-                      displayName={clientName}
-                      userRole="client"
-                      status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any}
-                    />
-                  ))}
-                  {appointments.filter(app => app.consultation_type === 'online' && app.meet_link).length === 0 && (
-                    <div className="text-center py-12">
-                      <Video className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <p className="text-muted-foreground">Henüz toplantınız bulunmuyor</p>
-                      <Button className="mt-4 bg-primary hover:bg-primary/90">
-                        Yeni Randevu Al
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Toplantılarım</CardTitle>
+                  <CardDescription>
+                    Video toplantı linkleriniz ve geçmiş toplantılarınız
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {appointments.filter(app => app.consultation_type === 'online' && app.meet_link).map((appointment) => (
+                      <div key={appointment.id}>
+                        <VideoMeetingLink
+                          appointmentId={appointment.id}
+                          meetingUrl={appointment.meet_link}
+                          appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', { locale: tr })}
+                          appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
+                          lawyerName={appointment.lawyers?.name || 'Avukat'}
+                          displayName={clientName}
+                          userRole="client"
+                          status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any}
+                        />
+                        <div className="mt-4">
+                          <SecureMessaging appointmentId={appointment.id} />
+                        </div>
+                      </div>
+                    ))}
+                    {appointments.filter(app => app.consultation_type === 'online' && app.meet_link).length === 0 && (
+                      <div className="text-center py-12">
+                        <Video className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                        <p className="text-muted-foreground">Henüz toplantınız bulunmuyor</p>
+                        <Button className="mt-4 bg-primary hover:bg-primary/90">
+                          Yeni Randevu Al
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="profile" className="mt-6">
