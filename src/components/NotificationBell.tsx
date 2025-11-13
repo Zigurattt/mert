@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
@@ -13,6 +14,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { tr } from 'date-fns/locale';
+import { useNavigate } from 'react-router-dom';
+import { subscribeToPushNotifications } from '@/utils/pushNotifications';
 
 interface Notification {
   id: string;
@@ -27,15 +30,36 @@ interface Notification {
 
 export const NotificationBell = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [pushEnabled, setPushEnabled] = useState(false);
 
   useEffect(() => {
     if (user) {
       fetchNotifications();
       subscribeToNotifications();
+      checkPushSubscription();
     }
   }, [user]);
+
+  const checkPushSubscription = async () => {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      setPushEnabled(true);
+    }
+  };
+
+  const handleEnablePush = async () => {
+    if (!user) return;
+    
+    const success = await subscribeToPushNotifications(user.id);
+    if (success) {
+      setPushEnabled(true);
+      toast.success('Web push bildirimleri etkinleştirildi');
+    } else {
+      toast.error('Web push bildirimleri etkinleştirilemedi');
+    }
+  };
 
   const fetchNotifications = async () => {
     try {
@@ -162,6 +186,24 @@ export const NotificationBell = () => {
           )}
         </div>
         
+        {!pushEnabled && (
+          <div className="px-3 py-2 border-b bg-muted/50">
+            <div className="flex items-center justify-between">
+              <div className="text-xs text-muted-foreground">
+                Web push bildirimleri kapalı
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleEnablePush}
+                className="h-auto py-1 text-xs"
+              >
+                Etkinleştir
+              </Button>
+            </div>
+          </div>
+        )}
+        
         {notifications.length === 0 ? (
           <div className="px-3 py-8 text-center text-sm text-muted-foreground">
             Henüz bildirim yok
@@ -195,6 +237,13 @@ export const NotificationBell = () => {
             </DropdownMenuItem>
           ))
         )}
+        
+        <DropdownMenuSeparator />
+        
+        <DropdownMenuItem onClick={() => navigate('/settings')} className="cursor-pointer">
+          <Settings className="w-4 h-4 mr-2" />
+          Bildirim Ayarları
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
