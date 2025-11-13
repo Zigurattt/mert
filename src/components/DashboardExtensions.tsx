@@ -12,7 +12,6 @@ import { CaseAnalytics } from "./CaseAnalytics";
 import { CaseTimeline } from "./CaseTimeline";
 import { CaseReportExport } from "./CaseReportExport";
 import { CalendarView } from "./CalendarView";
-import { CaseDocumentManager } from "./CaseDocumentManager";
 
 interface Notification {
   id: string;
@@ -353,7 +352,6 @@ const CaseTracker = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <CaseDocumentManager caseId={caseItem.id} />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                     <div>
                       <p className="text-muted-foreground mb-1">Oluşturulma Tarihi</p>

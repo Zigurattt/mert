@@ -14,30 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      appointment_reminders: {
-        Row: {
-          appointment_id: string
-          created_at: string
-          id: string
-          reminder_type: string
-          sent_at: string | null
-        }
-        Insert: {
-          appointment_id: string
-          created_at?: string
-          id?: string
-          reminder_type: string
-          sent_at?: string | null
-        }
-        Update: {
-          appointment_id?: string
-          created_at?: string
-          id?: string
-          reminder_type?: string
-          sent_at?: string | null
-        }
-        Relationships: []
-      }
       appointments: {
         Row: {
           appointment_date: string
@@ -171,42 +147,6 @@ export type Database = {
           message?: string | null
           status?: string
           updated_at?: string
-        }
-        Relationships: []
-      }
-      case_documents: {
-        Row: {
-          case_listing_id: string
-          created_at: string
-          file_name: string
-          file_path: string
-          file_size: number
-          id: string
-          mime_type: string
-          updated_at: string
-          uploaded_by: string
-        }
-        Insert: {
-          case_listing_id: string
-          created_at?: string
-          file_name: string
-          file_path: string
-          file_size: number
-          id?: string
-          mime_type: string
-          updated_at?: string
-          uploaded_by: string
-        }
-        Update: {
-          case_listing_id?: string
-          created_at?: string
-          file_name?: string
-          file_path?: string
-          file_size?: number
-          id?: string
-          mime_type?: string
-          updated_at?: string
-          uploaded_by?: string
         }
         Relationships: []
       }
