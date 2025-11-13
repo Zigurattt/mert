@@ -21,6 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import VideoMeetingLink from './VideoMeetingLink';
+import { SecureMessaging } from './SecureMessaging';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 
@@ -465,16 +466,19 @@ const LawyerAppointmentsManager: React.FC = () => {
                     </div>
                     
                     {appointment.consultation_type === 'online' && appointment.meet_link && (
-                      <VideoMeetingLink
-                        appointmentId={appointment.id}
-                        meetingUrl={appointment.meet_link}
-                        appointmentDate={formatDate(appointment.appointment_date)}
-                        appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
-                        lawyerName={lawyerName}
-                        displayName={lawyerName}
-                        userRole="lawyer"
-                        status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any}
-                      />
+                      <div className="space-y-4">
+                        <VideoMeetingLink
+                          appointmentId={appointment.id}
+                          meetingUrl={appointment.meet_link}
+                          appointmentDate={formatDate(appointment.appointment_date)}
+                          appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
+                          lawyerName={lawyerName}
+                          displayName={lawyerName}
+                          userRole="lawyer"
+                          status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any}
+                        />
+                        <SecureMessaging appointmentId={appointment.id} />
+                      </div>
                     )}
                   </div>
                 );
