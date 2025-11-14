@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useTheme } from "next-themes";
 import { 
   Settings as SettingsIcon,
   Bell,
@@ -70,6 +71,7 @@ interface SettingsData {
 const Settings = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { theme: currentTheme, setTheme } = useTheme();
   
   const [loading, setLoading] = useState(false);
   const [settings, setSettings] = useState<SettingsData>({
@@ -113,6 +115,13 @@ const Settings = () => {
     loadSettings();
   }, [user, navigate]);
 
+  // Apply theme whenever it changes in settings
+  useEffect(() => {
+    if (settings.theme && currentTheme !== settings.theme) {
+      setTheme(settings.theme);
+    }
+  }, [settings.theme, setTheme]);
+
   const loadSettings = async () => {
     try {
       if (user) {
@@ -124,14 +133,19 @@ const Settings = () => {
           .maybeSingle();
 
         if (userSettings) {
-          setSettings({
+          const loadedSettings = {
             theme: userSettings.theme as "light" | "dark" | "system",
             language: userSettings.language as "tr" | "en",
             notifications: userSettings.notifications as any,
             privacy: userSettings.privacy as any,
             calendar: userSettings.calendar as any,
             sound: userSettings.sound as any
-          });
+          };
+          setSettings(loadedSettings);
+          // Apply theme immediately
+          if (loadedSettings.theme) {
+            setTheme(loadedSettings.theme);
+          }
         } else {
           // Create default settings in database
           await supabase
@@ -142,7 +156,11 @@ const Settings = () => {
         // Load from localStorage for non-authenticated users
         const savedSettings = localStorage.getItem("app-settings");
         if (savedSettings) {
-          setSettings(JSON.parse(savedSettings));
+          const parsed = JSON.parse(savedSettings);
+          setSettings(parsed);
+          if (parsed.theme) {
+            setTheme(parsed.theme);
+          }
         }
       }
     } catch (error) {
@@ -150,7 +168,11 @@ const Settings = () => {
       // Fallback to localStorage
       const savedSettings = localStorage.getItem("app-settings");
       if (savedSettings) {
-        setSettings(JSON.parse(savedSettings));
+        const parsed = JSON.parse(savedSettings);
+        setSettings(parsed);
+        if (parsed.theme) {
+          setTheme(parsed.theme);
+        }
       }
     }
   };
@@ -190,11 +212,12 @@ const Settings = () => {
 
   const updateSetting = (section: keyof SettingsData, key: string, value: any) => {
     if (section === 'theme' && key === 'theme') {
-      // Handle theme separately
+      // Handle theme separately - apply immediately
       setSettings(prev => ({
         ...prev,
         [key]: value
       }));
+      setTheme(value);
     } else if (section === 'language' && key === 'language') {
       // Handle language separately  
       setSettings(prev => ({
@@ -213,9 +236,9 @@ const Settings = () => {
   };
 
   const resetToDefaults = () => {
-    setSettings({
-      theme: "system",
-      language: "tr",
+    const defaultSettings = {
+      theme: "system" as const,
+      language: "tr" as const,
       notifications: {
         email: true,
         sms: false,
@@ -225,13 +248,13 @@ const Settings = () => {
         payments: true
       },
       privacy: {
-        profileVisibility: "professional",
+        profileVisibility: "professional" as const,
         showPhone: true,
         showEmail: false,
         showLocation: true
       },
       calendar: {
-        defaultView: "month",
+        defaultView: "month" as const,
         workingHours: {
           start: "09:00",
           end: "18:00"
@@ -242,7 +265,9 @@ const Settings = () => {
         enabled: true,
         volume: 50
       }
-    });
+    };
+    setSettings(defaultSettings);
+    setTheme("system");
     toast.success("Ayarlar varsayılan değerlere sıfırlandı");
   };
 

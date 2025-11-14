@@ -49,6 +49,7 @@ export type Database = {
           lawyer_id: string
           meet_link: string | null
           notes: string | null
+          payment_status: string | null
           price: number
           start_time: string
           status: string | null
@@ -64,6 +65,7 @@ export type Database = {
           lawyer_id: string
           meet_link?: string | null
           notes?: string | null
+          payment_status?: string | null
           price: number
           start_time: string
           status?: string | null
@@ -79,6 +81,7 @@ export type Database = {
           lawyer_id?: string
           meet_link?: string | null
           notes?: string | null
+          payment_status?: string | null
           price?: number
           start_time?: string
           status?: string | null
@@ -595,6 +598,44 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      messages: {
+        Row: {
+          appointment_id: string
+          content: string
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          sender_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          appointment_id: string
+          content: string
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          sender_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          appointment_id?: string
+          content?: string
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          sender_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
