@@ -31,11 +31,15 @@ const LawyerCard = ({
   profileImage 
 }: LawyerCardProps) => {
   return (
-    <Card className="p-6 hover:shadow-lg transition-shadow">
+    <Card className="group p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 border-border/50 hover:border-primary/20">
       <CardContent className="p-0">
         <div className="flex items-start gap-4 mb-4">
-          <div className="w-16 h-16 rounded-full overflow-hidden bg-muted">
-            <img src={profileImage} alt={name} className="w-full h-full object-cover" />
+          <div className="relative w-16 h-16 rounded-full overflow-hidden bg-muted ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all duration-300">
+            <img 
+              src={profileImage} 
+              alt={name} 
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" 
+            />
           </div>
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-foreground">{name}</h3>
@@ -100,11 +104,11 @@ const LawyerCard = ({
         </div>
 
         <div className="flex gap-2 mt-4">
-          <Button className="flex-1" size="sm">
-            <MessageSquare className="w-4 h-4 mr-2" />
+          <Button className="flex-1 group/btn hover:shadow-lg transition-shadow" size="sm">
+            <MessageSquare className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
             Mesaj Gönder
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" className="hover:shadow-lg transition-shadow">
             <Phone className="w-4 h-4 mr-2" />
             Randevu Al
           </Button>

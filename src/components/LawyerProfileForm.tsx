@@ -255,7 +255,7 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-4">
-            <Avatar className="w-24 h-24">
+            <Avatar className="w-24 h-24 ring-4 ring-primary/20 hover:ring-primary/40 transition-all duration-300">
               <AvatarImage src={profileData.profileImage} alt="Profil resmi" />
               <AvatarFallback>
                 <Camera className="w-8 h-8 text-muted-foreground" />
