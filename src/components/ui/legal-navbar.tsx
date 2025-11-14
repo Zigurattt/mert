@@ -172,7 +172,7 @@ const LegalNavbar = ({
   };
 
   return (
-    <section className="py-4 bg-transparent backdrop-blur-md border-b border-legal-gold/10 sticky top-0 z-50">
+    <section className="py-4 bg-transparent backdrop-blur-md border-b border-border sticky top-0 z-50">
       <div className="container">
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
