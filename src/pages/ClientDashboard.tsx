@@ -38,6 +38,7 @@ import CaseListings from "@/components/CaseListings";
 import CaseApplications from "@/components/CaseApplications";
 import { NotificationSystem, CaseTracker, PaymentIntegration } from "@/components/DashboardExtensions";
 import { SecureMessaging } from "@/components/SecureMessaging";
+import { AppointmentCardSkeleton } from "@/components/ui/card-skeleton";
 
 const ClientDashboard = () => {
   const { user } = useAuth();
@@ -51,6 +52,8 @@ const ClientDashboard = () => {
   const [appointments, setAppointments] = useState<any[]>([]);
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingAppointments, setIsLoadingAppointments] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -65,6 +68,7 @@ const ClientDashboard = () => {
   }, [clientId]);
 
   const fetchClientProfile = async () => {
+    setIsLoading(true);
     try {
       const { data, error } = await supabase
         .from('clients')
@@ -77,10 +81,13 @@ const ClientDashboard = () => {
       setClientName(data.name);
     } catch (error) {
       console.error('Error fetching client profile:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const fetchAppointments = async () => {
+    setIsLoadingAppointments(true);
     try {
       const { data, error } = await supabase
         .from('appointments')
@@ -104,6 +111,8 @@ const ClientDashboard = () => {
         description: "Randevular yüklenirken bir hata oluştu.",
         variant: "destructive",
       });
+    } finally {
+      setIsLoadingAppointments(false);
     }
   };
 
@@ -161,7 +170,7 @@ const ClientDashboard = () => {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card>
+          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center space-x-2">
                 <Calendar className="w-5 h-5 text-primary" />
@@ -173,7 +182,7 @@ const ClientDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center space-x-2">
                 <CheckCircle className="w-5 h-5 text-green-500" />
@@ -187,7 +196,7 @@ const ClientDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center space-x-2">
                 <Clock className="w-5 h-5 text-blue-500" />
@@ -299,17 +308,34 @@ const ClientDashboard = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {appointments.map((appointment) => (
-                    <div key={appointment.id} className="p-4 border rounded-lg">
-                      <div className="flex items-center justify-between mb-3">
-                        <div>
-                          <h3 className="font-medium">{appointment.lawyers?.name || 'Avukat'}</h3>
-                          <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
+                  {isLoadingAppointments ? (
+                    <>
+                      <AppointmentCardSkeleton />
+                      <AppointmentCardSkeleton />
+                      <AppointmentCardSkeleton />
+                    </>
+                  ) : appointments.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      Henüz randevunuz bulunmamaktadır.
+                    </div>
+                  ) : (
+                    appointments.map((appointment) => (
+                      <div key={appointment.id} className="p-4 border rounded-lg hover:shadow-md transition-shadow duration-200 group">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <Avatar className="w-12 h-12 ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all">
+                              <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${appointment.lawyers?.name}`} />
+                              <AvatarFallback>{appointment.lawyers?.name?.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <h3 className="font-medium">{appointment.lawyers?.name || 'Avukat'}</h3>
+                              <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
+                            </div>
+                          </div>
+                          <Badge className={`${getStatusColor(appointment.status)} text-white`}>
+                            {getStatusText(appointment.status)}
+                          </Badge>
                         </div>
-                        <Badge className={`${getStatusColor(appointment.status)} text-white`}>
-                          {getStatusText(appointment.status)}
-                        </Badge>
-                      </div>
                       
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                         <div>
@@ -398,7 +424,8 @@ const ClientDashboard = () => {
                         </div>
                       </div>
                     </div>
-                  ))}
+                  ))
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -415,7 +442,17 @@ const ClientDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {appointments.filter(app => app.consultation_type === 'online' && app.meet_link).map((appointment) => (
+                    {isLoadingAppointments ? (
+                      <>
+                        <AppointmentCardSkeleton />
+                        <AppointmentCardSkeleton />
+                      </>
+                    ) : appointments.filter(app => app.consultation_type === 'online' && app.meet_link).length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        Henüz online toplantınız bulunmamaktadır.
+                      </div>
+                    ) : (
+                      appointments.filter(app => app.consultation_type === 'online' && app.meet_link).map((appointment) => (
                       <div key={appointment.id}>
                         <VideoMeetingLink
                           appointmentId={appointment.id}
@@ -431,15 +468,7 @@ const ClientDashboard = () => {
                           <SecureMessaging appointmentId={appointment.id} />
                         </div>
                       </div>
-                    ))}
-                    {appointments.filter(app => app.consultation_type === 'online' && app.meet_link).length === 0 && (
-                      <div className="text-center py-12">
-                        <Video className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                        <p className="text-muted-foreground">Henüz toplantınız bulunmuyor</p>
-                        <Button className="mt-4 bg-primary hover:bg-primary/90">
-                          Yeni Randevu Al
-                        </Button>
-                      </div>
+                    ))
                     )}
                   </div>
                 </CardContent>
