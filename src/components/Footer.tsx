@@ -70,6 +70,9 @@ const Footer = () => {
               <Link to="/mesafeli-satis-sozlesmesi" className="block text-white/80 hover:text-legal-gold transition-colors text-sm">
                 Mesafeli Satış Sözleşmesi
               </Link>
+              <Link to="/kvkk-aydinlatma-metni" className="block text-white/80 hover:text-legal-gold transition-colors text-sm">
+                KVKK Aydınlatma Metni
+              </Link>
             </div>
           </div>
 

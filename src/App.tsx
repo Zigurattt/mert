@@ -24,7 +24,9 @@ import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import CookiePolicy from "./pages/CookiePolicy";
 import DistanceSalesAgreement from "./pages/DistanceSalesAgreement";
+import KVKKAydinlatmaMetni from "./pages/KVKKAydinlatmaMetni";
 import LawyerSearch from "./pages/LawyerSearch";
+import CookieConsent from "@/components/CookieConsent";
 import { GoogleCalendarCallback } from "./pages/GoogleCalendarCallback";
 import ProfileSettings from "./pages/ProfileSettings";
 import Settings from "./pages/Settings";
@@ -39,6 +41,7 @@ const App = () => (
           <TooltipProvider>
             <Toaster />
             <Sonner />
+            <CookieConsent />
             <BrowserRouter>
               <Routes>
                 <Route path="/" element={<Index />} />
@@ -57,6 +60,8 @@ const App = () => (
                 <Route path="/gizlilik-politikasi" element={<PrivacyPolicy />} />
                 <Route path="/cerez-politikasi" element={<CookiePolicy />} />
                 <Route path="/mesafeli-satis-sozlesmesi" element={<DistanceSalesAgreement />} />
+                <Route path="/kvkk-aydinlatma-metni" element={<KVKKAydinlatmaMetni />} />
+                <Route path="/hakkimizda" element={<About />} />
                 <Route path="/avukat-ara" element={<LawyerSearch />} />
                 <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
                 <Route path="/profil" element={<ProfileSettings />} />
