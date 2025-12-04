@@ -49,8 +49,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // Handle session events
         if (event === 'SIGNED_IN') {
           console.log('User signed in');
-          // Refresh session to ensure validity
-          await supabase.auth.refreshSession();
         } else if (event === 'SIGNED_OUT') {
           console.log('User signed out');
         } else if (event === 'TOKEN_REFRESHED') {
