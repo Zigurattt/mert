@@ -151,13 +151,18 @@ const Auth = () => {
     "Düzce Barosu"
   ];
 
+  const [checkingRole, setCheckingRole] = useState(false);
+
   // Check user role and set redirect path
   useEffect(() => {
     const checkUserRole = async () => {
       if (!user) {
         setRedirectPath(null);
+        setCheckingRole(false);
         return;
       }
+
+      setCheckingRole(true);
 
       try {
         // Check if user is admin
@@ -166,10 +171,11 @@ const Auth = () => {
           .select('role')
           .eq('user_id', user.id)
           .eq('role', 'admin')
-          .single();
+          .maybeSingle();
 
         if (adminData) {
           setRedirectPath('/admin-dashboard');
+          setCheckingRole(false);
           return;
         }
 
@@ -178,10 +184,11 @@ const Auth = () => {
           .from('lawyers')
           .select('id')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (lawyerData) {
           setRedirectPath('/avukat-dashboard');
+          setCheckingRole(false);
           return;
         }
 
@@ -190,27 +197,42 @@ const Auth = () => {
           .from('clients')
           .select('id')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (clientData) {
           setRedirectPath('/musvekkil-dashboard');
+          setCheckingRole(false);
           return;
         }
 
-        // Default redirect if no role found
+        // Default redirect if no role found - go to home
         setRedirectPath('/');
+        setCheckingRole(false);
       } catch (error) {
         console.error('Error checking user role');
         setRedirectPath('/');
+        setCheckingRole(false);
       }
     };
 
     checkUserRole();
   }, [user]);
 
-  // Redirect if already authenticated
-  if (user && redirectPath) {
+  // Redirect if already authenticated and role check complete
+  if (user && redirectPath && !checkingRole) {
     return <Navigate to={redirectPath} replace />;
+  }
+
+  // Show loading while checking role
+  if (user && checkingRole) {
+    return (
+      <SafeLegalBackground className="min-h-screen">
+        <div className="min-h-screen bg-transparent flex flex-col items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+          <p className="mt-4 text-muted-foreground">Yönlendiriliyor...</p>
+        </div>
+      </SafeLegalBackground>
+    );
   }
 
   const handleSignIn = async (e: React.FormEvent) => {
