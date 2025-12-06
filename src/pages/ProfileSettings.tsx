@@ -26,8 +26,17 @@ import {
   Upload,
   AlertCircle,
   CheckCircle,
-  Clock
+  Clock,
+  Loader2,
+  Check,
+  X,
+  Smartphone,
+  RefreshCw,
+  ShieldCheck,
+  ShieldOff
 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
@@ -76,11 +85,25 @@ const ProfileSettings = () => {
   const [userType, setUserType] = useState<"client" | "lawyer" | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordData, setPasswordData] = useState({
     currentPassword: "",
     newPassword: "",
     confirmPassword: ""
   });
+  
+  // Email verification state
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
+  
+  // 2FA state
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [show2FADialog, setShow2FADialog] = useState(false);
+  const [twoFactorLoading, setTwoFactorLoading] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+  const [totpSecret, setTotpSecret] = useState<string | null>(null);
   
   const [notifications, setNotifications] = useState({
     emailNotifications: true,
@@ -100,6 +123,20 @@ const ProfileSettings = () => {
     bufferTime: 15,
     autoAcceptAppointments: false
   });
+  
+  // Password validation
+  const validatePassword = (password: string) => {
+    const minLength = password.length >= 8;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    return { minLength, hasUppercase, hasLowercase, hasNumber, hasSpecial };
+  };
+
+  const passwordValidation = validatePassword(passwordData.newPassword);
+  const isPasswordValid = Object.values(passwordValidation).every(Boolean);
 
   useEffect(() => {
     if (!user) {
@@ -107,7 +144,140 @@ const ProfileSettings = () => {
       return;
     }
     fetchUserProfile();
+    checkEmailVerification();
+    check2FAStatus();
   }, [user, navigate]);
+
+  const checkEmailVerification = async () => {
+    if (user) {
+      // Check if email is confirmed
+      setEmailVerified(user.email_confirmed_at !== null);
+    }
+  };
+
+  const check2FAStatus = async () => {
+    if (user) {
+      // Check 2FA status from Supabase Auth
+      const { data } = await supabase.auth.mfa.listFactors();
+      if (data?.totp && data.totp.length > 0) {
+        const verifiedFactor = data.totp.find(f => f.status === 'verified');
+        setTwoFactorEnabled(!!verifiedFactor);
+      }
+    }
+  };
+
+  const handleResendVerification = async () => {
+    setResendingVerification(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: user!.email!,
+        options: {
+          emailRedirectTo: `${window.location.origin}/profil`
+        }
+      });
+      
+      if (error) throw error;
+      
+      toast.success("Doğrulama e-postası gönderildi. Lütfen gelen kutunuzu kontrol edin.");
+    } catch (error: any) {
+      console.error("Error resending verification:", error);
+      toast.error(error.message || "E-posta gönderilemedi");
+    } finally {
+      setResendingVerification(false);
+    }
+  };
+
+  const handleEnable2FA = async () => {
+    setTwoFactorLoading(true);
+    try {
+      // Enroll in TOTP MFA
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'Authenticator App'
+      });
+      
+      if (error) throw error;
+      
+      if (data) {
+        setQrCodeUrl(data.totp.qr_code);
+        setTotpSecret(data.totp.secret);
+        setShow2FADialog(true);
+      }
+    } catch (error: any) {
+      console.error("Error enabling 2FA:", error);
+      toast.error(error.message || "2FA etkinleştirilemedi");
+    } finally {
+      setTwoFactorLoading(false);
+    }
+  };
+
+  const handleVerify2FA = async () => {
+    if (verificationCode.length !== 6) {
+      toast.error("Lütfen 6 haneli kodu girin");
+      return;
+    }
+
+    setTwoFactorLoading(true);
+    try {
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      const totpFactor = factors?.totp?.find(f => f.status === 'unverified');
+      
+      if (!totpFactor) {
+        throw new Error("TOTP faktörü bulunamadı");
+      }
+
+      const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
+        factorId: totpFactor.id
+      });
+      
+      if (challengeError) throw challengeError;
+
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId: totpFactor.id,
+        challengeId: challengeData.id,
+        code: verificationCode
+      });
+
+      if (verifyError) throw verifyError;
+
+      setTwoFactorEnabled(true);
+      setShow2FADialog(false);
+      setVerificationCode("");
+      setQrCodeUrl(null);
+      setTotpSecret(null);
+      toast.success("İki faktörlü kimlik doğrulama etkinleştirildi!");
+    } catch (error: any) {
+      console.error("Error verifying 2FA:", error);
+      toast.error(error.message || "Doğrulama başarısız");
+    } finally {
+      setTwoFactorLoading(false);
+    }
+  };
+
+  const handleDisable2FA = async () => {
+    setTwoFactorLoading(true);
+    try {
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      const totpFactor = factors?.totp?.find(f => f.status === 'verified');
+      
+      if (totpFactor) {
+        const { error } = await supabase.auth.mfa.unenroll({
+          factorId: totpFactor.id
+        });
+        
+        if (error) throw error;
+      }
+
+      setTwoFactorEnabled(false);
+      toast.success("İki faktörlü kimlik doğrulama devre dışı bırakıldı");
+    } catch (error: any) {
+      console.error("Error disabling 2FA:", error);
+      toast.error(error.message || "2FA devre dışı bırakılamadı");
+    } finally {
+      setTwoFactorLoading(false);
+    }
+  };
 
   const fetchUserProfile = async () => {
     try {
@@ -214,11 +384,12 @@ const ProfileSettings = () => {
       return;
     }
 
-    if (passwordData.newPassword.length < 6) {
-      toast.error("Şifre en az 6 karakter olmalıdır");
+    if (!isPasswordValid) {
+      toast.error("Şifre tüm gereksinimleri karşılamalıdır");
       return;
     }
 
+    setPasswordLoading(true);
     try {
       const { error } = await supabase.auth.updateUser({
         password: passwordData.newPassword
@@ -232,9 +403,11 @@ const ProfileSettings = () => {
         newPassword: "",
         confirmPassword: ""
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error updating password:", error);
-      toast.error("Şifre güncellenirken hata oluştu");
+      toast.error(error.message || "Şifre güncellenirken hata oluştu");
+    } finally {
+      setPasswordLoading(false);
     }
   };
 
@@ -575,9 +748,63 @@ const ProfileSettings = () => {
             </TabsContent>
 
             <TabsContent value="security" className="space-y-6">
+              {/* Email Verification Card */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Şifre Değiştir</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Mail className="h-5 w-5" />
+                    E-posta Doğrulama
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      {emailVerified ? (
+                        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                          <CheckCircle className="h-5 w-5 text-green-600" />
+                        </div>
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+                          <AlertCircle className="h-5 w-5 text-amber-600" />
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-medium">{profile?.email}</p>
+                        <p className={`text-sm ${emailVerified ? 'text-green-600' : 'text-amber-600'}`}>
+                          {emailVerified ? 'E-posta doğrulandı' : 'E-posta doğrulanmadı'}
+                        </p>
+                      </div>
+                    </div>
+                    {!emailVerified && (
+                      <Button 
+                        variant="outline" 
+                        onClick={handleResendVerification}
+                        disabled={resendingVerification}
+                      >
+                        {resendingVerification ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Gönderiliyor...
+                          </>
+                        ) : (
+                          <>
+                            <RefreshCw className="h-4 w-4 mr-2" />
+                            Tekrar Gönder
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Password Change Card */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Lock className="h-5 w-5" />
+                    Şifre Değiştir
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
@@ -585,66 +812,150 @@ const ProfileSettings = () => {
                     <div className="relative">
                       <Input
                         id="new-password"
-                        type={showPassword ? "text" : "password"}
+                        type={showNewPassword ? "text" : "password"}
                         value={passwordData.newPassword}
                         onChange={(e) => setPasswordData(prev => ({...prev, newPassword: e.target.value}))}
-                        placeholder="En az 6 karakter"
+                        placeholder="Yeni şifrenizi girin"
                       />
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
+                        onClick={() => setShowNewPassword(!showNewPassword)}
                       >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
+                        {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </Button>
                     </div>
+                    
+                    {/* Password requirements */}
+                    {passwordData.newPassword && (
+                      <div className="mt-2 space-y-1 text-sm">
+                        <p className={`flex items-center gap-1 ${passwordValidation.minLength ? 'text-green-600' : 'text-muted-foreground'}`}>
+                          {passwordValidation.minLength ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                          En az 8 karakter
+                        </p>
+                        <p className={`flex items-center gap-1 ${passwordValidation.hasUppercase ? 'text-green-600' : 'text-muted-foreground'}`}>
+                          {passwordValidation.hasUppercase ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                          En az 1 büyük harf
+                        </p>
+                        <p className={`flex items-center gap-1 ${passwordValidation.hasLowercase ? 'text-green-600' : 'text-muted-foreground'}`}>
+                          {passwordValidation.hasLowercase ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                          En az 1 küçük harf
+                        </p>
+                        <p className={`flex items-center gap-1 ${passwordValidation.hasNumber ? 'text-green-600' : 'text-muted-foreground'}`}>
+                          {passwordValidation.hasNumber ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                          En az 1 rakam
+                        </p>
+                        <p className={`flex items-center gap-1 ${passwordValidation.hasSpecial ? 'text-green-600' : 'text-muted-foreground'}`}>
+                          {passwordValidation.hasSpecial ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                          En az 1 özel karakter
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="confirm-password">Yeni Şifre (Tekrar)</Label>
                     <Input
                       id="confirm-password"
-                      type={showPassword ? "text" : "password"}
+                      type={showNewPassword ? "text" : "password"}
                       value={passwordData.confirmPassword}
                       onChange={(e) => setPasswordData(prev => ({...prev, confirmPassword: e.target.value}))}
                       placeholder="Şifrenizi tekrar girin"
                     />
+                    {passwordData.confirmPassword && passwordData.newPassword !== passwordData.confirmPassword && (
+                      <p className="text-sm text-destructive">Şifreler eşleşmiyor</p>
+                    )}
                   </div>
 
-                  <Button onClick={handlePasswordChange}>
-                    Şifreyi Güncelle
+                  <Button 
+                    onClick={handlePasswordChange}
+                    disabled={passwordLoading || !isPasswordValid || passwordData.newPassword !== passwordData.confirmPassword}
+                  >
+                    {passwordLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Güncelleniyor...
+                      </>
+                    ) : (
+                      'Şifreyi Güncelle'
+                    )}
                   </Button>
                 </CardContent>
               </Card>
 
+              {/* 2FA Card */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Hesap Güvenliği</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Smartphone className="h-5 w-5" />
+                    İki Faktörlü Kimlik Doğrulama (2FA)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      {twoFactorEnabled ? (
+                        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                          <ShieldCheck className="h-5 w-5 text-green-600" />
+                        </div>
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                          <ShieldOff className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-medium">
+                          {twoFactorEnabled ? '2FA Etkin' : '2FA Devre Dışı'}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {twoFactorEnabled 
+                            ? 'Hesabınız ek güvenlik katmanıyla korunuyor' 
+                            : 'Hesabınızı ekstra güvenlik katmanıyla koruyun'}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant={twoFactorEnabled ? "destructive" : "default"}
+                      onClick={twoFactorEnabled ? handleDisable2FA : handleEnable2FA}
+                      disabled={twoFactorLoading}
+                    >
+                      {twoFactorLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : twoFactorEnabled ? (
+                        'Devre Dışı Bırak'
+                      ) : (
+                        'Etkinleştir'
+                      )}
+                    </Button>
+                  </div>
+                  
+                  {!twoFactorEnabled && (
+                    <div className="mt-4 p-4 bg-muted rounded-lg">
+                      <h4 className="font-medium mb-2">Nasıl Çalışır?</h4>
+                      <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+                        <li>Google Authenticator veya benzer bir uygulama indirin</li>
+                        <li>"Etkinleştir" butonuna tıklayın</li>
+                        <li>QR kodunu uygulamayla tarayın</li>
+                        <li>6 haneli doğrulama kodunu girin</li>
+                      </ol>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Login Notifications */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Giriş Güvenliği</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-medium">İki Faktörlü Kimlik Doğrulama</p>
-                      <p className="text-sm text-muted-foreground">
-                        Hesabınızı ekstra güvenlik katmanıyla koruyun
-                      </p>
-                    </div>
-                    <Switch />
-                  </div>
-
-                  <Separator />
-
-                  <div className="flex items-center justify-between">
-                    <div>
                       <p className="font-medium">Giriş Bildirimleri</p>
                       <p className="text-sm text-muted-foreground">
-                        Yeni cihazlardan giriş yapıldığında bildirim al
+                        Yeni cihazlardan giriş yapıldığında e-posta ile bildirim al
                       </p>
                     </div>
                     <Switch defaultChecked />
@@ -652,6 +963,7 @@ const ProfileSettings = () => {
                 </CardContent>
               </Card>
 
+              {/* Danger Zone */}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-destructive">Tehlikeli Bölge</CardTitle>
@@ -944,6 +1256,88 @@ const ProfileSettings = () => {
         </div>
       </div>
       <Footer />
+
+      {/* 2FA Setup Dialog */}
+      <Dialog open={show2FADialog} onOpenChange={setShow2FADialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5" />
+              İki Faktörlü Kimlik Doğrulama Kurulumu
+            </DialogTitle>
+            <DialogDescription>
+              Google Authenticator veya benzeri bir uygulama ile QR kodunu tarayın
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {qrCodeUrl && (
+              <div className="flex justify-center">
+                <img 
+                  src={qrCodeUrl} 
+                  alt="2FA QR Code" 
+                  className="w-48 h-48 border rounded-lg"
+                />
+              </div>
+            )}
+            
+            {totpSecret && (
+              <div className="p-3 bg-muted rounded-lg">
+                <p className="text-xs text-muted-foreground mb-1">Manuel giriş kodu:</p>
+                <code className="text-sm font-mono break-all">{totpSecret}</code>
+              </div>
+            )}
+            
+            <div className="space-y-2">
+              <Label>Doğrulama Kodu</Label>
+              <InputOTP 
+                maxLength={6} 
+                value={verificationCode}
+                onChange={(value) => setVerificationCode(value)}
+              >
+                <InputOTPGroup className="w-full justify-center">
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+              <p className="text-xs text-muted-foreground text-center">
+                Uygulamada görünen 6 haneli kodu girin
+              </p>
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShow2FADialog(false);
+                setVerificationCode("");
+                setQrCodeUrl(null);
+                setTotpSecret(null);
+              }}
+            >
+              İptal
+            </Button>
+            <Button
+              onClick={handleVerify2FA}
+              disabled={twoFactorLoading || verificationCode.length !== 6}
+            >
+              {twoFactorLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Doğrulanıyor...
+                </>
+              ) : (
+                'Doğrula ve Etkinleştir'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SafeLegalBackground>
   );
 };
