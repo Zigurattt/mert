@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "next-themes";
+import SessionExpiryWarning from "@/components/SessionExpiryWarning";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import LawyerDashboard from "./pages/LawyerDashboard";
@@ -15,6 +16,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import SearchResults from "./pages/SearchResults";
 import PricingPlans from "./pages/PricingPlans";
 import Auth from "./pages/Auth";
+import ResetPassword from "./pages/ResetPassword";
 import About from "./pages/About";
 import Mission from "./pages/Mission";
 import Features from "./pages/Features";
@@ -39,6 +41,7 @@ const App = () => (
           <TooltipProvider>
             <Toaster />
             <Sonner />
+            <SessionExpiryWarning />
             <BrowserRouter>
               <Routes>
                 <Route path="/" element={<Index />} />
@@ -48,6 +51,7 @@ const App = () => (
                 <Route path="/arama-sonuclari" element={<SearchResults />} />
                 <Route path="/abonelik-paketleri" element={<PricingPlans />} />
                 <Route path="/auth" element={<Auth />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/misyonumuz" element={<Mission />} />
                 <Route path="/ozellikler" element={<Features />} />

@@ -6,10 +6,11 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Navigate } from "react-router-dom";
-import { Eye, EyeOff, UserPlus, LogIn, X } from "lucide-react";
+import { Eye, EyeOff, UserPlus, LogIn, X, Mail, Loader2, ArrowLeft, Check } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SafeLegalBackground from "@/components/ui/safe-legal-background";
@@ -25,6 +26,10 @@ const Auth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState("signin");
   const [redirectPath, setRedirectPath] = useState<string | null>(null);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   
   const [signInData, setSignInData] = useState({
     email: "",
@@ -366,6 +371,39 @@ const Auth = () => {
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetLoading(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+
+      if (error) {
+        toast({
+          title: "Şifre Sıfırlama Hatası",
+          description: error.message,
+          variant: "destructive",
+        });
+      } else {
+        setResetSent(true);
+        toast({
+          title: "E-posta Gönderildi",
+          description: "Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Hata",
+        description: "Şifre sıfırlama işlemi başarısız",
+        variant: "destructive",
+      });
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
   return (
     <SafeLegalBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
@@ -428,6 +466,20 @@ const Auth = () => {
                           )}
                         </Button>
                       </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="px-0 text-sm text-muted-foreground hover:text-primary"
+                        onClick={() => {
+                          setShowForgotPassword(true);
+                          setResetEmail(signInData.email);
+                        }}
+                      >
+                        Şifremi Unuttum
+                      </Button>
                     </div>
 
                     <Button type="submit" className="w-full" disabled={loading}>
@@ -745,6 +797,84 @@ const Auth = () => {
         </div>
         <Footer />
       </div>
+
+      {/* Forgot Password Dialog */}
+      <Dialog open={showForgotPassword} onOpenChange={(open) => {
+        setShowForgotPassword(open);
+        if (!open) {
+          setResetSent(false);
+          setResetEmail("");
+        }
+      }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Mail className="h-5 w-5" />
+              Şifremi Unuttum
+            </DialogTitle>
+            <DialogDescription>
+              Kayıtlı e-posta adresinizi girin, size şifre sıfırlama bağlantısı gönderelim.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {resetSent ? (
+            <div className="text-center py-4">
+              <div className="w-16 h-16 bg-green-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                <Check className="w-8 h-8 text-green-600" />
+              </div>
+              <h3 className="font-semibold text-lg mb-2">E-posta Gönderildi!</h3>
+              <p className="text-muted-foreground text-sm">
+                Şifre sıfırlama bağlantısı <strong>{resetEmail}</strong> adresine gönderildi.
+                Lütfen gelen kutunuzu kontrol edin.
+              </p>
+              <Button 
+                className="mt-4" 
+                onClick={() => {
+                  setShowForgotPassword(false);
+                  setResetSent(false);
+                }}
+              >
+                Tamam
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleForgotPassword} className="space-y-4">
+              <div>
+                <Label htmlFor="reset-email">E-posta Adresi</Label>
+                <Input
+                  id="reset-email"
+                  type="email"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="ornek@email.com"
+                  required
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setShowForgotPassword(false)}
+                  className="flex-1"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Geri
+                </Button>
+                <Button type="submit" className="flex-1" disabled={resetLoading}>
+                  {resetLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Gönderiliyor...
+                    </>
+                  ) : (
+                    'Bağlantı Gönder'
+                  )}
+                </Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </SafeLegalBackground>
   );
 };
