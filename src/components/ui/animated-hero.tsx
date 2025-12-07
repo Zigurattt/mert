@@ -1,6 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { MoveRight, PhoneCall, Scale, Shield } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 function AnimatedHero() {
   const [titleNumber, setTitleNumber] = useState(0);
@@ -29,16 +27,16 @@ function AnimatedHero() {
         <div className="flex gap-8 py-20 lg:py-40 items-center justify-center flex-col">
           <div className="flex gap-4 flex-col">
             <h1 
-              className={`text-5xl md:text-7xl max-w-4xl tracking-tighter text-center font-regular transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+              className={`text-5xl md:text-7xl max-w-4xl tracking-tight text-center font-semibold transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
               style={{ transitionDelay: '200ms' }}
             >
-              <span className="text-white">Türkiye'de</span>
+              <span className="text-foreground">Türkiye'de</span>
               <span className="relative flex w-full justify-center overflow-hidden text-center md:pb-4 md:pt-1">
                 &nbsp;
                 {titles.map((title, index) => (
                   <span
                     key={index}
-                    className={`absolute font-semibold text-yellow-500 transition-all duration-500 ${
+                    className={`absolute font-semibold text-foreground transition-all duration-500 ${
                       titleNumber === index
                         ? 'opacity-100 translate-y-0'
                         : titleNumber > index 
@@ -50,15 +48,15 @@ function AnimatedHero() {
                   </span>
                 ))}
               </span>
-              <span className="text-white">avukat ağı</span>
+              <span className="text-foreground">avukat ağı</span>
             </h1>
 
             <p 
-              className={`text-lg md:text-xl leading-relaxed tracking-tight text-white max-w-3xl text-center transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
+              className={`text-lg md:text-xl leading-relaxed tracking-normal text-muted-foreground max-w-3xl text-center transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
               style={{ transitionDelay: '400ms' }}
             >
               Hukuki sorunlarınız için en uygun avukatı bulun. Binlerce uzman avukat arasından 
-              size en yakın ve deneyimli hukuk danışmanını seçin. Güvenli, hızlı ve profesyonel hizmet.
+              size en yakın ve deneyimli hukuk danışmanını seçin.
             </p>
           </div>
         </div>
