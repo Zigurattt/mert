@@ -1,38 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import AnimatedList from '@/components/ui/animated-list';
+import { format } from 'date-fns';
 import { 
-  Search, 
   Star, 
   MapPin, 
   User, 
   Calendar, 
-  Phone, 
-  MessageSquare, 
   Filter,
   GraduationCap,
   Scale,
-  FileText,
   Clock,
-  DollarSign,
-  Wifi,
-  FileImage
+  Video,
+  Building2
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SafeLegalBackground from '@/components/ui/safe-legal-background';
 import SearchForm from '@/components/SearchForm';
-import { LawyerSchedulingCard } from '@/components/ui/lawyer-scheduling-card';
+import { AppointmentScheduler, type LawyerProfile } from '@/components/ui/appointment-scheduler';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { CITIES, SPECIALIZATIONS } from '@/constants/specializations';
+import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
 
 interface Lawyer {
   id: string;
@@ -50,6 +44,17 @@ interface Lawyer {
   status: string;
 }
 
+interface AvailableDate {
+  date: number;
+  hasSlots: boolean;
+}
+
+interface TimeSlot {
+  time: string;
+  available: boolean;
+  id?: string;
+}
+
 const LawyerSearch: React.FC = () => {
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [filteredLawyers, setFilteredLawyers] = useState<Lawyer[]>([]);
@@ -57,10 +62,13 @@ const LawyerSearch: React.FC = () => {
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [loading, setLoading] = useState(true);
-  const [showAllFilters, setShowAllFilters] = useState(false);
   const [showLoginWarning, setShowLoginWarning] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState<Lawyer | null>(null);
   const [showScheduling, setShowScheduling] = useState(false);
+  const [availableDates, setAvailableDates] = useState<AvailableDate[]>([]);
+  const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -75,9 +83,15 @@ const LawyerSearch: React.FC = () => {
     filterLawyers();
   }, [searchTerm, selectedSpecialization, selectedLocation, lawyers]);
 
+  // Fetch available dates when lawyer is selected or month changes
+  useEffect(() => {
+    if (selectedLawyer && showScheduling) {
+      fetchAvailableDates(selectedLawyer.id, currentMonth);
+    }
+  }, [selectedLawyer, currentMonth, showScheduling]);
+
   const fetchLawyers = async () => {
     try {
-      // Use the public view that only shows approved lawyers with safe data
       const { data, error } = await supabase
         .from('lawyer_public_profiles')
         .select('*')
@@ -85,7 +99,6 @@ const LawyerSearch: React.FC = () => {
 
       if (error) throw error;
 
-      // Enhanced mock data matching the design
       const mockLawyers: Lawyer[] = [
         {
           id: 'mock-1',
@@ -127,7 +140,7 @@ const LawyerSearch: React.FC = () => {
           university: 'Dokuz Eylül Üniversitesi Hukuk Fakültesi',
           completed_cases: 210,
           price: 3000,
-          consultation_type: 'Online Görüşme',
+          consultation_type: 'Her İkisi',
           status: 'available',
           profile_image: '',
           bio: 'Şirketler hukuku ve ticaret hukuku alanında 15 yıllık deneyim.'
@@ -144,6 +157,68 @@ const LawyerSearch: React.FC = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchAvailableDates = async (lawyerId: string, month: Date) => {
+    try {
+      const startDate = new Date(month.getFullYear(), month.getMonth(), 1);
+      const endDate = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+
+      const { data, error } = await supabase
+        .from('lawyer_availability')
+        .select('date, is_available')
+        .eq('lawyer_id', lawyerId)
+        .eq('is_available', true)
+        .gte('date', format(startDate, 'yyyy-MM-dd'))
+        .lte('date', format(endDate, 'yyyy-MM-dd'));
+
+      if (error) throw error;
+
+      const datesWithSlots = new Set<number>();
+      data?.forEach(item => {
+        const dateObj = new Date(item.date);
+        datesWithSlots.add(dateObj.getDate());
+      });
+
+      const availableDatesArray: AvailableDate[] = Array.from(datesWithSlots).map(date => ({
+        date,
+        hasSlots: true
+      }));
+
+      setAvailableDates(availableDatesArray);
+    } catch (error) {
+      console.error('Error fetching available dates:', error);
+    }
+  };
+
+  const fetchTimeSlots = async (lawyerId: string, date: Date) => {
+    setLoadingSlots(true);
+    try {
+      const formattedDate = format(date, 'yyyy-MM-dd');
+
+      const { data, error } = await supabase
+        .from('lawyer_availability')
+        .select('id, start_time, end_time, is_available')
+        .eq('lawyer_id', lawyerId)
+        .eq('date', formattedDate)
+        .eq('is_available', true)
+        .order('start_time');
+
+      if (error) throw error;
+
+      const slots: TimeSlot[] = (data || []).map(slot => ({
+        time: slot.start_time.slice(0, 5),
+        available: slot.is_available ?? true,
+        id: slot.id
+      }));
+
+      setTimeSlots(slots);
+    } catch (error) {
+      console.error('Error fetching time slots:', error);
+      setTimeSlots([]);
+    } finally {
+      setLoadingSlots(false);
     }
   };
 
@@ -172,13 +247,110 @@ const LawyerSearch: React.FC = () => {
     if (!user) {
       setShowLoginWarning(true);
       setTimeout(() => setShowLoginWarning(false), 5000);
-      // Redirect to auth page
       window.location.href = '/auth';
       return;
     }
     
     setSelectedLawyer(lawyer);
+    setCurrentMonth(new Date());
+    setAvailableDates([]);
+    setTimeSlots([]);
     setShowScheduling(true);
+  };
+
+  const handleDateSelect = (date: Date) => {
+    if (selectedLawyer) {
+      fetchTimeSlots(selectedLawyer.id, date);
+    }
+  };
+
+  const handleMonthChange = (date: Date) => {
+    setCurrentMonth(date);
+    setTimeSlots([]);
+  };
+
+  const handleConfirmBooking = async (
+    selectedDate: Date, 
+    selectedTime: string, 
+    selectedService: { name: string; price: number }, 
+    notes: string
+  ) => {
+    if (!selectedLawyer || !user) return;
+
+    try {
+      // Get client profile
+      const { data: clientData, error: clientError } = await supabase
+        .from('clients')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (clientError || !clientData) {
+        toast({
+          title: "Hata",
+          description: "Müşteri profili bulunamadı.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Find the time slot to get end time
+      const selectedSlot = timeSlots.find(s => s.time === selectedTime);
+      const endTimeHour = parseInt(selectedTime.split(':')[0]) + 1;
+      const endTime = `${endTimeHour.toString().padStart(2, '0')}:${selectedTime.split(':')[1]}`;
+
+      // Generate meeting link for online consultations
+      const isOnline = selectedLawyer.consultation_type.includes('Online') || selectedLawyer.consultation_type === 'Her İkisi';
+      const meetLink = isOnline ? generateMeetingUrl(generateRoomName(selectedLawyer.id, clientData.id)) : null;
+
+      // Create appointment
+      const { error: appointmentError } = await supabase
+        .from('appointments')
+        .insert({
+          client_id: clientData.id,
+          lawyer_id: selectedLawyer.id,
+          appointment_date: format(selectedDate, 'yyyy-MM-dd'),
+          start_time: selectedTime,
+          end_time: endTime,
+          consultation_type: selectedLawyer.consultation_type,
+          price: selectedService.price,
+          notes: `${selectedService.name}: ${notes}`,
+          status: 'pending',
+          meet_link: meetLink
+        });
+
+      if (appointmentError) throw appointmentError;
+
+      // Update availability if slot id exists
+      if (selectedSlot?.id) {
+        await supabase
+          .from('lawyer_availability')
+          .update({ is_available: false })
+          .eq('id', selectedSlot.id);
+      }
+
+      toast({
+        title: "Başarılı",
+        description: "Randevunuz başarıyla oluşturuldu. Avukat onayı bekleniyor.",
+      });
+
+      setShowScheduling(false);
+      setSelectedLawyer(null);
+    } catch (error) {
+      console.error('Error booking appointment:', error);
+      toast({
+        title: "Hata",
+        description: "Randevu oluşturulurken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const getConsultationIcon = (type: string) => {
+    if (type.includes('Online') || type === 'Her İkisi') {
+      return <Video className="h-4 w-4" />;
+    }
+    return <Building2 className="h-4 w-4" />;
   };
 
   if (loading) {
@@ -255,19 +427,11 @@ const LawyerSearch: React.FC = () => {
               </Select>
             </div>
 
-            {/* Filter Buttons */}
+            {/* Filter Button */}
             <div className="flex gap-2">
               <Button 
-                variant="outline" 
-                onClick={() => setShowAllFilters(!showAllFilters)}
-                className="flex items-center gap-2"
-              >
-                <Filter className="h-4 w-4" />
-                Tüm Filtreler
-              </Button>
-              <Button 
                 onClick={filterLawyers}
-                className="bg-yellow-500 hover:bg-yellow-600 text-white px-8"
+                className="bg-primary hover:bg-primary/90 px-8"
               >
                 <Filter className="h-4 w-4 mr-2" />
                 Filtrele
@@ -298,154 +462,160 @@ const LawyerSearch: React.FC = () => {
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AnimatedList 
-                customItems={filteredLawyers.map((lawyer, index) => (
-                  <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-shadow w-full">
-                    <CardContent className="p-6 space-y-4">
-                      {/* Lawyer Header */}
-                      <div className="flex items-start gap-4">
-                        <Avatar className="w-16 h-16">
-                          <AvatarImage src={lawyer.profile_image} />
-                          <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
-                            {lawyer.name.split(' ').map(n => n[0]).join('')}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <h3 className="font-bold text-lg">{lawyer.name}</h3>
-                          <div className="flex items-center gap-2 mb-2">
-                            <Clock className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-sm text-muted-foreground">{lawyer.location}</span>
-                          </div>
-                          <Badge 
-                            className={`mt-2 ${
-                              lawyer.status === 'available' 
-                                ? 'bg-green-100 text-green-800 border-green-200' 
-                                : 'bg-yellow-100 text-yellow-800 border-yellow-200'
-                            }`}
-                            variant="outline"
-                          >
-                            {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
-                          </Badge>
+              {filteredLawyers.map((lawyer) => (
+                <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
+                  <CardContent className="p-6 space-y-4">
+                    {/* Lawyer Header */}
+                    <div className="flex items-start gap-4">
+                      <Avatar className="w-16 h-16 border-2 border-primary/20 group-hover:border-primary/40 transition-colors">
+                        <AvatarImage src={lawyer.profile_image} />
+                        <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
+                          {lawyer.name.split(' ').map(n => n[0]).join('')}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <h3 className="font-bold text-lg">{lawyer.name}</h3>
+                        <div className="flex items-center gap-2 mb-2">
+                          <Clock className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm text-muted-foreground">{lawyer.location}</span>
+                        </div>
+                        <Badge 
+                          className={`mt-2 ${
+                            lawyer.status === 'available' 
+                              ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800' 
+                              : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
+                          }`}
+                          variant="outline"
+                        >
+                          {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
+                        </Badge>
+                      </div>
+                    </div>
+
+                    {/* Credentials */}
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-2">
+                        <Scale className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium">Kayıtlı Olduğu Baro</p>
+                          <p className="text-sm text-muted-foreground truncate">{lawyer.bar_association}</p>
                         </div>
                       </div>
 
-                      {/* Credentials */}
-                      <div className="space-y-3">
-                        <div className="flex items-start gap-2">
-                          <Scale className="h-4 w-4 text-muted-foreground mt-0.5" />
-                          <div>
-                            <p className="text-sm font-medium">Kayıtlı Olduğu Baro</p>
-                            <p className="text-sm text-muted-foreground">{lawyer.bar_association}</p>
+                      <div className="flex items-start gap-2">
+                        <GraduationCap className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium">Mezun Olduğu Üniversite</p>
+                          <p className="text-sm text-muted-foreground line-clamp-1">{lawyer.university}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-2">
+                        <Star className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium">Uzmanlık Alanları</p>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            <Badge variant="secondary" className="text-xs">
+                              {lawyer.specialization}
+                            </Badge>
                           </div>
                         </div>
+                      </div>
+                    </div>
 
-                        <div className="flex items-start gap-2">
-                          <GraduationCap className="h-4 w-4 text-muted-foreground mt-0.5" />
-                          <div>
-                            <p className="text-sm font-medium">Mezun Olduğu Üniversite</p>
-                            <p className="text-sm text-muted-foreground">{lawyer.university}</p>
-                          </div>
+                    {/* Pricing & Consultation Type */}
+                    <div className="border-t pt-4">
+                      <div className="flex items-center justify-between mb-4">
+                        <div>
+                          <p className="text-sm font-medium">Danışmanlık Ücreti</p>
+                          <span className="text-xl font-bold text-primary">{lawyer.price.toLocaleString('tr-TR')} TL</span>
                         </div>
-
-                        <div className="flex items-start gap-2">
-                          <FileText className="h-4 w-4 text-muted-foreground mt-0.5" />
-                          <div>
-                            <p className="text-sm font-medium">Tamamlanan Dava Sayısı</p>
-                            <p className="text-sm text-muted-foreground">{lawyer.completed_cases}</p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-start gap-2">
-                          <Star className="h-4 w-4 text-muted-foreground mt-0.5" />
-                          <div>
-                            <p className="text-sm font-medium">Uzmanlık Alanları</p>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              <Badge variant="secondary" className="text-xs">
-                                {lawyer.specialization}
-                              </Badge>
-                              {lawyer.specialization === 'Aile Hukuku' && (
-                                <Badge variant="secondary" className="text-xs">Miras Hukuku</Badge>
-                              )}
-                              {lawyer.specialization === 'Ceza Hukuku' && (
-                                <Badge variant="secondary" className="text-xs">Bilişim Hukuku</Badge>
-                              )}
-                              {lawyer.specialization === 'Ticaret Hukuku' && (
-                                <Badge variant="secondary" className="text-xs">Şirketler Hukuku</Badge>
-                              )}
-                            </div>
+                        <div className="text-right">
+                          <p className="text-sm font-medium mb-1">Çalışma Modeli</p>
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                            {getConsultationIcon(lawyer.consultation_type)}
+                            <span className="text-xs">{lawyer.consultation_type}</span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Pricing & Services */}
-                      <div className="border-t pt-4">
-                        <div className="flex items-center justify-between mb-4">
-                          <div>
-                            <p className="text-sm font-medium">Ücret & Çalışma Modeli</p>
-                            <div className="flex items-center gap-2 mt-1">
-                              <span className="text-lg font-bold text-primary">Danışmanlık: {lawyer.price} TL</span>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                              {lawyer.consultation_type === 'Online Görüşme' ? (
-                                <>
-                                  <Wifi className="h-4 w-4" />
-                                  Online Görüşme
-                                </>
-                              ) : (
-                                <>
-                                  <FileImage className="h-4 w-4" />
-                                  Yalnızca Ofiste
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Action Button */}
-                        <div className="flex justify-center">
-                          <Button 
-                            onClick={() => handleAppointmentClick(lawyer)}
-                            className="bg-primary hover:bg-primary/90 w-full max-w-xs"
-                            disabled={lawyer.status !== 'available'}
-                          >
-                            <Calendar className="h-4 w-4 mr-2" />
-                            Randevu Al
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-                className="w-full col-span-full"
-                showGradients={false}
-                enableArrowNavigation={false}
-                displayScrollbar={false}
-              />
+                      {/* Action Button */}
+                      <Button 
+                        onClick={() => handleAppointmentClick(lawyer)}
+                        className="w-full"
+                        disabled={lawyer.status !== 'available'}
+                      >
+                        <Calendar className="h-4 w-4 mr-2" />
+                        Randevu Al
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           )}
         </div>
         
         {/* Login Warning */}
         {showLoginWarning && (
-          <div className="fixed bottom-4 right-4 bg-yellow-500 text-slate-900 p-4 rounded-lg shadow-lg z-50 max-w-sm">
+          <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground p-4 rounded-lg shadow-lg z-50 max-w-sm animate-in slide-in-from-right">
             <p className="text-sm font-medium">
               Randevu alabilmek için müvekkil girişi yapmanız gerekiyor.
             </p>
           </div>
         )}
 
-        {/* Scheduling Modal */}
+        {/* Scheduling Modal with New Appointment Scheduler */}
         {showScheduling && selectedLawyer && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="w-full max-w-2xl">
-              <LawyerSchedulingCard
-                lawyer={selectedLawyer}
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-auto">
+            <div className="w-full max-w-5xl my-8 relative">
+              {/* Close button */}
+              <button 
+                onClick={() => {
+                  setShowScheduling(false);
+                  setSelectedLawyer(null);
+                }}
+                className="absolute -top-2 -right-2 z-10 bg-background rounded-full p-2 shadow-lg hover:bg-muted transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+              
+              <AppointmentScheduler
+                lawyer={{
+                  id: selectedLawyer.id,
+                  name: selectedLawyer.name,
+                  profile_image: selectedLawyer.profile_image,
+                  specialization: selectedLawyer.specialization,
+                  bar_association: selectedLawyer.bar_association,
+                  university: selectedLawyer.university,
+                  experience: selectedLawyer.experience,
+                  location: selectedLawyer.location,
+                  consultation_type: selectedLawyer.consultation_type,
+                  completed_cases: selectedLawyer.completed_cases,
+                  price: selectedLawyer.price,
+                  bio: selectedLawyer.bio,
+                  status: selectedLawyer.status
+                }}
+                services={[
+                  { name: "Danışmanlık", price: selectedLawyer.price },
+                  { name: "Dava Takibi", price: selectedLawyer.price * 2.5 },
+                  { name: "Sözleşme İncelemesi", price: selectedLawyer.price * 0.75 },
+                  { name: "Hukuki Görüş", price: selectedLawyer.price * 0.5 }
+                ]}
+                availableDates={availableDates}
+                timeSlots={timeSlots}
+                currentMonth={currentMonth}
+                isLoading={loadingSlots}
+                onDateSelect={handleDateSelect}
+                onMonthChange={handleMonthChange}
+                onConfirmBooking={handleConfirmBooking}
                 onClose={() => {
                   setShowScheduling(false);
                   setSelectedLawyer(null);
