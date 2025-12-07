@@ -1,0 +1,462 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { ChevronLeft, ChevronRight, Clock, Globe, Video, MapPin, GraduationCap, Scale, Briefcase, Building2 } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
+import { format, addMonths, subMonths, getDaysInMonth, startOfMonth, getDay } from "date-fns"
+import { tr } from "date-fns/locale"
+
+interface TimeSlot {
+  time: string
+  available: boolean
+  id?: string
+}
+
+interface AvailableDate {
+  date: number
+  hasSlots: boolean
+}
+
+interface LawyerService {
+  name: string
+  price: number
+}
+
+export interface LawyerProfile {
+  id: string
+  name: string
+  profile_image?: string
+  specialization: string
+  bar_association: string
+  university: string
+  experience: number
+  location: string
+  consultation_type: string
+  completed_cases: number
+  price: number
+  bio?: string
+  status: string
+}
+
+export interface AppointmentSchedulerProps {
+  lawyer: LawyerProfile
+  services?: LawyerService[]
+  availableDates: AvailableDate[]
+  timeSlots: TimeSlot[]
+  onDateSelect?: (date: Date) => void
+  onTimeSelect?: (time: string, slotId?: string) => void
+  onMonthChange?: (date: Date) => void
+  onConfirmBooking?: (selectedDate: Date, selectedTime: string, selectedService: LawyerService, notes: string) => void
+  onClose?: () => void
+  currentMonth?: Date
+  isLoading?: boolean
+}
+
+const defaultServices: LawyerService[] = [
+  { name: "Danışmanlık", price: 2000 },
+  { name: "Dava Takibi", price: 5000 },
+  { name: "Sözleşme İncelemesi", price: 1500 },
+  { name: "Hukuki Görüş", price: 1000 }
+]
+
+export function AppointmentScheduler({
+  lawyer,
+  services = defaultServices,
+  availableDates,
+  timeSlots,
+  onDateSelect,
+  onTimeSelect,
+  onMonthChange,
+  onConfirmBooking,
+  onClose,
+  currentMonth: externalMonth,
+  isLoading = false,
+}: AppointmentSchedulerProps) {
+  const now = new Date()
+  const [currentMonth, setCurrentMonth] = useState(externalMonth || now)
+  const [selectedDate, setSelectedDate] = useState<number | null>(null)
+  const [selectedTime, setSelectedTime] = useState<string | null>(null)
+  const [selectedSlotId, setSelectedSlotId] = useState<string | undefined>()
+  const [selectedService, setSelectedService] = useState(services[0])
+  const [timeFormat, setTimeFormat] = useState<"12h" | "24h">("24h")
+  const [notes, setNotes] = useState("")
+  const [showConfirmation, setShowConfirmation] = useState(false)
+
+  const monthNames = [
+    "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+    "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+  ]
+
+  const dayNames = ["PZR", "PZT", "SAL", "ÇAR", "PER", "CUM", "CMT"]
+
+  const daysInMonth = getDaysInMonth(currentMonth)
+  const firstDayOfMonth = getDay(startOfMonth(currentMonth))
+
+  const handlePrevMonth = () => {
+    const newMonth = subMonths(currentMonth, 1)
+    setCurrentMonth(newMonth)
+    setSelectedDate(null)
+    setSelectedTime(null)
+    onMonthChange?.(newMonth)
+  }
+
+  const handleNextMonth = () => {
+    const newMonth = addMonths(currentMonth, 1)
+    setCurrentMonth(newMonth)
+    setSelectedDate(null)
+    setSelectedTime(null)
+    onMonthChange?.(newMonth)
+  }
+
+  const handleDateClick = (date: number) => {
+    const isAvailable = availableDates.find((d) => d.date === date && d.hasSlots)
+    if (isAvailable) {
+      setSelectedDate(date)
+      setSelectedTime(null)
+      const selectedFullDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), date)
+      onDateSelect?.(selectedFullDate)
+    }
+  }
+
+  const handleTimeClick = (time: string, slotId?: string) => {
+    setSelectedTime(time)
+    setSelectedSlotId(slotId)
+    onTimeSelect?.(time, slotId)
+  }
+
+  const handleConfirmClick = () => {
+    if (selectedDate && selectedTime) {
+      const selectedFullDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), selectedDate)
+      onConfirmBooking?.(selectedFullDate, selectedTime, selectedService, notes)
+    }
+  }
+
+  const calendarDays: (number | null)[] = []
+  for (let i = 0; i < firstDayOfMonth; i++) {
+    calendarDays.push(null)
+  }
+  for (let i = 1; i <= daysInMonth; i++) {
+    calendarDays.push(i)
+  }
+
+  const getSelectedDayName = () => {
+    if (!selectedDate) return ""
+    const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), selectedDate)
+    return format(date, "EEE", { locale: tr })
+  }
+
+  const getSelectedDateFormatted = () => {
+    if (!selectedDate) return ""
+    const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), selectedDate)
+    return format(date, "d MMMM", { locale: tr })
+  }
+
+  const formatTime = (time: string) => {
+    if (timeFormat === "24h") return time
+
+    const [hours, minutes] = time.split(":")
+    const hour = Number.parseInt(hours)
+    const ampm = hour >= 12 ? "ÖS" : "ÖÖ"
+    const hour12 = hour % 12 || 12
+    return `${hour12}:${minutes} ${ampm}`
+  }
+
+  const getConsultationTypeLabel = (type: string) => {
+    switch (type) {
+      case 'online':
+      case 'Online Görüşme':
+        return { label: 'Online Görüşme', icon: Video }
+      case 'office':
+      case 'Yalnızca Ofiste':
+        return { label: 'Ofis Görüşmesi', icon: Building2 }
+      case 'both':
+      case 'Her İkisi':
+        return { label: 'Online & Ofis', icon: Video }
+      default:
+        return { label: type, icon: Video }
+    }
+  }
+
+  const consultationType = getConsultationTypeLabel(lawyer.consultation_type)
+  const ConsultationIcon = consultationType.icon
+
+  return (
+    <div className="flex flex-col lg:flex-row w-full max-w-5xl gap-0 rounded-xl border border-border bg-card overflow-hidden shadow-2xl">
+      {/* Left Panel - Lawyer Profile Info */}
+      <div className="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-border bg-card p-6 space-y-5">
+        {/* Close Button */}
+        {onClose && (
+          <button 
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 hover:bg-muted rounded-full transition-colors lg:hidden"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        )}
+        
+        {/* Lawyer Avatar & Name */}
+        <div className="flex items-center gap-3">
+          <Avatar className="h-14 w-14 border-2 border-primary/20">
+            <AvatarImage src={lawyer.profile_image} alt={lawyer.name} />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+              {lawyer.name.split(' ').map(n => n[0]).join('')}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <h3 className="font-semibold text-foreground">{lawyer.name}</h3>
+            <Badge 
+              variant="outline" 
+              className={cn(
+                "text-xs mt-1",
+                lawyer.status === 'available' 
+                  ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800' 
+                  : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
+              )}
+            >
+              {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
+            </Badge>
+          </div>
+        </div>
+
+        {/* Specialization */}
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-foreground">{lawyer.specialization}</h2>
+          {lawyer.bio && (
+            <p className="text-sm text-muted-foreground line-clamp-2">{lawyer.bio}</p>
+          )}
+        </div>
+
+        {/* Lawyer Details */}
+        <div className="space-y-3 text-sm">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Clock className="h-4 w-4 flex-shrink-0" />
+            <span>{lawyer.experience} Yıl Deneyim</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Briefcase className="h-4 w-4 flex-shrink-0" />
+            <span>{lawyer.completed_cases} Tamamlanan Dava</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <MapPin className="h-4 w-4 flex-shrink-0" />
+            <span>{lawyer.location}</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Scale className="h-4 w-4 flex-shrink-0" />
+            <span>{lawyer.bar_association}</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <GraduationCap className="h-4 w-4 flex-shrink-0" />
+            <span className="line-clamp-1">{lawyer.university}</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <ConsultationIcon className="h-4 w-4 flex-shrink-0" />
+            <span>{consultationType.label}</span>
+          </div>
+        </div>
+
+        {/* Service Selection */}
+        <div className="space-y-2 pt-2 border-t border-border">
+          <label className="text-sm font-medium text-foreground">Hizmet Seçin</label>
+          <div className="grid gap-2">
+            {services.map((service) => (
+              <button
+                key={service.name}
+                onClick={() => setSelectedService(service)}
+                className={cn(
+                  "flex items-center justify-between p-3 rounded-lg border transition-all text-sm",
+                  selectedService.name === service.name
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border hover:border-primary/50 hover:bg-muted/50 text-foreground"
+                )}
+              >
+                <span>{service.name}</span>
+                <span className="font-semibold text-primary">{service.price.toLocaleString('tr-TR')} TL</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Center Panel - Calendar */}
+      <div className="flex-1 p-4 md:p-6">
+        <div className="space-y-4">
+          {/* Month Navigation */}
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-medium text-foreground">
+              {monthNames[currentMonth.getMonth()]} <span className="text-muted-foreground">{currentMonth.getFullYear()}</span>
+            </h3>
+            <div className="flex gap-2">
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handlePrevMonth}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleNextMonth}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Calendar Grid */}
+          <div className="grid grid-cols-7 gap-2">
+            {/* Day Headers */}
+            {dayNames.map((day) => (
+              <div key={day} className="text-center text-xs font-medium text-muted-foreground py-2">
+                {day}
+              </div>
+            ))}
+
+            {/* Calendar Days */}
+            {calendarDays.map((day, index) => {
+              if (day === null) {
+                return <div key={`empty-${index}`} />
+              }
+
+              const isAvailable = availableDates.find((d) => d.date === day && d.hasSlots)
+              const isSelected = day === selectedDate
+              const hasIndicator = isAvailable && !isSelected
+              const isPast = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day) < new Date(now.getFullYear(), now.getMonth(), now.getDate())
+
+              return (
+                <button
+                  key={day}
+                  onClick={() => !isPast && handleDateClick(day)}
+                  disabled={!isAvailable || isPast}
+                  className={cn(
+                    "relative h-12 rounded-lg text-sm font-medium transition-all duration-200",
+                    "hover:scale-105 active:scale-95",
+                    isSelected && "bg-primary text-primary-foreground shadow-lg scale-105",
+                    !isSelected && isAvailable && !isPast && "bg-secondary/50 text-foreground hover:bg-secondary",
+                    (!isAvailable || isPast) && "text-muted-foreground/40 cursor-not-allowed",
+                  )}
+                >
+                  {day}
+                  {hasIndicator && !isPast && (
+                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-primary" />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Right Panel - Time Slots */}
+      <div className="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-border bg-card p-6 flex flex-col">
+        {selectedDate ? (
+          <>
+            <div className="flex items-center justify-between mb-4">
+              <div className="text-sm">
+                <span className="font-medium text-foreground">{getSelectedDayName()}</span>
+                <span className="text-muted-foreground">, {getSelectedDateFormatted()}</span>
+              </div>
+              <div className="flex gap-1 rounded-lg bg-secondary p-1">
+                <button
+                  onClick={() => setTimeFormat("12h")}
+                  className={cn(
+                    "px-2 py-1 text-xs font-medium rounded transition-colors",
+                    timeFormat === "12h" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  12h
+                </button>
+                <button
+                  onClick={() => setTimeFormat("24h")}
+                  className={cn(
+                    "px-2 py-1 text-xs font-medium rounded transition-colors",
+                    timeFormat === "24h" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  24h
+                </button>
+              </div>
+            </div>
+
+            {/* Time Slots */}
+            {isLoading ? (
+              <div className="flex-1 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : timeSlots.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
+                <Clock className="h-12 w-12 text-muted-foreground/50 mb-3" />
+                <p className="text-sm text-muted-foreground">Bu tarih için müsait saat bulunmuyor.</p>
+              </div>
+            ) : (
+              <div className="space-y-2 overflow-y-auto pr-2 scrollbar-thin max-h-[300px] lg:max-h-[350px]">
+                {timeSlots.map((slot) => {
+                  const isSelected = slot.time === selectedTime
+                  return (
+                    <button
+                      key={slot.time}
+                      onClick={() => slot.available && handleTimeClick(slot.time, slot.id)}
+                      disabled={!slot.available}
+                      className={cn(
+                        "w-full py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200",
+                        "hover:scale-[1.02] active:scale-[0.98]",
+                        isSelected && "bg-primary text-primary-foreground shadow-lg scale-[1.02]",
+                        !isSelected && slot.available && "bg-secondary/50 text-foreground hover:bg-secondary",
+                        !slot.available && "text-muted-foreground/40 cursor-not-allowed line-through",
+                      )}
+                    >
+                      {formatTime(slot.time)}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            {/* Notes Input */}
+            {selectedTime && (
+              <div className="mt-4 pt-4 border-t border-border space-y-3">
+                <label className="text-sm font-medium text-foreground">Notlar (isteğe bağlı)</label>
+                <textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Randevu hakkında notlarınız..."
+                  className="w-full p-3 text-sm rounded-lg border border-border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  rows={2}
+                />
+              </div>
+            )}
+
+            {/* Confirm Button */}
+            {selectedTime && (
+              <div className="mt-4 pt-4 border-t border-border">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm text-muted-foreground">Toplam Ücret</span>
+                  <span className="text-lg font-bold text-primary">{selectedService.price.toLocaleString('tr-TR')} TL</span>
+                </div>
+                <Button 
+                  onClick={handleConfirmClick} 
+                  className="w-full"
+                  size="lg"
+                >
+                  Randevu Oluştur
+                </Button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
+            <Globe className="h-12 w-12 text-muted-foreground/50 mb-3" />
+            <p className="text-sm text-muted-foreground">Müsait saatleri görmek için<br />bir tarih seçin</p>
+          </div>
+        )}
+
+        <div className="pt-4 mt-auto border-t border-border">
+          <p className="text-xs text-muted-foreground text-right">powered by Avukatımdan</p>
+        </div>
+      </div>
+    </div>
+  )
+}
