@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
@@ -38,39 +37,39 @@ const BlogSection = () => {
     <section className="relative py-20 px-4">
       <div className="container mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+          <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-4">
             Blog & Kaynaklar
           </h2>
-          <p className="text-lg text-white/80">
+          <p className="text-lg text-muted-foreground">
             Hukuk ve Teknoloji Dünyasından En Son Gelişmeler
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {articles.map((article) => (
-            <Card key={article.title} className="overflow-hidden hover:shadow-xl transition-shadow bg-white/10 backdrop-blur-md border-legal-gold/30 text-white">
-              <div className="aspect-video bg-muted relative overflow-hidden">
+            <Card key={article.title} className="overflow-hidden bg-card border-border hover:border-muted-foreground/30 transition-all group">
+              <div className="aspect-video bg-secondary relative overflow-hidden">
                 <img 
                   src={article.image} 
                   alt={article.title}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
               <CardContent className="p-6">
-                <h3 className="text-lg font-semibold text-white mb-3 line-clamp-2">
+                <h3 className="text-lg font-semibold text-foreground mb-3 line-clamp-2">
                   {article.title}
                 </h3>
-                <p className="text-white/80 text-sm mb-4 line-clamp-3">
+                <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
                   {article.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-legal-gold font-medium">
+                  <span className="text-xs text-muted-foreground font-medium">
                     {article.readTime}
                   </span>
                   <Button 
                     variant="ghost" 
                     size="sm" 
-                    className="text-legal-gold hover:text-white hover:bg-legal-gold/20"
+                    className="text-foreground hover:text-muted-foreground"
                     onClick={() => navigate(`/blog/${article.id}`)}
                   >
                     Devamını Oku
@@ -86,7 +85,7 @@ const BlogSection = () => {
           <Button 
             variant="outline" 
             size="lg"
-            className="bg-white/10 backdrop-blur-sm border-legal-gold/30 text-white hover:bg-legal-gold/20"
+            className="border-border text-foreground hover:bg-secondary"
             onClick={() => navigate('/blog')}
           >
             <span>Tüm Yazıları Oku</span>
