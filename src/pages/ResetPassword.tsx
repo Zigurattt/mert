@@ -9,7 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Eye, EyeOff, KeyRound, Check, Loader2 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import SafeLegalBackground from '@/components/ui/safe-legal-background';
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -126,7 +126,7 @@ const ResetPassword = () => {
 
   if (success) {
     return (
-      <SafeLegalBackground className="min-h-screen">
+      <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col">
           <Header />
           <div className="container mx-auto px-4 py-8 flex-1 flex items-center justify-center">
@@ -144,13 +144,13 @@ const ResetPassword = () => {
           </div>
           <Footer />
         </div>
-      </SafeLegalBackground>
+      </MeshGradientBackground>
     );
   }
 
   if (!isRecoveryMode) {
     return (
-      <SafeLegalBackground className="min-h-screen">
+      <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col">
           <Header />
           <div className="container mx-auto px-4 py-8 flex-1 flex items-center justify-center">
@@ -171,12 +171,12 @@ const ResetPassword = () => {
           </div>
           <Footer />
         </div>
-      </SafeLegalBackground>
+      </MeshGradientBackground>
     );
   }
 
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1 flex items-center justify-center">
@@ -285,7 +285,7 @@ const ResetPassword = () => {
         </div>
         <Footer />
       </div>
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
 };
 

@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SafeLegalBackground from "@/components/ui/safe-legal-background";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import SearchForm from "@/components/SearchForm";
 import AppointmentCancellation from "@/components/AppointmentCancellation";
 import AppointmentRating from "@/components/AppointmentRating";
@@ -151,7 +151,7 @@ const ClientDashboard = () => {
   };
 
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="flex min-h-screen w-full">
@@ -608,7 +608,7 @@ const ClientDashboard = () => {
           }}
         />
       )}
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
 };
 
