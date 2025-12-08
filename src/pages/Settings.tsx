@@ -35,7 +35,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SafeLegalBackground from "@/components/ui/safe-legal-background";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 interface SettingsData {
   theme: "light" | "dark" | "system";
@@ -272,7 +272,7 @@ const Settings = () => {
   };
 
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <Header />
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
@@ -729,7 +729,7 @@ const Settings = () => {
         </div>
       </div>
       <Footer />
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
 };
 

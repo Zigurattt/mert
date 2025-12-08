@@ -13,7 +13,7 @@ import { Navigate } from "react-router-dom";
 import { Eye, EyeOff, UserPlus, LogIn, X, Mail, Loader2, ArrowLeft, Check } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SafeLegalBackground from "@/components/ui/safe-legal-background";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import type { ZodError } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -231,12 +231,12 @@ const Auth = () => {
   // Show loading while checking role
   if (user && checkingRole) {
     return (
-      <SafeLegalBackground className="min-h-screen">
+      <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col items-center justify-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
           <p className="mt-4 text-muted-foreground">Yönlendiriliyor...</p>
         </div>
-      </SafeLegalBackground>
+      </MeshGradientBackground>
     );
   }
 
@@ -405,7 +405,7 @@ const Auth = () => {
   };
 
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1">
@@ -875,7 +875,7 @@ const Auth = () => {
           )}
         </DialogContent>
       </Dialog>
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
 };
 

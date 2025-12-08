@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import SafeLegalBackground from '@/components/ui/safe-legal-background';
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import SearchForm from '@/components/SearchForm';
 import { AppointmentScheduler, type LawyerProfile } from '@/components/ui/appointment-scheduler';
 import { useAuth } from '@/contexts/AuthContext';
@@ -355,7 +355,7 @@ const LawyerSearch: React.FC = () => {
 
   if (loading) {
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1">
@@ -373,12 +373,12 @@ const LawyerSearch: React.FC = () => {
         </div>
         <Footer />
       </div>
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
   }
 
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1">
@@ -627,7 +627,7 @@ const LawyerSearch: React.FC = () => {
         </div>
         <Footer />
       </div>
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
 };
 

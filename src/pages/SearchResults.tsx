@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SafeLegalBackground from "@/components/ui/safe-legal-background";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 const SearchResults = () => {
   const [sortBy, setSortBy] = useState("relevance");
@@ -81,7 +81,7 @@ const SearchResults = () => {
   ];
 
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="container mx-auto px-4 py-8 flex-1">
@@ -147,7 +147,7 @@ const SearchResults = () => {
                 <p className="text-muted-foreground">{mockLawyers.length} avukat bulundu</p>
                 <div className="flex items-center space-x-2">
                   <span className="text-sm">Sırala:</span>
-                  <select className="border rounded px-3 py-1 text-sm">
+                  <select className="border border-border rounded px-3 py-1 text-sm bg-card text-foreground">
                     <option>En uygun</option>
                     <option>En yüksek puan</option>
                     <option>En düşük fiyat</option>
@@ -186,7 +186,7 @@ const SearchResults = () => {
                             <span>{lawyer.city}, {lawyer.district}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Star className="w-4 h-4 text-yellow-500" />
+                            <Star className="w-4 h-4 text-neutral-400" />
                             <span>{lawyer.rating} ({lawyer.reviewCount} değerlendirme)</span>
                           </div>
                           <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ const SearchResults = () => {
                                 <p className="font-medium">{service.name}</p>
                                 <p className="text-sm text-muted-foreground">{service.duration}</p>
                               </div>
-                              <p className="font-bold text-primary">{service.price}</p>
+                              <p className="font-bold text-foreground">{service.price}</p>
                             </div>
                           ))}
                         </div>
@@ -224,7 +224,7 @@ const SearchResults = () => {
         </div>
         <Footer />
       </div>
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
 };
 

@@ -41,7 +41,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SafeLegalBackground from "@/components/ui/safe-legal-background";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 interface UserProfile {
   id: string;
@@ -488,18 +488,18 @@ const ProfileSettings = () => {
 
   if (loading) {
     return (
-      <SafeLegalBackground className="min-h-screen flex items-center justify-center">
+      <MeshGradientBackground className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
           <p className="mt-4 text-muted-foreground">Yükleniyor...</p>
         </div>
-      </SafeLegalBackground>
+      </MeshGradientBackground>
     );
   }
 
   if (!profile) {
     return (
-      <SafeLegalBackground className="min-h-screen">
+      <MeshGradientBackground className="min-h-screen">
         <Header />
         <div className="container mx-auto px-4 py-8">
           <Card>
@@ -513,12 +513,12 @@ const ProfileSettings = () => {
           </Card>
         </div>
         <Footer />
-      </SafeLegalBackground>
+      </MeshGradientBackground>
     );
   }
 
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <Header />
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
@@ -1338,7 +1338,7 @@ const ProfileSettings = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
 };
 

@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SafeLegalBackground from "@/components/ui/safe-legal-background";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { LawyerAvailability } from "@/components/LawyerAvailability";
 import { LawyerProfileForm } from "@/components/LawyerProfileForm";
 import LawyerServicesManager from "@/components/LawyerServicesManager";
@@ -106,21 +106,21 @@ const LawyerDashboard = () => {
 
   if (loading || isLoadingData) {
     return (
-      <SafeLegalBackground className="min-h-screen">
+      <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
             <p className="text-muted-foreground">Verileriniz yükleniyor...</p>
           </div>
         </div>
-      </SafeLegalBackground>
+      </MeshGradientBackground>
     );
   }
 
   // If no lawyer profile exists, show profile completion prompt
   if (!lawyerData) {
     return (
-      <SafeLegalBackground className="min-h-screen">
+      <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col">
           <Header />
           <div className="container mx-auto px-4 py-8 flex-1">
@@ -153,7 +153,7 @@ const LawyerDashboard = () => {
           </div>
           <Footer />
         </div>
-      </SafeLegalBackground>
+      </MeshGradientBackground>
     );
   }
 
@@ -179,7 +179,7 @@ const LawyerDashboard = () => {
   };
 
   return (
-    <SafeLegalBackground className="min-h-screen">
+    <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         <div className="flex min-h-screen w-full">
@@ -442,7 +442,7 @@ const LawyerDashboard = () => {
         </div>
         <Footer />
       </div>
-    </SafeLegalBackground>
+    </MeshGradientBackground>
   );
 };
 

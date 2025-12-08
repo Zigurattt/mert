@@ -5,7 +5,7 @@ function AnimatedHero() {
   const [isLoaded, setIsLoaded] = useState(false);
   
   const titles = useMemo(
-    () => ["güvenilir", "uzman", "deneyimli", "profesyonel", "lisanslı"],
+    () => ["baro sicilli", "dijital", "modern", "yenilikçi", "erişilebilir"],
     []
   );
 
@@ -30,7 +30,7 @@ function AnimatedHero() {
               className={`text-5xl md:text-7xl max-w-4xl tracking-tight text-center font-semibold transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
               style={{ transitionDelay: '200ms' }}
             >
-              <span className="text-foreground">Türkiye'de</span>
+              <span className="text-foreground">Türkiye'nin</span>
               <span className="relative flex w-full justify-center overflow-hidden text-center md:pb-4 md:pt-1">
                 &nbsp;
                 {titles.map((title, index) => (
@@ -55,7 +55,7 @@ function AnimatedHero() {
               className={`text-lg md:text-xl leading-relaxed tracking-normal text-muted-foreground max-w-3xl text-center transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
               style={{ transitionDelay: '400ms' }}
             >
-              Hukuki sorunlarınız için en uygun avukatı bulun. Binlerce uzman avukat arasından 
+              Hukuki sorunlarınız için en uygun avukatı bulun. Binlerce baro sicilli avukat arasından 
               size en yakın ve deneyimli hukuk danışmanını seçin.
             </p>
           </div>
