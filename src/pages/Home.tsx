@@ -9,6 +9,7 @@ import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
+import { TextEffect } from "@/components/ui/text-effect";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -40,12 +41,23 @@ const Home = () => {
         {/* Case Listing CTA */}
         <section className="relative py-20 px-4">
           <div className="container mx-auto text-center max-w-3xl">
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-6">
+            <TextEffect 
+              per="word" 
+              as="h2" 
+              preset="blur"
+              className="text-3xl md:text-4xl font-semibold text-foreground mb-6"
+            >
               Davanızı İlan Edin
-            </h2>
-            <p className="text-lg text-muted-foreground mb-8">
+            </TextEffect>
+            <TextEffect 
+              per="word" 
+              as="p" 
+              preset="slide"
+              delay={0.3}
+              className="text-lg text-muted-foreground mb-8"
+            >
               Bütçenizi belirleyin, uzman avukatlardan teklifler alın. Şeffaf fiyatlandırma, güvenli ödeme.
-            </p>
+            </TextEffect>
             <Button 
               onClick={handleCaseListingClick}
               size="lg"
