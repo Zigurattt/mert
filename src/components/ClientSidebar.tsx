@@ -6,7 +6,12 @@ import {
   Video, 
   User, 
   LogOut,
-  PlusCircle
+  PlusCircle,
+  FileText,
+  Bell,
+  CreditCard,
+  Briefcase,
+  CalendarDays
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,16 +27,28 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
 
   const links = [
     {
-      label: "Avukat Ara",
+      label: "Dava İlanlarım",
       href: "#",
-      icon: <Search className="text-white h-5 w-5 flex-shrink-0" />,
-      action: () => setActiveTab("search")
+      icon: <FileText className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("case-listings")
     },
     {
-      label: "Dava İlanı Oluştur",
+      label: "İlan Oluştur",
       href: "#",
       icon: <PlusCircle className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("caseListing")
+    },
+    {
+      label: "Başvurular",
+      href: "#",
+      icon: <Briefcase className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("applications")
+    },
+    {
+      label: "Takvim",
+      href: "#",
+      icon: <CalendarDays className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("calendar")
     },
     {
       label: "Randevularım",
@@ -40,10 +57,28 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       action: () => setActiveTab("appointments")
     },
     {
-      label: "Toplantılarım",
+      label: "Bildirimler",
       href: "#",
-      icon: <Video className="text-white h-5 w-5 flex-shrink-0" />,
-      action: () => setActiveTab("meetings")
+      icon: <Bell className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("notifications")
+    },
+    {
+      label: "Dava Takip",
+      href: "#",
+      icon: <Search className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("case-tracker")
+    },
+    {
+      label: "Ödemeler",
+      href: "#",
+      icon: <CreditCard className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("payments")
+    },
+    {
+      label: "Avukat Ara",
+      href: "#",
+      icon: <Search className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("search")
     },
     {
       label: "Profil",
