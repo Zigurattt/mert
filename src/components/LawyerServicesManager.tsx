@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -8,19 +8,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Scale, FileText, Users, Building, Heart, Shield, DollarSign } from 'lucide-react';
+import { Plus, Pencil, Trash2, Scale, FileText, Users, Building, Heart, Shield, DollarSign, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 
 // TBB Asgari Brüt Ücret Tarifesi (2024)
-const TBB_BASE_RATES = {
-  consultation: 3500, // Danışmanlık
-  representation: 7000, // Mahkemede temsil
-  contract_drafting: 5000, // Sözleşme hazırlama
-  legal_opinion: 4000, // Hukuki görüş
-  mediation: 6000, // Arabuluculuk
-  enforcement: 8000, // İcra takibi
-  appeal: 9000, // İstinaf/Temyiz
-  investigation: 5500, // Araştırma/İnceleme
+const TBB_BASE_RATES: Record<string, number> = {
+  consultation: 3500,
+  representation: 7000,
+  contract_drafting: 5000,
+  legal_opinion: 4000,
+  mediation: 6000,
+  enforcement: 8000,
+  appeal: 9000,
+  investigation: 5500,
 };
 
 // Tüm avukatlık hizmeti türleri
@@ -54,41 +56,84 @@ const LEGAL_SERVICE_TYPES = [
 
 interface LawyerService {
   id: string;
-  serviceType: string;
-  customName?: string;
+  service_name: string;
   price: number;
-  duration: string;
-  description: string;
-  isActive: boolean;
+  duration: number | null;
+  description: string | null;
+  is_active: boolean | null;
 }
 
 const LawyerServicesManager: React.FC = () => {
-  const [services, setServices] = useState<LawyerService[]>([
-    {
-      id: '1',
-      serviceType: 'consultation',
-      price: 3500,
-      duration: '60 dakika',
-      description: 'Hukuki danışmanlık hizmeti',
-      isActive: true,
-    },
-  ]);
-  
+  const [services, setServices] = useState<LawyerService[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingService, setEditingService] = useState<LawyerService | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [lawyerId, setLawyerId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     serviceType: '',
     customName: '',
     price: 0,
-    duration: '',
+    duration: 60,
     description: '',
     isActive: true,
   });
   
   const { toast } = useToast();
+  const { user } = useAuth();
+
+  // Fetch lawyer ID and services
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!user) return;
+      
+      try {
+        // Get lawyer ID
+        const { data: lawyerData, error: lawyerError } = await supabase
+          .from('lawyers')
+          .select('id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        
+        if (lawyerError) throw lawyerError;
+        if (!lawyerData) {
+          setLoading(false);
+          return;
+        }
+        
+        setLawyerId(lawyerData.id);
+        
+        // Fetch services
+        const { data: servicesData, error: servicesError } = await supabase
+          .from('lawyer_services')
+          .select('*')
+          .eq('lawyer_id', lawyerData.id)
+          .order('created_at', { ascending: false });
+        
+        if (servicesError) throw servicesError;
+        setServices(servicesData || []);
+      } catch (error) {
+        console.error('Error fetching services:', error);
+        toast({
+          title: "Hata",
+          description: "Hizmetler yüklenirken bir hata oluştu.",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchData();
+  }, [user]);
 
   const getServiceInfo = (serviceType: string) => {
     return LEGAL_SERVICE_TYPES.find(s => s.id === serviceType) || LEGAL_SERVICE_TYPES[0];
+  };
+
+  const getServiceTypeFromName = (serviceName: string) => {
+    const found = LEGAL_SERVICE_TYPES.find(s => s.name === serviceName || s.id === serviceName);
+    return found?.id || 'consultation';
   };
 
   const handleAddService = () => {
@@ -97,7 +142,7 @@ const LawyerServicesManager: React.FC = () => {
       serviceType: '',
       customName: '',
       price: 0,
-      duration: '60 dakika',
+      duration: 60,
       description: '',
       isActive: true,
     });
@@ -106,59 +151,147 @@ const LawyerServicesManager: React.FC = () => {
 
   const handleEditService = (service: LawyerService) => {
     setEditingService(service);
+    const serviceType = getServiceTypeFromName(service.service_name);
     setFormData({
-      serviceType: service.serviceType,
-      customName: service.customName || '',
+      serviceType,
+      customName: service.service_name,
       price: service.price,
-      duration: service.duration,
-      description: service.description,
-      isActive: service.isActive,
+      duration: service.duration || 60,
+      description: service.description || '',
+      isActive: service.is_active ?? true,
     });
     setIsDialogOpen(true);
   };
 
-  const handleDeleteService = (serviceId: string) => {
-    setServices(services.filter(s => s.id !== serviceId));
-    toast({
-      title: "Hizmet silindi",
-      description: "Hizmet başarıyla kaldırıldı.",
-    });
-  };
-
-  const handleSaveService = () => {
-    if (!formData.serviceType || formData.price < TBB_BASE_RATES[formData.serviceType as keyof typeof TBB_BASE_RATES]) {
-      const serviceInfo = getServiceInfo(formData.serviceType);
+  const handleDeleteService = async (serviceId: string) => {
+    if (!lawyerId) return;
+    
+    try {
+      const { error } = await supabase
+        .from('lawyer_services')
+        .delete()
+        .eq('id', serviceId)
+        .eq('lawyer_id', lawyerId);
+      
+      if (error) throw error;
+      
+      setServices(services.filter(s => s.id !== serviceId));
+      toast({
+        title: "Hizmet silindi",
+        description: "Hizmet başarıyla kaldırıldı.",
+      });
+    } catch (error) {
+      console.error('Error deleting service:', error);
       toast({
         title: "Hata",
-        description: `Ücret TBB asgari tutarından (${serviceInfo.baseRate} TL) az olamaz.`,
+        description: "Hizmet silinirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSaveService = async () => {
+    if (!lawyerId) {
+      toast({
+        title: "Hata",
+        description: "Avukat profili bulunamadı.",
         variant: "destructive",
       });
       return;
     }
 
-    if (editingService) {
-      setServices(services.map(s => 
-        s.id === editingService.id 
-          ? { ...s, ...formData }
-          : s
-      ));
+    if (!formData.serviceType) {
       toast({
-        title: "Hizmet güncellendi",
-        description: "Hizmet bilgileri başarıyla güncellendi.",
+        title: "Hata",
+        description: "Lütfen bir hizmet türü seçin.",
+        variant: "destructive",
       });
-    } else {
-      const newService: LawyerService = {
-        id: Date.now().toString(),
-        ...formData,
-      };
-      setServices([...services, newService]);
-      toast({
-        title: "Hizmet eklendi",
-        description: "Yeni hizmet başarıyla eklendi.",
-      });
+      return;
     }
+
+    const serviceInfo = getServiceInfo(formData.serviceType);
+    if (formData.price < serviceInfo.baseRate) {
+      toast({
+        title: "Hata",
+        description: `Ücret TBB asgari tutarından (${serviceInfo.baseRate.toLocaleString('tr-TR')} TL) az olamaz.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSaving(true);
     
-    setIsDialogOpen(false);
+    try {
+      const serviceName = formData.customName || serviceInfo.name;
+      
+      if (editingService) {
+        // Update existing service
+        const { error } = await supabase
+          .from('lawyer_services')
+          .update({
+            service_name: serviceName,
+            price: formData.price,
+            duration: formData.duration,
+            description: formData.description || null,
+            is_active: formData.isActive,
+          })
+          .eq('id', editingService.id)
+          .eq('lawyer_id', lawyerId);
+        
+        if (error) throw error;
+        
+        setServices(services.map(s => 
+          s.id === editingService.id 
+            ? { 
+                ...s, 
+                service_name: serviceName,
+                price: formData.price,
+                duration: formData.duration,
+                description: formData.description || null,
+                is_active: formData.isActive,
+              }
+            : s
+        ));
+        
+        toast({
+          title: "Hizmet güncellendi",
+          description: "Hizmet bilgileri başarıyla güncellendi.",
+        });
+      } else {
+        // Create new service
+        const { data, error } = await supabase
+          .from('lawyer_services')
+          .insert({
+            lawyer_id: lawyerId,
+            service_name: serviceName,
+            price: formData.price,
+            duration: formData.duration,
+            description: formData.description || null,
+            is_active: formData.isActive,
+          })
+          .select()
+          .single();
+        
+        if (error) throw error;
+        
+        setServices([data, ...services]);
+        toast({
+          title: "Hizmet eklendi",
+          description: "Yeni hizmet başarıyla eklendi.",
+        });
+      }
+      
+      setIsDialogOpen(false);
+    } catch (error) {
+      console.error('Error saving service:', error);
+      toast({
+        title: "Hata",
+        description: "Hizmet kaydedilirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleServiceTypeChange = (serviceType: string) => {
@@ -167,8 +300,26 @@ const LawyerServicesManager: React.FC = () => {
       ...formData,
       serviceType,
       price: serviceInfo.baseRate,
+      customName: serviceInfo.name,
     });
   };
+
+  const getIconForService = (serviceName: string) => {
+    const found = LEGAL_SERVICE_TYPES.find(s => 
+      s.name === serviceName || serviceName.toLowerCase().includes(s.id.replace('_', ' '))
+    );
+    return found?.icon || Scale;
+  };
+
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>
@@ -212,7 +363,7 @@ const LawyerServicesManager: React.FC = () => {
                             <Icon className="w-4 h-4 mr-2" />
                             {service.name}
                             <span className="ml-2 text-xs text-muted-foreground">
-                              (Min: {service.baseRate} TL)
+                              (Min: {service.baseRate.toLocaleString('tr-TR')} TL)
                             </span>
                           </div>
                         </SelectItem>
@@ -223,12 +374,12 @@ const LawyerServicesManager: React.FC = () => {
               </div>
 
               <div>
-                <Label htmlFor="customName">Özel İsim (İsteğe bağlı)</Label>
+                <Label htmlFor="customName">Hizmet Adı</Label>
                 <Input
                   id="customName"
                   value={formData.customName}
                   onChange={(e) => setFormData({...formData, customName: e.target.value})}
-                  placeholder="Hizmet için özel isim"
+                  placeholder="Hizmet için isim"
                 />
               </div>
 
@@ -244,25 +395,26 @@ const LawyerServicesManager: React.FC = () => {
                   />
                   {formData.serviceType && (
                     <p className="text-xs text-muted-foreground mt-1">
-                      TBB Asgari: {getServiceInfo(formData.serviceType).baseRate} TL
+                      TBB Asgari: {getServiceInfo(formData.serviceType).baseRate.toLocaleString('tr-TR')} TL
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <Label htmlFor="duration">Süre</Label>
-                  <Select value={formData.duration} onValueChange={(value) => setFormData({...formData, duration: value})}>
+                  <Label htmlFor="duration">Süre (dakika)</Label>
+                  <Select 
+                    value={formData.duration.toString()} 
+                    onValueChange={(value) => setFormData({...formData, duration: Number(value)})}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="30 dakika">30 dakika</SelectItem>
-                      <SelectItem value="45 dakika">45 dakika</SelectItem>
-                      <SelectItem value="60 dakika">60 dakika</SelectItem>
-                      <SelectItem value="90 dakika">90 dakika</SelectItem>
-                      <SelectItem value="120 dakika">120 dakika</SelectItem>
-                      <SelectItem value="Proje bazlı">Proje bazlı</SelectItem>
-                      <SelectItem value="Saatlik">Saatlik</SelectItem>
+                      <SelectItem value="30">30 dakika</SelectItem>
+                      <SelectItem value="45">45 dakika</SelectItem>
+                      <SelectItem value="60">60 dakika</SelectItem>
+                      <SelectItem value="90">90 dakika</SelectItem>
+                      <SelectItem value="120">120 dakika</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -289,7 +441,8 @@ const LawyerServicesManager: React.FC = () => {
               </div>
 
               <div className="flex space-x-2 pt-4">
-                <Button onClick={handleSaveService} className="flex-1">
+                <Button onClick={handleSaveService} disabled={saving} className="flex-1">
+                  {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   {editingService ? 'Güncelle' : 'Kaydet'}
                 </Button>
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1">
@@ -311,8 +464,7 @@ const LawyerServicesManager: React.FC = () => {
         ) : (
           <div className="space-y-4">
             {services.map((service) => {
-              const serviceInfo = getServiceInfo(service.serviceType);
-              const Icon = serviceInfo.icon;
+              const Icon = getIconForService(service.service_name);
               return (
                 <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
                   <div className="flex items-start space-x-3">
@@ -320,11 +472,9 @@ const LawyerServicesManager: React.FC = () => {
                       <Icon className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <p className="font-medium">
-                        {service.customName || serviceInfo.name}
-                      </p>
+                      <p className="font-medium">{service.service_name}</p>
                       <p className="text-sm text-muted-foreground">
-                        Süre: {service.duration}
+                        Süre: {service.duration || 60} dakika
                       </p>
                       {service.description && (
                         <p className="text-sm text-muted-foreground mt-1">
@@ -339,13 +489,10 @@ const LawyerServicesManager: React.FC = () => {
                       <p className="font-bold text-primary text-lg">
                         {service.price.toLocaleString('tr-TR')} TL
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        TBB Min: {serviceInfo.baseRate.toLocaleString('tr-TR')} TL
-                      </p>
                     </div>
                     
-                    <Badge variant={service.isActive ? "default" : "secondary"}>
-                      {service.isActive ? "Aktif" : "Pasif"}
+                    <Badge variant={service.is_active ? "default" : "secondary"}>
+                      {service.is_active ? "Aktif" : "Pasif"}
                     </Badge>
                     
                     <div className="flex space-x-2">
