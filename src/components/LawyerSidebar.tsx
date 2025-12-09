@@ -8,7 +8,8 @@ import {
   Settings,
   LogOut,
   CalendarCheck,
-  Scale
+  Scale,
+  Clock
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,6 +35,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       href: "#",
       icon: <Calendar className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("appointments")
+    },
+    {
+      label: "Müsaitlik",
+      href: "#",
+      icon: <Clock className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("availability")
     },
     {
       label: "Hizmetler",
