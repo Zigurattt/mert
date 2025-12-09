@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -42,119 +41,9 @@ const Auth = () => {
     confirmPassword: "",
     name: "",
     userType: "client", // client or lawyer
-    phone: "",
-    specializations: [] as string[],
-    barAssociation: "",
-    barRegistrationDate: "",
-    experience: ""
+    phone: ""
   });
 
-  const specializations = [
-    "Ceza Hukuku",
-    "Medeni Hukuk", 
-    "Ticaret Hukuku",
-    "İş Hukuku",
-    "Aile Hukuku",
-    "Miras Hukuku",
-    "Gayrimenkul Hukuku",
-    "İdare Hukuku",
-    "Vergi Hukuku",
-    "İcra İflas Hukuku",
-    "Sigorta Hukuku",
-    "Ulaştırma Hukuku",
-    "Enerji Hukuku",
-    "Çevre Hukuku",
-    "Sağlık Hukuku",
-    "Spor Hukuku",
-    "Telif Hukuku",
-    "Patent Hukuku",
-    "Marka Hukuku",
-    "Rekabet Hukuku"
-  ];
-
-  const turkishBars = [
-    "Adana Barosu",
-    "Adıyaman Barosu", 
-    "Afyonkarahisar Barosu",
-    "Ağrı Barosu",
-    "Amasya Barosu",
-    "Ankara Barosu",
-    "Antalya Barosu",
-    "Artvin Barosu",
-    "Aydın Barosu",
-    "Balıkesir Barosu",
-    "Bilecik Barosu",
-    "Bingöl Barosu",
-    "Bitlis Barosu",
-    "Bolu Barosu",
-    "Burdur Barosu",
-    "Bursa Barosu",
-    "Çanakkale Barosu",
-    "Çankırı Barosu",
-    "Çorum Barosu",
-    "Denizli Barosu",
-    "Diyarbakır Barosu",
-    "Edirne Barosu",
-    "Elazığ Barosu",
-    "Erzincan Barosu",
-    "Erzurum Barosu",
-    "Eskişehir Barosu",
-    "Gaziantep Barosu",
-    "Giresun Barosu",
-    "Gümüşhane Barosu",
-    "Hakkari Barosu",
-    "Hatay Barosu",
-    "Isparta Barosu",
-    "Mersin Barosu",
-    "İstanbul Barosu",
-    "İzmir Barosu",
-    "Kars Barosu",
-    "Kastamonu Barosu",
-    "Kayseri Barosu",
-    "Kırklareli Barosu",
-    "Kırşehir Barosu",
-    "Kocaeli Barosu",
-    "Konya Barosu",
-    "Kütahya Barosu",
-    "Malatya Barosu",
-    "Manisa Barosu",
-    "Kahramanmaraş Barosu",
-    "Mardin Barosu",
-    "Muğla Barosu",
-    "Muş Barosu",
-    "Nevşehir Barosu",
-    "Niğde Barosu",
-    "Ordu Barosu",
-    "Rize Barosu",
-    "Sakarya Barosu",
-    "Samsun Barosu",
-    "Siirt Barosu",
-    "Sinop Barosu",
-    "Sivas Barosu",
-    "Tekirdağ Barosu",
-    "Tokat Barosu",
-    "Trabzon Barosu",
-    "Tunceli Barosu",
-    "Şanlıurfa Barosu",
-    "Uşak Barosu",
-    "Van Barosu",
-    "Yozgat Barosu",
-    "Zonguldak Barosu",
-    "Aksaray Barosu",
-    "Bayburt Barosu",
-    "Karaman Barosu",
-    "Kırıkkale Barosu",
-    "Batman Barosu",
-    "Şırnak Barosu",
-    "Bartın Barosu",
-    "Ardahan Barosu",
-    "Iğdır Barosu",
-    "Yalova Barosu",
-    "Karabük Barosu",
-    "Kilis Barosu",
-    "Osmaniye Barosu",
-    "Düzce Barosu"
-  ];
 
   const [checkingRole, setCheckingRole] = useState(false);
 
@@ -319,13 +208,7 @@ const Auth = () => {
       const userData = {
         name: validatedData.name,
         user_type: validatedData.userType,
-        phone: validatedData.phone,
-        ...(validatedData.userType === "lawyer" && {
-          specialization: validatedData.specializations?.join(", "),
-          bar_association: validatedData.barAssociation,
-          bar_registration_date: validatedData.barRegistrationDate,
-          experience: validatedData.experience
-        })
+        phone: validatedData.phone
       };
 
       const { error } = await signUp(validatedData.email, validatedData.password, userData);
@@ -613,135 +496,13 @@ const Auth = () => {
                     </div>
 
                     {signUpData.userType === "lawyer" && (
-                      <>
-                        <div>
-                          <Label>Uzmanlık Alanları (En fazla 4 adet seçebilirsiniz)</Label>
-                          <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded-md p-3">
-                            {specializations.map((spec) => (
-                              <div key={spec} className="flex items-center space-x-2">
-                                <Checkbox
-                                  id={`spec-${spec}`}
-                                  checked={signUpData.specializations.includes(spec)}
-                                  disabled={!signUpData.specializations.includes(spec) && signUpData.specializations.length >= 4}
-                                  onCheckedChange={(checked) => {
-                                    if (checked) {
-                                      if (signUpData.specializations.length < 4) {
-                                        setSignUpData({
-                                          ...signUpData,
-                                          specializations: [...signUpData.specializations, spec]
-                                        });
-                                      }
-                                    } else {
-                                      setSignUpData({
-                                        ...signUpData,
-                                        specializations: signUpData.specializations.filter(s => s !== spec)
-                                      });
-                                    }
-                                  }}
-                                />
-                                <Label 
-                                  htmlFor={`spec-${spec}`} 
-                                  className="text-sm cursor-pointer"
-                                >
-                                  {spec}
-                                </Label>
-                              </div>
-                            ))}
-                          </div>
-                          {signUpData.specializations.length > 0 && (
-                            <div className="mt-2">
-                              <Label className="text-sm text-muted-foreground">Seçilen alanlar:</Label>
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {signUpData.specializations.map((spec) => (
-                                  <span
-                                    key={spec}
-                                    className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded-md text-xs"
-                                  >
-                                    {spec}
-                                    <X
-                                      className="w-3 h-3 cursor-pointer hover:text-destructive"
-                                      onClick={() => {
-                                        setSignUpData({
-                                          ...signUpData,
-                                          specializations: signUpData.specializations.filter(s => s !== spec)
-                                        });
-                                      }}
-                                    />
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="barAssociation">Baro</Label>
-                          <Select value={signUpData.barAssociation} onValueChange={(value) => setSignUpData({...signUpData, barAssociation: value})}>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Baro seçiniz" />
-                            </SelectTrigger>
-                            <SelectContent className="max-h-60">
-                              {turkishBars.map((bar) => (
-                                <SelectItem key={bar} value={bar}>{bar}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="barRegistrationDate">Baroya Kayıt Tarihi</Label>
-                          <Input
-                            id="barRegistrationDate"
-                            type="date"
-                            value={signUpData.barRegistrationDate}
-                            onChange={(e) => {
-                              const newDate = e.target.value;
-                              setSignUpData({...signUpData, barRegistrationDate: newDate});
-                              
-                              // Automatically calculate experience years
-                              if (newDate) {
-                                const registrationDate = new Date(newDate);
-                                const currentDate = new Date();
-                                const yearsDiff = currentDate.getFullYear() - registrationDate.getFullYear();
-                                const monthsDiff = currentDate.getMonth() - registrationDate.getMonth();
-                                
-                                // Adjust if current month/day is before registration month/day
-                                let experienceYears = yearsDiff;
-                                if (monthsDiff < 0 || (monthsDiff === 0 && currentDate.getDate() < registrationDate.getDate())) {
-                                  experienceYears--;
-                                }
-                                
-                                // Ensure experience is not negative
-                                experienceYears = Math.max(0, experienceYears);
-                                
-                                setSignUpData(prev => ({...prev, experience: experienceYears.toString()}));
-                              }
-                            }}
-                            required
-                          />
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="experience">Deneyim (Yıl) - Otomatik Hesaplanır</Label>
-                          <Input
-                            id="experience"
-                            type="number"
-                            value={signUpData.experience}
-                            onChange={(e) => setSignUpData({...signUpData, experience: e.target.value})}
-                            placeholder="Baroya kayıt tarihinden otomatik hesaplanır"
-                            min="0"
-                            max="50"
-                            readOnly={!!signUpData.barRegistrationDate}
-                            className={signUpData.barRegistrationDate ? "bg-muted" : ""}
-                            required
-                          />
-                          {signUpData.barRegistrationDate && (
-                            <p className="text-xs text-muted-foreground mt-1">
-                              Baroya kayıt tarihine göre otomatik hesaplandı
-                            </p>
-                          )}
-                        </div>
-                      </>
+                      <div className="p-4 bg-muted/50 rounded-lg border border-border">
+                        <p className="text-sm text-muted-foreground text-center">
+                          📋 Baro bilgileri, uzmanlık alanları, hizmetler ve CV bilgilerinizi 
+                          <span className="font-medium text-foreground"> kayıt olduktan sonra </span>
+                          avukat profil tamamlama ekranında doldurabilirsiniz.
+                        </p>
+                      </div>
                     )}
 
                     <div>
