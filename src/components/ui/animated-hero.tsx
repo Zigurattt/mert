@@ -5,7 +5,7 @@ function AnimatedHero() {
   const [isLoaded, setIsLoaded] = useState(false);
   
   const titles = useMemo(
-    () => ["baro sicilli", "dijital", "modern", "yenilikçi", "erişilebilir"],
+    () => ["Baro Sicilli", "Dijital", "Modern", "Yenilikçi", "Erişilebilir"],
     []
   );
 
@@ -36,7 +36,7 @@ function AnimatedHero() {
                 {titles.map((title, index) => (
                   <span
                     key={index}
-                    className={`absolute font-semibold text-foreground transition-all duration-500 ${
+                    className={`absolute font-semibold text-muted-foreground transition-all duration-500 ${
                       titleNumber === index
                         ? 'opacity-100 translate-y-0'
                         : titleNumber > index 
