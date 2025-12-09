@@ -69,6 +69,7 @@ const LawyerSearch: React.FC = () => {
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [loadingSlots, setLoadingSlots] = useState(false);
+  const [lawyerServices, setLawyerServices] = useState<{ name: string; price: number }[]>([]);
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -83,12 +84,35 @@ const LawyerSearch: React.FC = () => {
     filterLawyers();
   }, [searchTerm, selectedSpecialization, selectedLocation, lawyers]);
 
-  // Fetch available dates when lawyer is selected or month changes
+  // Fetch available dates and services when lawyer is selected
   useEffect(() => {
     if (selectedLawyer && showScheduling) {
       fetchAvailableDates(selectedLawyer.id, currentMonth);
+      fetchLawyerServices(selectedLawyer.id, selectedLawyer.price);
     }
   }, [selectedLawyer, currentMonth, showScheduling]);
+
+  const fetchLawyerServices = async (lawyerId: string, defaultPrice: number) => {
+    try {
+      const { data, error } = await supabase
+        .from('lawyer_services')
+        .select('service_name, price')
+        .eq('lawyer_id', lawyerId)
+        .eq('is_active', true);
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        setLawyerServices(data.map(s => ({ name: s.service_name, price: s.price })));
+      } else {
+        // Default service if no custom services
+        setLawyerServices([{ name: "Danışmanlık", price: defaultPrice }]);
+      }
+    } catch (error) {
+      console.error('Error fetching lawyer services:', error);
+      setLawyerServices([{ name: "Danışmanlık", price: defaultPrice }]);
+    }
+  };
 
   const fetchLawyers = async () => {
     try {
@@ -602,9 +626,7 @@ const LawyerSearch: React.FC = () => {
                   bio: selectedLawyer.bio,
                   status: selectedLawyer.status
                 }}
-                services={[
-                  { name: "Danışmanlık", price: selectedLawyer.price }
-                ]}
+                services={lawyerServices}
                 availableDates={availableDates}
                 timeSlots={timeSlots}
                 currentMonth={currentMonth}
