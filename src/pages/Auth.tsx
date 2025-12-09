@@ -251,11 +251,17 @@ const Auth = () => {
       const { error } = await signIn(validatedData.email, validatedData.password);
       
       if (error) {
+        let errorMessage = "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.";
+        
+        if (error.message === "Invalid login credentials") {
+          errorMessage = "E-posta veya şifre hatalı";
+        } else if (error.message?.includes("Email not confirmed")) {
+          errorMessage = "E-posta adresiniz henüz onaylanmamış. Lütfen e-postanızı kontrol edin ve onay linkine tıklayın.";
+        }
+        
         toast({
           title: "Giriş Hatası",
-          description: error.message === "Invalid login credentials" 
-            ? "E-posta veya şifre hatalı" 
-            : "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.",
+          description: errorMessage,
           variant: "destructive"
         });
       } else {
