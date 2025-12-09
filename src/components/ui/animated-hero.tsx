@@ -48,7 +48,7 @@ function AnimatedHero() {
                   </span>
                 ))}
               </span>
-              <span className="text-foreground uppercase">AVUKAT AĞI</span>
+              <span className="text-foreground">Avukat Ağı</span>
             </h1>
 
             <p 
