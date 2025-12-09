@@ -598,16 +598,12 @@ const LawyerSearch: React.FC = () => {
                   experience: selectedLawyer.experience,
                   location: selectedLawyer.location,
                   consultation_type: selectedLawyer.consultation_type,
-                  completed_cases: selectedLawyer.completed_cases,
                   price: selectedLawyer.price,
                   bio: selectedLawyer.bio,
                   status: selectedLawyer.status
                 }}
                 services={[
-                  { name: "Danışmanlık", price: selectedLawyer.price },
-                  { name: "Dava Takibi", price: selectedLawyer.price * 2.5 },
-                  { name: "Sözleşme İncelemesi", price: selectedLawyer.price * 0.75 },
-                  { name: "Hukuki Görüş", price: selectedLawyer.price * 0.5 }
+                  { name: "Danışmanlık", price: selectedLawyer.price }
                 ]}
                 availableDates={availableDates}
                 timeSlots={timeSlots}

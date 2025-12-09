@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { ChevronLeft, ChevronRight, Clock, Globe, Video, MapPin, GraduationCap, Scale, Briefcase, Building2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Clock, Globe, Video, MapPin, GraduationCap, Scale, Building2, Calendar } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -35,7 +35,6 @@ export interface LawyerProfile {
   experience: number
   location: string
   consultation_type: string
-  completed_cases: number
   price: number
   bio?: string
   status: string
@@ -224,44 +223,42 @@ export function AppointmentScheduler({
           </div>
         </div>
 
-        {/* Specialization */}
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-foreground">{lawyer.specialization}</h2>
-          {lawyer.bio && (
-            <p className="text-sm text-muted-foreground line-clamp-2">{lawyer.bio}</p>
-          )}
+        {/* Specialization Badge */}
+        <div className="flex flex-wrap gap-1">
+          <Badge variant="secondary" className="text-xs">
+            {lawyer.specialization}
+          </Badge>
         </div>
 
+        {lawyer.bio && (
+          <p className="text-sm text-muted-foreground line-clamp-2">{lawyer.bio}</p>
+        )}
+
         {/* Lawyer Details */}
-        <div className="space-y-3 text-sm">
+        <div className="space-y-2 text-sm">
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Clock className="h-4 w-4 flex-shrink-0" />
-            <span>{lawyer.experience} Yıl Deneyim</span>
+            <Clock className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="text-xs">{lawyer.experience} Yıl Deneyim</span>
           </div>
 
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Briefcase className="h-4 w-4 flex-shrink-0" />
-            <span>{lawyer.completed_cases} Tamamlanan Dava</span>
+            <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="text-xs">{lawyer.location}</span>
           </div>
 
           <div className="flex items-center gap-2 text-muted-foreground">
-            <MapPin className="h-4 w-4 flex-shrink-0" />
-            <span>{lawyer.location}</span>
+            <Scale className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="text-xs line-clamp-1">{lawyer.bar_association}</span>
           </div>
 
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Scale className="h-4 w-4 flex-shrink-0" />
-            <span>{lawyer.bar_association}</span>
+            <GraduationCap className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="text-xs line-clamp-1">{lawyer.university}</span>
           </div>
 
           <div className="flex items-center gap-2 text-muted-foreground">
-            <GraduationCap className="h-4 w-4 flex-shrink-0" />
-            <span className="line-clamp-1">{lawyer.university}</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <ConsultationIcon className="h-4 w-4 flex-shrink-0" />
-            <span>{consultationType.label}</span>
+            <ConsultationIcon className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="text-xs">{consultationType.label}</span>
           </div>
         </div>
 
@@ -452,10 +449,6 @@ export function AppointmentScheduler({
             <p className="text-sm text-muted-foreground">Müsait saatleri görmek için<br />bir tarih seçin</p>
           </div>
         )}
-
-        <div className="pt-4 mt-auto border-t border-border">
-          <p className="text-xs text-muted-foreground text-right">powered by Avukatımdan</p>
-        </div>
       </div>
     </div>
   )
