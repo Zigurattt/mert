@@ -64,8 +64,8 @@
     --highlight: 0 0% 45%;
     --highlight-foreground: 0 0% 95%;
     
-    /* Hero accent - eye-catching cyan/teal */
-    --hero-accent: 180 70% 50%;
+    /* Hero accent - readable dark gray on black background */
+    --hero-accent: 0 0% 60%;
   }
 
   .dark {
@@ -110,7 +110,7 @@
     --highlight: 0 0% 45%;
     --highlight-foreground: 0 0% 95%;
     
-    --hero-accent: 180 70% 50%;
+    --hero-accent: 0 0% 60%;
   }
 
   * {
