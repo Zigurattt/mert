@@ -164,7 +164,7 @@ export function TextEffect({
   let segments: string[];
 
   if (per === 'line') {
-    segments = children.split('\n');
+    segments = children.split(/\n/);
   } else if (per === 'word') {
     segments = children.split(/(\s+)/);
   } else {
