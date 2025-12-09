@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -42,7 +43,7 @@ import { AppointmentCardSkeleton } from "@/components/ui/card-skeleton";
 import ClientCalendar from "@/components/ClientCalendar";
 
 const ClientDashboard = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("case-listings");
   const [showCancellation, setShowCancellation] = useState<number | null>(null);
@@ -55,6 +56,16 @@ const ClientDashboard = () => {
   const [clientName, setClientName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingAppointments, setIsLoadingAppointments] = useState(false);
+
+  // Redirect to auth if not logged in
+  if (!authLoading && !user) {
+    return <Navigate to="/giris-yap" replace />;
+  }
+
+  // Check if user is a lawyer - redirect to lawyer dashboard
+  if (!authLoading && user && user.user_metadata?.user_type === 'lawyer') {
+    return <Navigate to="/avukat-dashboard" replace />;
+  }
 
   useEffect(() => {
     if (user) {
@@ -71,15 +82,36 @@ const ClientDashboard = () => {
   const fetchClientProfile = async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase
+      // Try to get existing client profile
+      let { data, error } = await supabase
         .from('clients')
         .select('id, name')
         .eq('user_id', user?.id)
-        .single();
+        .maybeSingle();
 
-      if (error) throw error;
-      setClientId(data.id);
-      setClientName(data.name);
+      // If no client profile exists, create one
+      if (!data && user) {
+        const userName = user.user_metadata?.name || user.email?.split('@')[0] || 'Müvekkil';
+        const { data: newClient, error: createError } = await supabase
+          .from('clients')
+          .insert({
+            user_id: user.id,
+            name: userName,
+            email: user.email || '',
+            phone: user.user_metadata?.phone || null
+          })
+          .select('id, name')
+          .single();
+
+        if (!createError && newClient) {
+          data = newClient;
+        }
+      }
+
+      if (data) {
+        setClientId(data.id);
+        setClientName(data.name);
+      }
     } catch (error) {
       console.error('Error fetching client profile:', error);
     } finally {
