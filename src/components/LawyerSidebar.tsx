@@ -12,7 +12,9 @@ import {
   Clock
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 
 interface LawyerSidebarProps {
   activeTab: string;
@@ -21,7 +23,26 @@ interface LawyerSidebarProps {
 
 export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
   const { signOut } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [open, setOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast({
+        title: "Başarıyla çıkış yapıldı",
+        description: "Tekrar görüşmek üzere!",
+      });
+      navigate('/', { replace: true });
+    } catch (error) {
+      toast({
+        title: "Hata",
+        description: "Çıkış yapılırken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const links = [
     {
@@ -70,7 +91,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       label: "Çıkış Yap",
       href: "#",
       icon: <LogOut className="text-white h-5 w-5 flex-shrink-0" />,
-      action: () => signOut()
+      action: handleSignOut
     },
   ];
 
