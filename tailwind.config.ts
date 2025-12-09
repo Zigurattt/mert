@@ -18,9 +18,10 @@ export default {
 			}
 		},
 		extend: {
-			fontFamily: {
+		fontFamily: {
 				sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
 				bodoni: ['Bodoni Moda SC', 'serif'],
+				'dm-serif': ['DM Serif Text', 'serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',

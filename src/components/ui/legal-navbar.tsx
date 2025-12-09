@@ -172,7 +172,7 @@ const LegalNavbar = ({
           <div className="flex items-center gap-6">
             <Link to={logo.url} className="flex items-center gap-2 group">
               <Scale className="w-7 h-7 text-foreground group-hover:scale-110 transition-transform duration-300" />
-              <span className="text-xl font-semibold text-foreground font-bodoni tracking-wide">
+              <span className="text-xl font-normal text-foreground font-dm-serif tracking-wide">
                 {logo.title}
               </span>
             </Link>
@@ -206,7 +206,7 @@ const LegalNavbar = ({
           <div className="flex items-center justify-between">
             <Link to={logo.url} className="flex items-center gap-2 group">
               <Scale className="w-7 h-7 text-foreground" />
-              <span className="text-xl font-semibold text-foreground font-bodoni tracking-wide">
+              <span className="text-xl font-normal text-foreground font-dm-serif tracking-wide">
                 {logo.title}
               </span>
             </Link>
@@ -221,7 +221,7 @@ const LegalNavbar = ({
                   <SheetTitle>
                     <Link to={logo.url} className="flex items-center gap-2">
                       <Scale className="w-7 h-7 text-foreground" />
-                      <span className="text-xl font-semibold text-foreground font-bodoni tracking-wide">
+                      <span className="text-xl font-normal text-foreground font-dm-serif tracking-wide">
                         {logo.title}
                       </span>
                     </Link>
