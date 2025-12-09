@@ -69,7 +69,7 @@ const LawyerSearch: React.FC = () => {
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [lawyerServices, setLawyerServices] = useState<{ name: string; price: number }[]>([]);
+  const [lawyerServices, setLawyerServices] = useState<{ name: string; price: number }[]>([{ name: "Danışmanlık", price: 2000 }]);
   const { toast } = useToast();
   const { user } = useAuth();
 

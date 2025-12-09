@@ -75,14 +75,25 @@ export function AppointmentScheduler({
   isLoading = false,
 }: AppointmentSchedulerProps) {
   const now = new Date()
+  
+  // Ensure services is never empty - use defaultServices as fallback
+  const safeServices = services && services.length > 0 ? services : defaultServices
+  
   const [currentMonth, setCurrentMonth] = useState(externalMonth || now)
   const [selectedDate, setSelectedDate] = useState<number | null>(null)
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
   const [selectedSlotId, setSelectedSlotId] = useState<string | undefined>()
-  const [selectedService, setSelectedService] = useState(services[0])
+  const [selectedService, setSelectedService] = useState(safeServices[0])
   const [timeFormat, setTimeFormat] = useState<"12h" | "24h">("24h")
   const [notes, setNotes] = useState("")
   const [showConfirmation, setShowConfirmation] = useState(false)
+  
+  // Update selectedService when services change
+  useEffect(() => {
+    if (safeServices.length > 0 && (!selectedService || !safeServices.find(s => s.name === selectedService.name))) {
+      setSelectedService(safeServices[0])
+    }
+  }, [safeServices])
 
   const monthNames = [
     "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
@@ -266,13 +277,13 @@ export function AppointmentScheduler({
         <div className="space-y-2 pt-2 border-t border-border">
           <label className="text-sm font-medium text-foreground">Hizmet Seçin</label>
           <div className="grid gap-2">
-            {services.map((service) => (
+            {safeServices.map((service) => (
               <button
                 key={service.name}
                 onClick={() => setSelectedService(service)}
                 className={cn(
                   "flex items-center justify-between p-3 rounded-lg border transition-all text-sm",
-                  selectedService.name === service.name
+                  selectedService?.name === service.name
                     ? "border-primary bg-primary/10 text-foreground"
                     : "border-border hover:border-primary/50 hover:bg-muted/50 text-foreground"
                 )}
@@ -427,7 +438,7 @@ export function AppointmentScheduler({
             )}
 
             {/* Confirm Button */}
-            {selectedTime && (
+            {selectedTime && selectedService && (
               <div className="mt-4 pt-4 border-t border-border">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm text-muted-foreground">Toplam Ücret</span>
