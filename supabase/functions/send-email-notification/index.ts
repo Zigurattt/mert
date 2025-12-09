@@ -12,7 +12,7 @@ const corsHeaders = {
 interface EmailRequest {
   to: string;
   subject: string;
-  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "application_status" | "profile_approved" | "general";
+  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "appointment_cancelled" | "appointment_cancelled_lawyer" | "application_status" | "profile_approved" | "general";
   data: any;
 }
 
@@ -121,6 +121,54 @@ const getEmailTemplate = (template: string, data: any) => {
               <p><strong>📍 Tür:</strong> ${data.consultationType === 'online' ? '💻 Online Görüşme' : '🏢 Ofis Görüşmesi'}</p>
               ${data.meetLink ? `<p><strong>🔗 Görüşme Linki:</strong> <a href="${data.meetLink}">${data.meetLink}</a></p>` : ''}
             </div>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "appointment_cancelled":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header" style="background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);">
+            <h1>❌ Randevu İptal Edildi</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.clientName}</strong>,</p>
+            <p>Aşağıdaki randevunuz iptal edilmiştir:</p>
+            <div class="info-box" style="border-left: 4px solid #dc2626;">
+              <p><strong>👨‍⚖️ Avukat:</strong> ${data.lawyerName}</p>
+              <p><strong>📅 Tarih:</strong> ${data.appointmentDate}</p>
+              <p><strong>🕐 Saat:</strong> ${data.appointmentTime}</p>
+              ${data.reason ? `<p><strong>📝 İptal Sebebi:</strong> ${data.reason}</p>` : ''}
+              ${data.cancelledBy ? `<p><strong>👤 İptal Eden:</strong> ${data.cancelledBy}</p>` : ''}
+            </div>
+            <p>Yeni bir randevu almak için platformumuzu ziyaret edebilirsiniz.</p>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "appointment_cancelled_lawyer":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header" style="background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);">
+            <h1>❌ Randevu İptal Bildirimi</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.lawyerName}</strong>,</p>
+            <p>Aşağıdaki randevunuz iptal edilmiştir:</p>
+            <div class="info-box" style="border-left: 4px solid #dc2626;">
+              <p><strong>👤 Müvekkil:</strong> ${data.clientName}</p>
+              <p><strong>📅 Tarih:</strong> ${data.appointmentDate}</p>
+              <p><strong>🕐 Saat:</strong> ${data.appointmentTime}</p>
+              ${data.reason ? `<p><strong>📝 İptal Sebebi:</strong> ${data.reason}</p>` : ''}
+              ${data.cancelledBy ? `<p><strong>👤 İptal Eden:</strong> ${data.cancelledBy}</p>` : ''}
+            </div>
+            <p>Bu zaman dilimi müsaitlik takvimize geri eklenmiştir.</p>
             <div class="footer">
               <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
             </div>

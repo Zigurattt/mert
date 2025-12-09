@@ -39,6 +39,7 @@ import CaseApplications from "@/components/CaseApplications";
 import { NotificationSystem, CaseTracker, PaymentIntegration } from "@/components/DashboardExtensions";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { AppointmentCardSkeleton } from "@/components/ui/card-skeleton";
+import ClientCalendar from "@/components/ClientCalendar";
 
 const ClientDashboard = () => {
   const { user } = useAuth();
@@ -213,10 +214,11 @@ const ClientDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-8">
+          <TabsList className="grid w-full grid-cols-9">
             <TabsTrigger value="case-listings">Dava İlanlarım</TabsTrigger>
             <TabsTrigger value="caseListing">İlan Oluştur</TabsTrigger>
             <TabsTrigger value="applications">Başvurular</TabsTrigger>
+            <TabsTrigger value="calendar">Takvim</TabsTrigger>
             <TabsTrigger value="notifications">Bildirimler</TabsTrigger>
             <TabsTrigger value="case-tracker">Dava Takip</TabsTrigger>
             <TabsTrigger value="payments">Ödemeler</TabsTrigger>
@@ -234,6 +236,10 @@ const ClientDashboard = () => {
 
           <TabsContent value="applications" className="mt-6">
             <CaseApplications />
+          </TabsContent>
+
+          <TabsContent value="calendar" className="mt-6">
+            <ClientCalendar />
           </TabsContent>
 
           <TabsContent value="notifications" className="mt-6">
@@ -550,18 +556,24 @@ const ClientDashboard = () => {
       {/* Modals */}
       {showCancellation && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <AppointmentCancellation
-            appointmentId={showCancellation}
-            lawyerName={appointments.find(a => a.id === showCancellation)?.lawyers?.name || ""}
-            appointmentDate={(appointments.find(a => a.id === showCancellation) ? 
-              `${format(parseISO(appointments.find(a => a.id === showCancellation)!.appointment_date), 'dd MMMM yyyy', { locale: tr })} - ${appointments.find(a => a.id === showCancellation)!.start_time.slice(0, 5)}` 
-              : "")}
-            onCancel={() => {
-              // Handle cancellation logic
-              console.log("Appointment cancelled");
-            }}
-            onClose={() => setShowCancellation(null)}
-          />
+          {(() => {
+            const appointment = appointments.find(a => a.id === showCancellation);
+            return appointment ? (
+              <AppointmentCancellation
+                appointmentId={String(showCancellation)}
+                lawyerName={appointment.lawyers?.name || ""}
+                lawyerId={appointment.lawyer_id}
+                clientName={clientName}
+                clientEmail={user?.email || ""}
+                appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', { locale: tr })}
+                appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
+                onCancel={() => {
+                  fetchAppointments();
+                }}
+                onClose={() => setShowCancellation(null)}
+              />
+            ) : null;
+          })()}
         </div>
       )}
 
