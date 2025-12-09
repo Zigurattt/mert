@@ -17,7 +17,7 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
-import { LawyerAvailability } from "@/components/LawyerAvailability";
+import { LawyerAvailabilityManager } from "@/components/LawyerAvailabilityManager";
 import { LawyerProfileForm } from "@/components/LawyerProfileForm";
 import LawyerServicesManager from "@/components/LawyerServicesManager";
 import LawyerAppointmentsManager from "@/components/LawyerAppointmentsManager";
@@ -410,6 +410,12 @@ const LawyerDashboard = () => {
           {activeTab === "appointments" && (
             <div className="mt-6">
               <LawyerAppointmentsManager />
+            </div>
+          )}
+
+          {activeTab === "availability" && (
+            <div className="mt-6">
+              <LawyerAvailabilityManager />
             </div>
           )}
 
