@@ -51,9 +51,9 @@ const LawyerDashboard = () => {
         .from('lawyers')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
-      if (lawyerError) {
+      if (lawyerError || !lawyerProfile) {
         console.log('Lawyer profile not found, user needs to complete profile');
         setLawyerData(null);
       } else {
@@ -94,7 +94,7 @@ const LawyerDashboard = () => {
     }
   }, [user]);
 
-  // Redirect to auth if not logged in
+  // Redirect to auth if not logged in - AFTER all hooks
   if (!loading && !user) {
     return <Navigate to="/giris-yap" replace />;
   }

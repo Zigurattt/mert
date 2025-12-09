@@ -57,28 +57,6 @@ const ClientDashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingAppointments, setIsLoadingAppointments] = useState(false);
 
-  // Redirect to auth if not logged in
-  if (!authLoading && !user) {
-    return <Navigate to="/giris-yap" replace />;
-  }
-
-  // Check if user is a lawyer - redirect to lawyer dashboard
-  if (!authLoading && user && user.user_metadata?.user_type === 'lawyer') {
-    return <Navigate to="/avukat-dashboard" replace />;
-  }
-
-  useEffect(() => {
-    if (user) {
-      fetchClientProfile();
-    }
-  }, [user]);
-
-  useEffect(() => {
-    if (clientId) {
-      fetchAppointments();
-    }
-  }, [clientId]);
-
   const fetchClientProfile = async () => {
     setIsLoading(true);
     try {
@@ -148,6 +126,29 @@ const ClientDashboard = () => {
       setIsLoadingAppointments(false);
     }
   };
+
+  useEffect(() => {
+    if (user) {
+      fetchClientProfile();
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (clientId) {
+      fetchAppointments();
+    }
+  }, [clientId]);
+
+  // Redirect to auth if not logged in
+  if (!authLoading && !user) {
+    return <Navigate to="/giris-yap" replace />;
+  }
+
+  // Check if user is a lawyer - redirect to lawyer dashboard
+  if (!authLoading && user && user.user_metadata?.user_type === 'lawyer') {
+    return <Navigate to="/avukat-dashboard" replace />;
+  }
+
 
   const mockData = {
     profile: {
