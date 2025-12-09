@@ -180,30 +180,61 @@ const LawyerAppointmentsManager: React.FC = () => {
 
       if (error) throw error;
 
-      // Send email notification to client if confirmed
+      // Send email notifications when confirmed
       if (newStatus === 'confirmed' && appointment.clients) {
         try {
+          // Get client's user_id and email
           const { data: clientData } = await supabase
             .from('clients')
-            .select('user_id')
+            .select('user_id, email, name')
             .eq('id', appointment.client_id)
             .single();
 
-          if (clientData) {
-            const { data: userData } = await supabase.auth.admin.getUserById(clientData.user_id);
-            
-            if (userData.user?.email) {
+          const appointmentDate = format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', { locale: tr });
+          const appointmentTime = `${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`;
+
+          // Send email to client
+          if (clientData?.email) {
+            await supabase.functions.invoke('send-email-notification', {
+              body: {
+                to: clientData.email,
+                subject: 'Randevunuz Onaylandı - AvukatımDan',
+                template: 'appointment_confirmed',
+                data: {
+                  clientName: clientData.name,
+                  lawyerName: lawyerName,
+                  appointmentDate: appointmentDate,
+                  appointmentTime: appointmentTime,
+                  meetLink: appointment.meet_link,
+                  consultationType: appointment.consultation_type
+                }
+              }
+            });
+          }
+
+          // Send email to lawyer (self notification)
+          const { data: lawyerData } = await supabase
+            .from('lawyers')
+            .select('user_id')
+            .eq('id', appointment.lawyer_id)
+            .single();
+
+          if (lawyerData) {
+            const { data: { user: lawyerUser } } = await supabase.auth.getUser();
+            if (lawyerUser?.email) {
               await supabase.functions.invoke('send-email-notification', {
                 body: {
-                  to: userData.user.email,
-                  subject: 'Randevunuz Onaylandı',
-                  template: 'appointment_confirmed',
+                  to: lawyerUser.email,
+                  subject: 'Randevu Onaylandı - AvukatımDan',
+                  template: 'appointment_confirmed_lawyer',
                   data: {
-                    clientName: appointment.clients.name,
                     lawyerName: lawyerName,
-                    appointmentDate: format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', { locale: tr }),
-                    appointmentTime: `${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`,
-                    meetLink: appointment.meet_link
+                    clientName: clientData?.name || 'Müvekkil',
+                    appointmentDate: appointmentDate,
+                    appointmentTime: appointmentTime,
+                    meetLink: appointment.meet_link,
+                    consultationType: appointment.consultation_type,
+                    price: appointment.price
                   }
                 }
               });

@@ -12,59 +12,177 @@ const corsHeaders = {
 interface EmailRequest {
   to: string;
   subject: string;
-  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "application_status" | "profile_approved" | "general";
+  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "application_status" | "profile_approved" | "general";
   data: any;
 }
 
 const getEmailTemplate = (template: string, data: any) => {
+  const baseStyle = `
+    <style>
+      body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+      .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+      .header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+      .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 10px 10px; }
+      .info-box { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #3b82f6; }
+      .button { display: inline-block; background: #3b82f6; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; margin-top: 20px; }
+      .footer { text-align: center; margin-top: 30px; color: #666; font-size: 14px; }
+    </style>
+  `;
+
   switch (template) {
     case "appointment_request":
       return `
-        <h1>Yeni Randevu Talebi</h1>
-        <p>Sayın ${data.lawyerName},</p>
-        <p>${data.clientName} adlı müvekkil ${data.appointmentDate} tarihinde saat ${data.appointmentTime}'da ${data.consultationType === 'online' ? 'online' : 'ofis'} randevusu talep etti.</p>
-        ${data.notes ? `<p>Not: ${data.notes}</p>` : ''}
-        <p>Ücret: ${data.price} TL</p>
-        <p>Lütfen panelinizden randevuyu onaylayın veya reddedin.</p>
-        <p>İyi günler dileriz.</p>
+        ${baseStyle}
+        <div class="container">
+          <div class="header">
+            <h1>📅 Yeni Randevu Talebi</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.lawyerName}</strong>,</p>
+            <p>Yeni bir randevu talebiniz var!</p>
+            <div class="info-box">
+              <p><strong>👤 Müvekkil:</strong> ${data.clientName}</p>
+              <p><strong>📅 Tarih:</strong> ${data.appointmentDate}</p>
+              <p><strong>🕐 Saat:</strong> ${data.appointmentTime}</p>
+              <p><strong>📍 Tür:</strong> ${data.consultationType === 'online' ? '💻 Online Görüşme' : '🏢 Ofis Görüşmesi'}</p>
+              <p><strong>💰 Ücret:</strong> ${data.price} TL</p>
+              ${data.notes ? `<p><strong>📝 Not:</strong> ${data.notes}</p>` : ''}
+            </div>
+            <p>Lütfen panelinizden randevuyu onaylayın veya reddedin.</p>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
       `;
     case "appointment_confirmed":
       return `
-        <h1>Randevunuz Onaylandı</h1>
-        <p>Sayın ${data.clientName},</p>
-        <p>${data.lawyerName} ile ${data.appointmentDate} tarihinde saat ${data.appointmentTime}'daki randevunuz onaylandı.</p>
-        <p>Lütfen ödemeyi tamamlayarak randevunuzu kesinleştirin.</p>
-        ${data.meetLink ? `<p>Görüşme linki: <a href="${data.meetLink}">${data.meetLink}</a></p>` : ''}
-        <p>İyi günler dileriz.</p>
+        ${baseStyle}
+        <div class="container">
+          <div class="header">
+            <h1>✅ Randevunuz Onaylandı!</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.clientName}</strong>,</p>
+            <p>Randevunuz başarıyla onaylanmıştır!</p>
+            <div class="info-box">
+              <p><strong>👨‍⚖️ Avukat:</strong> ${data.lawyerName}</p>
+              <p><strong>📅 Tarih:</strong> ${data.appointmentDate}</p>
+              <p><strong>🕐 Saat:</strong> ${data.appointmentTime}</p>
+              <p><strong>📍 Tür:</strong> ${data.consultationType === 'online' ? '💻 Online Görüşme' : '🏢 Ofis Görüşmesi'}</p>
+              ${data.meetLink ? `<p><strong>🔗 Görüşme Linki:</strong> <a href="${data.meetLink}">${data.meetLink}</a></p>` : ''}
+            </div>
+            <p>Lütfen ödemeyi tamamlayarak randevunuzu kesinleştirin.</p>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "appointment_confirmed_lawyer":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header">
+            <h1>📋 Randevu Onay Bildirimi</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.lawyerName}</strong>,</p>
+            <p>Aşağıdaki randevuyu onayladınız:</p>
+            <div class="info-box">
+              <p><strong>👤 Müvekkil:</strong> ${data.clientName}</p>
+              <p><strong>📅 Tarih:</strong> ${data.appointmentDate}</p>
+              <p><strong>🕐 Saat:</strong> ${data.appointmentTime}</p>
+              <p><strong>📍 Tür:</strong> ${data.consultationType === 'online' ? '💻 Online Görüşme' : '🏢 Ofis Görüşmesi'}</p>
+              <p><strong>💰 Ücret:</strong> ${data.price} TL</p>
+              ${data.meetLink ? `<p><strong>🔗 Görüşme Linki:</strong> <a href="${data.meetLink}">${data.meetLink}</a></p>` : ''}
+            </div>
+            <p>Müvekkilinize ödeme bildirimi gönderildi.</p>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
       `;
     case "appointment_reminder":
       return `
-        <h1>Randevu Hatırlatması</h1>
-        <p>Sayın ${data.clientName},</p>
-        <p>${data.appointmentDate} tarihinde saat ${data.appointmentTime}'da ${data.lawyerName} ile randevunuz bulunmaktadır.</p>
-        <p>Randevu türü: ${data.consultationType}</p>
-        ${data.meetLink ? `<p>Görüşme linki: <a href="${data.meetLink}">${data.meetLink}</a></p>` : ''}
-        <p>İyi günler dileriz.</p>
+        ${baseStyle}
+        <div class="container">
+          <div class="header">
+            <h1>⏰ Randevu Hatırlatması</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.clientName}</strong>,</p>
+            <p>Yaklaşan randevunuzu hatırlatmak isteriz:</p>
+            <div class="info-box">
+              <p><strong>👨‍⚖️ Avukat:</strong> ${data.lawyerName}</p>
+              <p><strong>📅 Tarih:</strong> ${data.appointmentDate}</p>
+              <p><strong>🕐 Saat:</strong> ${data.appointmentTime}</p>
+              <p><strong>📍 Tür:</strong> ${data.consultationType === 'online' ? '💻 Online Görüşme' : '🏢 Ofis Görüşmesi'}</p>
+              ${data.meetLink ? `<p><strong>🔗 Görüşme Linki:</strong> <a href="${data.meetLink}">${data.meetLink}</a></p>` : ''}
+            </div>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
       `;
     case "application_status":
       return `
-        <h1>Başvuru Durumu Güncellemesi</h1>
-        <p>Sayın ${data.lawyerName},</p>
-        <p>"${data.caseTitle}" başlıklı davaya yaptığınız başvuru ${data.status === 'accepted' ? 'kabul edildi' : 'reddedildi'}.</p>
-        ${data.message ? `<p>Mesaj: ${data.message}</p>` : ''}
-        <p>İyi günler dileriz.</p>
+        ${baseStyle}
+        <div class="container">
+          <div class="header">
+            <h1>${data.status === 'accepted' ? '✅' : '❌'} Başvuru Durumu</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.lawyerName}</strong>,</p>
+            <div class="info-box">
+              <p><strong>📋 Dava:</strong> ${data.caseTitle}</p>
+              <p><strong>📌 Durum:</strong> ${data.status === 'accepted' ? 'Kabul Edildi ✅' : 'Reddedildi ❌'}</p>
+              ${data.message ? `<p><strong>💬 Mesaj:</strong> ${data.message}</p>` : ''}
+            </div>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
       `;
     case "profile_approved":
       return `
-        <h1>Profil Onaylandı</h1>
-        <p>Sayın ${data.lawyerName},</p>
-        <p>Avukat profiliniz sistem yöneticileri tarafından onaylanmıştır. Artık müvekkillere hizmet verebilirsiniz.</p>
-        <p>Başarılar dileriz.</p>
+        ${baseStyle}
+        <div class="container">
+          <div class="header">
+            <h1>🎉 Profiliniz Onaylandı!</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.lawyerName}</strong>,</p>
+            <p>Tebrikler! Avukat profiliniz sistem yöneticileri tarafından onaylanmıştır.</p>
+            <div class="info-box">
+              <p>✅ Artık müvekkillere hizmet verebilirsiniz</p>
+              <p>✅ Randevu taleplerini kabul edebilirsiniz</p>
+              <p>✅ Dava başvurularını değerlendirebilirsiniz</p>
+            </div>
+            <p>Başarılar dileriz!</p>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
       `;
     default:
       return `
-        <h1>${data.title || 'Bilgilendirme'}</h1>
-        <p>${data.message}</p>
+        ${baseStyle}
+        <div class="container">
+          <div class="header">
+            <h1>${data.title || '📬 Bilgilendirme'}</h1>
+          </div>
+          <div class="content">
+            <p>${data.message}</p>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
       `;
   }
 };
