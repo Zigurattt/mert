@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import AnimatedText from "@/components/ui/animated-text";
+import { HowItWorks } from "@/components/ui/how-it-works";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -82,6 +83,11 @@ const Home = () => {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* How It Works Section */}
+        <section className="relative">
+          <HowItWorks />
         </section>
 
         {/* Platform Tabs */}
