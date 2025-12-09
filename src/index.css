@@ -63,6 +63,9 @@
     /* Highlight color - dark gray for formerly yellow elements */
     --highlight: 0 0% 45%;
     --highlight-foreground: 0 0% 95%;
+    
+    /* Hero accent - eye-catching cyan/teal */
+    --hero-accent: 180 70% 50%;
   }
 
   .dark {
@@ -106,6 +109,8 @@
     
     --highlight: 0 0% 45%;
     --highlight-foreground: 0 0% 95%;
+    
+    --hero-accent: 180 70% 50%;
   }
 
   * {

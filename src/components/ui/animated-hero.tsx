@@ -36,7 +36,7 @@ function AnimatedHero() {
                 {titles.map((title, index) => (
                   <span
                     key={index}
-                    className={`absolute font-semibold text-muted-foreground transition-all duration-500 ${
+                    className={`absolute font-semibold text-hero-accent transition-all duration-500 ${
                       titleNumber === index
                         ? 'opacity-100 translate-y-0'
                         : titleNumber > index 
@@ -48,7 +48,7 @@ function AnimatedHero() {
                   </span>
                 ))}
               </span>
-              <span className="text-foreground">avukat ağı</span>
+              <span className="text-foreground uppercase">AVUKAT AĞI</span>
             </h1>
 
             <p 

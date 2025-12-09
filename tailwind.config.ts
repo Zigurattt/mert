@@ -20,6 +20,7 @@ export default {
 		extend: {
 			fontFamily: {
 				sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+				bodoni: ['Bodoni Moda SC', 'serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',
@@ -73,6 +74,7 @@ export default {
 					DEFAULT: 'hsl(var(--highlight))',
 					foreground: 'hsl(var(--highlight-foreground))'
 				},
+				'hero-accent': 'hsl(var(--hero-accent))',
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
