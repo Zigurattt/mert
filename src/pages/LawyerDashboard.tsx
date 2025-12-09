@@ -99,8 +99,12 @@ const LawyerDashboard = () => {
     return <Navigate to="/giris-yap" replace />;
   }
 
-  // Check if user is a lawyer
+  // Check if user is a lawyer by user_type metadata
   if (!loading && user && user.user_metadata?.user_type !== 'lawyer') {
+    // If user is client, redirect to client dashboard
+    if (user.user_metadata?.user_type === 'client') {
+      return <Navigate to="/musvekkil-dashboard" replace />;
+    }
     return <Navigate to="/" replace />;
   }
 

@@ -184,30 +184,47 @@ const Auth = () => {
           return;
         }
 
-        // Check if user is a lawyer
-        const { data: lawyerData } = await supabase
-          .from('lawyers')
-          .select('id')
-          .eq('user_id', user.id)
-          .maybeSingle();
+        // First check user_type from metadata - this determines the intended role
+        const userType = user.user_metadata?.user_type;
 
-        if (lawyerData) {
+        if (userType === 'lawyer') {
+          // User registered as lawyer - redirect to lawyer dashboard
+          // They may need to complete their profile there
           setRedirectPath('/avukat-dashboard');
           setCheckingRole(false);
           return;
         }
 
-        // Check if user is a client
-        const { data: clientData } = await supabase
-          .from('clients')
-          .select('id')
-          .eq('user_id', user.id)
-          .maybeSingle();
+        // Check if user is a client or create client profile
+        if (userType === 'client' || !userType) {
+          const { data: clientData } = await supabase
+            .from('clients')
+            .select('id')
+            .eq('user_id', user.id)
+            .maybeSingle();
 
-        if (clientData) {
-          setRedirectPath('/musvekkil-dashboard');
-          setCheckingRole(false);
-          return;
+          if (clientData) {
+            setRedirectPath('/musvekkil-dashboard');
+            setCheckingRole(false);
+            return;
+          }
+
+          // Create client profile if it doesn't exist
+          const userName = user.user_metadata?.name || user.email?.split('@')[0] || 'Müvekkil';
+          const { error: createError } = await supabase
+            .from('clients')
+            .insert({
+              user_id: user.id,
+              name: userName,
+              email: user.email || '',
+              phone: user.user_metadata?.phone || null
+            });
+
+          if (!createError) {
+            setRedirectPath('/musvekkil-dashboard');
+            setCheckingRole(false);
+            return;
+          }
         }
 
         // Default redirect if no role found - go to home
