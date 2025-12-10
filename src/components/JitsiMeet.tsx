@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, Video, Mic, MicOff, VideoOff, FileText, Download } from 'lucide-react';
+import { Loader2, FileText, Download, History, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { format } from 'date-fns';
+import { tr } from 'date-fns/locale';
+import { Json } from '@/integrations/supabase/types';
 
 interface JitsiMeetProps {
   appointmentId: string;
@@ -22,6 +25,16 @@ interface TranscriptEntry {
   timestamp: Date;
 }
 
+interface PastTranscript {
+  id: string;
+  room_name: string;
+  transcript_content: TranscriptEntry[];
+  started_at: string;
+  ended_at: string | null;
+  duration_seconds: number | null;
+  participants: string[];
+}
+
 declare global {
   interface Window {
     JitsiMeetExternalAPI: any;
@@ -36,8 +49,14 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   const [isRecording, setIsRecording] = useState(false);
   const [transcripts, setTranscripts] = useState<TranscriptEntry[]>([]);
   const [showTranscript, setShowTranscript] = useState(false);
+  const [showPastTranscripts, setShowPastTranscripts] = useState(false);
+  const [pastTranscripts, setPastTranscripts] = useState<PastTranscript[]>([]);
+  const [loadingPastTranscripts, setLoadingPastTranscripts] = useState(false);
   const [meetingDuration, setMeetingDuration] = useState(0);
+  const [currentTranscriptId, setCurrentTranscriptId] = useState<string | null>(null);
   const durationInterval = useRef<NodeJS.Timeout | null>(null);
+  const transcriptSaveInterval = useRef<NodeJS.Timeout | null>(null);
+  const meetingStartTime = useRef<Date | null>(null);
 
   const logEvent = async (eventType: 'join' | 'leave' | 'recording_start' | 'recording_stop', participantId: string, participantName: string) => {
     try {
@@ -65,8 +84,124 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const downloadTranscript = () => {
-    if (transcripts.length === 0) {
+  // Create new transcript record in database
+  const createTranscriptRecord = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('meeting_transcripts')
+        .insert({
+          appointment_id: appointmentId,
+          room_name: roomName,
+          transcript_content: [],
+          started_at: new Date().toISOString(),
+          participants: [displayName]
+        })
+        .select('id')
+        .single();
+
+      if (error) throw error;
+      setCurrentTranscriptId(data.id);
+      meetingStartTime.current = new Date();
+      return data.id;
+    } catch (error) {
+      console.error('Error creating transcript record:', error);
+      return null;
+    }
+  }, [appointmentId, roomName, displayName]);
+
+  // Save transcripts to database periodically
+  const saveTranscriptsToDb = useCallback(async () => {
+    if (!currentTranscriptId || transcripts.length === 0) return;
+
+    try {
+      const transcriptData = transcripts.map(t => ({
+        id: t.id,
+        speaker: t.speaker,
+        text: t.text,
+        timestamp: t.timestamp.toISOString()
+      }));
+
+      await supabase
+        .from('meeting_transcripts')
+        .update({
+          transcript_content: transcriptData as unknown as Json,
+          duration_seconds: meetingDuration
+        })
+        .eq('id', currentTranscriptId);
+    } catch (error) {
+      console.error('Error saving transcripts:', error);
+    }
+  }, [currentTranscriptId, transcripts, meetingDuration]);
+
+  // Finalize transcript when meeting ends
+  const finalizeTranscript = useCallback(async () => {
+    if (!currentTranscriptId) return;
+
+    try {
+      const transcriptData = transcripts.map(t => ({
+        id: t.id,
+        speaker: t.speaker,
+        text: t.text,
+        timestamp: t.timestamp.toISOString()
+      }));
+
+      await supabase
+        .from('meeting_transcripts')
+        .update({
+          transcript_content: transcriptData as unknown as Json,
+          ended_at: new Date().toISOString(),
+          duration_seconds: meetingDuration
+        })
+        .eq('id', currentTranscriptId);
+
+      toast({
+        title: "Transkript Kaydedildi",
+        description: "Görüşme transkripti veritabanına kaydedildi.",
+      });
+    } catch (error) {
+      console.error('Error finalizing transcript:', error);
+    }
+  }, [currentTranscriptId, transcripts, meetingDuration, toast]);
+
+  // Fetch past transcripts
+  const fetchPastTranscripts = useCallback(async () => {
+    setLoadingPastTranscripts(true);
+    try {
+      const { data, error } = await supabase
+        .from('meeting_transcripts')
+        .select('*')
+        .eq('appointment_id', appointmentId)
+        .order('started_at', { ascending: false });
+
+      if (error) throw error;
+
+      const formattedData: PastTranscript[] = (data || []).map(t => ({
+        id: t.id,
+        room_name: t.room_name,
+        transcript_content: Array.isArray(t.transcript_content) 
+          ? (t.transcript_content as any[]).map((entry: any) => ({
+              id: entry.id,
+              speaker: entry.speaker,
+              text: entry.text,
+              timestamp: new Date(entry.timestamp)
+            }))
+          : [],
+        started_at: t.started_at,
+        ended_at: t.ended_at,
+        duration_seconds: t.duration_seconds,
+        participants: t.participants || []
+      }));
+
+      setPastTranscripts(formattedData);
+    } catch (error) {
+      console.error('Error fetching past transcripts:', error);
+    } finally {
+      setLoadingPastTranscripts(false);
+    }
+  }, [appointmentId]);
+
+  const downloadTranscript = (transcriptEntries: TranscriptEntry[], transcriptRoomName?: string) => {
+    if (transcriptEntries.length === 0) {
       toast({
         title: "Transkript Boş",
         description: "Henüz transkript kaydı bulunmamaktadır.",
@@ -75,7 +210,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       return;
     }
 
-    const content = transcripts
+    const content = transcriptEntries
       .map(t => `[${t.timestamp.toLocaleTimeString('tr-TR')}] ${t.speaker}: ${t.text}`)
       .join('\n');
     
@@ -83,7 +218,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `transcript_${roomName}_${new Date().toISOString().split('T')[0]}.txt`;
+    a.download = `transcript_${transcriptRoomName || roomName}_${new Date().toISOString().split('T')[0]}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -96,12 +231,20 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   };
 
   useEffect(() => {
+    // Fetch past transcripts on mount
+    fetchPastTranscripts();
+  }, [fetchPastTranscripts]);
+
+  useEffect(() => {
     // Load Jitsi API script
     const script = document.createElement('script');
     script.src = 'https://meet.jit.si/external_api.js';
     script.async = true;
-    script.onload = () => {
+    script.onload = async () => {
       if (containerRef.current && window.JitsiMeetExternalAPI) {
+        // Create transcript record first
+        await createTranscriptRecord();
+
         const domain = 'meet.jit.si';
         const options = {
           roomName: roomName,
@@ -142,6 +285,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           setMeetingDuration(prev => prev + 1);
         }, 1000);
 
+        // Start transcript auto-save interval (every 30 seconds)
+        transcriptSaveInterval.current = setInterval(() => {
+          saveTranscriptsToDb();
+        }, 30000);
+
         // Event listeners
         apiRef.current.addListener('videoConferenceJoined', async (event: any) => {
           await logEvent('join', event.id, displayName);
@@ -153,11 +301,33 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
         apiRef.current.addListener('videoConferenceLeft', async () => {
           await logEvent('leave', 'self', displayName);
+          await finalizeTranscript();
           if (onClose) onClose();
         });
 
         apiRef.current.addListener('participantJoined', async (event: any) => {
           await logEvent('join', event.id, event.displayName || 'Unknown');
+          
+          // Update participants in transcript
+          if (currentTranscriptId && event.displayName) {
+            try {
+              const { data } = await supabase
+                .from('meeting_transcripts')
+                .select('participants')
+                .eq('id', currentTranscriptId)
+                .single();
+              
+              const currentParticipants = data?.participants || [];
+              if (!currentParticipants.includes(event.displayName)) {
+                await supabase
+                  .from('meeting_transcripts')
+                  .update({ participants: [...currentParticipants, event.displayName] })
+                  .eq('id', currentTranscriptId);
+              }
+            } catch (error) {
+              console.error('Error updating participants:', error);
+            }
+          }
         });
 
         apiRef.current.addListener('participantLeft', async (event: any) => {
@@ -173,19 +343,21 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           });
         });
 
-        // Transcript listener (simulated - Jitsi's real transcription requires additional setup)
+        // Transcript listener
         apiRef.current.addListener('transcriptionChunkReceived', (event: any) => {
           if (event.text) {
-            setTranscripts(prev => [...prev, {
+            const newEntry: TranscriptEntry = {
               id: Date.now().toString(),
-              speaker: event.participant?.name || 'Unknown',
+              speaker: event.participant?.name || displayName,
               text: event.text,
               timestamp: new Date()
-            }]);
+            };
+            setTranscripts(prev => [...prev, newEntry]);
           }
         });
 
-        apiRef.current.addListener('readyToClose', () => {
+        apiRef.current.addListener('readyToClose', async () => {
+          await finalizeTranscript();
           if (onClose) onClose();
         });
       }
@@ -197,6 +369,9 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       if (durationInterval.current) {
         clearInterval(durationInterval.current);
       }
+      if (transcriptSaveInterval.current) {
+        clearInterval(transcriptSaveInterval.current);
+      }
       if (apiRef.current) {
         apiRef.current.dispose();
       }
@@ -204,7 +379,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         script.parentNode.removeChild(script);
       }
     };
-  }, [appointmentId, roomName, displayName, userRole, onClose, toast]);
+  }, [appointmentId, roomName, displayName, userRole, onClose, toast, createTranscriptRecord, saveTranscriptsToDb, finalizeTranscript]);
 
   return (
     <div className="relative w-full space-y-4">
@@ -228,9 +403,17 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             Transkript
           </Button>
           <Button
+            variant={showPastTranscripts ? "default" : "outline"}
+            size="sm"
+            onClick={() => setShowPastTranscripts(!showPastTranscripts)}
+          >
+            <History className="h-4 w-4 mr-2" />
+            Geçmiş
+          </Button>
+          <Button
             variant="outline"
             size="sm"
-            onClick={downloadTranscript}
+            onClick={() => downloadTranscript(transcripts)}
             disabled={transcripts.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
@@ -239,7 +422,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         </div>
       </div>
 
-      {/* Transcript Panel */}
+      {/* Current Transcript Panel */}
       {showTranscript && (
         <Card>
           <CardContent className="p-4">
@@ -264,6 +447,38 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         </Card>
       )}
 
+      {/* Past Transcripts Panel */}
+      {showPastTranscripts && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Geçmiş Görüşme Transkriptleri</CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 pt-0">
+            {loadingPastTranscripts ? (
+              <div className="flex items-center justify-center py-4">
+                <Loader2 className="h-5 w-5 animate-spin" />
+              </div>
+            ) : pastTranscripts.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Henüz geçmiş transkript bulunmuyor.
+              </p>
+            ) : (
+              <ScrollArea className="h-48">
+                <div className="space-y-3">
+                  {pastTranscripts.map((pt) => (
+                    <PastTranscriptItem
+                      key={pt.id}
+                      transcript={pt}
+                      onDownload={() => downloadTranscript(pt.transcript_content, pt.room_name)}
+                    />
+                  ))}
+                </div>
+              </ScrollArea>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Video Container */}
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
@@ -271,6 +486,75 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         </div>
       )}
       <div ref={containerRef} className="w-full min-h-[500px] rounded-lg overflow-hidden" />
+    </div>
+  );
+};
+
+// Past transcript item component
+const PastTranscriptItem = ({ 
+  transcript, 
+  onDownload 
+}: { 
+  transcript: PastTranscript; 
+  onDownload: () => void;
+}) => {
+  const [expanded, setExpanded] = useState(false);
+
+  const formatDuration = (seconds: number | null) => {
+    if (!seconds) return "N/A";
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}dk ${secs}sn`;
+  };
+
+  return (
+    <div className="border rounded-lg p-3 space-y-2">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium">
+            {format(new Date(transcript.started_at), "d MMMM yyyy, HH:mm", { locale: tr })}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Süre: {formatDuration(transcript.duration_seconds)} • {transcript.participants.length} Katılımcı
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onDownload}
+            disabled={transcript.transcript_content.length === 0}
+          >
+            <Download className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </Button>
+        </div>
+      </div>
+      
+      {expanded && (
+        <div className="pt-2 border-t">
+          {transcript.transcript_content.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Transkript içeriği boş.</p>
+          ) : (
+            <ScrollArea className="h-32">
+              <div className="space-y-1">
+                {transcript.transcript_content.map((entry) => (
+                  <div key={entry.id} className="text-xs">
+                    <span className="font-medium">{entry.speaker}:</span>{" "}
+                    <span className="text-muted-foreground">{entry.text}</span>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,18 +1,20 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus } from "lucide-react";
+import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus, Search, X, Filter, Calendar } from "lucide-react";
 import { toast } from "sonner";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format, isAfter, isBefore, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
 import DocumentPreviewModal from "./DocumentPreviewModal";
 import { checkNotificationPermission } from "@/utils/pushNotifications";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Message {
   id: string;
@@ -56,7 +58,59 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Search and filter states
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
+  const [filterSender, setFilterSender] = useState<"all" | "me" | "other">("all");
+  const [filterDateFrom, setFilterDateFrom] = useState("");
+  const [filterDateTo, setFilterDateTo] = useState("");
+
   const COMMON_EMOJIS = ["👍", "❤️", "😊", "😂", "😮", "🙏"];
+
+  // Filtered messages based on search and filters
+  const filteredMessages = useMemo(() => {
+    return messages.filter((message) => {
+      // Search query filter
+      if (searchQuery && !message.content.toLowerCase().includes(searchQuery.toLowerCase())) {
+        return false;
+      }
+      
+      // Sender filter
+      if (filterSender === "me" && message.sender_id !== user?.id) {
+        return false;
+      }
+      if (filterSender === "other" && message.sender_id === user?.id) {
+        return false;
+      }
+      
+      // Date range filter
+      if (filterDateFrom) {
+        const messageDate = parseISO(message.created_at);
+        const fromDate = parseISO(filterDateFrom);
+        if (isBefore(messageDate, fromDate)) {
+          return false;
+        }
+      }
+      if (filterDateTo) {
+        const messageDate = parseISO(message.created_at);
+        const toDate = parseISO(filterDateTo + "T23:59:59");
+        if (isAfter(messageDate, toDate)) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+  }, [messages, searchQuery, filterSender, filterDateFrom, filterDateTo, user?.id]);
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setFilterSender("all");
+    setFilterDateFrom("");
+    setFilterDateTo("");
+  };
+
+  const hasActiveFilters = searchQuery || filterSender !== "all" || filterDateFrom || filterDateTo;
 
   const handleReaction = (messageId: string, emoji: string) => {
     if (!user) return;
@@ -489,18 +543,88 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   return (
     <>
       <Card className="flex flex-col h-[600px]">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-2 space-y-3">
           <div className="flex items-center justify-between">
             <CardTitle>Güvenli Mesajlaşma</CardTitle>
-            <Button
-              variant={showDocuments ? "default" : "outline"}
-              size="sm"
-              onClick={() => setShowDocuments(!showDocuments)}
-            >
-              <FileText className="h-4 w-4 mr-2" />
-              Belgeler ({documents.length})
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant={showSearch ? "default" : "outline"}
+                size="sm"
+                onClick={() => setShowSearch(!showSearch)}
+              >
+                <Search className="h-4 w-4" />
+              </Button>
+              <Button
+                variant={showDocuments ? "default" : "outline"}
+                size="sm"
+                onClick={() => setShowDocuments(!showDocuments)}
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Belgeler ({documents.length})
+              </Button>
+            </div>
           </div>
+          
+          {/* Search and Filter Bar */}
+          {showSearch && (
+            <div className="space-y-2 p-3 bg-muted/50 rounded-lg">
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Mesajlarda ara..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-9"
+                  />
+                </div>
+                {hasActiveFilters && (
+                  <Button variant="ghost" size="icon" onClick={clearFilters} title="Filtreleri temizle">
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              
+              <div className="flex flex-wrap gap-2">
+                <Select value={filterSender} onValueChange={(v: "all" | "me" | "other") => setFilterSender(v)}>
+                  <SelectTrigger className="w-[140px] h-8">
+                    <Filter className="h-3 w-3 mr-2" />
+                    <SelectValue placeholder="Gönderen" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tümü</SelectItem>
+                    <SelectItem value="me">Benim</SelectItem>
+                    <SelectItem value="other">Karşı Taraf</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <div className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3 text-muted-foreground" />
+                  <Input
+                    type="date"
+                    value={filterDateFrom}
+                    onChange={(e) => setFilterDateFrom(e.target.value)}
+                    className="w-[130px] h-8"
+                    placeholder="Başlangıç"
+                  />
+                  <span className="text-muted-foreground">-</span>
+                  <Input
+                    type="date"
+                    value={filterDateTo}
+                    onChange={(e) => setFilterDateTo(e.target.value)}
+                    className="w-[130px] h-8"
+                    placeholder="Bitiş"
+                  />
+                </div>
+              </div>
+              
+              {hasActiveFilters && (
+                <p className="text-xs text-muted-foreground">
+                  {filteredMessages.length} / {messages.length} mesaj gösteriliyor
+                </p>
+              )}
+            </div>
+          )}
         </CardHeader>
         <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
           {showDocuments ? (
@@ -569,14 +693,27 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
           ) : (
             <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
               <div className="space-y-4">
-                {messages.length === 0 ? (
+                {filteredMessages.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8">
-                    Henüz mesaj yok. İlk mesajı gönderin!
+                    {hasActiveFilters 
+                      ? "Filtrelere uygun mesaj bulunamadı." 
+                      : "Henüz mesaj yok. İlk mesajı gönderin!"}
                   </p>
                 ) : (
-                  messages.map((message) => {
+                  filteredMessages.map((message) => {
                     const reactions = messageReactions[message.id] || {};
                     const reactionEntries = Object.entries(reactions).filter(([_, users]) => users.length > 0);
+                    
+                    // Highlight search query in message
+                    const highlightText = (text: string) => {
+                      if (!searchQuery) return text;
+                      const parts = text.split(new RegExp(`(${searchQuery})`, 'gi'));
+                      return parts.map((part, i) => 
+                        part.toLowerCase() === searchQuery.toLowerCase() 
+                          ? <mark key={i} className="bg-yellow-500/30 rounded px-0.5">{part}</mark>
+                          : part
+                      );
+                    };
                     
                     return (
                       <div
@@ -598,7 +735,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                             <div className="flex items-start gap-2">
                               <User className="h-4 w-4 mt-1 flex-shrink-0" />
                               <div className="flex-1">
-                                <p className="text-sm break-words">{message.content}</p>
+                                <p className="text-sm break-words">{highlightText(message.content)}</p>
                                 <div
                                   className={`flex items-center gap-1 text-xs mt-1 ${
                                     message.sender_id === user?.id
