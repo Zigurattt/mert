@@ -827,6 +827,7 @@ export type Database = {
           created_at: string | null
           id: string
           is_read: boolean | null
+          reply_to_id: string | null
           sender_id: string
           updated_at: string | null
         }
@@ -836,6 +837,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_read?: boolean | null
+          reply_to_id?: string | null
           sender_id: string
           updated_at?: string | null
         }
@@ -845,6 +847,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_read?: boolean | null
+          reply_to_id?: string | null
           sender_id?: string
           updated_at?: string | null
         }
@@ -854,6 +857,13 @@ export type Database = {
             columns: ["appointment_id"]
             isOneToOne: false
             referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_reply_to_id_fkey"
+            columns: ["reply_to_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
             referencedColumns: ["id"]
           },
         ]

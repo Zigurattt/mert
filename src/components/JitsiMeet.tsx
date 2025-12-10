@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, FileText, Download, History, ChevronDown, ChevronUp } from 'lucide-react';
+import { Loader2, FileText, Download, History, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
+import jsPDF from 'jspdf';
 import { Json } from '@/integrations/supabase/types';
 
 interface JitsiMeetProps {
@@ -200,7 +201,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     }
   }, [appointmentId]);
 
-  const downloadTranscript = (transcriptEntries: TranscriptEntry[], transcriptRoomName?: string) => {
+  const downloadTranscript = (transcriptEntries: TranscriptEntry[], transcriptRoomName?: string, formatType: 'txt' | 'pdf' = 'txt') => {
     if (transcriptEntries.length === 0) {
       toast({
         title: "Transkript Boş",
@@ -210,24 +211,80 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       return;
     }
 
-    const content = transcriptEntries
-      .map(t => `[${t.timestamp.toLocaleTimeString('tr-TR')}] ${t.speaker}: ${t.text}`)
-      .join('\n');
-    
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `transcript_${transcriptRoomName || roomName}_${new Date().toISOString().split('T')[0]}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const filename = `transcript_${transcriptRoomName || roomName}_${new Date().toISOString().split('T')[0]}`;
 
-    toast({
-      title: "Transkript İndirildi",
-      description: "Görüşme transkripti başarıyla indirildi.",
-    });
+    if (formatType === 'pdf') {
+      // PDF download
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      const maxWidth = pageWidth - margin * 2;
+      let yPosition = 20;
+      const lineHeight = 7;
+
+      // Title
+      doc.setFontSize(16);
+      doc.text('Görüşme Transkripti', margin, yPosition);
+      yPosition += 10;
+
+      // Date
+      doc.setFontSize(10);
+      doc.text(`Tarih: ${new Date().toLocaleDateString('tr-TR')}`, margin, yPosition);
+      yPosition += 10;
+
+      // Room name
+      doc.text(`Oda: ${transcriptRoomName || roomName}`, margin, yPosition);
+      yPosition += 15;
+
+      // Transcript content
+      doc.setFontSize(10);
+      transcriptEntries.forEach((entry) => {
+        const timeStr = entry.timestamp.toLocaleTimeString('tr-TR');
+        const text = `[${timeStr}] ${entry.speaker}: ${entry.text}`;
+        
+        // Split text into lines that fit the page width
+        const lines = doc.splitTextToSize(text, maxWidth);
+        
+        lines.forEach((line: string) => {
+          // Check if we need a new page
+          if (yPosition > doc.internal.pageSize.getHeight() - 20) {
+            doc.addPage();
+            yPosition = 20;
+          }
+          doc.text(line, margin, yPosition);
+          yPosition += lineHeight;
+        });
+        
+        yPosition += 3; // Extra space between entries
+      });
+
+      doc.save(`${filename}.pdf`);
+
+      toast({
+        title: "PDF İndirildi",
+        description: "Transkript PDF olarak kaydedildi.",
+      });
+    } else {
+      // TXT download
+      const content = transcriptEntries
+        .map(t => `[${t.timestamp.toLocaleTimeString('tr-TR')}] ${t.speaker}: ${t.text}`)
+        .join('\n');
+      
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filename}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: "Transkript İndirildi",
+        description: "Görüşme transkripti başarıyla indirildi.",
+      });
+    }
   };
 
   useEffect(() => {
@@ -413,11 +470,22 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           <Button
             variant="outline"
             size="sm"
-            onClick={() => downloadTranscript(transcripts)}
+            onClick={() => downloadTranscript(transcripts, undefined, 'txt')}
             disabled={transcripts.length === 0}
+            title="TXT olarak indir"
           >
             <Download className="h-4 w-4 mr-2" />
-            İndir
+            TXT
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => downloadTranscript(transcripts, undefined, 'pdf')}
+            disabled={transcripts.length === 0}
+            title="PDF olarak indir"
+          >
+            <FileDown className="h-4 w-4 mr-2" />
+            PDF
           </Button>
         </div>
       </div>
@@ -469,7 +537,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
                     <PastTranscriptItem
                       key={pt.id}
                       transcript={pt}
-                      onDownload={() => downloadTranscript(pt.transcript_content, pt.room_name)}
+                      onDownload={(format) => downloadTranscript(pt.transcript_content, pt.room_name, format)}
                     />
                   ))}
                 </div>
@@ -496,7 +564,7 @@ const PastTranscriptItem = ({
   onDownload 
 }: { 
   transcript: PastTranscript; 
-  onDownload: () => void;
+  onDownload: (format: 'txt' | 'pdf') => void;
 }) => {
   const [expanded, setExpanded] = useState(false);
 
@@ -522,8 +590,18 @@ const PastTranscriptItem = ({
           <Button
             variant="ghost"
             size="sm"
-            onClick={onDownload}
+            onClick={() => onDownload('txt')}
             disabled={transcript.transcript_content.length === 0}
+            title="TXT"
+          >
+            <Download className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onDownload('pdf')}
+            disabled={transcript.transcript_content.length === 0}
+            title="PDF"
           >
             <Download className="h-4 w-4" />
           </Button>
