@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus, Search, X, Filter, Calendar, Reply, CornerDownRight } from "lucide-react";
+import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus, Search, X, Filter, Calendar, Reply, CornerDownRight, Pencil, MoreVertical } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow, format, isAfter, isBefore, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -15,6 +15,10 @@ import DocumentPreviewModal from "./DocumentPreviewModal";
 import { checkNotificationPermission } from "@/utils/pushNotifications";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { VoiceRecorder } from "./VoiceRecorder";
+import { InlineAttachment } from "./InlineAttachment";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 interface Message {
   id: string;
@@ -25,6 +29,11 @@ interface Message {
   created_at: string;
   updated_at?: string;
   reply_to_id?: string | null;
+  edited_at?: string | null;
+  is_deleted?: boolean;
+  attachment_url?: string | null;
+  attachment_type?: string | null;
+  attachment_name?: string | null;
 }
 
 interface SharedDocument {
@@ -57,8 +66,12 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [previewDocument, setPreviewDocument] = useState<SharedDocument | null>(null);
   const [messageReactions, setMessageReactions] = useState<{ [messageId: string]: { [emoji: string]: string[] } }>({});
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
+  const [editingMessage, setEditingMessage] = useState<Message | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [deleteConfirmMessage, setDeleteConfirmMessage] = useState<Message | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const inlineFileInputRef = useRef<HTMLInputElement>(null);
 
   // Search and filter states
   const [searchQuery, setSearchQuery] = useState("");
@@ -148,11 +161,13 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     const messageChannel = subscribeToMessages();
     const documentChannel = subscribeToDocuments();
     const updateChannel = subscribeToMessageUpdates();
+    const deleteChannel = subscribeToMessageDeletes();
     
     return () => {
       supabase.removeChannel(messageChannel);
       supabase.removeChannel(documentChannel);
       supabase.removeChannel(updateChannel);
+      supabase.removeChannel(deleteChannel);
     };
   }, [appointmentId, user]);
 
@@ -180,7 +195,6 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         .update({ is_read: true })
         .in("id", unreadMessages.map((m) => m.id));
       
-      // Update local state
       setMessages((prev) =>
         prev.map((m) =>
           unreadMessages.some((u) => u.id === m.id) ? { ...m, is_read: true } : m
@@ -292,7 +306,6 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
           const newMessage = payload.new as Message;
           setMessages((prev) => [...prev, newMessage]);
           
-          // Show browser notification if message is from other user
           if (newMessage.sender_id !== user?.id && Notification.permission === "granted") {
             new Notification("Yeni Mesaj", {
               body: newMessage.content.substring(0, 100),
@@ -301,7 +314,6 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
             });
           }
           
-          // Create in-app notification
           if (newMessage.sender_id !== user?.id) {
             createInAppNotification(newMessage);
           }
@@ -327,6 +339,26 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
           setMessages((prev) =>
             prev.map((m) => (m.id === payload.new.id ? (payload.new as Message) : m))
           );
+        }
+      )
+      .subscribe();
+
+    return channel;
+  };
+
+  const subscribeToMessageDeletes = () => {
+    const channel = supabase
+      .channel(`message-deletes:${appointmentId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "messages",
+          filter: `appointment_id=eq.${appointmentId}`,
+        },
+        (payload) => {
+          setMessages((prev) => prev.filter((m) => m.id !== payload.old.id));
         }
       )
       .subscribe();
@@ -371,15 +403,18 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     return channel;
   };
 
-  const sendMessage = async () => {
-    if (!newMessage.trim() || !user) return;
+  const sendMessage = async (attachmentData?: { url: string; type: string; name: string }) => {
+    if ((!newMessage.trim() && !attachmentData) || !user) return;
 
     try {
       const { error } = await supabase.from("messages").insert({
         appointment_id: appointmentId,
         sender_id: user.id,
-        content: newMessage.trim(),
+        content: newMessage.trim() || (attachmentData ? "📎 Ek dosya" : ""),
         reply_to_id: replyingTo?.id || null,
+        attachment_url: attachmentData?.url || null,
+        attachment_type: attachmentData?.type || null,
+        attachment_name: attachmentData?.name || null,
       });
 
       if (error) throw error;
@@ -393,25 +428,107 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     }
   };
 
-  const handleReply = (message: Message) => {
-    setReplyingTo(message);
+  // Edit message
+  const startEditMessage = (message: Message) => {
+    setEditingMessage(message);
+    setEditContent(message.content);
   };
 
-  const cancelReply = () => {
-    setReplyingTo(null);
+  const saveEditMessage = async () => {
+    if (!editingMessage || !editContent.trim()) return;
+
+    try {
+      const { error } = await supabase
+        .from("messages")
+        .update({ 
+          content: editContent.trim(),
+          edited_at: new Date().toISOString()
+        })
+        .eq("id", editingMessage.id);
+
+      if (error) throw error;
+
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === editingMessage.id
+            ? { ...m, content: editContent.trim(), edited_at: new Date().toISOString() }
+            : m
+        )
+      );
+      setEditingMessage(null);
+      setEditContent("");
+      toast.success("Mesaj düzenlendi");
+    } catch (error) {
+      console.error("Error editing message:", error);
+      toast.error("Mesaj düzenlenemedi");
+    }
   };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Delete message
+  const confirmDeleteMessage = async () => {
+    if (!deleteConfirmMessage) return;
+
+    try {
+      const { error } = await supabase
+        .from("messages")
+        .delete()
+        .eq("id", deleteConfirmMessage.id);
+
+      if (error) throw error;
+
+      setMessages((prev) => prev.filter((m) => m.id !== deleteConfirmMessage.id));
+      setDeleteConfirmMessage(null);
+      toast.success("Mesaj silindi");
+    } catch (error) {
+      console.error("Error deleting message:", error);
+      toast.error("Mesaj silinemedi");
+    }
+  };
+
+  // Handle voice message
+  const handleVoiceMessage = async (audioBlob: Blob, duration: number) => {
+    if (!user) return;
+
+    try {
+      setUploading(true);
+      const timestamp = Date.now();
+      const fileName = `voice_${timestamp}.webm`;
+      const filePath = `${user.id}/${appointmentId}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("shared-documents")
+        .upload(filePath, audioBlob);
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from("shared-documents")
+        .getPublicUrl(filePath);
+
+      await sendMessage({
+        url: urlData.publicUrl,
+        type: audioBlob.type,
+        name: `Sesli mesaj (${Math.floor(duration / 60)}:${(duration % 60).toString().padStart(2, '0')})`
+      });
+
+    } catch (error) {
+      console.error("Error sending voice message:", error);
+      toast.error("Sesli mesaj gönderilemedi");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // Handle inline file attachment
+  const handleInlineFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file || !user) return;
 
-    // Validate file size (max 30MB)
     if (file.size > MAX_FILE_SIZE) {
       toast.error("Dosya boyutu 30MB'dan büyük olamaz");
       return;
     }
 
-    // Validate file type
     const allowedTypes = [
       'application/pdf',
       'application/msword',
@@ -430,19 +547,82 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     setUploading(true);
 
     try {
-      // Sanitize filename
       const timestamp = Date.now();
       const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
       const filePath = `${user.id}/${appointmentId}/${timestamp}_${sanitizedName}`;
 
-      // Upload to storage
       const { error: uploadError } = await supabase.storage
         .from("shared-documents")
         .upload(filePath, file);
 
       if (uploadError) throw uploadError;
 
-      // Create record in shared_documents
+      const { data: urlData } = supabase.storage
+        .from("shared-documents")
+        .getPublicUrl(filePath);
+
+      await sendMessage({
+        url: urlData.publicUrl,
+        type: file.type,
+        name: file.name
+      });
+
+    } catch (error) {
+      console.error("Error uploading inline file:", error);
+      toast.error("Dosya yüklenemedi");
+    } finally {
+      setUploading(false);
+      if (inlineFileInputRef.current) {
+        inlineFileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleReply = (message: Message) => {
+    setReplyingTo(message);
+  };
+
+  const cancelReply = () => {
+    setReplyingTo(null);
+  };
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("Dosya boyutu 30MB'dan büyük olamaz");
+      return;
+    }
+
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp'
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Sadece PDF, DOC, DOCX ve resim dosyaları yüklenebilir");
+      return;
+    }
+
+    setUploading(true);
+
+    try {
+      const timestamp = Date.now();
+      const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const filePath = `${user.id}/${appointmentId}/${timestamp}_${sanitizedName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("shared-documents")
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
       const { error: dbError } = await supabase.from("shared_documents").insert({
         appointment_id: appointmentId,
         sender_id: user.id,
@@ -721,6 +901,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                   filteredMessages.map((message) => {
                     const reactions = messageReactions[message.id] || {};
                     const reactionEntries = Object.entries(reactions).filter(([_, users]) => users.length > 0);
+                    const isOwnMessage = message.sender_id === user?.id;
                     
                     // Highlight search query in message
                     const highlightText = (text: string) => {
@@ -738,18 +919,14 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                     return (
                       <div
                         key={message.id}
-                        className={`flex group ${
-                          message.sender_id === user?.id
-                            ? "justify-end"
-                            : "justify-start"
-                        }`}
+                        className={`flex group ${isOwnMessage ? "justify-end" : "justify-start"}`}
                       >
                         <div className="flex flex-col max-w-[70%]">
                           {/* Reply reference */}
                           {replyMessage && (
                             <div 
                               className={`flex items-center gap-1 text-xs mb-1 px-2 py-1 rounded-t-lg border-l-2 ${
-                                message.sender_id === user?.id
+                                isOwnMessage
                                   ? "bg-primary/20 border-primary/50 text-primary-foreground/70"
                                   : "bg-muted/50 border-muted-foreground/30 text-muted-foreground"
                               }`}
@@ -764,20 +941,27 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                           
                           <div
                             className={`rounded-lg p-3 ${
-                              message.sender_id === user?.id
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted"
+                              isOwnMessage ? "bg-primary text-primary-foreground" : "bg-muted"
                             } ${replyMessage ? "rounded-tl-none" : ""}`}
                           >
                             <div className="flex items-start gap-2">
                               <User className="h-4 w-4 mt-1 flex-shrink-0" />
                               <div className="flex-1">
                                 <p className="text-sm break-words">{highlightText(message.content)}</p>
+                                
+                                {/* Inline attachment */}
+                                {message.attachment_url && message.attachment_type && (
+                                  <InlineAttachment
+                                    url={message.attachment_url}
+                                    type={message.attachment_type}
+                                    name={message.attachment_name || "Ek dosya"}
+                                    isOwnMessage={isOwnMessage}
+                                  />
+                                )}
+                                
                                 <div
                                   className={`flex items-center gap-1 text-xs mt-1 ${
-                                    message.sender_id === user?.id
-                                      ? "text-primary-foreground/70"
-                                      : "text-muted-foreground"
+                                    isOwnMessage ? "text-primary-foreground/70" : "text-muted-foreground"
                                   }`}
                                 >
                                   <span>
@@ -786,7 +970,10 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                                       locale: tr,
                                     })}
                                   </span>
-                                  {message.sender_id === user?.id && (
+                                  {message.edited_at && (
+                                    <span className="italic">(düzenlendi)</span>
+                                  )}
+                                  {isOwnMessage && (
                                     <span className="ml-1">
                                       {message.is_read ? (
                                         <CheckCheck className="h-3 w-3 text-blue-400" />
@@ -800,7 +987,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                             </div>
                           </div>
                           
-                          {/* Reactions and Reply button */}
+                          {/* Reactions, Reply, Edit, Delete */}
                           <div className="flex items-center gap-1 mt-1 flex-wrap">
                             {/* Reply button */}
                             <Button
@@ -812,6 +999,34 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                             >
                               <Reply className="h-3 w-3" />
                             </Button>
+                            
+                            {/* Edit/Delete dropdown for own messages */}
+                            {isOwnMessage && (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <MoreVertical className="h-3 w-3" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem onClick={() => startEditMessage(message)}>
+                                    <Pencil className="h-3 w-3 mr-2" />
+                                    Düzenle
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem 
+                                    onClick={() => setDeleteConfirmMessage(message)}
+                                    className="text-destructive"
+                                  >
+                                    <Trash2 className="h-3 w-3 mr-2" />
+                                    Sil
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            )}
                             
                             {reactionEntries.map(([emoji, users]) => (
                               <button
@@ -877,6 +1092,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
           )}
 
           <div className="flex gap-2">
+            {/* Document upload */}
             <input
               type="file"
               ref={fileInputRef}
@@ -890,10 +1106,33 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               className="h-[60px] w-[60px]"
-              title="Dosya yükle (max 30MB)"
+              title="Belge yükle (max 30MB)"
             >
               <Paperclip className={`h-5 w-5 ${uploading ? "animate-pulse" : ""}`} />
             </Button>
+            
+            {/* Inline file attachment */}
+            <input
+              type="file"
+              ref={inlineFileInputRef}
+              onChange={handleInlineFileUpload}
+              className="hidden"
+              accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp"
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => inlineFileInputRef.current?.click()}
+              disabled={uploading}
+              className="h-[60px] w-[60px]"
+              title="Mesaja dosya ekle"
+            >
+              <Image className={`h-5 w-5 ${uploading ? "animate-pulse" : ""}`} />
+            </Button>
+            
+            {/* Voice recorder */}
+            <VoiceRecorder onSend={handleVoiceMessage} disabled={uploading} />
+            
             <Textarea
               placeholder={replyingTo ? "Yanıtınızı yazın..." : "Mesajınızı yazın..."}
               value={newMessage}
@@ -907,12 +1146,11 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                   cancelReply();
                 }
               }}
-              className="min-h-[60px] max-h-[120px]"
+              className="flex-1 min-h-[60px] resize-none"
             />
             <Button
-              onClick={sendMessage}
-              disabled={!newMessage.trim()}
-              size="icon"
+              onClick={() => sendMessage()}
+              disabled={!newMessage.trim() || uploading}
               className="h-[60px] w-[60px]"
             >
               <Send className="h-5 w-5" />
@@ -921,11 +1159,54 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         </CardContent>
       </Card>
 
+      {/* Document Preview Modal */}
       <DocumentPreviewModal
         isOpen={!!previewDocument}
         onClose={() => setPreviewDocument(null)}
         document={previewDocument}
       />
+
+      {/* Edit Message Dialog */}
+      <Dialog open={!!editingMessage} onOpenChange={() => setEditingMessage(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Mesajı Düzenle</DialogTitle>
+          </DialogHeader>
+          <Textarea
+            value={editContent}
+            onChange={(e) => setEditContent(e.target.value)}
+            className="min-h-[100px]"
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingMessage(null)}>
+              İptal
+            </Button>
+            <Button onClick={saveEditMessage} disabled={!editContent.trim()}>
+              Kaydet
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteConfirmMessage} onOpenChange={() => setDeleteConfirmMessage(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Mesajı Sil</DialogTitle>
+          </DialogHeader>
+          <p className="text-muted-foreground">
+            Bu mesajı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteConfirmMessage(null)}>
+              İptal
+            </Button>
+            <Button variant="destructive" onClick={confirmDeleteMessage}>
+              Sil
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
