@@ -13,7 +13,9 @@ import {
   XCircle, 
   AlertCircle,
   Eye,
-  Video
+  Video,
+  AlertTriangle,
+  Ban
 } from 'lucide-react';
 import { format, isToday, isTomorrow, isYesterday, parseISO } from 'date-fns';
 import { tr } from 'date-fns/locale';
@@ -24,6 +26,14 @@ import VideoMeetingLink from './VideoMeetingLink';
 import { SecureMessaging } from './SecureMessaging';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface Appointment {
   id: string;
@@ -37,11 +47,14 @@ interface Appointment {
   price: number;
   notes?: string;
   meet_link?: string;
+  payment_status?: string;
   created_at: string;
   clients?: {
+    id: string;
     name: string;
     email: string;
     phone?: string;
+    user_id: string;
   };
 }
 
@@ -51,6 +64,9 @@ const APPOINTMENT_STATUSES = {
   completed: { label: 'Tamamlandı', color: 'bg-green-500', icon: CheckCircle },
   cancelled: { label: 'İptal Edildi', color: 'bg-red-500', icon: XCircle },
 };
+
+const MAX_MONTHLY_REJECTIONS = 3;
+const DEPOSIT_AMOUNT = 1000;
 
 const LawyerAppointmentsManager: React.FC = () => {
   const { user } = useAuth();
@@ -62,6 +78,10 @@ const LawyerAppointmentsManager: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [dateFilter, setDateFilter] = useState<Date | undefined>(undefined);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [rejectionCount, setRejectionCount] = useState(0);
+  const [showRejectionModal, setShowRejectionModal] = useState(false);
+  const [selectedAppointmentForRejection, setSelectedAppointmentForRejection] = useState<Appointment | null>(null);
+  const [rejectionLimitReached, setRejectionLimitReached] = useState(false);
 
   const { toast } = useToast();
 
@@ -74,12 +94,34 @@ const LawyerAppointmentsManager: React.FC = () => {
   useEffect(() => {
     if (lawyerId) {
       fetchAppointments();
+      fetchRejectionCount();
     }
   }, [lawyerId]);
 
   useEffect(() => {
     filterAppointments();
   }, [appointments, searchTerm, dateFilter, statusFilter, activeTab]);
+
+  const fetchRejectionCount = async () => {
+    if (!lawyerId) return;
+    
+    try {
+      const monthYear = format(new Date(), 'yyyy-MM');
+      const { data, error } = await supabase
+        .from('lawyer_rejection_limits')
+        .select('rejection_count')
+        .eq('lawyer_id', lawyerId)
+        .eq('month_year', monthYear)
+        .single();
+
+      if (data) {
+        setRejectionCount(data.rejection_count);
+        setRejectionLimitReached(data.rejection_count >= MAX_MONTHLY_REJECTIONS);
+      }
+    } catch (error) {
+      console.error('Error fetching rejection count:', error);
+    }
+  };
 
   const fetchLawyerProfile = async () => {
     try {
@@ -267,6 +309,130 @@ const LawyerAppointmentsManager: React.FC = () => {
     }
   };
 
+  const handleRejectClick = (appointment: Appointment) => {
+    if (rejectionLimitReached) {
+      toast({
+        title: "Ret Hakkınız Doldu",
+        description: `Bu ay için ${MAX_MONTHLY_REJECTIONS} ret hakkınızı kullandınız. Daha fazla ret yapamazsınız.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    setSelectedAppointmentForRejection(appointment);
+    setShowRejectionModal(true);
+  };
+
+  const handleConfirmRejection = async () => {
+    if (!selectedAppointmentForRejection || !lawyerId) return;
+
+    try {
+      // 1. Randevuyu iptal et
+      const { error: appointmentError } = await supabase
+        .from('appointments')
+        .update({ status: 'cancelled' })
+        .eq('id', selectedAppointmentForRejection.id);
+
+      if (appointmentError) throw appointmentError;
+
+      // 2. Ret sayısını artır
+      const monthYear = format(new Date(), 'yyyy-MM');
+      const { data: rejectionData, error: rejectionError } = await supabase.rpc(
+        'record_lawyer_rejection',
+        { p_lawyer_id: lawyerId }
+      );
+
+      if (rejectionError) throw rejectionError;
+
+      // 3. Müvekkile depozitoyu iade et
+      if (selectedAppointmentForRejection.clients) {
+        const { error: refundError } = await supabase
+          .from('payment_transactions')
+          .insert({
+            client_id: selectedAppointmentForRejection.client_id,
+            appointment_id: selectedAppointmentForRejection.id,
+            amount: DEPOSIT_AMOUNT,
+            transaction_type: 'refund',
+            status: 'completed',
+            description: `${lawyerName} tarafından randevu reddedildi - Depozito iadesi`,
+            metadata: {
+              lawyer_id: lawyerId,
+              lawyer_name: lawyerName,
+              rejection_reason: 'Avukat tarafından reddedildi'
+            }
+          });
+
+        if (refundError) console.error('Refund error:', refundError);
+      }
+
+      // 4. Müvekkile bildirim gönder
+      if (selectedAppointmentForRejection.clients) {
+        const { data: clientData } = await supabase
+          .from('clients')
+          .select('user_id, email, name')
+          .eq('id', selectedAppointmentForRejection.client_id)
+          .single();
+
+        if (clientData) {
+          // Bildirim oluştur
+          await supabase
+            .from('notifications')
+            .insert({
+              user_id: clientData.user_id,
+              title: 'Randevu Reddedildi',
+              message: `${lawyerName} randevu talebinizi reddetti. ${DEPOSIT_AMOUNT.toLocaleString('tr-TR')} TL depozito bakiyenize iade edildi. Başka bir avukata başvurabilirsiniz.`,
+              type: 'appointment_rejected',
+              related_id: selectedAppointmentForRejection.id,
+              related_type: 'appointment'
+            });
+
+          // Email gönder
+          if (clientData.email) {
+            await supabase.functions.invoke('send-email-notification', {
+              body: {
+                to: clientData.email,
+                subject: 'Randevu Reddedildi - AvukatımDan',
+                template: 'appointment_cancelled',
+                data: {
+                  clientName: clientData.name,
+                  lawyerName: lawyerName,
+                  message: `Randevu talebiniz reddedildi. ${DEPOSIT_AMOUNT.toLocaleString('tr-TR')} TL depozito bakiyenize iade edilmiştir. Başka bir avukata başvurabilirsiniz veya ücretinizi geri alabilirsiniz.`
+                }
+              }
+            });
+          }
+        }
+      }
+
+      // State güncelle
+      const newRejectionCount = rejectionData || (rejectionCount + 1);
+      setRejectionCount(newRejectionCount);
+      setRejectionLimitReached(newRejectionCount >= MAX_MONTHLY_REJECTIONS);
+
+      setAppointments(prev =>
+        prev.map(app =>
+          app.id === selectedAppointmentForRejection.id
+            ? { ...app, status: 'cancelled' }
+            : app
+        )
+      );
+
+      toast({
+        title: "Randevu Reddedildi",
+        description: `Bu ay ${newRejectionCount}/${MAX_MONTHLY_REJECTIONS} ret hakkı kullandınız.`,
+      });
+
+      setShowRejectionModal(false);
+      setSelectedAppointmentForRejection(null);
+    } catch (error) {
+      console.error('Error rejecting appointment:', error);
+      toast({
+        title: "Hata",
+        description: "Randevu reddedilirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const formatDate = (dateString: string) => {
     const date = parseISO(dateString);
     if (isToday(date)) return 'Bugün';
@@ -342,6 +508,36 @@ const LawyerAppointmentsManager: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Ret Hakkı Uyarısı */}
+      <Card className={`${rejectionLimitReached ? 'border-red-500 bg-red-50 dark:bg-red-950/20' : 'border-yellow-500 bg-yellow-50 dark:bg-yellow-950/20'}`}>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              {rejectionLimitReached ? (
+                <Ban className="w-6 h-6 text-red-500" />
+              ) : (
+                <AlertTriangle className="w-6 h-6 text-yellow-500" />
+              )}
+              <div>
+                <p className="font-medium">
+                  {rejectionLimitReached 
+                    ? 'Bu Ay İçin Ret Hakkınız Doldu' 
+                    : 'Aylık Ret Hakkı'}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {rejectionLimitReached 
+                    ? 'Artık randevu reddedemezsiniz. Lütfen bekleyen randevuları onaylayın.' 
+                    : `Bu ay ${MAX_MONTHLY_REJECTIONS - rejectionCount} ret hakkınız kaldı.`}
+                </p>
+              </div>
+            </div>
+            <Badge variant={rejectionLimitReached ? 'destructive' : 'secondary'}>
+              {rejectionCount}/{MAX_MONTHLY_REJECTIONS}
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Main Appointments Card */}
       <Card>
@@ -472,14 +668,25 @@ const LawyerAppointmentsManager: React.FC = () => {
                         
                         <div className="flex space-x-2">
                           {appointment.status === 'pending' && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleStatusChange(appointment.id, 'confirmed')}
-                              className="bg-green-500 hover:bg-green-600"
-                            >
-                              <CheckCircle className="w-4 h-4 mr-1" />
-                              Onayla
-                            </Button>
+                            <>
+                              <Button
+                                size="sm"
+                                onClick={() => handleStatusChange(appointment.id, 'confirmed')}
+                                className="bg-green-500 hover:bg-green-600"
+                              >
+                                <CheckCircle className="w-4 h-4 mr-1" />
+                                Onayla
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => handleRejectClick(appointment)}
+                                disabled={rejectionLimitReached}
+                              >
+                                <XCircle className="w-4 h-4 mr-1" />
+                                Reddet
+                              </Button>
+                            </>
                           )}
                           
                           {appointment.status === 'confirmed' && (
@@ -518,6 +725,54 @@ const LawyerAppointmentsManager: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Rejection Confirmation Modal */}
+      <Dialog open={showRejectionModal} onOpenChange={setShowRejectionModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="h-5 w-5" />
+              Randevu Reddetme Onayı
+            </DialogTitle>
+            <DialogDescription className="space-y-4 pt-4">
+              <p>
+                <strong>{selectedAppointmentForRejection?.clients?.name || 'Müvekkil'}</strong> adlı müvekkilin randevusunu reddetmek üzeresiniz.
+              </p>
+              
+              <div className="bg-muted/50 rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Tarih:</span>
+                  <span>{selectedAppointmentForRejection && formatDate(selectedAppointmentForRejection.appointment_date)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Saat:</span>
+                  <span>{selectedAppointmentForRejection?.start_time?.slice(0, 5)} - {selectedAppointmentForRejection?.end_time?.slice(0, 5)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Ücret:</span>
+                  <span>{selectedAppointmentForRejection?.price?.toLocaleString('tr-TR')} TL</span>
+                </div>
+              </div>
+
+              <div className="bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
+                <p className="text-xs text-yellow-700 dark:text-yellow-300">
+                  <strong>Önemli:</strong> Reddedildiğinde müvekkilin {DEPOSIT_AMOUNT.toLocaleString('tr-TR')} TL depozitosu iade edilecektir. 
+                  Bu ay için <strong>{MAX_MONTHLY_REJECTIONS - rejectionCount - 1}</strong> ret hakkınız kalacaktır.
+                </p>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setShowRejectionModal(false)}>
+              İptal
+            </Button>
+            <Button variant="destructive" onClick={handleConfirmRejection}>
+              <XCircle className="h-4 w-4 mr-2" />
+              Randevuyu Reddet
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

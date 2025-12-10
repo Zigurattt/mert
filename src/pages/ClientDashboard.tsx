@@ -22,7 +22,8 @@ import {
   Video,
   CreditCard,
   Upload,
-  Edit
+  Edit,
+  Wallet
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -41,6 +42,8 @@ import { NotificationSystem, CaseTracker, PaymentIntegration } from "@/component
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { AppointmentCardSkeleton } from "@/components/ui/card-skeleton";
 import ClientCalendar from "@/components/ClientCalendar";
+import ClientBalancePanel from "@/components/ClientBalancePanel";
+import SessionPaymentModal from "@/components/SessionPaymentModal";
 
 const ClientDashboard = () => {
   const { user, loading: authLoading } = useAuth();
@@ -54,6 +57,7 @@ const ClientDashboard = () => {
   const [appointments, setAppointments] = useState<any[]>([]);
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState<string>('');
+  const [clientBalance, setClientBalance] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingAppointments, setIsLoadingAppointments] = useState(false);
 
@@ -89,6 +93,17 @@ const ClientDashboard = () => {
       if (data) {
         setClientId(data.id);
         setClientName(data.name);
+        
+        // Fetch balance
+        const { data: balanceData } = await supabase
+          .from('client_balances')
+          .select('balance')
+          .eq('client_id', data.id)
+          .single();
+        
+        if (balanceData) {
+          setClientBalance(Number(balanceData.balance) || 0);
+        }
       }
     } catch (error) {
       console.error('Error fetching client profile:', error);
@@ -203,7 +218,7 @@ const ClientDashboard = () => {
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center space-x-2">
@@ -243,6 +258,20 @@ const ClientDashboard = () => {
               </div>
             </CardContent>
           </Card>
+
+          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer" onClick={() => setActiveTab("payments")}>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-2">
+                <Wallet className="w-5 h-5 text-primary" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Bakiyem</p>
+                  <p className="text-2xl font-bold text-primary">
+                    {clientBalance.toLocaleString('tr-TR')} TL
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Main Dashboard Tabs */}
@@ -254,7 +283,7 @@ const ClientDashboard = () => {
             <TabsTrigger value="calendar">Takvim</TabsTrigger>
             <TabsTrigger value="notifications">Bildirimler</TabsTrigger>
             <TabsTrigger value="case-tracker">Dava Takip</TabsTrigger>
-            <TabsTrigger value="payments">Ödemeler</TabsTrigger>
+            <TabsTrigger value="payments">Bakiye & Ödemeler</TabsTrigger>
             <TabsTrigger value="search">Avukat Ara</TabsTrigger>
             <TabsTrigger value="appointments">Randevularım</TabsTrigger>
           </TabsList>
@@ -284,7 +313,7 @@ const ClientDashboard = () => {
           </TabsContent>
 
           <TabsContent value="payments" className="mt-6">
-            <PaymentIntegration />
+            <ClientBalancePanel />
           </TabsContent>
 
           <TabsContent value="search" className="mt-6">
