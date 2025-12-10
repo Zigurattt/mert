@@ -44,11 +44,13 @@ export type Database = {
           client_id: string
           consultation_type: string
           created_at: string
+          documents_verified: boolean | null
           end_time: string
           id: string
           lawyer_id: string
           meet_link: string | null
           notes: string | null
+          payment_release_status: string | null
           payment_status: string | null
           price: number
           start_time: string
@@ -60,11 +62,13 @@ export type Database = {
           client_id: string
           consultation_type: string
           created_at?: string
+          documents_verified?: boolean | null
           end_time: string
           id?: string
           lawyer_id: string
           meet_link?: string | null
           notes?: string | null
+          payment_release_status?: string | null
           payment_status?: string | null
           price: number
           start_time: string
@@ -76,11 +80,13 @@ export type Database = {
           client_id?: string
           consultation_type?: string
           created_at?: string
+          documents_verified?: boolean | null
           end_time?: string
           id?: string
           lawyer_id?: string
           meet_link?: string | null
           notes?: string | null
+          payment_release_status?: string | null
           payment_status?: string | null
           price?: number
           start_time?: string
@@ -501,6 +507,89 @@ export type Database = {
           },
           {
             foreignKeyName: "lawyer_availability_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyer_case_documents: {
+        Row: {
+          appointment_id: string | null
+          case_listing_id: string | null
+          created_at: string
+          document_type: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+          lawyer_id: string
+          mime_type: string
+          updated_at: string
+          verification_notes: string | null
+          verification_status: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          appointment_id?: string | null
+          case_listing_id?: string | null
+          created_at?: string
+          document_type: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id?: string
+          lawyer_id: string
+          mime_type: string
+          updated_at?: string
+          verification_notes?: string | null
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          appointment_id?: string | null
+          case_listing_id?: string | null
+          created_at?: string
+          document_type?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+          lawyer_id?: string
+          mime_type?: string
+          updated_at?: string
+          verification_notes?: string | null
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_case_documents_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_case_documents_case_listing_id_fkey"
+            columns: ["case_listing_id"]
+            isOneToOne: false
+            referencedRelation: "case_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_case_documents_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_case_documents_lawyer_id_fkey"
             columns: ["lawyer_id"]
             isOneToOne: false
             referencedRelation: "lawyers"
@@ -1002,6 +1091,90 @@ export type Database = {
           window_start?: string
         }
         Relationships: []
+      }
+      service_contracts: {
+        Row: {
+          appointment_id: string | null
+          case_listing_id: string | null
+          client_accepted: boolean | null
+          client_accepted_at: string | null
+          client_id: string
+          contract_text: string
+          contract_version: string
+          created_at: string
+          id: string
+          lawyer_accepted: boolean | null
+          lawyer_accepted_at: string | null
+          lawyer_id: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          case_listing_id?: string | null
+          client_accepted?: boolean | null
+          client_accepted_at?: string | null
+          client_id: string
+          contract_text: string
+          contract_version?: string
+          created_at?: string
+          id?: string
+          lawyer_accepted?: boolean | null
+          lawyer_accepted_at?: string | null
+          lawyer_id: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          case_listing_id?: string | null
+          client_accepted?: boolean | null
+          client_accepted_at?: string | null
+          client_id?: string
+          contract_text?: string
+          contract_version?: string
+          created_at?: string
+          id?: string
+          lawyer_accepted?: boolean | null
+          lawyer_accepted_at?: string | null
+          lawyer_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_contracts_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_contracts_case_listing_id_fkey"
+            columns: ["case_listing_id"]
+            isOneToOne: false
+            referencedRelation: "case_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_contracts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_contracts_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_contracts_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shared_documents: {
         Row: {

@@ -5,9 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { User, Star, MapPin, Check, X, Clock } from "lucide-react";
+import { User, Star, MapPin, Check, X, Clock, FileText } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
+import ServiceContractModal from "./ServiceContractModal";
 
 interface CaseApplication {
   id: string;
@@ -40,6 +41,10 @@ const CaseApplications = () => {
   const [applications, setApplications] = useState<CaseApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [clientId, setClientId] = useState<string>("");
+  const [clientName, setClientName] = useState<string>("");
+  const [showContractModal, setShowContractModal] = useState(false);
+  const [selectedApplication, setSelectedApplication] = useState<CaseApplication | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -57,13 +62,14 @@ const CaseApplications = () => {
     try {
       const { data: client, error } = await supabase
         .from('clients')
-        .select('id')
+        .select('id, name')
         .eq('user_id', user?.id)
         .maybeSingle();
 
       if (error) throw error;
       if (client) {
         setClientId(client.id);
+        setClientName(client.name);
       } else {
         setLoading(false);
       }
@@ -84,32 +90,26 @@ const CaseApplications = () => {
       if (error) throw error;
       
       if (data && data.length > 0) {
-        // Get case listings for this client
         const { data: caseListings } = await supabase
           .from('case_listings')
           .select('id, title, budget, specialization, client_id')
           .eq('client_id', clientId);
 
-        // Filter applications for cases belonging to this client
         const relevantCaseIds = caseListings?.map(cl => cl.id) || [];
         const clientApplications = data.filter(app => 
           relevantCaseIds.includes(app.case_listing_id)
         );
 
         if (clientApplications.length > 0) {
-          // Fetch lawyer data
           const lawyerIds = [...new Set(clientApplications.map(app => app.lawyer_id))];
-          // Use public view for lawyer data - no sensitive info exposed
           const { data: lawyersData } = await supabase
             .from('lawyer_public_profiles')
             .select('id, name, specialization, experience, location, price, profile_image')
             .in('id', lawyerIds);
 
-          // Create maps for easy lookup
           const caseListingsMap = new Map(caseListings?.map(cl => [cl.id, cl]) || []);
           const lawyersMap = new Map(lawyersData?.map(lawyer => [lawyer.id, lawyer]) || []);
 
-          // Combine data
           const enrichedApplications = clientApplications.map(app => ({
             ...app,
             case_listings: caseListingsMap.get(app.case_listing_id) || null,
@@ -135,47 +135,101 @@ const CaseApplications = () => {
     }
   };
 
-  const handleApplicationResponse = async (applicationId: string, status: 'accepted' | 'rejected', caseListingId?: string, lawyerId?: string) => {
+  const handleAcceptClick = (application: CaseApplication) => {
+    setSelectedApplication(application);
+    setShowContractModal(true);
+  };
+
+  const handleContractAccept = async () => {
+    if (!selectedApplication) return;
+    
+    setIsProcessing(true);
+
     try {
+      // Create service contract record
+      const contractText = generateContractText(
+        clientName,
+        selectedApplication.lawyers?.name || "",
+        selectedApplication.case_listings?.title || "",
+        selectedApplication.case_listings?.budget || 0
+      );
+
+      const { error: contractError } = await supabase
+        .from('service_contracts')
+        .insert({
+          case_listing_id: selectedApplication.case_listing_id,
+          client_id: clientId,
+          lawyer_id: selectedApplication.lawyer_id,
+          client_accepted: true,
+          client_accepted_at: new Date().toISOString(),
+          contract_text: contractText,
+        });
+
+      if (contractError) throw contractError;
+
       // Update application status
       const { error: appError } = await supabase
         .from('case_applications')
-        .update({ status })
-        .eq('id', applicationId);
+        .update({ status: 'accepted' })
+        .eq('id', selectedApplication.id);
 
       if (appError) throw appError;
 
-      if (status === 'accepted' && caseListingId && lawyerId) {
-        // Update case listing with accepted lawyer and set status to 'assigned'
-        const { error: caseError } = await supabase
-          .from('case_listings')
-          .update({ 
-            lawyer_id: lawyerId,
-            status: 'assigned'
-          })
-          .eq('id', caseListingId);
+      // Update case listing
+      const { error: caseError } = await supabase
+        .from('case_listings')
+        .update({ 
+          lawyer_id: selectedApplication.lawyer_id,
+          status: 'assigned'
+        })
+        .eq('id', selectedApplication.case_listing_id);
 
-        if (caseError) throw caseError;
+      if (caseError) throw caseError;
 
-        // Reject all other applications for this case
-        const { error: rejectError } = await supabase
-          .from('case_applications')
-          .update({ status: 'rejected' })
-          .eq('case_listing_id', caseListingId)
-          .neq('id', applicationId);
-
-        if (rejectError) throw rejectError;
-      }
+      // Reject other applications
+      await supabase
+        .from('case_applications')
+        .update({ status: 'rejected' })
+        .eq('case_listing_id', selectedApplication.case_listing_id)
+        .neq('id', selectedApplication.id);
 
       toast({
         title: "Başarılı",
-        description: status === 'accepted' ? "Başvuru kabul edildi" : "Başvuru reddedildi"
+        description: "Başvuru kabul edildi. Avukat şimdi sözleşmeyi onaylamalıdır."
       });
 
-      // Refresh applications
+      setShowContractModal(false);
+      setSelectedApplication(null);
       fetchApplications();
     } catch (error) {
-      console.error('Error updating application:', error);
+      console.error('Error accepting application:', error);
+      toast({
+        title: "Hata",
+        description: "İşlem tamamlanamadı",
+        variant: "destructive"
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleReject = async (applicationId: string) => {
+    try {
+      const { error } = await supabase
+        .from('case_applications')
+        .update({ status: 'rejected' })
+        .eq('id', applicationId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Başarılı",
+        description: "Başvuru reddedildi"
+      });
+
+      fetchApplications();
+    } catch (error) {
+      console.error('Error rejecting application:', error);
       toast({
         title: "Hata",
         description: "İşlem tamamlanamadı",
@@ -183,6 +237,23 @@ const CaseApplications = () => {
       });
     }
   };
+
+  const generateContractText = (clientName: string, lawyerName: string, caseTitle: string, budget: number) => {
+    return `HİZMET SÖZLEŞMESİ - ${caseTitle} - Müvekkil: ${clientName} - Avukat: ${lawyerName} - Bütçe: ${budget} TL`;
+  };
+
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-4 bg-muted rounded w-1/2"></div>
+            <div className="h-20 bg-muted rounded"></div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (applications.length === 0) {
     return (
@@ -260,11 +331,20 @@ const CaseApplications = () => {
               </div>
             </div>
 
+            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-4">
+              <div className="flex items-center gap-2 text-sm">
+                <FileText className="h-4 w-4 text-amber-500" />
+                <span className="text-amber-600 dark:text-amber-400">
+                  Kabul etmeden önce hizmet sözleşmesini okumanız ve onaylamanız gerekmektedir.
+                </span>
+              </div>
+            </div>
+
             <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handleApplicationResponse(application.id, 'rejected')}
+                onClick={() => handleReject(application.id)}
                 className="flex items-center gap-2"
               >
                 <X className="w-4 h-4" />
@@ -272,21 +352,32 @@ const CaseApplications = () => {
               </Button>
               <Button
                 size="sm"
-                onClick={() => handleApplicationResponse(
-                  application.id, 
-                  'accepted',
-                  application.case_listing_id,
-                  application.lawyer_id
-                )}
+                onClick={() => handleAcceptClick(application)}
                 className="flex items-center gap-2"
               >
                 <Check className="w-4 h-4" />
-                Kabul Et
+                Sözleşmeyi Görüntüle ve Kabul Et
               </Button>
             </div>
           </CardContent>
         </Card>
       ))}
+
+      {/* Service Contract Modal */}
+      <ServiceContractModal
+        isOpen={showContractModal}
+        onClose={() => {
+          setShowContractModal(false);
+          setSelectedApplication(null);
+        }}
+        onAccept={handleContractAccept}
+        userType="client"
+        serviceName={selectedApplication?.case_listings?.title || "Hukuki Danışmanlık"}
+        lawyerName={selectedApplication?.lawyers?.name || ""}
+        clientName={clientName}
+        price={selectedApplication?.case_listings?.budget || 0}
+        isLoading={isProcessing}
+      />
     </div>
   );
 };

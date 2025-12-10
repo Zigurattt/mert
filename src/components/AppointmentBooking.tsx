@@ -8,11 +8,12 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Clock, User, MapPin, Star, Calendar as CalendarIcon } from 'lucide-react';
+import { Clock, User, MapPin, Star, Calendar as CalendarIcon, FileText, Shield } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
 import PaymentModal from './PaymentModal';
+import ServiceContractModal from './ServiceContractModal';
 
 interface Lawyer {
   id: string;
@@ -47,12 +48,39 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const [createdAppointmentId, setCreatedAppointmentId] = useState<string | null>(null);
+  const [showContractModal, setShowContractModal] = useState(false);
+  const [clientName, setClientName] = useState<string>("");
+  const [clientId, setClientId] = useState<string>("");
+
+  useEffect(() => {
+    fetchClientInfo();
+  }, []);
 
   useEffect(() => {
     if (selectedDate) {
       fetchTimeSlots();
     }
   }, [selectedDate, lawyer.id]);
+
+  const fetchClientInfo = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: client } = await supabase
+          .from('clients')
+          .select('id, name')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        
+        if (client) {
+          setClientName(client.name);
+          setClientId(client.id);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching client info:', error);
+    }
+  };
 
   const fetchTimeSlots = async () => {
     if (!selectedDate) return;
@@ -80,13 +108,22 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
     }
   };
 
+  const handleBookClick = () => {
+    // Show contract modal first
+    setShowContractModal(true);
+  };
+
+  const handleContractAccept = async () => {
+    setShowContractModal(false);
+    setIsDialogOpen(true);
+  };
+
   const handleBookAppointment = async () => {
     if (!selectedDate || !selectedTimeSlot) return;
 
     setIsBooking(true);
 
     try {
-      // Get current user
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user) {
         toast({
@@ -97,7 +134,6 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         return;
       }
 
-      // Get client profile
       const { data: clientData, error: clientError } = await supabase
         .from('clients')
         .select('id')
@@ -113,12 +149,10 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         return;
       }
 
-      // Generate meeting link for online consultations
       const meetLink = lawyer.consultation_type === 'online' 
         ? generateMeetingUrl(generateRoomName(lawyer.id, clientData.id))
         : null;
 
-      // Create appointment
       const { data: appointmentData, error: appointmentError } = await supabase
         .from('appointments')
         .insert({
@@ -131,27 +165,40 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           price: lawyer.price,
           notes: notes,
           status: 'pending',
-          meet_link: meetLink
+          meet_link: meetLink,
+          payment_release_status: 'held',
+          documents_verified: false
         })
         .select()
         .single();
 
       if (appointmentError) throw appointmentError;
 
-      // Update availability
+      // Create service contract
+      const contractText = `HİZMET SÖZLEŞMESİ - Müvekkil: ${clientName} - Avukat: ${lawyer.name} - Hizmet: ${lawyer.specialization} - Ücret: ${lawyer.price} TL`;
+      
+      await supabase
+        .from('service_contracts')
+        .insert({
+          appointment_id: appointmentData.id,
+          client_id: clientData.id,
+          lawyer_id: lawyer.id,
+          client_accepted: true,
+          client_accepted_at: new Date().toISOString(),
+          contract_text: contractText,
+        });
+
       await supabase
         .from('lawyer_availability')
         .update({ is_available: false })
         .eq('id', selectedTimeSlot.id);
 
-      // Get client name for email
       const { data: clientInfo } = await supabase
         .from('clients')
         .select('name')
         .eq('id', clientData.id)
         .single();
 
-      // Send email notification to lawyer
       try {
         const { data: userData } = await supabase.auth.admin.getUserById(lawyer.user_id);
         
@@ -184,7 +231,7 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
 
       setCreatedAppointmentId(appointmentData.id);
       setIsDialogOpen(false);
-      fetchTimeSlots(); // Refresh time slots
+      fetchTimeSlots();
 
     } catch (error) {
       console.error('Error booking appointment:', error);
@@ -200,7 +247,6 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
 
   const handlePaymentSuccess = async () => {
     try {
-      // Update appointment status to confirmed after payment
       if (createdAppointmentId) {
         await supabase
           .from('appointments')
@@ -277,6 +323,20 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           </div>
         </div>
 
+        {/* Contract Notice */}
+        <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+          <div className="flex items-start gap-2">
+            <Shield className="h-4 w-4 text-blue-500 mt-0.5" />
+            <div className="text-sm">
+              <p className="font-medium text-blue-500">Emanet Koruması</p>
+              <p className="text-muted-foreground text-xs mt-1">
+                Randevu almadan önce hizmet sözleşmesini onaylamanız gerekmektedir. 
+                Ödemeleriniz avukat zorunlu belgeleri yükleyene kadar güvende tutulur.
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Calendar */}
         <div className="space-y-4">
           <Label className="text-base font-medium">Tarih Seçin</Label>
@@ -321,55 +381,75 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
 
         {/* Book Button */}
         {selectedTimeSlot && (
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="w-full" size="lg">
-                Randevu Al - {lawyer.price} TL
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle>Randevu Onayı</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <p><strong>Avukat:</strong> {lawyer.name}</p>
-                  <p><strong>Tarih:</strong> {selectedDate && format(selectedDate, 'dd MMMM yyyy', { locale: tr })}</p>
-                  <p><strong>Saat:</strong> {selectedTimeSlot.start_time.slice(0, 5)} - {selectedTimeSlot.end_time.slice(0, 5)}</p>
-                  <p><strong>Ücret:</strong> {lawyer.price} TL</p>
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="notes">Notlar (isteğe bağlı)</Label>
-                  <Textarea
-                    id="notes"
-                    placeholder="Randevu hakkında özel notlarınız..."
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    rows={3}
-                  />
-                </div>
-
-                <div className="flex gap-3">
-                  <Button 
-                    variant="outline" 
-                    className="flex-1" 
-                    onClick={() => setIsDialogOpen(false)}
-                  >
-                    İptal
-                  </Button>
-                  <Button 
-                    className="flex-1" 
-                    onClick={handleBookAppointment}
-                    disabled={isBooking}
-                  >
-                    {isBooking ? 'Kaydediliyor...' : 'Onayla'}
-                  </Button>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <Button className="w-full gap-2" size="lg" onClick={handleBookClick}>
+            <FileText className="h-4 w-4" />
+            Sözleşmeyi Görüntüle ve Randevu Al - {lawyer.price} TL
+          </Button>
         )}
+
+        {/* Contract Modal */}
+        <ServiceContractModal
+          isOpen={showContractModal}
+          onClose={() => setShowContractModal(false)}
+          onAccept={handleContractAccept}
+          userType="client"
+          serviceName={lawyer.specialization}
+          lawyerName={lawyer.name}
+          clientName={clientName}
+          price={lawyer.price}
+        />
+
+        {/* Confirmation Dialog */}
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Randevu Onayı</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <p><strong>Avukat:</strong> {lawyer.name}</p>
+                <p><strong>Tarih:</strong> {selectedDate && format(selectedDate, 'dd MMMM yyyy', { locale: tr })}</p>
+                <p><strong>Saat:</strong> {selectedTimeSlot?.start_time.slice(0, 5)} - {selectedTimeSlot?.end_time.slice(0, 5)}</p>
+                <p><strong>Ücret:</strong> {lawyer.price} TL</p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20">
+                <p className="text-sm text-green-600 dark:text-green-400 flex items-center gap-2">
+                  <Shield className="h-4 w-4" />
+                  Sözleşme kabul edildi. Randevunuz emanet koruması altındadır.
+                </p>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="notes">Notlar (isteğe bağlı)</Label>
+                <Textarea
+                  id="notes"
+                  placeholder="Randevu hakkında özel notlarınız..."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={3}
+                />
+              </div>
+
+              <div className="flex gap-3">
+                <Button 
+                  variant="outline" 
+                  className="flex-1" 
+                  onClick={() => setIsDialogOpen(false)}
+                >
+                  İptal
+                </Button>
+                <Button 
+                  className="flex-1" 
+                  onClick={handleBookAppointment}
+                  disabled={isBooking}
+                >
+                  {isBooking ? 'Kaydediliyor...' : 'Onayla'}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </CardContent>
       
       {showPayment && selectedDate && selectedTimeSlot && (
