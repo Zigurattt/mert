@@ -773,6 +773,53 @@ export type Database = {
         }
         Relationships: []
       }
+      meeting_transcripts: {
+        Row: {
+          appointment_id: string
+          created_at: string
+          duration_seconds: number | null
+          ended_at: string | null
+          id: string
+          participants: string[] | null
+          room_name: string
+          started_at: string
+          transcript_content: Json
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          created_at?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          participants?: string[] | null
+          room_name: string
+          started_at?: string
+          transcript_content?: Json
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          created_at?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          participants?: string[] | null
+          room_name?: string
+          started_at?: string
+          transcript_content?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_transcripts_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           appointment_id: string
