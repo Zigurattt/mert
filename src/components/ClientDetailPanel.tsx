@@ -20,12 +20,16 @@ import {
   Phone,
   Mail,
   Plus,
-  Trash2
+  Trash2,
+  Video,
+  Eye
 } from "lucide-react";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
 import { SecureMessaging } from "./SecureMessaging";
+import { VideoCallModal } from "./VideoCallModal";
+import { DocumentPreviewModal } from "./DocumentPreviewModal";
 
 interface ClientDetailPanelProps {
   clientId: string;
