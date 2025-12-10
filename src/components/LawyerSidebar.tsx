@@ -11,7 +11,8 @@ import {
   Scale,
   Clock,
   Users,
-  MessageSquare
+  MessageSquare,
+  FileText
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -79,6 +80,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
         </div>
       ),
       action: () => setActiveTab("clients")
+    },
+    {
+      label: "Zorunlu Belgeler",
+      href: "#",
+      icon: <FileText className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("documents")
     },
     {
       label: "Müsaitlik",
