@@ -823,9 +823,14 @@ export type Database = {
       messages: {
         Row: {
           appointment_id: string
+          attachment_name: string | null
+          attachment_type: string | null
+          attachment_url: string | null
           content: string
           created_at: string | null
+          edited_at: string | null
           id: string
+          is_deleted: boolean | null
           is_read: boolean | null
           reply_to_id: string | null
           sender_id: string
@@ -833,9 +838,14 @@ export type Database = {
         }
         Insert: {
           appointment_id: string
+          attachment_name?: string | null
+          attachment_type?: string | null
+          attachment_url?: string | null
           content: string
           created_at?: string | null
+          edited_at?: string | null
           id?: string
+          is_deleted?: boolean | null
           is_read?: boolean | null
           reply_to_id?: string | null
           sender_id: string
@@ -843,9 +853,14 @@ export type Database = {
         }
         Update: {
           appointment_id?: string
+          attachment_name?: string | null
+          attachment_type?: string | null
+          attachment_url?: string | null
           content?: string
           created_at?: string | null
+          edited_at?: string | null
           id?: string
+          is_deleted?: boolean | null
           is_read?: boolean | null
           reply_to_id?: string | null
           sender_id?: string
