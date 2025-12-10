@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -6,11 +6,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye } from "lucide-react";
+import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import DocumentPreviewModal from "./DocumentPreviewModal";
+import { checkNotificationPermission } from "@/utils/pushNotifications";
 
 interface Message {
   id: string;
@@ -19,6 +20,7 @@ interface Message {
   content: string;
   is_read: boolean;
   created_at: string;
+  updated_at?: string;
 }
 
 interface SharedDocument {
@@ -54,18 +56,52 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
 
   useEffect(() => {
     checkAccessAndFetchMessages();
+    requestNotificationPermission();
     const messageChannel = subscribeToMessages();
     const documentChannel = subscribeToDocuments();
+    const updateChannel = subscribeToMessageUpdates();
     
     return () => {
       supabase.removeChannel(messageChannel);
       supabase.removeChannel(documentChannel);
+      supabase.removeChannel(updateChannel);
     };
   }, [appointmentId, user]);
 
   useEffect(() => {
     scrollToBottom();
+    markMessagesAsRead();
   }, [messages]);
+
+  const requestNotificationPermission = async () => {
+    await checkNotificationPermission();
+  };
+
+  const markMessagesAsRead = useCallback(async () => {
+    if (!user || messages.length === 0) return;
+    
+    const unreadMessages = messages.filter(
+      (m) => m.sender_id !== user.id && !m.is_read
+    );
+    
+    if (unreadMessages.length === 0) return;
+    
+    try {
+      await supabase
+        .from("messages")
+        .update({ is_read: true })
+        .in("id", unreadMessages.map((m) => m.id));
+      
+      // Update local state
+      setMessages((prev) =>
+        prev.map((m) =>
+          unreadMessages.some((u) => u.id === m.id) ? { ...m, is_read: true } : m
+        )
+      );
+    } catch (error) {
+      console.error("Error marking messages as read:", error);
+    }
+  }, [user, messages]);
 
   const checkAccessAndFetchMessages = async () => {
     if (!user) return;
@@ -165,12 +201,66 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
           filter: `appointment_id=eq.${appointmentId}`,
         },
         (payload) => {
-          setMessages((prev) => [...prev, payload.new as Message]);
+          const newMessage = payload.new as Message;
+          setMessages((prev) => [...prev, newMessage]);
+          
+          // Show browser notification if message is from other user
+          if (newMessage.sender_id !== user?.id && Notification.permission === "granted") {
+            new Notification("Yeni Mesaj", {
+              body: newMessage.content.substring(0, 100),
+              icon: "/favicon.ico",
+              tag: `message-${newMessage.id}`,
+            });
+          }
+          
+          // Create in-app notification
+          if (newMessage.sender_id !== user?.id) {
+            createInAppNotification(newMessage);
+          }
         }
       )
       .subscribe();
 
     return channel;
+  };
+
+  const subscribeToMessageUpdates = () => {
+    const channel = supabase
+      .channel(`message-updates:${appointmentId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "messages",
+          filter: `appointment_id=eq.${appointmentId}`,
+        },
+        (payload) => {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === payload.new.id ? (payload.new as Message) : m))
+          );
+        }
+      )
+      .subscribe();
+
+    return channel;
+  };
+
+  const createInAppNotification = async (message: Message) => {
+    if (!user) return;
+    
+    try {
+      await supabase.from("notifications").insert({
+        user_id: user.id,
+        title: "Yeni Mesaj",
+        message: message.content.substring(0, 100) + (message.content.length > 100 ? "..." : ""),
+        type: "message",
+        related_id: appointmentId,
+        related_type: "appointment",
+      });
+    } catch (error) {
+      console.error("Error creating notification:", error);
+    }
   };
 
   const subscribeToDocuments = () => {
@@ -478,18 +568,29 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                           <User className="h-4 w-4 mt-1 flex-shrink-0" />
                           <div className="flex-1">
                             <p className="text-sm break-words">{message.content}</p>
-                            <p
-                              className={`text-xs mt-1 ${
+                            <div
+                              className={`flex items-center gap-1 text-xs mt-1 ${
                                 message.sender_id === user?.id
                                   ? "text-primary-foreground/70"
                                   : "text-muted-foreground"
                               }`}
                             >
-                              {formatDistanceToNow(new Date(message.created_at), {
-                                addSuffix: true,
-                                locale: tr,
-                              })}
-                            </p>
+                              <span>
+                                {formatDistanceToNow(new Date(message.created_at), {
+                                  addSuffix: true,
+                                  locale: tr,
+                                })}
+                              </span>
+                              {message.sender_id === user?.id && (
+                                <span className="ml-1">
+                                  {message.is_read ? (
+                                    <CheckCheck className="h-3 w-3 text-blue-400" />
+                                  ) : (
+                                    <Check className="h-3 w-3" />
+                                  )}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>
