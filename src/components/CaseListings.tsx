@@ -108,11 +108,8 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
       }
     } catch (error) {
       console.error('Error fetching listings:', error);
-      toast({
-        title: "Hata",
-        description: "Dava ilanları yüklenemedi",
-        variant: "destructive"
-      });
+      // Don't show error toast, just set empty listings
+      setListings([]);
     } finally {
       setLoading(false);
     }
@@ -166,6 +163,20 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
       });
     }
   };
+
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="p-6 text-center">
+          <div className="animate-pulse flex flex-col items-center">
+            <div className="w-12 h-12 bg-muted rounded-full mb-4" />
+            <div className="h-4 bg-muted rounded w-48 mb-2" />
+            <div className="h-3 bg-muted rounded w-64" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (listings.length === 0) {
     return (
