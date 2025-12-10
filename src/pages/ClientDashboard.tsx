@@ -47,6 +47,7 @@ import ClientBalancePanel from "@/components/ClientBalancePanel";
 import SessionPaymentModal from "@/components/SessionPaymentModal";
 import ClientMessagesPanel from "@/components/ClientMessagesPanel";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
+import { WorkflowDeadlineAlert } from "@/components/WorkflowDeadlineAlert";
 
 const ClientDashboard = () => {
   const { user, loading: authLoading } = useAuth();
@@ -206,6 +207,8 @@ const ClientDashboard = () => {
     <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
+        {/* Workflow Deadline Alert - Always visible */}
+        <WorkflowDeadlineAlert userType="client" />
         <div className="flex min-h-screen w-full">
           <ClientSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           <div className="flex-1 flex flex-col">

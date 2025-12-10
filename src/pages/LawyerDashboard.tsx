@@ -29,6 +29,7 @@ import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
+import { WorkflowDeadlineAlert } from "@/components/WorkflowDeadlineAlert";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
@@ -191,6 +192,8 @@ const { user, loading } = useAuth();
     <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
+        {/* Workflow Deadline Alert - Always visible */}
+        <WorkflowDeadlineAlert userType="lawyer" />
         <div className="flex min-h-screen w-full">
           <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           <div className="flex-1 flex flex-col">

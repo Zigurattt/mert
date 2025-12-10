@@ -12,7 +12,7 @@ const corsHeaders = {
 interface EmailRequest {
   to: string;
   subject: string;
-  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "appointment_cancelled" | "appointment_cancelled_lawyer" | "application_status" | "profile_approved" | "documents_uploaded" | "documents_verified" | "document_reminder" | "general";
+  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "appointment_cancelled" | "appointment_cancelled_lawyer" | "application_status" | "profile_approved" | "documents_uploaded" | "documents_verified" | "document_reminder" | "action_required" | "deadline_warning" | "general";
   data: any;
 }
 
@@ -286,6 +286,59 @@ const getEmailTemplate = (template: string, data: any) => {
               <li>Tensip Tutanağı veya Dava Açma Belgesi</li>
               <li>Taraf Bilgileri Sorgusu</li>
             </ul>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "action_required":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+            <h1>🔔 İşlem Sırası Sizde!</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.recipientName}</strong>,</p>
+            <p style="font-size: 18px; color: #1d4ed8; font-weight: bold;">
+              ${data.actionTitle}
+            </p>
+            <div class="info-box" style="border-left: 4px solid #3b82f6;">
+              <p><strong>📋 İşlem:</strong> ${data.actionDescription}</p>
+              <p><strong>👤 ${data.otherPartyLabel}:</strong> ${data.otherPartyName}</p>
+              <p><strong>📅 Son Tarih:</strong> ${data.deadline}</p>
+              <p><strong>⏰ Kalan Süre:</strong> <span style="color: ${data.isUrgent ? '#dc2626' : '#3b82f6'}; font-weight: bold;">${data.remainingTime}</span></p>
+            </div>
+            <p>${data.additionalInfo || ''}</p>
+            <a href="${data.dashboardUrl}" class="button">Panele Git</a>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "deadline_warning":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header" style="background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);">
+            <h1>⚠️ ACİL: Süre Dolmak Üzere!</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.recipientName}</strong>,</p>
+            <p style="font-size: 18px; color: #dc2626; font-weight: bold;">
+              İşleminiz için son ${data.remainingTime} kaldı!
+            </p>
+            <div class="info-box" style="border-left: 4px solid #dc2626; background: #fef2f2;">
+              <p><strong>📋 İşlem:</strong> ${data.actionDescription}</p>
+              <p><strong>👤 ${data.otherPartyLabel}:</strong> ${data.otherPartyName}</p>
+              <p><strong>⏰ Son Tarih:</strong> ${data.deadline}</p>
+            </div>
+            <p style="color: #dc2626; font-weight: bold;">
+              ${data.warningMessage}
+            </p>
+            <a href="${data.dashboardUrl}" class="button" style="background: #dc2626;">Hemen İşlem Yap</a>
             <div class="footer">
               <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
             </div>
