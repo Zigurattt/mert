@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { format } from 'date-fns';
+import { tr } from 'date-fns/locale';
 
 const DEPOSIT_AMOUNT = 1000;
 
@@ -8,6 +10,127 @@ export const DEADLINES = {
   DOCUMENT_UPLOAD_HOURS: 120,
   ADMIN_APPROVAL_HOURS: 72,
   DOCUMENT_CORRECTION_HOURS: 48,
+};
+
+// Send workflow notification to relevant parties
+const sendWorkflowNotifications = async (
+  appointmentId: string,
+  workflowStatus: string,
+  deadline: string | null
+) => {
+  try {
+    // Get appointment with related data
+    const { data: appointment } = await supabase
+      .from("appointments")
+      .select(`
+        *,
+        clients!inner(id, name, email, user_id),
+        lawyers!inner(id, name, user_id)
+      `)
+      .eq("id", appointmentId)
+      .single();
+
+    if (!appointment) return;
+
+    const client = appointment.clients;
+    const lawyer = appointment.lawyers;
+    const formattedDeadline = deadline ? format(new Date(deadline), 'dd MMMM yyyy HH:mm', { locale: tr }) : '';
+
+    const isLawyerTurn = ['awaiting_lawyer_response', 'awaiting_documents', 'awaiting_document_correction'].includes(workflowStatus);
+    const isClientTurn = workflowStatus === 'awaiting_remaining_payment';
+
+    const actionMessages: Record<string, { lawyerTitle: string; clientTitle: string; lawyerMsg: string; clientMsg: string }> = {
+      'awaiting_lawyer_response': {
+        lawyerTitle: '🔔 İşlem Sırası Sizde',
+        clientTitle: '⏳ Avukat Yanıtı Bekleniyor',
+        lawyerMsg: `${client.name} randevu talebinizi onaylamanızı bekliyor. Son tarih: ${formattedDeadline}`,
+        clientMsg: `Randevu talebiniz Av. ${lawyer.name}'a iletildi. Avukat yanıtı bekleniyor.`,
+      },
+      'awaiting_remaining_payment': {
+        lawyerTitle: '⏳ Müvekkil Ödemesi Bekleniyor',
+        clientTitle: '🔔 İşlem Sırası Sizde - Ödeme Gerekli',
+        lawyerMsg: `${client.name} kalan ödemeyi yapması bekleniyor.`,
+        clientMsg: `Av. ${lawyer.name} randevunuzu onayladı! Kalan tutarı ödeyin. Son tarih: ${formattedDeadline}`,
+      },
+      'awaiting_documents': {
+        lawyerTitle: '🔔 İşlem Sırası Sizde - Belge Yükleyin',
+        clientTitle: '⏳ Avukat Belge Yüklemesi Bekleniyor',
+        lawyerMsg: `${client.name} için zorunlu belgeleri yükleyin. Son tarih: ${formattedDeadline}`,
+        clientMsg: `Avukatınız Av. ${lawyer.name} dava belgelerini yükleyecek.`,
+      },
+      'awaiting_admin_approval': {
+        lawyerTitle: '⏳ Admin Onayı Bekleniyor',
+        clientTitle: '⏳ Admin Onayı Bekleniyor',
+        lawyerMsg: `Yüklediğiniz belgeler admin tarafından inceleniyor.`,
+        clientMsg: `Dava belgeleriniz admin tarafından inceleniyor.`,
+      },
+      'awaiting_document_correction': {
+        lawyerTitle: '🔔 İşlem Sırası Sizde - Belge Düzeltme',
+        clientTitle: '⏳ Avukat Belge Düzeltmesi Bekleniyor',
+        lawyerMsg: `Bazı belgeleriniz reddedildi. Düzeltip tekrar yükleyin. Son tarih: ${formattedDeadline}`,
+        clientMsg: `Avukatınız belgeleri düzeltiyor.`,
+      },
+    };
+
+    const messages = actionMessages[workflowStatus];
+    if (!messages) return;
+
+    // Create notifications
+    const notifications = [];
+
+    // Lawyer notification
+    notifications.push({
+      user_id: lawyer.user_id,
+      title: messages.lawyerTitle,
+      message: messages.lawyerMsg,
+      type: isLawyerTurn ? 'action_required' : 'info',
+      related_id: appointmentId,
+      related_type: 'appointment',
+    });
+
+    // Client notification  
+    notifications.push({
+      user_id: client.user_id,
+      title: messages.clientTitle,
+      message: messages.clientMsg,
+      type: isClientTurn ? 'action_required' : 'info',
+      related_id: appointmentId,
+      related_type: 'appointment',
+    });
+
+    await supabase.from("notifications").insert(notifications);
+
+    // Send email to the person whose turn it is
+    const emailRecipient = isLawyerTurn ? lawyer : client;
+    const emailTitle = isLawyerTurn ? messages.lawyerTitle : messages.clientTitle;
+    const emailMessage = isLawyerTurn ? messages.lawyerMsg : messages.clientMsg;
+
+    // Get email from auth
+    const { data: userData } = await supabase.auth.admin.getUserById(emailRecipient.user_id);
+    const email = userData?.user?.email;
+
+    if (email) {
+      await supabase.functions.invoke('send-email-notification', {
+        body: {
+          to: email,
+          subject: emailTitle.replace('🔔 ', '').replace('⏳ ', ''),
+          template: 'action_required',
+          data: {
+            recipientName: emailRecipient.name,
+            actionTitle: emailTitle,
+            actionDescription: emailMessage,
+            otherPartyLabel: isLawyerTurn ? 'Müvekkil' : 'Avukat',
+            otherPartyName: isLawyerTurn ? client.name : lawyer.name,
+            deadline: formattedDeadline,
+            remainingTime: deadline ? 'Detaylar için paneli ziyaret edin' : '',
+            dashboardUrl: isLawyerTurn ? 'https://avukatimdan.com/avukat-dashboard' : 'https://avukatimdan.com/musvekkil-dashboard',
+          }
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Error sending workflow notifications:', error);
+  }
 };
 
 // Log workflow history
@@ -76,6 +199,9 @@ export const initiateWorkflow = async (appointmentId: string, clientId: string) 
     null,
     DEPOSIT_AMOUNT
   );
+
+  // Send notifications to both parties
+  await sendWorkflowNotifications(appointmentId, "awaiting_lawyer_response", deadline);
 
   return { success: true };
 };
