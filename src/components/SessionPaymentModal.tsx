@@ -1,0 +1,183 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { CreditCard, CheckCircle, Wallet, Video, AlertCircle } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+interface SessionPaymentModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  appointment: {
+    id: string;
+    price: number;
+    lawyer_name: string;
+    service_name?: string;
+    meet_link?: string;
+  };
+  clientId: string;
+  depositPaid: number;
+  onPaymentComplete: () => void;
+}
+
+const SessionPaymentModal = ({
+  isOpen,
+  onClose,
+  appointment,
+  clientId,
+  depositPaid,
+  onPaymentComplete
+}: SessionPaymentModalProps) => {
+  const { toast } = useToast();
+  const [processing, setProcessing] = useState(false);
+
+  const remainingAmount = Math.max(0, appointment.price - depositPaid);
+
+  const handlePayment = async () => {
+    setProcessing(true);
+    try {
+      // Kalan ücreti öde
+      if (remainingAmount > 0) {
+        const { error: paymentError } = await supabase
+          .from('payment_transactions')
+          .insert({
+            client_id: clientId,
+            appointment_id: appointment.id,
+            amount: remainingAmount,
+            transaction_type: 'session_payment',
+            status: 'completed',
+            description: `${appointment.lawyer_name} ile seans ödemesi - Kalan tutar`,
+            metadata: {
+              total_price: appointment.price,
+              deposit_paid: depositPaid,
+              remaining_paid: remainingAmount
+            }
+          });
+
+        if (paymentError) throw paymentError;
+      }
+
+      // Randevu durumunu güncelle - payment_status = paid
+      const { error: appointmentError } = await supabase
+        .from('appointments')
+        .update({ 
+          payment_status: 'paid',
+          status: 'confirmed'
+        })
+        .eq('id', appointment.id);
+
+      if (appointmentError) throw appointmentError;
+
+      toast({
+        title: "Ödeme Başarılı",
+        description: "Seans ödemesi tamamlandı. Toplantı linkiniz aktif edildi.",
+      });
+
+      onPaymentComplete();
+      onClose();
+    } catch (error) {
+      console.error('Payment error:', error);
+      toast({
+        title: "Ödeme Hatası",
+        description: "Ödeme işlemi sırasında bir hata oluştu.",
+        variant: "destructive",
+      });
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <CreditCard className="h-5 w-5 text-primary" />
+            Seans Ödemesi
+          </DialogTitle>
+          <DialogDescription>
+            Toplantı linkinin aktif edilmesi için kalan tutarı ödemeniz gerekmektedir.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          {/* Avukat Bilgisi */}
+          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+            <span className="text-sm text-muted-foreground">Avukat</span>
+            <span className="font-medium">{appointment.lawyer_name}</span>
+          </div>
+
+          {/* Ödeme Detayları */}
+          <div className="space-y-2 p-4 border rounded-lg">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Hizmet Ücreti</span>
+              <span>{appointment.price.toLocaleString('tr-TR')} TL</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Ödenen Depozito</span>
+              <span className="text-green-600">-{depositPaid.toLocaleString('tr-TR')} TL</span>
+            </div>
+            <hr className="my-2" />
+            <div className="flex justify-between font-bold">
+              <span>Kalan Tutar</span>
+              <span className="text-primary">{remainingAmount.toLocaleString('tr-TR')} TL</span>
+            </div>
+          </div>
+
+          {/* Bilgilendirme */}
+          <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
+            <Video className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+            <div className="text-xs text-blue-700 dark:text-blue-300">
+              <p className="font-medium mb-1">Ödeme sonrası:</p>
+              <ul className="list-disc list-inside space-y-1">
+                <li>Video görüşme linkiniz aktif edilecek</li>
+                <li>Güvenli mesajlaşma açılacak</li>
+                <li>Randevunuz onaylanacak</li>
+              </ul>
+            </div>
+          </div>
+
+          {remainingAmount === 0 && (
+            <div className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
+              <CheckCircle className="w-5 h-5 text-green-600" />
+              <span className="text-sm text-green-700 dark:text-green-300">
+                Depozito tutarı hizmet ücretini karşılıyor. Ek ödeme gerekmez.
+              </span>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={onClose} disabled={processing}>
+            İptal
+          </Button>
+          <Button onClick={handlePayment} disabled={processing}>
+            {processing ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                İşleniyor...
+              </>
+            ) : (
+              <>
+                <Wallet className="h-4 w-4 mr-2" />
+                {remainingAmount > 0 
+                  ? `${remainingAmount.toLocaleString('tr-TR')} TL Öde` 
+                  : 'Onayla ve Aktif Et'}
+              </>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default SessionPaymentModal;
