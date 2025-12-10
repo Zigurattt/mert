@@ -182,7 +182,7 @@ const LawyerPendingDocuments = () => {
               </p>
               <p className="text-sm text-muted-foreground mt-1">
                 Aşağıdaki randevular için zorunlu belgeleri yüklemezseniz ödeme hesabınıza aktarılmaz.
-                Belgeler 14 gün içinde yüklenmezse işlem iptal edilir ve müvekkile iade yapılır.
+                <strong className="text-amber-600"> Belgeler 5 gün içinde yüklenmezse işlem iptal edilir ve müvekkile iade yapılır.</strong>
               </p>
             </div>
           </div>
