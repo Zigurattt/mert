@@ -12,7 +12,8 @@ import {
   Plus,
   Clock,
   CheckCircle,
-  XCircle
+  XCircle,
+  FileText
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -27,6 +28,7 @@ import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegratio
 import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
+import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
@@ -464,6 +466,12 @@ const { user, loading } = useAuth();
           {activeTab === "profile" && (
             <div className="mt-6">
               <LawyerProfileForm />
+            </div>
+          )}
+
+          {activeTab === "documents" && (
+            <div className="mt-6">
+              <LawyerPendingDocuments />
             </div>
           )}
         </div>

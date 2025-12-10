@@ -7,10 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, Briefcase, FileText, Calendar, Activity, Shield } from "lucide-react";
+import { Users, Briefcase, FileText, Calendar, Activity, Shield, FileCheck } from "lucide-react";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
 import { AuditLogViewer } from "@/components/AuditLogViewer";
+import AdminDocumentVerification from "@/components/AdminDocumentVerification";
 
 interface Stats {
   totalLawyers: number;
@@ -238,6 +239,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="clients">Müvekkiller</TabsTrigger>
             <TabsTrigger value="appointments">Randevular</TabsTrigger>
             <TabsTrigger value="cases">Vakalar</TabsTrigger>
+            <TabsTrigger value="documents">Belge Doğrulama</TabsTrigger>
             <TabsTrigger value="audit">Audit Logları</TabsTrigger>
           </TabsList>
 
@@ -427,6 +429,23 @@ const AdminDashboard = () => {
                     ))}
                   </TableBody>
                 </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="documents" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileCheck className="h-5 w-5" />
+                  UYAP Belge Doğrulama
+                </CardTitle>
+                <CardDescription>
+                  Avukatların yüklediği zorunlu belgeleri inceleyin ve onaylayın
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <AdminDocumentVerification />
               </CardContent>
             </Card>
           </TabsContent>
