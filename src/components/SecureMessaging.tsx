@@ -6,11 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Lock, Send, User, Paperclip, FileText, Image, X, Download, Trash2 } from "lucide-react";
+import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
-import { Input } from "@/components/ui/input";
+import DocumentPreviewModal from "./DocumentPreviewModal";
 
 interface Message {
   id: string;
@@ -36,6 +36,8 @@ interface SecureMessagingProps {
   appointmentId: string;
 }
 
+const MAX_FILE_SIZE = 30 * 1024 * 1024; // 30MB
+
 export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -46,6 +48,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [showDocuments, setShowDocuments] = useState(false);
+  const [previewDocument, setPreviewDocument] = useState<SharedDocument | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -214,9 +217,9 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     const file = event.target.files?.[0];
     if (!file || !user) return;
 
-    // Validate file size (max 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("Dosya boyutu 10MB'dan büyük olamaz");
+    // Validate file size (max 30MB)
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("Dosya boyutu 30MB'dan büyük olamaz");
       return;
     }
 
@@ -331,6 +334,10 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     return <FileText className="h-4 w-4" />;
   };
 
+  const canPreview = (mimeType: string) => {
+    return mimeType.startsWith("image/") || mimeType === "application/pdf";
+  };
+
   if (loading) {
     return (
       <Card>
@@ -364,161 +371,182 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   }
 
   return (
-    <Card className="flex flex-col h-[600px]">
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle>Güvenli Mesajlaşma</CardTitle>
-          <Button
-            variant={showDocuments ? "default" : "outline"}
-            size="sm"
-            onClick={() => setShowDocuments(!showDocuments)}
-          >
-            <FileText className="h-4 w-4 mr-2" />
-            Belgeler ({documents.length})
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
-        {showDocuments ? (
-          <ScrollArea className="flex-1">
-            <div className="space-y-2">
-              {documents.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">
-                  Henüz paylaşılan belge yok.
-                </p>
-              ) : (
-                documents.map((doc) => (
-                  <div
-                    key={doc.id}
-                    className="flex items-center justify-between p-3 bg-muted rounded-lg"
-                  >
-                    <div className="flex items-center gap-3">
-                      {getFileIcon(doc.mime_type)}
-                      <div>
-                        <p className="text-sm font-medium truncate max-w-[200px]">
-                          {doc.file_name}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatFileSize(doc.file_size)} •{" "}
-                          {formatDistanceToNow(new Date(doc.created_at), {
-                            addSuffix: true,
-                            locale: tr,
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => downloadDocument(doc)}
-                      >
-                        <Download className="h-4 w-4" />
-                      </Button>
-                      {doc.sender_id === user?.id && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => deleteDocument(doc)}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
-        ) : (
-          <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
-            <div className="space-y-4">
-              {messages.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">
-                  Henüz mesaj yok. İlk mesajı gönderin!
-                </p>
-              ) : (
-                messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`flex ${
-                      message.sender_id === user?.id
-                        ? "justify-end"
-                        : "justify-start"
-                    }`}
-                  >
+    <>
+      <Card className="flex flex-col h-[600px]">
+        <CardHeader className="pb-2">
+          <div className="flex items-center justify-between">
+            <CardTitle>Güvenli Mesajlaşma</CardTitle>
+            <Button
+              variant={showDocuments ? "default" : "outline"}
+              size="sm"
+              onClick={() => setShowDocuments(!showDocuments)}
+            >
+              <FileText className="h-4 w-4 mr-2" />
+              Belgeler ({documents.length})
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
+          {showDocuments ? (
+            <ScrollArea className="flex-1">
+              <div className="space-y-2">
+                {documents.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">
+                    Henüz paylaşılan belge yok.
+                  </p>
+                ) : (
+                  documents.map((doc) => (
                     <div
-                      className={`max-w-[70%] rounded-lg p-3 ${
-                        message.sender_id === user?.id
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted"
-                      }`}
+                      key={doc.id}
+                      className="flex items-center justify-between p-3 bg-muted rounded-lg"
                     >
-                      <div className="flex items-start gap-2">
-                        <User className="h-4 w-4 mt-1 flex-shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-sm break-words">{message.content}</p>
-                          <p
-                            className={`text-xs mt-1 ${
-                              message.sender_id === user?.id
-                                ? "text-primary-foreground/70"
-                                : "text-muted-foreground"
-                            }`}
-                          >
-                            {formatDistanceToNow(new Date(message.created_at), {
+                      <div className="flex items-center gap-3">
+                        {getFileIcon(doc.mime_type)}
+                        <div>
+                          <p className="text-sm font-medium truncate max-w-[200px]">
+                            {doc.file_name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {formatFileSize(doc.file_size)} •{" "}
+                            {formatDistanceToNow(new Date(doc.created_at), {
                               addSuffix: true,
                               locale: tr,
                             })}
                           </p>
                         </div>
                       </div>
+                      <div className="flex items-center gap-1">
+                        {canPreview(doc.mime_type) && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setPreviewDocument(doc)}
+                            title="Önizle"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => downloadDocument(doc)}
+                          title="İndir"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                        {doc.sender_id === user?.id && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => deleteDocument(doc)}
+                            title="Sil"
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
-        )}
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+          ) : (
+            <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
+              <div className="space-y-4">
+                {messages.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">
+                    Henüz mesaj yok. İlk mesajı gönderin!
+                  </p>
+                ) : (
+                  messages.map((message) => (
+                    <div
+                      key={message.id}
+                      className={`flex ${
+                        message.sender_id === user?.id
+                          ? "justify-end"
+                          : "justify-start"
+                      }`}
+                    >
+                      <div
+                        className={`max-w-[70%] rounded-lg p-3 ${
+                          message.sender_id === user?.id
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2">
+                          <User className="h-4 w-4 mt-1 flex-shrink-0" />
+                          <div className="flex-1">
+                            <p className="text-sm break-words">{message.content}</p>
+                            <p
+                              className={`text-xs mt-1 ${
+                                message.sender_id === user?.id
+                                  ? "text-primary-foreground/70"
+                                  : "text-muted-foreground"
+                              }`}
+                            >
+                              {formatDistanceToNow(new Date(message.created_at), {
+                                addSuffix: true,
+                                locale: tr,
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+          )}
 
-        <div className="flex gap-2">
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileUpload}
-            className="hidden"
-            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp"
-          />
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploading}
-            className="h-[60px] w-[60px]"
-          >
-            <Paperclip className={`h-5 w-5 ${uploading ? "animate-pulse" : ""}`} />
-          </Button>
-          <Textarea
-            placeholder="Mesajınızı yazın..."
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-              }
-            }}
-            className="min-h-[60px] max-h-[120px]"
-          />
-          <Button
-            onClick={sendMessage}
-            disabled={!newMessage.trim()}
-            size="icon"
-            className="h-[60px] w-[60px]"
-          >
-            <Send className="h-5 w-5" />
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+          <div className="flex gap-2">
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileUpload}
+              className="hidden"
+              accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp"
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              className="h-[60px] w-[60px]"
+              title="Dosya yükle (max 30MB)"
+            >
+              <Paperclip className={`h-5 w-5 ${uploading ? "animate-pulse" : ""}`} />
+            </Button>
+            <Textarea
+              placeholder="Mesajınızı yazın..."
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  sendMessage();
+                }
+              }}
+              className="min-h-[60px] max-h-[120px]"
+            />
+            <Button
+              onClick={sendMessage}
+              disabled={!newMessage.trim()}
+              size="icon"
+              className="h-[60px] w-[60px]"
+            >
+              <Send className="h-5 w-5" />
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <DocumentPreviewModal
+        isOpen={!!previewDocument}
+        onClose={() => setPreviewDocument(null)}
+        document={previewDocument}
+      />
+    </>
   );
 };

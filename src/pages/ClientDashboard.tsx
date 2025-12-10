@@ -23,7 +23,8 @@ import {
   CreditCard,
   Upload,
   Edit,
-  Wallet
+  Wallet,
+  MessageSquare
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -44,6 +45,7 @@ import { AppointmentCardSkeleton } from "@/components/ui/card-skeleton";
 import ClientCalendar from "@/components/ClientCalendar";
 import ClientBalancePanel from "@/components/ClientBalancePanel";
 import SessionPaymentModal from "@/components/SessionPaymentModal";
+import ClientMessagesPanel from "@/components/ClientMessagesPanel";
 
 const ClientDashboard = () => {
   const { user, loading: authLoading } = useAuth();
@@ -276,11 +278,12 @@ const ClientDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-9">
+          <TabsList className="grid w-full grid-cols-10">
             <TabsTrigger value="case-listings">Dava İlanlarım</TabsTrigger>
             <TabsTrigger value="caseListing">İlan Oluştur</TabsTrigger>
             <TabsTrigger value="applications">Başvurular</TabsTrigger>
             <TabsTrigger value="calendar">Takvim</TabsTrigger>
+            <TabsTrigger value="messages">Mesajlar</TabsTrigger>
             <TabsTrigger value="notifications">Bildirimler</TabsTrigger>
             <TabsTrigger value="case-tracker">Dava Takip</TabsTrigger>
             <TabsTrigger value="payments">Bakiye & Ödemeler</TabsTrigger>
@@ -302,6 +305,12 @@ const ClientDashboard = () => {
 
           <TabsContent value="calendar" className="mt-6">
             <ClientCalendar />
+          </TabsContent>
+
+          <TabsContent value="messages" className="mt-6">
+            {clientId && (
+              <ClientMessagesPanel clientId={clientId} clientName={clientName} />
+            )}
           </TabsContent>
 
           <TabsContent value="notifications" className="mt-6">
