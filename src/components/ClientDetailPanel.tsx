@@ -73,6 +73,89 @@ interface Note {
   updated_at: string;
 }
 
+// Separate component for appointment cards with video call
+const AppointmentCard = ({ 
+  appointment, 
+  client, 
+  lawyerId,
+  getStatusColor, 
+  getStatusText 
+}: { 
+  appointment: Appointment; 
+  client: ClientInfo;
+  lawyerId: string;
+  getStatusColor: (status: string) => string;
+  getStatusText: (status: string) => string;
+}) => {
+  const { user } = useAuth();
+  const [showVideoCall, setShowVideoCall] = useState(false);
+  
+  const canStartVideoCall = appointment.status === "confirmed" && appointment.payment_status === "paid";
+
+  return (
+    <>
+      <Card className="hover:shadow-md transition-shadow">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <p className="font-semibold">
+                  {format(parseISO(appointment.appointment_date), "dd MMMM yyyy", { locale: tr })}
+                </p>
+                <Badge className={`${getStatusColor(appointment.status || '')} text-white`}>
+                  {getStatusText(appointment.status || '')}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {appointment.start_time?.slice(0, 5)} - {appointment.end_time?.slice(0, 5)} • {appointment.consultation_type === "online" ? "Online" : "Yüz yüze"}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              {canStartVideoCall && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => setShowVideoCall(true)}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <Video className="h-4 w-4 mr-2" />
+                  Video Görüşme
+                </Button>
+              )}
+              <div className="text-right">
+                <p className="font-semibold text-primary">
+                  {Number(appointment.price).toLocaleString("tr-TR")}₺
+                </p>
+                <Badge variant={appointment.payment_status === "paid" ? "default" : "secondary"}>
+                  {appointment.payment_status === "paid" ? "Ödendi" : "Bekliyor"}
+                </Badge>
+              </div>
+            </div>
+          </div>
+          {appointment.notes && (
+            <p className="text-sm text-muted-foreground mt-2 p-2 bg-muted rounded">
+              {appointment.notes}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {showVideoCall && user && (
+        <VideoCallModal
+          isOpen={showVideoCall}
+          onClose={() => setShowVideoCall(false)}
+          appointmentId={appointment.id}
+          lawyerId={lawyerId}
+          clientId={client.id}
+          displayName={user.user_metadata?.name || "Avukat"}
+          userRole="lawyer"
+          appointmentDate={appointment.appointment_date}
+        />
+      )}
+    </>
+  );
+};
+
 export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPanelProps) => {
   const { user } = useAuth();
   const [client, setClient] = useState<ClientInfo | null>(null);
@@ -335,38 +418,14 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
               </Card>
             ) : (
               appointments.map((apt) => (
-                <Card key={apt.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <p className="font-semibold">
-                            {format(parseISO(apt.appointment_date), "dd MMMM yyyy", { locale: tr })}
-                          </p>
-                          <Badge className={`${getStatusColor(apt.status)} text-white`}>
-                            {getStatusText(apt.status)}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {apt.start_time?.slice(0, 5)} - {apt.end_time?.slice(0, 5)} • {apt.consultation_type === "online" ? "Online" : "Yüz yüze"}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-primary">
-                          {Number(apt.price).toLocaleString("tr-TR")}₺
-                        </p>
-                        <Badge variant={apt.payment_status === "paid" ? "default" : "secondary"}>
-                          {apt.payment_status === "paid" ? "Ödendi" : "Bekliyor"}
-                        </Badge>
-                      </div>
-                    </div>
-                    {apt.notes && (
-                      <p className="text-sm text-muted-foreground mt-2 p-2 bg-muted rounded">
-                        {apt.notes}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
+                <AppointmentCard 
+                  key={apt.id} 
+                  appointment={apt} 
+                  client={client}
+                  lawyerId={lawyerId}
+                  getStatusColor={getStatusColor}
+                  getStatusText={getStatusText}
+                />
               ))
             )}
           </div>
