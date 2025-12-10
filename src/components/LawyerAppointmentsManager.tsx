@@ -26,6 +26,8 @@ import VideoMeetingLink from './VideoMeetingLink';
 import { SecureMessaging } from './SecureMessaging';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import AppointmentWorkflowStatus from './AppointmentWorkflowStatus';
+import { lawyerAcceptsAppointment, lawyerRejectsAppointment } from '@/utils/workflowActions';
 import {
   Dialog,
   DialogContent,
@@ -48,6 +50,7 @@ interface Appointment {
   notes?: string;
   meet_link?: string;
   payment_status?: string;
+  workflow_status?: string;
   created_at: string;
   clients?: {
     id: string;
@@ -708,6 +711,25 @@ const LawyerAppointmentsManager: React.FC = () => {
                         <VideoMeetingLink
                           appointmentId={appointment.id}
                           meetingUrl={appointment.meet_link}
+                          appointmentDate={formatDate(appointment.appointment_date)}
+                          appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
+                          lawyerName={lawyerName}
+                          displayName={lawyerName}
+                          userRole="lawyer"
+                          status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any}
+                        />
+                        <SecureMessaging appointmentId={appointment.id} />
+                      </div>
+                    )}
+
+                    {/* Workflow Status */}
+                    {appointment.workflow_status && appointment.workflow_status !== 'deposit_pending' && (
+                      <AppointmentWorkflowStatus
+                        appointmentId={appointment.id}
+                        workflowStatus={appointment.workflow_status}
+                        userType="lawyer"
+                      />
+                    )}
                           appointmentDate={formatDate(appointment.appointment_date)}
                           appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
                           lawyerName={lawyerName}

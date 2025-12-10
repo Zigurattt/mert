@@ -46,6 +46,7 @@ import ClientCalendar from "@/components/ClientCalendar";
 import ClientBalancePanel from "@/components/ClientBalancePanel";
 import SessionPaymentModal from "@/components/SessionPaymentModal";
 import ClientMessagesPanel from "@/components/ClientMessagesPanel";
+import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 
 const ClientDashboard = () => {
   const { user, loading: authLoading } = useAuth();
@@ -275,6 +276,17 @@ const ClientDashboard = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* Workflow Status for Active Appointments */}
+        {clientId && appointments.length > 0 && (
+          <div className="mb-6">
+            <ClientAppointmentWorkflow
+              appointments={appointments}
+              clientId={clientId}
+              onRefresh={fetchAppointments}
+            />
+          </div>
+        )}
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
