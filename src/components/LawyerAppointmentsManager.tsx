@@ -730,16 +730,6 @@ const LawyerAppointmentsManager: React.FC = () => {
                         userType="lawyer"
                       />
                     )}
-                          appointmentDate={formatDate(appointment.appointment_date)}
-                          appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
-                          lawyerName={lawyerName}
-                          displayName={lawyerName}
-                          userRole="lawyer"
-                          status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any}
-                        />
-                        <SecureMessaging appointmentId={appointment.id} />
-                      </div>
-                    )}
                   </div>
                 );
               })}
