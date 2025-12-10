@@ -10,12 +10,15 @@ import {
   CalendarCheck,
   Scale,
   Clock,
-  Users
+  Users,
+  MessageSquare
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
+import { Badge } from "@/components/ui/badge";
 
 interface LawyerSidebarProps {
   activeTab: string;
@@ -27,6 +30,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
+  const { unreadCount } = useUnreadMessages();
 
   const handleSignOut = async () => {
     try {
@@ -61,7 +65,19 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
     {
       label: "Müvekkillerim",
       href: "#",
-      icon: <Users className="text-white h-5 w-5 flex-shrink-0" />,
+      icon: (
+        <div className="relative">
+          <Users className="text-white h-5 w-5 flex-shrink-0" />
+          {unreadCount > 0 && (
+            <Badge 
+              variant="destructive" 
+              className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[10px] font-bold"
+            >
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </Badge>
+          )}
+        </div>
+      ),
       action: () => setActiveTab("clients")
     },
     {
