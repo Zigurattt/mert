@@ -46,7 +46,7 @@ const ServiceContractModal = ({
 AVUKATIMDAN PLATFORM HİZMET SÖZLEŞMESİ
 
 Sözleşme Tarihi: ${new Date().toLocaleDateString('tr-TR')}
-Sözleşme Versiyonu: 1.0
+Sözleşme Versiyonu: 2.0
 
 TARAFLAR:
 
@@ -57,154 +57,327 @@ TARAFLAR:
 HİZMET DETAYLARI:
 - Hizmet Türü: ${serviceName}
 - Hizmet Bedeli: ${price.toLocaleString('tr-TR')} ₺
+- Depozito Tutarı: 1.000 ₺
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-MADDE 1 - SÖZLEŞMENİN KONUSU
+MADDE 1 - SÖZLEŞMENİN KONUSU VE KAPSAMI
 
-Bu sözleşme, Avukatimdan platformu üzerinden müvekkil ile avukat arasında gerçekleştirilecek hukuki hizmetin şartlarını düzenler.
+1.1. Bu sözleşme, Avukatimdan platformu üzerinden müvekkil ile avukat arasında gerçekleştirilecek hukuki hizmetin tüm aşamalarını, ödeme koşullarını, tarafların hak ve yükümlülüklerini, iptal/cayma şartlarını ve olası tüm senaryoları düzenler.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-MADDE 2 - ÖDEME VE EMANET SİSTEMİ
-
-2.1. Depozito Ödemesi
-- Müvekkil, randevu talebinde bulunurken 1.000 ₺ depozito ödemesi yapar.
-- Depozito, avukat onayı beklerken emanet hesabında tutulur.
-- Avukat talebi onaylarsa, depozito toplam hizmet bedelinden düşülür.
-- Avukat talebi reddederse, depozito tam olarak müvekkile iade edilir.
-
-2.2. Kalan Ödeme
-- Avukat onayından sonra müvekkil kalan tutarı öder.
-- Tüm ödemeler emanet hesabında tutulur.
-- Ödeme, avukat zorunlu belgeleri yükleyene kadar avukata aktarılmaz.
-
-2.3. Ödeme Serbest Bırakma Şartları
-Avukata ödemenin aktarılması için avukatın aşağıdaki belgeleri yüklemesi ZORUNLUDUR:
-  a) Vekâlet Kaydı (UYAP onaylı)
-  b) Tensip Tutanağı veya Dava Açma Belgesi
-  c) Taraf Bilgileri Sorgusu
+1.2. İşbu sözleşme, her iki tarafın elektronik onayı ile yürürlüğe girer ve hizmetin tamamlanmasına veya iptaline kadar geçerlidir.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-MADDE 3 - MÜVEKKİL HAKLARI VE YÜKÜMLÜLÜKLERİ
+MADDE 2 - HİZMET İŞ AKIŞI VE AŞAMALARI
 
-3.1. Müvekkil Hakları:
-- Avukatla güvenli mesajlaşma ve görüntülü görüşme hakkı
-- Dava sürecini takip etme ve belgelere erişim hakkı
-- Avukat zorunlu belgeleri yüklemeden ödemenin aktarılmaması güvencesi
-- Hizmet alınmaması durumunda tam iade hakkı
-- Şikayet ve itiraz hakkı
+2.1. AŞAMA 1: DEPOZİTO ÖDEMESİ
+- Müvekkil, hizmet talebinde bulunurken 1.000 ₺ depozito öder.
+- Depozito, avukat yanıtı beklenirken emanet hesabında tutulur.
+- Avukatın yanıt süresi: 48 saat
 
-3.2. Müvekkil Yükümlülükleri:
+2.2. AŞAMA 2: AVUKAT YANITI
+a) KABUL DURUMU:
+   - Dava hizmeti için: Süreç kalan ödeme aşamasına geçer
+   - Danışmanlık için: Hizmet doğrudan aktifleşir
+   
+b) RET DURUMU:
+   - Depozito tam olarak müvekkile iade edilir
+   - Avukatın aylık ret hakkından 1 düşülür (max 3/ay)
+   - Müvekkil başka avukata başvurabilir
+
+2.3. AŞAMA 3: KALAN ÖDEME (Sadece Dava Hizmeti)
+- Avukat kabul ettikten sonra müvekkil kalan tutarı öder
+- Ödeme süresi: 72 saat
+- Süre dolduğunda: Otomatik iptal, depozito %50 ceza kesilir
+
+2.4. AŞAMA 4: BELGE YÜKLEME (Sadece Dava Hizmeti)
+- Avukat 5 gün (120 saat) içinde zorunlu belgeleri yükler:
+  * Vekâlet Kaydı (UYAP QR kodlu)
+  * Tensip Tutanağı veya Dava Açma Belgesi
+  * Taraf Bilgileri Sorgusu
+- Süre dolduğunda: Otomatik iptal, müvekkile tam iade
+
+2.5. AŞAMA 5: ADMİN ONAYI
+- Platform yönetimi belgeleri 72 saat içinde doğrular
+- Onay: Ödeme avukata aktarılır, hizmet tamamlanır
+- Red: Avukata 48 saat düzeltme süresi verilir
+
+2.6. AŞAMA 6: BELGE DÜZELTME (Gerekirse)
+- Avukat 48 saat içinde belgeleri düzeltir
+- Maksimum 3 düzeltme hakkı
+- 3. redden sonra: Müvekkile tam iade, avukata uyarı
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MADDE 3 - İPTAL VE CAYMA ŞARTLARI
+
+3.1. MÜVEKKİL TARAFINDAN İPTAL:
+
+a) Avukat yanıtından ÖNCE (Aşama 1):
+   - İade: Depozitonun %100'ü
+   - Ceza: Yok
+
+b) Avukat kabul ettikten sonra, kalan ödeme yapılmadan (Aşama 2-3):
+   - İade: Depozitonun %50'si (500 ₺)
+   - Ceza: Depozitonun %50'si (500 ₺)
+   - Sebep: Avukatın zaman kaybı tazminatı
+
+c) Kalan ödeme yapıldıktan sonra, belgeler yüklenmeden (Aşama 4):
+   - İade: Toplam ödemenin %70'i
+   - Ceza: Toplam ödemenin %30'u
+   - Sebep: Avukatın hazırlık masrafları
+
+d) Belgeler yüklendikten sonra (Aşama 5-6):
+   - İade: Yok
+   - Sebep: Hizmet fiilen başlamış sayılır
+
+3.2. AVUKAT TARAFINDAN İPTAL:
+
+a) Kabul etmeden önce (Aşama 1-2):
+   - Müvekkile: Depozitonun %100 iadesi
+   - Avukata: Ret hakkından 1 düşüm
+   - 3 ret sonrası: Geçici hesap askıya alma
+
+b) Kabul ettikten sonra, kalan ödeme alınmadan:
+   - Müvekkile: Depozitonun %100 iadesi
+   - Avukata: Uyarı + performans notu
+
+c) Kalan ödeme alındıktan sonra, belgeler yüklenmeden:
+   - Müvekkile: Toplam ödemenin %100 iadesi
+   - Avukata: Ciddi uyarı + geçici askıya alma
+
+d) Belgeler yüklendikten sonra:
+   - Müvekkile: Toplam ödemenin %100 iadesi
+   - Avukata: Kalıcı performans notu + değerlendirme
+
+3.3. SİSTEM TARAFINDAN OTOMATİK İPTAL:
+
+a) Avukat 48 saat içinde yanıt vermezse:
+   - Müvekkile: Depozitonun %100 iadesi
+   - Avukata: Otomatik ret sayılır
+
+b) Müvekkil 72 saat içinde kalan ödemeyi yapmazsa:
+   - Müvekkile: Depozitonun %50 iadesi
+   - Avukata: Bildirim gönderilir
+
+c) Avukat 5 gün içinde belge yüklemezse:
+   - Müvekkile: Toplam ödemenin %100 iadesi
+   - Avukata: Ciddi uyarı
+
+d) Avukat belge düzeltme süresini aşarsa:
+   - Müvekkile: Toplam ödemenin %100 iadesi
+   - Avukata: Performans değerlendirmesi
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MADDE 4 - MÜVEKKİL HAK VE YÜKÜMLÜLÜKLERİ
+
+4.1. MÜVEKKİL HAKLARI:
+- Her aşamada iş akışı durumunu görüntüleme
+- Süre uyarıları ve bildirimler alma
+- Emanet sistemi ile ödeme güvencesi
+- Belgeler onaylanmadan ödeme aktarılmaması güvencesi
+- Hizmet alınmazsa iade hakkı
+- Platform üzerinden şikayet ve itiraz hakkı
+- Avukatla güvenli mesajlaşma ve video görüşme
+- Dava sürecini takip ve belgelere erişim
+
+4.2. MÜVEKKİL YÜKÜMLÜLÜKLERİ:
 - Doğru ve eksiksiz bilgi verme
-- Belirlenen randevu saatlerine uyma
-- Ödeme yükümlülüklerini zamanında yerine getirme
+- Belirlenen sürelerde ödeme yapma
+- Randevu saatlerine uyma
 - Avukatın talep ettiği belgeleri temin etme
-
-3.3. Müvekkil İptali Durumunda:
-- Avukat onayından ÖNCE iptal: Depozito tam iade
-- Avukat onayından SONRA, hizmet başlamadan iptal: Depozito'nun %50'si iade
-- Hizmet başladıktan sonra iptal: İade yapılmaz, tamamlanan hizmet bedeli kesilir
+- Platform kurallarına uyma
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-MADDE 4 - AVUKAT HAKLARI VE YÜKÜMLÜLÜKLERİ
+MADDE 5 - AVUKAT HAK VE YÜKÜMLÜLÜKLERİ
 
-4.1. Avukat Hakları:
-- Hizmet bedelini alma hakkı (belge yükleme şartıyla)
-- Uygun olmayan talepleri reddetme hakkı (aylık 3 ret hakkı)
-- Müvekkilden gerekli bilgi ve belgeleri talep etme hakkı
+5.1. AVUKAT HAKLARI:
+- Uygun olmayan talepleri reddetme (aylık 3 hak)
+- Hizmet bedelini alma (belge onayı şartıyla)
+- Müvekkilden gerekli bilgi/belge talep etme
+- Platform desteği alma
 
-4.2. Avukat Yükümlülükleri:
-- Meslek kurallarına ve etik ilkelere uyma
-- Müvekkili bilgilendirme ve süreç hakkında güncelleme
-- Randevu saatlerine uyma
-- Dava açıldıktan sonra zorunlu belgeleri 7 gün içinde yükleme:
+5.2. AVUKAT YÜKÜMLÜLÜKLERİ:
+- Meslek kuralları ve etik ilkelere uyma
+- 48 saat içinde talebe yanıt verme
+- Kabul sonrası hizmeti yerine getirme
+- 5 gün içinde zorunlu belgeleri yükleme:
   * Vekâlet Kaydı PDF (UYAP QR kodlu)
   * Tensip Tutanağı veya Dava Açma Belgesi
   * Taraf Bilgileri Sorgusu
+- Müvekkili süreç hakkında bilgilendirme
+- Randevu saatlerine uyma
 
-4.3. Avukat İptali/Reddi Durumunda:
-- Onay öncesi ret: Müvekkile depozito tam iade, avukata yaptırım yok
-- Onay sonrası, hizmet başlamadan iptal: Müvekkile tam iade
-- Hizmet başladıktan sonra iptal: Platform incelemesi, müvekkil lehine tazminat
-- Aylık 3'ten fazla ret: Avukat hesabı geçici askıya alınır
-
-4.4. Belge Yüklememe Durumu:
-- Avukat 14 gün içinde zorunlu belgeleri yüklemezse:
-  * Müvekkile tam iade yapılır
-  * Avukat hesabına uyarı verilir
-  * Tekrarında hesap askıya alınır
+5.3. BELGE YÜKLEME KURALLARI:
+- Belgeler UYAP sisteminden alınmış olmalı
+- QR kod veya barkod içermeli
+- PDF formatında olmalı
+- Okunabilir ve net olmalı
+- Sahte/manipüle edilmiş belge yasaktır
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-MADDE 5 - PLATFORM SORUMLULUKLARI
+MADDE 6 - PLATFORM SORUMLULUKLARI VE YETKİLERİ
 
-5.1. Avukatimdan Platformu:
-- Güvenli ödeme altyapısı sağlar
-- Emanet hesap sistemi ile her iki tarafı korur
-- Anlaşmazlık durumunda arabuluculuk yapar
-- Sahte belge tespitinde hesap kapatma yetkisine sahiptir
-- UYAP belgelerinin doğruluğunu kontrol eder
+6.1. PLATFORM SORUMLULUKLARI:
+- Güvenli ödeme altyapısı sağlama
+- Emanet hesap sistemi ile tarafları koruma
+- Otomatik süre takibi ve bildirimleri
+- Anlaşmazlıklarda arabuluculuk
+- UYAP belgelerinin doğrulama kontrolü
+- 7/24 teknik destek
 
-5.2. Platform bu sözleşmenin tarafı değildir, yalnızca aracılık hizmeti sunar.
+6.2. PLATFORM YETKİLERİ:
+- Sahte belge tespitinde hesap kapatma
+- Kurallara uymayanları askıya alma
+- Anlaşmazlıklarda nihai karar verme
+- Şüpheli işlemleri durdurma
+- Gerektiğinde yasal bildirim yapma
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-MADDE 6 - UYUŞMAZLIK ÇÖZÜMÜ
-
-6.1. Taraflar arasında çıkacak uyuşmazlıklarda öncelikle platform arabuluculuğuna başvurulur.
-6.2. Çözülemeyen uyuşmazlıklarda İstanbul Mahkemeleri ve İcra Daireleri yetkilidir.
-6.3. Bu sözleşme Türk Hukuku'na tabidir.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-MADDE 7 - ÖZEL HÜKÜMLER
-
-7.1. Avukat, UYAP sisteminden alınan ve QR kod/barkod içeren resmi belgeleri yüklemekle yükümlüdür.
-7.2. Sahte veya manipüle edilmiş belge yüklenmesi durumunda:
-  - Avukat hesabı kalıcı olarak kapatılır
-  - Müvekkile tam iade yapılır
-  - Gerekli yasal işlemler başlatılır
-  - Baro bildirimi yapılır
-
-7.3. Her iki taraf da bu sözleşmeyi kabul etmeden hizmet başlatılamaz.
+6.3. SORUMLULUK SINIRI:
+- Platform yalnızca aracılık hizmeti sunar
+- Avukat-müvekkil ilişkisinin tarafı değildir
+- Hukuki danışmanlık sorumluluğu avukattadır
+- Teknik altyapı hatalarından sorumludur
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-İşbu sözleşme elektronik ortamda kabul edilmiş olup, ıslak imza aranmaksızın geçerlidir.
+MADDE 7 - SÜRELİ İŞLEMLER VE BİLDİRİMLER
+
+7.1. SÜRELİ İŞLEMLER:
+- Avukat yanıt süresi: 48 saat
+- Müvekkil kalan ödeme süresi: 72 saat
+- Avukat belge yükleme süresi: 5 gün (120 saat)
+- Admin onay süresi: 72 saat
+- Belge düzeltme süresi: 48 saat
+
+7.2. UYARI BİLDİRİMLERİ:
+- Süre dolmadan 24 saat önce: E-posta uyarısı
+- Süre dolmadan 6 saat önce: SMS uyarısı
+- Süre dolduğunda: Otomatik işlem + bildirim
+
+7.3. SÜRE HESAPLAMA:
+- Tüm süreler saat bazında hesaplanır
+- Hafta sonları dahil süre işler
+- Resmi tatiller dahil süre işler
+- Sistem saati esas alınır (Europe/Istanbul)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MADDE 8 - ANLAŞMAZLIK VE UYUŞMAZLIK ÇÖZÜMÜ
+
+8.1. İLK AŞAMA - PLATFORM ARABULUCULUĞU:
+- Şikayet oluşturma: Platform üzerinden
+- İnceleme süresi: 5 iş günü
+- Karar bildirimi: Taraflara yazılı
+- İtiraz süresi: 3 iş günü
+
+8.2. İKİNCİ AŞAMA - TÜKETİCİ HAKEMLİĞİ:
+- Platform kararına itiraz halinde
+- Tüketici hakem heyetine başvuru hakkı
+- Yasal sürelere tabidir
+
+8.3. SON AŞAMA - YARGI YOLU:
+- İstanbul Mahkemeleri yetkilidir
+- Türk Hukuku uygulanır
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MADDE 9 - CEZALAR VE YAPTIRIMLAR
+
+9.1. AVUKAT İÇİN:
+- 3+ aylık ret: Geçici askıya alma (30 gün)
+- Süre aşımları: Performans puanı düşürme
+- Sahte belge: Kalıcı hesap kapatma + Baro bildirimi
+- Hizmet aksaması: Müşteri değerlendirmeleri
+
+9.2. MÜVEKKİL İÇİN:
+- Süre aşımı: Depozito cezası
+- Kötüye kullanım: Hesap askıya alma
+- Sahte bilgi: Hesap kapatma
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MADDE 10 - GİZLİLİK VE VERİ KORUMA
+
+10.1. Tarafların birbirine paylaştığı tüm bilgiler gizlidir.
+10.2. Platform, KVKK kapsamında verileri korur.
+10.3. Belgeler güvenli sunucularda saklanır.
+10.4. Üçüncü taraflarla paylaşım: Sadece yasal zorunluluk halinde.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MADDE 11 - DEĞİŞİKLİK VE GÜNCELLEMELER
+
+11.1. Platform, sözleşme şartlarını güncelleme hakkını saklı tutar.
+11.2. Değişiklikler, yeni işlemler için geçerlidir.
+11.3. Mevcut işlemler, başlangıç tarihindeki şartlara tabidir.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MADDE 12 - YÜRÜRLÜK
+
+12.1. İşbu sözleşme, her iki tarafın elektronik onayı ile yürürlüğe girer.
+12.2. Elektronik onay, ıslak imza yerine geçerlidir.
+12.3. Sözleşme, hizmetin tamamlanması veya iptaline kadar geçerlidir.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EK-1: İPTAL VE İADE TABLOSU
+
+| Aşama                  | Müvekkil İptali     | Avukat İptali       |
+|------------------------|---------------------|---------------------|
+| Depozito sonrası       | %100 iade           | %100 iade           |
+| Avukat kabulü sonrası  | %50 iade            | %100 iade           |
+| Kalan ödeme sonrası    | %70 iade            | %100 iade           |
+| Belge yükleme sonrası  | %0 iade             | %100 iade           |
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+İşbu sözleşme 12 madde ve 1 ekten oluşmakta olup, elektronik ortamda kabul edilmiştir.
 `;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] bg-card border-border">
+      <DialogContent className="max-w-4xl max-h-[90vh] bg-card border-border">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <FileText className="h-6 w-6 text-primary" />
-            Hizmet Sözleşmesi
+            Hizmet Sözleşmesi (v2.0)
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Important notices */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
               <div className="flex items-center gap-2 mb-1">
                 <Shield className="h-4 w-4 text-primary" />
                 <span className="font-medium text-sm">Emanet Koruması</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Ödemeleriniz belgeler onaylanana kadar güvende tutulur
+                Ödemeler belgeler onaylanana kadar güvende
               </p>
             </div>
             <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
               <div className="flex items-center gap-2 mb-1">
                 <AlertTriangle className="h-4 w-4 text-amber-500" />
-                <span className="font-medium text-sm">Zorunlu Belgeler</span>
+                <span className="font-medium text-sm">Süreli İşlemler</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Avukat UYAP belgelerini yüklemeden ödeme aktarılmaz
+                Her aşamada belirlenen sürelere uyulmalı
+              </p>
+            </div>
+            <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+              <div className="flex items-center gap-2 mb-1">
+                <Scale className="h-4 w-4 text-blue-500" />
+                <span className="font-medium text-sm">Adil Sistem</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                İptal şartları her iki taraf için belirli
               </p>
             </div>
           </div>
@@ -225,8 +398,9 @@ MADDE 7 - ÖZEL HÜKÜMLER
               </div>
               <ul className="text-xs text-muted-foreground space-y-1 ml-6 list-disc">
                 <li>Avukat belgeleri yüklemeden ödeme aktarılmaz</li>
-                <li>Hizmet alınmazsa tam iade garantisi</li>
-                <li>Tüm süreç takip edilebilir</li>
+                <li>Her aşamada iş akışını takip edebilirsiniz</li>
+                <li>Süre dolmadan uyarı bildirimleri alırsınız</li>
+                <li>Hizmet alınmazsa koşullara göre iade garantisi</li>
               </ul>
             </div>
           )}
@@ -235,12 +409,14 @@ MADDE 7 - ÖZEL HÜKÜMLER
             <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
               <div className="flex items-center gap-2 mb-1">
                 <Scale className="h-4 w-4 text-blue-500" />
-                <span className="font-medium text-sm">Avukat Yükümlülükleri</span>
+                <span className="font-medium text-sm">Avukat Sorumlulukları</span>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1 ml-6 list-disc">
-                <li>Dava açıldıktan sonra 7 gün içinde zorunlu belgeler yüklenmelidir</li>
-                <li>Vekâlet Kaydı, Tensip Tutanağı, Taraf Bilgileri Sorgusu gereklidir</li>
-                <li>Belgeler onaylanmadan ödeme hesabınıza aktarılmaz</li>
+                <li>48 saat içinde taleplere yanıt verilmelidir</li>
+                <li>Kabul sonrası 5 gün içinde belgeler yüklenmelidir</li>
+                <li>UYAP onaylı, QR kodlu belgeler gereklidir</li>
+                <li>Aylık maksimum 3 ret hakkınız vardır</li>
+                <li>Süre aşımlarında otomatik iptal ve performans etkisi</li>
               </ul>
             </div>
           )}
@@ -258,10 +434,10 @@ MADDE 7 - ÖZEL HÜKÜMLER
               className="text-sm cursor-pointer select-none"
             >
               <span className="font-medium">
-                Yukarıdaki sözleşmeyi okudum, anladım ve tüm şartları kabul ediyorum.
+                Yukarıdaki sözleşmeyi okudum, anladım ve tüm şartları (iptal koşulları, süreler, yaptırımlar dahil) kabul ediyorum.
               </span>
               <span className="block text-xs text-muted-foreground mt-1">
-                Bu sözleşmeyi kabul ederek yasal yükümlülüklerinizi onaylamış olursunuz.
+                Bu sözleşmeyi kabul ederek yasal yükümlülüklerinizi ve olası ceza/iade koşullarını onaylamış olursunuz.
               </span>
             </label>
           </div>
