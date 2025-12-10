@@ -21,7 +21,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import SearchForm from '@/components/SearchForm';
-import { AppointmentScheduler, type LawyerProfile } from '@/components/ui/appointment-scheduler';
+import { AppointmentScheduler, type LawyerProfile, DEPOSIT_AMOUNT } from '@/components/ui/appointment-scheduler';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -70,6 +70,8 @@ const LawyerSearch: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [lawyerServices, setLawyerServices] = useState<{ name: string; price: number }[]>([{ name: "Danışmanlık", price: 2000 }]);
+  const [clientBalance, setClientBalance] = useState(0);
+  const [clientId, setClientId] = useState<string | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -78,7 +80,10 @@ const LawyerSearch: React.FC = () => {
 
   useEffect(() => {
     fetchLawyers();
-  }, []);
+    if (user) {
+      fetchClientData();
+    }
+  }, [user]);
 
   useEffect(() => {
     filterLawyers();
@@ -91,6 +96,37 @@ const LawyerSearch: React.FC = () => {
       fetchLawyerServices(selectedLawyer.id, selectedLawyer.price);
     }
   }, [selectedLawyer, currentMonth, showScheduling]);
+
+  // Müvekkil bilgilerini ve bakiyesini getir
+  const fetchClientData = async () => {
+    if (!user) return;
+
+    try {
+      // Client ID'yi al
+      const { data: clientData, error: clientError } = await supabase
+        .from('clients')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (clientError || !clientData) return;
+      
+      setClientId(clientData.id);
+
+      // Bakiyeyi al
+      const { data: balanceData, error: balanceError } = await supabase
+        .from('client_balances')
+        .select('balance')
+        .eq('client_id', clientData.id)
+        .single();
+
+      if (balanceData) {
+        setClientBalance(Number(balanceData.balance) || 0);
+      }
+    } catch (error) {
+      console.error('Error fetching client data:', error);
+    }
+  };
 
   const fetchLawyerServices = async (lawyerId: string, defaultPrice: number) => {
     try {
@@ -297,27 +333,19 @@ const LawyerSearch: React.FC = () => {
     selectedDate: Date, 
     selectedTime: string, 
     selectedService: { name: string; price: number }, 
-    notes: string
+    notes: string,
+    depositAmount: number
   ) => {
-    if (!selectedLawyer || !user) return;
+    if (!selectedLawyer || !user || !clientId) {
+      toast({
+        title: "Hata",
+        description: "Müşteri bilgileri bulunamadı.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     try {
-      // Get client profile
-      const { data: clientData, error: clientError } = await supabase
-        .from('clients')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
-
-      if (clientError || !clientData) {
-        toast({
-          title: "Hata",
-          description: "Müşteri profili bulunamadı.",
-          variant: "destructive",
-        });
-        return;
-      }
-
       // Find the time slot to get end time
       const selectedSlot = timeSlots.find(s => s.time === selectedTime);
       const endTimeHour = parseInt(selectedTime.split(':')[0]) + 1;
@@ -325,13 +353,13 @@ const LawyerSearch: React.FC = () => {
 
       // Generate meeting link for online consultations
       const isOnline = selectedLawyer.consultation_type.includes('Online') || selectedLawyer.consultation_type === 'Her İkisi';
-      const meetLink = isOnline ? generateMeetingUrl(generateRoomName(selectedLawyer.id, clientData.id)) : null;
+      const meetLink = isOnline ? generateMeetingUrl(generateRoomName(selectedLawyer.id, clientId)) : null;
 
       // Create appointment
-      const { error: appointmentError } = await supabase
+      const { data: appointmentData, error: appointmentError } = await supabase
         .from('appointments')
         .insert({
-          client_id: clientData.id,
+          client_id: clientId,
           lawyer_id: selectedLawyer.id,
           appointment_date: format(selectedDate, 'yyyy-MM-dd'),
           start_time: selectedTime,
@@ -340,10 +368,35 @@ const LawyerSearch: React.FC = () => {
           price: selectedService.price,
           notes: `${selectedService.name}: ${notes}`,
           status: 'pending',
+          payment_status: 'deposit_pending',
           meet_link: meetLink
-        });
+        })
+        .select('id')
+        .single();
 
       if (appointmentError) throw appointmentError;
+
+      // Depozito ödeme işlemi oluştur
+      const { error: paymentError } = await supabase
+        .from('payment_transactions')
+        .insert({
+          client_id: clientId,
+          appointment_id: appointmentData.id,
+          amount: depositAmount,
+          transaction_type: 'deposit',
+          status: 'completed',
+          description: `${selectedLawyer.name} ile randevu depozitosu - ${selectedService.name}`,
+          metadata: {
+            lawyer_id: selectedLawyer.id,
+            lawyer_name: selectedLawyer.name,
+            service_name: selectedService.name,
+            service_price: selectedService.price,
+            appointment_date: format(selectedDate, 'yyyy-MM-dd'),
+            appointment_time: selectedTime
+          }
+        });
+
+      if (paymentError) throw paymentError;
 
       // Update availability if slot id exists
       if (selectedSlot?.id) {
@@ -353,9 +406,12 @@ const LawyerSearch: React.FC = () => {
           .eq('id', selectedSlot.id);
       }
 
+      // Bakiyeyi güncelle (UI için)
+      setClientBalance(prev => prev + depositAmount);
+
       toast({
         title: "Başarılı",
-        description: "Randevunuz başarıyla oluşturuldu. Avukat onayı bekleniyor.",
+        description: `Randevunuz oluşturuldu ve ${depositAmount.toLocaleString('tr-TR')} TL depozito bakiyenize eklendi. Avukat onayı bekleniyor.`,
       });
 
       setShowScheduling(false);
@@ -631,6 +687,7 @@ const LawyerSearch: React.FC = () => {
                 timeSlots={timeSlots}
                 currentMonth={currentMonth}
                 isLoading={loadingSlots}
+                clientBalance={clientBalance}
                 onDateSelect={handleDateSelect}
                 onMonthChange={handleMonthChange}
                 onConfirmBooking={handleConfirmBooking}
