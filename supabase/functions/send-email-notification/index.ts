@@ -12,7 +12,7 @@ const corsHeaders = {
 interface EmailRequest {
   to: string;
   subject: string;
-  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "appointment_cancelled" | "appointment_cancelled_lawyer" | "application_status" | "profile_approved" | "general";
+  template: "appointment_reminder" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "appointment_cancelled" | "appointment_cancelled_lawyer" | "application_status" | "profile_approved" | "documents_uploaded" | "documents_verified" | "document_reminder" | "general";
   data: any;
 }
 
@@ -211,6 +211,81 @@ const getEmailTemplate = (template: string, data: any) => {
               <p>✅ Dava başvurularını değerlendirebilirsiniz</p>
             </div>
             <p>Başarılar dileriz!</p>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "documents_uploaded":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header">
+            <h1>📄 Belgeler Yüklendi</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.clientName}</strong>,</p>
+            <p>Davanız için avukatınız gerekli belgeleri yüklemiştir.</p>
+            <div class="info-box">
+              <p><strong>👨‍⚖️ Avukat:</strong> ${data.lawyerName}</p>
+              <p><strong>📅 Tarih:</strong> ${data.appointmentDate}</p>
+            </div>
+            <p>Belgeler admin tarafından doğrulandıktan sonra işlem tamamlanacaktır.</p>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "documents_verified":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">
+            <h1>✅ Belgeler Onaylandı</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.recipientName}</strong>,</p>
+            <p>Dava belgeleriniz onaylanmıştır.</p>
+            <div class="info-box" style="border-left: 4px solid #22c55e;">
+              <p><strong>👤 Müvekkil:</strong> ${data.clientName}</p>
+              <p><strong>👨‍⚖️ Avukat:</strong> ${data.lawyerName}</p>
+              <p><strong>💰 Tutar:</strong> ${data.price} TL</p>
+            </div>
+            ${data.isLawyer ? '<p style="color: #22c55e; font-weight: bold;">💵 Ödeme hesabınıza aktarılmıştır.</p>' : ''}
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "document_reminder":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+            <h1>⚠️ Belge Yükleme Hatırlatması</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.lawyerName}</strong>,</p>
+            <p>Aşağıdaki randevu için zorunlu belgelerin yüklenmesi gerekmektedir.</p>
+            <div class="info-box" style="border-left: 4px solid #f59e0b;">
+              <p><strong>👤 Müvekkil:</strong> ${data.clientName}</p>
+              <p><strong>📅 Randevu:</strong> ${data.appointmentDate}</p>
+              <p><strong>💰 Tutar:</strong> ${data.price} TL</p>
+              <p><strong>⏰ Kalan Süre:</strong> ${data.remainingDays} gün</p>
+            </div>
+            <p style="color: #d97706; font-weight: bold;">
+              Belgeler 5 gün içinde yüklenmezse işlem otomatik olarak iptal edilecek 
+              ve müvekkile iade yapılacaktır.
+            </p>
+            <p>Gerekli belgeler:</p>
+            <ul>
+              <li>Vekalet Kaydı</li>
+              <li>Tensip Tutanağı veya Dava Açma Belgesi</li>
+              <li>Taraf Bilgileri Sorgusu</li>
+            </ul>
             <div class="footer">
               <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
             </div>
