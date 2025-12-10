@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus, Search, X, Filter, Calendar } from "lucide-react";
+import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus, Search, X, Filter, Calendar, Reply, CornerDownRight } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow, format, isAfter, isBefore, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -24,6 +24,7 @@ interface Message {
   is_read: boolean;
   created_at: string;
   updated_at?: string;
+  reply_to_id?: string | null;
 }
 
 interface SharedDocument {
@@ -55,6 +56,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [showDocuments, setShowDocuments] = useState(false);
   const [previewDocument, setPreviewDocument] = useState<SharedDocument | null>(null);
   const [messageReactions, setMessageReactions] = useState<{ [messageId: string]: { [emoji: string]: string[] } }>({});
+  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -66,6 +68,12 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [filterDateTo, setFilterDateTo] = useState("");
 
   const COMMON_EMOJIS = ["👍", "❤️", "😊", "😂", "😮", "🙏"];
+
+  // Get replied message content
+  const getReplyMessage = useCallback((replyToId: string | null | undefined) => {
+    if (!replyToId) return null;
+    return messages.find(m => m.id === replyToId);
+  }, [messages]);
 
   // Filtered messages based on search and filters
   const filteredMessages = useMemo(() => {
@@ -371,16 +379,26 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         appointment_id: appointmentId,
         sender_id: user.id,
         content: newMessage.trim(),
+        reply_to_id: replyingTo?.id || null,
       });
 
       if (error) throw error;
 
       setNewMessage("");
+      setReplyingTo(null);
       toast.success("Mesaj gönderildi");
     } catch (error) {
       console.error("Error sending message:", error);
       toast.error("Mesaj gönderilemedi");
     }
+  };
+
+  const handleReply = (message: Message) => {
+    setReplyingTo(message);
+  };
+
+  const cancelReply = () => {
+    setReplyingTo(null);
   };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -715,6 +733,8 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                       );
                     };
                     
+                    const replyMessage = getReplyMessage(message.reply_to_id);
+                    
                     return (
                       <div
                         key={message.id}
@@ -724,13 +744,30 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                             : "justify-start"
                         }`}
                       >
-                        <div className="flex flex-col">
+                        <div className="flex flex-col max-w-[70%]">
+                          {/* Reply reference */}
+                          {replyMessage && (
+                            <div 
+                              className={`flex items-center gap-1 text-xs mb-1 px-2 py-1 rounded-t-lg border-l-2 ${
+                                message.sender_id === user?.id
+                                  ? "bg-primary/20 border-primary/50 text-primary-foreground/70"
+                                  : "bg-muted/50 border-muted-foreground/30 text-muted-foreground"
+                              }`}
+                            >
+                              <CornerDownRight className="h-3 w-3" />
+                              <span className="truncate">
+                                {replyMessage.content.substring(0, 50)}
+                                {replyMessage.content.length > 50 ? "..." : ""}
+                              </span>
+                            </div>
+                          )}
+                          
                           <div
-                            className={`max-w-[70%] rounded-lg p-3 ${
+                            className={`rounded-lg p-3 ${
                               message.sender_id === user?.id
                                 ? "bg-primary text-primary-foreground"
                                 : "bg-muted"
-                            }`}
+                            } ${replyMessage ? "rounded-tl-none" : ""}`}
                           >
                             <div className="flex items-start gap-2">
                               <User className="h-4 w-4 mt-1 flex-shrink-0" />
@@ -763,8 +800,19 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                             </div>
                           </div>
                           
-                          {/* Reactions */}
+                          {/* Reactions and Reply button */}
                           <div className="flex items-center gap-1 mt-1 flex-wrap">
+                            {/* Reply button */}
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => handleReply(message)}
+                              title="Yanıtla"
+                            >
+                              <Reply className="h-3 w-3" />
+                            </Button>
+                            
                             {reactionEntries.map(([emoji, users]) => (
                               <button
                                 key={emoji}
@@ -814,6 +862,20 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
             </ScrollArea>
           )}
 
+          {/* Reply indicator */}
+          {replyingTo && (
+            <div className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg border-l-2 border-primary">
+              <Reply className="h-4 w-4 text-muted-foreground" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-muted-foreground">Yanıtlanıyor:</p>
+                <p className="text-sm truncate">{replyingTo.content}</p>
+              </div>
+              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={cancelReply}>
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+
           <div className="flex gap-2">
             <input
               type="file"
@@ -833,13 +895,16 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
               <Paperclip className={`h-5 w-5 ${uploading ? "animate-pulse" : ""}`} />
             </Button>
             <Textarea
-              placeholder="Mesajınızı yazın..."
+              placeholder={replyingTo ? "Yanıtınızı yazın..." : "Mesajınızı yazın..."}
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   sendMessage();
+                }
+                if (e.key === "Escape" && replyingTo) {
+                  cancelReply();
                 }
               }}
               className="min-h-[60px] max-h-[120px]"
