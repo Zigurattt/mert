@@ -69,6 +69,9 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [editingMessage, setEditingMessage] = useState<Message | null>(null);
   const [editContent, setEditContent] = useState("");
   const [deleteConfirmMessage, setDeleteConfirmMessage] = useState<Message | null>(null);
+  const [isTyping, setIsTyping] = useState(false);
+  const [otherUserTyping, setOtherUserTyping] = useState(false);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inlineFileInputRef = useRef<HTMLInputElement>(null);
@@ -155,6 +158,36 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     });
   };
 
+  // Typing indicator broadcast
+  const broadcastTyping = useCallback((typing: boolean) => {
+    if (!user || isLocked) return;
+    
+    const channel = supabase.channel(`typing:${appointmentId}`);
+    channel.send({
+      type: 'broadcast',
+      event: 'typing',
+      payload: { user_id: user.id, is_typing: typing }
+    });
+  }, [user, appointmentId, isLocked]);
+
+  const handleTyping = useCallback(() => {
+    if (!isTyping) {
+      setIsTyping(true);
+      broadcastTyping(true);
+    }
+    
+    // Clear existing timeout
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+    
+    // Set new timeout to stop typing indicator after 2 seconds
+    typingTimeoutRef.current = setTimeout(() => {
+      setIsTyping(false);
+      broadcastTyping(false);
+    }, 2000);
+  }, [isTyping, broadcastTyping]);
+
   useEffect(() => {
     checkAccessAndFetchMessages();
     requestNotificationPermission();
@@ -163,11 +196,25 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     const updateChannel = subscribeToMessageUpdates();
     const deleteChannel = subscribeToMessageDeletes();
     
+    // Subscribe to typing indicator
+    const typingChannel = supabase
+      .channel(`typing:${appointmentId}`)
+      .on('broadcast', { event: 'typing' }, (payload) => {
+        if (payload.payload.user_id !== user?.id) {
+          setOtherUserTyping(payload.payload.is_typing);
+        }
+      })
+      .subscribe();
+    
     return () => {
       supabase.removeChannel(messageChannel);
       supabase.removeChannel(documentChannel);
       supabase.removeChannel(updateChannel);
       supabase.removeChannel(deleteChannel);
+      supabase.removeChannel(typingChannel);
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
     };
   }, [appointmentId, user]);
 
@@ -1077,6 +1124,18 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
             </ScrollArea>
           )}
 
+          {/* Typing indicator */}
+          {otherUserTyping && (
+            <div className="flex items-center gap-2 px-2 py-1 text-sm text-muted-foreground">
+              <div className="flex gap-1">
+                <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+              <span>Yazıyor...</span>
+            </div>
+          )}
+
           {/* Reply indicator */}
           {replyingTo && (
             <div className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg border-l-2 border-primary">
@@ -1136,7 +1195,10 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
             <Textarea
               placeholder={replyingTo ? "Yanıtınızı yazın..." : "Mesajınızı yazın..."}
               value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
+              onChange={(e) => {
+                setNewMessage(e.target.value);
+                handleTyping();
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();

@@ -35,7 +35,7 @@ export const CaseTimeline = ({ caseId, showAll = true }: CaseTimelineProps) => {
         .from('case_timeline')
         .select(`
           *,
-          case_listings!inner(title)
+          case_listings(title)
         `)
         .order('created_at', { ascending: false });
 
@@ -45,7 +45,13 @@ export const CaseTimeline = ({ caseId, showAll = true }: CaseTimelineProps) => {
 
       const { data, error } = await query.limit(20);
 
-      if (error) throw error;
+      if (error) {
+        // If no data found, just set empty array
+        console.log('No timeline data:', error.message);
+        setEvents([]);
+        setLoading(false);
+        return;
+      }
 
       const formattedEvents = data?.map(event => ({
         ...event,
@@ -56,6 +62,7 @@ export const CaseTimeline = ({ caseId, showAll = true }: CaseTimelineProps) => {
       setLoading(false);
     } catch (error) {
       console.error('Error fetching timeline:', error);
+      setEvents([]);
       setLoading(false);
     }
   };
