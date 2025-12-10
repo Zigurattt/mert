@@ -38,60 +38,140 @@ export type Database = {
         }
         Relationships: []
       }
+      appointment_workflow_history: {
+        Row: {
+          action: string
+          action_by: string | null
+          action_by_user_id: string | null
+          amount: number | null
+          appointment_id: string
+          created_at: string
+          from_status: string | null
+          id: string
+          metadata: Json | null
+          reason: string | null
+          to_status: string
+        }
+        Insert: {
+          action: string
+          action_by?: string | null
+          action_by_user_id?: string | null
+          amount?: number | null
+          appointment_id: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          metadata?: Json | null
+          reason?: string | null
+          to_status: string
+        }
+        Update: {
+          action?: string
+          action_by?: string | null
+          action_by_user_id?: string | null
+          amount?: number | null
+          appointment_id?: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          metadata?: Json | null
+          reason?: string | null
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_workflow_history_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
+          admin_approval_deadline: string | null
           appointment_date: string
+          cancellation_reason: string | null
+          cancelled_by: string | null
           client_id: string
           consultation_type: string
           created_at: string
+          deposit_paid_at: string | null
+          document_correction_deadline: string | null
+          document_upload_deadline: string | null
           documents_verified: boolean | null
           end_time: string
           id: string
           lawyer_id: string
+          lawyer_response_deadline: string | null
           meet_link: string | null
           notes: string | null
           payment_release_status: string | null
           payment_status: string | null
+          penalty_amount: number | null
           price: number
+          remaining_payment_deadline: string | null
           start_time: string
           status: string | null
           updated_at: string
+          workflow_status: string | null
         }
         Insert: {
+          admin_approval_deadline?: string | null
           appointment_date: string
+          cancellation_reason?: string | null
+          cancelled_by?: string | null
           client_id: string
           consultation_type: string
           created_at?: string
+          deposit_paid_at?: string | null
+          document_correction_deadline?: string | null
+          document_upload_deadline?: string | null
           documents_verified?: boolean | null
           end_time: string
           id?: string
           lawyer_id: string
+          lawyer_response_deadline?: string | null
           meet_link?: string | null
           notes?: string | null
           payment_release_status?: string | null
           payment_status?: string | null
+          penalty_amount?: number | null
           price: number
+          remaining_payment_deadline?: string | null
           start_time: string
           status?: string | null
           updated_at?: string
+          workflow_status?: string | null
         }
         Update: {
+          admin_approval_deadline?: string | null
           appointment_date?: string
+          cancellation_reason?: string | null
+          cancelled_by?: string | null
           client_id?: string
           consultation_type?: string
           created_at?: string
+          deposit_paid_at?: string | null
+          document_correction_deadline?: string | null
+          document_upload_deadline?: string | null
           documents_verified?: boolean | null
           end_time?: string
           id?: string
           lawyer_id?: string
+          lawyer_response_deadline?: string | null
           meet_link?: string | null
           notes?: string | null
           payment_release_status?: string | null
           payment_status?: string | null
+          penalty_amount?: number | null
           price?: number
+          remaining_payment_deadline?: string | null
           start_time?: string
           status?: string | null
           updated_at?: string
+          workflow_status?: string | null
         }
         Relationships: [
           {
@@ -518,12 +598,14 @@ export type Database = {
         Row: {
           appointment_id: string | null
           case_listing_id: string | null
+          correction_attempts: number | null
           created_at: string
           document_type: string
           file_name: string
           file_path: string
           file_size: number
           id: string
+          last_rejection_reason: string | null
           lawyer_id: string
           mime_type: string
           updated_at: string
@@ -535,12 +617,14 @@ export type Database = {
         Insert: {
           appointment_id?: string | null
           case_listing_id?: string | null
+          correction_attempts?: number | null
           created_at?: string
           document_type: string
           file_name: string
           file_path: string
           file_size: number
           id?: string
+          last_rejection_reason?: string | null
           lawyer_id: string
           mime_type: string
           updated_at?: string
@@ -552,12 +636,14 @@ export type Database = {
         Update: {
           appointment_id?: string | null
           case_listing_id?: string | null
+          correction_attempts?: number | null
           created_at?: string
           document_type?: string
           file_name?: string
           file_path?: string
           file_size?: number
           id?: string
+          last_rejection_reason?: string | null
           lawyer_id?: string
           mime_type?: string
           updated_at?: string
