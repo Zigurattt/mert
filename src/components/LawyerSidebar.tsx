@@ -9,7 +9,8 @@ import {
   LogOut,
   CalendarCheck,
   Scale,
-  Clock
+  Clock,
+  Users
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -56,6 +57,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       href: "#",
       icon: <Calendar className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("appointments")
+    },
+    {
+      label: "Müvekkillerim",
+      href: "#",
+      icon: <Users className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("clients")
     },
     {
       label: "Müsaitlik",

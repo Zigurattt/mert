@@ -11,7 +11,8 @@ import {
   Bell,
   CreditCard,
   Briefcase,
-  CalendarDays
+  CalendarDays,
+  MessageSquare
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -76,6 +77,12 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       href: "#",
       icon: <Calendar className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("appointments")
+    },
+    {
+      label: "Mesajlar & Belgeler",
+      href: "#",
+      icon: <MessageSquare className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("messages")
     },
     {
       label: "Bildirimler",

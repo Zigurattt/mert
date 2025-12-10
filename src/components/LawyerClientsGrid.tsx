@@ -1,0 +1,214 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Search, Users, Calendar, MessageSquare, FileText } from "lucide-react";
+import { toast } from "sonner";
+
+interface Client {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  appointmentCount: number;
+  lastAppointment: string | null;
+  totalPaid: number;
+}
+
+interface LawyerClientsGridProps {
+  lawyerId: string;
+  onSelectClient: (clientId: string) => void;
+}
+
+export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGridProps) => {
+  const { user } = useAuth();
+  const [clients, setClients] = useState<Client[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    fetchClients();
+  }, [lawyerId]);
+
+  const fetchClients = async () => {
+    if (!lawyerId) return;
+
+    try {
+      // Get all appointments for this lawyer with client info
+      const { data: appointments, error } = await supabase
+        .from("appointments")
+        .select(`
+          id,
+          client_id,
+          appointment_date,
+          price,
+          payment_status,
+          status,
+          clients (
+            id,
+            name,
+            email,
+            phone
+          )
+        `)
+        .eq("lawyer_id", lawyerId)
+        .order("appointment_date", { ascending: false });
+
+      if (error) throw error;
+
+      // Group by client
+      const clientMap = new Map<string, Client>();
+
+      appointments?.forEach((apt: any) => {
+        if (!apt.clients) return;
+        
+        const clientId = apt.clients.id;
+        const existing = clientMap.get(clientId);
+        
+        if (existing) {
+          existing.appointmentCount++;
+          if (apt.payment_status === "paid") {
+            existing.totalPaid += Number(apt.price) || 0;
+          }
+        } else {
+          clientMap.set(clientId, {
+            id: apt.clients.id,
+            name: apt.clients.name,
+            email: apt.clients.email,
+            phone: apt.clients.phone,
+            appointmentCount: 1,
+            lastAppointment: apt.appointment_date,
+            totalPaid: apt.payment_status === "paid" ? Number(apt.price) || 0 : 0,
+          });
+        }
+      });
+
+      setClients(Array.from(clientMap.values()));
+    } catch (error) {
+      console.error("Error fetching clients:", error);
+      toast.error("Müvekkilleriniz yüklenirken hata oluştu");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredClients = clients.filter(
+    (client) =>
+      client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      client.email.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">Müvekkillerim</h2>
+          <p className="text-muted-foreground">
+            Toplam {clients.length} müvekkil
+          </p>
+        </div>
+        <div className="relative w-64">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Müvekkil ara..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      </div>
+
+      {/* Clients Grid */}
+      {filteredClients.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Users className="h-12 w-12 text-muted-foreground mb-4" />
+            <p className="text-muted-foreground">
+              {searchTerm
+                ? "Arama kriterlerine uygun müvekkil bulunamadı"
+                : "Henüz müvekkiliniz bulunmamaktadır"}
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredClients.map((client) => (
+            <Card
+              key={client.id}
+              className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] hover:border-primary/50"
+              onClick={() => onSelectClient(client.id)}
+            >
+              <CardContent className="p-6">
+                <div className="flex items-start gap-4">
+                  <Avatar className="h-14 w-14 ring-2 ring-primary/10">
+                    <AvatarImage
+                      src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`}
+                    />
+                    <AvatarFallback>
+                      {client.name
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                        .toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-foreground truncate">
+                      {client.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground truncate">
+                      {client.email}
+                    </p>
+                    {client.phone && (
+                      <p className="text-sm text-muted-foreground">
+                        {client.phone}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-4 border-t grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <div className="flex items-center justify-center gap-1 text-muted-foreground">
+                      <Calendar className="h-3 w-3" />
+                      <span className="text-xs">Randevu</span>
+                    </div>
+                    <p className="font-semibold">{client.appointmentCount}</p>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-center gap-1 text-muted-foreground">
+                      <FileText className="h-3 w-3" />
+                      <span className="text-xs">Ödeme</span>
+                    </div>
+                    <p className="font-semibold text-primary">
+                      {client.totalPaid.toLocaleString("tr-TR")}₺
+                    </p>
+                  </div>
+                  <div>
+                    <Badge variant="secondary" className="text-xs">
+                      Aktif
+                    </Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default LawyerClientsGrid;

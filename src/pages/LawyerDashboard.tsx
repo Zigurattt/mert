@@ -25,14 +25,17 @@ import QuickActions from "@/components/QuickActions";
 import LawyerCalendar from "@/components/LawyerCalendar";
 import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegration";
 import { LawyerSidebar } from "@/components/LawyerSidebar";
+import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
+import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
 
 const LawyerDashboard = () => {
-  const { user, loading } = useAuth();
+const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [dashboardStats, setDashboardStats] = useState({
     totalAppointments: 0,
     completedAppointments: 0,
@@ -414,6 +417,23 @@ const LawyerDashboard = () => {
           {activeTab === "appointments" && (
             <div className="mt-6">
               <LawyerAppointmentsManager />
+            </div>
+          )}
+
+          {activeTab === "clients" && (
+            <div className="mt-6">
+              {selectedClientId ? (
+                <ClientDetailPanel
+                  clientId={selectedClientId}
+                  lawyerId={lawyerData?.id}
+                  onBack={() => setSelectedClientId(null)}
+                />
+              ) : (
+                <LawyerClientsGrid
+                  lawyerId={lawyerData?.id}
+                  onSelectClient={(clientId) => setSelectedClientId(clientId)}
+                />
+              )}
             </div>
           )}
 
