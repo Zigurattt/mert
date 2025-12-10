@@ -157,6 +157,12 @@ export function Pricing({
               <p className="text-xs leading-5 text-muted-foreground mt-2">
                 {isMonthly ? "aylık faturalandırma" : "yıllık faturalandırma"}
               </p>
+              
+              {!isMonthly && (
+                <p className="text-xs font-medium text-primary mt-1">
+                  Yıllık {((Number(plan.price) - Number(plan.yearlyPrice)) * 12).toLocaleString('tr-TR')} ₺ tasarruf
+                </p>
+              )}
 
               <ul className="mt-8 gap-3 flex flex-col">
                 {plan.features.map((feature, idx) => (
