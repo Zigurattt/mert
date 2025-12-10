@@ -6,12 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck } from "lucide-react";
+import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import DocumentPreviewModal from "./DocumentPreviewModal";
 import { checkNotificationPermission } from "@/utils/pushNotifications";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 interface Message {
   id: string;
@@ -51,8 +52,33 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [uploading, setUploading] = useState(false);
   const [showDocuments, setShowDocuments] = useState(false);
   const [previewDocument, setPreviewDocument] = useState<SharedDocument | null>(null);
+  const [messageReactions, setMessageReactions] = useState<{ [messageId: string]: { [emoji: string]: string[] } }>({});
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const COMMON_EMOJIS = ["👍", "❤️", "😊", "😂", "😮", "🙏"];
+
+  const handleReaction = (messageId: string, emoji: string) => {
+    if (!user) return;
+    
+    setMessageReactions(prev => {
+      const messageReacts = prev[messageId] || {};
+      const emojiUsers = messageReacts[emoji] || [];
+      
+      const isReacted = emojiUsers.includes(user.id);
+      const newEmojiUsers = isReacted 
+        ? emojiUsers.filter(id => id !== user.id)
+        : [...emojiUsers, user.id];
+      
+      return {
+        ...prev,
+        [messageId]: {
+          ...messageReacts,
+          [emoji]: newEmojiUsers
+        }
+      };
+    });
+  };
 
   useEffect(() => {
     checkAccessAndFetchMessages();
@@ -548,54 +574,104 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                     Henüz mesaj yok. İlk mesajı gönderin!
                   </p>
                 ) : (
-                  messages.map((message) => (
-                    <div
-                      key={message.id}
-                      className={`flex ${
-                        message.sender_id === user?.id
-                          ? "justify-end"
-                          : "justify-start"
-                      }`}
-                    >
+                  messages.map((message) => {
+                    const reactions = messageReactions[message.id] || {};
+                    const reactionEntries = Object.entries(reactions).filter(([_, users]) => users.length > 0);
+                    
+                    return (
                       <div
-                        className={`max-w-[70%] rounded-lg p-3 ${
+                        key={message.id}
+                        className={`flex group ${
                           message.sender_id === user?.id
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted"
+                            ? "justify-end"
+                            : "justify-start"
                         }`}
                       >
-                        <div className="flex items-start gap-2">
-                          <User className="h-4 w-4 mt-1 flex-shrink-0" />
-                          <div className="flex-1">
-                            <p className="text-sm break-words">{message.content}</p>
-                            <div
-                              className={`flex items-center gap-1 text-xs mt-1 ${
-                                message.sender_id === user?.id
-                                  ? "text-primary-foreground/70"
-                                  : "text-muted-foreground"
-                              }`}
-                            >
-                              <span>
-                                {formatDistanceToNow(new Date(message.created_at), {
-                                  addSuffix: true,
-                                  locale: tr,
-                                })}
-                              </span>
-                              {message.sender_id === user?.id && (
-                                <span className="ml-1">
-                                  {message.is_read ? (
-                                    <CheckCheck className="h-3 w-3 text-blue-400" />
-                                  ) : (
-                                    <Check className="h-3 w-3" />
+                        <div className="flex flex-col">
+                          <div
+                            className={`max-w-[70%] rounded-lg p-3 ${
+                              message.sender_id === user?.id
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted"
+                            }`}
+                          >
+                            <div className="flex items-start gap-2">
+                              <User className="h-4 w-4 mt-1 flex-shrink-0" />
+                              <div className="flex-1">
+                                <p className="text-sm break-words">{message.content}</p>
+                                <div
+                                  className={`flex items-center gap-1 text-xs mt-1 ${
+                                    message.sender_id === user?.id
+                                      ? "text-primary-foreground/70"
+                                      : "text-muted-foreground"
+                                  }`}
+                                >
+                                  <span>
+                                    {formatDistanceToNow(new Date(message.created_at), {
+                                      addSuffix: true,
+                                      locale: tr,
+                                    })}
+                                  </span>
+                                  {message.sender_id === user?.id && (
+                                    <span className="ml-1">
+                                      {message.is_read ? (
+                                        <CheckCheck className="h-3 w-3 text-blue-400" />
+                                      ) : (
+                                        <Check className="h-3 w-3" />
+                                      )}
+                                    </span>
                                   )}
-                                </span>
-                              )}
+                                </div>
+                              </div>
                             </div>
+                          </div>
+                          
+                          {/* Reactions */}
+                          <div className="flex items-center gap-1 mt-1 flex-wrap">
+                            {reactionEntries.map(([emoji, users]) => (
+                              <button
+                                key={emoji}
+                                onClick={() => handleReaction(message.id, emoji)}
+                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs transition-colors ${
+                                  users.includes(user?.id || '')
+                                    ? "bg-primary/20 border border-primary/40"
+                                    : "bg-muted hover:bg-muted/80 border border-transparent"
+                                }`}
+                              >
+                                <span>{emoji}</span>
+                                <span className="text-muted-foreground">{users.length}</span>
+                              </button>
+                            ))}
+                            
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                                >
+                                  <SmilePlus className="h-3 w-3" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-auto p-2" align="start">
+                                <div className="flex gap-1">
+                                  {COMMON_EMOJIS.map((emoji) => (
+                                    <button
+                                      key={emoji}
+                                      onClick={() => handleReaction(message.id, emoji)}
+                                      className="p-1.5 hover:bg-muted rounded transition-colors text-lg"
+                                    >
+                                      {emoji}
+                                    </button>
+                                  ))}
+                                </div>
+                              </PopoverContent>
+                            </Popover>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </ScrollArea>
