@@ -1,0 +1,549 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { 
+  ArrowLeft, 
+  User, 
+  MessageSquare, 
+  FileText, 
+  Calendar, 
+  StickyNote,
+  Save,
+  Download,
+  Phone,
+  Mail,
+  Plus,
+  Trash2
+} from "lucide-react";
+import { toast } from "sonner";
+import { format, parseISO } from "date-fns";
+import { tr } from "date-fns/locale";
+import { SecureMessaging } from "./SecureMessaging";
+
+interface ClientDetailPanelProps {
+  clientId: string;
+  lawyerId: string;
+  onBack: () => void;
+}
+
+interface ClientInfo {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+}
+
+interface Appointment {
+  id: string;
+  appointment_date: string;
+  start_time: string;
+  end_time: string;
+  status: string;
+  payment_status: string;
+  price: number;
+  consultation_type: string;
+  notes: string | null;
+}
+
+interface SharedDocument {
+  id: string;
+  appointment_id: string;
+  file_name: string;
+  file_path: string;
+  file_size: number;
+  mime_type: string;
+  created_at: string;
+}
+
+interface Note {
+  id: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPanelProps) => {
+  const { user } = useAuth();
+  const [client, setClient] = useState<ClientInfo | null>(null);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [documents, setDocuments] = useState<SharedDocument[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [newNote, setNewNote] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [selectedAppointment, setSelectedAppointment] = useState<string | null>(null);
+  const [savingNote, setSavingNote] = useState(false);
+
+  useEffect(() => {
+    fetchClientData();
+  }, [clientId, lawyerId]);
+
+  const fetchClientData = async () => {
+    setLoading(true);
+    try {
+      // Fetch client info
+      const { data: clientData, error: clientError } = await supabase
+        .from("clients")
+        .select("id, name, email, phone")
+        .eq("id", clientId)
+        .single();
+
+      if (clientError) throw clientError;
+      setClient(clientData);
+
+      // Fetch appointments
+      const { data: appointmentData, error: appointmentError } = await supabase
+        .from("appointments")
+        .select("*")
+        .eq("client_id", clientId)
+        .eq("lawyer_id", lawyerId)
+        .order("appointment_date", { ascending: false });
+
+      if (appointmentError) throw appointmentError;
+      setAppointments(appointmentData || []);
+
+      // Fetch all shared documents for this client's appointments
+      if (appointmentData && appointmentData.length > 0) {
+        const appointmentIds = appointmentData.map((a) => a.id);
+        const { data: docData, error: docError } = await supabase
+          .from("shared_documents")
+          .select("*")
+          .in("appointment_id", appointmentIds)
+          .order("created_at", { ascending: false });
+
+        if (!docError) {
+          setDocuments(docData || []);
+        }
+      }
+
+      // Fetch notes
+      const { data: noteData, error: noteError } = await supabase
+        .from("lawyer_client_notes")
+        .select("*")
+        .eq("lawyer_id", lawyerId)
+        .eq("client_id", clientId)
+        .order("created_at", { ascending: false });
+
+      if (!noteError) {
+        setNotes(noteData || []);
+      }
+    } catch (error) {
+      console.error("Error fetching client data:", error);
+      toast.error("Müvekkil bilgileri yüklenirken hata oluştu");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const saveNote = async () => {
+    if (!newNote.trim()) return;
+
+    setSavingNote(true);
+    try {
+      const { data, error } = await supabase
+        .from("lawyer_client_notes")
+        .insert({
+          lawyer_id: lawyerId,
+          client_id: clientId,
+          content: newNote.trim(),
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      setNotes((prev) => [data, ...prev]);
+      setNewNote("");
+      toast.success("Not kaydedildi");
+    } catch (error) {
+      console.error("Error saving note:", error);
+      toast.error("Not kaydedilemedi");
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
+  const deleteNote = async (noteId: string) => {
+    try {
+      const { error } = await supabase
+        .from("lawyer_client_notes")
+        .delete()
+        .eq("id", noteId);
+
+      if (error) throw error;
+
+      setNotes((prev) => prev.filter((n) => n.id !== noteId));
+      toast.success("Not silindi");
+    } catch (error) {
+      console.error("Error deleting note:", error);
+      toast.error("Not silinemedi");
+    }
+  };
+
+  const downloadDocument = async (doc: SharedDocument) => {
+    try {
+      const { data, error } = await supabase.storage
+        .from("shared-documents")
+        .download(doc.file_path);
+
+      if (error) throw error;
+
+      const url = URL.createObjectURL(data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = doc.file_name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error downloading document:", error);
+      toast.error("Dosya indirilemedi");
+    }
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "pending": return "bg-yellow-500";
+      case "confirmed": return "bg-blue-500";
+      case "completed": return "bg-green-500";
+      case "cancelled": return "bg-red-500";
+      default: return "bg-gray-500";
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case "pending": return "Bekliyor";
+      case "confirmed": return "Onaylandı";
+      case "completed": return "Tamamlandı";
+      case "cancelled": return "İptal";
+      default: return "Bilinmiyor";
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!client) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-muted-foreground">Müvekkil bulunamadı</p>
+        <Button variant="outline" onClick={onBack} className="mt-4">
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Geri Dön
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" onClick={onBack}>
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div className="flex items-center gap-4 flex-1">
+          <Avatar className="h-16 w-16 ring-2 ring-primary/20">
+            <AvatarImage
+              src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`}
+            />
+            <AvatarFallback>
+              {client.name
+                .split(" ")
+                .map((n) => n[0])
+                .join("")
+                .toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <h2 className="text-2xl font-bold">{client.name}</h2>
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Mail className="h-4 w-4" />
+                {client.email}
+              </span>
+              {client.phone && (
+                <span className="flex items-center gap-1">
+                  <Phone className="h-4 w-4" />
+                  {client.phone}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="text-sm text-muted-foreground">Toplam Randevu</p>
+          <p className="text-2xl font-bold">{appointments.length}</p>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <Tabs defaultValue="appointments" className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="appointments">
+            <Calendar className="h-4 w-4 mr-2" />
+            Seanslar
+          </TabsTrigger>
+          <TabsTrigger value="messages">
+            <MessageSquare className="h-4 w-4 mr-2" />
+            Mesajlar
+          </TabsTrigger>
+          <TabsTrigger value="documents">
+            <FileText className="h-4 w-4 mr-2" />
+            Belgeler
+          </TabsTrigger>
+          <TabsTrigger value="notes">
+            <StickyNote className="h-4 w-4 mr-2" />
+            Notlar
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Appointments Tab */}
+        <TabsContent value="appointments" className="mt-6">
+          <div className="space-y-4">
+            {appointments.length === 0 ? (
+              <Card>
+                <CardContent className="py-8 text-center">
+                  <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">
+                    Bu müvekkilinizle henüz randevunuz bulunmamaktadır
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              appointments.map((apt) => (
+                <Card key={apt.id} className="hover:shadow-md transition-shadow">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <p className="font-semibold">
+                            {format(parseISO(apt.appointment_date), "dd MMMM yyyy", { locale: tr })}
+                          </p>
+                          <Badge className={`${getStatusColor(apt.status)} text-white`}>
+                            {getStatusText(apt.status)}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {apt.start_time?.slice(0, 5)} - {apt.end_time?.slice(0, 5)} • {apt.consultation_type === "online" ? "Online" : "Yüz yüze"}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-primary">
+                          {Number(apt.price).toLocaleString("tr-TR")}₺
+                        </p>
+                        <Badge variant={apt.payment_status === "paid" ? "default" : "secondary"}>
+                          {apt.payment_status === "paid" ? "Ödendi" : "Bekliyor"}
+                        </Badge>
+                      </div>
+                    </div>
+                    {apt.notes && (
+                      <p className="text-sm text-muted-foreground mt-2 p-2 bg-muted rounded">
+                        {apt.notes}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </TabsContent>
+
+        {/* Messages Tab */}
+        <TabsContent value="messages" className="mt-6">
+          {appointments.length === 0 ? (
+            <Card>
+              <CardContent className="py-8 text-center">
+                <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">
+                  Mesajlaşma için önce bir randevu gereklidir
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Seans Seçin</CardTitle>
+                  <CardDescription>
+                    Mesajlaşmak istediğiniz seansı seçin
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {appointments
+                      .filter((apt) => apt.status === "confirmed" && apt.payment_status === "paid")
+                      .map((apt) => (
+                        <Button
+                          key={apt.id}
+                          variant={selectedAppointment === apt.id ? "default" : "outline"}
+                          onClick={() => setSelectedAppointment(apt.id)}
+                          className="justify-start"
+                        >
+                          <Calendar className="h-4 w-4 mr-2" />
+                          {format(parseISO(apt.appointment_date), "dd MMM yyyy", { locale: tr })}
+                        </Button>
+                      ))}
+                  </div>
+                  {appointments.filter((apt) => apt.status === "confirmed" && apt.payment_status === "paid").length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      Mesajlaşma için onaylanmış ve ödenmiş bir randevu gereklidir
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+              
+              {selectedAppointment && (
+                <SecureMessaging appointmentId={selectedAppointment} />
+              )}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Documents Tab */}
+        <TabsContent value="documents" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Paylaşılan Belgeler</CardTitle>
+              <CardDescription>
+                Bu müvekkilinizle paylaşılan tüm belgeler
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {documents.length === 0 ? (
+                <div className="text-center py-8">
+                  <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">
+                    Henüz paylaşılan belge bulunmamaktadır
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {documents.map((doc) => (
+                    <div
+                      key={doc.id}
+                      className="flex items-center justify-between p-3 bg-muted rounded-lg"
+                    >
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-5 w-5 text-primary" />
+                        <div>
+                          <p className="font-medium truncate max-w-[300px]">
+                            {doc.file_name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {formatFileSize(doc.file_size)} •{" "}
+                            {format(new Date(doc.created_at), "dd MMM yyyy HH:mm", { locale: tr })}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => downloadDocument(doc)}
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Notes Tab */}
+        <TabsContent value="notes" className="mt-6">
+          <div className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Yeni Not Ekle</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <Textarea
+                    placeholder="Müvekkiliniz hakkında not yazın..."
+                    value={newNote}
+                    onChange={(e) => setNewNote(e.target.value)}
+                    rows={4}
+                  />
+                  <Button onClick={saveNote} disabled={!newNote.trim() || savingNote}>
+                    <Save className="h-4 w-4 mr-2" />
+                    {savingNote ? "Kaydediliyor..." : "Kaydet"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Notlar</CardTitle>
+                <CardDescription>
+                  Bu müvekkiliniz hakkındaki notlarınız
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {notes.length === 0 ? (
+                  <div className="text-center py-8">
+                    <StickyNote className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">
+                      Henüz not eklenmemiş
+                    </p>
+                  </div>
+                ) : (
+                  <ScrollArea className="h-[400px]">
+                    <div className="space-y-3">
+                      {notes.map((note) => (
+                        <div
+                          key={note.id}
+                          className="p-4 bg-muted rounded-lg group"
+                        >
+                          <div className="flex justify-between items-start">
+                            <p className="text-sm whitespace-pre-wrap flex-1">
+                              {note.content}
+                            </p>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => deleteNote(note.id)}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-2">
+                            {format(new Date(note.created_at), "dd MMM yyyy HH:mm", { locale: tr })}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default ClientDetailPanel;

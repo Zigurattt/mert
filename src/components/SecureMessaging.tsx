@@ -6,10 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Lock, Send, User } from "lucide-react";
+import { Lock, Send, User, Paperclip, FileText, Image, X, Download, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { Input } from "@/components/ui/input";
 
 interface Message {
   id: string;
@@ -20,6 +21,17 @@ interface Message {
   created_at: string;
 }
 
+interface SharedDocument {
+  id: string;
+  appointment_id: string;
+  sender_id: string;
+  file_name: string;
+  file_path: string;
+  file_size: number;
+  mime_type: string;
+  created_at: string;
+}
+
 interface SecureMessagingProps {
   appointmentId: string;
 }
@@ -27,18 +39,24 @@ interface SecureMessagingProps {
 export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
+  const [documents, setDocuments] = useState<SharedDocument[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [isLocked, setIsLocked] = useState(true);
   const [lockReason, setLockReason] = useState("");
   const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [showDocuments, setShowDocuments] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     checkAccessAndFetchMessages();
-    const channel = subscribeToMessages();
+    const messageChannel = subscribeToMessages();
+    const documentChannel = subscribeToDocuments();
     
     return () => {
-      supabase.removeChannel(channel);
+      supabase.removeChannel(messageChannel);
+      supabase.removeChannel(documentChannel);
     };
   }, [appointmentId, user]);
 
@@ -50,7 +68,6 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     if (!user) return;
 
     try {
-      // Check appointment status and payment
       const { data: appointment, error: appointmentError } = await supabase
         .from("appointments")
         .select(`
@@ -63,7 +80,6 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
 
       if (appointmentError) throw appointmentError;
 
-      // Check if user is part of this appointment
       const isClient = appointment.client?.user_id === user.id;
       const isLawyer = appointment.lawyer?.user_id === user.id;
 
@@ -74,7 +90,6 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         return;
       }
 
-      // Check payment status
       if (appointment.payment_status !== "paid") {
         setIsLocked(true);
         setLockReason(
@@ -84,7 +99,6 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         return;
       }
 
-      // Check appointment confirmation
       if (appointment.status !== "confirmed") {
         setIsLocked(true);
         setLockReason(
@@ -94,9 +108,8 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         return;
       }
 
-      // All checks passed - unlock messaging
       setIsLocked(false);
-      await fetchMessages();
+      await Promise.all([fetchMessages(), fetchDocuments()]);
     } catch (error) {
       console.error("Error checking access:", error);
       toast.error("Erişim kontrolü sırasında hata oluştu");
@@ -122,6 +135,21 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     }
   };
 
+  const fetchDocuments = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("shared_documents")
+        .select("*")
+        .eq("appointment_id", appointmentId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setDocuments(data || []);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+    }
+  };
+
   const subscribeToMessages = () => {
     const channel = supabase
       .channel(`messages:${appointmentId}`)
@@ -135,6 +163,26 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         },
         (payload) => {
           setMessages((prev) => [...prev, payload.new as Message]);
+        }
+      )
+      .subscribe();
+
+    return channel;
+  };
+
+  const subscribeToDocuments = () => {
+    const channel = supabase
+      .channel(`documents:${appointmentId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "shared_documents",
+          filter: `appointment_id=eq.${appointmentId}`,
+        },
+        (payload) => {
+          setDocuments((prev) => [payload.new as SharedDocument, ...prev]);
         }
       )
       .subscribe();
@@ -162,10 +210,125 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     }
   };
 
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Dosya boyutu 10MB'dan büyük olamaz");
+      return;
+    }
+
+    // Validate file type
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp'
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Sadece PDF, DOC, DOCX ve resim dosyaları yüklenebilir");
+      return;
+    }
+
+    setUploading(true);
+
+    try {
+      // Sanitize filename
+      const timestamp = Date.now();
+      const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const filePath = `${user.id}/${appointmentId}/${timestamp}_${sanitizedName}`;
+
+      // Upload to storage
+      const { error: uploadError } = await supabase.storage
+        .from("shared-documents")
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      // Create record in shared_documents
+      const { error: dbError } = await supabase.from("shared_documents").insert({
+        appointment_id: appointmentId,
+        sender_id: user.id,
+        file_name: file.name,
+        file_path: filePath,
+        file_size: file.size,
+        mime_type: file.type,
+      });
+
+      if (dbError) throw dbError;
+
+      toast.success("Dosya yüklendi");
+    } catch (error) {
+      console.error("Error uploading file:", error);
+      toast.error("Dosya yüklenemedi");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const downloadDocument = async (doc: SharedDocument) => {
+    try {
+      const { data, error } = await supabase.storage
+        .from("shared-documents")
+        .download(doc.file_path);
+
+      if (error) throw error;
+
+      const url = URL.createObjectURL(data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = doc.file_name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error downloading document:", error);
+      toast.error("Dosya indirilemedi");
+    }
+  };
+
+  const deleteDocument = async (doc: SharedDocument) => {
+    if (doc.sender_id !== user?.id) {
+      toast.error("Sadece kendi yüklediğiniz dosyaları silebilirsiniz");
+      return;
+    }
+
+    try {
+      await supabase.storage.from("shared-documents").remove([doc.file_path]);
+      await supabase.from("shared_documents").delete().eq("id", doc.id);
+      setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
+      toast.success("Dosya silindi");
+    } catch (error) {
+      console.error("Error deleting document:", error);
+      toast.error("Dosya silinemedi");
+    }
+  };
+
   const scrollToBottom = () => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const getFileIcon = (mimeType: string) => {
+    if (mimeType.startsWith("image/")) return <Image className="h-4 w-4" />;
+    return <FileText className="h-4 w-4" />;
   };
 
   if (loading) {
@@ -202,59 +365,138 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
 
   return (
     <Card className="flex flex-col h-[600px]">
-      <CardHeader>
-        <CardTitle>Güvenli Mesajlaşma</CardTitle>
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between">
+          <CardTitle>Güvenli Mesajlaşma</CardTitle>
+          <Button
+            variant={showDocuments ? "default" : "outline"}
+            size="sm"
+            onClick={() => setShowDocuments(!showDocuments)}
+          >
+            <FileText className="h-4 w-4 mr-2" />
+            Belgeler ({documents.length})
+          </Button>
+        </div>
       </CardHeader>
-      <CardContent className="flex-1 flex flex-col gap-4 p-4">
-        <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
-          <div className="space-y-4">
-            {messages.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">
-                Henüz mesaj yok. İlk mesajı gönderin!
-              </p>
-            ) : (
-              messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`flex ${
-                    message.sender_id === user?.id
-                      ? "justify-end"
-                      : "justify-start"
-                  }`}
-                >
+      <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
+        {showDocuments ? (
+          <ScrollArea className="flex-1">
+            <div className="space-y-2">
+              {documents.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">
+                  Henüz paylaşılan belge yok.
+                </p>
+              ) : (
+                documents.map((doc) => (
                   <div
-                    className={`max-w-[70%] rounded-lg p-3 ${
-                      message.sender_id === user?.id
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted"
-                    }`}
+                    key={doc.id}
+                    className="flex items-center justify-between p-3 bg-muted rounded-lg"
                   >
-                    <div className="flex items-start gap-2">
-                      <User className="h-4 w-4 mt-1 flex-shrink-0" />
-                      <div className="flex-1">
-                        <p className="text-sm break-words">{message.content}</p>
-                        <p
-                          className={`text-xs mt-1 ${
-                            message.sender_id === user?.id
-                              ? "text-primary-foreground/70"
-                              : "text-muted-foreground"
-                          }`}
-                        >
-                          {formatDistanceToNow(new Date(message.created_at), {
+                    <div className="flex items-center gap-3">
+                      {getFileIcon(doc.mime_type)}
+                      <div>
+                        <p className="text-sm font-medium truncate max-w-[200px]">
+                          {doc.file_name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatFileSize(doc.file_size)} •{" "}
+                          {formatDistanceToNow(new Date(doc.created_at), {
                             addSuffix: true,
                             locale: tr,
                           })}
                         </p>
                       </div>
                     </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => downloadDocument(doc)}
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                      {doc.sender_id === user?.id && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => deleteDocument(doc)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
-            )}
-          </div>
-        </ScrollArea>
+                ))
+              )}
+            </div>
+          </ScrollArea>
+        ) : (
+          <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
+            <div className="space-y-4">
+              {messages.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">
+                  Henüz mesaj yok. İlk mesajı gönderin!
+                </p>
+              ) : (
+                messages.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`flex ${
+                      message.sender_id === user?.id
+                        ? "justify-end"
+                        : "justify-start"
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[70%] rounded-lg p-3 ${
+                        message.sender_id === user?.id
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <User className="h-4 w-4 mt-1 flex-shrink-0" />
+                        <div className="flex-1">
+                          <p className="text-sm break-words">{message.content}</p>
+                          <p
+                            className={`text-xs mt-1 ${
+                              message.sender_id === user?.id
+                                ? "text-primary-foreground/70"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {formatDistanceToNow(new Date(message.created_at), {
+                              addSuffix: true,
+                              locale: tr,
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </ScrollArea>
+        )}
 
         <div className="flex gap-2">
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileUpload}
+            className="hidden"
+            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp"
+          />
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="h-[60px] w-[60px]"
+          >
+            <Paperclip className={`h-5 w-5 ${uploading ? "animate-pulse" : ""}`} />
+          </Button>
           <Textarea
             placeholder="Mesajınızı yazın..."
             value={newMessage}
