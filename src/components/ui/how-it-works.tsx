@@ -20,6 +20,7 @@ import {
   Users
 } from "lucide-react";
 import type React from "react";
+import { motion } from "framer-motion";
 
 interface HowItWorksProps extends React.HTMLAttributes<HTMLElement> {}
 
@@ -116,6 +117,7 @@ interface WorkflowStepProps {
   deadline?: string;
   warning?: string;
   isLast?: boolean;
+  index?: number;
 }
 
 const WorkflowStep: React.FC<WorkflowStepProps> = ({
@@ -126,6 +128,7 @@ const WorkflowStep: React.FC<WorkflowStepProps> = ({
   deadline,
   warning,
   isLast = false,
+  index = 0,
 }) => {
   const actorColors = {
     client: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30",
@@ -149,45 +152,99 @@ const WorkflowStep: React.FC<WorkflowStepProps> = ({
   };
 
   return (
-    <div className="relative flex gap-4">
+    <motion.div 
+      className="relative flex gap-4"
+      initial={{ opacity: 0, x: -30 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ 
+        duration: 0.5, 
+        delay: index * 0.1,
+        ease: [0.25, 0.46, 0.45, 0.94]
+      }}
+    >
       {/* Timeline Line */}
       {!isLast && (
-        <div className="absolute left-5 top-12 w-0.5 h-[calc(100%-2rem)] bg-border" />
+        <motion.div 
+          className="absolute left-5 top-12 w-0.5 bg-border origin-top"
+          initial={{ height: 0 }}
+          whileInView={{ height: "calc(100% - 2rem)" }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, delay: index * 0.1 + 0.3 }}
+        />
       )}
       
       {/* Step Number */}
-      <div className="relative flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-sm z-10">
+      <motion.div 
+        className="relative flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-sm z-10"
+        initial={{ scale: 0 }}
+        whileInView={{ scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ 
+          type: "spring",
+          stiffness: 300,
+          damping: 20,
+          delay: index * 0.1
+        }}
+        whileHover={{ scale: 1.15 }}
+      >
         {stepNumber}
-      </div>
+      </motion.div>
       
       {/* Content */}
       <div className="flex-1 pb-8">
-        <div className="rounded-xl border border-border bg-card p-4 hover:shadow-md transition-shadow">
+        <motion.div 
+          className="rounded-xl border border-border bg-card p-4 transition-all duration-300 cursor-pointer"
+          whileHover={{ 
+            scale: 1.02, 
+            boxShadow: "0 10px 40px -10px rgba(0,0,0,0.15)",
+            borderColor: "hsl(var(--primary) / 0.5)"
+          }}
+          transition={{ duration: 0.2 }}
+        >
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <h4 className="font-semibold text-foreground">{title}</h4>
-            <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border", actorColors[actor])}>
+            <motion.span 
+              className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border", actorColors[actor])}
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 + 0.2 }}
+            >
               {actorIcons[actor]}
               {actorLabels[actor]}
-            </span>
+            </motion.span>
           </div>
           <p className="text-sm text-muted-foreground mb-3">{description}</p>
           
           {deadline && (
-            <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-lg mb-2">
+            <motion.div 
+              className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-lg mb-2"
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 + 0.3 }}
+            >
               <Clock className="h-3.5 w-3.5" />
               <span>Süre: {deadline}</span>
-            </div>
+            </motion.div>
           )}
           
           {warning && (
-            <div className="flex items-center gap-2 text-xs text-red-600 dark:text-red-400 bg-red-500/10 px-3 py-1.5 rounded-lg">
+            <motion.div 
+              className="flex items-center gap-2 text-xs text-red-600 dark:text-red-400 bg-red-500/10 px-3 py-1.5 rounded-lg"
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 + 0.35 }}
+            >
               <AlertTriangle className="h-3.5 w-3.5" />
               <span>{warning}</span>
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
@@ -267,50 +324,108 @@ const ServiceWorkflowSection: React.FC = () => {
   ];
 
   return (
-    <div className="mb-16">
-      <div className="text-center mb-10">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
+    <motion.div 
+      className="mb-16"
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+    >
+      <motion.div 
+        className="text-center mb-10"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        <motion.div 
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4"
+          initial={{ scale: 0.8, opacity: 0 }}
+          whileInView={{ scale: 1, opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ type: "spring", stiffness: 300, damping: 20 }}
+        >
           <FileCheck className="h-4 w-4" />
           Detaylı İş Akışı
-        </div>
+        </motion.div>
         <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
           Dava Hizmeti İş Akışı
         </h3>
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Randevudan ödemeye kadar her adım şeffaf, güvenli ve zaman sınırlı. Her iki taraf da korunur.
         </p>
-      </div>
+      </motion.div>
 
       {/* Actor Legend */}
-      <div className="flex flex-wrap justify-center gap-4 mb-8">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20">
-          <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          <span className="text-sm text-blue-600 dark:text-blue-400">Müvekkil</span>
-        </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20">
-          <Scale className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-          <span className="text-sm text-purple-600 dark:text-purple-400">Avukat</span>
-        </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20">
-          <Shield className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-          <span className="text-sm text-orange-600 dark:text-orange-400">Admin</span>
-        </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-500/10 border border-green-500/20">
-          <Clock className="h-4 w-4 text-green-600 dark:text-green-400" />
-          <span className="text-sm text-green-600 dark:text-green-400">Sistem</span>
-        </div>
-      </div>
+      <motion.div 
+        className="flex flex-wrap justify-center gap-4 mb-8"
+        initial={{ opacity: 0, y: 10 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4, delay: 0.2 }}
+      >
+        {[
+          { icon: Users, label: "Müvekkil", color: "blue" },
+          { icon: Scale, label: "Avukat", color: "purple" },
+          { icon: Shield, label: "Admin", color: "orange" },
+          { icon: Clock, label: "Sistem", color: "green" },
+        ].map((actor, idx) => (
+          <motion.div 
+            key={actor.label}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-full bg-${actor.color}-500/10 border border-${actor.color}-500/20 cursor-pointer`}
+            style={{
+              backgroundColor: actor.color === "blue" ? "rgba(59, 130, 246, 0.1)" :
+                              actor.color === "purple" ? "rgba(168, 85, 247, 0.1)" :
+                              actor.color === "orange" ? "rgba(249, 115, 22, 0.1)" :
+                              "rgba(34, 197, 94, 0.1)",
+              borderColor: actor.color === "blue" ? "rgba(59, 130, 246, 0.2)" :
+                          actor.color === "purple" ? "rgba(168, 85, 247, 0.2)" :
+                          actor.color === "orange" ? "rgba(249, 115, 22, 0.2)" :
+                          "rgba(34, 197, 94, 0.2)",
+            }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 + idx * 0.1 }}
+            whileHover={{ scale: 1.05 }}
+          >
+            <actor.icon className={`h-4 w-4 text-${actor.color}-600 dark:text-${actor.color}-400`} 
+              style={{
+                color: actor.color === "blue" ? "rgb(37, 99, 235)" :
+                      actor.color === "purple" ? "rgb(147, 51, 234)" :
+                      actor.color === "orange" ? "rgb(234, 88, 12)" :
+                      "rgb(22, 163, 74)",
+              }}
+            />
+            <span className={`text-sm text-${actor.color}-600 dark:text-${actor.color}-400`}
+              style={{
+                color: actor.color === "blue" ? "rgb(37, 99, 235)" :
+                      actor.color === "purple" ? "rgb(147, 51, 234)" :
+                      actor.color === "orange" ? "rgb(234, 88, 12)" :
+                      "rgb(22, 163, 74)",
+              }}
+            >{actor.label}</span>
+          </motion.div>
+        ))}
+      </motion.div>
 
       {/* Workflow Timeline */}
-      <div className="mx-auto max-w-3xl bg-background/50 backdrop-blur-sm rounded-2xl border border-border p-6 md:p-8">
+      <motion.div 
+        className="mx-auto max-w-3xl bg-background/50 backdrop-blur-sm rounded-2xl border border-border p-6 md:p-8"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.3 }}
+      >
         {workflowSteps.map((step, index) => (
           <WorkflowStep
             key={step.stepNumber}
             {...step}
+            index={index}
             isLast={index === workflowSteps.length - 1}
           />
         ))}
-      </div>
+      </motion.div>
 
       {/* Cancellation & Penalties Info */}
       <div className="mx-auto max-w-4xl mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -362,7 +477,7 @@ const ServiceWorkflowSection: React.FC = () => {
           </ul>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
