@@ -19,7 +19,7 @@ import {
   ArrowRight,
   Users
 } from "lucide-react";
-import type React from "react";
+import React from "react";
 import { motion } from "framer-motion";
 
 interface HowItWorksProps extends React.HTMLAttributes<HTMLElement> {}
@@ -248,80 +248,115 @@ const WorkflowStep: React.FC<WorkflowStepProps> = ({
   );
 };
 
-// Service Workflow Section
+// Service Workflow Section with Tabs
 const ServiceWorkflowSection: React.FC = () => {
-  const workflowSteps: WorkflowStepProps[] = [
+  const [activeTab, setActiveTab] = React.useState<"listing" | "accepted">("listing");
+
+  // Dava İlanı Oluşturulduğunda - Müvekkil Perspektifi
+  const listingWorkflowSteps: WorkflowStepProps[] = [
     {
       stepNumber: 1,
-      title: "Randevu Oluşturma",
-      description: "Müvekkil, avukatın profilinden hizmet seçer ve uygun tarih/saat belirleyerek randevu talebinde bulunur.",
+      title: "📋 Dava İlanı Oluşturma",
+      description: "Müvekkil, dava detaylarını, uzmanlık alanını ve bütçe aralığını belirleyerek ilan oluşturur. İlan 30 gün boyunca aktif kalır.",
       actor: "client",
+      deadline: "İlan süresi: 30 gün",
     },
     {
       stepNumber: 2,
-      title: "Kapora Ödemesi (%20)",
-      description: "Randevuyu onaylamak için toplam hizmet bedelinin %20'si kapora olarak ödenir. Bu tutar escrow hesabında güvenle tutulur.",
-      actor: "client",
-      deadline: "Randevu oluşturulurken anında",
+      title: "⏳ Avukat Başvurularını Bekleme",
+      description: "Uzman avukatlar ilana başvuru yapar. Her başvuruda avukatın yaklaşımı, tahmini süresi ve teklifi görüntülenir.",
+      actor: "system",
     },
     {
       stepNumber: 3,
-      title: "Avukat Onayı / Reddi",
-      description: "Avukat randevu talebini değerlendirir. Kabul ederse süreç devam eder, reddederse kapora iade edilir.",
-      actor: "lawyer",
-      deadline: "24 saat içinde yanıt",
-      warning: "Yanıt verilmezse randevu otomatik iptal, kapora iade edilir",
+      title: "🔍 Başvuruları Değerlendirme",
+      description: "Müvekkil, gelen başvuruları inceler, avukat profillerini karşılaştırır ve sorularını güvenli mesajlaşma ile iletir.",
+      actor: "client",
     },
     {
       stepNumber: 4,
-      title: "Hizmet Sözleşmesi Onayı",
-      description: "Her iki taraf da platform standart hizmet sözleşmesini okur ve onaylar. İptal koşulları, süre limitleri ve yaptırımlar burada belirtilir.",
+      title: "✅ Avukat Seçimi",
+      description: "En uygun avukat seçilir. Bu anda kapora ödeme süreci başlar ve iş akışı 'Avukat Dava Aldığında' sürecine geçer.",
+      actor: "client",
+      warning: "Seçim yapılmazsa ilan süresi sonunda otomatik kapanır",
+    },
+  ];
+
+  // Avukat Dava Aldığında - Detaylı İş Akışı
+  const acceptedWorkflowSteps: WorkflowStepProps[] = [
+    {
+      stepNumber: 1,
+      title: "💰 Kapora Ödemesi (%20)",
+      description: "Müvekkil, toplam hizmet bedelinin %20'sini kapora olarak öder. Bu tutar escrow hesabında güvenle muhafaza edilir.",
+      actor: "client",
+      deadline: "Avukat seçiminden itibaren 24 saat",
+      warning: "Süresinde ödenmezse avukat ataması iptal edilir",
+    },
+    {
+      stepNumber: 2,
+      title: "📝 Hizmet Sözleşmesi İmzası",
+      description: "Platform standart hizmet sözleşmesi her iki tarafa sunulur. İptal koşulları, süre limitleri ve yaptırımlar burada açıkça belirtilir.",
       actor: "system",
+      deadline: "Kapora sonrası anında",
+    },
+    {
+      stepNumber: 3,
+      title: "📁 Zorunlu Belge Yükleme",
+      description: "Avukat, dava ile ilgili zorunlu belgeleri (vekaletname, kimlik, dava evrakları) sisteme yükler. Admin doğrulaması beklenir.",
+      actor: "lawyer",
+      deadline: "Sözleşme imzasından 72 saat içinde",
+      warning: "Belgeler yüklenmezse süreç askıya alınır",
+    },
+    {
+      stepNumber: 4,
+      title: "🔒 Belge Doğrulama",
+      description: "Admin ekibi yüklenen belgeleri güvenlik ve doğruluk açısından inceler. Eksik veya hatalı belgeler düzeltme için geri gönderilir.",
+      actor: "admin",
+      deadline: "24 saat içinde inceleme",
+      warning: "3 kez reddedilen belgeler dava iptaline neden olur",
     },
     {
       stepNumber: 5,
-      title: "Zorunlu Belge Yükleme",
-      description: "Avukat, hizmete başlamadan önce dava ile ilgili zorunlu belgeleri sisteme yükler. Admin doğrulaması beklenir.",
-      actor: "lawyer",
-      deadline: "Randevudan 48 saat önce",
-      warning: "Belgeler yüklenmezse randevu askıya alınır",
+      title: "💳 Kalan Ödeme (%80)",
+      description: "Belgeler onaylandıktan sonra müvekkil kalan %80 tutarı öder. Bu tutar escrow hesabında hizmet tamamlanana kadar bekletilir.",
+      actor: "client",
+      deadline: "Belge onayından 48 saat içinde",
+      warning: "Ödeme yapılmazsa dava iptal, kapora ceza olarak kesilir",
     },
     {
       stepNumber: 6,
-      title: "Belge Doğrulama",
-      description: "Admin ekibi yüklenen belgeleri inceler ve onaylar. Eksik veya hatalı belgeler düzeltme için geri gönderilir.",
-      actor: "admin",
-      deadline: "24 saat içinde inceleme",
-      warning: "3 kez reddedilen belgeler randevu iptaline neden olur",
+      title: "⚖️ Hizmet Süreci Başlangıcı",
+      description: "Avukat dava üzerinde çalışmaya başlar. Müvekkil ile güvenli mesajlaşma ve dosya paylaşımı platform üzerinden yapılır.",
+      actor: "lawyer",
     },
     {
       stepNumber: 7,
-      title: "Kalan Ödeme (%80)",
-      description: "Belgeler onaylandıktan sonra müvekkil kalan tutarı öder. Bu tutar da escrow hesabında görüşme sonrasına kadar bekletilir.",
-      actor: "client",
-      deadline: "Randevudan 24 saat önce",
-      warning: "Ödeme yapılmazsa randevu iptal, kapora ceza olarak kesilir",
+      title: "📊 İlerleme Takibi",
+      description: "Dava zaman çizelgesi güncellenir. Önemli gelişmeler, duruşma tarihleri ve belgeler sistem üzerinden paylaşılır.",
+      actor: "system",
     },
     {
       stepNumber: 8,
-      title: "Online Görüşme / Yüz Yüze Randevu",
-      description: "Belirlenen tarih ve saatte görüşme gerçekleşir. Online görüşmeler platform üzerinden yapılır ve kayıt altına alınır.",
-      actor: "system",
+      title: "🎯 Hizmet Tamamlama",
+      description: "Dava sonuçlandığında avukat hizmeti tamamlandı olarak işaretler. Müvekkil onayı beklenir.",
+      actor: "lawyer",
     },
     {
       stepNumber: 9,
-      title: "Hizmet Tamamlama & Değerlendirme",
-      description: "Görüşme sonrası müvekkil hizmeti onaylar ve avukatı değerlendirir. Escrow'daki tutar avukata aktarılır.",
+      title: "⭐ Onay & Değerlendirme",
+      description: "Müvekkil hizmeti onaylar ve avukatı puanlar. Onay verilmezse 72 saat sonra otomatik onay devreye girer.",
       actor: "client",
-      deadline: "Görüşmeden sonra 48 saat",
+      deadline: "Tamamlamadan 72 saat içinde",
     },
     {
       stepNumber: 10,
-      title: "Ödeme Aktarımı",
-      description: "Platform komisyonu düşüldükten sonra avukata ödeme yapılır. Fatura ve makbuzlar otomatik oluşturulur.",
+      title: "🏦 Ödeme Aktarımı",
+      description: "Platform komisyonu (%10) düşüldükten sonra avukata ödeme yapılır. Fatura ve makbuzlar otomatik oluşturulur.",
       actor: "system",
     },
   ];
+
+  const activeSteps = activeTab === "listing" ? listingWorkflowSteps : acceptedWorkflowSteps;
 
   return (
     <motion.div 
@@ -352,8 +387,73 @@ const ServiceWorkflowSection: React.FC = () => {
           Dava Hizmeti İş Akışı
         </h3>
         <p className="text-muted-foreground max-w-2xl mx-auto">
-          Randevudan ödemeye kadar her adım şeffaf, güvenli ve zaman sınırlı. Her iki taraf da korunur.
+          Her adım şeffaf, güvenli ve zaman sınırlı. Süreçleri aşağıdan inceleyin.
         </p>
+      </motion.div>
+
+      {/* Tab Navigation */}
+      <motion.div 
+        className="flex flex-col sm:flex-row justify-center gap-3 mb-8"
+        initial={{ opacity: 0, y: 10 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4, delay: 0.2 }}
+      >
+        <motion.button
+          onClick={() => setActiveTab("listing")}
+          className={cn(
+            "flex items-center gap-3 px-6 py-4 rounded-xl border-2 transition-all duration-300 text-left",
+            activeTab === "listing" 
+              ? "border-primary bg-primary/10 shadow-lg shadow-primary/20" 
+              : "border-border bg-card hover:border-primary/50 hover:bg-muted"
+          )}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <div className={cn(
+            "flex h-12 w-12 items-center justify-center rounded-xl text-2xl",
+            activeTab === "listing" ? "bg-primary text-primary-foreground" : "bg-muted"
+          )}>
+            📋
+          </div>
+          <div>
+            <div className={cn(
+              "font-semibold",
+              activeTab === "listing" ? "text-primary" : "text-foreground"
+            )}>
+              Dava İlanı Oluşturulduğunda
+            </div>
+            <div className="text-sm text-muted-foreground">Müvekkil perspektifi • 4 adım</div>
+          </div>
+        </motion.button>
+
+        <motion.button
+          onClick={() => setActiveTab("accepted")}
+          className={cn(
+            "flex items-center gap-3 px-6 py-4 rounded-xl border-2 transition-all duration-300 text-left",
+            activeTab === "accepted" 
+              ? "border-primary bg-primary/10 shadow-lg shadow-primary/20" 
+              : "border-border bg-card hover:border-primary/50 hover:bg-muted"
+          )}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <div className={cn(
+            "flex h-12 w-12 items-center justify-center rounded-xl text-2xl",
+            activeTab === "accepted" ? "bg-primary text-primary-foreground" : "bg-muted"
+          )}>
+            ⚖️
+          </div>
+          <div>
+            <div className={cn(
+              "font-semibold",
+              activeTab === "accepted" ? "text-primary" : "text-foreground"
+            )}>
+              Avukat Dava Aldığında
+            </div>
+            <div className="text-sm text-muted-foreground">Tam süreç • 10 adım</div>
+          </div>
+        </motion.button>
       </motion.div>
 
       {/* Actor Legend */}
@@ -372,12 +472,14 @@ const ServiceWorkflowSection: React.FC = () => {
         ].map((actor, idx) => (
           <motion.div 
             key={actor.label}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-full bg-${actor.color}-500/10 border border-${actor.color}-500/20 cursor-pointer`}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full cursor-pointer"
             style={{
               backgroundColor: actor.color === "blue" ? "rgba(59, 130, 246, 0.1)" :
                               actor.color === "purple" ? "rgba(168, 85, 247, 0.1)" :
                               actor.color === "orange" ? "rgba(249, 115, 22, 0.1)" :
                               "rgba(34, 197, 94, 0.1)",
+              borderWidth: "1px",
+              borderStyle: "solid",
               borderColor: actor.color === "blue" ? "rgba(59, 130, 246, 0.2)" :
                           actor.color === "purple" ? "rgba(168, 85, 247, 0.2)" :
                           actor.color === "orange" ? "rgba(249, 115, 22, 0.2)" :
@@ -389,7 +491,7 @@ const ServiceWorkflowSection: React.FC = () => {
             transition={{ delay: 0.3 + idx * 0.1 }}
             whileHover={{ scale: 1.05 }}
           >
-            <actor.icon className={`h-4 w-4 text-${actor.color}-600 dark:text-${actor.color}-400`} 
+            <actor.icon className="h-4 w-4"
               style={{
                 color: actor.color === "blue" ? "rgb(37, 99, 235)" :
                       actor.color === "purple" ? "rgb(147, 51, 234)" :
@@ -397,7 +499,7 @@ const ServiceWorkflowSection: React.FC = () => {
                       "rgb(22, 163, 74)",
               }}
             />
-            <span className={`text-sm text-${actor.color}-600 dark:text-${actor.color}-400`}
+            <span className="text-sm"
               style={{
                 color: actor.color === "blue" ? "rgb(37, 99, 235)" :
                       actor.color === "purple" ? "rgb(147, 51, 234)" :
@@ -409,74 +511,132 @@ const ServiceWorkflowSection: React.FC = () => {
         ))}
       </motion.div>
 
-      {/* Workflow Timeline */}
+      {/* Workflow Timeline with Animation on Tab Change */}
       <motion.div 
+        key={activeTab}
         className="mx-auto max-w-3xl bg-background/50 backdrop-blur-sm rounded-2xl border border-border p-6 md:p-8"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, delay: 0.3 }}
+        initial={{ opacity: 0, x: activeTab === "listing" ? -30 : 30 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
       >
-        {workflowSteps.map((step, index) => (
+        {activeSteps.map((step, index) => (
           <WorkflowStep
-            key={step.stepNumber}
+            key={`${activeTab}-${step.stepNumber}`}
             {...step}
             index={index}
-            isLast={index === workflowSteps.length - 1}
+            isLast={index === activeSteps.length - 1}
           />
         ))}
       </motion.div>
 
       {/* Cancellation & Penalties Info */}
-      <div className="mx-auto max-w-4xl mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Client Cancellation */}
-        <div className="rounded-xl border border-border bg-card p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-              <Users className="h-5 w-5" />
-            </div>
-            <h4 className="font-semibold text-foreground">Müvekkil İptal Koşulları</h4>
-          </div>
-          <ul className="space-y-3 text-sm text-muted-foreground">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-              <span>Avukat onayından önce: <strong className="text-foreground">Tam iade</strong></span>
-            </li>
-            <li className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-              <span>Onaydan sonra, 48+ saat önce: <strong className="text-foreground">%10 kesinti</strong></span>
-            </li>
-            <li className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
-              <span>24 saatten az kala: <strong className="text-foreground">%20 kapora kaybı</strong></span>
-            </li>
-          </ul>
+      <motion.div 
+        className="mx-auto max-w-4xl mt-8"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5, delay: 0.3 }}
+      >
+        <div className="text-center mb-6">
+          <h4 className="text-lg font-semibold text-foreground flex items-center justify-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-amber-500" />
+            İptal Koşulları ve Cezalar
+          </h4>
+          <p className="text-sm text-muted-foreground">Her iki tarafın hakları ve sorumlulukları</p>
         </div>
 
-        {/* Lawyer Cancellation */}
-        <div className="rounded-xl border border-border bg-card p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
-              <Scale className="h-5 w-5" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Client Cancellation */}
+          <motion.div 
+            className="rounded-xl border border-border bg-card p-6"
+            whileHover={{ scale: 1.02, borderColor: "hsl(var(--primary) / 0.5)" }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg text-xl"
+                style={{ backgroundColor: "rgba(59, 130, 246, 0.1)" }}
+              >
+                👤
+              </div>
+              <h4 className="font-semibold text-foreground">Müvekkil İptal Koşulları</h4>
             </div>
-            <h4 className="font-semibold text-foreground">Avukat İptal Koşulları</h4>
-          </div>
-          <ul className="space-y-3 text-sm text-muted-foreground">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-              <span>Onay vermeden: <strong className="text-foreground">Cezasız red</strong></span>
-            </li>
-            <li className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-              <span>Onaydan sonra: <strong className="text-foreground">Profil puanı düşer</strong></span>
-            </li>
-            <li className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
-              <span>Aylık 3+ red: <strong className="text-foreground">Geçici askıya alma</strong></span>
-            </li>
-          </ul>
+            <ul className="space-y-3 text-sm text-muted-foreground">
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 mt-0.5">✓</span>
+                <span>Avukat atanmadan önce: <strong className="text-foreground">Tam iade</strong></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-amber-500 mt-0.5">⚠</span>
+                <span>Kapora ödendikten sonra: <strong className="text-foreground">%20 kapora kesintisi</strong></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-amber-500 mt-0.5">⚠</span>
+                <span>Tam ödeme sonrası, 48+ saat önce: <strong className="text-foreground">%10 kesinti</strong></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-red-500 mt-0.5">✗</span>
+                <span>24 saatten az kala: <strong className="text-foreground">%25 kesinti</strong></span>
+              </li>
+            </ul>
+          </motion.div>
+
+          {/* Lawyer Cancellation */}
+          <motion.div 
+            className="rounded-xl border border-border bg-card p-6"
+            whileHover={{ scale: 1.02, borderColor: "hsl(var(--primary) / 0.5)" }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg text-xl"
+                style={{ backgroundColor: "rgba(168, 85, 247, 0.1)" }}
+              >
+                ⚖️
+              </div>
+              <h4 className="font-semibold text-foreground">Avukat İptal Koşulları</h4>
+            </div>
+            <ul className="space-y-3 text-sm text-muted-foreground">
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 mt-0.5">✓</span>
+                <span>Başvuru kabul edilmeden: <strong className="text-foreground">Cezasız geri çekilme</strong></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-amber-500 mt-0.5">⚠</span>
+                <span>Kapora sonrası iptal: <strong className="text-foreground">Profil puanı düşer (-1)</strong></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-amber-500 mt-0.5">⚠</span>
+                <span>Belge yüklememe: <strong className="text-foreground">Uyarı + puan düşüşü</strong></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-red-500 mt-0.5">✗</span>
+                <span>Aylık 3+ iptal: <strong className="text-foreground">Hesap geçici askıya alma</strong></span>
+              </li>
+            </ul>
+          </motion.div>
         </div>
-      </div>
+
+        {/* Important Notes */}
+        <motion.div 
+          className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.5 }}
+        >
+          <div className="flex items-start gap-3">
+            <span className="text-xl">📌</span>
+            <div>
+              <h5 className="font-medium text-foreground mb-1">Önemli Bilgiler</h5>
+              <ul className="text-sm text-muted-foreground space-y-1">
+                <li>• Tüm ödemeler escrow sistemi ile korunur</li>
+                <li>• Anlaşmazlık durumunda platform arabuluculuk yapar</li>
+                <li>• İptal cezaları mağdur tarafa tazminat olarak aktarılır</li>
+                <li>• Süre aşımlarında sistem otomatik işlem yapar</li>
+              </ul>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
     </motion.div>
   );
 };
