@@ -253,7 +253,6 @@ const WorkflowStep: React.FC<WorkflowStepProps> = ({
 // Workflow Step Data Type
 interface WorkflowStepData {
   stepNumber: number;
-  emoji: string;
   title: string;
   description: string;
   actor: "client" | "lawyer" | "admin" | "system";
@@ -265,6 +264,7 @@ interface WorkflowStepData {
 const ServiceWorkflowSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"listing" | "accepted">("listing");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Mouse position for magnetic effect
@@ -293,7 +293,6 @@ const ServiceWorkflowSection: React.FC = () => {
   const listingWorkflowSteps: WorkflowStepData[] = [
     {
       stepNumber: 1,
-      emoji: "📋",
       title: "Dava İlanı Oluşturma",
       description: "Müvekkil, dava detaylarını, uzmanlık alanını ve bütçe aralığını belirleyerek ilan oluşturur. İlan 30 gün boyunca aktif kalır.",
       actor: "client",
@@ -301,21 +300,18 @@ const ServiceWorkflowSection: React.FC = () => {
     },
     {
       stepNumber: 2,
-      emoji: "⏳",
       title: "Avukat Başvurularını Bekleme",
       description: "Uzman avukatlar ilana başvuru yapar. Her başvuruda avukatın yaklaşımı, tahmini süresi ve teklifi görüntülenir.",
       actor: "system",
     },
     {
       stepNumber: 3,
-      emoji: "🔍",
       title: "Başvuruları Değerlendirme",
       description: "Müvekkil, gelen başvuruları inceler, avukat profillerini karşılaştırır ve sorularını güvenli mesajlaşma ile iletir.",
       actor: "client",
     },
     {
       stepNumber: 4,
-      emoji: "✅",
       title: "Avukat Seçimi",
       description: "En uygun avukat seçilir. Bu anda kapora ödeme süreci başlar ve iş akışı 'Avukat Dava Aldığında' sürecine geçer.",
       actor: "client",
@@ -327,7 +323,6 @@ const ServiceWorkflowSection: React.FC = () => {
   const acceptedWorkflowSteps: WorkflowStepData[] = [
     {
       stepNumber: 1,
-      emoji: "💰",
       title: "Kapora Ödemesi (%20)",
       description: "Müvekkil, toplam hizmet bedelinin %20'sini kapora olarak öder. Bu tutar escrow hesabında güvenle muhafaza edilir.",
       actor: "client",
@@ -336,7 +331,6 @@ const ServiceWorkflowSection: React.FC = () => {
     },
     {
       stepNumber: 2,
-      emoji: "📝",
       title: "Hizmet Sözleşmesi İmzası",
       description: "Platform standart hizmet sözleşmesi her iki tarafa sunulur. İptal koşulları, süre limitleri ve yaptırımlar burada açıkça belirtilir.",
       actor: "system",
@@ -344,7 +338,6 @@ const ServiceWorkflowSection: React.FC = () => {
     },
     {
       stepNumber: 3,
-      emoji: "📁",
       title: "Zorunlu Belge Yükleme",
       description: "Avukat, dava ile ilgili zorunlu belgeleri (vekaletname, kimlik, dava evrakları) sisteme yükler. Admin doğrulaması beklenir.",
       actor: "lawyer",
@@ -353,7 +346,6 @@ const ServiceWorkflowSection: React.FC = () => {
     },
     {
       stepNumber: 4,
-      emoji: "🔒",
       title: "Belge Doğrulama",
       description: "Admin ekibi yüklenen belgeleri güvenlik ve doğruluk açısından inceler. Eksik veya hatalı belgeler düzeltme için geri gönderilir.",
       actor: "admin",
@@ -362,7 +354,6 @@ const ServiceWorkflowSection: React.FC = () => {
     },
     {
       stepNumber: 5,
-      emoji: "💳",
       title: "Kalan Ödeme (%80)",
       description: "Belgeler onaylandıktan sonra müvekkil kalan %80 tutarı öder. Bu tutar escrow hesabında hizmet tamamlanana kadar bekletilir.",
       actor: "client",
@@ -371,36 +362,31 @@ const ServiceWorkflowSection: React.FC = () => {
     },
     {
       stepNumber: 6,
-      emoji: "⚖️",
       title: "Hizmet Süreci Başlangıcı",
       description: "Avukat dava üzerinde çalışmaya başlar. Müvekkil ile güvenli mesajlaşma ve dosya paylaşımı platform üzerinden yapılır.",
       actor: "lawyer",
     },
     {
       stepNumber: 7,
-      emoji: "📊",
       title: "İlerleme Takibi",
       description: "Dava zaman çizelgesi güncellenir. Önemli gelişmeler, duruşma tarihleri ve belgeler sistem üzerinden paylaşılır.",
       actor: "system",
     },
     {
       stepNumber: 8,
-      emoji: "🎯",
       title: "Hizmet Tamamlama",
       description: "Dava sonuçlandığında avukat hizmeti tamamlandı olarak işaretler. Müvekkil onayı beklenir.",
       actor: "lawyer",
     },
     {
       stepNumber: 9,
-      emoji: "⭐",
-      title: "Onay & Değerlendirme",
+      title: "Onay ve Değerlendirme",
       description: "Müvekkil hizmeti onaylar ve avukatı puanlar. Onay verilmezse 72 saat sonra otomatik onay devreye girer.",
       actor: "client",
       deadline: "Tamamlamadan 72 saat içinde",
     },
     {
       stepNumber: 10,
-      emoji: "🏦",
       title: "Ödeme Aktarımı",
       description: "Platform komisyonu (%10) düşüldükten sonra avukata ödeme yapılır. Fatura ve makbuzlar otomatik oluşturulur.",
       actor: "system",
@@ -442,6 +428,7 @@ const ServiceWorkflowSection: React.FC = () => {
     let scrollTimeout: NodeJS.Timeout;
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (!hasScrolled) setHasScrolled(true);
       clearTimeout(scrollTimeout);
       scrollTimeout = setTimeout(() => {
         if (e.deltaY > 0) goNext();
@@ -451,7 +438,7 @@ const ServiceWorkflowSection: React.FC = () => {
 
     container.addEventListener('wheel', handleWheel, { passive: false });
     return () => container.removeEventListener('wheel', handleWheel);
-  }, [activeSteps.length]);
+  }, [activeSteps.length, hasScrolled]);
 
   const actorColors = {
     client: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30",
@@ -528,10 +515,10 @@ const ServiceWorkflowSection: React.FC = () => {
           whileTap={{ scale: 0.98 }}
         >
           <div className={cn(
-            "flex h-12 w-12 items-center justify-center rounded-xl text-2xl",
-            activeTab === "listing" ? "bg-primary text-primary-foreground" : "bg-muted"
+            "flex h-12 w-12 items-center justify-center rounded-xl",
+            activeTab === "listing" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
           )}>
-            📋
+            <FileText className="h-6 w-6" />
           </div>
           <div>
             <div className={cn(
@@ -556,10 +543,10 @@ const ServiceWorkflowSection: React.FC = () => {
           whileTap={{ scale: 0.98 }}
         >
           <div className={cn(
-            "flex h-12 w-12 items-center justify-center rounded-xl text-2xl",
-            activeTab === "accepted" ? "bg-primary text-primary-foreground" : "bg-muted"
+            "flex h-12 w-12 items-center justify-center rounded-xl",
+            activeTab === "accepted" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
           )}>
-            ⚖️
+            <Scale className="h-6 w-6" />
           </div>
           <div>
             <div className={cn(
@@ -645,7 +632,7 @@ const ServiceWorkflowSection: React.FC = () => {
               </motion.div>
             </AnimatePresence>
 
-            {/* Step title with emoji and character reveal */}
+            {/* Step title with character reveal */}
             <div className="mb-6 overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -655,8 +642,7 @@ const ServiceWorkflowSection: React.FC = () => {
                   exit={{ opacity: 0, y: -30 }}
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <h4 className="text-2xl md:text-4xl font-bold text-foreground leading-tight flex flex-wrap items-center gap-3">
-                    <span className="text-3xl md:text-5xl">{current.emoji}</span>
+                  <h4 className="text-2xl md:text-4xl font-bold text-foreground leading-tight flex flex-wrap items-center gap-2">
                     {current.title.split(" ").map((word, i) => (
                       <motion.span
                         key={i}
@@ -793,26 +779,33 @@ const ServiceWorkflowSection: React.FC = () => {
           ))}
         </div>
 
-        {/* Bottom ticker - subtle repeating step titles */}
-        <div className="absolute bottom-0 left-0 right-0 overflow-hidden py-3 border-t border-border/50 bg-card/50 backdrop-blur-sm">
-          <motion.div
-            animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-            className="flex whitespace-nowrap"
-          >
-            {[...Array(2)].map((_, i) => (
-              <span key={i} className="flex items-center gap-4 text-xs text-muted-foreground/50 tracking-wider uppercase mx-4">
-                {activeSteps.map((step) => (
-                  <span key={`${i}-${step.stepNumber}`} className="flex items-center gap-2">
-                    <span>{step.emoji}</span>
-                    <span>{step.title}</span>
-                    <span className="text-primary">•</span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </motion.div>
-        </div>
+        {/* Scroll indicator - shows when user hasn't scrolled yet */}
+        <AnimatePresence>
+          {!hasScrolled && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              transition={{ duration: 0.3 }}
+              className="absolute bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+            >
+              <span className="text-xs text-muted-foreground font-medium">Adımlar arasında geçiş için kaydırın</span>
+              <motion.div
+                animate={{ y: [0, 6, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                className="flex flex-col items-center"
+              >
+                <div className="w-6 h-10 rounded-full border-2 border-primary/50 flex items-start justify-center p-1">
+                  <motion.div
+                    animate={{ y: [0, 12, 0] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                    className="w-1.5 h-3 rounded-full bg-primary"
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Cancellation & Penalties Info */}
@@ -839,26 +832,26 @@ const ServiceWorkflowSection: React.FC = () => {
             transition={{ duration: 0.2 }}
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg text-xl bg-blue-500/10">
-                👤
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <Users className="h-5 w-5" />
               </div>
               <h4 className="font-semibold text-foreground">Müvekkil İptal Koşulları</h4>
             </div>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
-                <span className="text-green-500 mt-0.5">✓</span>
+                <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
                 <span>Avukat atanmadan önce: <strong className="text-foreground">Tam iade</strong></span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-amber-500 mt-0.5">⚠</span>
+                <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
                 <span>Kapora ödendikten sonra: <strong className="text-foreground">%20 kapora kesintisi</strong></span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-amber-500 mt-0.5">⚠</span>
+                <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
                 <span>Tam ödeme sonrası, 48+ saat önce: <strong className="text-foreground">%10 kesinti</strong></span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-red-500 mt-0.5">✗</span>
+                <Shield className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
                 <span>24 saatten az kala: <strong className="text-foreground">%25 kesinti</strong></span>
               </li>
             </ul>
@@ -871,26 +864,26 @@ const ServiceWorkflowSection: React.FC = () => {
             transition={{ duration: 0.2 }}
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg text-xl bg-purple-500/10">
-                ⚖️
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                <Scale className="h-5 w-5" />
               </div>
               <h4 className="font-semibold text-foreground">Avukat İptal Koşulları</h4>
             </div>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
-                <span className="text-green-500 mt-0.5">✓</span>
+                <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
                 <span>Başvuru kabul edilmeden: <strong className="text-foreground">Cezasız geri çekilme</strong></span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-amber-500 mt-0.5">⚠</span>
+                <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
                 <span>Kapora sonrası iptal: <strong className="text-foreground">Profil puanı düşer (-1)</strong></span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-amber-500 mt-0.5">⚠</span>
+                <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
                 <span>Belge yüklememe: <strong className="text-foreground">Uyarı + puan düşüşü</strong></span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-red-500 mt-0.5">✗</span>
+                <Shield className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
                 <span>Aylık 3+ iptal: <strong className="text-foreground">Hesap geçici askıya alma</strong></span>
               </li>
             </ul>
@@ -906,14 +899,16 @@ const ServiceWorkflowSection: React.FC = () => {
           transition={{ delay: 0.5 }}
         >
           <div className="flex items-start gap-3">
-            <span className="text-xl">📌</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex-shrink-0">
+              <FileCheck className="h-4 w-4" />
+            </div>
             <div>
               <h5 className="font-medium text-foreground mb-1">Önemli Bilgiler</h5>
               <ul className="text-sm text-muted-foreground space-y-1">
-                <li>• Tüm ödemeler escrow sistemi ile korunur</li>
-                <li>• Anlaşmazlık durumunda platform arabuluculuk yapar</li>
-                <li>• İptal cezaları mağdur tarafa tazminat olarak aktarılır</li>
-                <li>• Süre aşımlarında sistem otomatik işlem yapar</li>
+                <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-muted-foreground" /> Tüm ödemeler escrow sistemi ile korunur</li>
+                <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-muted-foreground" /> Anlaşmazlık durumunda platform arabuluculuk yapar</li>
+                <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-muted-foreground" /> İptal cezaları mağdur tarafa tazminat olarak aktarılır</li>
+                <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-muted-foreground" /> Süre aşımlarında sistem otomatik işlem yapar</li>
               </ul>
             </div>
           </div>
