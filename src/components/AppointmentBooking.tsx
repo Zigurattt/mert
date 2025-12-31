@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Clock, User, MapPin, Star, Calendar as CalendarIcon, FileText, Shield } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Clock, User, MapPin, Star, Calendar as CalendarIcon, FileText, Shield, Scale, ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
@@ -26,6 +27,14 @@ interface Lawyer {
   consultation_type: string;
   profile_image?: string;
   status: string;
+}
+
+interface LawyerService {
+  id: string;
+  service_name: string;
+  price: number;
+  duration: number | null;
+  is_active: boolean | null;
 }
 
 interface TimeSlot {
@@ -51,16 +60,41 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
   const [showContractModal, setShowContractModal] = useState(false);
   const [clientName, setClientName] = useState<string>("");
   const [clientId, setClientId] = useState<string>("");
+  
+  // Service selection state
+  const [lawyerServices, setLawyerServices] = useState<LawyerService[]>([]);
+  const [groupedServices, setGroupedServices] = useState<Record<string, LawyerService[]>>({});
+  const [selectedSpecialization, setSelectedSpecialization] = useState<string>('');
+  const [selectedService, setSelectedService] = useState<LawyerService | null>(null);
+  const [loadingServices, setLoadingServices] = useState(true);
 
   useEffect(() => {
     fetchClientInfo();
-  }, []);
+    fetchLawyerServices();
+  }, [lawyer.id]);
 
   useEffect(() => {
     if (selectedDate) {
       fetchTimeSlots();
     }
   }, [selectedDate, lawyer.id]);
+
+  // Group services by specialization
+  useEffect(() => {
+    const groups: Record<string, LawyerService[]> = {};
+    
+    lawyerServices.forEach(service => {
+      const parts = service.service_name.split(' - ');
+      const specialization = parts.length > 1 ? parts[0] : 'Diğer';
+      
+      if (!groups[specialization]) {
+        groups[specialization] = [];
+      }
+      groups[specialization].push(service);
+    });
+    
+    setGroupedServices(groups);
+  }, [lawyerServices]);
 
   const fetchClientInfo = async () => {
     try {
@@ -79,6 +113,25 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
       }
     } catch (error) {
       console.error('Error fetching client info:', error);
+    }
+  };
+
+  const fetchLawyerServices = async () => {
+    try {
+      setLoadingServices(true);
+      const { data, error } = await supabase
+        .from('lawyer_services')
+        .select('*')
+        .eq('lawyer_id', lawyer.id)
+        .eq('is_active', true)
+        .order('service_name');
+
+      if (error) throw error;
+      setLawyerServices(data || []);
+    } catch (error) {
+      console.error('Error fetching lawyer services:', error);
+    } finally {
+      setLoadingServices(false);
     }
   };
 
@@ -109,7 +162,14 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
   };
 
   const handleBookClick = () => {
-    // Show contract modal first
+    if (!selectedService) {
+      toast({
+        title: "Hizmet Seçin",
+        description: "Lütfen randevu almak istediğiniz hizmeti seçin.",
+        variant: "destructive",
+      });
+      return;
+    }
     setShowContractModal(true);
   };
 
@@ -119,7 +179,7 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
   };
 
   const handleBookAppointment = async () => {
-    if (!selectedDate || !selectedTimeSlot) return;
+    if (!selectedDate || !selectedTimeSlot || !selectedService) return;
 
     setIsBooking(true);
 
@@ -162,8 +222,8 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           start_time: selectedTimeSlot.start_time,
           end_time: selectedTimeSlot.end_time,
           consultation_type: lawyer.consultation_type,
-          price: lawyer.price,
-          notes: notes,
+          price: selectedService.price,
+          notes: `Hizmet: ${selectedService.service_name}${notes ? '\n\nNotlar: ' + notes : ''}`,
           status: 'pending',
           meet_link: meetLink,
           payment_release_status: 'held',
@@ -175,7 +235,7 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
       if (appointmentError) throw appointmentError;
 
       // Create service contract
-      const contractText = `HİZMET SÖZLEŞMESİ - Müvekkil: ${clientName} - Avukat: ${lawyer.name} - Hizmet: ${lawyer.specialization} - Ücret: ${lawyer.price} TL`;
+      const contractText = `HİZMET SÖZLEŞMESİ - Müvekkil: ${clientName} - Avukat: ${lawyer.name} - Hizmet: ${selectedService.service_name} - Ücret: ${selectedService.price} TL`;
       
       await supabase
         .from('service_contracts')
@@ -214,7 +274,8 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
                 appointmentDate: format(selectedDate, 'dd MMMM yyyy', { locale: tr }),
                 appointmentTime: `${selectedTimeSlot.start_time.slice(0, 5)} - ${selectedTimeSlot.end_time.slice(0, 5)}`,
                 consultationType: lawyer.consultation_type,
-                price: lawyer.price,
+                price: selectedService.price,
+                serviceName: selectedService.service_name,
                 notes: notes
               }
             }
@@ -273,18 +334,21 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
     }
   };
 
-  const generateWeekDays = () => {
-    const today = new Date();
-    const start = startOfWeek(today, { weekStartsOn: 1 });
-    const end = endOfWeek(today, { weekStartsOn: 1 });
-    const days = [];
-    
-    for (let i = 0; i < 7; i++) {
-      days.push(addDays(start, i));
-    }
-    
-    return days;
+  const handleSpecializationSelect = (spec: string) => {
+    setSelectedSpecialization(spec);
+    setSelectedService(null);
   };
+
+  const handleServiceSelect = (service: LawyerService) => {
+    setSelectedService(service);
+  };
+
+  const getServiceDisplayName = (serviceName: string) => {
+    const parts = serviceName.split(' - ');
+    return parts.length > 1 ? parts[1] : serviceName;
+  };
+
+  const specializations = Object.keys(groupedServices);
 
   return (
     <Card className="w-full">
@@ -316,12 +380,111 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
               <Badge variant={lawyer.status === 'available' ? 'default' : 'secondary'}>
                 {lawyer.status === 'available' ? 'Müsait' : 'Meşgul'}
               </Badge>
-              <span className="text-sm font-medium text-primary">
-                {lawyer.price} TL / {lawyer.consultation_type}
-              </span>
             </div>
           </div>
         </div>
+
+        {/* Service Selection */}
+        {loadingServices ? (
+          <div className="text-center py-4 text-muted-foreground">
+            Hizmetler yükleniyor...
+          </div>
+        ) : lawyerServices.length === 0 ? (
+          <div className="p-4 bg-muted rounded-lg text-center">
+            <Scale className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+            <p className="text-muted-foreground">Bu avukat henüz hizmet tanımlamadı.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Step 1: Select Specialization */}
+            <div className="space-y-2">
+              <Label className="text-base font-medium flex items-center gap-2">
+                <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">1</span>
+                Uzmanlık Alanı Seçin
+              </Label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {specializations.map((spec) => (
+                  <Button
+                    key={spec}
+                    variant={selectedSpecialization === spec ? "default" : "outline"}
+                    className="justify-start h-auto py-3 px-4"
+                    onClick={() => handleSpecializationSelect(spec)}
+                  >
+                    <Scale className="h-4 w-4 mr-2" />
+                    <div className="text-left">
+                      <p className="font-medium">{spec}</p>
+                      <p className="text-xs opacity-70">{groupedServices[spec].length} hizmet</p>
+                    </div>
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* Step 2: Select Service */}
+            {selectedSpecialization && (
+              <div className="space-y-2">
+                <Label className="text-base font-medium flex items-center gap-2">
+                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">2</span>
+                  Hizmet Seçin
+                </Label>
+                <div className="border rounded-lg divide-y">
+                  {groupedServices[selectedSpecialization]?.map((service) => {
+                    const isSelected = selectedService?.id === service.id;
+                    const displayName = getServiceDisplayName(service.service_name);
+                    const isConsultation = selectedSpecialization === 'Hukuki Danışmanlık';
+                    
+                    return (
+                      <div
+                        key={service.id}
+                        className={`flex items-center justify-between p-4 cursor-pointer transition-colors ${
+                          isSelected 
+                            ? 'bg-primary/10 border-l-4 border-l-primary' 
+                            : 'hover:bg-muted'
+                        }`}
+                        onClick={() => handleServiceSelect(service)}
+                      >
+                        <div className="flex-1">
+                          <p className={`font-medium ${isSelected ? 'text-primary' : ''}`}>
+                            {displayName}
+                          </p>
+                          {isConsultation && service.duration && (
+                            <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                              <Clock className="h-3 w-3" />
+                              {service.duration} dakika
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <p className={`font-bold ${isSelected ? 'text-primary' : ''}`}>
+                            {service.price.toLocaleString('tr-TR')} TL
+                          </p>
+                          {isSelected && (
+                            <Badge variant="default" className="text-xs">Seçildi</Badge>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Selected Service Summary */}
+        {selectedService && (
+          <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Seçilen Hizmet</p>
+                <p className="font-medium">{selectedService.service_name}</p>
+              </div>
+              <p className="text-lg font-bold text-primary">
+                {selectedService.price.toLocaleString('tr-TR')} TL
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Contract Notice */}
         <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
@@ -337,23 +500,29 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           </div>
         </div>
 
-        {/* Calendar */}
-        <div className="space-y-4">
-          <Label className="text-base font-medium">Tarih Seçin</Label>
-          <Calendar
-            mode="single"
-            selected={selectedDate}
-            onSelect={setSelectedDate}
-            disabled={(date) => date < new Date()}
-            className="rounded-md border w-fit mx-auto"
-            locale={tr}
-          />
-        </div>
+        {/* Calendar - Only show if service is selected */}
+        {selectedService && (
+          <div className="space-y-4">
+            <Label className="text-base font-medium flex items-center gap-2">
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">3</span>
+              Tarih Seçin
+            </Label>
+            <Calendar
+              mode="single"
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+              disabled={(date) => date < new Date()}
+              className="rounded-md border w-fit mx-auto"
+              locale={tr}
+            />
+          </div>
+        )}
 
         {/* Time Slots */}
-        {selectedDate && (
+        {selectedDate && selectedService && (
           <div className="space-y-4">
-            <Label className="text-base font-medium">
+            <Label className="text-base font-medium flex items-center gap-2">
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">4</span>
               {format(selectedDate, 'dd MMMM yyyy', { locale: tr })} - Müsait Saatler
             </Label>
             
@@ -380,10 +549,10 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         )}
 
         {/* Book Button */}
-        {selectedTimeSlot && (
+        {selectedTimeSlot && selectedService && (
           <Button className="w-full gap-2" size="lg" onClick={handleBookClick}>
             <FileText className="h-4 w-4" />
-            Sözleşmeyi Görüntüle ve Randevu Al - {lawyer.price} TL
+            Sözleşmeyi Görüntüle ve Randevu Al - {selectedService.price.toLocaleString('tr-TR')} TL
           </Button>
         )}
 
@@ -393,10 +562,10 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           onClose={() => setShowContractModal(false)}
           onAccept={handleContractAccept}
           userType="client"
-          serviceName={lawyer.specialization}
+          serviceName={selectedService?.service_name || lawyer.specialization}
           lawyerName={lawyer.name}
           clientName={clientName}
-          price={lawyer.price}
+          price={selectedService?.price || lawyer.price}
         />
 
         {/* Confirmation Dialog */}
@@ -408,9 +577,10 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
             <div className="space-y-4">
               <div className="space-y-2">
                 <p><strong>Avukat:</strong> {lawyer.name}</p>
+                <p><strong>Hizmet:</strong> {selectedService?.service_name}</p>
                 <p><strong>Tarih:</strong> {selectedDate && format(selectedDate, 'dd MMMM yyyy', { locale: tr })}</p>
                 <p><strong>Saat:</strong> {selectedTimeSlot?.start_time.slice(0, 5)} - {selectedTimeSlot?.end_time.slice(0, 5)}</p>
-                <p><strong>Ücret:</strong> {lawyer.price} TL</p>
+                <p><strong>Ücret:</strong> {selectedService?.price.toLocaleString('tr-TR')} TL</p>
               </div>
               
               <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20">
@@ -452,14 +622,14 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         </Dialog>
       </CardContent>
       
-      {showPayment && selectedDate && selectedTimeSlot && (
+      {showPayment && selectedDate && selectedTimeSlot && selectedService && (
         <PaymentModal
           appointmentDetails={{
             lawyerName: lawyer.name,
-            service: lawyer.specialization,
+            service: selectedService.service_name,
             date: format(selectedDate, 'dd MMMM yyyy', { locale: tr }),
             time: `${selectedTimeSlot.start_time.slice(0, 5)} - ${selectedTimeSlot.end_time.slice(0, 5)}`,
-            amount: `${lawyer.price.toLocaleString('tr-TR')} TL`
+            amount: `${selectedService.price.toLocaleString('tr-TR')} TL`
           }}
           onPaymentSuccess={handlePaymentSuccess}
           onClose={() => setShowPayment(false)}

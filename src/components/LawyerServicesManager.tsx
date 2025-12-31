@@ -6,53 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Scale, FileText, Users, Building, Heart, Shield, DollarSign, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Scale, Loader2, Clock, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-
-// TBB Asgari Brüt Ücret Tarifesi (2024)
-const TBB_BASE_RATES: Record<string, number> = {
-  consultation: 3500,
-  representation: 7000,
-  contract_drafting: 5000,
-  legal_opinion: 4000,
-  mediation: 6000,
-  enforcement: 8000,
-  appeal: 9000,
-  investigation: 5500,
-};
-
-// Tüm avukatlık hizmeti türleri
-const LEGAL_SERVICE_TYPES = [
-  { id: 'consultation', name: 'Hukuki Danışmanlık', icon: Scale, baseRate: TBB_BASE_RATES.consultation },
-  { id: 'civil_representation', name: 'Hukuk Mahkemesi Temsili', icon: Scale, baseRate: TBB_BASE_RATES.representation },
-  { id: 'criminal_representation', name: 'Ceza Mahkemesi Temsili', icon: Shield, baseRate: TBB_BASE_RATES.representation },
-  { id: 'family_law', name: 'Aile Hukuku (Boşanma, Velayet)', icon: Heart, baseRate: TBB_BASE_RATES.representation },
-  { id: 'inheritance_law', name: 'Miras Hukuku', icon: FileText, baseRate: TBB_BASE_RATES.representation },
-  { id: 'labor_law', name: 'İş Hukuku', icon: Users, baseRate: TBB_BASE_RATES.representation },
-  { id: 'commercial_law', name: 'Ticaret Hukuku', icon: Building, baseRate: TBB_BASE_RATES.representation },
-  { id: 'real_estate_law', name: 'Gayrimenkul Hukuku', icon: Building, baseRate: TBB_BASE_RATES.representation },
-  { id: 'contract_drafting', name: 'Sözleşme Hazırlama', icon: FileText, baseRate: TBB_BASE_RATES.contract_drafting },
-  { id: 'legal_opinion', name: 'Hukuki Görüş Yazısı', icon: FileText, baseRate: TBB_BASE_RATES.legal_opinion },
-  { id: 'enforcement', name: 'İcra Takibi', icon: DollarSign, baseRate: TBB_BASE_RATES.enforcement },
-  { id: 'appeal', name: 'İstinaf/Temyiz Başvurusu', icon: Scale, baseRate: TBB_BASE_RATES.appeal },
-  { id: 'mediation', name: 'Arabuluculuk', icon: Users, baseRate: TBB_BASE_RATES.mediation },
-  { id: 'due_diligence', name: 'Hukuki Araştırma (Due Diligence)', icon: FileText, baseRate: TBB_BASE_RATES.investigation },
-  { id: 'corporate_law', name: 'Şirketler Hukuku', icon: Building, baseRate: TBB_BASE_RATES.representation },
-  { id: 'bankruptcy_law', name: 'İflas ve İcra Hukuku', icon: DollarSign, baseRate: TBB_BASE_RATES.enforcement },
-  { id: 'tax_law', name: 'Vergi Hukuku', icon: DollarSign, baseRate: TBB_BASE_RATES.representation },
-  { id: 'administrative_law', name: 'İdare Hukuku', icon: Shield, baseRate: TBB_BASE_RATES.representation },
-  { id: 'intellectual_property', name: 'Fikri Mülkiyet Hukuku', icon: Shield, baseRate: TBB_BASE_RATES.representation },
-  { id: 'consumer_law', name: 'Tüketici Hukuku', icon: Shield, baseRate: TBB_BASE_RATES.representation },
-  { id: 'data_protection', name: 'Kişisel Verilerin Korunması (KVKK)', icon: Shield, baseRate: TBB_BASE_RATES.legal_opinion },
-  { id: 'competition_law', name: 'Rekabet Hukuku', icon: Building, baseRate: TBB_BASE_RATES.representation },
-  { id: 'banking_law', name: 'Bankacılık Hukuku', icon: DollarSign, baseRate: TBB_BASE_RATES.representation },
-  { id: 'insurance_law', name: 'Sigorta Hukuku', icon: Shield, baseRate: TBB_BASE_RATES.representation },
-  { id: 'energy_law', name: 'Enerji Hukuku', icon: Building, baseRate: TBB_BASE_RATES.representation },
-];
+import { SPECIALIZATIONS, SUB_SPECIALIZATIONS, MAX_LAWYER_SPECIALIZATIONS } from '@/constants/specializations';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 interface LawyerService {
   id: string;
@@ -63,24 +23,54 @@ interface LawyerService {
   is_active: boolean | null;
 }
 
+interface SubServicePrice {
+  name: string;
+  price: number;
+}
+
+interface SpecializationWithServices {
+  specialization: string;
+  subServices: SubServicePrice[];
+  isOpen?: boolean;
+}
+
 const LawyerServicesManager: React.FC = () => {
   const [services, setServices] = useState<LawyerService[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingService, setEditingService] = useState<LawyerService | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [lawyerId, setLawyerId] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
-    serviceType: '',
-    customName: '',
-    price: 0,
-    duration: 60,
-    description: '',
-    isActive: true,
-  });
+  
+  // Form state for adding new specialization
+  const [selectedSpecialization, setSelectedSpecialization] = useState('');
+  const [subServicePrices, setSubServicePrices] = useState<SubServicePrice[]>([]);
+  const [consultationDuration, setConsultationDuration] = useState(60);
+  
+  // Track which specialization cards are open
+  const [openCards, setOpenCards] = useState<Record<string, boolean>>({});
   
   const { toast } = useToast();
   const { user } = useAuth();
+
+  // Group services by specialization (first part before " - ")
+  const groupedServices = React.useMemo(() => {
+    const groups: Record<string, LawyerService[]> = {};
+    
+    services.forEach(service => {
+      // Extract specialization from service name
+      const parts = service.service_name.split(' - ');
+      const specialization = parts.length > 1 ? parts[0] : 'Diğer';
+      
+      if (!groups[specialization]) {
+        groups[specialization] = [];
+      }
+      groups[specialization].push(service);
+    });
+    
+    return groups;
+  }, [services]);
+
+  const uniqueSpecializations = Object.keys(groupedServices);
 
   // Fetch lawyer ID and services
   useEffect(() => {
@@ -88,7 +78,6 @@ const LawyerServicesManager: React.FC = () => {
       if (!user) return;
       
       try {
-        // Get lawyer ID
         const { data: lawyerData, error: lawyerError } = await supabase
           .from('lawyers')
           .select('id')
@@ -103,12 +92,11 @@ const LawyerServicesManager: React.FC = () => {
         
         setLawyerId(lawyerData.id);
         
-        // Fetch services
         const { data: servicesData, error: servicesError } = await supabase
           .from('lawyer_services')
           .select('*')
           .eq('lawyer_id', lawyerData.id)
-          .order('created_at', { ascending: false });
+          .order('service_name', { ascending: true });
         
         if (servicesError) throw servicesError;
         setServices(servicesData || []);
@@ -127,40 +115,46 @@ const LawyerServicesManager: React.FC = () => {
     fetchData();
   }, [user]);
 
-  const getServiceInfo = (serviceType: string) => {
-    return LEGAL_SERVICE_TYPES.find(s => s.id === serviceType) || LEGAL_SERVICE_TYPES[0];
-  };
-
-  const getServiceTypeFromName = (serviceName: string) => {
-    const found = LEGAL_SERVICE_TYPES.find(s => s.name === serviceName || s.id === serviceName);
-    return found?.id || 'consultation';
-  };
-
-  const handleAddService = () => {
-    setEditingService(null);
-    setFormData({
-      serviceType: '',
-      customName: '',
-      price: 0,
-      duration: 60,
-      description: '',
-      isActive: true,
-    });
+  const handleAddSpecialization = () => {
+    if (uniqueSpecializations.length >= MAX_LAWYER_SPECIALIZATIONS) {
+      toast({
+        title: "Limit Aşıldı",
+        description: `En fazla ${MAX_LAWYER_SPECIALIZATIONS} uzmanlık alanı ekleyebilirsiniz.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setSelectedSpecialization('');
+    setSubServicePrices([]);
+    setConsultationDuration(60);
     setIsDialogOpen(true);
   };
 
-  const handleEditService = (service: LawyerService) => {
-    setEditingService(service);
-    const serviceType = getServiceTypeFromName(service.service_name);
-    setFormData({
-      serviceType,
-      customName: service.service_name,
-      price: service.price,
-      duration: service.duration || 60,
-      description: service.description || '',
-      isActive: service.is_active ?? true,
-    });
-    setIsDialogOpen(true);
+  const handleSpecializationChange = (spec: string) => {
+    setSelectedSpecialization(spec);
+    
+    // Get sub-specializations and set initial prices to TBB minimum
+    const subSpecs = SUB_SPECIALIZATIONS[spec] || [];
+    setSubServicePrices(
+      subSpecs.map(sub => ({
+        name: sub.name,
+        price: sub.minFee
+      }))
+    );
+  };
+
+  const handleSubServicePriceChange = (index: number, price: number) => {
+    const updatedPrices = [...subServicePrices];
+    const subSpecs = SUB_SPECIALIZATIONS[selectedSpecialization] || [];
+    const minFee = subSpecs[index]?.minFee || 0;
+    
+    // Ensure price is at least the minimum
+    updatedPrices[index] = {
+      ...updatedPrices[index],
+      price: Math.max(price, minFee)
+    };
+    setSubServicePrices(updatedPrices);
   };
 
   const handleDeleteService = async (serviceId: string) => {
@@ -190,103 +184,112 @@ const LawyerServicesManager: React.FC = () => {
     }
   };
 
-  const handleSaveService = async () => {
-    if (!lawyerId) {
+  const handleDeleteSpecialization = async (specialization: string) => {
+    if (!lawyerId) return;
+    
+    const servicesToDelete = groupedServices[specialization] || [];
+    
+    try {
+      for (const service of servicesToDelete) {
+        await supabase
+          .from('lawyer_services')
+          .delete()
+          .eq('id', service.id)
+          .eq('lawyer_id', lawyerId);
+      }
+      
+      setServices(services.filter(s => {
+        const parts = s.service_name.split(' - ');
+        const spec = parts.length > 1 ? parts[0] : 'Diğer';
+        return spec !== specialization;
+      }));
+      
+      toast({
+        title: "Uzmanlık alanı silindi",
+        description: `${specialization} ve tüm alt hizmetleri kaldırıldı.`,
+      });
+    } catch (error) {
+      console.error('Error deleting specialization:', error);
       toast({
         title: "Hata",
-        description: "Avukat profili bulunamadı.",
+        description: "Uzmanlık alanı silinirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSaveServices = async () => {
+    if (!lawyerId || !selectedSpecialization) {
+      toast({
+        title: "Hata",
+        description: "Lütfen bir uzmanlık alanı seçin.",
         variant: "destructive",
       });
       return;
     }
 
-    if (!formData.serviceType) {
+    // Check if specialization already exists
+    if (uniqueSpecializations.includes(selectedSpecialization)) {
       toast({
         title: "Hata",
-        description: "Lütfen bir hizmet türü seçin.",
+        description: "Bu uzmanlık alanı zaten ekli.",
         variant: "destructive",
       });
       return;
     }
 
-    const serviceInfo = getServiceInfo(formData.serviceType);
-    if (formData.price < serviceInfo.baseRate) {
-      toast({
-        title: "Hata",
-        description: `Ücret TBB asgari tutarından (${serviceInfo.baseRate.toLocaleString('tr-TR')} TL) az olamaz.`,
-        variant: "destructive",
-      });
-      return;
+    // Validate prices
+    const subSpecs = SUB_SPECIALIZATIONS[selectedSpecialization] || [];
+    for (let i = 0; i < subServicePrices.length; i++) {
+      const minFee = subSpecs[i]?.minFee || 0;
+      if (subServicePrices[i].price < minFee) {
+        toast({
+          title: "Hata",
+          description: `${subServicePrices[i].name} için minimum ücret ${minFee.toLocaleString('tr-TR')} TL olmalıdır.`,
+          variant: "destructive",
+        });
+        return;
+      }
     }
 
     setSaving(true);
     
     try {
-      const serviceName = formData.customName || serviceInfo.name;
+      const newServices: LawyerService[] = [];
+      const isConsultation = selectedSpecialization === 'Hukuki Danışmanlık';
       
-      if (editingService) {
-        // Update existing service
-        const { error } = await supabase
-          .from('lawyer_services')
-          .update({
-            service_name: serviceName,
-            price: formData.price,
-            duration: formData.duration,
-            description: formData.description || null,
-            is_active: formData.isActive,
-          })
-          .eq('id', editingService.id)
-          .eq('lawyer_id', lawyerId);
+      for (const subService of subServicePrices) {
+        const serviceName = `${selectedSpecialization} - ${subService.name}`;
         
-        if (error) throw error;
-        
-        setServices(services.map(s => 
-          s.id === editingService.id 
-            ? { 
-                ...s, 
-                service_name: serviceName,
-                price: formData.price,
-                duration: formData.duration,
-                description: formData.description || null,
-                is_active: formData.isActive,
-              }
-            : s
-        ));
-        
-        toast({
-          title: "Hizmet güncellendi",
-          description: "Hizmet bilgileri başarıyla güncellendi.",
-        });
-      } else {
-        // Create new service
         const { data, error } = await supabase
           .from('lawyer_services')
           .insert({
             lawyer_id: lawyerId,
             service_name: serviceName,
-            price: formData.price,
-            duration: formData.duration,
-            description: formData.description || null,
-            is_active: formData.isActive,
+            price: subService.price,
+            duration: isConsultation ? consultationDuration : null,
+            description: null,
+            is_active: true,
           })
           .select()
           .single();
         
         if (error) throw error;
-        
-        setServices([data, ...services]);
-        toast({
-          title: "Hizmet eklendi",
-          description: "Yeni hizmet başarıyla eklendi.",
-        });
+        if (data) newServices.push(data);
       }
       
+      setServices([...services, ...newServices]);
       setIsDialogOpen(false);
+      
+      toast({
+        title: "Hizmetler eklendi",
+        description: `${selectedSpecialization} alanındaki hizmetler başarıyla eklendi.`,
+      });
     } catch (error) {
-      console.error('Error saving service:', error);
+      console.error('Error saving services:', error);
       toast({
         title: "Hata",
-        description: "Hizmet kaydedilirken bir hata oluştu.",
+        description: "Hizmetler kaydedilirken bir hata oluştu.",
         variant: "destructive",
       });
     } finally {
@@ -294,22 +297,16 @@ const LawyerServicesManager: React.FC = () => {
     }
   };
 
-  const handleServiceTypeChange = (serviceType: string) => {
-    const serviceInfo = getServiceInfo(serviceType);
-    setFormData({
-      ...formData,
-      serviceType,
-      price: serviceInfo.baseRate,
-      customName: serviceInfo.name,
-    });
+  const toggleCard = (spec: string) => {
+    setOpenCards(prev => ({
+      ...prev,
+      [spec]: !prev[spec]
+    }));
   };
 
-  const getIconForService = (serviceName: string) => {
-    const found = LEGAL_SERVICE_TYPES.find(s => 
-      s.name === serviceName || serviceName.toLowerCase().includes(s.id.replace('_', ' '))
-    );
-    return found?.icon || Scale;
-  };
+  const availableSpecializations = ['Hukuki Danışmanlık', ...SPECIALIZATIONS].filter(
+    spec => !uniqueSpecializations.includes(spec)
+  );
 
   if (loading) {
     return (
@@ -327,84 +324,54 @@ const LawyerServicesManager: React.FC = () => {
         <div>
           <CardTitle>Hizmetlerim</CardTitle>
           <CardDescription>
-            Sunduğunuz hukuki hizmetleri yönetin. Tüm fiyatlar TBB asgari brüt ücret tarifesine uygundur.
+            Sunduğunuz hukuki hizmetleri yönetin. En fazla {MAX_LAWYER_SPECIALIZATIONS} uzmanlık alanı ekleyebilirsiniz.
+            <br />
+            <span className="text-xs">Tüm fiyatlar TBB asgari brüt ücret tarifesine uygun olmalıdır.</span>
           </CardDescription>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={handleAddService} className="bg-primary hover:bg-primary/90">
+            <Button 
+              onClick={handleAddSpecialization} 
+              className="bg-primary hover:bg-primary/90"
+              disabled={uniqueSpecializations.length >= MAX_LAWYER_SPECIALIZATIONS}
+            >
               <Plus className="w-4 h-4 mr-2" />
-              Yeni Hizmet Ekle
+              Uzmanlık Alanı Ekle
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>
-                {editingService ? 'Hizmet Düzenle' : 'Yeni Hizmet Ekle'}
-              </DialogTitle>
+              <DialogTitle>Yeni Uzmanlık Alanı Ekle</DialogTitle>
               <DialogDescription>
-                Hukuki hizmet bilgilerini girin. Fiyatlar TBB asgari brüt ücret tarifesine uygun olmalıdır.
+                Uzmanlık alanı seçin ve her alt hizmet için fiyatınızı belirleyin. Fiyatlar TBB asgari tarifesine uygun olmalıdır.
               </DialogDescription>
             </DialogHeader>
             
             <div className="space-y-4">
               <div>
-                <Label htmlFor="serviceType">Hizmet Türü</Label>
-                <Select value={formData.serviceType} onValueChange={handleServiceTypeChange}>
+                <Label htmlFor="specialization">Uzmanlık Alanı</Label>
+                <Select value={selectedSpecialization} onValueChange={handleSpecializationChange}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Hizmet türü seçin" />
+                    <SelectValue placeholder="Uzmanlık alanı seçin" />
                   </SelectTrigger>
                   <SelectContent>
-                    {LEGAL_SERVICE_TYPES.map((service) => {
-                      const Icon = service.icon;
-                      return (
-                        <SelectItem key={service.id} value={service.id}>
-                          <div className="flex items-center">
-                            <Icon className="w-4 h-4 mr-2" />
-                            {service.name}
-                            <span className="ml-2 text-xs text-muted-foreground">
-                              (Min: {service.baseRate.toLocaleString('tr-TR')} TL)
-                            </span>
-                          </div>
-                        </SelectItem>
-                      );
-                    })}
+                    {availableSpecializations.map((spec) => (
+                      <SelectItem key={spec} value={spec}>
+                        {spec}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
 
-              <div>
-                <Label htmlFor="customName">Hizmet Adı</Label>
-                <Input
-                  id="customName"
-                  value={formData.customName}
-                  onChange={(e) => setFormData({...formData, customName: e.target.value})}
-                  placeholder="Hizmet için isim"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+              {/* Duration selection only for Hukuki Danışmanlık */}
+              {selectedSpecialization === 'Hukuki Danışmanlık' && (
                 <div>
-                  <Label htmlFor="price">Ücret (TL)</Label>
-                  <Input
-                    id="price"
-                    type="number"
-                    value={formData.price}
-                    onChange={(e) => setFormData({...formData, price: Number(e.target.value)})}
-                    min={formData.serviceType ? getServiceInfo(formData.serviceType).baseRate : 0}
-                  />
-                  {formData.serviceType && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      TBB Asgari: {getServiceInfo(formData.serviceType).baseRate.toLocaleString('tr-TR')} TL
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="duration">Süre (dakika)</Label>
+                  <Label htmlFor="duration">Danışmanlık Süresi</Label>
                   <Select 
-                    value={formData.duration.toString()} 
-                    onValueChange={(value) => setFormData({...formData, duration: Number(value)})}
+                    value={consultationDuration.toString()} 
+                    onValueChange={(value) => setConsultationDuration(Number(value))}
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -418,32 +385,59 @@ const LawyerServicesManager: React.FC = () => {
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
+              )}
 
-              <div>
-                <Label htmlFor="description">Açıklama</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  placeholder="Hizmet açıklaması"
-                  rows={3}
-                />
-              </div>
+              {/* Sub-specializations with prices */}
+              {selectedSpecialization && subServicePrices.length > 0 && (
+                <div className="space-y-3">
+                  <Label>Alt Hizmetler ve Fiyatlar</Label>
+                  <div className="border rounded-lg p-4 space-y-3 max-h-[300px] overflow-y-auto">
+                    {subServicePrices.map((subService, index) => {
+                      const subSpecs = SUB_SPECIALIZATIONS[selectedSpecialization] || [];
+                      const minFee = subSpecs[index]?.minFee || 0;
+                      
+                      return (
+                        <div key={subService.name} className="flex items-center justify-between gap-4 p-2 bg-muted/50 rounded">
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">{subService.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              Min: {minFee.toLocaleString('tr-TR')} TL
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              type="number"
+                              value={subService.price}
+                              onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
+                              min={minFee}
+                              className="w-32 text-right"
+                            />
+                            <span className="text-sm text-muted-foreground">TL</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="isActive"
-                  checked={formData.isActive}
-                  onCheckedChange={(checked) => setFormData({...formData, isActive: checked})}
-                />
-                <Label htmlFor="isActive">Hizmet aktif</Label>
-              </div>
+              {!selectedSpecialization && (
+                <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
+                  <AlertCircle className="w-5 h-5 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">
+                    Uzmanlık alanı seçtiğinizde alt hizmetler ve minimum fiyatlar görünecektir.
+                  </p>
+                </div>
+              )}
 
               <div className="flex space-x-2 pt-4">
-                <Button onClick={handleSaveService} disabled={saving} className="flex-1">
+                <Button 
+                  onClick={handleSaveServices} 
+                  disabled={saving || !selectedSpecialization || subServicePrices.length === 0} 
+                  className="flex-1"
+                >
                   {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  {editingService ? 'Güncelle' : 'Kaydet'}
+                  Kaydet
                 </Button>
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1">
                   İptal
@@ -455,65 +449,104 @@ const LawyerServicesManager: React.FC = () => {
       </CardHeader>
       
       <CardContent>
-        {services.length === 0 ? (
+        {/* Limit indicator */}
+        <div className="mb-4 flex items-center gap-2">
+          <div className="flex-1 bg-muted rounded-full h-2">
+            <div 
+              className="bg-primary rounded-full h-2 transition-all"
+              style={{ width: `${(uniqueSpecializations.length / MAX_LAWYER_SPECIALIZATIONS) * 100}%` }}
+            />
+          </div>
+          <span className="text-sm text-muted-foreground">
+            {uniqueSpecializations.length}/{MAX_LAWYER_SPECIALIZATIONS} uzmanlık alanı
+          </span>
+        </div>
+
+        {uniqueSpecializations.length === 0 ? (
           <div className="text-center py-8">
             <Scale className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
             <p className="text-muted-foreground">Henüz hizmet eklenmemiş</p>
-            <p className="text-sm text-muted-foreground">Sunduğunuz hukuki hizmetleri ekleyerek başlayın</p>
+            <p className="text-sm text-muted-foreground">Uzmanlık alanı ekleyerek başlayın</p>
           </div>
         ) : (
           <div className="space-y-4">
-            {services.map((service) => {
-              const Icon = getIconForService(service.service_name);
+            {Object.entries(groupedServices).map(([specialization, specServices]) => {
+              const isOpen = openCards[specialization] ?? true;
+              const isConsultation = specialization === 'Hukuki Danışmanlık';
+              
               return (
-                <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
-                  <div className="flex items-start space-x-3">
-                    <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                      <Icon className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-medium">{service.service_name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        Süre: {service.duration || 60} dakika
-                      </p>
-                      {service.description && (
-                        <p className="text-sm text-muted-foreground mt-1">
-                          {service.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center space-x-4">
-                    <div className="text-right">
-                      <p className="font-bold text-primary text-lg">
-                        {service.price.toLocaleString('tr-TR')} TL
-                      </p>
-                    </div>
+                <Collapsible key={specialization} open={isOpen} onOpenChange={() => toggleCard(specialization)}>
+                  <div className="border rounded-lg overflow-hidden">
+                    <CollapsibleTrigger asChild>
+                      <div className="flex items-center justify-between p-4 bg-muted/50 cursor-pointer hover:bg-muted transition-colors">
+                        <div className="flex items-center gap-3">
+                          <Scale className="w-5 h-5 text-primary" />
+                          <div>
+                            <h3 className="font-medium">{specialization}</h3>
+                            <p className="text-xs text-muted-foreground">
+                              {specServices.length} hizmet
+                              {isConsultation && specServices[0]?.duration && (
+                                <span className="ml-2 flex items-center gap-1 inline-flex">
+                                  <Clock className="w-3 h-3" />
+                                  {specServices[0].duration} dk
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteSpecialization(specialization);
+                            }}
+                            className="text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                          {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                        </div>
+                      </div>
+                    </CollapsibleTrigger>
                     
-                    <Badge variant={service.is_active ? "default" : "secondary"}>
-                      {service.is_active ? "Aktif" : "Pasif"}
-                    </Badge>
-                    
-                    <div className="flex space-x-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => handleEditService(service)}
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => handleDeleteService(service.id)}
-                        className="text-destructive hover:text-destructive"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
+                    <CollapsibleContent>
+                      <div className="divide-y">
+                        {specServices.map((service) => {
+                          const subServiceName = service.service_name.split(' - ')[1] || service.service_name;
+                          
+                          return (
+                            <div key={service.id} className="flex items-center justify-between p-3 hover:bg-secondary/30 transition-colors">
+                              <div className="flex-1">
+                                <p className="text-sm font-medium">{subServiceName}</p>
+                              </div>
+                              
+                              <div className="flex items-center gap-4">
+                                <p className="font-bold text-primary">
+                                  {service.price.toLocaleString('tr-TR')} TL
+                                </p>
+                                
+                                <Badge variant={service.is_active ? "default" : "secondary"} className="text-xs">
+                                  {service.is_active ? "Aktif" : "Pasif"}
+                                </Badge>
+                                
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => handleDeleteService(service.id)}
+                                  className="text-destructive hover:text-destructive h-8 w-8 p-0"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </CollapsibleContent>
                   </div>
-                </div>
+                </Collapsible>
               );
             })}
           </div>
