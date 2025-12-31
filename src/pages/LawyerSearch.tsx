@@ -653,6 +653,7 @@ const LawyerSearch: React.FC = () => {
                   placeholder="Min"
                   value={minPrice}
                   onChange={(e) => setMinPrice(e.target.value)}
+                  min="0"
                   className="w-full"
                 />
                 <span className="text-muted-foreground">-</span>
@@ -661,6 +662,7 @@ const LawyerSearch: React.FC = () => {
                   placeholder="Max"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value)}
+                  min="0"
                   className="w-full"
                 />
               </div>
