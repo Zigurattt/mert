@@ -338,8 +338,25 @@ export const SUB_SPECIALIZATIONS: Record<string, { name: string; minFee: number 
     { name: "Yapı Kullanma İzni", minFee: 6000 },
     { name: "Yapı Kooperatifleri", minFee: 8000 },
     { name: "Kentsel Dönüşüm", minFee: 15000 }
+  ],
+  "Arabuluculuk": [
+    { name: "Ticari Arabuluculuk", minFee: 6000 },
+    { name: "İş Uyuşmazlıkları Arabuluculuğu", minFee: 5000 },
+    { name: "Tüketici Arabuluculuğu", minFee: 3000 },
+    { name: "Aile Arabuluculuğu", minFee: 4000 },
+    { name: "Kira Uyuşmazlıkları Arabuluculuğu", minFee: 3500 },
+    { name: "Ortaklık Uyuşmazlıkları", minFee: 7000 },
+    { name: "Miras Arabuluculuğu", minFee: 5000 }
+  ],
+  "Uzlaştırma": [
+    { name: "Ceza Uzlaştırması", minFee: 4000 },
+    { name: "Trafik Kazası Uzlaştırması", minFee: 3500 },
+    { name: "Hakaret/Tehdit Uzlaştırması", minFee: 3000 },
+    { name: "Mala Zarar Verme Uzlaştırması", minFee: 3000 },
+    { name: "Basit Yaralama Uzlaştırması", minFee: 3500 },
+    { name: "Şikayete Bağlı Suçlar", minFee: 4000 }
   ]
 };
 
-// Avukat hizmet seçenekleri (max 4 ana uzmanlık alanı seçilebilir)
-export const MAX_LAWYER_SPECIALIZATIONS = 4;
+// Avukat hizmet seçenekleri (max 5 ana uzmanlık alanı seçilebilir)
+export const MAX_LAWYER_SPECIALIZATIONS = 5;

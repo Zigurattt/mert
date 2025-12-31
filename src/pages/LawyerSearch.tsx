@@ -603,6 +603,8 @@ const LawyerSearch: React.FC = () => {
                 <SelectContent>
                   <SelectItem value="all">Tümü</SelectItem>
                   <SelectItem value="Hukuki Danışmanlık">Hukuki Danışmanlık</SelectItem>
+                  <SelectItem value="Arabuluculuk">Arabuluculuk</SelectItem>
+                  <SelectItem value="Uzlaştırma">Uzlaştırma</SelectItem>
                   {specializations.map(spec => (
                     <SelectItem key={spec} value={spec}>{spec}</SelectItem>
                   ))}
