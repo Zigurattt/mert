@@ -30,6 +30,7 @@ import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { WorkflowDeadlineAlert } from "@/components/WorkflowDeadlineAlert";
+import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
@@ -475,6 +476,12 @@ const { user, loading } = useAuth();
           {activeTab === "documents" && (
             <div className="mt-6">
               <LawyerPendingDocuments />
+            </div>
+          )}
+
+          {activeTab === "all-files" && lawyerData?.id && (
+            <div className="mt-6">
+              <AllCaseFilesList lawyerId={lawyerData.id} />
             </div>
           )}
         </div>

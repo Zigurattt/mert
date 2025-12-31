@@ -4,3 +4,4 @@ export { CaseFileDetail } from './CaseFileDetail';
 export { CaseFileStep } from './CaseFileStep';
 export { CaseFileActions } from './CaseFileActions';
 export { AddManualStep } from './AddManualStep';
+export { AllCaseFilesList } from './AllCaseFilesList';
