@@ -22,7 +22,8 @@ import {
   Plus,
   Trash2,
   Video,
-  Eye
+  Eye,
+  FolderOpen
 } from "lucide-react";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
@@ -30,6 +31,7 @@ import { tr } from "date-fns/locale";
 import { SecureMessaging } from "./SecureMessaging";
 import { VideoCallModal } from "./VideoCallModal";
 import { DocumentPreviewModal } from "./DocumentPreviewModal";
+import { CaseFilesList } from "./lawyer-case-files/CaseFilesList";
 
 interface ClientDetailPanelProps {
   clientId: string;
@@ -384,8 +386,12 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
       </div>
 
       {/* Main Content */}
-      <Tabs defaultValue="appointments" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+      <Tabs defaultValue="case-files" className="w-full">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="case-files">
+            <FolderOpen className="h-4 w-4 mr-2" />
+            Dosyalar
+          </TabsTrigger>
           <TabsTrigger value="appointments">
             <Calendar className="h-4 w-4 mr-2" />
             Seanslar
@@ -403,6 +409,15 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
             Notlar
           </TabsTrigger>
         </TabsList>
+
+        {/* Case Files Tab */}
+        <TabsContent value="case-files" className="mt-6">
+          <CaseFilesList
+            lawyerId={lawyerId}
+            clientId={clientId}
+            clientName={client.name}
+          />
+        </TabsContent>
 
         {/* Appointments Tab */}
         <TabsContent value="appointments" className="mt-6">
