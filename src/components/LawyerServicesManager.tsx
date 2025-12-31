@@ -371,7 +371,7 @@ const LawyerServicesManager: React.FC = () => {
     }));
   };
 
-  const availableSpecializations = ['Hukuki Danışmanlık', ...SPECIALIZATIONS].filter(
+  const availableSpecializations = ['Hukuki Danışmanlık', 'Arabuluculuk', 'Uzlaştırma', ...SPECIALIZATIONS].filter(
     spec => !uniqueSpecializations.includes(spec)
   );
 

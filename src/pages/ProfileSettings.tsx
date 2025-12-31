@@ -43,20 +43,21 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
+import { TURKISH_PROVINCES, PROVINCE_LIST } from "@/constants/turkishLocations";
+
 interface UserProfile {
   id: string;
   name: string;
   email: string;
   phone?: string;
   location?: string;
+  district?: string;
   bio?: string;
   profile_image?: string;
   bar_association?: string;
   bar_registry_number?: string;
   experience?: number;
   university?: string;
-  price?: number;
-  specialization?: string;
   is_active?: boolean;
   approval_status?: string;
   registration_date?: string;
@@ -304,8 +305,6 @@ const ProfileSettings = () => {
           bar_registry_number: lawyerData.bar_registry_number,
           experience: lawyerData.experience,
           university: lawyerData.university,
-          price: lawyerData.price,
-          specialization: lawyerData.specialization,
           is_active: lawyerData.is_active,
           approval_status: lawyerData.approval_status,
           registration_date: lawyerData.registration_date
@@ -351,7 +350,6 @@ const ProfileSettings = () => {
             location: profile.location,
             bio: profile.bio,
             university: profile.university,
-            price: profile.price,
             is_active: profile.is_active
           })
           .eq("user_id", user!.id);
@@ -621,14 +619,40 @@ const ProfileSettings = () => {
                     {userType === "lawyer" && (
                       <>
                         <div className="space-y-2">
-                          <Label htmlFor="location">Şehir</Label>
-                          <Input
-                            id="location"
-                            value={profile.location || ""}
-                            onChange={(e) => setProfile(prev => prev ? {...prev, location: e.target.value} : null)}
-                            placeholder="İstanbul"
-                          />
+                          <Label htmlFor="location">İl</Label>
+                          <Select 
+                            value={profile.location || ""} 
+                            onValueChange={(value) => setProfile(prev => prev ? {...prev, location: value, district: ""} : null)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="İl seçin" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {PROVINCE_LIST.map((province) => (
+                                <SelectItem key={province} value={province}>{province}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
+
+                        {profile.location && TURKISH_PROVINCES[profile.location] && (
+                          <div className="space-y-2">
+                            <Label htmlFor="district">İlçe</Label>
+                            <Select 
+                              value={profile.district || ""} 
+                              onValueChange={(value) => setProfile(prev => prev ? {...prev, district: value} : null)}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="İlçe seçin" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {TURKISH_PROVINCES[profile.location].map((district) => (
+                                  <SelectItem key={district} value={district}>{district}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
 
                         <div className="space-y-2">
                           <Label htmlFor="bar_association">Baro</Label>
@@ -676,31 +700,6 @@ const ProfileSettings = () => {
                             onChange={(e) => setProfile(prev => prev ? {...prev, university: e.target.value} : null)}
                             placeholder="İstanbul Üniversitesi Hukuk Fakültesi"
                           />
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label htmlFor="price">Danışmanlık Ücreti (₺)</Label>
-                          <Input
-                            id="price"
-                            type="number"
-                            value={profile.price || ""}
-                            onChange={(e) => setProfile(prev => prev ? {...prev, price: parseFloat(e.target.value)} : null)}
-                            min="500"
-                            step="100"
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label htmlFor="specialization">Uzmanlık Alanı</Label>
-                          <Input
-                            id="specialization"
-                            value={profile.specialization || ""}
-                            disabled
-                            className="bg-muted"
-                          />
-                          <p className="text-xs text-muted-foreground">
-                            Uzmanlık alanı değiştirilemez
-                          </p>
                         </div>
                       </>
                     )}
