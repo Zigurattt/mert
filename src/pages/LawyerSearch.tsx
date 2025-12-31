@@ -55,12 +55,21 @@ interface TimeSlot {
   id?: string;
 }
 
+interface LawyerServiceItem {
+  id: string;
+  specialization: string;
+  subService: string;
+  price: number;
+}
+
 const LawyerSearch: React.FC = () => {
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [filteredLawyers, setFilteredLawyers] = useState<Lawyer[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
+  const [selectedSubService, setSelectedSubService] = useState<string>('all');
+  const [availableSubServices, setAvailableSubServices] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [showLoginWarning, setShowLoginWarning] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState<Lawyer | null>(null);
@@ -72,6 +81,7 @@ const LawyerSearch: React.FC = () => {
   const [lawyerServices, setLawyerServices] = useState<{ name: string; price: number }[]>([{ name: "Danışmanlık", price: 2000 }]);
   const [clientBalance, setClientBalance] = useState(0);
   const [clientId, setClientId] = useState<string | null>(null);
+  const [allServicesData, setAllServicesData] = useState<LawyerServiceItem[]>([]);
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -87,7 +97,53 @@ const LawyerSearch: React.FC = () => {
 
   useEffect(() => {
     filterLawyers();
-  }, [searchTerm, selectedSpecialization, selectedLocation, lawyers]);
+  }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, lawyers, allServicesData]);
+
+  // Fetch all lawyer services for filtering
+  useEffect(() => {
+    const fetchAllServices = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('lawyer_services')
+          .select('id, lawyer_id, service_name, price')
+          .eq('is_active', true);
+
+        if (error) throw error;
+
+        const parsedServices: LawyerServiceItem[] = (data || []).map(s => {
+          const parts = s.service_name.split(' - ');
+          return {
+            id: s.lawyer_id,
+            specialization: parts[0] || '',
+            subService: parts[1] || s.service_name,
+            price: s.price
+          };
+        });
+
+        setAllServicesData(parsedServices);
+      } catch (error) {
+        console.error('Error fetching all services:', error);
+      }
+    };
+
+    fetchAllServices();
+  }, []);
+
+  // Update available sub-services when specialization changes
+  useEffect(() => {
+    if (selectedSpecialization === 'all') {
+      setAvailableSubServices([]);
+      setSelectedSubService('all');
+    } else {
+      const subServices = [...new Set(
+        allServicesData
+          .filter(s => s.specialization === selectedSpecialization)
+          .map(s => s.subService)
+      )];
+      setAvailableSubServices(subServices);
+      setSelectedSubService('all');
+    }
+  }, [selectedSpecialization, allServicesData]);
 
   // Fetch available dates and services when lawyer is selected
   useEffect(() => {
@@ -293,7 +349,23 @@ const LawyerSearch: React.FC = () => {
     }
 
     if (selectedSpecialization !== 'all') {
-      filtered = filtered.filter(lawyer => lawyer.specialization === selectedSpecialization);
+      // Filter by lawyers who have this specialization in their services
+      const lawyerIdsWithSpec = [...new Set(
+        allServicesData
+          .filter(s => s.specialization === selectedSpecialization)
+          .map(s => s.id)
+      )];
+      filtered = filtered.filter(lawyer => lawyerIdsWithSpec.includes(lawyer.id));
+    }
+
+    if (selectedSubService !== 'all') {
+      // Filter by lawyers who have this specific sub-service
+      const lawyerIdsWithSubService = [...new Set(
+        allServicesData
+          .filter(s => s.specialization === selectedSpecialization && s.subService === selectedSubService)
+          .map(s => s.id)
+      )];
+      filtered = filtered.filter(lawyer => lawyerIdsWithSubService.includes(lawyer.id));
     }
 
     if (selectedLocation !== 'all') {
@@ -474,7 +546,7 @@ const LawyerSearch: React.FC = () => {
 
         {/* Search Filters */}
         <div className="mb-8">
-          <div className="flex flex-col md:flex-row gap-4 items-end">
+          <div className="flex flex-col md:flex-row gap-4 items-end flex-wrap">
             {/* Specialization Filter */}
             <div className="flex-1 min-w-[200px]">
               <label className="text-sm font-medium mb-2 block">Uzmanlık Alanı</label>
@@ -484,12 +556,31 @@ const LawyerSearch: React.FC = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tümü</SelectItem>
+                  <SelectItem value="Hukuki Danışmanlık">Hukuki Danışmanlık</SelectItem>
                   {specializations.map(spec => (
                     <SelectItem key={spec} value={spec}>{spec}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
+
+            {/* Sub-Service Filter - only show when specialization selected */}
+            {selectedSpecialization !== 'all' && availableSubServices.length > 0 && (
+              <div className="flex-1 min-w-[200px]">
+                <label className="text-sm font-medium mb-2 block">Alt Hizmet</label>
+                <Select value={selectedSubService} onValueChange={setSelectedSubService}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Tümü" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tümü</SelectItem>
+                    {availableSubServices.map(sub => (
+                      <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* City Filter */}
             <div className="flex-1 min-w-[200px]">

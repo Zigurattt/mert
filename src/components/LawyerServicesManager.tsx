@@ -49,6 +49,11 @@ const LawyerServicesManager: React.FC = () => {
   // Track which specialization cards are open
   const [openCards, setOpenCards] = useState<Record<string, boolean>>({});
   
+  // Edit mode state
+  const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
+  const [editingPrice, setEditingPrice] = useState<number>(0);
+  const [savingEdit, setSavingEdit] = useState(false);
+  
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -215,6 +220,68 @@ const LawyerServicesManager: React.FC = () => {
         description: "Uzmanlık alanı silinirken bir hata oluştu.",
         variant: "destructive",
       });
+    }
+  };
+
+  const handleStartEdit = (service: LawyerService) => {
+    setEditingServiceId(service.id);
+    setEditingPrice(service.price);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingServiceId(null);
+    setEditingPrice(0);
+  };
+
+  const handleSaveEdit = async (service: LawyerService) => {
+    if (!lawyerId) return;
+
+    // Get min fee for this sub-service
+    const parts = service.service_name.split(' - ');
+    const specialization = parts[0];
+    const subServiceName = parts[1];
+    const subSpecs = SUB_SPECIALIZATIONS[specialization] || [];
+    const subSpec = subSpecs.find(s => s.name === subServiceName);
+    const minFee = subSpec?.minFee || 0;
+
+    if (editingPrice < minFee) {
+      toast({
+        title: "Hata",
+        description: `Minimum ücret ${minFee.toLocaleString('tr-TR')} TL olmalıdır.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSavingEdit(true);
+
+    try {
+      const { error } = await supabase
+        .from('lawyer_services')
+        .update({ price: editingPrice })
+        .eq('id', service.id)
+        .eq('lawyer_id', lawyerId);
+
+      if (error) throw error;
+
+      setServices(services.map(s => 
+        s.id === service.id ? { ...s, price: editingPrice } : s
+      ));
+
+      setEditingServiceId(null);
+      toast({
+        title: "Fiyat güncellendi",
+        description: "Hizmet fiyatı başarıyla güncellendi.",
+      });
+    } catch (error) {
+      console.error('Error updating price:', error);
+      toast({
+        title: "Hata",
+        description: "Fiyat güncellenirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -515,30 +582,78 @@ const LawyerServicesManager: React.FC = () => {
                       <div className="divide-y">
                         {specServices.map((service) => {
                           const subServiceName = service.service_name.split(' - ')[1] || service.service_name;
+                          const isEditing = editingServiceId === service.id;
+                          const subSpecs = SUB_SPECIALIZATIONS[specialization] || [];
+                          const subSpec = subSpecs.find(s => s.name === subServiceName);
+                          const minFee = subSpec?.minFee || 0;
                           
                           return (
                             <div key={service.id} className="flex items-center justify-between p-3 hover:bg-secondary/30 transition-colors">
                               <div className="flex-1">
                                 <p className="text-sm font-medium">{subServiceName}</p>
+                                {minFee > 0 && (
+                                  <p className="text-xs text-muted-foreground">Min: {minFee.toLocaleString('tr-TR')} TL</p>
+                                )}
                               </div>
                               
-                              <div className="flex items-center gap-4">
-                                <p className="font-bold text-primary">
-                                  {service.price.toLocaleString('tr-TR')} TL
-                                </p>
-                                
-                                <Badge variant={service.is_active ? "default" : "secondary"} className="text-xs">
-                                  {service.is_active ? "Aktif" : "Pasif"}
-                                </Badge>
-                                
-                                <Button 
-                                  variant="ghost" 
-                                  size="sm"
-                                  onClick={() => handleDeleteService(service.id)}
-                                  className="text-destructive hover:text-destructive h-8 w-8 p-0"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
+                              <div className="flex items-center gap-2">
+                                {isEditing ? (
+                                  <>
+                                    <Input
+                                      type="number"
+                                      value={editingPrice}
+                                      onChange={(e) => setEditingPrice(Number(e.target.value))}
+                                      min={minFee}
+                                      className="w-28 text-right h-8"
+                                    />
+                                    <span className="text-sm text-muted-foreground">TL</span>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => handleSaveEdit(service)}
+                                      disabled={savingEdit}
+                                      className="h-8 w-8 p-0 text-green-600 hover:text-green-700"
+                                    >
+                                      {savingEdit ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4 rotate-45" />}
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={handleCancelEdit}
+                                      className="h-8 w-8 p-0"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <p className="font-bold text-primary">
+                                      {service.price.toLocaleString('tr-TR')} TL
+                                    </p>
+                                    
+                                    <Badge variant={service.is_active ? "default" : "secondary"} className="text-xs">
+                                      {service.is_active ? "Aktif" : "Pasif"}
+                                    </Badge>
+                                    
+                                    <Button 
+                                      variant="ghost" 
+                                      size="sm"
+                                      onClick={() => handleStartEdit(service)}
+                                      className="h-8 w-8 p-0"
+                                    >
+                                      <Pencil className="w-4 h-4" />
+                                    </Button>
+                                    
+                                    <Button 
+                                      variant="ghost" 
+                                      size="sm"
+                                      onClick={() => handleDeleteService(service.id)}
+                                      className="text-destructive hover:text-destructive h-8 w-8 p-0"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  </>
+                                )}
                               </div>
                             </div>
                           );
