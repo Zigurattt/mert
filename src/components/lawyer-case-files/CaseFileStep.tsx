@@ -52,6 +52,7 @@ interface CaseFileStepProps {
   documents: StepDocument[];
   caseFileId: string;
   onUpdate: () => void;
+  onDelete?: (stepId: string) => void;
 }
 
 export const CaseFileStep = ({
@@ -59,13 +60,50 @@ export const CaseFileStep = ({
   documents,
   caseFileId,
   onUpdate,
+  onDelete,
 }: CaseFileStepProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [notes, setNotes] = useState(step.lawyer_notes || "");
   const [savingNotes, setSavingNotes] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [documentLabel, setDocumentLabel] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleDeleteStep = async () => {
+    if (!step.is_manual) return;
+    
+    setDeleting(true);
+    try {
+      // Önce adıma ait belgeleri sil
+      if (documents.length > 0) {
+        const paths = documents.map((d) => d.file_path);
+        await supabase.storage.from("case-file-documents").remove(paths);
+        
+        await supabase
+          .from("case_file_documents")
+          .delete()
+          .eq("step_id", step.id);
+      }
+
+      // Adımı sil
+      const { error } = await supabase
+        .from("case_file_steps")
+        .delete()
+        .eq("id", step.id);
+
+      if (error) throw error;
+
+      toast.success("Adım silindi");
+      onDelete?.(step.id);
+      onUpdate();
+    } catch (error) {
+      console.error("Error deleting step:", error);
+      toast.error("Adım silinemedi");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleToggleComplete = async () => {
     try {
@@ -413,6 +451,29 @@ export const CaseFileStep = ({
                   {savingNotes ? "Kaydediliyor..." : "Notu Kaydet"}
                 </Button>
               </div>
+
+              {/* Manuel Adım Silme */}
+              {step.is_manual && (
+                <div className="p-3 border border-destructive/30 bg-destructive/5 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-destructive">Adımı Sil</p>
+                      <p className="text-xs text-muted-foreground">
+                        Bu manuel adım ve içeriği kalıcı olarak silinecektir
+                      </p>
+                    </div>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={handleDeleteStep}
+                      disabled={deleting}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      {deleting ? "Siliniyor..." : "Adımı Sil"}
+                    </Button>
+                  </div>
+                </div>
+              )}
             </CollapsibleContent>
           </div>
         </div>
