@@ -299,6 +299,158 @@ export type Database = {
         }
         Relationships: []
       }
+      case_file_documents: {
+        Row: {
+          case_file_id: string
+          created_at: string
+          document_label: string | null
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+          mime_type: string
+          step_id: string | null
+          uploaded_at: string
+        }
+        Insert: {
+          case_file_id: string
+          created_at?: string
+          document_label?: string | null
+          file_name: string
+          file_path: string
+          file_size: number
+          id?: string
+          mime_type: string
+          step_id?: string | null
+          uploaded_at?: string
+        }
+        Update: {
+          case_file_id?: string
+          created_at?: string
+          document_label?: string | null
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+          mime_type?: string
+          step_id?: string | null
+          uploaded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_file_documents_case_file_id_fkey"
+            columns: ["case_file_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_case_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_file_documents_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "case_file_steps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_file_notes: {
+        Row: {
+          case_file_id: string
+          content: string
+          created_at: string
+          id: string
+          step_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          case_file_id: string
+          content: string
+          created_at?: string
+          id?: string
+          step_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          case_file_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          step_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_file_notes_case_file_id_fkey"
+            columns: ["case_file_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_case_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_file_notes_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "case_file_steps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_file_steps: {
+        Row: {
+          case_file_id: string
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_completed: boolean | null
+          is_manual: boolean | null
+          is_optional: boolean | null
+          lawyer_notes: string | null
+          required_documents: string[] | null
+          step_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          case_file_id: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_completed?: boolean | null
+          is_manual?: boolean | null
+          is_optional?: boolean | null
+          lawyer_notes?: string | null
+          required_documents?: string[] | null
+          step_order: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          case_file_id?: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_completed?: boolean | null
+          is_manual?: boolean | null
+          is_optional?: boolean | null
+          lawyer_notes?: string | null
+          required_documents?: string[] | null
+          step_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_file_steps_case_file_id_fkey"
+            columns: ["case_file_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_case_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       case_listings: {
         Row: {
           budget: number
@@ -676,6 +828,82 @@ export type Database = {
           },
           {
             foreignKeyName: "lawyer_case_documents_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyer_case_files: {
+        Row: {
+          case_subtype: string | null
+          case_type: string
+          client_id: string
+          closed_at: string | null
+          created_at: string
+          description: string | null
+          file_number: string | null
+          general_notes: string | null
+          id: string
+          lawyer_id: string
+          lawyer_role: string
+          progress_percentage: number | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          case_subtype?: string | null
+          case_type: string
+          client_id: string
+          closed_at?: string | null
+          created_at?: string
+          description?: string | null
+          file_number?: string | null
+          general_notes?: string | null
+          id?: string
+          lawyer_id: string
+          lawyer_role?: string
+          progress_percentage?: number | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          case_subtype?: string | null
+          case_type?: string
+          client_id?: string
+          closed_at?: string | null
+          created_at?: string
+          description?: string | null
+          file_number?: string | null
+          general_notes?: string | null
+          id?: string
+          lawyer_id?: string
+          lawyer_role?: string
+          progress_percentage?: number | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_case_files_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_case_files_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_case_files_lawyer_id_fkey"
             columns: ["lawyer_id"]
             isOneToOne: false
             referencedRelation: "lawyers"
