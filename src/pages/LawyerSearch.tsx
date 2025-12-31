@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
+import { Input } from '@/components/ui/input';
 import { 
   Star, 
   MapPin, 
@@ -15,7 +16,10 @@ import {
   Scale,
   Clock,
   Video,
-  Building2
+  Building2,
+  ChevronDown,
+  ChevronUp,
+  Briefcase
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -70,6 +74,8 @@ const LawyerSearch: React.FC = () => {
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [selectedSubService, setSelectedSubService] = useState<string>('all');
   const [availableSubServices, setAvailableSubServices] = useState<string[]>([]);
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [showLoginWarning, setShowLoginWarning] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState<Lawyer | null>(null);
@@ -81,6 +87,8 @@ const LawyerSearch: React.FC = () => {
   const [lawyerServices, setLawyerServices] = useState<{ name: string; price: number }[]>([{ name: "Danışmanlık", price: 2000 }]);
   const [clientBalance, setClientBalance] = useState(0);
   const [clientId, setClientId] = useState<string | null>(null);
+  const [lawyerServicesMap, setLawyerServicesMap] = useState<Record<string, { name: string; price: number }[]>>({});
+  const [expandedLawyerId, setExpandedLawyerId] = useState<string | null>(null);
   const [allServicesData, setAllServicesData] = useState<LawyerServiceItem[]>([]);
   const { toast } = useToast();
   const { user } = useAuth();
@@ -97,6 +105,25 @@ const LawyerSearch: React.FC = () => {
 
   useEffect(() => {
     filterLawyers();
+  }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, minPrice, maxPrice, lawyers, allServicesData]);
+
+  // Build lawyer services map for displaying services on cards
+  useEffect(() => {
+    const servicesMap: Record<string, { name: string; price: number }[]> = {};
+    allServicesData.forEach(service => {
+      if (!servicesMap[service.id]) {
+        servicesMap[service.id] = [];
+      }
+      servicesMap[service.id].push({
+        name: `${service.specialization} - ${service.subService}`,
+        price: service.price
+      });
+    });
+    setLawyerServicesMap(servicesMap);
+  }, [allServicesData]);
+
+  useEffect(() => {
+    filterLawyersInternal();
   }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, lawyers, allServicesData]);
 
   // Fetch all lawyer services for filtering
@@ -339,6 +366,10 @@ const LawyerSearch: React.FC = () => {
   };
 
   const filterLawyers = () => {
+    filterLawyersInternal();
+  };
+
+  const filterLawyersInternal = () => {
     let filtered = lawyers;
 
     if (searchTerm) {
@@ -370,6 +401,21 @@ const LawyerSearch: React.FC = () => {
 
     if (selectedLocation !== 'all') {
       filtered = filtered.filter(lawyer => lawyer.location === selectedLocation);
+    }
+
+    // Price range filter
+    if (minPrice || maxPrice) {
+      const min = minPrice ? parseInt(minPrice) : 0;
+      const max = maxPrice ? parseInt(maxPrice) : Infinity;
+      
+      filtered = filtered.filter(lawyer => {
+        const lawyerServicePrices = lawyerServicesMap[lawyer.id]?.map(s => s.price) || [lawyer.price];
+        const minLawyerPrice = Math.min(...lawyerServicePrices);
+        const maxLawyerPrice = Math.max(...lawyerServicePrices);
+        
+        // Check if any of the lawyer's prices fall within the range
+        return minLawyerPrice <= max && maxLawyerPrice >= min;
+      });
     }
 
     setFilteredLawyers(filtered);
@@ -598,6 +644,28 @@ const LawyerSearch: React.FC = () => {
               </Select>
             </div>
 
+            {/* Price Range Filter */}
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-sm font-medium mb-2 block">Fiyat Aralığı (TL)</label>
+              <div className="flex gap-2 items-center">
+                <Input
+                  type="number"
+                  placeholder="Min"
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                  className="w-full"
+                />
+                <span className="text-muted-foreground">-</span>
+                <Input
+                  type="number"
+                  placeholder="Max"
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+            </div>
+
             {/* Filter Button */}
             <div className="flex gap-2">
               <Button 
@@ -607,6 +675,20 @@ const LawyerSearch: React.FC = () => {
                 <Filter className="h-4 w-4 mr-2" />
                 Filtrele
               </Button>
+              {(minPrice || maxPrice || selectedSpecialization !== 'all' || selectedLocation !== 'all') && (
+                <Button 
+                  variant="outline"
+                  onClick={() => {
+                    setMinPrice('');
+                    setMaxPrice('');
+                    setSelectedSpecialization('all');
+                    setSelectedLocation('all');
+                    setSelectedSubService('all');
+                  }}
+                >
+                  Temizle
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -623,6 +705,9 @@ const LawyerSearch: React.FC = () => {
                     setSearchTerm('');
                     setSelectedSpecialization('all');
                     setSelectedLocation('all');
+                    setSelectedSubService('all');
+                    setMinPrice('');
+                    setMaxPrice('');
                   }}
                   variant="outline"
                   className="mt-4"
@@ -698,12 +783,55 @@ const LawyerSearch: React.FC = () => {
                       </div>
                     </div>
 
+                    {/* Sunulan Hizmetler */}
+                    {lawyerServicesMap[lawyer.id] && lawyerServicesMap[lawyer.id].length > 0 && (
+                      <div className="border-t pt-3">
+                        <button
+                          onClick={() => setExpandedLawyerId(expandedLawyerId === lawyer.id ? null : lawyer.id)}
+                          className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Briefcase className="h-4 w-4 text-muted-foreground" />
+                            <span>Sunulan Hizmetler ({lawyerServicesMap[lawyer.id].length})</span>
+                          </div>
+                          {expandedLawyerId === lawyer.id ? (
+                            <ChevronUp className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
+                        </button>
+                        
+                        {expandedLawyerId === lawyer.id && (
+                          <div className="mt-3 space-y-2 max-h-48 overflow-y-auto">
+                            {lawyerServicesMap[lawyer.id].map((service, idx) => (
+                              <div 
+                                key={idx} 
+                                className="flex items-center justify-between p-2 rounded-lg bg-muted/50 text-sm"
+                              >
+                                <span className="text-muted-foreground flex-1 mr-2 line-clamp-1">
+                                  {service.name}
+                                </span>
+                                <span className="font-semibold text-primary whitespace-nowrap">
+                                  {service.price.toLocaleString('tr-TR')} TL
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {/* Pricing & Consultation Type */}
                     <div className="border-t pt-4">
                       <div className="flex items-center justify-between mb-4">
                         <div>
-                          <p className="text-sm font-medium">Danışmanlık Ücreti</p>
-                          <span className="text-xl font-bold text-primary">{lawyer.price.toLocaleString('tr-TR')} TL</span>
+                          <p className="text-sm font-medium">Başlangıç Fiyatı</p>
+                          <span className="text-xl font-bold text-primary">
+                            {lawyerServicesMap[lawyer.id]?.length > 0
+                              ? Math.min(...lawyerServicesMap[lawyer.id].map(s => s.price)).toLocaleString('tr-TR')
+                              : lawyer.price.toLocaleString('tr-TR')
+                            } TL
+                          </span>
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-medium mb-1">Çalışma Modeli</p>
