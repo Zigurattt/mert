@@ -8,8 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Scale, Loader2, Clock, AlertCircle, ChevronDown, ChevronUp, Check } from 'lucide-react';
+import { Plus, Pencil, Trash2, Scale, Loader2, Clock, AlertCircle, ChevronDown, ChevronUp, Check, Video, Building2, Monitor } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -50,6 +51,8 @@ const LawyerServicesManager: React.FC = () => {
   const [selectedSpecialization, setSelectedSpecialization] = useState('');
   const [subServicePrices, setSubServicePrices] = useState<SubServicePrice[]>([]);
   const [consultationDuration, setConsultationDuration] = useState(60);
+  const [consultationType, setConsultationType] = useState<string>('online');
+  const [savingConsultationType, setSavingConsultationType] = useState(false);
   
   // Track which specialization cards are open
   const [openCards, setOpenCards] = useState<Record<string, boolean>>({});
@@ -90,7 +93,7 @@ const LawyerServicesManager: React.FC = () => {
       try {
         const { data: lawyerData, error: lawyerError } = await supabase
           .from('lawyers')
-          .select('id, bar_association, bar_registry_number, location, university, experience')
+          .select('id, bar_association, bar_registry_number, location, university, experience, consultation_type')
           .eq('user_id', user.id)
           .maybeSingle();
         
@@ -98,6 +101,11 @@ const LawyerServicesManager: React.FC = () => {
         if (!lawyerData) {
           setLoading(false);
           return;
+        }
+        
+        // Set consultation type from database
+        if (lawyerData.consultation_type) {
+          setConsultationType(lawyerData.consultation_type);
         }
         
         // Check if required profile fields are complete
@@ -412,6 +420,35 @@ const LawyerServicesManager: React.FC = () => {
     }
   };
 
+  const handleConsultationTypeChange = async (value: string) => {
+    if (!value || !lawyerId) return;
+    
+    setSavingConsultationType(true);
+    try {
+      const { error } = await supabase
+        .from('lawyers')
+        .update({ consultation_type: value })
+        .eq('id', lawyerId);
+      
+      if (error) throw error;
+      
+      setConsultationType(value);
+      toast({
+        title: "Güncellendi",
+        description: "Hizmet türü başarıyla güncellendi.",
+      });
+    } catch (error) {
+      console.error('Error updating consultation type:', error);
+      toast({
+        title: "Hata",
+        description: "Hizmet türü güncellenirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingConsultationType(false);
+    }
+  };
+
   const toggleCard = (spec: string) => {
     setOpenCards(prev => ({
       ...prev,
@@ -461,13 +498,53 @@ const LawyerServicesManager: React.FC = () => {
             </div>
           </div>
         )}
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button 
-              onClick={handleAddSpecialization} 
-              className="bg-primary hover:bg-primary/90"
-              disabled={uniqueSpecializations.length >= MAX_LAWYER_SPECIALIZATIONS}
+        
+        <div className="flex items-center gap-3">
+          {/* Consultation Type Toggle */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground whitespace-nowrap">Hizmet Türü:</span>
+            <ToggleGroup 
+              type="single" 
+              value={consultationType} 
+              onValueChange={handleConsultationTypeChange}
+              disabled={savingConsultationType}
+              className="bg-muted rounded-lg p-1"
             >
+              <ToggleGroupItem 
+                value="online" 
+                aria-label="Online"
+                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm"
+              >
+                <Video className="w-4 h-4 mr-1" />
+                Online
+              </ToggleGroupItem>
+              <ToggleGroupItem 
+                value="yüz yüze" 
+                aria-label="Yüz Yüze"
+                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm"
+              >
+                <Building2 className="w-4 h-4 mr-1" />
+                Yüz Yüze
+              </ToggleGroupItem>
+              <ToggleGroupItem 
+                value="her ikisi" 
+                aria-label="Her İkisi"
+                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm"
+              >
+                <Monitor className="w-4 h-4 mr-1" />
+                Her İkisi
+              </ToggleGroupItem>
+            </ToggleGroup>
+            {savingConsultationType && <Loader2 className="w-4 h-4 animate-spin" />}
+          </div>
+          
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button 
+                onClick={handleAddSpecialization} 
+                className="bg-primary hover:bg-primary/90"
+                disabled={uniqueSpecializations.length >= MAX_LAWYER_SPECIALIZATIONS}
+              >
               <Plus className="w-4 h-4 mr-2" />
               Uzmanlık Alanı Ekle
             </Button>
@@ -602,6 +679,7 @@ const LawyerServicesManager: React.FC = () => {
             </div>
           </DialogContent>
         </Dialog>
+        </div>
       </CardHeader>
       
       <CardContent>
