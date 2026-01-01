@@ -19,6 +19,7 @@ import { VoiceRecorder } from "./VoiceRecorder";
 import { InlineAttachment } from "./InlineAttachment";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { MessageReadStatus } from "./MessageReadStatus";
 
 // Simple encryption utilities using Web Crypto API
 const ENCRYPTION_KEY_NAME = 'secure_messaging_key';
@@ -1207,7 +1208,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                                 )}
                                 
                                 <div
-                                  className={`flex items-center gap-1 text-xs mt-1 ${
+                                  className={`flex items-center gap-1.5 text-xs mt-1 ${
                                     isOwnMessage ? "text-primary-foreground/70" : "text-muted-foreground"
                                   }`}
                                 >
@@ -1220,15 +1221,12 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
                                   {message.edited_at && (
                                     <span className="italic">(düzenlendi)</span>
                                   )}
-                                  {isOwnMessage && (
-                                    <span className="ml-1">
-                                      {message.is_read ? (
-                                        <CheckCheck className="h-3 w-3 text-blue-400" />
-                                      ) : (
-                                        <Check className="h-3 w-3" />
-                                      )}
-                                    </span>
-                                  )}
+                                  <MessageReadStatus
+                                    isRead={message.is_read}
+                                    sentAt={message.created_at}
+                                    readAt={message.updated_at}
+                                    isOwnMessage={isOwnMessage}
+                                  />
                                 </div>
                               </div>
                             </div>
