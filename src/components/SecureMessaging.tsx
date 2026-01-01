@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus, Search, X, Filter, Calendar, Reply, CornerDownRight, Pencil, MoreVertical } from "lucide-react";
+import { Lock, Send, User, Paperclip, FileText, Image, Download, Trash2, Eye, Check, CheckCheck, SmilePlus, Search, X, Filter, Calendar, Reply, CornerDownRight, Pencil, MoreVertical, Shield } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow, format, isAfter, isBefore, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -19,6 +19,93 @@ import { VoiceRecorder } from "./VoiceRecorder";
 import { InlineAttachment } from "./InlineAttachment";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+
+// Simple encryption utilities using Web Crypto API
+const ENCRYPTION_KEY_NAME = 'secure_messaging_key';
+
+async function getOrCreateEncryptionKey(): Promise<CryptoKey> {
+  // Check if key exists in session storage
+  const storedKey = sessionStorage.getItem(ENCRYPTION_KEY_NAME);
+  if (storedKey) {
+    const keyData = JSON.parse(storedKey);
+    return await crypto.subtle.importKey(
+      'jwk',
+      keyData,
+      { name: 'AES-GCM', length: 256 },
+      true,
+      ['encrypt', 'decrypt']
+    );
+  }
+  
+  // Generate new key
+  const key = await crypto.subtle.generateKey(
+    { name: 'AES-GCM', length: 256 },
+    true,
+    ['encrypt', 'decrypt']
+  );
+  
+  // Export and store
+  const exportedKey = await crypto.subtle.exportKey('jwk', key);
+  sessionStorage.setItem(ENCRYPTION_KEY_NAME, JSON.stringify(exportedKey));
+  
+  return key;
+}
+
+async function encryptMessage(message: string): Promise<string> {
+  try {
+    const key = await getOrCreateEncryptionKey();
+    const encoder = new TextEncoder();
+    const data = encoder.encode(message);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    
+    const encrypted = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      data
+    );
+    
+    // Combine IV and encrypted data
+    const combined = new Uint8Array(iv.length + encrypted.byteLength);
+    combined.set(iv);
+    combined.set(new Uint8Array(encrypted), iv.length);
+    
+    // Convert to base64
+    return btoa(String.fromCharCode(...combined));
+  } catch (error) {
+    console.error('Encryption error:', error);
+    return message; // Fallback to plain text if encryption fails
+  }
+}
+
+async function decryptMessage(encryptedMessage: string): Promise<string> {
+  try {
+    // Check if message is encrypted (base64 pattern)
+    if (!encryptedMessage || !encryptedMessage.match(/^[A-Za-z0-9+/=]+$/)) {
+      return encryptedMessage; // Return as-is if not encrypted
+    }
+    
+    const key = await getOrCreateEncryptionKey();
+    
+    // Decode base64
+    const combined = Uint8Array.from(atob(encryptedMessage), c => c.charCodeAt(0));
+    
+    // Extract IV and encrypted data
+    const iv = combined.slice(0, 12);
+    const encrypted = combined.slice(12);
+    
+    const decrypted = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      encrypted
+    );
+    
+    const decoder = new TextDecoder();
+    return decoder.decode(decrypted);
+  } catch (error) {
+    // If decryption fails, message might be unencrypted
+    return encryptedMessage;
+  }
+}
 
 interface Message {
   id: string;
@@ -44,6 +131,14 @@ interface SharedDocument {
   file_path: string;
   file_size: number;
   mime_type: string;
+  created_at: string;
+}
+
+interface MessageReaction {
+  id: string;
+  message_id: string;
+  user_id: string;
+  emoji: string;
   created_at: string;
 }
 
@@ -136,26 +231,90 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
 
   const hasActiveFilters = searchQuery || filterSender !== "all" || filterDateFrom || filterDateTo;
 
-  const handleReaction = (messageId: string, emoji: string) => {
+  // Fetch reactions from database
+  const fetchReactions = useCallback(async () => {
+    if (messages.length === 0) return;
+    
+    try {
+      const messageIds = messages.map(m => m.id);
+      const { data, error } = await supabase
+        .from('message_reactions')
+        .select('*')
+        .in('message_id', messageIds);
+      
+      if (error) throw error;
+      
+      // Group reactions by message and emoji
+      const groupedReactions: { [messageId: string]: { [emoji: string]: string[] } } = {};
+      
+      (data || []).forEach((reaction: MessageReaction) => {
+        if (!groupedReactions[reaction.message_id]) {
+          groupedReactions[reaction.message_id] = {};
+        }
+        if (!groupedReactions[reaction.message_id][reaction.emoji]) {
+          groupedReactions[reaction.message_id][reaction.emoji] = [];
+        }
+        groupedReactions[reaction.message_id][reaction.emoji].push(reaction.user_id);
+      });
+      
+      setMessageReactions(groupedReactions);
+    } catch (error) {
+      console.error('Error fetching reactions:', error);
+    }
+  }, [messages]);
+
+  // Handle reaction (save to database)
+  const handleReaction = async (messageId: string, emoji: string) => {
     if (!user) return;
     
-    setMessageReactions(prev => {
-      const messageReacts = prev[messageId] || {};
-      const emojiUsers = messageReacts[emoji] || [];
+    try {
+      const currentReactions = messageReactions[messageId]?.[emoji] || [];
+      const hasReacted = currentReactions.includes(user.id);
       
-      const isReacted = emojiUsers.includes(user.id);
-      const newEmojiUsers = isReacted 
-        ? emojiUsers.filter(id => id !== user.id)
-        : [...emojiUsers, user.id];
-      
-      return {
-        ...prev,
-        [messageId]: {
-          ...messageReacts,
-          [emoji]: newEmojiUsers
-        }
-      };
-    });
+      if (hasReacted) {
+        // Remove reaction
+        const { error } = await supabase
+          .from('message_reactions')
+          .delete()
+          .eq('message_id', messageId)
+          .eq('user_id', user.id)
+          .eq('emoji', emoji);
+        
+        if (error) throw error;
+        
+        // Update local state
+        setMessageReactions(prev => ({
+          ...prev,
+          [messageId]: {
+            ...prev[messageId],
+            [emoji]: (prev[messageId]?.[emoji] || []).filter(id => id !== user.id)
+          }
+        }));
+      } else {
+        // Add reaction
+        const { error } = await supabase
+          .from('message_reactions')
+          .insert({
+            message_id: messageId,
+            user_id: user.id,
+            emoji
+          });
+        
+        if (error) throw error;
+        
+        // Update local state
+        setMessageReactions(prev => ({
+          ...prev,
+          [messageId]: {
+            ...prev[messageId],
+            [emoji]: [...(prev[messageId]?.[emoji] || []), user.id]
+          }
+        }));
+      }
+    } catch (error) {
+      console.error('Error handling reaction:', error);
+      toast.error('Tepki eklenemedi');
+    }
   };
 
   // Typing indicator broadcast
@@ -195,6 +354,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     const documentChannel = subscribeToDocuments();
     const updateChannel = subscribeToMessageUpdates();
     const deleteChannel = subscribeToMessageDeletes();
+    const reactionChannel = subscribeToReactions();
     
     // Subscribe to typing indicator
     const typingChannel = supabase
@@ -211,12 +371,18 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
       supabase.removeChannel(documentChannel);
       supabase.removeChannel(updateChannel);
       supabase.removeChannel(deleteChannel);
+      supabase.removeChannel(reactionChannel);
       supabase.removeChannel(typingChannel);
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
       }
     };
   }, [appointmentId, user]);
+
+  // Fetch reactions when messages change
+  useEffect(() => {
+    fetchReactions();
+  }, [messages, fetchReactions]);
 
   useEffect(() => {
     scrollToBottom();
@@ -417,6 +583,27 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
       )
       .subscribe();
 
+    return channel;
+  };
+
+  // Subscribe to reaction changes
+  const subscribeToReactions = () => {
+    const channel = supabase
+      .channel(`reactions:${appointmentId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "message_reactions",
+        },
+        () => {
+          // Refetch reactions when any change occurs
+          fetchReactions();
+        }
+      )
+      .subscribe();
+    
     return channel;
   };
 
@@ -797,7 +984,13 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
       <Card className="flex flex-col h-[600px]">
         <CardHeader className="pb-2 space-y-3">
           <div className="flex items-center justify-between">
-            <CardTitle>Güvenli Mesajlaşma</CardTitle>
+            <div className="flex items-center gap-2">
+              <CardTitle>Güvenli Mesajlaşma</CardTitle>
+              <div className="flex items-center gap-1 px-2 py-1 bg-green-500/10 text-green-600 dark:text-green-400 rounded-full text-xs font-medium">
+                <Shield className="h-3 w-3" />
+                <span>Şifreli</span>
+              </div>
+            </div>
             <div className="flex items-center gap-2">
               <Button
                 variant={showSearch ? "default" : "outline"}

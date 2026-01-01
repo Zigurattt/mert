@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Download, X, FileText, ZoomIn, ZoomOut, RotateCw } from "lucide-react";
+import { Download, FileText, ZoomIn, ZoomOut, RotateCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -15,9 +15,10 @@ interface DocumentPreviewModalProps {
     mime_type: string;
     file_size: number;
   } | null;
+  directUrl?: string; // For inline attachments that already have a public URL
 }
 
-export const DocumentPreviewModal = ({ isOpen, onClose, document }: DocumentPreviewModalProps) => {
+export const DocumentPreviewModal = ({ isOpen, onClose, document, directUrl }: DocumentPreviewModalProps) => {
   const [loading, setLoading] = useState(true);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [zoom, setZoom] = useState(100);
@@ -28,6 +29,13 @@ export const DocumentPreviewModal = ({ isOpen, onClose, document }: DocumentPrev
 
   const loadPreview = async () => {
     if (!document) return;
+
+    // If we have a direct URL (for inline attachments), use it directly
+    if (directUrl) {
+      setPreviewUrl(directUrl);
+      setLoading(false);
+      return;
+    }
 
     try {
       setLoading(true);
@@ -51,6 +59,21 @@ export const DocumentPreviewModal = ({ isOpen, onClose, document }: DocumentPrev
     if (!document) return;
 
     try {
+      // If we have a direct URL, download from it
+      if (directUrl) {
+        const response = await fetch(directUrl);
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = window.document.createElement("a");
+        a.href = url;
+        a.download = document.file_name;
+        window.document.body.appendChild(a);
+        a.click();
+        window.document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        return;
+      }
+
       const { data, error } = await supabase.storage
         .from("shared-documents")
         .download(document.file_path);
@@ -75,10 +98,10 @@ export const DocumentPreviewModal = ({ isOpen, onClose, document }: DocumentPrev
     if (open && document) {
       loadPreview();
     } else {
-      if (previewUrl) {
+      if (previewUrl && !directUrl) {
         URL.revokeObjectURL(previewUrl);
-        setPreviewUrl(null);
       }
+      setPreviewUrl(null);
       setZoom(100);
       setRotation(0);
       onClose();
@@ -86,6 +109,7 @@ export const DocumentPreviewModal = ({ isOpen, onClose, document }: DocumentPrev
   };
 
   const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return "";
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -134,7 +158,7 @@ export const DocumentPreviewModal = ({ isOpen, onClose, document }: DocumentPrev
               </Button>
             </div>
           </div>
-          {document && (
+          {document && document.file_size > 0 && (
             <p className="text-sm text-muted-foreground">
               {formatFileSize(document.file_size)} • {document.mime_type}
             </p>
