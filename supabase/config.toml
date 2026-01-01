@@ -62,3 +62,6 @@ verify_jwt = true
 
 [functions.document-deadline-checker]
 verify_jwt = false
+
+[functions.notification-scheduler]
+verify_jwt = false
