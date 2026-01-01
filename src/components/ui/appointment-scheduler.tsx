@@ -59,7 +59,7 @@ export interface AppointmentSchedulerProps {
   onDateSelect?: (date: Date) => void
   onTimeSelect?: (time: string, slotId?: string) => void
   onMonthChange?: (date: Date) => void
-  onConfirmBooking?: (selectedDate: Date, selectedTime: string, selectedService: LawyerService, notes: string, depositAmount: number) => void
+  onConfirmBooking?: (selectedDate: Date, selectedTime: string, selectedService: LawyerService, notes: string, depositAmount: number, consultationType: 'online' | 'office') => void
   onClose?: () => void
   currentMonth?: Date
   isLoading?: boolean
@@ -104,6 +104,9 @@ export function AppointmentScheduler({
   const [timeFormat, setTimeFormat] = useState<"12h" | "24h">("24h")
   const [notes, setNotes] = useState("")
   const [showDepositModal, setShowDepositModal] = useState(false)
+  const [selectedConsultationType, setSelectedConsultationType] = useState<'online' | 'office'>(
+    lawyer.consultation_type === 'office' ? 'office' : 'online'
+  )
   
   // Update selectedService when services change
   useEffect(() => {
@@ -180,7 +183,8 @@ export function AppointmentScheduler({
   const handleDepositConfirm = () => {
     if (selectedDate && selectedTime) {
       const selectedFullDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), selectedDate)
-      onConfirmBooking?.(selectedFullDate, selectedTime, selectedService, notes, DEPOSIT_AMOUNT)
+      const consultationType = lawyer.consultation_type === 'both' ? selectedConsultationType : (lawyer.consultation_type === 'office' ? 'office' : 'online')
+      onConfirmBooking?.(selectedFullDate, selectedTime, selectedService, notes, DEPOSIT_AMOUNT, consultationType)
       setShowDepositModal(false)
     }
   }
@@ -339,6 +343,45 @@ export function AppointmentScheduler({
               ))}
             </div>
           </div>
+
+          {/* Consultation Type Selection - Only for lawyers offering both */}
+          {lawyer.consultation_type === 'both' && (
+            <div className="space-y-2 pt-2 border-t border-border">
+              <label className="text-sm font-medium text-foreground">Görüşme Türü</label>
+              <div className="grid gap-2">
+                <button
+                  onClick={() => setSelectedConsultationType('online')}
+                  className={cn(
+                    "flex items-center gap-3 p-3 rounded-lg border transition-all text-sm",
+                    selectedConsultationType === 'online'
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border hover:border-primary/50 hover:bg-muted/50 text-foreground"
+                  )}
+                >
+                  <Video className="h-4 w-4" />
+                  <div className="text-left">
+                    <span className="font-medium">Online Görüşme</span>
+                    <p className="text-xs text-muted-foreground">Video konferans ile</p>
+                  </div>
+                </button>
+                <button
+                  onClick={() => setSelectedConsultationType('office')}
+                  className={cn(
+                    "flex items-center gap-3 p-3 rounded-lg border transition-all text-sm",
+                    selectedConsultationType === 'office'
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border hover:border-primary/50 hover:bg-muted/50 text-foreground"
+                  )}
+                >
+                  <Building2 className="h-4 w-4" />
+                  <div className="text-left">
+                    <span className="font-medium">Ofis Görüşmesi</span>
+                    <p className="text-xs text-muted-foreground">Yüz yüze görüşme</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Bakiye Bilgisi */}
           {clientBalance > 0 && (
@@ -522,6 +565,22 @@ export function AppointmentScheduler({
                       <span className="text-sm font-medium text-foreground">{selectedService.price.toLocaleString('tr-TR')} TL</span>
                     </div>
                     <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">Görüşme Türü</span>
+                      <span className="text-sm font-medium text-foreground flex items-center gap-1">
+                        {(lawyer.consultation_type === 'both' ? selectedConsultationType : lawyer.consultation_type) === 'online' ? (
+                          <>
+                            <Video className="h-3 w-3" />
+                            Online
+                          </>
+                        ) : (
+                          <>
+                            <Building2 className="h-3 w-3" />
+                            Ofis
+                          </>
+                        )}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">Depozito (Ön Ödeme)</span>
                       <span className="text-sm font-semibold text-primary">{DEPOSIT_AMOUNT.toLocaleString('tr-TR')} TL</span>
                     </div>
@@ -562,6 +621,22 @@ export function AppointmentScheduler({
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Hizmet:</span>
                   <span className="font-medium">{selectedService?.name}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Görüşme Türü:</span>
+                  <span className="font-medium flex items-center gap-1">
+                    {(lawyer.consultation_type === 'both' ? selectedConsultationType : lawyer.consultation_type) === 'online' ? (
+                      <>
+                        <Video className="h-3 w-3" />
+                        Online Görüşme
+                      </>
+                    ) : (
+                      <>
+                        <Building2 className="h-3 w-3" />
+                        Ofis Görüşmesi
+                      </>
+                    )}
+                  </span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Toplam Ücret:</span>
