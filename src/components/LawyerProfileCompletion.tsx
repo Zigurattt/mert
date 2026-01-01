@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Gauge } from '@/components/ui/gauge';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
@@ -110,12 +109,16 @@ export const LawyerProfileCompletion: React.FC<LawyerProfileCompletionProps> = (
                     </span>
                   )}
                 </div>
-                <Link 
-                  to="/profil-ayarlari" 
-                  className="inline-block text-sm text-primary hover:underline mt-1"
+                <button 
+                  onClick={() => {
+                    // Navigate to lawyer dashboard profile tab
+                    const event = new CustomEvent('switchTab', { detail: 'profile' });
+                    window.dispatchEvent(event);
+                  }}
+                  className="inline-block text-sm text-primary hover:underline mt-1 cursor-pointer"
                 >
                   Profili tamamla →
-                </Link>
+                </button>
               </div>
             )}
           </div>

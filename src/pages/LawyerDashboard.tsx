@@ -50,6 +50,18 @@ const { user, loading } = useAuth();
   const [servicesCount, setServicesCount] = useState(0);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
+  // Listen for tab switch events from profile completion component
+  useEffect(() => {
+    const handleSwitchTab = (event: CustomEvent) => {
+      setActiveTab(event.detail);
+    };
+    
+    window.addEventListener('switchTab', handleSwitchTab as EventListener);
+    return () => {
+      window.removeEventListener('switchTab', handleSwitchTab as EventListener);
+    };
+  }, []);
+
   const fetchLawyerData = async () => {
     if (!user) return;
     

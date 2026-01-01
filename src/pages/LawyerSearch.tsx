@@ -29,7 +29,6 @@ import { AppointmentScheduler, type LawyerProfile, DEPOSIT_AMOUNT } from '@/comp
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { SPECIALIZATIONS } from '@/constants/specializations';
 import { PROVINCE_LIST } from '@/constants/turkishLocations';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
 
@@ -75,6 +74,7 @@ const LawyerSearch: React.FC = () => {
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [selectedSubService, setSelectedSubService] = useState<string>('all');
   const [availableSubServices, setAvailableSubServices] = useState<string[]>([]);
+  const [availableSpecializations, setAvailableSpecializations] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -95,7 +95,6 @@ const LawyerSearch: React.FC = () => {
   const { user } = useAuth();
 
   const cities = PROVINCE_LIST;
-  const specializations = SPECIALIZATIONS;
 
   useEffect(() => {
     fetchLawyers();
@@ -149,6 +148,10 @@ const LawyerSearch: React.FC = () => {
         });
 
         setAllServicesData(parsedServices);
+        
+        // Extract unique specializations from actual services
+        const uniqueSpecs = [...new Set(parsedServices.map(s => s.specialization))].filter(Boolean).sort();
+        setAvailableSpecializations(uniqueSpecs);
       } catch (error) {
         console.error('Error fetching all services:', error);
       }
@@ -603,10 +606,7 @@ const LawyerSearch: React.FC = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tümü</SelectItem>
-                  <SelectItem value="Hukuki Danışmanlık">Hukuki Danışmanlık</SelectItem>
-                  <SelectItem value="Arabuluculuk">Arabuluculuk</SelectItem>
-                  <SelectItem value="Uzlaştırma">Uzlaştırma</SelectItem>
-                  {specializations.map(spec => (
+                  {availableSpecializations.map(spec => (
                     <SelectItem key={spec} value={spec}>{spec}</SelectItem>
                   ))}
                 </SelectContent>

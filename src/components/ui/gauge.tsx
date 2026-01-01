@@ -72,9 +72,21 @@ export const Gauge = ({
 }: GaugeProps) => {
   const r = size === "tiny" ? 42.5 : 45;
   const circumference = 2 * r * Math.PI;
-  const primary = colors?.primary
-    ? colors?.primary
-    : colors[Math.max(...Object.keys(colors).map(Number).filter(key => key <= value)).toString()];
+  
+  // Get the color based on value threshold
+  const getColor = () => {
+    if (colors?.primary) return colors.primary;
+    const thresholds = Object.keys(colors).map(Number).sort((a, b) => a - b);
+    let selectedColor = colors["0"];
+    for (const threshold of thresholds) {
+      if (value >= threshold) {
+        selectedColor = colors[threshold.toString()];
+      }
+    }
+    return selectedColor;
+  };
+  
+  const primary = getColor();
 
   return (
     <div
@@ -108,7 +120,7 @@ export const Gauge = ({
             strokeWidth={size === "tiny" ? 15 : 10}
             className={`${rotate.primary[arcPriority][size]}`}
             style={{ transformOrigin: "50% 50%" }}
-            strokeDasharray={`${(circumference * (value - gapPercent[size])) / 100} ${circumference}`}
+            strokeDasharray={`${(circumference * Math.max(value, gapPercent[size])) / 100} ${circumference}`}
             strokeLinecap="round"
           />
         )}
