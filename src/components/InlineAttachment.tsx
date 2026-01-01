@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { FileText, Image, Mic, Download, Play, Pause, Eye } from "lucide-react";
+import { FileText, Mic, Download, Play, Pause, Eye } from "lucide-react";
 import DocumentPreviewModal from "./DocumentPreviewModal";
 
 interface InlineAttachmentProps {
@@ -12,25 +12,73 @@ interface InlineAttachmentProps {
 
 export const InlineAttachment = ({ url, type, name, isOwnMessage }: InlineAttachmentProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [audioProgress, setAudioProgress] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const handleAudioToggle = () => {
-    if (!audioElement) {
-      const audio = new Audio(url);
-      audio.onended = () => setIsPlaying(false);
-      setAudioElement(audio);
-      audio.play();
-      setIsPlaying(true);
-    } else {
-      if (isPlaying) {
-        audioElement.pause();
-      } else {
-        audioElement.play();
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
       }
-      setIsPlaying(!isPlaying);
+    };
+  }, []);
+
+  const handleAudioToggle = async () => {
+    try {
+      if (!audioRef.current) {
+        const audio = new Audio();
+        audio.crossOrigin = "anonymous";
+        audio.preload = "metadata";
+        
+        audio.onloadedmetadata = () => {
+          setAudioDuration(audio.duration);
+        };
+        
+        audio.ontimeupdate = () => {
+          if (audio.duration) {
+            setAudioProgress((audio.currentTime / audio.duration) * 100);
+          }
+        };
+        
+        audio.onended = () => {
+          setIsPlaying(false);
+          setAudioProgress(0);
+        };
+        
+        audio.onerror = (e) => {
+          console.error("Audio error:", e);
+          setIsPlaying(false);
+        };
+        
+        audio.src = url;
+        audioRef.current = audio;
+        
+        await audio.play();
+        setIsPlaying(true);
+      } else {
+        if (isPlaying) {
+          audioRef.current.pause();
+          setIsPlaying(false);
+        } else {
+          await audioRef.current.play();
+          setIsPlaying(true);
+        }
+      }
+    } catch (error) {
+      console.error("Audio playback error:", error);
     }
+  };
+
+  const formatDuration = (seconds: number) => {
+    if (!seconds || isNaN(seconds)) return "0:00";
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   const handleDownload = async () => {
@@ -50,35 +98,38 @@ export const InlineAttachment = ({ url, type, name, isOwnMessage }: InlineAttach
     }
   };
 
-  const canPreview = type.startsWith("image/") || type === "application/pdf";
-
   // Voice message
   if (type.startsWith("audio/")) {
     return (
-      <div className={`flex items-center gap-2 p-2 rounded-lg mt-2 ${
+      <div className={`flex items-center gap-3 p-3 rounded-lg mt-2 ${
         isOwnMessage ? "bg-primary-foreground/10" : "bg-background/50"
       }`}>
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8"
+          className="h-10 w-10 rounded-full bg-primary/10 hover:bg-primary/20"
           onClick={handleAudioToggle}
         >
           {isPlaying ? (
-            <Pause className="h-4 w-4" />
+            <Pause className="h-5 w-5 text-primary" />
           ) : (
-            <Play className="h-4 w-4" />
+            <Play className="h-5 w-5 text-primary ml-0.5" />
           )}
         </Button>
-        <div className="flex items-center gap-2 flex-1">
-          <Mic className="h-4 w-4 text-muted-foreground" />
-          <div className="h-1 flex-1 bg-muted-foreground/30 rounded-full">
-            <div className={`h-full rounded-full transition-all duration-300 ${
-              isPlaying ? "bg-primary w-full animate-pulse" : "bg-primary/50 w-0"
-            }`} />
+        <div className="flex flex-col flex-1 gap-1">
+          <div className="h-1.5 flex-1 bg-muted-foreground/20 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-primary rounded-full transition-all duration-100"
+              style={{ width: `${audioProgress}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <Mic className="h-3 w-3 text-muted-foreground" />
+            <span className="text-xs text-muted-foreground">
+              {audioDuration > 0 ? formatDuration(audioDuration) : "Sesli mesaj"}
+            </span>
           </div>
         </div>
-        <span className="text-xs text-muted-foreground">Sesli mesaj</span>
       </div>
     );
   }
