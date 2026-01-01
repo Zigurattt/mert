@@ -24,6 +24,8 @@ export default {
 				'dm-serif': ['DM Serif Text', 'serif'],
 			},
 			colors: {
+				"gray-1000": "var(--ds-gray-1000)",
+				"gray-alpha-400": "var(--ds-gray-alpha-400)",
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

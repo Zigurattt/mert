@@ -31,6 +31,7 @@ import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { WorkflowDeadlineAlert } from "@/components/WorkflowDeadlineAlert";
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
+import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
@@ -46,6 +47,7 @@ const { user, loading } = useAuth();
     pendingAppointments: 0,
     monthlyEarnings: "0₺",
   });
+  const [servicesCount, setServicesCount] = useState(0);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
   const fetchLawyerData = async () => {
@@ -86,6 +88,16 @@ const { user, loading } = useAuth();
             pendingAppointments,
             monthlyEarnings: `${monthlyEarnings.toLocaleString('tr-TR')}₺`,
           });
+        }
+
+        // Fetch services count for profile completion
+        const { data: services, error: servicesError } = await supabase
+          .from('lawyer_services')
+          .select('id')
+          .eq('lawyer_id', lawyerProfile.id);
+
+        if (!servicesError && services) {
+          setServicesCount(services.length);
         }
       }
     } catch (error) {
@@ -277,7 +289,10 @@ const { user, loading } = useAuth();
         {/* Tab Content */}
         <div>
           {activeTab === "overview" && (
-            <div className="mt-6">
+            <div className="mt-6 space-y-6">
+            {/* Profile Completion Gauge */}
+            <LawyerProfileCompletion lawyerData={lawyerData} servicesCount={servicesCount} />
+            
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Yeni Talepler */}
               <Card>
