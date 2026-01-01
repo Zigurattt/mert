@@ -15,6 +15,7 @@ import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import type { ZodError } from "zod";
+import { PROVINCE_LIST, TURKISH_PROVINCES } from "@/constants/turkishLocations";
 import { supabase } from "@/integrations/supabase/client";
 
 const Auth = () => {
@@ -41,8 +42,12 @@ const Auth = () => {
     confirmPassword: "",
     name: "",
     userType: "client", // client or lawyer
-    phone: ""
+    phone: "",
+    province: "",
+    district: ""
   });
+
+  const availableDistricts = signUpData.province ? TURKISH_PROVINCES[signUpData.province] || [] : [];
 
 
   const [checkingRole, setCheckingRole] = useState(false);
@@ -208,7 +213,9 @@ const Auth = () => {
       const userData = {
         name: validatedData.name,
         user_type: validatedData.userType,
-        phone: validatedData.phone
+        phone: validatedData.phone,
+        province: signUpData.province,
+        district: signUpData.district
       };
 
       const { error } = await signUp(validatedData.email, validatedData.password, userData);
@@ -496,13 +503,54 @@ const Auth = () => {
                     </div>
 
                     {signUpData.userType === "lawyer" && (
-                      <div className="p-4 bg-muted/50 rounded-lg border border-border">
-                        <p className="text-sm text-muted-foreground text-center">
-                          📋 Baro bilgileri, uzmanlık alanları, hizmetler ve CV bilgilerinizi 
-                          <span className="font-medium text-foreground"> kayıt olduktan sonra </span>
-                          avukat profil tamamlama ekranında doldurabilirsiniz.
-                        </p>
-                      </div>
+                      <>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="province">İl *</Label>
+                            <Select 
+                              value={signUpData.province} 
+                              onValueChange={(value) => setSignUpData({...signUpData, province: value, district: ""})}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="İl seçin" />
+                              </SelectTrigger>
+                              <SelectContent className="max-h-[300px]">
+                                {PROVINCE_LIST.map((province) => (
+                                  <SelectItem key={province} value={province}>
+                                    {province}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label htmlFor="district">İlçe *</Label>
+                            <Select 
+                              value={signUpData.district} 
+                              onValueChange={(value) => setSignUpData({...signUpData, district: value})}
+                              disabled={!signUpData.province}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="İlçe seçin" />
+                              </SelectTrigger>
+                              <SelectContent className="max-h-[300px]">
+                                {availableDistricts.map((district) => (
+                                  <SelectItem key={district} value={district}>
+                                    {district}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        <div className="p-4 bg-muted/50 rounded-lg border border-border">
+                          <p className="text-sm text-muted-foreground text-center">
+                            📋 Baro bilgileri, uzmanlık alanları, hizmetler ve CV bilgilerinizi 
+                            <span className="font-medium text-foreground"> kayıt olduktan sonra </span>
+                            avukat profil tamamlama ekranında doldurabilirsiniz.
+                          </p>
+                        </div>
+                      </>
                     )}
 
                     <div>
