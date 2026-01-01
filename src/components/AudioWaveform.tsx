@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, Mic } from "lucide-react";
 
@@ -16,58 +16,41 @@ export const AudioWaveform = ({ url, isOwnMessage }: AudioWaveformProps) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
 
-  // Generate waveform data from audio
-  const generateWaveform = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      
-      // Fetch audio file
-      const response = await fetch(url);
-      const arrayBuffer = await response.arrayBuffer();
-      
-      // Decode audio
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      audioContextRef.current = audioContext;
-      
-      const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
-      const rawData = audioBuffer.getChannelData(0);
-      
-      // Sample the data to create waveform visualization (40 bars)
-      const samples = 40;
-      const blockSize = Math.floor(rawData.length / samples);
-      const filteredData: number[] = [];
-      
-      for (let i = 0; i < samples; i++) {
-        let sum = 0;
-        for (let j = 0; j < blockSize; j++) {
-          sum += Math.abs(rawData[i * blockSize + j]);
-        }
-        filteredData.push(sum / blockSize);
-      }
-      
-      // Normalize the data
-      const maxVal = Math.max(...filteredData);
-      const normalizedData = filteredData.map(val => val / maxVal);
-      
-      setWaveformData(normalizedData);
-      setDuration(audioBuffer.duration);
-      setIsLoading(false);
-      
-      // Clean up audio context
-      audioContext.close();
-    } catch (error) {
-      console.error("Error generating waveform:", error);
-      // Generate random waveform as fallback
-      const fallbackData = Array.from({ length: 40 }, () => Math.random() * 0.5 + 0.3);
-      setWaveformData(fallbackData);
-      setIsLoading(false);
-    }
-  }, [url]);
-
+  // Initialize audio element and get duration
   useEffect(() => {
-    generateWaveform();
+    const audio = new Audio();
+    audio.crossOrigin = "anonymous";
+    audio.preload = "metadata";
+    
+    audio.onloadedmetadata = () => {
+      setDuration(audio.duration);
+      setIsLoading(false);
+    };
+    
+    audio.onerror = (e) => {
+      console.error("Audio metadata load error:", e);
+      setIsLoading(false);
+    };
+    
+    audio.src = url;
+    audioRef.current = audio;
+    
+    // Generate simple waveform visualization
+    const generateSimpleWaveform = () => {
+      // Generate aesthetic waveform pattern
+      const bars = 40;
+      const waveform: number[] = [];
+      for (let i = 0; i < bars; i++) {
+        // Create a natural-looking wave pattern
+        const baseHeight = 0.3 + Math.random() * 0.4;
+        const wave = Math.sin((i / bars) * Math.PI * 2) * 0.2;
+        waveform.push(Math.max(0.15, Math.min(1, baseHeight + wave)));
+      }
+      setWaveformData(waveform);
+    };
+    
+    generateSimpleWaveform();
     
     return () => {
       if (animationRef.current) {
@@ -77,11 +60,8 @@ export const AudioWaveform = ({ url, isOwnMessage }: AudioWaveformProps) => {
         audioRef.current.pause();
         audioRef.current = null;
       }
-      if (audioContextRef.current) {
-        audioContextRef.current.close().catch(() => {});
-      }
     };
-  }, [generateWaveform]);
+  }, [url]);
 
   // Draw waveform on canvas
   useEffect(() => {
@@ -140,36 +120,29 @@ export const AudioWaveform = ({ url, isOwnMessage }: AudioWaveformProps) => {
   const handlePlayPause = async () => {
     try {
       if (!audioRef.current) {
-        const audio = new Audio();
-        audio.crossOrigin = "anonymous";
-        audio.preload = "metadata";
-        
-        audio.onloadedmetadata = () => {
-          setDuration(audio.duration);
-        };
-        
-        audio.ontimeupdate = () => {
-          setCurrentTime(audio.currentTime);
-        };
-        
-        audio.onended = () => {
-          setIsPlaying(false);
-          setCurrentTime(0);
-        };
-        
-        audio.onerror = (e) => {
-          console.error("Audio error:", e);
-          setIsPlaying(false);
-        };
-        
-        audio.src = url;
-        audioRef.current = audio;
+        console.error("Audio element not initialized");
+        return;
       }
       
       if (isPlaying) {
         audioRef.current.pause();
         setIsPlaying(false);
       } else {
+        // Add event listeners if not already added
+        audioRef.current.ontimeupdate = () => {
+          setCurrentTime(audioRef.current?.currentTime || 0);
+        };
+        
+        audioRef.current.onended = () => {
+          setIsPlaying(false);
+          setCurrentTime(0);
+        };
+        
+        audioRef.current.onerror = (e) => {
+          console.error("Audio playback error:", e);
+          setIsPlaying(false);
+        };
+        
         await audioRef.current.play();
         setIsPlaying(true);
       }
