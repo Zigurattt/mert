@@ -8,7 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Scale, Loader2, Clock, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus, Pencil, Trash2, Scale, Loader2, Clock, AlertCircle, ChevronDown, ChevronUp, Check } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,6 +28,7 @@ interface LawyerService {
 interface SubServicePrice {
   name: string;
   price: number;
+  enabled: boolean;
 }
 
 interface SpecializationWithServices {
@@ -161,14 +163,24 @@ const LawyerServicesManager: React.FC = () => {
   const handleSpecializationChange = (spec: string) => {
     setSelectedSpecialization(spec);
     
-    // Get sub-specializations and set initial prices to TBB minimum
+    // Get sub-specializations and set initial prices to TBB minimum, all enabled by default
     const subSpecs = SUB_SPECIALIZATIONS[spec] || [];
     setSubServicePrices(
       subSpecs.map(sub => ({
         name: sub.name,
-        price: sub.minFee
+        price: sub.minFee,
+        enabled: true
       }))
     );
+  };
+
+  const handleSubServiceToggle = (index: number, enabled: boolean) => {
+    const updatedPrices = [...subServicePrices];
+    updatedPrices[index] = {
+      ...updatedPrices[index],
+      enabled
+    };
+    setSubServicePrices(updatedPrices);
   };
 
   const handleSubServicePriceChange = (index: number, price: number) => {
@@ -327,14 +339,27 @@ const LawyerServicesManager: React.FC = () => {
       return;
     }
 
+    // Filter only enabled sub-services
+    const enabledSubServices = subServicePrices.filter(s => s.enabled);
+    
+    if (enabledSubServices.length === 0) {
+      toast({
+        title: "Hata",
+        description: "En az bir alt hizmet seçmelisiniz.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Validate prices
     const subSpecs = SUB_SPECIALIZATIONS[selectedSpecialization] || [];
-    for (let i = 0; i < subServicePrices.length; i++) {
-      const minFee = subSpecs[i]?.minFee || 0;
-      if (subServicePrices[i].price < minFee) {
+    for (const subService of enabledSubServices) {
+      const subSpec = subSpecs.find(s => s.name === subService.name);
+      const minFee = subSpec?.minFee || 0;
+      if (subService.price < minFee) {
         toast({
           title: "Hata",
-          description: `${subServicePrices[i].name} için minimum ücret ${minFee.toLocaleString('tr-TR')} TL olmalıdır.`,
+          description: `${subService.name} için minimum ücret ${minFee.toLocaleString('tr-TR')} TL olmalıdır.`,
           variant: "destructive",
         });
         return;
@@ -347,7 +372,8 @@ const LawyerServicesManager: React.FC = () => {
       const newServices: LawyerService[] = [];
       const isConsultation = selectedSpecialization === 'Hukuki Danışmanlık';
       
-      for (const subService of subServicePrices) {
+      // Only save enabled sub-services
+      for (const subService of enabledSubServices) {
         const serviceName = `${selectedSpecialization} - ${subService.name}`;
         
         const { data, error } = await supabase
@@ -500,15 +526,35 @@ const LawyerServicesManager: React.FC = () => {
                   <div className="border rounded-lg p-4 space-y-3 max-h-[300px] overflow-y-auto">
                     {subServicePrices.map((subService, index) => {
                       const subSpecs = SUB_SPECIALIZATIONS[selectedSpecialization] || [];
-                      const minFee = subSpecs[index]?.minFee || 0;
+                      const subSpec = subSpecs.find(s => s.name === subService.name);
+                      const minFee = subSpec?.minFee || 0;
                       
                       return (
-                        <div key={subService.name} className="flex items-center justify-between gap-4 p-2 bg-muted/50 rounded">
-                          <div className="flex-1">
-                            <p className="text-sm font-medium">{subService.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              Min: {minFee.toLocaleString('tr-TR')} TL
-                            </p>
+                        <div 
+                          key={subService.name} 
+                          className={`flex items-center justify-between gap-4 p-3 rounded-lg border transition-colors ${
+                            subService.enabled 
+                              ? 'bg-primary/5 border-primary/20' 
+                              : 'bg-muted/30 border-muted opacity-60'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Checkbox
+                              id={`sub-${index}`}
+                              checked={subService.enabled}
+                              onCheckedChange={(checked) => handleSubServiceToggle(index, checked as boolean)}
+                            />
+                            <div className="flex-1">
+                              <label 
+                                htmlFor={`sub-${index}`}
+                                className={`text-sm font-medium cursor-pointer ${!subService.enabled && 'line-through text-muted-foreground'}`}
+                              >
+                                {subService.name}
+                              </label>
+                              <p className="text-xs text-muted-foreground">
+                                Min: {minFee.toLocaleString('tr-TR')} TL
+                              </p>
+                            </div>
                           </div>
                           <div className="flex items-center gap-2">
                             <Input
@@ -517,6 +563,7 @@ const LawyerServicesManager: React.FC = () => {
                               onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
                               min={minFee}
                               className="w-32 text-right"
+                              disabled={!subService.enabled}
                             />
                             <span className="text-sm text-muted-foreground">TL</span>
                           </div>
@@ -524,6 +571,9 @@ const LawyerServicesManager: React.FC = () => {
                       );
                     })}
                   </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {subServicePrices.filter(s => s.enabled).length} / {subServicePrices.length} hizmet seçili
+                  </p>
                 </div>
               )}
 
