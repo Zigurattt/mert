@@ -1880,6 +1880,10 @@ export type Database = {
         Returns: string
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_client_of_current_lawyer: {
+        Args: { p_client_id: string }
+        Returns: boolean
+      }
       record_lawyer_rejection: {
         Args: { p_lawyer_id: string }
         Returns: number

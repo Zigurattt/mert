@@ -159,11 +159,12 @@ const LawyerAppointmentsManager: React.FC = () => {
 
       if (error) throw error;
       setAppointments((data as any) || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching appointments:', error);
+      const details = error?.message ? `: ${error.message}` : '';
       toast({
         title: "Hata",
-        description: "Randevular yüklenirken bir hata oluştu.",
+        description: `Randevular yüklenirken bir hata oluştu${details}`,
         variant: "destructive",
       });
     }

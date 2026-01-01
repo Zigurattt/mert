@@ -85,9 +85,10 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
       });
 
       setClients(Array.from(clientMap.values()));
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching clients:", error);
-      toast.error("Müvekkilleriniz yüklenirken hata oluştu");
+      const details = error?.message ? `: ${error.message}` : "";
+      toast.error(`Müvekkilleriniz yüklenirken hata oluştu${details}`);
     } finally {
       setLoading(false);
     }
