@@ -40,6 +40,8 @@ const LawyerServicesManager: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [lawyerId, setLawyerId] = useState<string | null>(null);
+  const [lawyerProfileComplete, setLawyerProfileComplete] = useState(true);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
   
   // Form state for adding new specialization
   const [selectedSpecialization, setSelectedSpecialization] = useState('');
@@ -85,7 +87,7 @@ const LawyerServicesManager: React.FC = () => {
       try {
         const { data: lawyerData, error: lawyerError } = await supabase
           .from('lawyers')
-          .select('id')
+          .select('id, bar_association, bar_registry_number, location, university, experience')
           .eq('user_id', user.id)
           .maybeSingle();
         
@@ -95,6 +97,16 @@ const LawyerServicesManager: React.FC = () => {
           return;
         }
         
+        // Check if required profile fields are complete
+        const missing: string[] = [];
+        if (!lawyerData.bar_association) missing.push('Baro');
+        if (!lawyerData.bar_registry_number) missing.push('Sicil No');
+        if (!lawyerData.location) missing.push('Konum');
+        if (!lawyerData.university) missing.push('Üniversite');
+        if (!lawyerData.experience) missing.push('Deneyim');
+        
+        setMissingFields(missing);
+        setLawyerProfileComplete(missing.length === 0);
         setLawyerId(lawyerData.id);
         
         const { data: servicesData, error: servicesError } = await supabase
@@ -121,6 +133,15 @@ const LawyerServicesManager: React.FC = () => {
   }, [user]);
 
   const handleAddSpecialization = () => {
+    if (!lawyerProfileComplete) {
+      toast({
+        title: "Profil Eksik",
+        description: `Hizmet eklemeden önce profil bilgilerinizi tamamlayın: ${missingFields.join(', ')}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (uniqueSpecializations.length >= MAX_LAWYER_SPECIALIZATIONS) {
       toast({
         title: "Limit Aşıldı",

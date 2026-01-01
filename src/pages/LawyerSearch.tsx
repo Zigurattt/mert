@@ -29,7 +29,8 @@ import { AppointmentScheduler, type LawyerProfile, DEPOSIT_AMOUNT } from '@/comp
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { CITIES, SPECIALIZATIONS } from '@/constants/specializations';
+import { SPECIALIZATIONS } from '@/constants/specializations';
+import { PROVINCE_LIST } from '@/constants/turkishLocations';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
 
 interface Lawyer {
@@ -93,7 +94,7 @@ const LawyerSearch: React.FC = () => {
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const cities = CITIES;
+  const cities = PROVINCE_LIST;
   const specializations = SPECIALIZATIONS;
 
   useEffect(() => {
@@ -661,11 +662,11 @@ const LawyerSearch: React.FC = () => {
                 <span className="text-muted-foreground">-</span>
                 <Input
                   type="number"
-                  placeholder="Max"
+                  placeholder="3500"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value)}
                   min="0"
-                  className="w-full"
+                  className="w-full placeholder:text-muted-foreground/50"
                 />
               </div>
             </div>
