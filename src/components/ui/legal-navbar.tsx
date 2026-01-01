@@ -1,8 +1,15 @@
-import { Scale, Menu, Users, LayoutDashboard, Search, PlusCircle, Video, CreditCard, Gavel, Shield, MapPin } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { 
+  Scale, Menu, Users, LayoutDashboard, Search, PlusCircle, Video, CreditCard, 
+  Gavel, Shield, MapPin, Calendar, Clock, Briefcase, FileText, FolderOpen,
+  User, LogOut, Bell, CalendarCheck, CalendarDays, MessageSquare
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import UserProfileMenu from "@/components/UserProfileMenu";
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import {
   Accordion,
@@ -25,6 +32,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SheetClose,
 } from "@/components/ui/sheet";
 
 interface MenuItem {
@@ -34,6 +42,7 @@ interface MenuItem {
   icon?: JSX.Element;
   items?: MenuItem[];
   requiresAuth?: boolean;
+  action?: string;
 }
 
 interface LegalNavbarProps {
@@ -60,6 +69,35 @@ interface LegalNavbarProps {
   };
   showUserProfile?: boolean;
 }
+
+// Lawyer dashboard navigation items
+const lawyerDashboardItems = [
+  { title: "Genel Bakış", action: "overview", icon: <LayoutDashboard className="size-5 shrink-0" /> },
+  { title: "Randevular", action: "appointments", icon: <Calendar className="size-5 shrink-0" /> },
+  { title: "Müvekkillerim", action: "clients", icon: <Users className="size-5 shrink-0" /> },
+  { title: "Tüm Dosyalarım", action: "all-files", icon: <FolderOpen className="size-5 shrink-0" /> },
+  { title: "Zorunlu Belgeler", action: "documents", icon: <FileText className="size-5 shrink-0" /> },
+  { title: "Müsaitlik", action: "availability", icon: <Clock className="size-5 shrink-0" /> },
+  { title: "Hizmetler", action: "services", icon: <Briefcase className="size-5 shrink-0" /> },
+  { title: "Takvim", action: "calendar", icon: <CalendarCheck className="size-5 shrink-0" /> },
+  { title: "Google Takvim", action: "google-cal", icon: <CalendarCheck className="size-5 shrink-0" /> },
+  { title: "Profil", action: "profile", icon: <User className="size-5 shrink-0" /> },
+];
+
+// Client dashboard navigation items
+const clientDashboardItems = [
+  { title: "Dava İlanlarım", action: "case-listings", icon: <FileText className="size-5 shrink-0" /> },
+  { title: "İlan Oluştur", action: "caseListing", icon: <PlusCircle className="size-5 shrink-0" /> },
+  { title: "Başvurular", action: "applications", icon: <Briefcase className="size-5 shrink-0" /> },
+  { title: "Takvim", action: "calendar", icon: <CalendarDays className="size-5 shrink-0" /> },
+  { title: "Randevularım", action: "appointments", icon: <Calendar className="size-5 shrink-0" /> },
+  { title: "Mesajlar & Belgeler", action: "messages", icon: <MessageSquare className="size-5 shrink-0" /> },
+  { title: "Bildirimler", action: "notifications", icon: <Bell className="size-5 shrink-0" /> },
+  { title: "Dava Takip", action: "case-tracker", icon: <Search className="size-5 shrink-0" /> },
+  { title: "Ödemeler", action: "payments", icon: <CreditCard className="size-5 shrink-0" /> },
+  { title: "Avukat Ara", action: "search", icon: <Search className="size-5 shrink-0" /> },
+  { title: "Profil", action: "profile", icon: <User className="size-5 shrink-0" /> },
+];
 
 const LegalNavbar = ({
   logo = {
@@ -158,16 +196,77 @@ const LegalNavbar = ({
   },
   showUserProfile = false,
 }: LegalNavbarProps) => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  const userType = user?.user_metadata?.user_type;
+  const isLawyer = userType === 'lawyer';
+  const isClient = userType === 'client';
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast({
+        title: "Başarıyla çıkış yapıldı",
+        description: "Tekrar görüşmek üzere!",
+      });
+      setSheetOpen(false);
+      navigate('/', { replace: true });
+    } catch (error) {
+      toast({
+        title: "Hata",
+        description: "Çıkış yapılırken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDashboardAction = (action: string) => {
+    // Dispatch custom event for tab switching
+    window.dispatchEvent(new CustomEvent('switchTab', { detail: action }));
+    setSheetOpen(false);
+  };
 
   const getDashboardUrl = () => {
     if (!user) return "/auth";
+    if (isLawyer) return "/avukat-dashboard";
     return "/musvekkil-dashboard";
   };
+
+  const getUserInitials = () => {
+    const name = user?.user_metadata?.name || user?.email || "U";
+    return name.charAt(0).toUpperCase();
+  };
+
+  // Filter menu for logged in users
+  const getFilteredMenu = () => {
+    if (!user) return menu;
+    // For logged in users, simplify the menu
+    return [
+      {
+        title: "Panelim",
+        url: getDashboardUrl(),
+        icon: <LayoutDashboard className="size-5 shrink-0" />,
+      },
+      {
+        title: "Fiyatlar",
+        url: "/#pricing",
+      },
+      {
+        title: "Hakkımızda",
+        url: "/about",
+      },
+    ];
+  };
+
+  const dashboardItems = isLawyer ? lawyerDashboardItems : clientDashboardItems;
 
   return (
     <section className="py-4 bg-transparent backdrop-blur-sm border-b border-white/10 sticky top-0 z-50">
       <div className="container">
+        {/* Desktop Navigation */}
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
             <Link to={logo.url} className="flex items-center gap-2 group">
@@ -179,7 +278,7 @@ const LegalNavbar = ({
             <div className="flex items-center">
               <NavigationMenu>
                 <NavigationMenuList>
-                  {menu.filter(item => !item.requiresAuth || user).map((item) => renderMenuItem(item, getDashboardUrl))}
+                  {getFilteredMenu().filter(item => !item.requiresAuth || user).map((item) => renderMenuItem(item, getDashboardUrl))}
                 </NavigationMenuList>
               </NavigationMenu>
             </div>
@@ -202,72 +301,144 @@ const LegalNavbar = ({
             )}
           </div>
         </nav>
+
+        {/* Mobile Navigation */}
         <div className="block lg:hidden">
           <div className="flex items-center justify-between">
             <Link to={logo.url} className="flex items-center gap-2 group">
-              <Scale className="w-7 h-7 text-foreground" />
-              <span className="text-xl font-normal text-foreground font-dm-serif tracking-wide">
+              <Scale className="w-6 h-6 text-foreground" />
+              <span className="text-lg font-normal text-foreground font-dm-serif tracking-wide">
                 {logo.title}
               </span>
             </Link>
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu className="size-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="overflow-y-auto bg-card border-border">
-                <SheetHeader>
-                  <SheetTitle>
-                    <Link to={logo.url} className="flex items-center gap-2">
-                      <Scale className="w-7 h-7 text-foreground" />
-                      <span className="text-xl font-normal text-foreground font-dm-serif tracking-wide">
-                        {logo.title}
-                      </span>
-                    </Link>
-                  </SheetTitle>
-                </SheetHeader>
-                <div className="my-6 flex flex-col gap-6">
-                  <Accordion
-                    type="single"
-                    collapsible
-                    className="flex w-full flex-col gap-4"
-                  >
-                    {menu.map((item) => renderMobileMenuItem(item))}
-                  </Accordion>
-                  <div className="border-t border-border py-4">
-                    <div className="grid grid-cols-2 justify-start">
-                      {mobileExtraLinks.map((link, idx) => (
-                        <Link
-                          key={idx}
-                          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                          to={link.url}
-                        >
-                          {link.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    {showUserProfile ? (
-                      <div className="flex justify-center gap-2 items-center">
-                        <NotificationBell />
-                        <UserProfileMenu />
+            
+            <div className="flex items-center gap-2">
+              {showUserProfile && <NotificationBell />}
+              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                <SheetTrigger asChild>
+                  {showUserProfile ? (
+                    <button className="flex items-center justify-center w-10 h-10 rounded-full bg-card border border-border shadow-sm">
+                      <Avatar className="w-8 h-8">
+                        <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
+                        <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                          {getUserInitials()}
+                        </AvatarFallback>
+                      </Avatar>
+                    </button>
+                  ) : (
+                    <Button variant="ghost" size="icon">
+                      <Menu className="size-5" />
+                    </Button>
+                  )}
+                </SheetTrigger>
+                <SheetContent className="overflow-y-auto bg-card border-border w-full max-w-xs">
+                  <SheetHeader>
+                    <SheetTitle>
+                      <Link to={logo.url} className="flex items-center gap-2" onClick={() => setSheetOpen(false)}>
+                        <Scale className="w-6 h-6 text-foreground" />
+                        <span className="text-lg font-normal text-foreground font-dm-serif tracking-wide">
+                          {logo.title}
+                        </span>
+                      </Link>
+                    </SheetTitle>
+                  </SheetHeader>
+
+                  <div className="my-6 flex flex-col gap-4">
+                    {/* User Profile Section - Only when logged in */}
+                    {showUserProfile && user && (
+                      <div className="flex items-center gap-3 p-4 bg-secondary/50 rounded-lg mb-2">
+                        <Avatar className="w-12 h-12 ring-2 ring-primary/20">
+                          <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
+                          <AvatarFallback className="bg-primary text-primary-foreground">
+                            {getUserInitials()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <span className="font-medium text-foreground truncate">
+                            {user?.user_metadata?.name || "Kullanıcı"}
+                          </span>
+                          <span className="text-xs text-muted-foreground truncate">
+                            {user?.email}
+                          </span>
+                          <span className="text-xs text-primary mt-1">
+                            {isLawyer ? "Avukat" : "Müvekkil"}
+                          </span>
+                        </div>
                       </div>
-                    ) : (
+                    )}
+
+                    {/* Dashboard Navigation Items - Only when logged in */}
+                    {showUserProfile && user && (
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-2 mb-2">
+                          Panel Menüsü
+                        </p>
+                        {dashboardItems.map((item) => (
+                          <button
+                            key={item.action}
+                            onClick={() => handleDashboardAction(item.action)}
+                            className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
+                          >
+                            <div className="text-muted-foreground group-hover:text-primary transition-colors">
+                              {item.icon}
+                            </div>
+                            <span className="text-sm font-medium text-foreground">
+                              {item.title}
+                            </span>
+                          </button>
+                        ))}
+                        
+                        {/* Sign Out Button */}
+                        <button
+                          onClick={handleSignOut}
+                          className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-destructive/10 transition-colors group mt-2"
+                        >
+                          <LogOut className="size-5 text-destructive" />
+                          <span className="text-sm font-medium text-destructive">
+                            Çıkış Yap
+                          </span>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Regular Menu - When not logged in */}
+                    {!showUserProfile && (
                       <>
-                        <Button asChild variant="outline" className="border-border text-foreground hover:bg-secondary">
-                          <Link to={auth.login.url}>{auth.login.text}</Link>
-                        </Button>
-                        <Button asChild className="bg-foreground text-background hover:bg-foreground/90 font-medium">
-                          <Link to={auth.signup.url}>{auth.signup.text}</Link>
-                        </Button>
+                        <Accordion
+                          type="single"
+                          collapsible
+                          className="flex w-full flex-col gap-4"
+                        >
+                          {menu.map((item) => renderMobileMenuItem(item, () => setSheetOpen(false)))}
+                        </Accordion>
+                        <div className="border-t border-border py-4">
+                          <div className="grid grid-cols-2 justify-start">
+                            {mobileExtraLinks.map((link, idx) => (
+                              <Link
+                                key={idx}
+                                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                                to={link.url}
+                                onClick={() => setSheetOpen(false)}
+                              >
+                                {link.name}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-3">
+                          <Button asChild variant="outline" className="border-border text-foreground hover:bg-secondary">
+                            <Link to={auth.login.url} onClick={() => setSheetOpen(false)}>{auth.login.text}</Link>
+                          </Button>
+                          <Button asChild className="bg-foreground text-background hover:bg-foreground/90 font-medium">
+                            <Link to={auth.signup.url} onClick={() => setSheetOpen(false)}>{auth.signup.text}</Link>
+                          </Button>
+                        </div>
                       </>
                     )}
                   </div>
-                </div>
-              </SheetContent>
-            </Sheet>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </div>
       </div>
@@ -359,7 +530,7 @@ const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
   );
 };
 
-const renderMobileMenuItem = (item: MenuItem) => {
+const renderMobileMenuItem = (item: MenuItem, onClose: () => void) => {
   if (item.items) {
     return (
       <AccordionItem key={item.title} value={item.title} className="border-b-0">
@@ -372,6 +543,7 @@ const renderMobileMenuItem = (item: MenuItem) => {
               key={subItem.title}
               className="flex select-none gap-4 rounded-lg p-3 leading-none outline-none transition-colors hover:bg-secondary group"
               to={subItem.url}
+              onClick={onClose}
             >
               <div className="text-muted-foreground group-hover:text-foreground transition-colors">
                 {subItem.icon}
@@ -392,6 +564,7 @@ const renderMobileMenuItem = (item: MenuItem) => {
   }
 
   const handleMobileClick = (e: React.MouseEvent) => {
+    onClose();
     if (item.url.startsWith('/#')) {
       return;
     } else if (item.url.startsWith('#')) {
