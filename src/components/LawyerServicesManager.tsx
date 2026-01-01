@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -417,6 +418,23 @@ const LawyerServicesManager: React.FC = () => {
             <span className="text-xs">Tüm fiyatlar TBB asgari brüt ücret tarifesine uygun olmalıdır.</span>
           </CardDescription>
         </div>
+        
+        {/* Profile incomplete warning */}
+        {!lawyerProfileComplete && (
+          <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+            <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
+            <div className="text-sm">
+              <p className="text-destructive font-medium">Profil Eksik</p>
+              <p className="text-muted-foreground">
+                Hizmet eklemek için önce{' '}
+                <Link to="/profil-ayarlari" className="text-primary underline hover:no-underline">
+                  profil bilgilerinizi
+                </Link>{' '}
+                tamamlayın: {missingFields.join(', ')}
+              </p>
+            </div>
+          </div>
+        )}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button 

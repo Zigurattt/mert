@@ -153,8 +153,8 @@ const LegalNavbar = ({
     { name: "Yardım", url: "/help" },
   ],
   auth = {
-    login: { text: "Giriş Yap", url: "/auth" },
-    signup: { text: "Üye Ol", url: "/auth" },
+    login: { text: "Giriş Yap", url: "/auth?tab=signin" },
+    signup: { text: "Üye Ol", url: "/auth?tab=signup" },
   },
   showUserProfile = false,
 }: LegalNavbarProps) => {
