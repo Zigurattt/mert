@@ -24,7 +24,9 @@ import {
   Filter,
   X,
   User,
+  Plus,
 } from "lucide-react";
+import { CreateCaseFileModal } from "./CreateCaseFileModal";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -65,6 +67,7 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
   const [loading, setLoading] = useState(true);
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
   const [selectedClientName, setSelectedClientName] = useState<string>("");
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Filtreler
   const [searchQuery, setSearchQuery] = useState("");
@@ -206,7 +209,7 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
             Tüm müvekkillere ait dava ve dosyalarınız
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <Badge variant="outline" className="text-blue-600 px-3 py-1">
             {activeCount} Aktif
           </Badge>
@@ -216,6 +219,10 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
           <Badge variant="outline" className="text-gray-500 px-3 py-1">
             {archivedCount} Arşiv
           </Badge>
+          <Button onClick={() => setShowCreateModal(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            Yeni Dosya
+          </Button>
         </div>
       </div>
 
@@ -378,6 +385,17 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
           {filteredFiles.length} / {caseFiles.length} dosya gösteriliyor
         </p>
       )}
+
+      {/* Yeni Dosya Oluştur Modal */}
+      <CreateCaseFileModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        lawyerId={lawyerId}
+        onCreated={() => {
+          fetchAllCaseFiles();
+          setShowCreateModal(false);
+        }}
+      />
     </div>
   );
 };
