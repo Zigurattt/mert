@@ -15,7 +15,8 @@ import {
   Eye,
   Video,
   AlertTriangle,
-  Ban
+  Ban,
+  Building2
 } from 'lucide-react';
 import { format, isToday, isTomorrow, isYesterday, parseISO } from 'date-fns';
 import { tr } from 'date-fns/locale';
@@ -650,8 +651,18 @@ const LawyerAppointmentsManager: React.FC = () => {
                               <Clock className="w-4 h-4 mr-1" />
                               {appointment.start_time.slice(0, 5)} - {appointment.end_time.slice(0, 5)}
                             </span>
-                            <Badge variant={appointment.consultation_type === 'online' ? 'default' : 'secondary'}>
-                              {appointment.consultation_type === 'online' ? 'Online' : 'Ofis'}
+                            <Badge variant={appointment.consultation_type === 'online' ? 'default' : 'secondary'} className="flex items-center gap-1">
+                              {appointment.consultation_type === 'online' ? (
+                                <>
+                                  <Video className="w-3 h-3" />
+                                  Online
+                                </>
+                              ) : (
+                                <>
+                                  <Building2 className="w-3 h-3" />
+                                  Ofis
+                                </>
+                              )}
                             </Badge>
                           </div>
                         </div>

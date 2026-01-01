@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Clock, User, MapPin, Star, Calendar as CalendarIcon, FileText, Shield, Scale, ChevronRight } from 'lucide-react';
+import { Clock, User, MapPin, Star, Calendar as CalendarIcon, FileText, Shield, Scale, ChevronRight, Video, Building2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
@@ -67,6 +67,11 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('');
   const [selectedService, setSelectedService] = useState<LawyerService | null>(null);
   const [loadingServices, setLoadingServices] = useState(true);
+  
+  // Consultation type selection (for lawyers who offer both)
+  const [selectedConsultationType, setSelectedConsultationType] = useState<'online' | 'office'>(
+    lawyer.consultation_type === 'office' ? 'office' : 'online'
+  );
 
   useEffect(() => {
     fetchClientInfo();
@@ -170,7 +175,23 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
       });
       return;
     }
+    if (lawyer.consultation_type === 'both' && !selectedConsultationType) {
+      toast({
+        title: "Görüşme Türü Seçin",
+        description: "Lütfen online veya ofis görüşmesi seçin.",
+        variant: "destructive",
+      });
+      return;
+    }
     setShowContractModal(true);
+  };
+
+  // Determine the consultation type to use
+  const getConsultationType = () => {
+    if (lawyer.consultation_type === 'both') {
+      return selectedConsultationType;
+    }
+    return lawyer.consultation_type === 'office' ? 'office' : 'online';
   };
 
   const handleContractAccept = async () => {
@@ -209,7 +230,8 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         return;
       }
 
-      const meetLink = lawyer.consultation_type === 'online' 
+      const consultationType = getConsultationType();
+      const meetLink = consultationType === 'online' 
         ? generateMeetingUrl(generateRoomName(lawyer.id, clientData.id))
         : null;
 
@@ -221,7 +243,7 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           appointment_date: format(selectedDate, 'yyyy-MM-dd'),
           start_time: selectedTimeSlot.start_time,
           end_time: selectedTimeSlot.end_time,
-          consultation_type: lawyer.consultation_type,
+          consultation_type: consultationType,
           price: selectedService.price,
           notes: `Hizmet: ${selectedService.service_name}${notes ? '\n\nNotlar: ' + notes : ''}`,
           status: 'pending',
@@ -235,7 +257,8 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
       if (appointmentError) throw appointmentError;
 
       // Create service contract
-      const contractText = `HİZMET SÖZLEŞMESİ - Müvekkil: ${clientName} - Avukat: ${lawyer.name} - Hizmet: ${selectedService.service_name} - Ücret: ${selectedService.price} TL`;
+      const consultationTypeLabel = consultationType === 'online' ? 'Online Görüşme' : 'Ofis Görüşmesi';
+      const contractText = `HİZMET SÖZLEŞMESİ - Müvekkil: ${clientName} - Avukat: ${lawyer.name} - Hizmet: ${selectedService.service_name} - Görüşme Türü: ${consultationTypeLabel} - Ücret: ${selectedService.price} TL`;
       
       await supabase
         .from('service_contracts')
@@ -273,7 +296,7 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
                 clientName: clientInfo?.name || 'Müvekkil',
                 appointmentDate: format(selectedDate, 'dd MMMM yyyy', { locale: tr }),
                 appointmentTime: `${selectedTimeSlot.start_time.slice(0, 5)} - ${selectedTimeSlot.end_time.slice(0, 5)}`,
-                consultationType: lawyer.consultation_type,
+                consultationType: consultationType,
                 price: selectedService.price,
                 serviceName: selectedService.service_name,
                 notes: notes
@@ -486,6 +509,42 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           </div>
         )}
 
+        {/* Consultation Type Selection - Only show if lawyer offers both */}
+        {lawyer.consultation_type === 'both' && selectedService && (
+          <div className="space-y-2">
+            <Label className="text-base font-medium flex items-center gap-2">
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">3</span>
+              Görüşme Türünü Seçin
+            </Label>
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                type="button"
+                variant={selectedConsultationType === 'online' ? 'default' : 'outline'}
+                className="h-auto py-4 flex flex-col items-center gap-2"
+                onClick={() => setSelectedConsultationType('online')}
+              >
+                <Video className="h-6 w-6" />
+                <div className="text-center">
+                  <p className="font-medium">Online Görüşme</p>
+                  <p className="text-xs opacity-70">Video konferans ile</p>
+                </div>
+              </Button>
+              <Button
+                type="button"
+                variant={selectedConsultationType === 'office' ? 'default' : 'outline'}
+                className="h-auto py-4 flex flex-col items-center gap-2"
+                onClick={() => setSelectedConsultationType('office')}
+              >
+                <Building2 className="h-6 w-6" />
+                <div className="text-center">
+                  <p className="font-medium">Ofis Görüşmesi</p>
+                  <p className="text-xs opacity-70">Yüz yüze görüşme</p>
+                </div>
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Contract Notice */}
         <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
           <div className="flex items-start gap-2">
@@ -504,7 +563,9 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         {selectedService && (
           <div className="space-y-4">
             <Label className="text-base font-medium flex items-center gap-2">
-              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">3</span>
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">
+                {lawyer.consultation_type === 'both' ? '4' : '3'}
+              </span>
               Tarih Seçin
             </Label>
             <Calendar
@@ -522,7 +583,9 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
         {selectedDate && selectedService && (
           <div className="space-y-4">
             <Label className="text-base font-medium flex items-center gap-2">
-              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">4</span>
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs">
+                {lawyer.consultation_type === 'both' ? '5' : '4'}
+              </span>
               {format(selectedDate, 'dd MMMM yyyy', { locale: tr })} - Müsait Saatler
             </Label>
             
