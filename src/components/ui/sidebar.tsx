@@ -2,7 +2,10 @@ import { cn } from "@/lib/utils";
 import { NavLink } from "react-router-dom";
 import React, { useState, createContext, useContext } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAuth } from "@/contexts/AuthContext";
+import { NotificationBell } from "@/components/NotificationBell";
 
 interface Links {
   label: string;
@@ -109,46 +112,98 @@ export const MobileSidebar = ({
   ...props
 }: React.ComponentProps<"div">) => {
   const { open, setOpen } = useSidebar();
+  const { user } = useAuth();
+
+  const getUserInitials = () => {
+    const name = user?.user_metadata?.name || user?.email || "U";
+    return name.charAt(0).toUpperCase();
+  };
+
   return (
     <>
+      {/* Mobile Header Bar - Fixed at top right */}
       <div
         className={cn(
-          "h-10 px-4 py-4 flex flex-row md:hidden items-center justify-between bg-trust-blue/90 backdrop-blur-sm border-b border-border w-full"
+          "fixed top-[72px] right-4 z-40 flex md:hidden items-center gap-2"
         )}
         {...props}
       >
-        <div className="flex justify-end z-20 w-full">
-          <Menu
-            className="text-white cursor-pointer"
-            onClick={() => setOpen(!open)}
-          />
-        </div>
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ x: "-100%", opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: "-100%", opacity: 0 }}
-              transition={{
-                duration: 0.3,
-                ease: "easeInOut",
-              }}
-              className={cn(
-                "fixed h-full w-full inset-0 bg-trust-blue/95 backdrop-blur-md p-10 z-[100] flex flex-col justify-between",
-                className
-              )}
-            >
-              <div
-                className="absolute right-10 top-10 z-50 text-white cursor-pointer"
-                onClick={() => setOpen(!open)}
-              >
-                <X />
-              </div>
-              {children}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <NotificationBell />
+        <button
+          onClick={() => setOpen(!open)}
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-trust-blue/90 backdrop-blur-sm border border-border shadow-lg"
+        >
+          <Avatar className="w-8 h-8">
+            <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
+            <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+              {getUserInitials()}
+            </AvatarFallback>
+          </Avatar>
+        </button>
       </div>
+
+      {/* Mobile Sidebar Overlay */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ x: "100%", opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: "100%", opacity: 0 }}
+            transition={{
+              duration: 0.3,
+              ease: "easeInOut",
+            }}
+            className={cn(
+              "fixed h-full w-full max-w-xs right-0 top-0 bg-trust-blue/95 backdrop-blur-md p-6 z-[100] flex flex-col md:hidden",
+              className
+            )}
+          >
+            {/* Close button and user info */}
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/20">
+              <div className="flex items-center gap-3">
+                <Avatar className="w-10 h-10 ring-2 ring-white/20">
+                  <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
+                  <AvatarFallback className="bg-primary text-primary-foreground">
+                    {getUserInitials()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                  <span className="text-white font-medium text-sm truncate max-w-[150px]">
+                    {user?.user_metadata?.name || "Kullanıcı"}
+                  </span>
+                  <span className="text-white/60 text-xs truncate max-w-[150px]">
+                    {user?.email}
+                  </span>
+                </div>
+              </div>
+              <button
+                className="text-white p-2 hover:bg-white/10 rounded-lg transition-colors"
+                onClick={() => setOpen(false)}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Scrollable content */}
+            <div className="flex-1 overflow-y-auto">
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Backdrop */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 z-[99] md:hidden"
+            onClick={() => setOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 };
@@ -161,11 +216,15 @@ export const SidebarLink = ({
   link: Links;
   className?: string;
 }) => {
-  const { open, animate } = useSidebar();
+  const { open, animate, setOpen } = useSidebar();
   
   const handleClick = () => {
     if (link.action) {
       link.action();
+    }
+    // Close mobile sidebar after click
+    if (window.innerWidth < 768) {
+      setOpen(false);
     }
   };
 
@@ -174,7 +233,7 @@ export const SidebarLink = ({
       <button
         onClick={handleClick}
         className={cn(
-          "flex items-center justify-start gap-2 group/sidebar py-2 w-full text-left hover:bg-legal-gold/20 rounded-lg px-2 transition-colors",
+          "flex items-center justify-start gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors",
           className
         )}
         {...props}
@@ -197,10 +256,15 @@ export const SidebarLink = ({
     <NavLink
       to={link.href}
       className={({ isActive }) => cn(
-        "flex items-center justify-start gap-2 group/sidebar py-2 hover:bg-legal-gold/20 rounded-lg px-2 transition-colors",
+        "flex items-center justify-start gap-3 group/sidebar py-3 hover:bg-legal-gold/20 rounded-lg px-3 transition-colors",
         isActive && "bg-legal-gold/30",
         className
       )}
+      onClick={() => {
+        if (window.innerWidth < 768) {
+          setOpen(false);
+        }
+      }}
       {...props}
     >
       {link.icon}

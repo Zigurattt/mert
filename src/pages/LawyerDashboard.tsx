@@ -221,63 +221,63 @@ const { user, loading } = useAuth();
         <WorkflowDeadlineAlert userType="lawyer" />
         <div className="flex min-h-screen w-full">
           <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-          <div className="flex-1 flex flex-col">
-            <div className="container mx-auto px-4 py-8 flex-1">
+          <div className="flex-1 flex flex-col w-full min-w-0">
+            <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 flex-1 max-w-full">
         {/* Dashboard Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-2">
+        <div className="mb-6 md:mb-8 text-center md:text-left">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2">
             Panel
           </h1>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-base md:text-lg text-muted-foreground">
             Hoş geldin, Sayın {userName}!
           </p>
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-6 md:mb-8">
           <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <Calendar className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Toplam Randevu</p>
-                  <p className="text-2xl font-bold">{dashboardStats.totalAppointments}</p>
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
+                <Calendar className="w-5 h-5 text-primary flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Toplam Randevu</p>
+                  <p className="text-xl sm:text-2xl font-bold">{dashboardStats.totalAppointments}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-5 h-5 text-green-500" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Tamamlanan</p>
-                  <p className="text-2xl font-bold">{dashboardStats.completedAppointments}</p>
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
+                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Tamamlanan</p>
+                  <p className="text-xl sm:text-2xl font-bold">{dashboardStats.completedAppointments}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <Clock className="w-5 h-5 text-yellow-500" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Bekleyen</p>
-                  <p className="text-2xl font-bold">{dashboardStats.pendingAppointments}</p>
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
+                <Clock className="w-5 h-5 text-yellow-500 flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Bekleyen</p>
+                  <p className="text-xl sm:text-2xl font-bold">{dashboardStats.pendingAppointments}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <CreditCard className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Aylık Kazanç</p>
-                  <p className="text-2xl font-bold">{dashboardStats.monthlyEarnings}</p>
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
+                <CreditCard className="w-5 h-5 text-primary flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Aylık Kazanç</p>
+                  <p className="text-lg sm:text-2xl font-bold truncate">{dashboardStats.monthlyEarnings}</p>
                 </div>
               </div>
             </CardContent>
@@ -301,52 +301,52 @@ const { user, loading } = useAuth();
         {/* Tab Content */}
         <div>
           {activeTab === "overview" && (
-            <div className="mt-6 space-y-6">
+            <div className="mt-4 md:mt-6 space-y-4 md:space-y-6">
             {/* Profile Completion Gauge */}
             <LawyerProfileCompletion lawyerData={lawyerData} servicesCount={servicesCount} />
             
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
               {/* Yeni Talepler */}
               <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl font-semibold">Yeni Talepler</CardTitle>
-                  <CardDescription>
+                <CardHeader className="p-4 md:p-6">
+                  <CardTitle className="text-lg md:text-xl font-semibold">Yeni Talepler</CardTitle>
+                  <CardDescription className="text-sm">
                     Size ulaşan en son 3 danışmanlık talebi.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
-                    <div>
-                      <p className="font-medium text-foreground">Ticaret Hukuku</p>
-                      <p className="text-sm text-muted-foreground">İzmir</p>
+                <CardContent className="p-4 md:p-6 pt-0 space-y-3 md:space-y-4">
+                  <div className="flex items-center justify-between p-3 md:p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
+                    <div className="min-w-0 flex-1 mr-2">
+                      <p className="font-medium text-foreground text-sm md:text-base truncate">Ticaret Hukuku</p>
+                      <p className="text-xs md:text-sm text-muted-foreground">İzmir</p>
                     </div>
-                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white">
+                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white text-xs md:text-sm shrink-0">
                       Görüntüle
                     </Button>
                   </div>
                   
-                  <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
-                    <div>
-                      <p className="font-medium text-foreground">İş Hukuku</p>
-                      <p className="text-sm text-muted-foreground">Ankara</p>
+                  <div className="flex items-center justify-between p-3 md:p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
+                    <div className="min-w-0 flex-1 mr-2">
+                      <p className="font-medium text-foreground text-sm md:text-base truncate">İş Hukuku</p>
+                      <p className="text-xs md:text-sm text-muted-foreground">Ankara</p>
                     </div>
-                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white">
+                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white text-xs md:text-sm shrink-0">
                       Görüntüle
                     </Button>
                   </div>
                   
-                  <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
-                    <div>
-                      <p className="font-medium text-foreground">Ceza Hukuku</p>
-                      <p className="text-sm text-muted-foreground">İstanbul</p>
+                  <div className="flex items-center justify-between p-3 md:p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
+                    <div className="min-w-0 flex-1 mr-2">
+                      <p className="font-medium text-foreground text-sm md:text-base truncate">Ceza Hukuku</p>
+                      <p className="text-xs md:text-sm text-muted-foreground">İstanbul</p>
                     </div>
-                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white">
+                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white text-xs md:text-sm shrink-0">
                       Görüntüle
                     </Button>
                   </div>
                   
-                  <div className="mt-4 pt-4 border-t">
-                    <Button variant="ghost" className="w-full text-primary hover:text-primary/90">
+                  <div className="mt-3 md:mt-4 pt-3 md:pt-4 border-t">
+                    <Button variant="ghost" className="w-full text-primary hover:text-primary/90 text-sm">
                       Tüm Talepleri Gör →
                     </Button>
                   </div>
@@ -355,89 +355,89 @@ const { user, loading } = useAuth();
 
               {/* Aylık Performans ve Gelir Özeti */}
               <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl font-semibold">Aylık Performans ve Gelir Özeti</CardTitle>
-                  <CardDescription>
+                <CardHeader className="p-4 md:p-6">
+                  <CardTitle className="text-lg md:text-xl font-semibold">Aylık Performans ve Gelir Özeti</CardTitle>
+                  <CardDescription className="text-sm">
                     Bu aykı finansal performansınızın dökümü.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="mb-6">
-                    <p className="text-sm text-muted-foreground mb-1">Bu Aykı Brüt Gelir</p>
-                    <p className="text-4xl font-bold text-foreground">45.000 TL</p>
-                    <p className="text-sm text-green-600 flex items-center mt-1">
+                <CardContent className="p-4 md:p-6 pt-0">
+                  <div className="mb-4 md:mb-6 text-center md:text-left">
+                    <p className="text-xs md:text-sm text-muted-foreground mb-1">Bu Aykı Brüt Gelir</p>
+                    <p className="text-2xl md:text-4xl font-bold text-foreground">45.000 TL</p>
+                    <p className="text-xs md:text-sm text-green-600 flex items-center justify-center md:justify-start mt-1">
                       <span className="mr-1">↗</span>
                       Geçen aya göre %12.5 artış
                     </p>
                   </div>
                   
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
-                      <div className="w-8 h-8 bg-blue-500 rounded-lg mx-auto mb-2 flex items-center justify-center">
-                        <Briefcase className="w-4 h-4 text-white" />
+                  <div className="grid grid-cols-3 gap-2 md:gap-4">
+                    <div className="text-center p-2 md:p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
+                      <div className="w-6 h-6 md:w-8 md:h-8 bg-blue-500 rounded-lg mx-auto mb-1 md:mb-2 flex items-center justify-center">
+                        <Briefcase className="w-3 h-3 md:w-4 md:h-4 text-white" />
                       </div>
-                      <p className="text-sm text-muted-foreground">Tamamlanan İş</p>
-                      <p className="text-2xl font-bold">8</p>
+                      <p className="text-[10px] md:text-sm text-muted-foreground">Tamamlanan</p>
+                      <p className="text-lg md:text-2xl font-bold">8</p>
                     </div>
                     
-                    <div className="text-center p-4 bg-red-50 dark:bg-red-950/20 rounded-lg">
-                      <div className="w-8 h-8 bg-red-500 rounded-lg mx-auto mb-2 flex items-center justify-center">
-                        <CreditCard className="w-4 h-4 text-white" />
+                    <div className="text-center p-2 md:p-4 bg-red-50 dark:bg-red-950/20 rounded-lg">
+                      <div className="w-6 h-6 md:w-8 md:h-8 bg-red-500 rounded-lg mx-auto mb-1 md:mb-2 flex items-center justify-center">
+                        <CreditCard className="w-3 h-3 md:w-4 md:h-4 text-white" />
                       </div>
-                      <p className="text-sm text-muted-foreground">Platform Kesintisi</p>
-                      <p className="text-2xl font-bold">6.750 TL</p>
+                      <p className="text-[10px] md:text-sm text-muted-foreground">Kesinti</p>
+                      <p className="text-sm md:text-2xl font-bold">6.750₺</p>
                     </div>
                     
-                    <div className="text-center p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
-                      <div className="w-8 h-8 bg-green-500 rounded-lg mx-auto mb-2 flex items-center justify-center">
-                        <CheckCircle className="w-4 h-4 text-white" />
+                    <div className="text-center p-2 md:p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
+                      <div className="w-6 h-6 md:w-8 md:h-8 bg-green-500 rounded-lg mx-auto mb-1 md:mb-2 flex items-center justify-center">
+                        <CheckCircle className="w-3 h-3 md:w-4 md:h-4 text-white" />
                       </div>
-                      <p className="text-sm text-muted-foreground">Net Gelir</p>
-                      <p className="text-2xl font-bold">38.250 TL</p>
+                      <p className="text-[10px] md:text-sm text-muted-foreground">Net Gelir</p>
+                      <p className="text-sm md:text-2xl font-bold">38.250₺</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
             </div>
             
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mt-4 md:mt-6">
               <QuickActions onTabChange={setActiveTab} activeTab={activeTab} />
 
               {/* Talep İstatistikleri */}
               <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl font-semibold">Talep İstatistikleri</CardTitle>
-                  <CardDescription>
+                <CardHeader className="p-4 md:p-6">
+                  <CardTitle className="text-lg md:text-xl font-semibold">Talep İstatistikleri</CardTitle>
+                  <CardDescription className="text-sm">
                     Bu ay uzmanlık alanına göre gelen taleplerin dağılımı.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-4 md:p-6 pt-0">
                   <div className="space-y-4">
-                    <div className="flex items-end justify-between h-48">
+                    <div className="flex items-end justify-around md:justify-between h-32 md:h-48 px-2">
                       <div className="flex flex-col items-center">
-                        <div className="bg-foreground/80 rounded-t-md mb-2" style={{height: '60px', width: '32px'}}></div>
-                        <span className="text-xs text-muted-foreground">Aile H.</span>
-                        <span className="text-xs font-medium">7</span>
+                        <div className="bg-foreground/80 rounded-t-md mb-1 md:mb-2" style={{height: '40px', width: '20px'}}></div>
+                        <span className="text-[10px] md:text-xs text-muted-foreground">Aile</span>
+                        <span className="text-[10px] md:text-xs font-medium">7</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <div className="bg-foreground/90 rounded-t-md mb-2" style={{height: '90px', width: '32px'}}></div>
-                        <span className="text-xs text-muted-foreground">Ticaret</span>
-                        <span className="text-xs font-medium">14</span>
+                        <div className="bg-foreground/90 rounded-t-md mb-1 md:mb-2" style={{height: '60px', width: '20px'}}></div>
+                        <span className="text-[10px] md:text-xs text-muted-foreground">Ticaret</span>
+                        <span className="text-[10px] md:text-xs font-medium">14</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <div className="bg-foreground/70 rounded-t-md mb-2" style={{height: '45px', width: '32px'}}></div>
-                        <span className="text-xs text-muted-foreground">Ceza</span>
-                        <span className="text-xs font-medium">7</span>
+                        <div className="bg-foreground/70 rounded-t-md mb-1 md:mb-2" style={{height: '30px', width: '20px'}}></div>
+                        <span className="text-[10px] md:text-xs text-muted-foreground">Ceza</span>
+                        <span className="text-[10px] md:text-xs font-medium">7</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <div className="bg-foreground rounded-t-md mb-2" style={{height: '120px', width: '32px'}}></div>
-                        <span className="text-xs text-muted-foreground">İş</span>
-                        <span className="text-xs font-medium">21</span>
+                        <div className="bg-foreground rounded-t-md mb-1 md:mb-2" style={{height: '80px', width: '20px'}}></div>
+                        <span className="text-[10px] md:text-xs text-muted-foreground">İş</span>
+                        <span className="text-[10px] md:text-xs font-medium">21</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <div className="bg-foreground/60 rounded-t-md mb-2" style={{height: '30px', width: '32px'}}></div>
-                        <span className="text-xs text-muted-foreground">Miras</span>
-                        <span className="text-xs font-medium">5</span>
+                        <div className="bg-foreground/60 rounded-t-md mb-1 md:mb-2" style={{height: '20px', width: '20px'}}></div>
+                        <span className="text-[10px] md:text-xs text-muted-foreground">Miras</span>
+                        <span className="text-[10px] md:text-xs font-medium">5</span>
                       </div>
                     </div>
                   </div>

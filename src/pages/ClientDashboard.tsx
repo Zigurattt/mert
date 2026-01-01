@@ -211,39 +211,39 @@ const ClientDashboard = () => {
         <WorkflowDeadlineAlert userType="client" />
         <div className="flex min-h-screen w-full">
           <ClientSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-          <div className="flex-1 flex flex-col">
-            <div className="container mx-auto px-4 py-8 flex-1">
+          <div className="flex-1 flex flex-col w-full min-w-0">
+            <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 flex-1 max-w-full">
         {/* Dashboard Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
+        <div className="mb-6 md:mb-8 text-center md:text-left">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
             Müvekkil Dashboard
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Hoş geldiniz, {mockData.profile.name}
           </p>
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <Calendar className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Toplam Randevu</p>
-                  <p className="text-2xl font-bold">{appointments.length}</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-6 md:mb-8">
+          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
+                <Calendar className="w-5 h-5 text-primary flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Toplam Randevu</p>
+                  <p className="text-xl sm:text-2xl font-bold">{appointments.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-5 h-5 text-green-500" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Tamamlanan</p>
-                  <p className="text-2xl font-bold">
+          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
+                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Tamamlanan</p>
+                  <p className="text-xl sm:text-2xl font-bold">
                     {appointments.filter(a => a.status === "completed").length}
                   </p>
                 </div>
@@ -251,13 +251,13 @@ const ClientDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <Clock className="w-5 h-5 text-blue-500" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Yaklaşan</p>
-                  <p className="text-2xl font-bold">
+          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
+                <Clock className="w-5 h-5 text-blue-500 flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Yaklaşan</p>
+                  <p className="text-xl sm:text-2xl font-bold">
                     {appointments.filter(a => a.status === "confirmed").length}
                   </p>
                 </div>
@@ -265,13 +265,13 @@ const ClientDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer" onClick={() => setActiveTab("payments")}>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <Wallet className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Bakiyem</p>
-                  <p className="text-2xl font-bold text-primary">
+          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer" onClick={() => setActiveTab("payments")}>
+            <CardContent className="p-3 sm:p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
+                <Wallet className="w-5 h-5 text-primary flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Bakiyem</p>
+                  <p className="text-lg sm:text-2xl font-bold text-primary truncate">
                     {clientBalance.toLocaleString('tr-TR')} TL
                   </p>
                 </div>
@@ -291,19 +291,19 @@ const ClientDashboard = () => {
           </div>
         )}
 
-        {/* Main Dashboard Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-10">
-            <TabsTrigger value="case-listings">Dava İlanlarım</TabsTrigger>
-            <TabsTrigger value="caseListing">İlan Oluştur</TabsTrigger>
-            <TabsTrigger value="applications">Başvurular</TabsTrigger>
-            <TabsTrigger value="calendar">Takvim</TabsTrigger>
-            <TabsTrigger value="messages">Mesajlar</TabsTrigger>
-            <TabsTrigger value="notifications">Bildirimler</TabsTrigger>
-            <TabsTrigger value="case-tracker">Dava Takip</TabsTrigger>
-            <TabsTrigger value="payments">Bakiye & Ödemeler</TabsTrigger>
-            <TabsTrigger value="search">Avukat Ara</TabsTrigger>
-            <TabsTrigger value="appointments">Randevularım</TabsTrigger>
+        {/* Main Dashboard Tabs - Hidden on mobile, using sidebar instead */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
+          <TabsList className="grid w-full grid-cols-10 h-auto flex-wrap">
+            <TabsTrigger value="case-listings" className="text-xs">Dava İlanlarım</TabsTrigger>
+            <TabsTrigger value="caseListing" className="text-xs">İlan Oluştur</TabsTrigger>
+            <TabsTrigger value="applications" className="text-xs">Başvurular</TabsTrigger>
+            <TabsTrigger value="calendar" className="text-xs">Takvim</TabsTrigger>
+            <TabsTrigger value="messages" className="text-xs">Mesajlar</TabsTrigger>
+            <TabsTrigger value="notifications" className="text-xs">Bildirimler</TabsTrigger>
+            <TabsTrigger value="case-tracker" className="text-xs">Dava Takip</TabsTrigger>
+            <TabsTrigger value="payments" className="text-xs">Bakiye & Ödemeler</TabsTrigger>
+            <TabsTrigger value="search" className="text-xs">Avukat Ara</TabsTrigger>
+            <TabsTrigger value="appointments" className="text-xs">Randevularım</TabsTrigger>
           </TabsList>
 
           <TabsContent value="case-listings" className="mt-6">
