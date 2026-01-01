@@ -1,11 +1,7 @@
 import { cn } from "@/lib/utils";
 import { NavLink } from "react-router-dom";
 import React, { useState, createContext, useContext } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useAuth } from "@/contexts/AuthContext";
-import { NotificationBell } from "@/components/NotificationBell";
+import { motion } from "framer-motion";
 
 interface Links {
   label: string;
@@ -77,7 +73,6 @@ export const SidebarBody = (props: React.ComponentProps<typeof motion.div>) => {
   return (
     <>
       <DesktopSidebar {...props} />
-      <MobileSidebar {...(props as any)} />
     </>
   );
 };
@@ -106,108 +101,6 @@ export const DesktopSidebar = ({
   );
 };
 
-export const MobileSidebar = ({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<"div">) => {
-  const { open, setOpen } = useSidebar();
-  const { user } = useAuth();
-
-  const getUserInitials = () => {
-    const name = user?.user_metadata?.name || user?.email || "U";
-    return name.charAt(0).toUpperCase();
-  };
-
-  return (
-    <>
-      {/* Mobile Header Bar - Fixed at top right */}
-      <div
-        className={cn(
-          "fixed top-[72px] right-4 z-40 flex md:hidden items-center gap-2"
-        )}
-        {...props}
-      >
-        <NotificationBell />
-        <button
-          onClick={() => setOpen(!open)}
-          className="flex items-center justify-center w-10 h-10 rounded-full bg-trust-blue/90 backdrop-blur-sm border border-border shadow-lg"
-        >
-          <Avatar className="w-8 h-8">
-            <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
-            <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-              {getUserInitials()}
-            </AvatarFallback>
-          </Avatar>
-        </button>
-      </div>
-
-      {/* Mobile Sidebar Overlay */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ x: "100%", opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "100%", opacity: 0 }}
-            transition={{
-              duration: 0.3,
-              ease: "easeInOut",
-            }}
-            className={cn(
-              "fixed h-full w-full max-w-xs right-0 top-0 bg-trust-blue/95 backdrop-blur-md p-6 z-[100] flex flex-col md:hidden",
-              className
-            )}
-          >
-            {/* Close button and user info */}
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/20">
-              <div className="flex items-center gap-3">
-                <Avatar className="w-10 h-10 ring-2 ring-white/20">
-                  <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
-                  <AvatarFallback className="bg-primary text-primary-foreground">
-                    {getUserInitials()}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col">
-                  <span className="text-white font-medium text-sm truncate max-w-[150px]">
-                    {user?.user_metadata?.name || "Kullanıcı"}
-                  </span>
-                  <span className="text-white/60 text-xs truncate max-w-[150px]">
-                    {user?.email}
-                  </span>
-                </div>
-              </div>
-              <button
-                className="text-white p-2 hover:bg-white/10 rounded-lg transition-colors"
-                onClick={() => setOpen(false)}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Scrollable content */}
-            <div className="flex-1 overflow-y-auto">
-              {children}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Backdrop */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-[99] md:hidden"
-            onClick={() => setOpen(false)}
-          />
-        )}
-      </AnimatePresence>
-    </>
-  );
-};
-
 export const SidebarLink = ({
   link,
   className,
@@ -216,15 +109,11 @@ export const SidebarLink = ({
   link: Links;
   className?: string;
 }) => {
-  const { open, animate, setOpen } = useSidebar();
+  const { open, animate } = useSidebar();
   
   const handleClick = () => {
     if (link.action) {
       link.action();
-    }
-    // Close mobile sidebar after click
-    if (window.innerWidth < 768) {
-      setOpen(false);
     }
   };
 
@@ -260,11 +149,6 @@ export const SidebarLink = ({
         isActive && "bg-legal-gold/30",
         className
       )}
-      onClick={() => {
-        if (window.innerWidth < 768) {
-          setOpen(false);
-        }
-      }}
       {...props}
     >
       {link.icon}
