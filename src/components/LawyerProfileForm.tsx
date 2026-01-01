@@ -7,7 +7,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Upload, FileText, Camera, X, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -27,7 +26,6 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
   const [loading, setLoading] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingCV, setUploadingCV] = useState(false);
-  const [selectedSpecializations, setSelectedSpecializations] = useState<string[]>([]);
   
   // Tüm Türkiye baroları listesi
   const turkishBars = [
@@ -49,25 +47,6 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
     "Tunceli Barosu", "Uşak Barosu", "Van Barosu", "Yalova Barosu", "Yozgat Barosu", "Zonguldak Barosu"
   ];
 
-  const specializationAreas = [
-    "Aile Hukuku", "Ceza Hukuku", "Ticaret Hukuku", "İş Hukuku", "İdare Hukuku",
-    "Medeni Hukuk", "Borçlar Hukuku", "Eşya Hukuku", "Miras Hukuku", "Sözleşmeler Hukuku",
-    "Sigorta Hukuku", "Bankacılık Hukuku", "Sermaye Piyasası Hukuku", "Fikri Mülkiyet Hukuku",
-    "Patent ve Marka Hukuku", "Telif Hakları", "Rekabet Hukuku", "Tüketici Hukuku",
-    "Gayrimenkul Hukuku", "İnşaat Hukuku", "Kira Hukuku", "Tapu ve Kadastro",
-    "Vergi Hukuku", "Gümrük Hukuku", "Mali Hukuk", "Muhasebe ve Denetim Hukuku",
-    "Çevre Hukuku", "Enerji Hukuku", "Madencilik Hukuku", "Orman Hukuku",
-    "Denizcilik Hukuku", "Havacılık Hukuku", "Ulaştırma Hukuku", "Turizm Hukuku",
-    "Sağlık Hukuku", "Tıp Hukuku", "İlaç ve Eczacılık Hukuku", "Biyomedikal Hukuk",
-    "Bilişim Hukuku", "İnternet Hukuku", "Kişisel Verilerin Korunması", "Siber Güvenlik Hukuku",
-    "Spor Hukuku", "Eğitim Hukuku", "Basın ve Yayın Hukuku", "Medya Hukuku",
-    "İcra ve İflas Hukuku", "Arabuluculuk", "Tahkim", "Uyuşmazlık Çözümü",
-    "Uluslararası Hukuk", "Avrupa Birliği Hukuku", "Yabancılar Hukuku", "Göç Hukuku",
-    "İnsan Hakları Hukuku", "Anayasa Hukuku", "Seçim Hukuku", "Siyasi Partiler Hukuku",
-    "Kooperatifçilik Hukuku", "Dernekler ve Vakıflar Hukuku", "Sosyal Güvenlik Hukuku",
-    "Emeklilik Hukuku", "Özürlüler Hukuku", "Kadın Hakları", "Çocuk Hakları"
-  ];
-
   const [profileData, setProfileData] = useState({
     name: user?.user_metadata?.name || "",
     phone: user?.user_metadata?.phone || "",
@@ -81,9 +60,7 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
     profileImage: "",
     cvFile: "",
     cvFileName: "",
-    isActive: true,
-    price: "3500",
-    consultationType: "online"
+    isActive: true
   });
 
   // Load user metadata on mount
@@ -261,24 +238,6 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
       return;
     }
 
-    if (selectedSpecializations.length === 0) {
-      toast({
-        title: "Eksik Bilgi",
-        description: "En az bir uzmanlık alanı seçmelisiniz",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (selectedSpecializations.length > 4) {
-      toast({
-        title: "Çok Fazla Uzmanlık",
-        description: "En fazla 4 uzmanlık alanı seçebilirsiniz",
-        variant: "destructive"
-      });
-      return;
-    }
-
     setLoading(true);
     try {
       // Insert lawyer profile in the database
@@ -288,13 +247,13 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
           user_id: user?.id,
           name: profileData.name.trim(),
           phone: profileData.phone.trim(),
-          specialization: selectedSpecializations.join(', '),
+          specialization: 'Genel', // Default value, actual specializations come from services
           experience: parseInt(profileData.experience) || 0,
           bar_association: profileData.barAssociation,
           bar_registry_number: profileData.barRegistryNumber.trim(),
           university: profileData.university?.trim() || null,
-          consultation_type: profileData.consultationType,
-          price: parseFloat(profileData.price) || 3500,
+          consultation_type: 'online', // Default, can be changed in services
+          price: 3500, // Default TBB minimum
           location: profileData.location.trim(),
           bio: profileData.bio?.trim() || null,
           profile_image: profileData.profileImage || null,
@@ -502,28 +461,6 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
               />
             </div>
             <div>
-              <Label htmlFor="price">Danışmanlık Ücreti (TL) <span className="text-primary">*</span></Label>
-              <Input
-                id="price"
-                type="number"
-                value={profileData.price}
-                onChange={(e) => {
-                  const value = parseInt(e.target.value);
-                  if (value >= 3500 || e.target.value === '') {
-                    handleInputChange('price', e.target.value);
-                  }
-                }}
-                placeholder="Minimum 3500 TL (TBB)"
-                min="3500"
-              />
-              <p className="text-sm text-muted-foreground mt-1">
-                TBB minimum ücreti: 3500 TL
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
               <Label htmlFor="location">Konum <span className="text-primary">*</span></Label>
               <Input
                 id="location"
@@ -532,59 +469,6 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
                 placeholder="Örn: İstanbul, Beşiktaş"
               />
             </div>
-            <div>
-              <Label htmlFor="consultationType">Danışmanlık Türü <span className="text-primary">*</span></Label>
-              <Select value={profileData.consultationType} onValueChange={(value) => handleInputChange('consultationType', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Danışmanlık türü seçiniz" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="online">Online</SelectItem>
-                  <SelectItem value="office">Ofiste</SelectItem>
-                  <SelectItem value="hybrid">Online ve Ofiste</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div>
-            <Label>Uzmanlık Alanları <span className="text-primary">*</span> (En fazla 4 alan seçebilirsiniz)</Label>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3 max-h-64 overflow-y-auto border rounded-lg p-4">
-              {specializationAreas.map((area) => (
-                <div key={area} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={area}
-                    checked={selectedSpecializations.includes(area)}
-                    disabled={!selectedSpecializations.includes(area) && selectedSpecializations.length >= 4}
-                    onCheckedChange={(checked) => {
-                      if (checked && selectedSpecializations.length < 4) {
-                        setSelectedSpecializations(prev => [...prev, area]);
-                      } else if (!checked) {
-                        setSelectedSpecializations(prev => prev.filter(item => item !== area));
-                      }
-                    }}
-                  />
-                  <Label 
-                    htmlFor={area} 
-                    className={`text-sm cursor-pointer hover:text-primary ${
-                      !selectedSpecializations.includes(area) && selectedSpecializations.length >= 4 
-                        ? 'opacity-50 cursor-not-allowed' 
-                        : ''
-                    }`}
-                  >
-                    {area}
-                  </Label>
-                </div>
-              ))}
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">
-              Seçilen alanlar ({selectedSpecializations.length}/4): {selectedSpecializations.join(", ") || "Henüz alan seçilmedi"}
-            </p>
-            {selectedSpecializations.length >= 4 && (
-              <p className="text-sm text-amber-600 mt-1">
-                ⚠️ Maksimum 4 uzmanlık alanı seçebilirsiniz
-              </p>
-            )}
           </div>
 
           <div>
