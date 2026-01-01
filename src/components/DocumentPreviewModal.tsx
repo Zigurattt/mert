@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download, FileText, ZoomIn, ZoomOut, RotateCw } from "lucide-react";
@@ -94,13 +94,21 @@ export const DocumentPreviewModal = ({ isOpen, onClose, document, directUrl }: D
     }
   };
 
-  const handleOpenChange = (open: boolean) => {
-    if (open && document) {
+  // Load preview when modal opens
+  useEffect(() => {
+    if (isOpen && document) {
       loadPreview();
-    } else {
+    }
+    
+    return () => {
       if (previewUrl && !directUrl) {
         URL.revokeObjectURL(previewUrl);
       }
+    };
+  }, [isOpen, document?.id, directUrl]);
+
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
       setPreviewUrl(null);
       setZoom(100);
       setRotation(0);
