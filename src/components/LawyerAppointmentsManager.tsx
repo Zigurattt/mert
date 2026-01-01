@@ -45,7 +45,7 @@ interface Appointment {
   start_time: string;
   end_time: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
-  consultation_type: 'online' | 'office';
+  consultation_type: 'online' | 'office' | string;
   price: number;
   notes?: string;
   meet_link?: string;
@@ -57,7 +57,6 @@ interface Appointment {
     name: string;
     email: string;
     phone?: string;
-    user_id: string;
   };
 }
 

@@ -37,7 +37,6 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
     if (!lawyerId) return;
 
     try {
-      // Get all appointments for this lawyer with client info
       const { data: appointments, error } = await supabase
         .from("appointments")
         .select(`
@@ -59,7 +58,6 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
 
       if (error) throw error;
 
-      // Group by client
       const clientMap = new Map<string, Client>();
 
       appointments?.forEach((apt: any) => {
@@ -76,8 +74,8 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
         } else {
           clientMap.set(clientId, {
             id: apt.clients.id,
-            name: apt.clients.name,
-            email: apt.clients.email,
+            name: apt.clients.name || "İsimsiz",
+            email: apt.clients.email || "",
             phone: apt.clients.phone,
             appointmentCount: 1,
             lastAppointment: apt.appointment_date,
