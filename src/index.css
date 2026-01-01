@@ -66,6 +66,10 @@
     
     /* Hero accent - readable dark gray on black background */
     --hero-accent: 0 0% 60%;
+    
+    /* Gauge component colors */
+    --ds-gray-1000: 0 0% 9%;
+    --ds-gray-alpha-400: 0 0% 0% / 0.08;
   }
 
   .dark {
@@ -111,6 +115,10 @@
     --highlight-foreground: 0 0% 95%;
     
     --hero-accent: 0 0% 60%;
+    
+    /* Gauge component colors (dark mode) */
+    --ds-gray-1000: 0 0% 93%;
+    --ds-gray-alpha-400: 0 0% 100% / 0.14;
   }
 
   * {
