@@ -612,11 +612,36 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
     if (!user) return;
     
     try {
+      // Get appointment details to find the OTHER user (recipient)
+      const { data: appointment } = await supabase
+        .from("appointments")
+        .select(`
+          client:clients(user_id, name),
+          lawyer:lawyers(user_id, name)
+        `)
+        .eq("id", appointmentId)
+        .single();
+
+      if (!appointment) return;
+
+      // Determine who should receive the notification (the OTHER party)
+      const isClientSender = appointment.client?.user_id === message.sender_id;
+      const recipientUserId = isClientSender 
+        ? appointment.lawyer?.user_id 
+        : appointment.client?.user_id;
+      
+      const senderName = isClientSender 
+        ? appointment.client?.name || 'Müvekkil'
+        : appointment.lawyer?.name || 'Avukat';
+
+      if (!recipientUserId) return;
+
+      // Send notification to the RECIPIENT, not the sender
       await supabase.from("notifications").insert({
-        user_id: user.id,
-        title: "Yeni Mesaj",
+        user_id: recipientUserId,
+        title: `${senderName}'dan Yeni Mesaj`,
         message: message.content.substring(0, 100) + (message.content.length > 100 ? "..." : ""),
-        type: "message",
+        type: "new_message",
         related_id: appointmentId,
         related_type: "appointment",
       });

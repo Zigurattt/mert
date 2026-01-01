@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Bell, Settings, Check, MessageSquare, Calendar, FileText, AlertTriangle, User } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Bell, Check, MessageSquare, Calendar, FileText, AlertTriangle, CreditCard, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -11,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import {
   Popover,
   PopoverContent,
@@ -45,6 +45,8 @@ const getNotificationIcon = (type: string) => {
     case 'case_update':
     case 'case_assigned':
       return <FileText className="h-4 w-4 text-green-500" />;
+    case 'payment':
+      return <CreditCard className="h-4 w-4 text-emerald-500" />;
     default:
       return <Bell className="h-4 w-4 text-muted-foreground" />;
   }
@@ -67,6 +69,8 @@ const getNotificationColor = (type: string) => {
     case 'case_update':
     case 'case_assigned':
       return 'bg-green-500/10 border-green-500/20';
+    case 'payment':
+      return 'bg-emerald-500/10 border-emerald-500/20';
     default:
       return 'bg-muted';
   }
@@ -74,17 +78,26 @@ const getNotificationColor = (type: string) => {
 
 function NotificationItem({ 
   notification, 
-  onMarkAsRead 
+  onMarkAsRead,
+  onNavigate
 }: { 
   notification: Notification;
   onMarkAsRead: (id: string) => void;
+  onNavigate: (notification: Notification) => void;
 }) {
+  const handleClick = () => {
+    if (!notification.is_read) {
+      onMarkAsRead(notification.id);
+    }
+    onNavigate(notification);
+  };
+
   return (
     <div
       className={`flex gap-3 p-3 border-b border-border/50 hover:bg-accent/50 transition-colors cursor-pointer ${
         !notification.is_read ? 'bg-accent/30' : ''
       }`}
-      onClick={() => !notification.is_read && onMarkAsRead(notification.id)}
+      onClick={handleClick}
     >
       <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border ${getNotificationColor(notification.type)}`}>
         {getNotificationIcon(notification.type)}
@@ -98,7 +111,7 @@ function NotificationItem({
                 {notification.title}
               </span>
               {!notification.is_read && (
-                <div className="h-2 w-2 bg-destructive rounded-full flex-shrink-0" />
+                <div className="h-2 w-2 bg-destructive rounded-full flex-shrink-0 animate-pulse" />
               )}
             </div>
           </div>
@@ -120,10 +133,14 @@ function NotificationItem({
 
 export function NotificationsMenu() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [activeTab, setActiveTab] = useState("all");
   const [isOpen, setIsOpen] = useState(false);
+
+  const userType = user?.user_metadata?.user_type;
+  const isLawyer = userType === 'lawyer';
 
   useEffect(() => {
     if (user) {
@@ -140,7 +157,7 @@ export function NotificationsMenu() {
         .select('*')
         .eq('user_id', user?.id)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(30);
 
       if (error) throw error;
       
@@ -164,15 +181,28 @@ export function NotificationsMenu() {
         },
         (payload) => {
           const newNotification = payload.new as Notification;
-          setNotifications(prev => [newNotification, ...prev].slice(0, 20));
+          setNotifications(prev => [newNotification, ...prev].slice(0, 30));
           setUnreadCount(prev => prev + 1);
           
-          // Pop-up notification
+          // Pop-up notification with icon
           toast(newNotification.title, {
             description: newNotification.message,
             icon: getNotificationIcon(newNotification.type),
             duration: 5000,
+            action: {
+              label: "Görüntüle",
+              onClick: () => handleNotificationNavigate(newNotification),
+            },
           });
+
+          // Browser notification if permitted
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(newNotification.title, {
+              body: newNotification.message,
+              icon: '/favicon.ico',
+              tag: `notification-${newNotification.id}`,
+            });
+          }
         }
       )
       .subscribe();
@@ -218,6 +248,78 @@ export function NotificationsMenu() {
     }
   };
 
+  const handleNotificationNavigate = (notification: Notification) => {
+    setIsOpen(false);
+    
+    const dashboardPath = isLawyer ? '/avukat-dashboard' : '/musvekkil-dashboard';
+    
+    switch (notification.type) {
+      case 'message':
+      case 'new_message':
+        // Navigate to messages tab with appointment
+        if (notification.related_id) {
+          navigate(`${dashboardPath}?tab=messages&appointment=${notification.related_id}`);
+          window.dispatchEvent(new CustomEvent('switchTab', { detail: isLawyer ? 'clients' : 'messages' }));
+        }
+        break;
+        
+      case 'deadline':
+        // Navigate to appointments/calendar
+        if (notification.related_type === 'appointment') {
+          navigate(`${dashboardPath}?tab=appointments`);
+          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'appointments' }));
+        }
+        break;
+        
+      case 'case_deadline':
+      case 'case_update':
+      case 'case_assigned':
+        // Navigate to case listings
+        if (isLawyer) {
+          navigate(`${dashboardPath}?tab=all-files`);
+          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'all-files' }));
+        } else {
+          navigate(`${dashboardPath}?tab=case-listings`);
+          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'case-listings' }));
+        }
+        break;
+        
+      case 'application':
+      case 'application_received':
+        // Navigate to applications
+        if (isLawyer) {
+          navigate(`${dashboardPath}?tab=overview`);
+          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'overview' }));
+        } else {
+          navigate(`${dashboardPath}?tab=applications`);
+          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'applications' }));
+        }
+        break;
+        
+      case 'profile_incomplete':
+        // Navigate to profile settings
+        navigate(`${dashboardPath}?tab=profile`);
+        window.dispatchEvent(new CustomEvent('switchTab', { detail: 'profile' }));
+        break;
+        
+      case 'payment':
+        // Navigate to payments
+        if (isLawyer) {
+          navigate(`${dashboardPath}?tab=appointments`);
+          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'appointments' }));
+        } else {
+          navigate(`${dashboardPath}?tab=payments`);
+          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'payments' }));
+        }
+        break;
+        
+      default:
+        // Default to dashboard overview
+        navigate(dashboardPath);
+        window.dispatchEvent(new CustomEvent('switchTab', { detail: 'overview' }));
+    }
+  };
+
   const getFilteredNotifications = () => {
     switch (activeTab) {
       case "messages":
@@ -225,7 +327,7 @@ export function NotificationsMenu() {
       case "deadlines":
         return notifications.filter(n => n.type === 'deadline' || n.type === 'case_deadline');
       case "applications":
-        return notifications.filter(n => n.type === 'application' || n.type === 'application_received');
+        return notifications.filter(n => n.type === 'application' || n.type === 'application_received' || n.type === 'case_update' || n.type === 'case_assigned');
       default:
         return notifications;
     }
@@ -306,6 +408,7 @@ export function NotificationsMenu() {
                     key={notification.id}
                     notification={notification}
                     onMarkAsRead={markAsRead}
+                    onNavigate={handleNotificationNavigate}
                   />
                 ))
               ) : (
