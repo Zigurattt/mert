@@ -1,12 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Calendar, MessageSquare, FileText } from "lucide-react";
+import { Search, Users, Calendar, FileText, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
+import { NotificationButton } from "@/components/ui/notification-button";
 
 interface Client {
   id: string;
@@ -16,6 +17,7 @@ interface Client {
   appointmentCount: number;
   lastAppointment: string | null;
   totalPaid: number;
+  unreadMessageCount: number;
 }
 
 interface LawyerClientsGridProps {
@@ -28,10 +30,75 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     fetchClients();
   }, [lawyerId]);
+
+  useEffect(() => {
+    if (clients.length > 0 && user) {
+      fetchUnreadCounts();
+      
+      // Subscribe to new messages
+      const channel = supabase
+        .channel('client-messages')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'messages' },
+          () => {
+            fetchUnreadCounts();
+          }
+        )
+        .subscribe();
+      
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    }
+  }, [clients, user]);
+
+  const fetchUnreadCounts = useCallback(async () => {
+    if (!user || clients.length === 0) return;
+    
+    try {
+      // Her müvekkil için randevuları al
+      const clientIds = clients.map(c => c.id);
+      
+      const { data: appointments } = await supabase
+        .from("appointments")
+        .select("id, client_id")
+        .eq("lawyer_id", lawyerId)
+        .in("client_id", clientIds);
+      
+      if (!appointments || appointments.length === 0) return;
+      
+      const appointmentIds = appointments.map(a => a.id);
+      
+      // Okunmamış mesajları say
+      const { data: unreadMessages } = await supabase
+        .from("messages")
+        .select("id, appointment_id")
+        .in("appointment_id", appointmentIds)
+        .neq("sender_id", user.id)
+        .eq("is_read", false);
+      
+      if (!unreadMessages) return;
+      
+      // Her müvekkil için okunmamış mesaj sayısını hesapla
+      const counts: Record<string, number> = {};
+      unreadMessages.forEach(msg => {
+        const apt = appointments.find(a => a.id === msg.appointment_id);
+        if (apt) {
+          counts[apt.client_id] = (counts[apt.client_id] || 0) + 1;
+        }
+      });
+      
+      setUnreadCounts(counts);
+    } catch (error) {
+      console.error("Error fetching unread counts:", error);
+    }
+  }, [user, clients, lawyerId]);
 
   const fetchClients = async () => {
     if (!lawyerId) return;
@@ -80,6 +147,7 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
             appointmentCount: 1,
             lastAppointment: apt.appointment_date,
             totalPaid: apt.payment_status === "paid" ? Number(apt.price) || 0 : 0,
+            unreadMessageCount: 0,
           });
         }
       });
@@ -146,9 +214,21 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
           {filteredClients.map((client) => (
             <Card
               key={client.id}
-              className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] hover:border-primary/50"
+              className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] hover:border-primary/50 relative"
               onClick={() => onSelectClient(client.id)}
             >
+              {/* Okunmamış mesaj badge - sağ üst köşe */}
+              {(unreadCounts[client.id] || 0) > 0 && (
+                <div className="absolute -top-2 -right-2 z-10">
+                  <NotificationButton
+                    count={unreadCounts[client.id]}
+                    icon={<MessageSquare className="w-4 h-4" />}
+                    size="sm"
+                    className="pointer-events-none bg-primary/10"
+                  />
+                </div>
+              )}
+              
               <CardContent className="p-6">
                 <div className="flex items-start gap-4">
                   <Avatar className="h-14 w-14 ring-2 ring-primary/10">

@@ -166,7 +166,6 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNote, setNewNote] = useState("");
   const [loading, setLoading] = useState(true);
-  const [selectedAppointment, setSelectedAppointment] = useState<string | null>(null);
   const [savingNote, setSavingNote] = useState(false);
 
   useEffect(() => {
@@ -448,53 +447,29 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
 
         {/* Messages Tab */}
         <TabsContent value="messages" className="mt-6">
-          {appointments.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center">
-                <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">
-                  Mesajlaşma için önce bir randevu gereklidir
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Seans Seçin</CardTitle>
-                  <CardDescription>
-                    Mesajlaşmak istediğiniz seansı seçin
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {appointments
-                      .filter((apt) => apt.status === "confirmed" && apt.payment_status === "paid")
-                      .map((apt) => (
-                        <Button
-                          key={apt.id}
-                          variant={selectedAppointment === apt.id ? "default" : "outline"}
-                          onClick={() => setSelectedAppointment(apt.id)}
-                          className="justify-start"
-                        >
-                          <Calendar className="h-4 w-4 mr-2" />
-                          {format(parseISO(apt.appointment_date), "dd MMM yyyy", { locale: tr })}
-                        </Button>
-                      ))}
-                  </div>
-                  {appointments.filter((apt) => apt.status === "confirmed" && apt.payment_status === "paid").length === 0 && (
-                    <p className="text-sm text-muted-foreground">
-                      Mesajlaşma için onaylanmış ve ödenmiş bir randevu gereklidir
+          {(() => {
+            // En son onaylanmış ve ödenmiş randevuyu bul
+            const activeAppointment = appointments.find(
+              (apt) => apt.status === "confirmed" && apt.payment_status === "paid"
+            );
+            
+            if (!activeAppointment) {
+              return (
+                <Card>
+                  <CardContent className="py-8 text-center">
+                    <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">
+                      {appointments.length === 0
+                        ? "Mesajlaşma için önce bir randevu gereklidir"
+                        : "Mesajlaşma için onaylanmış ve ödenmiş bir randevu gereklidir"}
                     </p>
-                  )}
-                </CardContent>
-              </Card>
-              
-              {selectedAppointment && (
-                <SecureMessaging appointmentId={selectedAppointment} />
-              )}
-            </div>
-          )}
+                  </CardContent>
+                </Card>
+              );
+            }
+            
+            return <SecureMessaging appointmentId={activeAppointment.id} />;
+          })()}
         </TabsContent>
 
         {/* Documents Tab */}

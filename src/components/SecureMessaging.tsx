@@ -353,15 +353,22 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
           const newMessage = payload.new as Message;
           setMessages((prev) => [...prev, newMessage]);
           
-          if (newMessage.sender_id !== user?.id && Notification.permission === "granted") {
-            new Notification("Yeni Mesaj", {
-              body: newMessage.content.substring(0, 100),
-              icon: "/favicon.ico",
-              tag: `message-${newMessage.id}`,
-            });
-          }
-          
+          // Popup toast bildirimi göster
           if (newMessage.sender_id !== user?.id) {
+            toast("Yeni Mesaj", {
+              description: newMessage.content.substring(0, 100) + (newMessage.content.length > 100 ? "..." : ""),
+              duration: 5000,
+            });
+            
+            // Browser notification
+            if (Notification.permission === "granted") {
+              new Notification("Yeni Mesaj", {
+                body: newMessage.content.substring(0, 100),
+                icon: "/favicon.ico",
+                tag: `message-${newMessage.id}`,
+              });
+            }
+            
             createInAppNotification(newMessage);
           }
         }
