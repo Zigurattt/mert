@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { uploadImage, uploadDocument, deleteFile } from "@/utils/fileUpload";
+import { TURKISH_PROVINCES, PROVINCE_LIST } from "@/constants/turkishLocations";
+import { TURKISH_LAW_FACULTIES, getBarEntryYears } from "@/constants/turkishLawFaculties";
 
 interface LawyerProfileFormProps {
   onSave?: () => void;
@@ -53,15 +55,20 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
     email: user?.email || "",
     barAssociation: "",
     barRegistryNumber: "",
-    location: "",
-    experience: "",
+    province: "",
+    district: "",
+    barEntryYear: "",
     university: "",
+    customUniversity: "",
     bio: "",
     profileImage: "",
     cvFile: "",
     cvFileName: "",
     isActive: true
   });
+
+  const barEntryYears = getBarEntryYears();
+  const districts = profileData.province ? TURKISH_PROVINCES[profileData.province] || [] : [];
 
   // Load user metadata on mount
   useEffect(() => {
@@ -220,19 +227,19 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
       return;
     }
 
-    if (!profileData.experience || parseInt(profileData.experience) < 0) {
+    if (!profileData.barEntryYear) {
       toast({
         title: "Eksik Bilgi",
-        description: "Deneyim yılı zorunludur",
+        description: "Baro giriş yılı zorunludur",
         variant: "destructive"
       });
       return;
     }
 
-    if (!profileData.location?.trim()) {
+    if (!profileData.province || !profileData.district) {
       toast({
         title: "Eksik Bilgi",
-        description: "Konum alanı zorunludur",
+        description: "İl ve ilçe seçimi zorunludur",
         variant: "destructive"
       });
       return;
@@ -240,6 +247,15 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
 
     setLoading(true);
     try {
+      // Calculate experience from bar entry year
+      const currentYear = new Date().getFullYear();
+      const experience = currentYear - parseInt(profileData.barEntryYear);
+      
+      // Get university - use custom if "Diğer" selected
+      const universityValue = profileData.university === "Diğer" 
+        ? profileData.customUniversity?.trim() 
+        : profileData.university;
+      
       // Insert lawyer profile in the database
       const { error } = await supabase
         .from('lawyers')
@@ -248,13 +264,13 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
           name: profileData.name.trim(),
           phone: profileData.phone.trim(),
           specialization: 'Genel', // Default value, actual specializations come from services
-          experience: parseInt(profileData.experience) || 0,
+          experience: experience,
           bar_association: profileData.barAssociation,
           bar_registry_number: profileData.barRegistryNumber.trim(),
-          university: profileData.university?.trim() || null,
+          university: universityValue || null,
           consultation_type: 'online', // Default, can be changed in services
           price: 3500, // Default TBB minimum
-          location: profileData.location.trim(),
+          location: `${profileData.province}, ${profileData.district}`,
           bio: profileData.bio?.trim() || null,
           profile_image: profileData.profileImage || null,
           cv_file: profileData.cvFile || null,
@@ -449,37 +465,84 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="experience">Deneyim (Yıl) <span className="text-primary">*</span></Label>
-              <Input
-                id="experience"
-                type="number"
-                value={profileData.experience}
-                onChange={(e) => handleInputChange('experience', e.target.value)}
-                placeholder="Örn: 8"
-                min="0"
-                max="50"
-              />
+              <Label htmlFor="barEntryYear">Baro Giriş Yılı <span className="text-primary">*</span></Label>
+              <Select value={profileData.barEntryYear} onValueChange={(value) => handleInputChange('barEntryYear', value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Yıl seçiniz" />
+                </SelectTrigger>
+                <SelectContent className="max-h-60">
+                  {barEntryYears.map((year) => (
+                    <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="province">İl <span className="text-primary">*</span></Label>
+              <Select 
+                value={profileData.province} 
+                onValueChange={(value) => {
+                  handleInputChange('province', value);
+                  handleInputChange('district', ''); // Reset district when province changes
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="İl seçiniz" />
+                </SelectTrigger>
+                <SelectContent className="max-h-60">
+                  {PROVINCE_LIST.map((province) => (
+                    <SelectItem key={province} value={province}>{province}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div>
-              <Label htmlFor="location">Konum <span className="text-primary">*</span></Label>
-              <Input
-                id="location"
-                value={profileData.location}
-                onChange={(e) => handleInputChange('location', e.target.value)}
-                placeholder="Örn: İstanbul, Beşiktaş"
-              />
+              <Label htmlFor="district">İlçe <span className="text-primary">*</span></Label>
+              <Select 
+                value={profileData.district} 
+                onValueChange={(value) => handleInputChange('district', value)}
+                disabled={!profileData.province}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={profileData.province ? "İlçe seçiniz" : "Önce il seçiniz"} />
+                </SelectTrigger>
+                <SelectContent className="max-h-60">
+                  {districts.map((district) => (
+                    <SelectItem key={district} value={district}>{district}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           <div>
             <Label htmlFor="university">Mezun Olduğu Üniversite</Label>
-            <Input
-              id="university"
-              value={profileData.university}
-              onChange={(e) => handleInputChange('university', e.target.value)}
-              placeholder="Örn: İstanbul Üniversitesi Hukuk Fakültesi"
-            />
+            <Select value={profileData.university} onValueChange={(value) => handleInputChange('university', value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Üniversite seçiniz" />
+              </SelectTrigger>
+              <SelectContent className="max-h-60">
+                {TURKISH_LAW_FACULTIES.map((faculty) => (
+                  <SelectItem key={faculty} value={faculty}>{faculty}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
+          {profileData.university === "Diğer" && (
+            <div>
+              <Label htmlFor="customUniversity">Üniversite Adı</Label>
+              <Input
+                id="customUniversity"
+                value={profileData.customUniversity}
+                onChange={(e) => handleInputChange('customUniversity', e.target.value)}
+                placeholder="Üniversite ve fakülte adını yazınız"
+              />
+            </div>
+          )}
 
           <div>
             <Label htmlFor="bio">Biyografi</Label>
