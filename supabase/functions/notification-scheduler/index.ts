@@ -6,6 +6,25 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const APP_URL = "https://crlseucbcjeqpgrvlnzl.lovable.app";
+
+// Helper function to send email via send-email-notification edge function
+async function sendEmail(to: string, subject: string, template: string, data: any) {
+  try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const response = await fetch(`${supabaseUrl}/functions/v1/send-email-notification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to, subject, template, data }),
+    });
+    if (response.ok) {
+      console.log(`Email sent to ${to}`);
+    }
+  } catch (error) {
+    console.error('Email send error:', error);
+  }
+}
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -72,7 +91,7 @@ serve(async (req) => {
         if (hoursUntil <= 24 && hoursUntil > 23) {
           console.log(`Sending 24h reminder for appointment ${appointment.id}`);
           
-          // Notify client
+          // Notify client with email
           if (appointment.clients?.user_id) {
             await supabase.from('notifications').insert({
               user_id: appointment.clients.user_id,
@@ -82,6 +101,24 @@ serve(async (req) => {
               related_id: appointment.id,
               related_type: 'appointment'
             });
+            
+            // Get client email and send
+            const { data: clientAuth } = await supabase.auth.admin.getUserById(appointment.clients.user_id);
+            if (clientAuth?.user?.email) {
+              await sendEmail(
+                clientAuth.user.email,
+                '📅 Yarın Randevunuz Var!',
+                'appointment_reminder_24h',
+                {
+                  userName: appointment.clients.name,
+                  userType: 'client',
+                  otherPartyName: appointment.lawyers?.name,
+                  appointmentDate: appointment.appointment_date,
+                  appointmentTime: appointment.start_time,
+                  dashboardUrl: `${APP_URL}/client-dashboard`
+                }
+              );
+            }
           }
           
           // Notify lawyer
