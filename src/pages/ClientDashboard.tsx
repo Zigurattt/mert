@@ -24,7 +24,8 @@ import {
   Upload,
   Edit,
   Wallet,
-  MessageSquare
+  MessageSquare,
+  Scale
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -48,11 +49,12 @@ import SessionPaymentModal from "@/components/SessionPaymentModal";
 import ClientMessagesPanel from "@/components/ClientMessagesPanel";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 import { WorkflowDeadlineAlert } from "@/components/WorkflowDeadlineAlert";
+import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
 
 const ClientDashboard = () => {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("case-listings");
+  const [activeTab, setActiveTab] = useState("workflow");
   const [showCancellation, setShowCancellation] = useState<number | null>(null);
   const [showRating, setShowRating] = useState<number | null>(null);
   const [showDateChange, setShowDateChange] = useState<number | null>(null);
@@ -293,7 +295,8 @@ const ClientDashboard = () => {
 
         {/* Main Dashboard Tabs - Hidden on mobile, using sidebar instead */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
-          <TabsList className="grid w-full grid-cols-10 h-auto flex-wrap">
+          <TabsList className="grid w-full grid-cols-11 h-auto flex-wrap">
+            <TabsTrigger value="workflow" className="text-xs">Dava İlerleyişi</TabsTrigger>
             <TabsTrigger value="case-listings" className="text-xs">Dava İlanlarım</TabsTrigger>
             <TabsTrigger value="caseListing" className="text-xs">İlan Oluştur</TabsTrigger>
             <TabsTrigger value="applications" className="text-xs">Başvurular</TabsTrigger>
@@ -305,6 +308,35 @@ const ClientDashboard = () => {
             <TabsTrigger value="search" className="text-xs">Avukat Ara</TabsTrigger>
             <TabsTrigger value="appointments" className="text-xs">Randevularım</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="workflow" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Scale className="h-5 w-5 text-slate-600" />
+                  Dava İlerleyişi
+                </CardTitle>
+                <CardDescription>
+                  Davalarınızın iş akışı sürecini takip edin
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {appointments.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    Henüz dava iş akışı bulunmamaktadır
+                  </div>
+                ) : (
+                  <CaseWorkflowList 
+                    appointments={appointments.map(apt => ({
+                      ...apt,
+                      lawyers: apt.lawyers
+                    }))} 
+                    userType="client" 
+                  />
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           <TabsContent value="case-listings" className="mt-6">
             <CaseListings userType="client" />

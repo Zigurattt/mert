@@ -33,7 +33,7 @@ import { SecureMessaging } from "./SecureMessaging";
 import { VideoCallModal } from "./VideoCallModal";
 import { DocumentPreviewModal } from "./DocumentPreviewModal";
 import { CaseFilesList } from "./lawyer-case-files/CaseFilesList";
-import { CaseWorkflowTimeline } from "./CaseWorkflowTimeline";
+import { CaseWorkflowList } from "./CaseWorkflowTimeline";
 
 interface ClientDetailPanelProps {
   clientId: string;
@@ -418,43 +418,13 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
 
         {/* Workflow Timeline Tab */}
         <TabsContent value="workflow" className="mt-6">
-          <div className="space-y-4">
-            {appointments.length === 0 ? (
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <Scale className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Dava iş akışı için önce bir randevu gereklidir
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              appointments
-                .filter((apt) => apt.workflow_status)
-                .map((apt) => (
-                  <div key={apt.id} className="space-y-2">
-                    <div className="text-sm text-muted-foreground flex items-center gap-2">
-                      <Calendar className="h-4 w-4" />
-                      {format(parseISO(apt.appointment_date), "dd MMMM yyyy", { locale: tr })}
-                    </div>
-                    <CaseWorkflowTimeline 
-                      appointmentId={apt.id} 
-                      userType="lawyer"
-                    />
-                  </div>
-                ))
-            )}
-            {appointments.length > 0 && !appointments.some((apt) => apt.workflow_status) && (
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <Scale className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Henüz aktif bir dava iş akışı bulunmamaktadır
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+          <CaseWorkflowList 
+            appointments={appointments.map(apt => ({
+              ...apt,
+              clients: { name: client.name }
+            }))} 
+            userType="lawyer" 
+          />
         </TabsContent>
 
         {/* Case Files Tab */}
