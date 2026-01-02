@@ -87,7 +87,7 @@ export const DesktopSidebar = ({
     <motion.div
       className={cn(
         "h-full py-4 hidden md:flex md:flex-col bg-trust-blue/90 backdrop-blur-sm border-r border-border w-[300px] flex-shrink-0",
-        open ? "px-4" : "px-2",
+        open ? "px-4" : "px-2 items-center",
         className
       )}
       animate={{
@@ -126,7 +126,8 @@ export const SidebarLink = ({
         type="button"
         onClick={handleClick}
         className={cn(
-          "flex items-center justify-start gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors cursor-pointer",
+          "flex items-center gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors cursor-pointer",
+          open ? "justify-start" : "justify-center",
           className
         )}
       >
@@ -148,7 +149,8 @@ export const SidebarLink = ({
     <NavLink
       to={link.href}
       className={({ isActive }) => cn(
-        "flex items-center justify-start gap-3 group/sidebar py-3 hover:bg-legal-gold/20 rounded-lg px-3 transition-colors",
+        "flex items-center gap-3 group/sidebar py-3 hover:bg-legal-gold/20 rounded-lg px-3 transition-colors",
+        open ? "justify-start" : "justify-center",
         isActive && "bg-legal-gold/30",
         className
       )}
