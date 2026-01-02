@@ -2,12 +2,23 @@ import { cn } from "@/lib/utils";
 import { NavLink } from "react-router-dom";
 import React, { useState, createContext, useContext } from "react";
 import { motion } from "framer-motion";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Links {
   label: string;
   href: string;
   icon: React.JSX.Element | React.ReactNode;
   action?: () => void;
+  isLogout?: boolean;
 }
 
 interface SidebarContextProps {
@@ -111,10 +122,22 @@ export const SidebarLink = ({
   className?: string;
 }) => {
   const { open, animate } = useSidebar();
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   
   const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (link.action) {
+      if (link.isLogout) {
+        setShowLogoutDialog(true);
+      } else {
+        await Promise.resolve(link.action());
+      }
+    }
+  };
+
+  const handleLogoutConfirm = async () => {
+    setShowLogoutDialog(false);
     if (link.action) {
       await Promise.resolve(link.action());
     }
@@ -122,26 +145,47 @@ export const SidebarLink = ({
 
   if (link.action) {
     return (
-      <button
-        type="button"
-        onClick={handleClick}
-        className={cn(
-          "flex items-center gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors cursor-pointer",
-          open ? "justify-start" : "justify-center",
-          className
-        )}
-      >
-        {link.icon}
-        <motion.span
-          animate={{
-            display: animate ? (open ? "inline-block" : "none") : "inline-block",
-            opacity: animate ? (open ? 1 : 0) : 1,
-          }}
-          className="text-white text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
+      <>
+        <button
+          type="button"
+          onClick={handleClick}
+          className={cn(
+            "flex items-center gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors cursor-pointer",
+            open ? "justify-start" : "justify-center",
+            className
+          )}
         >
-          {link.label}
-        </motion.span>
-      </button>
+          {link.icon}
+          <motion.span
+            animate={{
+              display: animate ? (open ? "inline-block" : "none") : "inline-block",
+              opacity: animate ? (open ? 1 : 0) : 1,
+            }}
+            className="text-white text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
+          >
+            {link.label}
+          </motion.span>
+        </button>
+
+        {link.isLogout && (
+          <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Çıkış Yap</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Hesabınızdan çıkış yapmak istediğinizden emin misiniz?
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>İptal</AlertDialogCancel>
+                <AlertDialogAction onClick={handleLogoutConfirm}>
+                  Çıkış Yap
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
+      </>
     );
   }
 
