@@ -112,11 +112,11 @@ export const SidebarLink = ({
 }) => {
   const { open, animate } = useSidebar();
   
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (link.action) {
-      link.action();
+      await Promise.resolve(link.action());
     }
   };
 
