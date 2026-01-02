@@ -282,16 +282,7 @@ const ClientDashboard = () => {
           </Card>
         </div>
 
-        {/* Workflow Status for Active Appointments */}
-        {clientId && appointments.length > 0 && (
-          <div className="mb-6">
-            <ClientAppointmentWorkflow
-              appointments={appointments}
-              clientId={clientId}
-              onRefresh={fetchAppointments}
-            />
-          </div>
-        )}
+        {/* Workflow Status removed - using Dava İlerleyişi tab instead */}
 
         {/* Main Dashboard Tabs - Hidden on mobile, using sidebar instead */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
