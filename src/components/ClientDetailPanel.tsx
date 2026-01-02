@@ -23,7 +23,8 @@ import {
   Trash2,
   Video,
   Eye,
-  FolderOpen
+  FolderOpen,
+  Scale
 } from "lucide-react";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
@@ -32,6 +33,7 @@ import { SecureMessaging } from "./SecureMessaging";
 import { VideoCallModal } from "./VideoCallModal";
 import { DocumentPreviewModal } from "./DocumentPreviewModal";
 import { CaseFilesList } from "./lawyer-case-files/CaseFilesList";
+import { CaseWorkflowTimeline } from "./CaseWorkflowTimeline";
 
 interface ClientDetailPanelProps {
   clientId: string;
@@ -56,6 +58,7 @@ interface Appointment {
   price: number;
   consultation_type: string;
   notes: string | null;
+  workflow_status: string | null;
 }
 
 interface SharedDocument {
@@ -385,8 +388,12 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
       </div>
 
       {/* Main Content */}
-      <Tabs defaultValue="case-files" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+      <Tabs defaultValue="workflow" className="w-full">
+        <TabsList className="grid w-full grid-cols-6">
+          <TabsTrigger value="workflow">
+            <Scale className="h-4 w-4 mr-2" />
+            İlerleyiş
+          </TabsTrigger>
           <TabsTrigger value="case-files">
             <FolderOpen className="h-4 w-4 mr-2" />
             Dosyalar
@@ -408,6 +415,47 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
             Notlar
           </TabsTrigger>
         </TabsList>
+
+        {/* Workflow Timeline Tab */}
+        <TabsContent value="workflow" className="mt-6">
+          <div className="space-y-4">
+            {appointments.length === 0 ? (
+              <Card>
+                <CardContent className="py-8 text-center">
+                  <Scale className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">
+                    Dava iş akışı için önce bir randevu gereklidir
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              appointments
+                .filter((apt) => apt.workflow_status)
+                .map((apt) => (
+                  <div key={apt.id} className="space-y-2">
+                    <div className="text-sm text-muted-foreground flex items-center gap-2">
+                      <Calendar className="h-4 w-4" />
+                      {format(parseISO(apt.appointment_date), "dd MMMM yyyy", { locale: tr })}
+                    </div>
+                    <CaseWorkflowTimeline 
+                      appointmentId={apt.id} 
+                      userType="lawyer"
+                    />
+                  </div>
+                ))
+            )}
+            {appointments.length > 0 && !appointments.some((apt) => apt.workflow_status) && (
+              <Card>
+                <CardContent className="py-8 text-center">
+                  <Scale className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">
+                    Henüz aktif bir dava iş akışı bulunmamaktadır
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
 
         {/* Case Files Tab */}
         <TabsContent value="case-files" className="mt-6">
