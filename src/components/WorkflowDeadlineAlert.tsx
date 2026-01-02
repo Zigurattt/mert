@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Clock, AlertTriangle, Bell, FileText, CreditCard, CheckCircle, User } from 'lucide-react';
+import { X, Clock, AlertTriangle, Bell, FileText, CreditCard, CheckCircle, User, ChevronRight, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +23,7 @@ interface WorkflowAlert {
 
 interface WorkflowDeadlineAlertProps {
   userType: 'client' | 'lawyer';
+  onNavigateToTab?: (tab: string) => void;
 }
 
 const getStatusInfo = (status: string, userType: 'client' | 'lawyer') => {
@@ -101,11 +102,11 @@ const getDeadlineField = (status: string): string | null => {
   return deadlineMap[status] || null;
 };
 
-export const WorkflowDeadlineAlert = ({ userType }: WorkflowDeadlineAlertProps) => {
+export const WorkflowDeadlineAlert = ({ userType, onNavigateToTab }: WorkflowDeadlineAlertProps) => {
   const { user } = useAuth();
   const [alerts, setAlerts] = useState<WorkflowAlert[]>([]);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -179,8 +180,23 @@ export const WorkflowDeadlineAlert = ({ userType }: WorkflowDeadlineAlertProps) 
     }
   };
 
-  const dismissAlert = (appointmentId: string) => {
+  const dismissAlert = (e: React.MouseEvent, appointmentId: string) => {
+    e.stopPropagation();
     setDismissedIds(prev => [...prev, appointmentId]);
+  };
+
+  const handleAlertClick = (alert: WorkflowAlert) => {
+    // Navigate to relevant tab based on workflow status
+    if (onNavigateToTab) {
+      if (alert.workflowStatus === 'awaiting_remaining_payment') {
+        onNavigateToTab('randevular');
+      } else if (['awaiting_documents', 'awaiting_document_correction'].includes(alert.workflowStatus)) {
+        onNavigateToTab('mesajlar');
+      } else {
+        onNavigateToTab('randevular');
+      }
+    }
+    setExpanded(false);
   };
 
   const getRemainingTime = (deadline: string) => {
@@ -207,44 +223,45 @@ export const WorkflowDeadlineAlert = ({ userType }: WorkflowDeadlineAlertProps) 
   });
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        className="fixed top-16 right-2 sm:right-4 z-50 w-[calc(100%-1rem)] sm:w-80 max-w-sm"
-      >
-        {/* Collapsed Header */}
-        {!expanded && (
+    <AnimatePresence mode="wait">
+      {!expanded ? (
+        /* Collapsed - Small pulse icon */
+        <motion.div
+          key="collapsed"
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.5 }}
+          className="fixed top-20 right-4 z-50 cursor-pointer"
+          onClick={() => setExpanded(true)}
+        >
           <motion.div
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            className="cursor-pointer"
-            onClick={() => setExpanded(true)}
+            animate={{ scale: [1, 1.15, 1] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            className={`p-2 rounded-full shadow-lg ${
+              urgentAlerts.length > 0 
+                ? 'bg-red-500' 
+                : myTurnAlerts.length > 0 
+                  ? 'bg-blue-500'
+                  : 'bg-zinc-800'
+            }`}
           >
-            <div className={`p-2.5 rounded-xl bg-zinc-900 border ${urgentAlerts.length > 0 ? 'border-red-500/50' : 'border-zinc-700'} shadow-xl`}>
-              <div className="flex items-center gap-2.5">
-                <div className={`p-1.5 rounded-lg ${urgentAlerts.length > 0 ? 'bg-red-500/20' : 'bg-zinc-800'}`}>
-                  <Bell className={`h-4 w-4 ${urgentAlerts.length > 0 ? 'text-red-400 animate-pulse' : 'text-zinc-400'}`} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-white truncate">
-                    {myTurnAlerts.length > 0 
-                      ? `${myTurnAlerts.length} işlem sizin sıranızda`
-                      : `${alerts.length} aktif işlem`
-                    }
-                  </p>
-                </div>
-                <Badge className="bg-zinc-800 text-zinc-300 text-xs px-1.5 py-0.5 border-0">
-                  {alerts.length}
-                </Badge>
-              </div>
-            </div>
+            <Heart className="h-4 w-4 text-white" fill="currentColor" />
           </motion.div>
-        )}
-
-        {/* Expanded Alerts */}
-        {expanded && (
+          {alerts.length > 0 && (
+            <span className="absolute -top-1 -right-1 h-4 w-4 bg-zinc-900 rounded-full flex items-center justify-center">
+              <span className="text-[10px] text-white font-bold">{alerts.length}</span>
+            </span>
+          )}
+        </motion.div>
+      ) : (
+        /* Expanded Alerts */
+        <motion.div
+          key="expanded"
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: 20 }}
+          className="fixed top-16 right-4 z-50 w-80 max-w-[calc(100vw-2rem)]"
+        >
           <div className="bg-zinc-900 rounded-xl border border-zinc-700 shadow-xl overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-800">
@@ -277,7 +294,8 @@ export const WorkflowDeadlineAlert = ({ userType }: WorkflowDeadlineAlertProps) 
                     initial={{ opacity: 0, x: 10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    className={`px-3 py-2.5 border-b border-zinc-800/50 last:border-0 ${
+                    onClick={() => handleAlertClick(alert)}
+                    className={`px-3 py-2.5 border-b border-zinc-800/50 last:border-0 cursor-pointer hover:bg-zinc-800/50 transition-colors ${
                       remaining.isExpired 
                         ? 'bg-red-950/30' 
                         : remaining.isUrgent 
@@ -339,22 +357,25 @@ export const WorkflowDeadlineAlert = ({ userType }: WorkflowDeadlineAlertProps) 
                         </div>
                       </div>
 
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => dismissAlert(alert.appointmentId)}
-                        className="h-5 w-5 p-0 text-zinc-600 hover:text-white hover:bg-zinc-800 shrink-0"
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <ChevronRight className="h-4 w-4 text-zinc-500" />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => dismissAlert(e, alert.appointmentId)}
+                          className="h-5 w-5 p-0 text-zinc-600 hover:text-white hover:bg-zinc-800"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
                     </div>
                   </motion.div>
                 );
               })}
             </div>
           </div>
-        )}
-      </motion.div>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 };

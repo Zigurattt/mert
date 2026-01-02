@@ -218,7 +218,7 @@ const { user, loading } = useAuth();
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         {/* Workflow Deadline Alert - Always visible */}
-        <WorkflowDeadlineAlert userType="lawyer" />
+        <WorkflowDeadlineAlert userType="lawyer" onNavigateToTab={setActiveTab} />
         <div className="flex min-h-screen w-full">
           <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           <div className="flex-1 flex flex-col w-full min-w-0">
