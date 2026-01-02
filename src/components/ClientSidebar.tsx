@@ -140,7 +140,8 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       label: "Çıkış Yap",
       href: "#",
       icon: <LogOut className="text-white h-5 w-5 flex-shrink-0" />,
-      action: handleSignOut
+      action: handleSignOut,
+      isLogout: true
     },
   ];
 
