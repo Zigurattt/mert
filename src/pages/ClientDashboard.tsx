@@ -189,7 +189,7 @@ const ClientDashboard = () => {
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         {/* Workflow Deadline Alert - Always visible */}
-        <WorkflowDeadlineAlert userType="client" />
+        <WorkflowDeadlineAlert userType="client" onNavigateToTab={setActiveTab} />
         <div className="flex min-h-screen w-full">
           <ClientSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           <div className="flex-1 flex flex-col w-full min-w-0">
