@@ -12,7 +12,8 @@ import {
   CreditCard,
   Briefcase,
   CalendarDays,
-  MessageSquare
+  MessageSquare,
+  Scale
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -51,6 +52,12 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
   };
 
   const links = [
+    {
+      label: "Dava İlerleyişi",
+      href: "#",
+      icon: <Scale className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("workflow")
+    },
     {
       label: "Dava İlanlarım",
       href: "#",

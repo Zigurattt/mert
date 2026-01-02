@@ -1,8 +1,20 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Timeline, TimelineItem } from "@/components/ui/timeline";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { 
   CreditCard, 
   User, 
@@ -11,14 +23,22 @@ import {
   CheckCircle, 
   Scale,
   AlertTriangle,
-  XCircle
+  XCircle,
+  HelpCircle,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  ArrowRight
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { cn } from "@/lib/utils";
 
 interface CaseWorkflowTimelineProps {
   appointmentId: string;
   userType?: "client" | "lawyer";
+  defaultOpen?: boolean;
+  showHeader?: boolean;
 }
 
 interface Appointment {
@@ -32,40 +52,103 @@ interface Appointment {
   admin_approval_deadline: string | null;
   cancellation_reason: string | null;
   penalty_amount: number | null;
+  appointment_date: string;
+  consultation_type: string;
+  price: number;
 }
 
-const WORKFLOW_STEP_CONFIG = {
-  deposit: {
-    title: "Depozito Ödeme",
+interface WorkflowStep {
+  key: string;
+  title: string;
+  description: string;
+  helpText: string;
+  successPath: string;
+  failurePath: string;
+  actionBy: "client" | "lawyer" | "admin";
+  icon: React.ComponentType<{ className?: string }>;
+  redirectPath?: {
+    client?: string;
+    lawyer?: string;
+  };
+}
+
+const WORKFLOW_STEPS: WorkflowStep[] = [
+  {
+    key: "deposit",
+    title: "1. Depozito Ödeme",
     description: "1.000 TL depozito ödenmesi",
+    helpText: "Müvekkil 1.000 TL depozito öder. Ödeme yapılmazsa işlem başlamaz.",
+    successPath: "Ödendi → Avukat Kararı",
+    failurePath: "Ödenmedi → İşlem Başlamaz",
+    actionBy: "client",
     icon: CreditCard,
+    redirectPath: {
+      client: "/musvekkil-dashboard?tab=payments",
+    },
   },
-  lawyer_response: {
-    title: "Avukat Onayı",
-    description: "Avukatın davayı kabul etmesi",
+  {
+    key: "lawyer_response",
+    title: "2. Avukat Kararı (48 saat)",
+    description: "Avukatın davayı kabul veya reddetmesi",
+    helpText: "Avukat 48 saat içinde davayı kabul veya reddeder. Kabul ederse kalan ödeme beklenir. Reddederse depozito iade edilir ve başka avukat aranır. 48 saat cevap yoksa otomatik red + depozito iadesi.",
+    successPath: "Kabul → Kalan Ödeme",
+    failurePath: "Red → Depozito İade + Başka Avukat | 48 saat Cevap Yok → Otomatik Red + Depozito İade",
+    actionBy: "lawyer",
     icon: User,
+    redirectPath: {
+      lawyer: "/avukat-dashboard?tab=appointments",
+    },
   },
-  remaining_payment: {
-    title: "Kalan Ödeme",
+  {
+    key: "remaining_payment",
+    title: "3. Kalan Ödeme (72 saat)",
     description: "Kalan hizmet ücretinin ödenmesi",
+    helpText: "Müvekkil 72 saat içinde kalan tutarı öder. Ödeme yapılırsa avukat belge yükler. 72 saat içinde ödenmezse iptal + depozito %50 kesinti.",
+    successPath: "Ödendi → Belge Yükleme",
+    failurePath: "72 saat Ödenmedi → İptal + Depozito %50 Kesinti",
+    actionBy: "client",
     icon: CreditCard,
+    redirectPath: {
+      client: "/musvekkil-dashboard?tab=payments",
+    },
   },
-  document_upload: {
-    title: "Belge Yükleme",
+  {
+    key: "document_upload",
+    title: "4. Belge Yükleme (5 gün)",
     description: "Avukatın belgeleri yüklemesi",
+    helpText: "Avukat 5 gün içinde zorunlu belgeleri yükler. Yüklenirse admin onayına gider. 5 gün yüklenmezse iptal + müvekkile tam iade + avukata ceza.",
+    successPath: "Yüklendi → Admin Onayı",
+    failurePath: "5 gün Yüklenmedi → İptal + Tam İade + Avukat Ceza",
+    actionBy: "lawyer",
     icon: FileText,
+    redirectPath: {
+      lawyer: "/avukat-dashboard?tab=documents",
+    },
   },
-  admin_approval: {
-    title: "Admin Onayı",
+  {
+    key: "admin_approval",
+    title: "5. Admin Onayı (3 gün)",
     description: "Belgelerin doğrulanması",
+    helpText: "Admin 3 gün içinde belgeleri inceler. Onaylarsa işlem tamamlanır ve ödeme avukata aktarılır. Reddederse avukat 48 saat düzeltme yapar. Düzeltilmezse iptal + tam iade.",
+    successPath: "Onay → ✓ Tamamlandı",
+    failurePath: "Red → Avukat 48 saat Düzeltme | Düzeltilmedi → İptal + Tam İade",
+    actionBy: "admin",
     icon: Shield,
+    redirectPath: {
+      lawyer: "/avukat-dashboard?tab=documents",
+    },
   },
-  completed: {
-    title: "Tamamlandı",
+  {
+    key: "completed",
+    title: "✓ Tamamlandı",
     description: "İş akışı başarıyla tamamlandı",
+    helpText: "Tüm adımlar tamamlandı. Ödeme avukata aktarıldı.",
+    successPath: "",
+    failurePath: "",
+    actionBy: "admin",
     icon: CheckCircle,
   },
-};
+];
 
 const STATUS_TO_STEP_INDEX: Record<string, number> = {
   deposit_pending: 0,
@@ -78,10 +161,19 @@ const STATUS_TO_STEP_INDEX: Record<string, number> = {
   cancelled: -1,
 };
 
-export function CaseWorkflowTimeline({ appointmentId, userType = "client" }: CaseWorkflowTimelineProps) {
+type StepStatus = "completed" | "active" | "pending" | "error";
+
+export function CaseWorkflowTimeline({ 
+  appointmentId, 
+  userType = "client",
+  defaultOpen = true,
+  showHeader = true
+}: CaseWorkflowTimelineProps) {
+  const navigate = useNavigate();
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [workflowHistory, setWorkflowHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
 
   useEffect(() => {
     fetchData();
@@ -93,7 +185,7 @@ export function CaseWorkflowTimeline({ appointmentId, userType = "client" }: Cas
       const [appointmentRes, historyRes] = await Promise.all([
         supabase
           .from("appointments")
-          .select("id, workflow_status, deposit_paid_at, lawyer_response_deadline, remaining_payment_deadline, document_upload_deadline, document_correction_deadline, admin_approval_deadline, cancellation_reason, penalty_amount")
+          .select("id, workflow_status, deposit_paid_at, lawyer_response_deadline, remaining_payment_deadline, document_upload_deadline, document_correction_deadline, admin_approval_deadline, cancellation_reason, penalty_amount, appointment_date, consultation_type, price")
           .eq("id", appointmentId)
           .single(),
         supabase
@@ -131,6 +223,7 @@ export function CaseWorkflowTimeline({ appointmentId, userType = "client" }: Cas
   const workflowStatus = appointment.workflow_status || "deposit_pending";
   const currentStepIndex = STATUS_TO_STEP_INDEX[workflowStatus] ?? 0;
   const isCancelled = workflowStatus === "cancelled";
+  const isCompleted = workflowStatus === "completed";
 
   const getStepTimestamp = (stepKey: string): Date | undefined => {
     const historyEntry = workflowHistory.find((h) => {
@@ -160,62 +253,32 @@ export function CaseWorkflowTimeline({ appointmentId, userType = "client" }: Cas
     }
   };
 
-  const steps = Object.entries(WORKFLOW_STEP_CONFIG).map(([key, config], index) => {
-    const Icon = config.icon;
-    let status: TimelineItem["status"] = "pending";
-    
+  const getStepStatus = (index: number): StepStatus => {
     if (isCancelled) {
-      status = index <= currentStepIndex ? "error" : "pending";
+      return index <= currentStepIndex ? "error" : "pending";
     } else if (index < currentStepIndex) {
-      status = "completed";
+      return "completed";
     } else if (index === currentStepIndex) {
-      status = "active";
+      return "active";
     }
+    return "pending";
+  };
 
-    const timestamp = getStepTimestamp(key);
-    const deadline = getDeadlineForStep(index);
-    const isCurrentStep = index === currentStepIndex && !isCancelled;
+  const handleStepClick = (step: WorkflowStep, index: number) => {
+    if (getStepStatus(index) !== "active") return;
     
-    let content: React.ReactNode = null;
-    if (isCurrentStep && deadline) {
-      const deadlineDate = new Date(deadline);
-      const now = new Date();
-      const hoursRemaining = (deadlineDate.getTime() - now.getTime()) / (1000 * 60 * 60);
-      const isExpired = hoursRemaining <= 0;
-      const isUrgent = hoursRemaining < 24 && !isExpired;
-
-      content = (
-        <div className={`mt-2 p-2 rounded-md text-xs ${
-          isExpired 
-            ? "bg-destructive/10 border border-destructive/20 text-destructive" 
-            : isUrgent 
-              ? "bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400" 
-              : "bg-slate-100 dark:bg-slate-800 text-muted-foreground"
-        }`}>
-          {isExpired ? (
-            <div className="flex items-center gap-1">
-              <AlertTriangle className="h-3 w-3" />
-              <span>Süre doldu!</span>
-            </div>
-          ) : (
-            <span>
-              Kalan süre: {formatDistanceToNow(deadlineDate, { locale: tr })}
-            </span>
-          )}
-        </div>
-      );
+    const redirectPath = step.redirectPath?.[userType];
+    if (redirectPath) {
+      navigate(redirectPath);
     }
+  };
 
-    return {
-      id: key,
-      title: config.title,
-      description: config.description,
-      status,
-      timestamp,
-      icon: <Icon className="h-3 w-3" />,
-      content,
-    } as TimelineItem;
-  });
+  const isMyTurn = (step: WorkflowStep, index: number): boolean => {
+    if (getStepStatus(index) !== "active") return false;
+    if (userType === "client" && step.actionBy === "client") return true;
+    if (userType === "lawyer" && step.actionBy === "lawyer") return true;
+    return false;
+  };
 
   const getStatusBadge = () => {
     const statusLabels: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
@@ -235,80 +298,432 @@ export function CaseWorkflowTimeline({ appointmentId, userType = "client" }: Cas
 
   const progress = isCancelled 
     ? 0 
-    : Math.min(100, ((currentStepIndex) / (steps.length - 1)) * 100);
+    : Math.min(100, ((currentStepIndex) / (WORKFLOW_STEPS.length - 1)) * 100);
+
+  const getStepIconColors = (status: StepStatus) => {
+    switch (status) {
+      case "completed":
+        return "bg-slate-700 text-white border-slate-700";
+      case "active":
+        return "bg-slate-600 text-white border-slate-600 animate-pulse";
+      case "error":
+        return "bg-destructive text-destructive-foreground border-destructive";
+      default:
+        return "bg-muted text-muted-foreground border-muted-foreground/30";
+    }
+  };
+
+  const getConnectorColor = (status: StepStatus) => {
+    switch (status) {
+      case "completed":
+        return "bg-slate-700";
+      case "active":
+        return "bg-slate-500";
+      case "error":
+        return "bg-destructive";
+      default:
+        return "bg-muted-foreground/30";
+    }
+  };
 
   return (
     <Card className="border-slate-200 dark:border-slate-700">
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Scale className="h-5 w-5 text-slate-600 dark:text-slate-400" />
-            Dava İlerleyişi
-          </CardTitle>
-          {getStatusBadge()}
-        </div>
-        <div className="mt-3">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-            <span>İlerleme</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-slate-700 dark:bg-slate-400 transition-all duration-500 rounded-full"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        {/* Cancellation Notice */}
-        {isCancelled && appointment.cancellation_reason && (
-          <div className="mb-4 p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-            <div className="flex items-center gap-2">
-              <XCircle className="h-4 w-4 text-destructive" />
-              <span className="text-sm font-medium text-destructive">İptal Sebebi</span>
-            </div>
-            <p className="text-sm text-muted-foreground mt-1">{appointment.cancellation_reason}</p>
-            {appointment.penalty_amount && appointment.penalty_amount > 0 && (
-              <p className="text-xs text-destructive mt-1">
-                Ceza: {appointment.penalty_amount.toLocaleString("tr-TR")} TL
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Timeline */}
-        <Timeline 
-          items={steps} 
-          variant="compact"
-          showTimestamps={true}
-          timestampPosition="bottom"
-        />
-
-        {/* Workflow History */}
-        {workflowHistory.length > 0 && (
-          <details className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-            <summary className="text-sm text-muted-foreground cursor-pointer hover:text-foreground">
-              İşlem Geçmişi ({workflowHistory.length})
-            </summary>
-            <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
-              {workflowHistory.map((history) => (
-                <div key={history.id} className="text-xs p-2 bg-slate-50 dark:bg-slate-800 rounded">
-                  <div className="flex justify-between">
-                    <span className="font-medium">{history.action}</span>
-                    <span className="text-muted-foreground">
-                      {format(new Date(history.created_at), "dd.MM HH:mm", { locale: tr })}
+      {showHeader && (
+        <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+          <CollapsibleTrigger asChild>
+            <CardHeader className="pb-2 cursor-pointer hover:bg-muted/50 transition-colors rounded-t-lg">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Scale className="h-5 w-5 text-slate-600 dark:text-slate-400" />
+                  Dava İlerleyişi
+                  {isOpen ? (
+                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </CardTitle>
+                <div className="flex items-center gap-2">
+                  {getStatusBadge()}
+                  {!isOpen && (
+                    <span className="text-xs text-muted-foreground">
+                      {Math.round(progress)}%
                     </span>
-                  </div>
-                  {history.reason && (
-                    <p className="text-muted-foreground mt-1">{history.reason}</p>
                   )}
                 </div>
-              ))}
-            </div>
-          </details>
-        )}
-      </CardContent>
+              </div>
+              {isOpen && (
+                <div className="mt-3">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                    <span>İlerleme</span>
+                    <span>{Math.round(progress)}%</span>
+                  </div>
+                  <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-slate-700 dark:bg-slate-400 transition-all duration-500 rounded-full"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+            </CardHeader>
+          </CollapsibleTrigger>
+          
+          <CollapsibleContent>
+            <CardContent className="pt-0">
+              <TimelineContent
+                appointment={appointment}
+                workflowStatus={workflowStatus}
+                currentStepIndex={currentStepIndex}
+                isCancelled={isCancelled}
+                userType={userType}
+                workflowHistory={workflowHistory}
+                getStepStatus={getStepStatus}
+                getStepTimestamp={getStepTimestamp}
+                getDeadlineForStep={getDeadlineForStep}
+                getStepIconColors={getStepIconColors}
+                getConnectorColor={getConnectorColor}
+                handleStepClick={handleStepClick}
+                isMyTurn={isMyTurn}
+              />
+            </CardContent>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+      
+      {!showHeader && (
+        <CardContent>
+          <TimelineContent
+            appointment={appointment}
+            workflowStatus={workflowStatus}
+            currentStepIndex={currentStepIndex}
+            isCancelled={isCancelled}
+            userType={userType}
+            workflowHistory={workflowHistory}
+            getStepStatus={getStepStatus}
+            getStepTimestamp={getStepTimestamp}
+            getDeadlineForStep={getDeadlineForStep}
+            getStepIconColors={getStepIconColors}
+            getConnectorColor={getConnectorColor}
+            handleStepClick={handleStepClick}
+            isMyTurn={isMyTurn}
+          />
+        </CardContent>
+      )}
     </Card>
+  );
+}
+
+interface TimelineContentProps {
+  appointment: Appointment;
+  workflowStatus: string;
+  currentStepIndex: number;
+  isCancelled: boolean;
+  userType: "client" | "lawyer";
+  workflowHistory: any[];
+  getStepStatus: (index: number) => StepStatus;
+  getStepTimestamp: (stepKey: string) => Date | undefined;
+  getDeadlineForStep: (stepIndex: number) => string | null;
+  getStepIconColors: (status: StepStatus) => string;
+  getConnectorColor: (status: StepStatus) => string;
+  handleStepClick: (step: WorkflowStep, index: number) => void;
+  isMyTurn: (step: WorkflowStep, index: number) => boolean;
+}
+
+function TimelineContent({
+  appointment,
+  workflowStatus,
+  currentStepIndex,
+  isCancelled,
+  userType,
+  workflowHistory,
+  getStepStatus,
+  getStepTimestamp,
+  getDeadlineForStep,
+  getStepIconColors,
+  getConnectorColor,
+  handleStepClick,
+  isMyTurn,
+}: TimelineContentProps) {
+  return (
+    <div className="space-y-4">
+      {/* Cancellation Notice */}
+      {isCancelled && appointment.cancellation_reason && (
+        <div className="mb-4 p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+          <div className="flex items-center gap-2">
+            <XCircle className="h-4 w-4 text-destructive" />
+            <span className="text-sm font-medium text-destructive">İptal Sebebi</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-1">{appointment.cancellation_reason}</p>
+          {appointment.penalty_amount && appointment.penalty_amount > 0 && (
+            <p className="text-xs text-destructive mt-1">
+              Ceza: {appointment.penalty_amount.toLocaleString("tr-TR")} TL
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Timeline Steps */}
+      <TooltipProvider>
+        <div className="relative space-y-0">
+          {WORKFLOW_STEPS.map((step, index) => {
+            const status = getStepStatus(index);
+            const Icon = step.icon;
+            const timestamp = getStepTimestamp(step.key);
+            const deadline = getDeadlineForStep(index);
+            const isCurrentStep = index === currentStepIndex && !isCancelled;
+            const isClickable = status === "active" && step.redirectPath?.[userType];
+            const myTurn = isMyTurn(step, index);
+
+            return (
+              <div key={step.key} className="relative">
+                {/* Connector Line */}
+                {index < WORKFLOW_STEPS.length - 1 && (
+                  <div 
+                    className={cn(
+                      "absolute left-[15px] top-[32px] w-0.5 h-[calc(100%-8px)]",
+                      getConnectorColor(status)
+                    )}
+                  />
+                )}
+
+                {/* Step Content */}
+                <div 
+                  className={cn(
+                    "flex items-start gap-3 py-3 px-2 rounded-lg transition-all",
+                    isClickable && "cursor-pointer hover:bg-muted/50",
+                    myTurn && "bg-slate-100 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-600"
+                  )}
+                  onClick={() => isClickable && handleStepClick(step, index)}
+                >
+                  {/* Step Icon */}
+                  <div className={cn(
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2",
+                    getStepIconColors(status)
+                  )}>
+                    <Icon className="h-4 w-4" />
+                  </div>
+
+                  {/* Step Details */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h4 className={cn(
+                        "font-medium text-sm",
+                        status === "pending" && "text-muted-foreground",
+                        status === "completed" && "text-slate-700 dark:text-slate-300",
+                        status === "active" && "text-slate-900 dark:text-slate-100",
+                        status === "error" && "text-destructive"
+                      )}>
+                        {step.title}
+                      </h4>
+                      
+                      {/* Help Icon with Tooltip */}
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <HelpCircle className="h-4 w-4 text-muted-foreground cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-xs p-3" side="right">
+                          <p className="text-sm mb-2">{step.helpText}</p>
+                          {step.successPath && (
+                            <div className="text-xs space-y-1">
+                              <p className="text-green-600 dark:text-green-400">
+                                ✓ {step.successPath}
+                              </p>
+                              {step.failurePath && (
+                                <p className="text-red-600 dark:text-red-400">
+                                  ✗ {step.failurePath}
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        </TooltipContent>
+                      </Tooltip>
+
+                      {/* My Turn Badge */}
+                      {myTurn && (
+                        <Badge variant="default" className="bg-slate-700 text-xs">
+                          Sıra Sizde
+                        </Badge>
+                      )}
+
+                      {/* Action By Badge */}
+                      <span className={cn(
+                        "text-xs px-1.5 py-0.5 rounded",
+                        step.actionBy === "client" && "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+                        step.actionBy === "lawyer" && "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+                        step.actionBy === "admin" && "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300"
+                      )}>
+                        {step.actionBy === "client" ? "Müvekkil" : step.actionBy === "lawyer" ? "Avukat" : "Admin"}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {step.description}
+                    </p>
+
+                    {/* Timestamp */}
+                    {timestamp && status === "completed" && (
+                      <p className="text-xs text-slate-500 mt-1">
+                        ✓ {format(timestamp, "dd MMM yyyy HH:mm", { locale: tr })}
+                      </p>
+                    )}
+
+                    {/* Deadline for Active Step */}
+                    {isCurrentStep && deadline && (
+                      <DeadlineDisplay deadline={deadline} />
+                    )}
+
+                    {/* Click to Action Hint */}
+                    {isClickable && myTurn && (
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="p-0 h-auto text-xs text-slate-600 mt-1"
+                      >
+                        İşlem yapmak için tıklayın <ArrowRight className="h-3 w-3 ml-1" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </TooltipProvider>
+
+      {/* Workflow History */}
+      {workflowHistory.length > 0 && (
+        <details className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+          <summary className="text-sm text-muted-foreground cursor-pointer hover:text-foreground">
+            İşlem Geçmişi ({workflowHistory.length})
+          </summary>
+          <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
+            {workflowHistory.map((history) => (
+              <div key={history.id} className="text-xs p-2 bg-slate-50 dark:bg-slate-800 rounded">
+                <div className="flex justify-between">
+                  <span className="font-medium">{history.action}</span>
+                  <span className="text-muted-foreground">
+                    {format(new Date(history.created_at), "dd.MM HH:mm", { locale: tr })}
+                  </span>
+                </div>
+                {history.reason && (
+                  <p className="text-muted-foreground mt-1">{history.reason}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function DeadlineDisplay({ deadline }: { deadline: string }) {
+  const deadlineDate = new Date(deadline);
+  const now = new Date();
+  const hoursRemaining = (deadlineDate.getTime() - now.getTime()) / (1000 * 60 * 60);
+  const isExpired = hoursRemaining <= 0;
+  const isUrgent = hoursRemaining < 24 && !isExpired;
+
+  return (
+    <div className={cn(
+      "mt-2 p-2 rounded-md text-xs flex items-center gap-1",
+      isExpired 
+        ? "bg-destructive/10 border border-destructive/20 text-destructive" 
+        : isUrgent 
+          ? "bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400" 
+          : "bg-slate-100 dark:bg-slate-800 text-muted-foreground"
+    )}>
+      {isExpired ? (
+        <>
+          <AlertTriangle className="h-3 w-3" />
+          <span>Süre doldu!</span>
+        </>
+      ) : (
+        <>
+          <Clock className="h-3 w-3" />
+          <span>
+            Kalan süre: {formatDistanceToNow(deadlineDate, { locale: tr })}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Component to display all case workflows with collapsible behavior
+export function CaseWorkflowList({ 
+  appointments,
+  userType = "client"
+}: { 
+  appointments: Array<{
+    id: string;
+    workflow_status: string | null;
+    appointment_date: string;
+    status: string;
+    lawyers?: { name: string; specialization: string };
+    clients?: { name: string };
+  }>;
+  userType?: "client" | "lawyer";
+}) {
+  // Sort: active first, then by date descending
+  const sortedAppointments = [...appointments]
+    .filter(apt => apt.workflow_status)
+    .sort((a, b) => {
+      const aActive = a.workflow_status !== "completed" && a.workflow_status !== "cancelled" && a.workflow_status !== "deposit_pending";
+      const bActive = b.workflow_status !== "completed" && b.workflow_status !== "cancelled" && b.workflow_status !== "deposit_pending";
+      
+      if (aActive && !bActive) return -1;
+      if (!aActive && bActive) return 1;
+      
+      return new Date(b.appointment_date).getTime() - new Date(a.appointment_date).getTime();
+    });
+
+  if (sortedAppointments.length === 0) {
+    return (
+      <Card>
+        <CardContent className="py-8 text-center">
+          <Scale className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+          <p className="text-muted-foreground">
+            Henüz dava iş akışı bulunmamaktadır
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {sortedAppointments.map((apt, index) => {
+        const isActive = apt.workflow_status !== "completed" && 
+                         apt.workflow_status !== "cancelled" && 
+                         apt.workflow_status !== "deposit_pending";
+        const isFirst = index === 0;
+        
+        return (
+          <div key={apt.id} className="space-y-2">
+            <div className="text-sm text-muted-foreground flex items-center gap-2 px-1">
+              {userType === "client" && apt.lawyers && (
+                <span className="font-medium text-foreground">Av. {apt.lawyers.name}</span>
+              )}
+              {userType === "lawyer" && apt.clients && (
+                <span className="font-medium text-foreground">{apt.clients.name}</span>
+              )}
+              <span>•</span>
+              <span>{format(new Date(apt.appointment_date), "dd MMM yyyy", { locale: tr })}</span>
+              {isActive && (
+                <Badge variant="outline" className="text-xs bg-slate-100">
+                  Aktif
+                </Badge>
+              )}
+            </div>
+            <CaseWorkflowTimeline 
+              appointmentId={apt.id} 
+              userType={userType}
+              defaultOpen={isActive || isFirst}
+            />
+          </div>
+        );
+      })}
+    </div>
   );
 }
