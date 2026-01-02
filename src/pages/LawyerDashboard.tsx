@@ -29,7 +29,7 @@ import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
-import { WorkflowDeadlineAlert } from "@/components/WorkflowDeadlineAlert";
+
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -217,8 +217,6 @@ const { user, loading } = useAuth();
     <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
-        {/* Workflow Deadline Alert - Always visible */}
-        <WorkflowDeadlineAlert userType="lawyer" onNavigateToTab={setActiveTab} />
         <div className="flex min-h-screen w-full">
           <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           <div className="flex-1 flex flex-col w-full min-w-0">

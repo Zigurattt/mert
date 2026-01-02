@@ -9,13 +9,13 @@ import { Bell } from "lucide-react";
  *
  * Button with a badge count, ideal for notifications, messages, cart items, or tasks.
  * Shows an icon (default: Bell) with optional badge count.
+ * Dark background with light icon (koyu arkaplan, beyaz çizgiler)
  */
 
 interface NotificationButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   count?: number;
   icon?: React.ReactNode;
   size?: "sm" | "md" | "lg";
-  variant?: "default" | "ghost" | "outline";
 }
 
 const sizeConfig = {
@@ -28,7 +28,6 @@ export function NotificationButton({
   count, 
   icon, 
   size = "md", 
-  variant = "ghost",
   className, 
   ...props 
 }: NotificationButtonProps) {
@@ -36,18 +35,23 @@ export function NotificationButton({
 
   return (
     <Button 
-      variant={variant}
-      className={cn("relative inline-flex items-center justify-center rounded-full", s.padding, className)} 
+      variant="ghost"
+      className={cn(
+        "relative inline-flex items-center justify-center rounded-full",
+        "bg-foreground text-background hover:bg-foreground/90",
+        s.padding, 
+        className
+      )} 
       {...props}
     >
-      {/* Icon */}
-      {icon ?? <Bell className={cn(s.icon)} />}
+      {/* Icon - white/light lines on dark background */}
+      {icon ?? <Bell className={cn(s.icon, "stroke-[2.5]")} />}
 
       {/* Badge */}
       {count !== undefined && count > 0 && (
         <span className="absolute -top-1 -right-1">
-          <Badge className={cn(s.badge, "p-1 bg-destructive text-destructive-foreground")}>
-            {count > 99 ? "99+" : count}
+          <Badge className={cn(s.badge, "p-1 bg-destructive text-destructive-foreground border-0")}>
+            {count > 9 ? '9+' : count}
           </Badge>
         </span>
       )}
