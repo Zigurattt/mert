@@ -11,22 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { 
-  Search, 
-  Calendar, 
-  User, 
-  Star,
-  Clock,
-  CheckCircle,
-  XCircle,
-  Video,
-  CreditCard,
-  Upload,
-  Edit,
-  Wallet,
-  MessageSquare,
-  Scale
-} from "lucide-react";
+import { Search, Calendar, User, Star, Clock, CheckCircle, XCircle, Video, CreditCard, Upload, Edit, Wallet, MessageSquare, Scale } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -50,10 +35,14 @@ import ClientMessagesPanel from "@/components/ClientMessagesPanel";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 import { WorkflowDeadlineAlert } from "@/components/WorkflowDeadlineAlert";
 import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
-
 const ClientDashboard = () => {
-  const { user, loading: authLoading } = useAuth();
-  const { toast } = useToast();
+  const {
+    user,
+    loading: authLoading
+  } = useAuth();
+  const {
+    toast
+  } = useToast();
   const [activeTab, setActiveTab] = useState("workflow");
   const [showCancellation, setShowCancellation] = useState<number | null>(null);
   const [showRating, setShowRating] = useState<number | null>(null);
@@ -66,47 +55,39 @@ const ClientDashboard = () => {
   const [clientBalance, setClientBalance] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingAppointments, setIsLoadingAppointments] = useState(false);
-
   const fetchClientProfile = async () => {
     setIsLoading(true);
     try {
       // Try to get existing client profile
-      let { data, error } = await supabase
-        .from('clients')
-        .select('id, name')
-        .eq('user_id', user?.id)
-        .maybeSingle();
+      let {
+        data,
+        error
+      } = await supabase.from('clients').select('id, name').eq('user_id', user?.id).maybeSingle();
 
       // If no client profile exists, create one
       if (!data && user) {
         const userName = user.user_metadata?.name || user.email?.split('@')[0] || 'Müvekkil';
-        const { data: newClient, error: createError } = await supabase
-          .from('clients')
-          .insert({
-            user_id: user.id,
-            name: userName,
-            email: user.email || '',
-            phone: user.user_metadata?.phone || null
-          })
-          .select('id, name')
-          .single();
-
+        const {
+          data: newClient,
+          error: createError
+        } = await supabase.from('clients').insert({
+          user_id: user.id,
+          name: userName,
+          email: user.email || '',
+          phone: user.user_metadata?.phone || null
+        }).select('id, name').single();
         if (!createError && newClient) {
           data = newClient;
         }
       }
-
       if (data) {
         setClientId(data.id);
         setClientName(data.name);
-        
+
         // Fetch balance
-        const { data: balanceData } = await supabase
-          .from('client_balances')
-          .select('balance')
-          .eq('client_id', data.id)
-          .single();
-        
+        const {
+          data: balanceData
+        } = await supabase.from('client_balances').select('balance').eq('client_id', data.id).single();
         if (balanceData) {
           setClientBalance(Number(balanceData.balance) || 0);
         }
@@ -117,43 +98,41 @@ const ClientDashboard = () => {
       setIsLoading(false);
     }
   };
-
   const fetchAppointments = async () => {
     setIsLoadingAppointments(true);
     try {
-      const { data, error } = await supabase
-        .from('appointments')
-        .select(`
+      const {
+        data,
+        error
+      } = await supabase.from('appointments').select(`
           *,
           lawyers (
             name,
             specialization
           )
-        `)
-        .eq('client_id', clientId)
-        .order('appointment_date', { ascending: false })
-        .order('start_time', { ascending: false });
-
+        `).eq('client_id', clientId).order('appointment_date', {
+        ascending: false
+      }).order('start_time', {
+        ascending: false
+      });
       if (error) throw error;
-      setAppointments((data as any) || []);
+      setAppointments(data as any || []);
     } catch (error) {
       console.error('Error fetching appointments:', error);
       toast({
         title: "Hata",
         description: "Randevular yüklenirken bir hata oluştu.",
-        variant: "destructive",
+        variant: "destructive"
       });
     } finally {
       setIsLoadingAppointments(false);
     }
   };
-
   useEffect(() => {
     if (user) {
       fetchClientProfile();
     }
   }, [user]);
-
   useEffect(() => {
     if (clientId) {
       fetchAppointments();
@@ -169,8 +148,6 @@ const ClientDashboard = () => {
   if (!authLoading && user && user.user_metadata?.user_type === 'lawyer') {
     return <Navigate to="/avukat-dashboard" replace />;
   }
-
-
   const mockData = {
     profile: {
       name: clientName || "Müvekkil",
@@ -178,35 +155,37 @@ const ClientDashboard = () => {
       phone: "+90 555 123 4567",
       avatar: ""
     },
-    recentSearches: [
-      "Boşanma Avukatı - İstanbul",
-      "Ceza Avukatı - Ankara",
-      "İş Hukuku - İzmir"
-    ]
+    recentSearches: ["Boşanma Avukatı - İstanbul", "Ceza Avukatı - Ankara", "İş Hukuku - İzmir"]
   };
-
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending": return "bg-yellow-500";
-      case "confirmed": return "bg-blue-500";
-      case "completed": return "bg-green-500";
-      case "cancelled": return "bg-red-500";
-      default: return "bg-gray-500";
+      case "pending":
+        return "bg-yellow-500";
+      case "confirmed":
+        return "bg-blue-500";
+      case "completed":
+        return "bg-green-500";
+      case "cancelled":
+        return "bg-red-500";
+      default:
+        return "bg-gray-500";
     }
   };
-
   const getStatusText = (status: string) => {
     switch (status) {
-      case "pending": return "Bekliyor";
-      case "confirmed": return "Onaylandı";
-      case "completed": return "Tamamlandı";
-      case "cancelled": return "İptal";
-      default: return "Bilinmiyor";
+      case "pending":
+        return "Bekliyor";
+      case "confirmed":
+        return "Onaylandı";
+      case "completed":
+        return "Tamamlandı";
+      case "cancelled":
+        return "İptal";
+      default:
+        return "Bilinmiyor";
     }
   };
-
-  return (
-    <MeshGradientBackground className="min-h-screen">
+  return <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
         {/* Workflow Deadline Alert - Always visible */}
@@ -217,9 +196,7 @@ const ClientDashboard = () => {
             <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 flex-1 max-w-full">
         {/* Dashboard Header */}
         <div className="mb-6 md:mb-8 text-center md:text-left">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
-            Müvekkil Dashboard
-          </h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Müvekkil Paneli</h1>
           <p className="text-sm sm:text-base text-muted-foreground">
             Hoş geldiniz, {mockData.profile.name}
           </p>
@@ -312,19 +289,12 @@ const ClientDashboard = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {appointments.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
+                {appointments.length === 0 ? <div className="text-center py-8 text-muted-foreground">
                     Henüz dava iş akışı bulunmamaktadır
-                  </div>
-                ) : (
-                  <CaseWorkflowList 
-                    appointments={appointments.map(apt => ({
+                  </div> : <CaseWorkflowList appointments={appointments.map(apt => ({
                       ...apt,
                       lawyers: apt.lawyers
-                    }))} 
-                    userType="client" 
-                  />
-                )}
+                    }))} userType="client" />}
               </CardContent>
             </Card>
           </TabsContent>
@@ -346,9 +316,7 @@ const ClientDashboard = () => {
           </TabsContent>
 
           <TabsContent value="messages" className="mt-6">
-            {clientId && (
-              <ClientMessagesPanel clientId={clientId} clientName={clientName} />
-            )}
+            {clientId && <ClientMessagesPanel clientId={clientId} clientName={clientName} />}
           </TabsContent>
 
           <TabsContent value="notifications" className="mt-6">
@@ -376,10 +344,7 @@ const ClientDashboard = () => {
                 <CardContent>
                   <SearchForm />
                   <div className="mt-6">
-                    <Button 
-                      onClick={() => window.location.href = '/avukat-ara'}
-                      className="w-full"
-                    >
+                    <Button onClick={() => window.location.href = '/avukat-ara'} className="w-full">
                       Gelişmiş Avukat Arama ve Randevu Alma
                     </Button>
                   </div>
@@ -396,8 +361,7 @@ const ClientDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {mockData.recentSearches.map((search, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+                    {mockData.recentSearches.map((search, index) => <div key={index} className="flex items-center justify-between p-3 bg-secondary rounded-lg">
                         <div className="flex items-center space-x-3">
                           <Search className="w-4 h-4 text-muted-foreground" />
                           <span className="text-sm">{search}</span>
@@ -405,8 +369,7 @@ const ClientDashboard = () => {
                         <Button variant="ghost" size="sm">
                           Tekrar Ara
                         </Button>
-                      </div>
-                    ))}
+                      </div>)}
                   </div>
                 </CardContent>
               </Card>
@@ -423,19 +386,13 @@ const ClientDashboard = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {isLoadingAppointments ? (
-                    <>
+                  {isLoadingAppointments ? <>
                       <AppointmentCardSkeleton />
                       <AppointmentCardSkeleton />
                       <AppointmentCardSkeleton />
-                    </>
-                  ) : appointments.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">
+                    </> : appointments.length === 0 ? <div className="text-center py-8 text-muted-foreground">
                       Henüz randevunuz bulunmamaktadır.
-                    </div>
-                  ) : (
-                    appointments.map((appointment) => (
-                      <div key={appointment.id} className="p-4 border rounded-lg hover:shadow-md transition-shadow duration-200 group">
+                    </div> : appointments.map(appointment => <div key={appointment.id} className="p-4 border rounded-lg hover:shadow-md transition-shadow duration-200 group">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <Avatar className="w-12 h-12 ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all">
@@ -469,78 +426,40 @@ const ClientDashboard = () => {
 
                       <div className="flex items-center justify-between mt-4">
                         <div className="flex items-center space-x-2">
-                          {appointment.status === "completed" && appointment.rating && (
-                            <div className="flex items-center space-x-1">
+                          {appointment.status === "completed" && appointment.rating && <div className="flex items-center space-x-1">
                               <span className="text-sm text-muted-foreground">Değerlendirme:</span>
                               <div className="flex">
-                                {[...Array(5)].map((_, i) => (
-                                  <Star
-                                    key={i}
-                                    className={`w-4 h-4 ${
-                                      i < appointment.rating! ? "text-yellow-400 fill-current" : "text-gray-300"
-                                    }`}
-                                  />
-                                ))}
+                                {[...Array(5)].map((_, i) => <Star key={i} className={`w-4 h-4 ${i < appointment.rating! ? "text-yellow-400 fill-current" : "text-gray-300"}`} />)}
                               </div>
-                            </div>
-                          )}
+                            </div>}
                         </div>
                         
                         <div className="flex flex-wrap gap-2">
-                          {appointment.status === "completed" && !appointment.rating && (
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              onClick={() => setShowRating(appointment.id)}
-                            >
+                          {appointment.status === "completed" && !appointment.rating && <Button size="sm" variant="outline" onClick={() => setShowRating(appointment.id)}>
                               <Star className="w-4 h-4 mr-1" />
                               Değerlendir
-                            </Button>
-                          )}
-                          {appointment.status === "confirmed" && (
-                            <>
-                              <Button 
-                                size="sm" 
-                                className="bg-green-600 hover:bg-green-700"
-                                onClick={() => window.open(appointment.meetingUrl, '_blank')}
-                              >
+                            </Button>}
+                          {appointment.status === "confirmed" && <>
+                              <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => window.open(appointment.meetingUrl, '_blank')}>
                                 <Video className="w-4 h-4 mr-1" />
                                 Video Bağlantı
                               </Button>
-                              <Button 
-                                size="sm" 
-                                variant="outline"
-                                onClick={() => setShowDateChange(appointment.id)}
-                              >
+                              <Button size="sm" variant="outline" onClick={() => setShowDateChange(appointment.id)}>
                                 <Calendar className="w-4 h-4 mr-1" />
                                 Tarih Değiştir
                               </Button>
-                              {appointment.cancellationRight && (
-                                <Button 
-                                  size="sm" 
-                                  variant="destructive"
-                                  onClick={() => setShowCancellation(appointment.id)}
-                                >
+                              {appointment.cancellationRight && <Button size="sm" variant="destructive" onClick={() => setShowCancellation(appointment.id)}>
                                   <XCircle className="w-4 h-4 mr-1" />
                                   İptal Et
-                                </Button>
-                              )}
-                            </>
-                          )}
-                          {appointment.status === "confirmed" && (
-                            <Button 
-                              size="sm" 
-                              className="bg-blue-600 hover:bg-blue-700"
-                            >
+                                </Button>}
+                            </>}
+                          {appointment.status === "confirmed" && <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
                               <CreditCard className="w-4 h-4 mr-1" />
                               Ödeme Detayları
-                            </Button>
-                          )}
+                            </Button>}
                         </div>
                       </div>
-                    </div>
-                  ))
-                  )}
+                    </div>)}
                 </div>
               </CardContent>
             </Card>
@@ -557,34 +476,19 @@ const ClientDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {isLoadingAppointments ? (
-                      <>
+                    {isLoadingAppointments ? <>
                         <AppointmentCardSkeleton />
                         <AppointmentCardSkeleton />
-                      </>
-                    ) : appointments.filter(app => app.consultation_type === 'online' && app.meet_link).length === 0 ? (
-                      <div className="text-center py-8 text-muted-foreground">
+                      </> : appointments.filter(app => app.consultation_type === 'online' && app.meet_link).length === 0 ? <div className="text-center py-8 text-muted-foreground">
                         Henüz online toplantınız bulunmamaktadır.
-                      </div>
-                    ) : (
-                      appointments.filter(app => app.consultation_type === 'online' && app.meet_link).map((appointment) => (
-                      <div key={appointment.id}>
-                        <VideoMeetingLink
-                          appointmentId={appointment.id}
-                          meetingUrl={appointment.meet_link}
-                          appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', { locale: tr })}
-                          appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
-                          lawyerName={appointment.lawyers?.name || 'Avukat'}
-                          displayName={clientName}
-                          userRole="client"
-                          status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any}
-                        />
+                      </div> : appointments.filter(app => app.consultation_type === 'online' && app.meet_link).map(appointment => <div key={appointment.id}>
+                        <VideoMeetingLink appointmentId={appointment.id} meetingUrl={appointment.meet_link} appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', {
+                            locale: tr
+                          })} appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`} lawyerName={appointment.lawyers?.name || 'Avukat'} displayName={clientName} userRole="client" status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any} />
                         <div className="mt-4">
                           <SecureMessaging appointmentId={appointment.id} />
                         </div>
-                      </div>
-                    ))
-                    )}
+                      </div>)}
                   </div>
                 </CardContent>
               </Card>
@@ -663,74 +567,46 @@ const ClientDashboard = () => {
       </div>
 
       {/* Modals */}
-      {showCancellation && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      {showCancellation && <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           {(() => {
-            const appointment = appointments.find(a => a.id === showCancellation);
-            return appointment ? (
-              <AppointmentCancellation
-                appointmentId={String(showCancellation)}
-                lawyerName={appointment.lawyers?.name || ""}
-                lawyerId={appointment.lawyer_id}
-                clientName={clientName}
-                clientEmail={user?.email || ""}
-                appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', { locale: tr })}
-                appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`}
-                onCancel={() => {
-                  fetchAppointments();
-                }}
-                onClose={() => setShowCancellation(null)}
-              />
-            ) : null;
-          })()}
-        </div>
-      )}
+        const appointment = appointments.find(a => a.id === showCancellation);
+        return appointment ? <AppointmentCancellation appointmentId={String(showCancellation)} lawyerName={appointment.lawyers?.name || ""} lawyerId={appointment.lawyer_id} clientName={clientName} clientEmail={user?.email || ""} appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', {
+          locale: tr
+        })} appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`} onCancel={() => {
+          fetchAppointments();
+        }} onClose={() => setShowCancellation(null)} /> : null;
+      })()}
+        </div>}
 
-      {showRating && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <AppointmentRating
-            appointmentId={showRating}
-            lawyerName={appointments.find(a => a.id === showRating)?.lawyers?.name || ""}
-            onSubmit={(rating, comment) => {
-              // Handle rating submission
-              console.log("Rating submitted:", { rating, comment });
-            }}
-            onClose={() => setShowRating(null)}
-          />
-        </div>
-      )}
+      {showRating && <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <AppointmentRating appointmentId={showRating} lawyerName={appointments.find(a => a.id === showRating)?.lawyers?.name || ""} onSubmit={(rating, comment) => {
+        // Handle rating submission
+        console.log("Rating submitted:", {
+          rating,
+          comment
+        });
+      }} onClose={() => setShowRating(null)} />
+        </div>}
 
-      {showDateChange && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <DateChangeRequest
-            appointmentId={showDateChange}
-            currentDate={appointments.find(a => a.id === showDateChange) ? format(parseISO(appointments.find(a => a.id === showDateChange)!.appointment_date), 'dd MMMM yyyy', { locale: tr }) : ""}
-            currentTime={appointments.find(a => a.id === showDateChange)?.start_time.slice(0, 5) || ""}
-            lawyerName={appointments.find(a => a.id === showDateChange)?.lawyers?.name || ""}
-            onSubmit={(newDate, newTime) => {
-              // Handle date change request
-              console.log("Date change requested:", { newDate, newTime });
-            }}
-            onClose={() => setShowDateChange(null)}
-          />
-        </div>
-      )}
+      {showDateChange && <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <DateChangeRequest appointmentId={showDateChange} currentDate={appointments.find(a => a.id === showDateChange) ? format(parseISO(appointments.find(a => a.id === showDateChange)!.appointment_date), 'dd MMMM yyyy', {
+        locale: tr
+      }) : ""} currentTime={appointments.find(a => a.id === showDateChange)?.start_time.slice(0, 5) || ""} lawyerName={appointments.find(a => a.id === showDateChange)?.lawyers?.name || ""} onSubmit={(newDate, newTime) => {
+        // Handle date change request
+        console.log("Date change requested:", {
+          newDate,
+          newTime
+        });
+      }} onClose={() => setShowDateChange(null)} />
+        </div>}
 
-      {showPayment && selectedAppointment && (
-        <PaymentModal
-          appointmentDetails={selectedAppointment}
-          onPaymentSuccess={() => {
-            setShowPayment(false);
-            setSelectedAppointment(null);
-          }}
-          onClose={() => {
-            setShowPayment(false);
-            setSelectedAppointment(null);
-          }}
-        />
-      )}
-    </MeshGradientBackground>
-  );
+      {showPayment && selectedAppointment && <PaymentModal appointmentDetails={selectedAppointment} onPaymentSuccess={() => {
+      setShowPayment(false);
+      setSelectedAppointment(null);
+    }} onClose={() => {
+      setShowPayment(false);
+      setSelectedAppointment(null);
+    }} />}
+    </MeshGradientBackground>;
 };
-
 export default ClientDashboard;
