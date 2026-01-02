@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Bell, Check, MessageSquare, Calendar, FileText, AlertTriangle, CreditCard, User } from "lucide-react";
+import { Bell, Check, MessageSquare, Calendar, FileText, AlertTriangle, CreditCard, User, Clock, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -7,10 +7,11 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, differenceInHours, differenceInDays } from "date-fns";
 import { tr } from "date-fns/locale";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { NotificationButton } from "@/components/ui/notification-button";
 import {
   Popover,
   PopoverContent,
@@ -28,6 +29,22 @@ interface Notification {
   related_type?: string;
 }
 
+interface WorkflowAlert {
+  id: string;
+  appointmentId: string;
+  workflowStatus: string;
+  deadline: string;
+  action: string;
+  actionDescription: string;
+  isMyTurn: boolean;
+  otherPartyName: string;
+  consultationType: string;
+  price: number;
+  isUrgent: boolean;
+  isExpired: boolean;
+  remainingText: string;
+}
+
 const getNotificationIcon = (type: string) => {
   switch (type) {
     case 'message':
@@ -35,6 +52,7 @@ const getNotificationIcon = (type: string) => {
       return <MessageSquare className="h-4 w-4 text-blue-500" />;
     case 'deadline':
     case 'case_deadline':
+    case 'workflow':
       return <Calendar className="h-4 w-4 text-orange-500" />;
     case 'application':
     case 'application_received':
@@ -59,6 +77,7 @@ const getNotificationColor = (type: string) => {
       return 'bg-blue-500/10 border-blue-500/20';
     case 'deadline':
     case 'case_deadline':
+    case 'workflow':
       return 'bg-orange-500/10 border-orange-500/20';
     case 'application':
     case 'application_received':
@@ -74,6 +93,97 @@ const getNotificationColor = (type: string) => {
     default:
       return 'bg-muted';
   }
+};
+
+const getStatusInfo = (status: string, userType: 'client' | 'lawyer') => {
+  const statusMap: Record<string, { 
+    clientAction: string; 
+    lawyerAction: string; 
+    clientDesc: string; 
+    lawyerDesc: string;
+    icon: React.ReactNode;
+    color: string;
+  }> = {
+    'awaiting_lawyer_response': {
+      clientAction: 'Avukat yanıtı bekleniyor',
+      lawyerAction: 'Randevuyu onaylayın veya reddedin',
+      clientDesc: 'Avukatınız randevu talebinizi değerlendiriyor',
+      lawyerDesc: 'Müvekkil depozito ödedi, lütfen randevuyu onaylayın veya reddedin',
+      icon: <User className="h-4 w-4" />,
+      color: 'text-blue-500'
+    },
+    'awaiting_remaining_payment': {
+      clientAction: 'Kalan ödemeyi yapın',
+      lawyerAction: 'Müvekkil ödemesi bekleniyor',
+      clientDesc: 'Avukat randevuyu onayladı, lütfen kalan tutarı ödeyin',
+      lawyerDesc: 'Müvekkiliniz kalan ödemeyi yapması bekleniyor',
+      icon: <CreditCard className="h-4 w-4" />,
+      color: 'text-green-500'
+    },
+    'awaiting_documents': {
+      clientAction: 'Avukat belge yüklemesi bekleniyor',
+      lawyerAction: 'Zorunlu belgeleri yükleyin',
+      clientDesc: 'Avukatınız UYAP belgelerini yüklemesi bekleniyor',
+      lawyerDesc: 'Vekalet, Tensip Tutanağı ve Taraf Bilgileri belgelerini yükleyin',
+      icon: <FileText className="h-4 w-4" />,
+      color: 'text-orange-500'
+    },
+    'awaiting_admin_approval': {
+      clientAction: 'Admin onayı bekleniyor',
+      lawyerAction: 'Admin onayı bekleniyor',
+      clientDesc: 'Belgeler admin tarafından inceleniyor',
+      lawyerDesc: 'Yüklediğiniz belgeler admin tarafından doğrulanıyor',
+      icon: <Clock className="h-4 w-4" />,
+      color: 'text-purple-500'
+    },
+    'awaiting_document_correction': {
+      clientAction: 'Avukat belge düzeltmesi bekleniyor',
+      lawyerAction: 'Belgeleri düzeltin ve tekrar yükleyin',
+      clientDesc: 'Admin bazı belgeleri reddetti, avukat düzeltmesi bekleniyor',
+      lawyerDesc: 'Bazı belgeler reddedildi, lütfen düzeltip tekrar yükleyin',
+      icon: <AlertTriangle className="h-4 w-4" />,
+      color: 'text-red-500'
+    },
+  };
+
+  const info = statusMap[status];
+  if (!info) return null;
+
+  return {
+    action: userType === 'client' ? info.clientAction : info.lawyerAction,
+    description: userType === 'client' ? info.clientDesc : info.lawyerDesc,
+    icon: info.icon,
+    color: info.color,
+    isMyTurn: userType === 'client' 
+      ? status === 'awaiting_remaining_payment'
+      : ['awaiting_lawyer_response', 'awaiting_documents', 'awaiting_document_correction'].includes(status)
+  };
+};
+
+const getDeadlineField = (status: string): string | null => {
+  const deadlineMap: Record<string, string> = {
+    'awaiting_lawyer_response': 'lawyer_response_deadline',
+    'awaiting_remaining_payment': 'remaining_payment_deadline',
+    'awaiting_documents': 'document_upload_deadline',
+    'awaiting_admin_approval': 'admin_approval_deadline',
+    'awaiting_document_correction': 'document_correction_deadline',
+  };
+  return deadlineMap[status] || null;
+};
+
+const getRemainingTime = (deadline: string) => {
+  const deadlineDate = new Date(deadline);
+  const now = new Date();
+  const hoursLeft = differenceInHours(deadlineDate, now);
+  const daysLeft = differenceInDays(deadlineDate, now);
+
+  if (hoursLeft <= 0) {
+    return { text: 'Süre doldu!', isUrgent: true, isExpired: true };
+  }
+  if (hoursLeft < 24) {
+    return { text: `${hoursLeft} saat kaldı`, isUrgent: true, isExpired: false };
+  }
+  return { text: `${daysLeft} gün kaldı`, isUrgent: daysLeft <= 1, isExpired: false };
 };
 
 function NotificationItem({ 
@@ -127,6 +237,85 @@ function NotificationItem({
           {notification.message}
         </p>
       </div>
+      
+      <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-3" />
+    </div>
+  );
+}
+
+function WorkflowAlertItem({ 
+  alert, 
+  userType,
+  onNavigate 
+}: { 
+  alert: WorkflowAlert;
+  userType: 'client' | 'lawyer';
+  onNavigate: (alert: WorkflowAlert) => void;
+}) {
+  const statusInfo = getStatusInfo(alert.workflowStatus, userType);
+
+  return (
+    <div
+      className={`flex gap-3 p-3 border-b border-border/50 hover:bg-accent/50 transition-colors cursor-pointer ${
+        alert.isExpired 
+          ? 'bg-red-500/10' 
+          : alert.isUrgent 
+            ? 'bg-orange-500/10'
+            : alert.isMyTurn
+              ? 'bg-blue-500/10'
+              : ''
+      }`}
+      onClick={() => onNavigate(alert)}
+    >
+      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border ${
+        alert.isExpired 
+          ? 'bg-red-500/20 border-red-500/30' 
+          : alert.isUrgent 
+            ? 'bg-orange-500/20 border-orange-500/30'
+            : 'bg-muted border-border'
+      }`}>
+        <span className={statusInfo?.color || 'text-muted-foreground'}>
+          {statusInfo?.icon || <Clock className="h-4 w-4" />}
+        </span>
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 flex-wrap mb-1">
+          {alert.isMyTurn && (
+            <Badge className="bg-blue-600 text-white text-[10px] px-1.5 py-0 border-0">
+              Sıra Sizde
+            </Badge>
+          )}
+          {alert.isUrgent && !alert.isExpired && (
+            <Badge className="bg-orange-600 text-white text-[10px] px-1.5 py-0 border-0">
+              Acil
+            </Badge>
+          )}
+          {alert.isExpired && (
+            <Badge className="bg-red-600 text-white text-[10px] px-1.5 py-0 border-0">
+              Süre Doldu
+            </Badge>
+          )}
+        </div>
+
+        <p className="text-sm font-medium text-foreground leading-tight">
+          {alert.action}
+        </p>
+
+        <div className="flex items-center justify-between gap-2 mt-1 text-xs">
+          <span className="text-muted-foreground truncate">
+            {userType === 'client' ? 'Av.' : ''} {alert.otherPartyName}
+          </span>
+          <span className={`flex items-center gap-1 shrink-0 ${
+            alert.isExpired ? 'text-red-500' : alert.isUrgent ? 'text-orange-500' : 'text-muted-foreground'
+          }`}>
+            <Clock className="h-3 w-3" />
+            {alert.remainingText}
+          </span>
+        </div>
+      </div>
+
+      <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-3" />
     </div>
   );
 }
@@ -135,18 +324,24 @@ export function NotificationsMenu() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [workflowAlerts, setWorkflowAlerts] = useState<WorkflowAlert[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [activeTab, setActiveTab] = useState("all");
   const [isOpen, setIsOpen] = useState(false);
 
-  const userType = user?.user_metadata?.user_type;
+  const userType = user?.user_metadata?.user_type as 'client' | 'lawyer';
   const isLawyer = userType === 'lawyer';
 
   useEffect(() => {
     if (user) {
       fetchNotifications();
+      fetchWorkflowAlerts();
       const cleanup = subscribeToNotifications();
-      return cleanup;
+      const interval = setInterval(fetchWorkflowAlerts, 60000);
+      return () => {
+        cleanup();
+        clearInterval(interval);
+      };
     }
   }, [user]);
 
@@ -162,10 +357,86 @@ export function NotificationsMenu() {
       if (error) throw error;
       
       setNotifications(data || []);
-      setUnreadCount(data?.filter(n => !n.is_read).length || 0);
+      updateUnreadCount(data || [], workflowAlerts);
     } catch (error) {
       console.error('Error fetching notifications:', error);
     }
+  };
+
+  const fetchWorkflowAlerts = async () => {
+    try {
+      let query = supabase
+        .from('appointments')
+        .select(`
+          id,
+          workflow_status,
+          lawyer_response_deadline,
+          remaining_payment_deadline,
+          document_upload_deadline,
+          admin_approval_deadline,
+          document_correction_deadline,
+          consultation_type,
+          price,
+          client_id,
+          lawyer_id,
+          clients!inner(name, user_id),
+          lawyers!inner(name, user_id)
+        `)
+        .in('workflow_status', [
+          'awaiting_lawyer_response',
+          'awaiting_remaining_payment',
+          'awaiting_documents',
+          'awaiting_admin_approval',
+          'awaiting_document_correction'
+        ]);
+
+      if (userType === 'client') {
+        query = query.eq('clients.user_id', user?.id);
+      } else {
+        query = query.eq('lawyers.user_id', user?.id);
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error('Error fetching workflows:', error);
+        return;
+      }
+
+      const mappedAlerts: WorkflowAlert[] = (data || []).map((apt: any) => {
+        const statusInfo = getStatusInfo(apt.workflow_status, userType);
+        const deadlineField = getDeadlineField(apt.workflow_status);
+        const deadline = deadlineField ? apt[deadlineField] : null;
+        const remaining = deadline ? getRemainingTime(deadline) : { text: '', isUrgent: false, isExpired: false };
+
+        return {
+          id: `workflow-${apt.id}`,
+          appointmentId: apt.id,
+          workflowStatus: apt.workflow_status,
+          deadline: deadline,
+          action: statusInfo?.action || '',
+          actionDescription: statusInfo?.description || '',
+          isMyTurn: statusInfo?.isMyTurn || false,
+          otherPartyName: userType === 'client' ? apt.lawyers?.name : apt.clients?.name,
+          consultationType: apt.consultation_type,
+          price: apt.price,
+          isUrgent: remaining.isUrgent,
+          isExpired: remaining.isExpired,
+          remainingText: remaining.text,
+        };
+      }).filter((alert: WorkflowAlert) => alert.deadline);
+
+      setWorkflowAlerts(mappedAlerts);
+      updateUnreadCount(notifications, mappedAlerts);
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
+  const updateUnreadCount = (notifs: Notification[], alerts: WorkflowAlert[]) => {
+    const unreadNotifs = notifs.filter(n => !n.is_read).length;
+    const urgentAlerts = alerts.filter(a => a.isMyTurn || a.isUrgent).length;
+    setUnreadCount(unreadNotifs + urgentAlerts);
   };
 
   const subscribeToNotifications = () => {
@@ -184,7 +455,6 @@ export function NotificationsMenu() {
           setNotifications(prev => [newNotification, ...prev].slice(0, 30));
           setUnreadCount(prev => prev + 1);
           
-          // Pop-up notification with icon
           toast(newNotification.title, {
             description: newNotification.message,
             icon: getNotificationIcon(newNotification.type),
@@ -195,7 +465,6 @@ export function NotificationsMenu() {
             },
           });
 
-          // Browser notification if permitted
           if ('Notification' in window && Notification.permission === 'granted') {
             new Notification(newNotification.title, {
               body: newNotification.message,
@@ -241,7 +510,7 @@ export function NotificationsMenu() {
       if (error) throw error;
 
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
-      setUnreadCount(0);
+      updateUnreadCount(notifications.map(n => ({ ...n, is_read: true })), workflowAlerts);
       toast.success('Tüm bildirimler okundu olarak işaretlendi');
     } catch (error) {
       console.error('Error marking all as read:', error);
@@ -256,7 +525,6 @@ export function NotificationsMenu() {
     switch (notification.type) {
       case 'message':
       case 'new_message':
-        // Navigate to messages tab with appointment
         if (notification.related_id) {
           navigate(`${dashboardPath}?tab=messages&appointment=${notification.related_id}`);
           window.dispatchEvent(new CustomEvent('switchTab', { detail: isLawyer ? 'clients' : 'messages' }));
@@ -264,7 +532,6 @@ export function NotificationsMenu() {
         break;
         
       case 'deadline':
-        // Navigate to appointments/calendar
         if (notification.related_type === 'appointment') {
           navigate(`${dashboardPath}?tab=appointments`);
           window.dispatchEvent(new CustomEvent('switchTab', { detail: 'appointments' }));
@@ -274,7 +541,6 @@ export function NotificationsMenu() {
       case 'case_deadline':
       case 'case_update':
       case 'case_assigned':
-        // Navigate to case listings
         if (isLawyer) {
           navigate(`${dashboardPath}?tab=all-files`);
           window.dispatchEvent(new CustomEvent('switchTab', { detail: 'all-files' }));
@@ -286,7 +552,6 @@ export function NotificationsMenu() {
         
       case 'application':
       case 'application_received':
-        // Navigate to applications
         if (isLawyer) {
           navigate(`${dashboardPath}?tab=overview`);
           window.dispatchEvent(new CustomEvent('switchTab', { detail: 'overview' }));
@@ -297,13 +562,11 @@ export function NotificationsMenu() {
         break;
         
       case 'profile_incomplete':
-        // Navigate to profile settings
         navigate(`${dashboardPath}?tab=profile`);
         window.dispatchEvent(new CustomEvent('switchTab', { detail: 'profile' }));
         break;
         
       case 'payment':
-        // Navigate to payments
         if (isLawyer) {
           navigate(`${dashboardPath}?tab=appointments`);
           window.dispatchEvent(new CustomEvent('switchTab', { detail: 'appointments' }));
@@ -314,40 +577,54 @@ export function NotificationsMenu() {
         break;
         
       default:
-        // Default to dashboard overview
         navigate(dashboardPath);
         window.dispatchEvent(new CustomEvent('switchTab', { detail: 'overview' }));
     }
   };
 
-  const getFilteredNotifications = () => {
-    switch (activeTab) {
-      case "messages":
-        return notifications.filter(n => n.type === 'message' || n.type === 'new_message');
-      case "deadlines":
-        return notifications.filter(n => n.type === 'deadline' || n.type === 'case_deadline');
-      case "applications":
-        return notifications.filter(n => n.type === 'application' || n.type === 'application_received' || n.type === 'case_update' || n.type === 'case_assigned');
-      default:
-        return notifications;
+  const handleWorkflowNavigate = (alert: WorkflowAlert) => {
+    setIsOpen(false);
+    
+    const dashboardPath = isLawyer ? '/avukat-dashboard' : '/musvekkil-dashboard';
+    
+    if (alert.workflowStatus === 'awaiting_remaining_payment') {
+      navigate(`${dashboardPath}?tab=appointments`);
+      window.dispatchEvent(new CustomEvent('switchTab', { detail: 'randevular' }));
+    } else if (['awaiting_documents', 'awaiting_document_correction'].includes(alert.workflowStatus)) {
+      navigate(`${dashboardPath}?tab=messages`);
+      window.dispatchEvent(new CustomEvent('switchTab', { detail: 'mesajlar' }));
+    } else {
+      navigate(`${dashboardPath}?tab=appointments`);
+      window.dispatchEvent(new CustomEvent('switchTab', { detail: 'randevular' }));
     }
   };
 
-  const filteredNotifications = getFilteredNotifications();
-  const messageCount = notifications.filter(n => n.type === 'message' || n.type === 'new_message').length;
-  const deadlineCount = notifications.filter(n => n.type === 'deadline' || n.type === 'case_deadline').length;
+  const getFilteredItems = () => {
+    switch (activeTab) {
+      case "workflow":
+        return { notifications: [], alerts: workflowAlerts };
+      case "messages":
+        return { 
+          notifications: notifications.filter(n => n.type === 'message' || n.type === 'new_message'),
+          alerts: []
+        };
+      case "deadlines":
+        return { 
+          notifications: notifications.filter(n => n.type === 'deadline' || n.type === 'case_deadline'),
+          alerts: workflowAlerts
+        };
+      default:
+        return { notifications, alerts: workflowAlerts };
+    }
+  };
+
+  const { notifications: filteredNotifications, alerts: filteredAlerts } = getFilteredItems();
+  const totalItems = filteredNotifications.length + filteredAlerts.length;
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-5 w-5" />
-          {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 h-5 w-5 bg-destructive text-destructive-foreground text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
-              {unreadCount > 9 ? '9+' : unreadCount}
-            </span>
-          )}
-        </Button>
+        <NotificationButton count={unreadCount} size="sm" />
       </PopoverTrigger>
       <PopoverContent className="w-96 p-0" align="end">
         <Card className="border-0 shadow-none">
@@ -374,27 +651,22 @@ export function NotificationsMenu() {
                 <TabsTrigger value="all" className="text-xs px-2">
                   Tümü
                   <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
-                    {notifications.length}
+                    {notifications.length + workflowAlerts.length}
                   </Badge>
+                </TabsTrigger>
+                <TabsTrigger value="workflow" className="text-xs px-2">
+                  İşlemler
+                  {workflowAlerts.length > 0 && (
+                    <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
+                      {workflowAlerts.length}
+                    </Badge>
+                  )}
                 </TabsTrigger>
                 <TabsTrigger value="messages" className="text-xs px-2">
                   Mesajlar
-                  {messageCount > 0 && (
-                    <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
-                      {messageCount}
-                    </Badge>
-                  )}
                 </TabsTrigger>
                 <TabsTrigger value="deadlines" className="text-xs px-2">
                   Tarihler
-                  {deadlineCount > 0 && (
-                    <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
-                      {deadlineCount}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="applications" className="text-xs px-2">
-                  Talepler
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -402,15 +674,27 @@ export function NotificationsMenu() {
 
           <CardContent className="p-0">
             <ScrollArea className="h-[350px]">
-              {filteredNotifications.length > 0 ? (
-                filteredNotifications.map((notification) => (
-                  <NotificationItem
-                    key={notification.id}
-                    notification={notification}
-                    onMarkAsRead={markAsRead}
-                    onNavigate={handleNotificationNavigate}
-                  />
-                ))
+              {totalItems > 0 ? (
+                <>
+                  {/* Workflow Alerts First */}
+                  {filteredAlerts.map((alert) => (
+                    <WorkflowAlertItem
+                      key={alert.id}
+                      alert={alert}
+                      userType={userType}
+                      onNavigate={handleWorkflowNavigate}
+                    />
+                  ))}
+                  {/* Regular Notifications */}
+                  {filteredNotifications.map((notification) => (
+                    <NotificationItem
+                      key={notification.id}
+                      notification={notification}
+                      onMarkAsRead={markAsRead}
+                      onNavigate={handleNotificationNavigate}
+                    />
+                  ))}
+                </>
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
