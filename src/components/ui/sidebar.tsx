@@ -111,7 +111,9 @@ export const SidebarLink = ({
 }) => {
   const { open, animate } = useSidebar();
   
-  const handleClick = () => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (link.action) {
       link.action();
     }
@@ -120,12 +122,12 @@ export const SidebarLink = ({
   if (link.action) {
     return (
       <button
+        type="button"
         onClick={handleClick}
         className={cn(
-          "flex items-center justify-start gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors",
+          "flex items-center justify-start gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors cursor-pointer",
           className
         )}
-        {...props}
       >
         {link.icon}
         <motion.span
