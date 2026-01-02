@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -9,6 +9,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { UserCircle, Settings, User, LogOut, Shield, Calendar, CreditCard, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -64,6 +74,7 @@ const UserProfileMenu: React.FC = () => {
   };
 
   const [isAdmin, setIsAdmin] = React.useState(false);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   React.useEffect(() => {
     const checkAdminRole = async () => {
@@ -187,12 +198,29 @@ const UserProfileMenu: React.FC = () => {
         
         <DropdownMenuItem 
           className="text-red-600 focus:text-red-600 cursor-pointer"
-          onClick={handleSignOut}
+          onClick={() => setShowLogoutDialog(true)}
         >
           <LogOut className="mr-2 h-4 w-4" />
           <span>Çıkış Yap</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
+
+      <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Çıkış Yap</AlertDialogTitle>
+            <AlertDialogDescription>
+              Hesabınızdan çıkış yapmak istediğinizden emin misiniz?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>İptal</AlertDialogCancel>
+            <AlertDialogAction onClick={handleSignOut}>
+              Çıkış Yap
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DropdownMenu>
   );
 };
