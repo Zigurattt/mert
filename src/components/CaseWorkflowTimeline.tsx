@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
   TooltipContent,
@@ -28,11 +29,15 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  ArrowRight
+  ArrowRight,
+  ClipboardList,
+  ExternalLink
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import CasePartyInfoForm from "./CasePartyInfoForm";
+import CasePartyInfoReview from "./CasePartyInfoReview";
 
 interface CaseWorkflowTimelineProps {
   appointmentId: string;
@@ -55,6 +60,10 @@ interface Appointment {
   appointment_date: string;
   consultation_type: string;
   price: number;
+}
+
+interface CasePartyInfoStatus {
+  status: string;
 }
 
 interface WorkflowStep {
@@ -100,8 +109,18 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
     },
   },
   {
+    key: "case_party_info",
+    title: "3. Dava Bilgileri",
+    description: "Taraf ve dava bilgilerinin girilmesi",
+    helpText: "Müvekkil dava taraflarının bilgilerini girer. Avukat inceler ve onaylar. Onaylanmadan sonraki adımlara geçilemez.",
+    successPath: "Onaylandı → Kalan Ödeme",
+    failurePath: "Düzeltme İstendi → Müvekkil Düzeltir",
+    actionBy: "client",
+    icon: ClipboardList,
+  },
+  {
     key: "remaining_payment",
-    title: "3. Kalan Ödeme (72 saat)",
+    title: "4. Kalan Ödeme (72 saat)",
     description: "Kalan hizmet ücretinin ödenmesi",
     helpText: "Müvekkil 72 saat içinde kalan tutarı öder. Ödeme yapılırsa avukat belge yükler. 72 saat içinde ödenmezse iptal + depozito %50 kesinti.",
     successPath: "Ödendi → Belge Yükleme",
@@ -114,7 +133,7 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
   },
   {
     key: "document_upload",
-    title: "4. Belge Yükleme (5 gün)",
+    title: "5. Belge Yükleme (5 gün)",
     description: "Avukatın belgeleri yüklemesi",
     helpText: "Avukat 5 gün içinde zorunlu belgeleri yükler. Yüklenirse admin onayına gider. 5 gün yüklenmezse iptal + müvekkile tam iade + avukata ceza.",
     successPath: "Yüklendi → Admin Onayı",
@@ -127,7 +146,7 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
   },
   {
     key: "admin_approval",
-    title: "5. Admin Onayı (3 gün)",
+    title: "6. Admin Onayı (3 gün)",
     description: "Belgelerin doğrulanması",
     helpText: "Admin 3 gün içinde belgeleri inceler. Onaylarsa işlem tamamlanır ve ödeme avukata aktarılır. Reddederse avukat 48 saat düzeltme yapar. Düzeltilmezse iptal + tam iade.",
     successPath: "Onay → ✓ Tamamlandı",
@@ -153,11 +172,14 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
 const STATUS_TO_STEP_INDEX: Record<string, number> = {
   deposit_pending: 0,
   awaiting_lawyer_response: 1,
-  awaiting_remaining_payment: 2,
-  awaiting_documents: 3,
-  awaiting_admin_approval: 4,
-  awaiting_document_correction: 4,
-  completed: 5,
+  awaiting_case_party_info: 2,
+  case_party_info_submitted: 2,
+  case_party_info_approved: 2,
+  awaiting_remaining_payment: 3,
+  awaiting_documents: 4,
+  awaiting_admin_approval: 5,
+  awaiting_document_correction: 5,
+  completed: 6,
   cancelled: -1,
 };
 
@@ -172,8 +194,10 @@ export function CaseWorkflowTimeline({
   const navigate = useNavigate();
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [workflowHistory, setWorkflowHistory] = useState<any[]>([]);
+  const [casePartyInfo, setCasePartyInfo] = useState<CasePartyInfoStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [showCasePartyPanel, setShowCasePartyPanel] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -182,7 +206,7 @@ export function CaseWorkflowTimeline({
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [appointmentRes, historyRes] = await Promise.all([
+      const [appointmentRes, historyRes, partyInfoRes] = await Promise.all([
         supabase
           .from("appointments")
           .select("id, workflow_status, deposit_paid_at, lawyer_response_deadline, remaining_payment_deadline, document_upload_deadline, document_correction_deadline, admin_approval_deadline, cancellation_reason, penalty_amount, appointment_date, consultation_type, price")
@@ -193,10 +217,16 @@ export function CaseWorkflowTimeline({
           .select("*")
           .eq("appointment_id", appointmentId)
           .order("created_at", { ascending: true }),
+        supabase
+          .from("case_party_info")
+          .select("status")
+          .eq("appointment_id", appointmentId)
+          .maybeSingle(),
       ]);
 
       if (appointmentRes.data) setAppointment(appointmentRes.data);
       if (historyRes.data) setWorkflowHistory(historyRes.data);
+      if (partyInfoRes.data) setCasePartyInfo(partyInfoRes.data);
     } catch (error) {
       console.error("Error fetching workflow data:", error);
     } finally {
@@ -228,7 +258,8 @@ export function CaseWorkflowTimeline({
   const getStepTimestamp = (stepKey: string): Date | undefined => {
     const historyEntry = workflowHistory.find((h) => {
       if (stepKey === "deposit" && h.to_status === "awaiting_lawyer_response") return true;
-      if (stepKey === "lawyer_response" && h.to_status === "awaiting_remaining_payment") return true;
+      if (stepKey === "lawyer_response" && (h.to_status === "awaiting_case_party_info" || h.to_status === "awaiting_remaining_payment")) return true;
+      if (stepKey === "case_party_info" && casePartyInfo?.status === "approved") return true;
       if (stepKey === "remaining_payment" && h.to_status === "awaiting_documents") return true;
       if (stepKey === "document_upload" && h.to_status === "awaiting_admin_approval") return true;
       if (stepKey === "admin_approval" && h.to_status === "completed") return true;
@@ -242,21 +273,43 @@ export function CaseWorkflowTimeline({
     switch (stepIndex) {
       case 1:
         return appointment.lawyer_response_deadline;
-      case 2:
-        return appointment.remaining_payment_deadline;
       case 3:
-        return appointment.document_upload_deadline || appointment.document_correction_deadline;
+        return appointment.remaining_payment_deadline;
       case 4:
+        return appointment.document_upload_deadline || appointment.document_correction_deadline;
+      case 5:
         return appointment.admin_approval_deadline;
       default:
         return null;
     }
   };
 
+  // Special handling for case_party_info step
+  const getCasePartyInfoStepStatus = (): StepStatus => {
+    if (isCancelled) return "error";
+    if (!casePartyInfo) return currentStepIndex >= 2 ? "active" : "pending";
+    if (casePartyInfo.status === "approved") return "completed";
+    if (casePartyInfo.status === "correction_requested") return "error";
+    if (casePartyInfo.status === "client_submitted" || casePartyInfo.status === "lawyer_reviewing") return "active";
+    return "active";
+  };
+
   const getStepStatus = (index: number): StepStatus => {
+    // Special case for case_party_info step
+    if (WORKFLOW_STEPS[index]?.key === "case_party_info") {
+      return getCasePartyInfoStepStatus();
+    }
+    
     if (isCancelled) {
       return index <= currentStepIndex ? "error" : "pending";
-    } else if (index < currentStepIndex) {
+    }
+    
+    // For steps after case_party_info, check if case_party_info is approved
+    if (index > 2 && (!casePartyInfo || casePartyInfo.status !== "approved")) {
+      return "pending";
+    }
+    
+    if (index < currentStepIndex) {
       return "completed";
     } else if (index === currentStepIndex) {
       return "active";
@@ -284,6 +337,8 @@ export function CaseWorkflowTimeline({
     const statusLabels: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
       deposit_pending: { label: "Depozito Bekleniyor", variant: "outline" },
       awaiting_lawyer_response: { label: "Avukat Yanıtı Bekleniyor", variant: "secondary" },
+      awaiting_case_party_info: { label: "Dava Bilgileri Bekleniyor", variant: "secondary" },
+      case_party_info_submitted: { label: "Dava Bilgileri İnceleniyor", variant: "secondary" },
       awaiting_remaining_payment: { label: "Ödeme Bekleniyor", variant: "secondary" },
       awaiting_documents: { label: "Belgeler Bekleniyor", variant: "secondary" },
       awaiting_admin_approval: { label: "Admin Onayı Bekleniyor", variant: "secondary" },
@@ -326,6 +381,9 @@ export function CaseWorkflowTimeline({
     }
   };
 
+  // Check if case party info step is accessible
+  const canAccessCasePartyInfo = currentStepIndex >= 2 || casePartyInfo;
+
   return (
     <Card className="border-slate-200 dark:border-slate-700">
       {showHeader && (
@@ -343,6 +401,26 @@ export function CaseWorkflowTimeline({
                   )}
                 </CardTitle>
                 <div className="flex items-center gap-2">
+                  {canAccessCasePartyInfo && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowCasePartyPanel(!showCasePartyPanel);
+                      }}
+                      className="text-xs"
+                    >
+                      <ClipboardList className="h-3 w-3 mr-1" />
+                      Dava Bilgileri
+                      {casePartyInfo?.status === "approved" && (
+                        <CheckCircle className="h-3 w-3 ml-1 text-green-500" />
+                      )}
+                      {casePartyInfo?.status === "correction_requested" && (
+                        <AlertTriangle className="h-3 w-3 ml-1 text-amber-500" />
+                      )}
+                    </Button>
+                  )}
                   {getStatusBadge()}
                   {!isOpen && (
                     <span className="text-xs text-muted-foreground">
@@ -377,6 +455,7 @@ export function CaseWorkflowTimeline({
                 isCancelled={isCancelled}
                 userType={userType}
                 workflowHistory={workflowHistory}
+                casePartyInfo={casePartyInfo}
                 getStepStatus={getStepStatus}
                 getStepTimestamp={getStepTimestamp}
                 getDeadlineForStep={getDeadlineForStep}
@@ -384,6 +463,7 @@ export function CaseWorkflowTimeline({
                 getConnectorColor={getConnectorColor}
                 handleStepClick={handleStepClick}
                 isMyTurn={isMyTurn}
+                onShowCasePartyPanel={() => setShowCasePartyPanel(true)}
               />
             </CardContent>
           </CollapsibleContent>
@@ -399,6 +479,7 @@ export function CaseWorkflowTimeline({
             isCancelled={isCancelled}
             userType={userType}
             workflowHistory={workflowHistory}
+            casePartyInfo={casePartyInfo}
             getStepStatus={getStepStatus}
             getStepTimestamp={getStepTimestamp}
             getDeadlineForStep={getDeadlineForStep}
@@ -406,12 +487,47 @@ export function CaseWorkflowTimeline({
             getConnectorColor={getConnectorColor}
             handleStepClick={handleStepClick}
             isMyTurn={isMyTurn}
+            onShowCasePartyPanel={() => setShowCasePartyPanel(true)}
           />
+        </CardContent>
+      )}
+
+      {/* Case Party Info Panel */}
+      {showCasePartyPanel && (
+        <CardContent className="border-t">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold flex items-center gap-2">
+              <ClipboardList className="h-5 w-5" />
+              Dava Bilgileri
+            </h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowCasePartyPanel(false)}
+            >
+              <XCircle className="h-4 w-4" />
+            </Button>
+          </div>
+          <Separator className="mb-4" />
+          {userType === "client" ? (
+            <CasePartyInfoForm
+              appointmentId={appointmentId}
+              consultationType={appointment.consultation_type}
+              onSubmitSuccess={fetchData}
+            />
+          ) : (
+            <CasePartyInfoReview
+              appointmentId={appointmentId}
+              consultationType={appointment.consultation_type}
+              onApprovalSuccess={fetchData}
+            />
+          )}
         </CardContent>
       )}
     </Card>
   );
 }
+          
 
 interface TimelineContentProps {
   appointment: Appointment;
@@ -420,6 +536,7 @@ interface TimelineContentProps {
   isCancelled: boolean;
   userType: "client" | "lawyer";
   workflowHistory: any[];
+  casePartyInfo: CasePartyInfoStatus | null;
   getStepStatus: (index: number) => StepStatus;
   getStepTimestamp: (stepKey: string) => Date | undefined;
   getDeadlineForStep: (stepIndex: number) => string | null;
@@ -427,6 +544,7 @@ interface TimelineContentProps {
   getConnectorColor: (status: StepStatus) => string;
   handleStepClick: (step: WorkflowStep, index: number) => void;
   isMyTurn: (step: WorkflowStep, index: number) => boolean;
+  onShowCasePartyPanel: () => void;
 }
 
 function TimelineContent({
@@ -436,6 +554,7 @@ function TimelineContent({
   isCancelled,
   userType,
   workflowHistory,
+  casePartyInfo,
   getStepStatus,
   getStepTimestamp,
   getDeadlineForStep,
@@ -443,6 +562,7 @@ function TimelineContent({
   getConnectorColor,
   handleStepClick,
   isMyTurn,
+  onShowCasePartyPanel,
 }: TimelineContentProps) {
   return (
     <div className="space-y-4">
