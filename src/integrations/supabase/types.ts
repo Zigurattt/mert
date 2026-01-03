@@ -500,6 +500,123 @@ export type Database = {
         }
         Relationships: []
       }
+      case_party_info: {
+        Row: {
+          appointment_id: string
+          approved_at: string | null
+          approved_by: string | null
+          client_first_name: string | null
+          client_is_foreign: boolean | null
+          client_last_name: string | null
+          client_nationality: string | null
+          client_submitted_at: string | null
+          client_tc_no: string | null
+          correction_reason: string | null
+          created_at: string
+          dispute_amount: string | null
+          icra_dairesi: string | null
+          icra_dosya_no: string | null
+          id: string
+          lawyer_reviewed_at: string | null
+          opponent_company_document_path: string | null
+          opponent_company_name: string | null
+          opponent_company_unknown: boolean | null
+          opponent_first_name: string | null
+          opponent_government_description: string | null
+          opponent_government_name: string | null
+          opponent_government_unit: string | null
+          opponent_is_foreign: boolean | null
+          opponent_last_name: string | null
+          opponent_nationality: string | null
+          opponent_passport_no: string | null
+          opponent_tc_no: string | null
+          opponent_type: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          approved_at?: string | null
+          approved_by?: string | null
+          client_first_name?: string | null
+          client_is_foreign?: boolean | null
+          client_last_name?: string | null
+          client_nationality?: string | null
+          client_submitted_at?: string | null
+          client_tc_no?: string | null
+          correction_reason?: string | null
+          created_at?: string
+          dispute_amount?: string | null
+          icra_dairesi?: string | null
+          icra_dosya_no?: string | null
+          id?: string
+          lawyer_reviewed_at?: string | null
+          opponent_company_document_path?: string | null
+          opponent_company_name?: string | null
+          opponent_company_unknown?: boolean | null
+          opponent_first_name?: string | null
+          opponent_government_description?: string | null
+          opponent_government_name?: string | null
+          opponent_government_unit?: string | null
+          opponent_is_foreign?: boolean | null
+          opponent_last_name?: string | null
+          opponent_nationality?: string | null
+          opponent_passport_no?: string | null
+          opponent_tc_no?: string | null
+          opponent_type?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          client_first_name?: string | null
+          client_is_foreign?: boolean | null
+          client_last_name?: string | null
+          client_nationality?: string | null
+          client_submitted_at?: string | null
+          client_tc_no?: string | null
+          correction_reason?: string | null
+          created_at?: string
+          dispute_amount?: string | null
+          icra_dairesi?: string | null
+          icra_dosya_no?: string | null
+          id?: string
+          lawyer_reviewed_at?: string | null
+          opponent_company_document_path?: string | null
+          opponent_company_name?: string | null
+          opponent_company_unknown?: boolean | null
+          opponent_first_name?: string | null
+          opponent_government_description?: string | null
+          opponent_government_name?: string | null
+          opponent_government_unit?: string | null
+          opponent_is_foreign?: boolean | null
+          opponent_last_name?: string | null
+          opponent_nationality?: string | null
+          opponent_passport_no?: string | null
+          opponent_tc_no?: string | null
+          opponent_type?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_party_info_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_party_info_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+        ]
+      }
       case_timeline: {
         Row: {
           case_listing_id: string
