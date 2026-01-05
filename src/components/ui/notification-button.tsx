@@ -1,4 +1,4 @@
-import React from "react";
+import React, { forwardRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -24,39 +24,39 @@ const sizeConfig = {
   lg: { padding: "p-4", icon: "w-6 h-6", badge: "text-sm h-5 min-w-[1.25rem]" },
 };
 
-export function NotificationButton({ 
-  count, 
-  icon, 
-  size = "md", 
-  className, 
-  ...props 
-}: NotificationButtonProps) {
-  const s = sizeConfig[size];
+const NotificationButton = forwardRef<HTMLButtonElement, NotificationButtonProps>(
+  ({ count, icon, size = "md", className, ...props }, ref) => {
+    const s = sizeConfig[size];
 
-  return (
-    <Button 
-      variant="ghost"
-      className={cn(
-        "relative inline-flex items-center justify-center rounded-full",
-        "bg-foreground text-background hover:bg-foreground/90",
-        s.padding, 
-        className
-      )} 
-      {...props}
-    >
-      {/* Icon - white/light lines on dark background */}
-      {icon ?? <Bell className={cn(s.icon, "stroke-[2.5]")} />}
+    return (
+      <Button 
+        ref={ref}
+        variant="ghost"
+        className={cn(
+          "relative inline-flex items-center justify-center rounded-full",
+          "bg-foreground text-background hover:bg-foreground/90",
+          s.padding, 
+          className
+        )} 
+        {...props}
+      >
+        {/* Icon - white/light lines on dark background */}
+        {icon ?? <Bell className={cn(s.icon, "stroke-[2.5]")} />}
 
-      {/* Badge */}
-      {count !== undefined && count > 0 && (
-        <span className="absolute -top-1 -right-1">
-          <Badge className={cn(s.badge, "p-1 bg-destructive text-destructive-foreground border-0")}>
-            {count > 9 ? '9+' : count}
-          </Badge>
-        </span>
-      )}
-    </Button>
-  );
-}
+        {/* Badge */}
+        {count !== undefined && count > 0 && (
+          <span className="absolute -top-1 -right-1">
+            <Badge className={cn(s.badge, "p-1 bg-destructive text-destructive-foreground border-0")}>
+              {count > 9 ? '9+' : count}
+            </Badge>
+          </span>
+        )}
+      </Button>
+    );
+  }
+);
 
+NotificationButton.displayName = "NotificationButton";
+
+export { NotificationButton };
 export default NotificationButton;

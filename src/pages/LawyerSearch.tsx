@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -6,6 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 import { 
   Star, 
   MapPin, 
@@ -19,7 +22,11 @@ import {
   Building2,
   ChevronDown,
   ChevronUp,
-  Briefcase
+  Briefcase,
+  Info,
+  Calculator,
+  HelpCircle,
+  AlertCircle
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -31,6 +38,35 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { PROVINCE_LIST } from '@/constants/turkishLocations';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
+import { 
+  PRICE_MODIFIERS, 
+  STAGE_FEES, 
+  CASE_STAGES,
+  LEGAL_DISCLAIMER,
+  calculateNispiFee,
+  calculateFinalPrice,
+  generatePriceExplanation
+} from '@/constants/feeRules';
+import { LEGAL_SERVICES, getServicesBySpecialization } from '@/constants/legalServices';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface Lawyer {
   id: string;
@@ -61,10 +97,116 @@ interface TimeSlot {
 
 interface LawyerServiceItem {
   id: string;
+  lawyerId: string;
   specialization: string;
   subService: string;
   price: number;
+  feeType: string;
+  baseFee: number;
+  modifiers: string[];
+  description?: string;
 }
+
+// Price Explanation Component
+const PriceExplanationDialog: React.FC<{
+  service: LawyerServiceItem;
+  isMonetary: boolean;
+  monetaryAmount: number;
+  selectedModifiers: string[];
+}> = ({ service, isMonetary, monetaryAmount, selectedModifiers }) => {
+  const basePrice = service.baseFee;
+  const isNispi = service.feeType === 'NISPI' || (service.feeType === 'MAKTU_OR_NISPI' && isMonetary);
+  const nispiCalculated = isNispi && monetaryAmount > 0 ? calculateNispiFee(monetaryAmount) : 0;
+  const effectiveBase = isNispi ? Math.max(basePrice, nispiCalculated) : basePrice;
+  
+  // Calculate modifier totals
+  let modifierTotal = 0;
+  const modifierBreakdown: { label: string; rate: number; amount: number }[] = [];
+  
+  selectedModifiers.forEach(modId => {
+    const mod = Object.values(PRICE_MODIFIERS).find(m => m.id === modId);
+    if (mod) {
+      const rate = mod.rate;
+      const amount = Math.round(effectiveBase * rate);
+      modifierTotal += amount;
+      modifierBreakdown.push({ label: mod.label, rate: rate * 100, amount });
+    }
+  });
+  
+  const finalPrice = effectiveBase + modifierTotal;
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm" className="gap-1 text-xs text-primary hover:text-primary/80">
+          <HelpCircle className="h-3 w-3" />
+          Neden bu fiyat?
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Calculator className="h-5 w-5 text-primary" />
+            Fiyat Detayları
+          </DialogTitle>
+          <DialogDescription>
+            2026 AAÜT'ye göre hesaplanmış ücret dağılımı
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="space-y-4">
+          {/* Base Fee */}
+          <div className="p-3 bg-muted rounded-lg space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">AAÜT Asgari Ücret</span>
+              <span className="font-medium">{basePrice.toLocaleString('tr-TR')} TL</span>
+            </div>
+            
+            {isNispi && monetaryAmount > 0 && (
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">
+                  Nispi Hesaplama ({monetaryAmount.toLocaleString('tr-TR')} TL üzerinden)
+                </span>
+                <span className="font-medium">{nispiCalculated.toLocaleString('tr-TR')} TL</span>
+              </div>
+            )}
+            
+            <div className="border-t pt-2 flex justify-between text-sm font-medium">
+              <span>Baz Ücret</span>
+              <span className="text-primary">{effectiveBase.toLocaleString('tr-TR')} TL</span>
+            </div>
+          </div>
+          
+          {/* Modifiers */}
+          {modifierBreakdown.length > 0 && (
+            <div className="p-3 bg-muted rounded-lg space-y-2">
+              <p className="text-sm font-medium mb-2">Ek Faktörler</p>
+              {modifierBreakdown.map((mod, idx) => (
+                <div key={idx} className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">
+                    {mod.label} (+%{mod.rate})
+                  </span>
+                  <span className="font-medium">+{mod.amount.toLocaleString('tr-TR')} TL</span>
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {/* Total */}
+          <div className="p-4 bg-primary/10 rounded-lg flex justify-between items-center">
+            <span className="font-semibold">Toplam Ücret</span>
+            <span className="text-2xl font-bold text-primary">{finalPrice.toLocaleString('tr-TR')} TL</span>
+          </div>
+          
+          {/* Disclaimer */}
+          <p className="text-xs text-muted-foreground">
+            {LEGAL_DISCLAIMER}
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 const LawyerSearch: React.FC = () => {
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
@@ -88,13 +230,36 @@ const LawyerSearch: React.FC = () => {
   const [lawyerServices, setLawyerServices] = useState<{ name: string; price: number }[]>([{ name: "Danışmanlık", price: 2000 }]);
   const [clientBalance, setClientBalance] = useState(0);
   const [clientId, setClientId] = useState<string | null>(null);
-  const [lawyerServicesMap, setLawyerServicesMap] = useState<Record<string, { name: string; price: number }[]>>({});
+  const [lawyerServicesMap, setLawyerServicesMap] = useState<Record<string, LawyerServiceItem[]>>({});
   const [expandedLawyerId, setExpandedLawyerId] = useState<string | null>(null);
   const [allServicesData, setAllServicesData] = useState<LawyerServiceItem[]>([]);
+  
+  // New filter states
+  const [isMonetary, setIsMonetary] = useState<boolean | null>(null);
+  const [monetaryAmount, setMonetaryAmount] = useState<string>('');
+  const [selectedCaseStage, setSelectedCaseStage] = useState<string>('all');
+  const [selectedModifiers, setSelectedModifiers] = useState<string[]>([]);
+  
   const { toast } = useToast();
   const { user } = useAuth();
 
   const cities = PROVINCE_LIST;
+
+  // Calculate dynamic price based on client inputs
+  const calculateServicePrice = (service: LawyerServiceItem): number => {
+    const amount = monetaryAmount ? parseInt(monetaryAmount) : 0;
+    const isServiceNispi = service.feeType === 'NISPI' || (service.feeType === 'MAKTU_OR_NISPI' && isMonetary);
+    
+    return calculateFinalPrice(
+      service.baseFee,
+      service.feeType as any,
+      isMonetary || false,
+      amount,
+      [...service.modifiers, ...selectedModifiers],
+      0,
+      false
+    );
+  };
 
   useEffect(() => {
     fetchLawyers();
@@ -105,26 +270,19 @@ const LawyerSearch: React.FC = () => {
 
   useEffect(() => {
     filterLawyers();
-  }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, minPrice, maxPrice, lawyers, allServicesData]);
+  }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, minPrice, maxPrice, lawyers, allServicesData, isMonetary, monetaryAmount, selectedCaseStage, selectedModifiers]);
 
   // Build lawyer services map for displaying services on cards
   useEffect(() => {
-    const servicesMap: Record<string, { name: string; price: number }[]> = {};
+    const servicesMap: Record<string, LawyerServiceItem[]> = {};
     allServicesData.forEach(service => {
-      if (!servicesMap[service.id]) {
-        servicesMap[service.id] = [];
+      if (!servicesMap[service.lawyerId]) {
+        servicesMap[service.lawyerId] = [];
       }
-      servicesMap[service.id].push({
-        name: `${service.specialization} - ${service.subService}`,
-        price: service.price
-      });
+      servicesMap[service.lawyerId].push(service);
     });
     setLawyerServicesMap(servicesMap);
   }, [allServicesData]);
-
-  useEffect(() => {
-    filterLawyersInternal();
-  }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, lawyers, allServicesData]);
 
   // Fetch all lawyer services for filtering
   useEffect(() => {
@@ -132,18 +290,49 @@ const LawyerSearch: React.FC = () => {
       try {
         const { data, error } = await supabase
           .from('lawyer_services')
-          .select('id, lawyer_id, service_name, price')
+          .select('id, lawyer_id, service_name, price, description')
           .eq('is_active', true);
 
         if (error) throw error;
 
         const parsedServices: LawyerServiceItem[] = (data || []).map(s => {
           const parts = s.service_name.split(' - ');
+          const specName = parts[0] || '';
+          const subName = parts[1] || s.service_name;
+          
+          // Parse description for fee type and modifiers
+          let feeType = 'MAKTU';
+          let modifiers: string[] = [];
+          let baseFee = s.price;
+          
+          try {
+            if (s.description) {
+              const descData = JSON.parse(s.description);
+              feeType = descData.feeType || 'MAKTU';
+              modifiers = descData.modifiers || [];
+            }
+          } catch (e) {
+            // Not JSON, use defaults
+          }
+          
+          // Get base fee from legal services definition
+          const legalServices = getServicesBySpecialization(specName);
+          const legalService = legalServices.find(ls => ls.name === subName);
+          if (legalService) {
+            baseFee = legalService.baseFee;
+            feeType = legalService.feeType;
+          }
+          
           return {
-            id: s.lawyer_id,
-            specialization: parts[0] || '',
-            subService: parts[1] || s.service_name,
-            price: s.price
+            id: s.id,
+            lawyerId: s.lawyer_id,
+            specialization: specName,
+            subService: subName,
+            price: s.price,
+            feeType,
+            baseFee,
+            modifiers,
+            description: s.description || undefined
           };
         });
 
@@ -180,7 +369,7 @@ const LawyerSearch: React.FC = () => {
   useEffect(() => {
     if (selectedLawyer && showScheduling) {
       fetchAvailableDates(selectedLawyer.id, currentMonth);
-      fetchLawyerServices(selectedLawyer.id, selectedLawyer.price);
+      fetchLawyerServicesForScheduler(selectedLawyer.id, selectedLawyer.price);
     }
   }, [selectedLawyer, currentMonth, showScheduling]);
 
@@ -189,7 +378,6 @@ const LawyerSearch: React.FC = () => {
     if (!user) return;
 
     try {
-      // Client ID'yi al
       const { data: clientData, error: clientError } = await supabase
         .from('clients')
         .select('id')
@@ -200,8 +388,7 @@ const LawyerSearch: React.FC = () => {
       
       setClientId(clientData.id);
 
-      // Bakiyeyi al
-      const { data: balanceData, error: balanceError } = await supabase
+      const { data: balanceData } = await supabase
         .from('client_balances')
         .select('balance')
         .eq('client_id', clientData.id)
@@ -215,7 +402,7 @@ const LawyerSearch: React.FC = () => {
     }
   };
 
-  const fetchLawyerServices = async (lawyerId: string, defaultPrice: number) => {
+  const fetchLawyerServicesForScheduler = async (lawyerId: string, defaultPrice: number) => {
     try {
       const { data, error } = await supabase
         .from('lawyer_services')
@@ -228,7 +415,6 @@ const LawyerSearch: React.FC = () => {
       if (data && data.length > 0) {
         setLawyerServices(data.map(s => ({ name: s.service_name, price: s.price })));
       } else {
-        // Default service if no custom services
         setLawyerServices([{ name: "Danışmanlık", price: defaultPrice }]);
       }
     } catch (error) {
@@ -256,7 +442,7 @@ const LawyerSearch: React.FC = () => {
           bar_association: 'İstanbul Barosu',
           university: 'İstanbul Üniversitesi Hukuk Fakültesi',
           completed_cases: 152,
-          price: 2000,
+          price: 45000,
           consultation_type: 'Online Görüşme',
           status: 'available',
           profile_image: '',
@@ -271,7 +457,7 @@ const LawyerSearch: React.FC = () => {
           bar_association: 'Ankara Barosu',
           university: 'Ankara Üniversitesi Hukuk Fakültesi',
           completed_cases: 89,
-          price: 1200,
+          price: 45000,
           consultation_type: 'Yalnızca Ofiste',
           status: 'busy',
           profile_image: '',
@@ -286,7 +472,7 @@ const LawyerSearch: React.FC = () => {
           bar_association: 'İzmir Barosu',
           university: 'Dokuz Eylül Üniversitesi Hukuk Fakültesi',
           completed_cases: 210,
-          price: 3000,
+          price: 55000,
           consultation_type: 'Her İkisi',
           status: 'available',
           profile_image: '',
@@ -370,10 +556,6 @@ const LawyerSearch: React.FC = () => {
   };
 
   const filterLawyers = () => {
-    filterLawyersInternal();
-  };
-
-  const filterLawyersInternal = () => {
     let filtered = lawyers;
 
     if (searchTerm) {
@@ -384,21 +566,19 @@ const LawyerSearch: React.FC = () => {
     }
 
     if (selectedSpecialization !== 'all') {
-      // Filter by lawyers who have this specialization in their services
       const lawyerIdsWithSpec = [...new Set(
         allServicesData
           .filter(s => s.specialization === selectedSpecialization)
-          .map(s => s.id)
+          .map(s => s.lawyerId)
       )];
       filtered = filtered.filter(lawyer => lawyerIdsWithSpec.includes(lawyer.id));
     }
 
     if (selectedSubService !== 'all') {
-      // Filter by lawyers who have this specific sub-service
       const lawyerIdsWithSubService = [...new Set(
         allServicesData
           .filter(s => s.specialization === selectedSpecialization && s.subService === selectedSubService)
-          .map(s => s.id)
+          .map(s => s.lawyerId)
       )];
       filtered = filtered.filter(lawyer => lawyerIdsWithSubService.includes(lawyer.id));
     }
@@ -407,17 +587,21 @@ const LawyerSearch: React.FC = () => {
       filtered = filtered.filter(lawyer => lawyer.location === selectedLocation);
     }
 
-    // Price range filter
+    // Price range filter with dynamic calculation
     if (minPrice || maxPrice) {
       const min = minPrice ? parseInt(minPrice) : 0;
       const max = maxPrice ? parseInt(maxPrice) : Infinity;
       
       filtered = filtered.filter(lawyer => {
-        const lawyerServicePrices = lawyerServicesMap[lawyer.id]?.map(s => s.price) || [lawyer.price];
-        const minLawyerPrice = Math.min(...lawyerServicePrices);
-        const maxLawyerPrice = Math.max(...lawyerServicePrices);
+        const lawyerServicesList = lawyerServicesMap[lawyer.id] || [];
+        if (lawyerServicesList.length === 0) {
+          return lawyer.price >= min && lawyer.price <= max;
+        }
         
-        // Check if any of the lawyer's prices fall within the range
+        const prices = lawyerServicesList.map(s => calculateServicePrice(s));
+        const minLawyerPrice = Math.min(...prices);
+        const maxLawyerPrice = Math.max(...prices);
+        
         return minLawyerPrice <= max && maxLawyerPrice >= min;
       });
     }
@@ -468,16 +652,13 @@ const LawyerSearch: React.FC = () => {
     }
 
     try {
-      // Find the time slot to get end time
       const selectedSlot = timeSlots.find(s => s.time === selectedTime);
       const endTimeHour = parseInt(selectedTime.split(':')[0]) + 1;
       const endTime = `${endTimeHour.toString().padStart(2, '0')}:${selectedTime.split(':')[1]}`;
 
-      // Generate meeting link for online consultations
       const isOnline = selectedLawyer.consultation_type.includes('Online') || selectedLawyer.consultation_type === 'Her İkisi';
       const meetLink = isOnline ? generateMeetingUrl(generateRoomName(selectedLawyer.id, clientId)) : null;
 
-      // Create appointment
       const { data: appointmentData, error: appointmentError } = await supabase
         .from('appointments')
         .insert({
@@ -498,7 +679,6 @@ const LawyerSearch: React.FC = () => {
 
       if (appointmentError) throw appointmentError;
 
-      // Depozito ödeme işlemi oluştur
       const { error: paymentError } = await supabase
         .from('payment_transactions')
         .insert({
@@ -520,7 +700,6 @@ const LawyerSearch: React.FC = () => {
 
       if (paymentError) throw paymentError;
 
-      // Update availability if slot id exists
       if (selectedSlot?.id) {
         await supabase
           .from('lawyer_availability')
@@ -528,12 +707,11 @@ const LawyerSearch: React.FC = () => {
           .eq('id', selectedSlot.id);
       }
 
-      // Bakiyeyi güncelle (UI için)
       setClientBalance(prev => prev + depositAmount);
 
       toast({
         title: "Başarılı",
-        description: `Randevunuz oluşturuldu ve ${depositAmount.toLocaleString('tr-TR')} TL depozito bakiyenize eklendi. Avukat onayı bekleniyor.`,
+        description: `Randevunuz oluşturuldu ve ${depositAmount.toLocaleString('tr-TR')} TL depozito bakiyenize eklendi.`,
       });
 
       setShowScheduling(false);
@@ -555,378 +733,547 @@ const LawyerSearch: React.FC = () => {
     return <Building2 className="h-4 w-4" />;
   };
 
+  const handleModifierToggle = (modifierId: string) => {
+    setSelectedModifiers(prev => 
+      prev.includes(modifierId) 
+        ? prev.filter(m => m !== modifierId)
+        : [...prev, modifierId]
+    );
+  };
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setSelectedSpecialization('all');
+    setSelectedLocation('all');
+    setSelectedSubService('all');
+    setMinPrice('');
+    setMaxPrice('');
+    setIsMonetary(null);
+    setMonetaryAmount('');
+    setSelectedCaseStage('all');
+    setSelectedModifiers([]);
+  };
+
+  // Calculate minimum AAÜT fee for display
+  const calculatedMinFee = useMemo(() => {
+    if (isMonetary && monetaryAmount) {
+      const amount = parseInt(monetaryAmount);
+      if (amount > 0) {
+        return calculateNispiFee(amount);
+      }
+    }
+    return null;
+  }, [isMonetary, monetaryAmount]);
+
   if (loading) {
-  return (
-    <MeshGradientBackground className="min-h-screen">
-      <div className="min-h-screen bg-transparent flex flex-col">
-        <Header />
-        <div className="container mx-auto px-4 py-8 flex-1">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-8">
-              <h1 className="text-4xl font-bold text-foreground mb-4">
-                Avukat Ara
-              </h1>
-              <p className="text-lg text-muted-foreground">
-                İhtiyacınıza uygun avukatı bulun ve randevu alın
-              </p>
+    return (
+      <MeshGradientBackground className="min-h-screen">
+        <div className="min-h-screen bg-transparent flex flex-col">
+          <Header />
+          <div className="container mx-auto px-4 py-8 flex-1">
+            <div className="max-w-4xl mx-auto">
+              <div className="text-center mb-8">
+                <h1 className="text-4xl font-bold text-foreground mb-4">
+                  Avukat Ara
+                </h1>
+                <p className="text-lg text-muted-foreground">
+                  İhtiyacınıza uygun avukatı bulun ve randevu alın
+                </p>
+              </div>
+              <SearchForm />
             </div>
-            <SearchForm />
           </div>
+          <Footer />
         </div>
-        <Footer />
-      </div>
-    </MeshGradientBackground>
-  );
+      </MeshGradientBackground>
+    );
   }
 
   return (
-    <MeshGradientBackground className="min-h-screen">
-      <div className="min-h-screen bg-transparent flex flex-col">
-        <Header />
-        <div className="container mx-auto px-4 py-8 flex-1">
-        {/* Page Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-4">
-            Avukat Arama Sonuçları
-          </h1>
-          <p className="text-muted-foreground text-lg">
-            Kriterlerinize uygun hukuk profesyonellerini keşfedin.
-          </p>
-        </div>
-
-        {/* Search Filters */}
-        <div className="mb-8">
-          <div className="flex flex-col md:flex-row gap-4 items-end flex-wrap">
-            {/* Specialization Filter */}
-            <div className="flex-1 min-w-[200px]">
-              <label className="text-sm font-medium mb-2 block">Uzmanlık Alanı</label>
-              <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Tümü" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tümü</SelectItem>
-                  {availableSpecializations.map(spec => (
-                    <SelectItem key={spec} value={spec}>{spec}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+    <TooltipProvider>
+      <MeshGradientBackground className="min-h-screen">
+        <div className="min-h-screen bg-transparent flex flex-col">
+          <Header />
+          <div className="container mx-auto px-4 py-8 flex-1">
+            {/* Page Header */}
+            <div className="text-center mb-8">
+              <h1 className="text-4xl font-bold text-foreground mb-4">
+                Avukat Arama Sonuçları
+              </h1>
+              <p className="text-muted-foreground text-lg">
+                Kriterlerinize uygun hukuk profesyonellerini keşfedin.
+              </p>
             </div>
 
-            {/* Sub-Service Filter - only show when specialization selected */}
-            {selectedSpecialization !== 'all' && availableSubServices.length > 0 && (
-              <div className="flex-1 min-w-[200px]">
-                <label className="text-sm font-medium mb-2 block">Alt Hizmet</label>
-                <Select value={selectedSubService} onValueChange={setSelectedSubService}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Tümü" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tümü</SelectItem>
-                    {availableSubServices.map(sub => (
-                      <SelectItem key={sub} value={sub}>{sub}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            {/* Search Filters */}
+            <Card className="mb-8">
+              <CardContent className="p-6 space-y-6">
+                {/* Basic Filters Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Specialization Filter */}
+                  <div className="space-y-2">
+                    <Label>Uzmanlık Alanı</Label>
+                    <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Tümü" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tümü</SelectItem>
+                        {availableSpecializations.map(spec => (
+                          <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Sub-Service Filter */}
+                  <div className="space-y-2">
+                    <Label>Alt Hizmet</Label>
+                    <Select 
+                      value={selectedSubService} 
+                      onValueChange={setSelectedSubService}
+                      disabled={selectedSpecialization === 'all'}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Önce uzmanlık seçin" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tümü</SelectItem>
+                        {availableSubServices.map(sub => (
+                          <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* City Filter */}
+                  <div className="space-y-2">
+                    <Label>Şehir</Label>
+                    <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Tümü" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tümü</SelectItem>
+                        {cities.map(city => (
+                          <SelectItem key={city} value={city}>{city}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Case Stage Filter */}
+                  <div className="space-y-2">
+                    <Label>Dava Aşaması</Label>
+                    <Select value={selectedCaseStage} onValueChange={setSelectedCaseStage}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Tümü" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tümü</SelectItem>
+                        {CASE_STAGES.map(stage => (
+                          <SelectItem key={stage.id} value={stage.id}>{stage.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Monetary Question */}
+                <div className="border-t pt-4">
+                  <div className="flex flex-col md:flex-row md:items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <Label className="font-medium">Konu para ile ilgili mi?</Label>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <Info className="h-4 w-4 text-muted-foreground" />
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-xs">
+                          <p>Para ile ölçülebilen davalar (tazminat, alacak vb.) için nispi ücret hesaplanır. Diğer davalar için maktu ücret uygulanır.</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                    
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="monetary-no"
+                          checked={isMonetary === false}
+                          onCheckedChange={() => {
+                            setIsMonetary(false);
+                            setMonetaryAmount('');
+                          }}
+                        />
+                        <label htmlFor="monetary-no" className="text-sm cursor-pointer">Hayır (Maktu)</label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="monetary-yes"
+                          checked={isMonetary === true}
+                          onCheckedChange={() => setIsMonetary(true)}
+                        />
+                        <label htmlFor="monetary-yes" className="text-sm cursor-pointer">Evet (Nispi)</label>
+                      </div>
+                    </div>
+                    
+                    {isMonetary && (
+                      <div className="flex-1 max-w-xs">
+                        <div className="flex items-center gap-2">
+                          <Input
+                            type="number"
+                            placeholder="Talep tutarı (TL)"
+                            value={monetaryAmount}
+                            onChange={(e) => setMonetaryAmount(e.target.value)}
+                            min="0"
+                          />
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <Calculator className="h-4 w-4 text-muted-foreground" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Dava değerine göre nispi ücret hesaplanacak</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Show calculated AAÜT minimum for nispi */}
+                  {calculatedMinFee && (
+                    <div className="mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg flex items-center gap-2">
+                      <AlertCircle className="h-4 w-4 text-primary" />
+                      <span className="text-sm">
+                        AAÜT 2026 nispi hesaplama: <strong>{calculatedMinFee.toLocaleString('tr-TR')} TL</strong> (minimum)
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Price Modifiers */}
+                <Collapsible>
+                  <CollapsibleTrigger asChild>
+                    <Button variant="outline" className="w-full justify-between">
+                      <span className="flex items-center gap-2">
+                        <Scale className="h-4 w-4" />
+                        Fiyatı Etkileyen Faktörler (Opsiyonel)
+                      </span>
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="pt-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {Object.values(PRICE_MODIFIERS).map((modifier) => (
+                        <div 
+                          key={modifier.id}
+                          className="flex items-center gap-2 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                        >
+                          <Checkbox
+                            id={modifier.id}
+                            checked={selectedModifiers.includes(modifier.id)}
+                            onCheckedChange={() => handleModifierToggle(modifier.id)}
+                          />
+                          <label 
+                            htmlFor={modifier.id} 
+                            className="text-sm cursor-pointer flex-1"
+                          >
+                            {modifier.label}
+                            <span className="text-primary ml-1">(+%{modifier.rate * 100})</span>
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+
+                {/* Price Range & Actions */}
+                <div className="flex flex-col md:flex-row gap-4 items-end border-t pt-4">
+                  <div className="flex-1">
+                    <Label className="mb-2 block">Fiyat Aralığı (TL)</Label>
+                    <div className="flex gap-2 items-center">
+                      <Input
+                        type="number"
+                        placeholder="Min"
+                        value={minPrice}
+                        onChange={(e) => setMinPrice(e.target.value)}
+                        min="0"
+                      />
+                      <span className="text-muted-foreground">-</span>
+                      <Input
+                        type="number"
+                        placeholder="Max"
+                        value={maxPrice}
+                        onChange={(e) => setMaxPrice(e.target.value)}
+                        min="0"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button onClick={filterLawyers} className="px-8">
+                      <Filter className="h-4 w-4 mr-2" />
+                      Filtrele
+                    </Button>
+                    {(minPrice || maxPrice || selectedSpecialization !== 'all' || selectedLocation !== 'all' || isMonetary !== null) && (
+                      <Button variant="outline" onClick={clearFilters}>
+                        Temizle
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Legal Disclaimer */}
+                <div className="text-xs text-muted-foreground p-3 bg-muted/50 rounded-lg">
+                  <AlertCircle className="h-3 w-3 inline mr-1" />
+                  {LEGAL_DISCLAIMER}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Lawyers Grid */}
+            <div className="w-full">
+              {filteredLawyers.length === 0 ? (
+                <Card>
+                  <CardContent className="text-center py-12">
+                    <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                    <p className="text-muted-foreground">Arama kriterlerinize uygun avukat bulunamadı.</p>
+                    <Button onClick={clearFilters} variant="outline" className="mt-4">
+                      Filtreleri Temizle
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredLawyers.map((lawyer) => {
+                    const lawyerServicesList = lawyerServicesMap[lawyer.id] || [];
+                    const lowestPrice = lawyerServicesList.length > 0
+                      ? Math.min(...lawyerServicesList.map(s => calculateServicePrice(s)))
+                      : lawyer.price;
+
+                    return (
+                      <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
+                        <CardContent className="p-6 space-y-4">
+                          {/* Lawyer Header */}
+                          <div className="flex items-start gap-4">
+                            <Avatar className="w-16 h-16 border-2 border-primary/20 group-hover:border-primary/40 transition-colors">
+                              <AvatarImage src={lawyer.profile_image} />
+                              <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
+                                {lawyer.name.split(' ').map(n => n[0]).join('')}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                              <h3 className="font-bold text-lg">{lawyer.name}</h3>
+                              <div className="flex items-center gap-2 mb-2">
+                                <Clock className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground">{lawyer.location}</span>
+                              </div>
+                              <Badge 
+                                className={`mt-2 ${
+                                  lawyer.status === 'available' 
+                                    ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800' 
+                                    : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
+                                }`}
+                                variant="outline"
+                              >
+                                {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
+                              </Badge>
+                            </div>
+                          </div>
+
+                          {/* Credentials */}
+                          <div className="space-y-3">
+                            <div className="flex items-start gap-2">
+                              <Scale className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium">Kayıtlı Olduğu Baro</p>
+                                <p className="text-sm text-muted-foreground truncate">{lawyer.bar_association}</p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-start gap-2">
+                              <GraduationCap className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium">Mezun Olduğu Üniversite</p>
+                                <p className="text-sm text-muted-foreground line-clamp-1">{lawyer.university}</p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-start gap-2">
+                              <Star className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium">Uzmanlık Alanları</p>
+                                <div className="flex flex-wrap gap-1 mt-1">
+                                  <Badge variant="secondary" className="text-xs">
+                                    {lawyer.specialization}
+                                  </Badge>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Services with Prices */}
+                          {lawyerServicesList.length > 0 && (
+                            <div className="border-t pt-3">
+                              <button
+                                onClick={() => setExpandedLawyerId(expandedLawyerId === lawyer.id ? null : lawyer.id)}
+                                className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <Briefcase className="h-4 w-4 text-muted-foreground" />
+                                  <span>Sunulan Hizmetler ({lawyerServicesList.length})</span>
+                                </div>
+                                {expandedLawyerId === lawyer.id ? (
+                                  <ChevronUp className="h-4 w-4" />
+                                ) : (
+                                  <ChevronDown className="h-4 w-4" />
+                                )}
+                              </button>
+                              
+                              {expandedLawyerId === lawyer.id && (
+                                <div className="mt-3 space-y-2 max-h-64 overflow-y-auto">
+                                  {lawyerServicesList.map((service, idx) => {
+                                    const calculatedPrice = calculateServicePrice(service);
+                                    return (
+                                      <div 
+                                        key={idx} 
+                                        className="p-3 rounded-lg bg-muted/50 space-y-2"
+                                      >
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-sm text-muted-foreground flex-1 mr-2 line-clamp-1">
+                                            {service.specialization} - {service.subService}
+                                          </span>
+                                          <span className="font-semibold text-primary whitespace-nowrap">
+                                            {calculatedPrice.toLocaleString('tr-TR')} TL
+                                          </span>
+                                        </div>
+                                        
+                                        {/* Fee Type Badge */}
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center gap-2">
+                                            <Badge variant="outline" className="text-xs">
+                                              {service.feeType === 'MAKTU' ? 'Maktu' : 
+                                               service.feeType === 'NISPI' ? 'Nispi' : 'Maktu/Nispi'}
+                                            </Badge>
+                                            {service.modifiers.length > 0 && (
+                                              <span className="text-xs text-muted-foreground">
+                                                +{service.modifiers.length} faktör
+                                              </span>
+                                            )}
+                                          </div>
+                                          
+                                          {/* Price Explanation */}
+                                          <PriceExplanationDialog
+                                            service={service}
+                                            isMonetary={isMonetary || false}
+                                            monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : 0}
+                                            selectedModifiers={[...service.modifiers, ...selectedModifiers]}
+                                          />
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Pricing & Consultation Type */}
+                          <div className="border-t pt-4">
+                            <div className="flex items-center justify-between mb-4">
+                              <div>
+                                <p className="text-sm font-medium">Başlangıç Fiyatı</p>
+                                <span className="text-xl font-bold text-primary">
+                                  {lowestPrice.toLocaleString('tr-TR')} TL
+                                </span>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-sm font-medium mb-1">Çalışma Modeli</p>
+                                <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                                  {getConsultationIcon(lawyer.consultation_type)}
+                                  <span className="text-xs">{lawyer.consultation_type}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Action Button */}
+                            <Button 
+                              onClick={() => handleAppointmentClick(lawyer)}
+                              className="w-full"
+                              disabled={lawyer.status !== 'available'}
+                            >
+                              <Calendar className="h-4 w-4 mr-2" />
+                              Randevu Al
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            
+            {/* Login Warning */}
+            {showLoginWarning && (
+              <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground p-4 rounded-lg shadow-lg z-50 max-w-sm animate-in slide-in-from-right">
+                <p className="text-sm font-medium">
+                  Randevu alabilmek için müvekkil girişi yapmanız gerekiyor.
+                </p>
               </div>
             )}
 
-            {/* City Filter */}
-            <div className="flex-1 min-w-[200px]">
-              <label className="text-sm font-medium mb-2 block">Şehir</label>
-              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Tümü" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tümü</SelectItem>
-                  {cities.map(city => (
-                    <SelectItem key={city} value={city}>{city}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Price Range Filter */}
-            <div className="flex-1 min-w-[200px]">
-              <label className="text-sm font-medium mb-2 block">Fiyat Aralığı (TL)</label>
-              <div className="flex gap-2 items-center">
-                <Input
-                  type="number"
-                  placeholder="Min"
-                  value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
-                  min="0"
-                  className="w-full"
-                />
-                <span className="text-muted-foreground">-</span>
-                <Input
-                  type="number"
-                  placeholder="3500"
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
-                  min="0"
-                  className="w-full placeholder:text-muted-foreground/50"
-                />
+            {/* Scheduling Modal */}
+            {showScheduling && selectedLawyer && (
+              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-auto">
+                <div className="w-full max-w-5xl my-8 relative">
+                  <button 
+                    onClick={() => {
+                      setShowScheduling(false);
+                      setSelectedLawyer(null);
+                    }}
+                    className="absolute -top-2 -right-2 z-10 bg-background rounded-full p-2 shadow-lg hover:bg-muted transition-colors"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                  
+                  <AppointmentScheduler
+                    lawyer={{
+                      id: selectedLawyer.id,
+                      name: selectedLawyer.name,
+                      profile_image: selectedLawyer.profile_image,
+                      specialization: selectedLawyer.specialization,
+                      experience: selectedLawyer.experience,
+                      location: selectedLawyer.location,
+                      bar_association: selectedLawyer.bar_association,
+                      consultation_type: selectedLawyer.consultation_type,
+                      university: selectedLawyer.university,
+                      price: selectedLawyer.price,
+                      status: selectedLawyer.status,
+                    }}
+                    services={lawyerServices}
+                    availableDates={availableDates}
+                    timeSlots={timeSlots}
+                    isLoading={loadingSlots}
+                    onDateSelect={handleDateSelect}
+                    onMonthChange={handleMonthChange}
+                    onConfirmBooking={handleConfirmBooking}
+                    currentMonth={currentMonth}
+                  />
+                </div>
               </div>
-            </div>
-
-            {/* Filter Button */}
-            <div className="flex gap-2">
-              <Button 
-                onClick={filterLawyers}
-                className="bg-primary hover:bg-primary/90 px-8"
-              >
-                <Filter className="h-4 w-4 mr-2" />
-                Filtrele
-              </Button>
-              {(minPrice || maxPrice || selectedSpecialization !== 'all' || selectedLocation !== 'all') && (
-                <Button 
-                  variant="outline"
-                  onClick={() => {
-                    setMinPrice('');
-                    setMaxPrice('');
-                    setSelectedSpecialization('all');
-                    setSelectedLocation('all');
-                    setSelectedSubService('all');
-                  }}
-                >
-                  Temizle
-                </Button>
-              )}
-            </div>
+            )}
           </div>
+          <Footer />
         </div>
-
-        {/* Lawyers Grid */}
-        <div className="w-full">
-          {filteredLawyers.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-12">
-                <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                <p className="text-muted-foreground">Arama kriterlerinize uygun avukat bulunamadı.</p>
-                <Button 
-                  onClick={() => {
-                    setSearchTerm('');
-                    setSelectedSpecialization('all');
-                    setSelectedLocation('all');
-                    setSelectedSubService('all');
-                    setMinPrice('');
-                    setMaxPrice('');
-                  }}
-                  variant="outline"
-                  className="mt-4"
-                >
-                  Filtreleri Temizle
-                </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredLawyers.map((lawyer) => (
-                <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
-                  <CardContent className="p-6 space-y-4">
-                    {/* Lawyer Header */}
-                    <div className="flex items-start gap-4">
-                      <Avatar className="w-16 h-16 border-2 border-primary/20 group-hover:border-primary/40 transition-colors">
-                        <AvatarImage src={lawyer.profile_image} />
-                        <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
-                          {lawyer.name.split(' ').map(n => n[0]).join('')}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <h3 className="font-bold text-lg">{lawyer.name}</h3>
-                        <div className="flex items-center gap-2 mb-2">
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                          <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4 text-muted-foreground" />
-                          <span className="text-sm text-muted-foreground">{lawyer.location}</span>
-                        </div>
-                        <Badge 
-                          className={`mt-2 ${
-                            lawyer.status === 'available' 
-                              ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800' 
-                              : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
-                          }`}
-                          variant="outline"
-                        >
-                          {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
-                        </Badge>
-                      </div>
-                    </div>
-
-                    {/* Credentials */}
-                    <div className="space-y-3">
-                      <div className="flex items-start gap-2">
-                        <Scale className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium">Kayıtlı Olduğu Baro</p>
-                          <p className="text-sm text-muted-foreground truncate">{lawyer.bar_association}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-2">
-                        <GraduationCap className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium">Mezun Olduğu Üniversite</p>
-                          <p className="text-sm text-muted-foreground line-clamp-1">{lawyer.university}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-2">
-                        <Star className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium">Uzmanlık Alanları</p>
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            <Badge variant="secondary" className="text-xs">
-                              {lawyer.specialization}
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Sunulan Hizmetler */}
-                    {lawyerServicesMap[lawyer.id] && lawyerServicesMap[lawyer.id].length > 0 && (
-                      <div className="border-t pt-3">
-                        <button
-                          onClick={() => setExpandedLawyerId(expandedLawyerId === lawyer.id ? null : lawyer.id)}
-                          className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
-                        >
-                          <div className="flex items-center gap-2">
-                            <Briefcase className="h-4 w-4 text-muted-foreground" />
-                            <span>Sunulan Hizmetler ({lawyerServicesMap[lawyer.id].length})</span>
-                          </div>
-                          {expandedLawyerId === lawyer.id ? (
-                            <ChevronUp className="h-4 w-4" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4" />
-                          )}
-                        </button>
-                        
-                        {expandedLawyerId === lawyer.id && (
-                          <div className="mt-3 space-y-2 max-h-48 overflow-y-auto">
-                            {lawyerServicesMap[lawyer.id].map((service, idx) => (
-                              <div 
-                                key={idx} 
-                                className="flex items-center justify-between p-2 rounded-lg bg-muted/50 text-sm"
-                              >
-                                <span className="text-muted-foreground flex-1 mr-2 line-clamp-1">
-                                  {service.name}
-                                </span>
-                                <span className="font-semibold text-primary whitespace-nowrap">
-                                  {service.price.toLocaleString('tr-TR')} TL
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Pricing & Consultation Type */}
-                    <div className="border-t pt-4">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="text-sm font-medium">Başlangıç Fiyatı</p>
-                          <span className="text-xl font-bold text-primary">
-                            {lawyerServicesMap[lawyer.id]?.length > 0
-                              ? Math.min(...lawyerServicesMap[lawyer.id].map(s => s.price)).toLocaleString('tr-TR')
-                              : lawyer.price.toLocaleString('tr-TR')
-                            } TL
-                          </span>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm font-medium mb-1">Çalışma Modeli</p>
-                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                            {getConsultationIcon(lawyer.consultation_type)}
-                            <span className="text-xs">{lawyer.consultation_type}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Action Button */}
-                      <Button 
-                        onClick={() => handleAppointmentClick(lawyer)}
-                        className="w-full"
-                        disabled={lawyer.status !== 'available'}
-                      >
-                        <Calendar className="h-4 w-4 mr-2" />
-                        Randevu Al
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </div>
-        
-        {/* Login Warning */}
-        {showLoginWarning && (
-          <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground p-4 rounded-lg shadow-lg z-50 max-w-sm animate-in slide-in-from-right">
-            <p className="text-sm font-medium">
-              Randevu alabilmek için müvekkil girişi yapmanız gerekiyor.
-            </p>
-          </div>
-        )}
-
-        {/* Scheduling Modal with New Appointment Scheduler */}
-        {showScheduling && selectedLawyer && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-auto">
-            <div className="w-full max-w-5xl my-8 relative">
-              {/* Close button */}
-              <button 
-                onClick={() => {
-                  setShowScheduling(false);
-                  setSelectedLawyer(null);
-                }}
-                className="absolute -top-2 -right-2 z-10 bg-background rounded-full p-2 shadow-lg hover:bg-muted transition-colors"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-              </button>
-              
-              <AppointmentScheduler
-                lawyer={{
-                  id: selectedLawyer.id,
-                  name: selectedLawyer.name,
-                  profile_image: selectedLawyer.profile_image,
-                  specialization: selectedLawyer.specialization,
-                  bar_association: selectedLawyer.bar_association,
-                  university: selectedLawyer.university,
-                  experience: selectedLawyer.experience,
-                  location: selectedLawyer.location,
-                  consultation_type: selectedLawyer.consultation_type,
-                  price: selectedLawyer.price,
-                  bio: selectedLawyer.bio,
-                  status: selectedLawyer.status
-                }}
-                services={lawyerServices}
-                availableDates={availableDates}
-                timeSlots={timeSlots}
-                currentMonth={currentMonth}
-                isLoading={loadingSlots}
-                clientBalance={clientBalance}
-                onDateSelect={handleDateSelect}
-                onMonthChange={handleMonthChange}
-                onConfirmBooking={handleConfirmBooking}
-                onClose={() => {
-                  setShowScheduling(false);
-                  setSelectedLawyer(null);
-                }}
-              />
-            </div>
-          </div>
-        )}
-        </div>
-        <Footer />
-      </div>
-    </MeshGradientBackground>
+      </MeshGradientBackground>
+    </TooltipProvider>
   );
 };
 
