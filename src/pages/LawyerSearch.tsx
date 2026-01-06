@@ -43,6 +43,9 @@ import {
   STAGE_FEES, 
   CASE_STAGES,
   LEGAL_DISCLAIMER,
+  RANDOM_ORDER_DISCLAIMER,
+  CASE_STAGE_DESCRIPTIONS,
+  MODIFIER_PERCENTAGE_OPTIONS,
   calculateNispiFee,
   calculateFinalPrice,
   generatePriceExplanation
@@ -238,7 +241,8 @@ const LawyerSearch: React.FC = () => {
   const [isMonetary, setIsMonetary] = useState<boolean | null>(null);
   const [monetaryAmount, setMonetaryAmount] = useState<string>('');
   const [selectedCaseStage, setSelectedCaseStage] = useState<string>('all');
-  const [selectedModifiers, setSelectedModifiers] = useState<string[]>([]);
+  const [selectedModifierPercentages, setSelectedModifierPercentages] = useState<Record<string, number>>({});
+  const [extraPartyCount, setExtraPartyCount] = useState<number>(0);
   
   const { toast } = useToast();
   const { user } = useAuth();
@@ -250,15 +254,23 @@ const LawyerSearch: React.FC = () => {
     const amount = monetaryAmount ? parseInt(monetaryAmount) : 0;
     const isServiceNispi = service.feeType === 'NISPI' || (service.feeType === 'MAKTU_OR_NISPI' && isMonetary);
     
+    // Calculate total modifier percentage
+    const clientModifierIds = Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0);
+    
     return calculateFinalPrice(
       service.baseFee,
       service.feeType as any,
       isMonetary || false,
       amount,
-      [...service.modifiers, ...selectedModifiers],
-      0,
+      [...service.modifiers, ...clientModifierIds],
+      extraPartyCount,
       false
     );
+  };
+
+  // Get total selected modifiers for display
+  const getSelectedModifiersList = (): string[] => {
+    return Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0);
   };
 
   useEffect(() => {
@@ -270,7 +282,7 @@ const LawyerSearch: React.FC = () => {
 
   useEffect(() => {
     filterLawyers();
-  }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, minPrice, maxPrice, lawyers, allServicesData, isMonetary, monetaryAmount, selectedCaseStage, selectedModifiers]);
+  }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, minPrice, maxPrice, lawyers, allServicesData, isMonetary, monetaryAmount, selectedCaseStage, selectedModifierPercentages, extraPartyCount]);
 
   // Build lawyer services map for displaying services on cards
   useEffect(() => {
@@ -733,12 +745,11 @@ const LawyerSearch: React.FC = () => {
     return <Building2 className="h-4 w-4" />;
   };
 
-  const handleModifierToggle = (modifierId: string) => {
-    setSelectedModifiers(prev => 
-      prev.includes(modifierId) 
-        ? prev.filter(m => m !== modifierId)
-        : [...prev, modifierId]
-    );
+  const handleModifierPercentageChange = (modifierId: string, percentage: number) => {
+    setSelectedModifierPercentages(prev => ({
+      ...prev,
+      [modifierId]: percentage
+    }));
   };
 
   const clearFilters = () => {
@@ -751,7 +762,8 @@ const LawyerSearch: React.FC = () => {
     setIsMonetary(null);
     setMonetaryAmount('');
     setSelectedCaseStage('all');
-    setSelectedModifiers([]);
+    setSelectedModifierPercentages({});
+    setExtraPartyCount(0);
   };
 
   // Calculate minimum AAÜT fee for display
@@ -864,7 +876,17 @@ const LawyerSearch: React.FC = () => {
 
                   {/* Case Stage Filter */}
                   <div className="space-y-2">
-                    <Label>Dava Aşaması</Label>
+                    <div className="flex items-center gap-2">
+                      <Label>Dava Aşaması</Label>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <Info className="h-3 w-3 text-muted-foreground" />
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-xs">
+                          <p>Davanızın hangi aşamada olduğunu seçin. Her aşama farklı ücret tarifesine tabidir.</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
                     <Select value={selectedCaseStage} onValueChange={setSelectedCaseStage}>
                       <SelectTrigger>
                         <SelectValue placeholder="Tümü" />
@@ -872,7 +894,11 @@ const LawyerSearch: React.FC = () => {
                       <SelectContent>
                         <SelectItem value="all">Tümü</SelectItem>
                         {CASE_STAGES.map(stage => (
-                          <SelectItem key={stage.id} value={stage.id}>{stage.label}</SelectItem>
+                          <SelectItem key={stage.id} value={stage.id}>
+                            <div className="flex items-center gap-2">
+                              <span>{stage.label}</span>
+                            </div>
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -957,29 +983,75 @@ const LawyerSearch: React.FC = () => {
                       <span className="flex items-center gap-2">
                         <Scale className="h-4 w-4" />
                         Fiyatı Etkileyen Faktörler (Opsiyonel)
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-3 w-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-xs">
+                            <p>Dosyanıza uygun faktörleri seçerek fiyat hesaplamasına dahil edebilirsiniz.</p>
+                          </TooltipContent>
+                        </Tooltip>
                       </span>
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="pt-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                      {Object.values(PRICE_MODIFIERS).map((modifier) => (
+                  <CollapsibleContent className="pt-4 space-y-4">
+                    {/* Extra Party Count */}
+                    <div className="flex items-center gap-4 p-3 border rounded-lg bg-muted/30">
+                      <div className="flex items-center gap-2 flex-1">
+                        <Label className="text-sm">Ek Davalı/Davacı Sayısı</Label>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-3 w-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-xs">
+                            <p>{PRICE_MODIFIERS.DAVALI_SAYISI.description}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                      <Input
+                        type="number"
+                        min="0"
+                        max="20"
+                        value={extraPartyCount}
+                        onChange={(e) => setExtraPartyCount(Math.max(0, parseInt(e.target.value) || 0))}
+                        className="w-20"
+                      />
+                    </div>
+                    
+                    {/* Other Modifiers */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {Object.values(PRICE_MODIFIERS).filter(m => m.id !== 'davali_sayisi').map((modifier) => (
                         <div 
                           key={modifier.id}
                           className="flex items-center gap-2 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
                         >
-                          <Checkbox
-                            id={modifier.id}
-                            checked={selectedModifiers.includes(modifier.id)}
-                            onCheckedChange={() => handleModifierToggle(modifier.id)}
-                          />
-                          <label 
-                            htmlFor={modifier.id} 
-                            className="text-sm cursor-pointer flex-1"
+                          <div className="flex items-center gap-2 flex-1">
+                            <span className="text-sm">{modifier.label}</span>
+                            <Tooltip>
+                              <TooltipTrigger>
+                                <Info className="h-3 w-3 text-muted-foreground" />
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-xs">
+                                <p>{modifier.description}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                          <Select
+                            value={(selectedModifierPercentages[modifier.id] || 0).toString()}
+                            onValueChange={(value) => handleModifierPercentageChange(modifier.id, parseInt(value))}
                           >
-                            {modifier.label}
-                            <span className="text-primary ml-1">(+%{modifier.rate * 100})</span>
-                          </label>
+                            <SelectTrigger className="w-24">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {MODIFIER_PERCENTAGE_OPTIONS.map((opt) => (
+                                <SelectItem key={opt.value} value={opt.value.toString()}>
+                                  {opt.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
                       ))}
                     </div>
@@ -1023,9 +1095,9 @@ const LawyerSearch: React.FC = () => {
                 </div>
 
                 {/* Legal Disclaimer */}
-                <div className="text-xs text-muted-foreground p-3 bg-muted/50 rounded-lg">
-                  <AlertCircle className="h-3 w-3 inline mr-1" />
-                  {LEGAL_DISCLAIMER}
+                <div className="text-xs text-muted-foreground p-3 bg-muted/50 rounded-lg space-y-2">
+                  <p><AlertCircle className="h-3 w-3 inline mr-1" />{LEGAL_DISCLAIMER}</p>
+                  <p><Info className="h-3 w-3 inline mr-1" />{RANDOM_ORDER_DISCLAIMER}</p>
                 </div>
               </CardContent>
             </Card>
@@ -1170,7 +1242,7 @@ const LawyerSearch: React.FC = () => {
                                             service={service}
                                             isMonetary={isMonetary || false}
                                             monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : 0}
-                                            selectedModifiers={[...service.modifiers, ...selectedModifiers]}
+                                            selectedModifiers={[...service.modifiers, ...getSelectedModifiersList()]}
                                           />
                                         </div>
                                       </div>

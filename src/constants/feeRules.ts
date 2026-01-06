@@ -38,11 +38,30 @@ export const CONSULTATION_FEES = {
   GIDILEN_YERDE_EK_SAAT: 3500,
   YAZILI_GORUSMELP_SAAT: 7000,
   YAZILI_GORUS_EK_SAAT: 3500,
-  DILEKCE_IHBARNAME: 6000,
+  DILEKCE_IHBARNAME: 6500,
   KIRA_SOZLESMESI: 8000,
   TUZUK_VASIYETNAME: 32000,
   SIRKET_SOZLESMESI: 21000,
 } as const;
+
+// ============= CONSULTATION DURATIONS =============
+export const CONSULTATION_DURATIONS = [
+  { value: 45, label: '45 dakika' },
+  { value: 60, label: '60 dakika' },
+  { value: 90, label: '90 dakika' },
+  { value: 120, label: '120 dakika' },
+] as const;
+
+// ============= MODIFIER PERCENTAGE OPTIONS =============
+export const MODIFIER_PERCENTAGE_OPTIONS = [
+  { value: 0, label: 'Uygulanmaz' },
+  { value: 5, label: '%5' },
+  { value: 10, label: '%10' },
+  { value: 15, label: '%15' },
+  { value: 20, label: '%20' },
+  { value: 25, label: '%25' },
+  { value: 30, label: '%30' },
+] as const;
 
 // ============= NISPI (PROGRESSIVE) FEE BRACKETS =============
 export const NISPI_BRACKETS = [
@@ -60,14 +79,14 @@ export const NISPI_BRACKETS = [
 
 // ============= PRICE MODIFIERS (Avukat Panel) =============
 export const PRICE_MODIFIERS = {
-  DAVALI_SAYISI: { id: 'davali_sayisi', label: 'Ek Davalı Sayısı', rate: 0.15, perPerson: true },
-  DOSYA_HACMI: { id: 'dosya_hacmi', label: 'Dosya Hacmi Yüksek', rate: 0.10 },
-  BILIRKISI: { id: 'bilirkisi', label: 'Bilirkişi İncelemesi', rate: 0.15 },
-  KESIF: { id: 'kesif', label: 'Keşif Yapılması', rate: 0.15 },
-  TEKNIK_UZMANLIK: { id: 'teknik_uzmanlik', label: 'Teknik/Uzmanlık Gerektiren Dosya', rate: 0.15 },
-  ACIL_ISLEM: { id: 'acil_islem', label: 'Acil İşlem', rate: 0.15 },
-  SEHIR_DISI: { id: 'sehir_disi', label: 'Şehir Dışı Duruşma', rate: 0.10 },
-  ULUSLARARASI: { id: 'uluslararasi', label: 'Uluslararası Unsur', rate: 0.25 },
+  DAVALI_SAYISI: { id: 'davali_sayisi', label: 'Ek Davalı Sayısı', rate: 0.15, perPerson: true, description: 'Davada taraf olarak yer alan ek davalı/davacı sayısı. Her ek kişi için belirlenen yüzde uygulanır.' },
+  DOSYA_HACMI: { id: 'dosya_hacmi', label: 'Dosya Hacmi Yüksek', rate: 0.10, description: 'Dosyadaki belge, delil ve evrak sayısının normalin üzerinde olması durumu.' },
+  BILIRKISI: { id: 'bilirkisi', label: 'Bilirkişi İncelemesi', rate: 0.15, description: 'Davada bilirkişi raporu veya teknik inceleme gerektiğinde uygulanır.' },
+  KESIF: { id: 'kesif', label: 'Keşif Yapılması', rate: 0.15, description: 'Mahkemenin olay yerinde keşif yapması gereken durumlarda uygulanır.' },
+  TEKNIK_UZMANLIK: { id: 'teknik_uzmanlik', label: 'Teknik/Uzmanlık Gerektiren Dosya', rate: 0.15, description: 'Özel teknik bilgi veya uzmanlık gerektiren karmaşık dosyalar için uygulanır.' },
+  ACIL_ISLEM: { id: 'acil_islem', label: 'Acil İşlem', rate: 0.15, description: 'İvedi işlem gerektiren, süre bakımından kritik dosyalar için uygulanır.' },
+  SEHIR_DISI: { id: 'sehir_disi', label: 'Şehir Dışı Duruşma', rate: 0.10, description: 'Duruşmanın avukatın bulunduğu şehir dışında yapılması durumu.' },
+  ULUSLARARASI: { id: 'uluslararasi', label: 'Uluslararası Unsur', rate: 0.25, description: 'Yabancı taraf, uluslararası sözleşme veya yabancı hukuk unsuru içeren dosyalar.' },
 } as const;
 
 // ============= ADDITIONAL STAGE FEES =============
@@ -156,6 +175,17 @@ export function calculateFinalPrice(
 
 // ============= LEGAL DISCLAIMER =============
 export const LEGAL_DISCLAIMER = `Bu platformda yer alan tüm ücretler, Türkiye Barolar Birliği tarafından yayımlanan 2026 Avukatlık Asgari Ücret Tarifesi'ne uygundur. Avukatlar bu tutarların altında hizmet sunamaz.`;
+
+// ============= RANDOM ORDER DISCLAIMER =============
+export const RANDOM_ORDER_DISCLAIMER = `Platformumuzdaki avukatlar hiçbir şekilde bir sıralamaya göre değil, tamamen rastgele bir şekilde listelenmektedir. Bu sistem, serbest piyasa modeline ve Avukatlık Kanunu'nun reklam yasağına uygun olarak tüm avukatların eşit şekilde görünürlük elde etmesini sağlamaktadır.`;
+
+// ============= CASE STAGE DESCRIPTIONS =============
+export const CASE_STAGE_DESCRIPTIONS: Record<string, string> = {
+  'ilk_derece': 'Davanın ilk görüldüğü mahkeme aşamasıdır. Asliye, Sulh, İş Mahkemesi gibi mahkemelerde yürütülür.',
+  'icra': 'Mahkeme kararının icra dairesi aracılığıyla uygulanması ve alacağın tahsil edilmesi aşamasıdır.',
+  'istinaf': 'İlk derece mahkemesi kararının Bölge Adliye Mahkemesi tarafından yeniden incelenmesi aşamasıdır.',
+  'temyiz': 'İstinaf kararının Yargıtay tarafından hukuki denetimden geçirilmesi aşamasıdır.',
+};
 
 // ============= PRICE EXPLANATION TEMPLATE =============
 export function generatePriceExplanation(

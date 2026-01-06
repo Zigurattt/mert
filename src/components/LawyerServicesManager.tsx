@@ -15,7 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { ALL_SPECIALIZATIONS, MAX_LAWYER_SPECIALIZATIONS } from '@/constants/specializations';
 import { LEGAL_SERVICES, getServicesBySpecialization } from '@/constants/legalServices';
-import { PRICE_MODIFIERS, STAGE_FEES, LEGAL_DISCLAIMER, calculateFinalPrice } from '@/constants/feeRules';
+import { PRICE_MODIFIERS, STAGE_FEES, LEGAL_DISCLAIMER, calculateFinalPrice, CONSULTATION_DURATIONS, MODIFIER_PERCENTAGE_OPTIONS } from '@/constants/feeRules';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -35,7 +35,7 @@ interface SubServicePrice {
   price: number;
   enabled: boolean;
   feeType: string;
-  selectedModifiers: string[];
+  modifierPercentages: Record<string, number>; // Changed from selectedModifiers to percentages
 }
 
 const LawyerServicesManager: React.FC = () => {
@@ -172,7 +172,7 @@ const LawyerServicesManager: React.FC = () => {
         price: service.baseFee,
         enabled: true,
         feeType: service.feeType,
-        selectedModifiers: []
+        modifierPercentages: {} // Empty object, will be filled by user
       }))
     );
   };
@@ -193,16 +193,15 @@ const LawyerServicesManager: React.FC = () => {
     setSubServicePrices(updatedPrices);
   };
 
-  const handleModifierToggle = (index: number, modifierId: string, checked: boolean) => {
+  const handleModifierPercentageChange = (index: number, modifierId: string, percentage: number) => {
     const updatedPrices = [...subServicePrices];
-    const currentModifiers = updatedPrices[index].selectedModifiers;
-    
-    if (checked) {
-      updatedPrices[index].selectedModifiers = [...currentModifiers, modifierId];
-    } else {
-      updatedPrices[index].selectedModifiers = currentModifiers.filter(m => m !== modifierId);
-    }
-    
+    updatedPrices[index] = {
+      ...updatedPrices[index],
+      modifierPercentages: {
+        ...updatedPrices[index].modifierPercentages,
+        [modifierId]: percentage
+      }
+    };
     setSubServicePrices(updatedPrices);
   };
 
@@ -388,7 +387,7 @@ const LawyerServicesManager: React.FC = () => {
             duration: isConsultation ? consultationDuration : null,
             description: JSON.stringify({ 
               feeType: subService.feeType,
-              modifiers: subService.selectedModifiers 
+              modifierPercentages: subService.modifierPercentages 
             }),
             is_active: true,
           })
@@ -583,11 +582,11 @@ const LawyerServicesManager: React.FC = () => {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="30">30 dakika</SelectItem>
-                          <SelectItem value="45">45 dakika</SelectItem>
-                          <SelectItem value="60">60 dakika</SelectItem>
-                          <SelectItem value="90">90 dakika</SelectItem>
-                          <SelectItem value="120">120 dakika</SelectItem>
+                          {CONSULTATION_DURATIONS.map((duration) => (
+                            <SelectItem key={duration.value} value={duration.value.toString()}>
+                              {duration.label}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
@@ -644,26 +643,55 @@ const LawyerServicesManager: React.FC = () => {
                               </div>
                             </div>
                             
-                            {/* Price Modifiers */}
+                            {/* Price Modifiers - Dropdown version */}
                             {subService.enabled && (
                               <div className="ml-7 pt-2 border-t">
-                                <p className="text-xs text-muted-foreground mb-2">
-                                  Fiyatı Etkileyen Faktörler (Opsiyonel):
-                                </p>
-                                <div className="flex flex-wrap gap-2">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <p className="text-xs text-muted-foreground">
+                                    Fiyatı Etkileyen Faktörler (Yüzde seçin):
+                                  </p>
+                                  <Tooltip>
+                                    <TooltipTrigger>
+                                      <Info className="h-3 w-3 text-muted-foreground" />
+                                    </TooltipTrigger>
+                                    <TooltipContent className="max-w-xs">
+                                      <p>Her faktör için uygulamak istediğiniz yüzde oranını seçin. Bu oranlar AAÜT asgari ücretinin üzerine eklenir.</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
                                   {Object.values(PRICE_MODIFIERS).map((modifier) => (
-                                    <label 
+                                    <div 
                                       key={modifier.id} 
-                                      className="flex items-center gap-1.5 text-xs cursor-pointer"
+                                      className="flex items-center gap-2 text-xs"
                                     >
-                                      <Checkbox
-                                        checked={subService.selectedModifiers.includes(modifier.id)}
-                                        onCheckedChange={(checked) => handleModifierToggle(index, modifier.id, checked as boolean)}
-                                        className="w-3 h-3"
-                                      />
-                                      <span>{modifier.label}</span>
-                                      <span className="text-muted-foreground">(+{Math.round(modifier.rate * 100)}%)</span>
-                                    </label>
+                                      <div className="flex items-center gap-1 flex-1">
+                                        <span className="truncate">{modifier.label}</span>
+                                        <Tooltip>
+                                          <TooltipTrigger>
+                                            <Info className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+                                          </TooltipTrigger>
+                                          <TooltipContent className="max-w-xs">
+                                            <p>{modifier.description}</p>
+                                          </TooltipContent>
+                                        </Tooltip>
+                                      </div>
+                                      <Select
+                                        value={(subService.modifierPercentages[modifier.id] || 0).toString()}
+                                        onValueChange={(value) => handleModifierPercentageChange(index, modifier.id, parseInt(value))}
+                                      >
+                                        <SelectTrigger className="w-20 h-7 text-xs">
+                                          <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          {MODIFIER_PERCENTAGE_OPTIONS.map((opt) => (
+                                            <SelectItem key={opt.value} value={opt.value.toString()} className="text-xs">
+                                              {opt.label}
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
                                   ))}
                                 </div>
                               </div>
