@@ -44,13 +44,14 @@ import {
   CASE_STAGES,
   LEGAL_DISCLAIMER,
   RANDOM_ORDER_DISCLAIMER,
+  ADVISORY_TEXT,
   CASE_STAGE_DESCRIPTIONS,
   MODIFIER_PERCENTAGE_OPTIONS,
   calculateNispiFee,
   calculateFinalPrice,
   generatePriceExplanation
 } from '@/constants/feeRules';
-import { LEGAL_SERVICES, getServicesBySpecialization } from '@/constants/legalServices';
+import { LEGAL_SERVICES, getServicesBySpecialization, SPECIALIZATION_LIST } from '@/constants/legalServices';
 import {
   Collapsible,
   CollapsibleContent,
@@ -1019,39 +1020,39 @@ const LawyerSearch: React.FC = () => {
                       />
                     </div>
                     
-                    {/* Other Modifiers */}
+                    {/* Other Modifiers as Checkboxes */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {Object.values(PRICE_MODIFIERS).filter(m => m.id !== 'davali_sayisi').map((modifier) => (
                         <div 
                           key={modifier.id}
-                          className="flex items-center gap-2 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                          className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
                         >
+                          <Checkbox
+                            id={`modifier-${modifier.id}`}
+                            checked={(selectedModifierPercentages[modifier.id] || 0) > 0}
+                            onCheckedChange={(checked) => {
+                              handleModifierPercentageChange(
+                                modifier.id, 
+                                checked ? Math.round(modifier.rate * 100) : 0
+                              );
+                            }}
+                          />
                           <div className="flex items-center gap-2 flex-1">
-                            <span className="text-sm">{modifier.label}</span>
+                            <label 
+                              htmlFor={`modifier-${modifier.id}`}
+                              className="text-sm cursor-pointer flex-1"
+                            >
+                              {modifier.label}
+                            </label>
                             <Tooltip>
                               <TooltipTrigger>
-                                <Info className="h-3 w-3 text-muted-foreground" />
+                                <Info className="h-3.5 w-3.5 text-muted-foreground" />
                               </TooltipTrigger>
                               <TooltipContent className="max-w-xs">
                                 <p>{modifier.description}</p>
                               </TooltipContent>
                             </Tooltip>
                           </div>
-                          <Select
-                            value={(selectedModifierPercentages[modifier.id] || 0).toString()}
-                            onValueChange={(value) => handleModifierPercentageChange(modifier.id, parseInt(value))}
-                          >
-                            <SelectTrigger className="w-24">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {MODIFIER_PERCENTAGE_OPTIONS.map((opt) => (
-                                <SelectItem key={opt.value} value={opt.value.toString()}>
-                                  {opt.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
                         </div>
                       ))}
                     </div>
@@ -1092,6 +1093,14 @@ const LawyerSearch: React.FC = () => {
                       </Button>
                     )}
                   </div>
+                </div>
+
+                {/* Advisory Text */}
+                <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg">
+                  <p className="text-sm font-medium text-primary flex items-start gap-2">
+                    <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                    {ADVISORY_TEXT}
+                  </p>
                 </div>
 
                 {/* Legal Disclaimer */}
