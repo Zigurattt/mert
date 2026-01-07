@@ -56,7 +56,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
     createService('danismanlik_genel', 'Genel Hukuki Danışmanlık (İlk 1 Saat)', 'MAKTU', CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT, 'ASLIYE', []),
     createService('danismanlik_online', 'Online Danışmanlık (İlk 1 Saat)', 'MAKTU', CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT, 'ASLIYE', []),
     createService('danismanlik_yerinde', 'Sözlü Danışmanlık - Yerinde (İlk 1 Saat)', 'MAKTU', CONSULTATION_FEES.GIDILEN_YERDE_ILK_SAAT, 'ASLIYE', []),
-    createService('danismanlik_yazili', 'Yazılı Hukuki Görüş (İlk 1 Saat)', 'MAKTU', CONSULTATION_FEES.YAZILI_GORUSMELP_SAAT, 'ASLIYE', []),
+    createService('danismanlik_yazili', 'Yazılı Hukuki Görüş (İlk 1 Saat)', 'MAKTU', CONSULTATION_FEES.YAZILI_GORUS_ILK_SAAT, 'ASLIYE', []),
     createService('danismanlik_dilekce', 'Dilekçe/İhbarname/İhtarname Hazırlama', 'MAKTU', CONSULTATION_FEES.DILEKCE_IHBARNAME, 'ASLIYE', []),
     createService('danismanlik_kira_sozlesmesi', 'Kira Sözleşmesi Hazırlama', 'MAKTU', CONSULTATION_FEES.KIRA_SOZLESMESI, 'ASLIYE', []),
     createService('danismanlik_tuzuk_vasiyetname', 'Tüzük/Vasiyetname/Vakıf Senedi Hazırlama', 'MAKTU', CONSULTATION_FEES.TUZUK_VASIYETNAME, 'ASLIYE', []),
