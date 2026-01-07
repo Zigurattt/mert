@@ -33,6 +33,8 @@ interface SubServicePrice {
   name: string;
   baseFee: number;
   price: number;
+  additionalHourPrice: number | null; // Ek saat ücreti (danışmanlık için)
+  baseAdditionalHourFee: number | null; // AAÜT minimum ek saat
   enabled: boolean;
   feeType: string;
   modifierPercentages: Record<string, number>; // Changed from selectedModifiers to percentages
@@ -170,6 +172,8 @@ const LawyerServicesManager: React.FC = () => {
         name: service.name,
         baseFee: service.baseFee,
         price: service.baseFee,
+        additionalHourPrice: service.additionalHourFee || null,
+        baseAdditionalHourFee: service.additionalHourFee || null,
         enabled: true,
         feeType: service.feeType,
         modifierPercentages: {} // Empty object, will be filled by user
@@ -193,14 +197,41 @@ const LawyerServicesManager: React.FC = () => {
     setSubServicePrices(updatedPrices);
   };
 
-  const handleModifierPercentageChange = (index: number, modifierId: string, percentage: number) => {
+  // Modifier yüzdesi değiştiğinde tüm alt hizmetlere otomatik uygula
+  const handleModifierPercentageChange = (index: number, modifierId: string, percentage: number, applyToAll: boolean = true) => {
     const updatedPrices = [...subServicePrices];
+    
+    if (applyToAll) {
+      // Aynı yüzdeyi tüm alt hizmetlere uygula
+      updatedPrices.forEach((subService, i) => {
+        updatedPrices[i] = {
+          ...subService,
+          modifierPercentages: {
+            ...subService.modifierPercentages,
+            [modifierId]: percentage
+          }
+        };
+      });
+    } else {
+      // Sadece bu hizmete uygula
+      updatedPrices[index] = {
+        ...updatedPrices[index],
+        modifierPercentages: {
+          ...updatedPrices[index].modifierPercentages,
+          [modifierId]: percentage
+        }
+      };
+    }
+    
+    setSubServicePrices(updatedPrices);
+  };
+
+  const handleAdditionalHourPriceChange = (index: number, price: number) => {
+    const updatedPrices = [...subServicePrices];
+    const minFee = updatedPrices[index].baseAdditionalHourFee || 0;
     updatedPrices[index] = {
       ...updatedPrices[index],
-      modifierPercentages: {
-        ...updatedPrices[index].modifierPercentages,
-        [modifierId]: percentage
-      }
+      additionalHourPrice: Math.max(price, minFee)
     };
     setSubServicePrices(updatedPrices);
   };
@@ -620,26 +651,50 @@ const LawyerServicesManager: React.FC = () => {
                                   >
                                     {subService.name}
                                   </label>
-                                  <div className="flex items-center gap-2 mt-1">
+                                  <div className="flex items-center gap-2 mt-1 flex-wrap">
                                     <Badge variant="outline" className="text-xs">
                                       {getFeeTypeLabel(subService.feeType)}
                                     </Badge>
                                     <span className="text-xs text-muted-foreground">
                                       AAÜT Min: {subService.baseFee.toLocaleString('tr-TR')} TL
                                     </span>
+                                    {subService.baseAdditionalHourFee && (
+                                      <span className="text-xs text-muted-foreground">
+                                        (Ek saat min: {subService.baseAdditionalHourFee.toLocaleString('tr-TR')} TL)
+                                      </span>
+                                    )}
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2">
-                                <Input
-                                  type="number"
-                                  value={subService.price}
-                                  onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
-                                  min={subService.baseFee}
-                                  className="w-32 text-right"
-                                  disabled={!subService.enabled}
-                                />
-                                <span className="text-sm text-muted-foreground">TL</span>
+                              <div className="flex flex-col gap-2 items-end">
+                                {/* İlk saat ücreti */}
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs text-muted-foreground whitespace-nowrap">İlk Saat:</span>
+                                  <Input
+                                    type="number"
+                                    value={subService.price}
+                                    onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
+                                    min={subService.baseFee}
+                                    className="w-28 text-right h-8"
+                                    disabled={!subService.enabled}
+                                  />
+                                  <span className="text-sm text-muted-foreground">TL</span>
+                                </div>
+                                {/* Ek saat ücreti - sadece danışmanlık hizmetleri için */}
+                                {subService.baseAdditionalHourFee !== null && (
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-xs text-muted-foreground whitespace-nowrap">Ek Saat:</span>
+                                    <Input
+                                      type="number"
+                                      value={subService.additionalHourPrice || 0}
+                                      onChange={(e) => handleAdditionalHourPriceChange(index, Number(e.target.value))}
+                                      min={subService.baseAdditionalHourFee}
+                                      className="w-28 text-right h-8"
+                                      disabled={!subService.enabled}
+                                    />
+                                    <span className="text-sm text-muted-foreground">TL</span>
+                                  </div>
+                                )}
                               </div>
                             </div>
                             
@@ -678,7 +733,7 @@ const LawyerServicesManager: React.FC = () => {
                                       </div>
                                       <Select
                                         value={(subService.modifierPercentages[modifier.id] || 0).toString()}
-                                        onValueChange={(value) => handleModifierPercentageChange(index, modifier.id, parseInt(value))}
+                                        onValueChange={(value) => handleModifierPercentageChange(index, modifier.id, parseInt(value), index === 0)}
                                       >
                                         <SelectTrigger className="w-20 h-7 text-xs">
                                           <SelectValue />

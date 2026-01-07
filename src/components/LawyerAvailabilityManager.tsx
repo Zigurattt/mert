@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
@@ -310,7 +310,93 @@ export const LawyerAvailabilityManager = () => {
   };
 
   const dateStr = selectedDate ? format(selectedDate, "yyyy-MM-dd") : "";
-  const slots = availabilityData[dateStr] || [];
+  const rawSlots = availabilityData[dateStr] || [];
+
+  // Ardışık zaman dilimlerini birleştirme fonksiyonu
+  interface MergedSlot {
+    start_time: string;
+    end_time: string;
+    is_available: boolean;
+    ids: string[]; // Birleştirilen slotların ID'leri
+    slot_count: number;
+  }
+
+  const mergedSlots: MergedSlot[] = React.useMemo(() => {
+    if (rawSlots.length === 0) return [];
+    
+    // Slotları başlangıç saatine göre sırala
+    const sortedSlots = [...rawSlots].sort((a, b) => 
+      a.start_time.localeCompare(b.start_time)
+    );
+    
+    const merged: MergedSlot[] = [];
+    let current: MergedSlot | null = null;
+    
+    for (const slot of sortedSlots) {
+      if (!current) {
+        current = {
+          start_time: slot.start_time,
+          end_time: slot.end_time,
+          is_available: slot.is_available,
+          ids: slot.id ? [slot.id] : [],
+          slot_count: 1
+        };
+      } else if (
+        current.end_time === slot.start_time && 
+        current.is_available === slot.is_available
+      ) {
+        // Ardışık slot - birleştir
+        current.end_time = slot.end_time;
+        if (slot.id) current.ids.push(slot.id);
+        current.slot_count++;
+      } else {
+        // Ardışık değil - mevcut olanı kaydet, yenisini başlat
+        merged.push(current);
+        current = {
+          start_time: slot.start_time,
+          end_time: slot.end_time,
+          is_available: slot.is_available,
+          ids: slot.id ? [slot.id] : [],
+          slot_count: 1
+        };
+      }
+    }
+    
+    if (current) merged.push(current);
+    return merged;
+  }, [rawSlots]);
+
+  // Birleştirilmiş slotları düzenlemek için tüm alt slotları aç
+  const handleEditMergedSlot = (merged: MergedSlot) => {
+    // İlk slotu bul ve düzenleme moduna al
+    const firstSlot = rawSlots.find(s => s.id === merged.ids[0]);
+    if (firstSlot) {
+      setEditingSlot({
+        id: merged.ids[0],
+        start_time: merged.start_time,
+        end_time: merged.end_time,
+        is_available: merged.is_available
+      });
+      setIsEditDialogOpen(true);
+    }
+  };
+
+  // Birleştirilmiş slottaki tüm slotları sil
+  const handleDeleteMergedSlot = async (merged: MergedSlot) => {
+    try {
+      for (const id of merged.ids) {
+        await supabase
+          .from("lawyer_availability")
+          .delete()
+          .eq("id", id);
+      }
+      toast.success(`${merged.slot_count} zaman dilimi silindi`);
+      fetchAvailability();
+    } catch (error) {
+      console.error("Error deleting slots:", error);
+      toast.error("Silme sırasında hata oluştu");
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -432,31 +518,35 @@ export const LawyerAvailabilityManager = () => {
               </div>
 
               <div className="space-y-2 mb-4 max-h-[300px] overflow-y-auto">
-                {slots.length === 0 ? (
+                {mergedSlots.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
                     <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
                     <p>Bu tarih için müsaitlik yok</p>
                     <p className="text-sm mt-1">Müsaitlik eklemek için yukarıdaki "Ekle" butonunu kullanın</p>
                   </div>
                 ) : (
-                  slots.map((slot) => (
-                    <div key={slot.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors">
+                  mergedSlots.map((merged, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors">
                       <div className="flex items-center gap-3">
-                        <Badge variant={slot.is_available ? "default" : "secondary"}>
-                          {slot.is_available ? "Müsait" : "Dolu"}
+                        <Badge variant={merged.is_available ? "default" : "secondary"}>
+                          {merged.is_available ? "Müsait" : "Dolu"}
                         </Badge>
-                        <span className="font-medium">
-                          {slot.start_time} - {slot.end_time}
-                        </span>
+                        <div className="flex flex-col">
+                          <span className="font-medium">
+                            {merged.start_time} - {merged.end_time}
+                          </span>
+                          {merged.slot_count > 1 && (
+                            <span className="text-xs text-muted-foreground">
+                              ({merged.slot_count} zaman dilimi birleştirildi)
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="flex gap-2">
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => {
-                            setEditingSlot(slot);
-                            setIsEditDialogOpen(true);
-                          }}
+                          onClick={() => handleEditMergedSlot(merged)}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -464,7 +554,7 @@ export const LawyerAvailabilityManager = () => {
                           size="sm"
                           variant="outline"
                           className="text-destructive hover:text-destructive"
-                          onClick={() => slot.id && handleDeleteSlot(slot.id)}
+                          onClick={() => handleDeleteMergedSlot(merged)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>

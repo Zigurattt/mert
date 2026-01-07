@@ -207,7 +207,20 @@ export interface LegalService {
   applicableModifiers: (keyof typeof PRICE_MODIFIERS)[];
   arabuluculukBonus?: number;
   description?: string;
-  additionalHourFee?: number; // For consultation services
+  additionalHourFee?: number; // For consultation services - AAÜT ek saat ücreti
+}
+
+// Helper to determine if a service has additional hour fee based on base fee tier
+export function getDefaultAdditionalHourFee(baseFee: number): number | undefined {
+  // 4.000 TL tier (büroda, online danışma)
+  if (baseFee === CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT) {
+    return ADDITIONAL_HOUR_FEES.LOW_TIER_ADDITIONAL; // 1.800 TL
+  }
+  // 7.000 TL tier (yerinde, yazılı danışma)
+  if (baseFee === CONSULTATION_FEES.GIDILEN_YERDE_ILK_SAAT || baseFee === CONSULTATION_FEES.YAZILI_GORUS_ILK_SAAT) {
+    return ADDITIONAL_HOUR_FEES.HIGH_TIER_ADDITIONAL; // 3.500 TL
+  }
+  return undefined;
 }
 
 // ============= CALCULATE NISPI FEE =============
