@@ -70,6 +70,14 @@ const Footer = () => {
               <Link to="/mesafeli-satis-sozlesmesi" className="block text-white/60 hover:text-white transition-colors text-sm">
                 Mesafeli Satış Sözleşmesi
               </Link>
+              <a 
+                href="https://www.resmigazete.gov.tr/eskiler/2025/11/20251104-9-1.pdf" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="block text-white/60 hover:text-white transition-colors text-sm"
+              >
+                2025-2026 AAÜT (Resmi Gazete)
+              </a>
             </div>
           </div>
 
