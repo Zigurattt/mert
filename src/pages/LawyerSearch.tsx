@@ -826,13 +826,16 @@ const LawyerSearch: React.FC = () => {
                   {/* Specialization Filter */}
                   <div className="space-y-2">
                     <Label>Uzmanlık Alanı</Label>
-                    <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
+                    <Select value={selectedSpecialization} onValueChange={(value) => {
+                      setSelectedSpecialization(value);
+                      setSelectedSubService('all');
+                    }}>
                       <SelectTrigger>
                         <SelectValue placeholder="Tümü" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Tümü</SelectItem>
-                        {availableSpecializations.map(spec => (
+                        {Object.keys(LEGAL_SERVICES).map(spec => (
                           <SelectItem key={spec} value={spec}>{spec}</SelectItem>
                         ))}
                       </SelectContent>
@@ -848,12 +851,12 @@ const LawyerSearch: React.FC = () => {
                       disabled={selectedSpecialization === 'all'}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Önce uzmanlık seçin" />
+                        <SelectValue placeholder={selectedSpecialization === 'all' ? "Önce uzmanlık seçin" : "Tümü"} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Tümü</SelectItem>
-                        {availableSubServices.map(sub => (
-                          <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                        {selectedSpecialization !== 'all' && LEGAL_SERVICES[selectedSpecialization]?.map(service => (
+                          <SelectItem key={service.id} value={service.name}>{service.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -877,17 +880,7 @@ const LawyerSearch: React.FC = () => {
 
                   {/* Case Stage Filter */}
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Label>Dava Aşaması</Label>
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <Info className="h-3 w-3 text-muted-foreground" />
-                        </TooltipTrigger>
-                        <TooltipContent className="max-w-xs">
-                          <p>Davanızın hangi aşamada olduğunu seçin. Her aşama farklı ücret tarifesine tabidir.</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
+                    <Label>Dava Aşaması</Label>
                     <Select value={selectedCaseStage} onValueChange={setSelectedCaseStage}>
                       <SelectTrigger>
                         <SelectValue placeholder="Tümü" />
@@ -898,6 +891,14 @@ const LawyerSearch: React.FC = () => {
                           <SelectItem key={stage.id} value={stage.id}>
                             <div className="flex items-center gap-2">
                               <span>{stage.label}</span>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Info className="h-3 w-3 text-muted-foreground" />
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-xs">
+                                  <p>{CASE_STAGE_DESCRIPTIONS[stage.id] || 'Davanızın bu aşaması'}</p>
+                                </TooltipContent>
+                              </Tooltip>
                             </div>
                           </SelectItem>
                         ))}
