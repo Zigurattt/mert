@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { VerifiedAvatar } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,7 +34,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import SearchForm from '@/components/SearchForm';
-import { VerificationBadges } from '@/components/VerifiedBadge';
+
 import LanguageFilter from '@/components/LanguageFilter';
 import { AppointmentScheduler, type LawyerProfile, DEPOSIT_AMOUNT } from '@/components/ui/appointment-scheduler';
 import { useAuth } from '@/contexts/AuthContext';
@@ -1215,22 +1215,16 @@ const LawyerSearch: React.FC = () => {
                         <CardContent className="p-6 space-y-4">
                           {/* Lawyer Header */}
                           <div className="flex items-start gap-4">
-                            <Avatar className="w-16 h-16 border-2 border-primary/20 group-hover:border-primary/40 transition-colors">
-                              <AvatarImage src={lawyer.profile_image} />
-                              <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
-                                {lawyer.name.split(' ').map(n => n[0]).join('')}
-                              </AvatarFallback>
-                            </Avatar>
+                            <VerifiedAvatar
+                              src={lawyer.profile_image}
+                              alt={lawyer.name}
+                              fallback={lawyer.name.split(' ').map(n => n[0]).join('')}
+                              isVerified={!lawyer.id.startsWith('mock')}
+                              size="md"
+                              className="border-2 border-primary/20 group-hover:border-primary/40 transition-colors"
+                            />
                             <div className="flex-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="font-bold text-lg">{lawyer.name}</h3>
-                                <VerificationBadges 
-                                  isBarVerified={true}
-                                  isIdentityVerified={lawyer.id.startsWith('mock') ? false : true}
-                                  isPremium={lawyer.experience >= 10}
-                                  size="sm"
-                                />
-                              </div>
+                              <h3 className="font-bold text-lg">{lawyer.name}</h3>
                               <div className="flex items-center gap-2 mb-2">
                                 <Clock className="h-4 w-4 text-muted-foreground" />
                                 <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
