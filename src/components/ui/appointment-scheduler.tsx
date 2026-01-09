@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react"
 import { ChevronLeft, ChevronRight, Clock, Globe, Video, MapPin, GraduationCap, Scale, Building2, AlertCircle, Wallet } from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { VerifiedAvatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
@@ -261,21 +261,24 @@ export function AppointmentScheduler({
           
           {/* Lawyer Avatar & Name */}
           <div className="flex items-center gap-3">
-            <Avatar className="h-14 w-14 border-2 border-primary/20">
-              <AvatarImage src={lawyer.profile_image} alt={lawyer.name} />
-              <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-                {lawyer.name.split(' ').map(n => n[0]).join('')}
-              </AvatarFallback>
-            </Avatar>
+            <VerifiedAvatar
+              src={lawyer.profile_image}
+              alt={lawyer.name}
+              fallback={lawyer.name.split(' ').map(n => n[0]).join('')}
+              isVerified={true}
+              name={lawyer.name}
+              size="md"
+              className="border-2 border-primary/20"
+            />
             <div>
               <h3 className="font-semibold text-foreground">{lawyer.name}</h3>
               <Badge 
-                variant="outline" 
+                variant="secondary"
                 className={cn(
                   "text-xs mt-1",
                   lawyer.status === 'available' 
-                    ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800' 
-                    : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
+                    ? 'bg-black text-white hover:bg-black/90' 
+                    : ''
                 )}
               >
                 {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
