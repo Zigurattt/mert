@@ -1235,7 +1235,7 @@ const LawyerSearch: React.FC = () => {
                               </div>
                               <Badge 
                                 variant="secondary"
-                                className={lawyer.status === 'available' ? 'mt-2 bg-foreground text-background hover:bg-foreground/90' : 'mt-2'}
+                                className={lawyer.status === 'available' ? 'mt-2 bg-black text-white hover:bg-black/90' : 'mt-2'}
                               >
                                 {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
                               </Badge>
