@@ -389,10 +389,14 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
 
       {/* Main Content */}
       <Tabs defaultValue="workflow" className="w-full">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="workflow">
             <Scale className="h-4 w-4 mr-2" />
-            İlerleyiş
+            Dava İlerleyiş
+          </TabsTrigger>
+          <TabsTrigger value="case-info">
+            <FileText className="h-4 w-4 mr-2" />
+            Dava Bilgileri
           </TabsTrigger>
           <TabsTrigger value="case-files">
             <FolderOpen className="h-4 w-4 mr-2" />
@@ -425,6 +429,87 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
             }))} 
             userType="lawyer" 
           />
+        </TabsContent>
+
+        {/* Case Info Tab */}
+        <TabsContent value="case-info" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Scale className="h-5 w-5" />
+                Dava Bilgileri
+              </CardTitle>
+              <CardDescription>
+                Müvekkilinize ait dava ve taraf bilgileri
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {appointments.length === 0 ? (
+                <div className="text-center py-8">
+                  <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">
+                    Bu müvekkilinizle henüz randevunuz bulunmamaktadır
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {appointments.map((apt) => (
+                    <Card key={apt.id} className="border-l-4 border-l-primary">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <p className="font-semibold text-lg">
+                              {format(parseISO(apt.appointment_date), "dd MMMM yyyy", { locale: tr })}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {apt.consultation_type === "online" ? "Online Görüşme" : "Yüz yüze Görüşme"}
+                            </p>
+                          </div>
+                          <Badge className={`${getStatusColor(apt.status || '')} text-white`}>
+                            {getStatusText(apt.status || '')}
+                          </Badge>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-muted-foreground">Müvekkil</p>
+                            <p className="font-medium">{client.name}</p>
+                          </div>
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-muted-foreground">İletişim</p>
+                            <p className="text-sm">{client.email}</p>
+                            {client.phone && <p className="text-sm">{client.phone}</p>}
+                          </div>
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-muted-foreground">Ücret</p>
+                            <p className="font-semibold text-primary">{Number(apt.price).toLocaleString("tr-TR")}₺</p>
+                          </div>
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-muted-foreground">Ödeme Durumu</p>
+                            <Badge variant={apt.payment_status === "paid" ? "default" : "secondary"}>
+                              {apt.payment_status === "paid" ? "Ödendi" : "Bekliyor"}
+                            </Badge>
+                          </div>
+                          {apt.workflow_status && (
+                            <div className="col-span-2 space-y-2">
+                              <p className="text-sm font-medium text-muted-foreground">İş Akışı Durumu</p>
+                              <Badge variant="outline">{apt.workflow_status}</Badge>
+                            </div>
+                          )}
+                          {apt.notes && (
+                            <div className="col-span-2 space-y-2">
+                              <p className="text-sm font-medium text-muted-foreground">Notlar</p>
+                              <p className="text-sm bg-muted p-3 rounded-md">{apt.notes}</p>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Case Files Tab */}
