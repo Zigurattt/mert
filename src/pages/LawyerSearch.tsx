@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +26,8 @@ import {
   Info,
   Calculator,
   HelpCircle,
-  AlertCircle
+  AlertCircle,
+  FileQuestion
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -52,6 +53,8 @@ import {
   generatePriceExplanation
 } from '@/constants/feeRules';
 import { LEGAL_SERVICES, getServicesBySpecialization, SPECIALIZATION_LIST } from '@/constants/legalServices';
+import { getQuestionsForSpecialization, AAUT_SPECIALIZATION_NOTES } from '@/constants/clientQuestions';
+import ClientQuestionsForm from '@/components/ClientQuestionsForm';
 import {
   Collapsible,
   CollapsibleContent,
@@ -245,34 +248,60 @@ const LawyerSearch: React.FC = () => {
   const [selectedModifierPercentages, setSelectedModifierPercentages] = useState<Record<string, number>>({});
   const [extraPartyCount, setExtraPartyCount] = useState<number>(0);
   
+  // Client questions state
+  const [clientQuestionAnswers, setClientQuestionAnswers] = useState<Record<string, { questionId: string; value: string | number | boolean | string[] }>>({});
+  const [clientCalculatedImpact, setClientCalculatedImpact] = useState<{ totalImpactPercent: number; nispiAmount: number }>({ totalImpactPercent: 0, nispiAmount: 0 });
+  
   const { toast } = useToast();
   const { user } = useAuth();
 
   const cities = PROVINCE_LIST;
 
-  // Calculate dynamic price based on client inputs
+  // Calculate dynamic price based on client inputs including client questions
   const calculateServicePrice = (service: LawyerServiceItem): number => {
-    const amount = monetaryAmount ? parseInt(monetaryAmount) : 0;
-    const isServiceNispi = service.feeType === 'NISPI' || (service.feeType === 'MAKTU_OR_NISPI' && isMonetary);
+    const amount = monetaryAmount ? parseInt(monetaryAmount) : (clientCalculatedImpact.nispiAmount > 0 ? clientCalculatedImpact.nispiAmount : 0);
+    const isServiceNispi = service.feeType === 'NISPI' || (service.feeType === 'MAKTU_OR_NISPI' && (isMonetary || clientCalculatedImpact.nispiAmount > 0));
     
-    // Calculate total modifier percentage
+    // Calculate total modifier percentage including client question impacts
     const clientModifierIds = Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0);
     
-    return calculateFinalPrice(
+    // Add impact from client questions
+    const clientImpactPercent = clientCalculatedImpact.totalImpactPercent;
+    
+    let basePrice = calculateFinalPrice(
       service.baseFee,
       service.feeType as any,
-      isMonetary || false,
-      amount,
+      isMonetary || clientCalculatedImpact.nispiAmount > 0,
+      amount > 0 ? amount : clientCalculatedImpact.nispiAmount,
       [...service.modifiers, ...clientModifierIds],
       extraPartyCount,
       false
     );
+    
+    // Apply additional client question impact
+    if (clientImpactPercent > 0) {
+      basePrice = Math.round(basePrice * (1 + clientImpactPercent / 100));
+    }
+    
+    return basePrice;
   };
 
-  // Get total selected modifiers for display
-  const getSelectedModifiersList = (): string[] => {
-    return Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0);
-  };
+  // Handle client question answer changes
+  const handleClientQuestionChange = useCallback((questionId: string, value: string | number | boolean | string[]) => {
+    setClientQuestionAnswers(prev => ({
+      ...prev,
+      [questionId]: { questionId, value }
+    }));
+  }, []);
+
+  // Handle calculated impact from client questions form
+  const handleCalculatedImpact = useCallback((totalImpactPercent: number, nispiAmount: number) => {
+    setClientCalculatedImpact({ totalImpactPercent, nispiAmount });
+    // Also update monetary amount if nispi is calculated
+    if (nispiAmount > 0) {
+      setIsMonetary(true);
+    }
+  }, []);
 
   useEffect(() => {
     fetchLawyers();
@@ -765,6 +794,8 @@ const LawyerSearch: React.FC = () => {
     setSelectedCaseStage('all');
     setSelectedModifierPercentages({});
     setExtraPartyCount(0);
+    setClientQuestionAnswers({});
+    setClientCalculatedImpact({ totalImpactPercent: 0, nispiAmount: 0 });
   };
 
   // Calculate minimum AAÜT fee for display
@@ -1060,6 +1091,40 @@ const LawyerSearch: React.FC = () => {
                   </CollapsibleContent>
                 </Collapsible>
 
+                {/* Client Questions Form - Only show if specialization is selected */}
+                {selectedSpecialization !== 'all' && (
+                  <ClientQuestionsForm
+                    selectedSpecialization={selectedSpecialization}
+                    answers={clientQuestionAnswers}
+                    onAnswerChange={handleClientQuestionChange}
+                    onCalculatedImpact={handleCalculatedImpact}
+                    showCompactMode={true}
+                    className="border-t pt-4"
+                  />
+                )}
+
+                {/* Impact Summary */}
+                {(clientCalculatedImpact.totalImpactPercent > 0 || clientCalculatedImpact.nispiAmount > 0) && (
+                  <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-between flex-wrap gap-3">
+                    <div className="flex items-center gap-2">
+                      <Calculator className="h-5 w-5 text-primary" />
+                      <span className="font-medium">Hesaplanan Etkiler</span>
+                    </div>
+                    <div className="flex items-center gap-4 text-sm">
+                      {clientCalculatedImpact.nispiAmount > 0 && (
+                        <Badge variant="secondary">
+                          Nispi: {clientCalculatedImpact.nispiAmount.toLocaleString('tr-TR')} TL
+                        </Badge>
+                      )}
+                      {clientCalculatedImpact.totalImpactPercent > 0 && (
+                        <Badge variant="secondary">
+                          Faktörler: +%{clientCalculatedImpact.totalImpactPercent}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* Price Range & Actions */}
                 <div className="flex flex-col md:flex-row gap-4 items-end border-t pt-4">
                   <div className="flex-1">
@@ -1250,9 +1315,9 @@ const LawyerSearch: React.FC = () => {
                                           {/* Price Explanation */}
                                           <PriceExplanationDialog
                                             service={service}
-                                            isMonetary={isMonetary || false}
-                                            monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : 0}
-                                            selectedModifiers={[...service.modifiers, ...getSelectedModifiersList()]}
+                                            isMonetary={isMonetary || clientCalculatedImpact.nispiAmount > 0}
+                                            monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : clientCalculatedImpact.nispiAmount}
+                                            selectedModifiers={[...service.modifiers, ...Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0)]}
                                           />
                                         </div>
                                       </div>
