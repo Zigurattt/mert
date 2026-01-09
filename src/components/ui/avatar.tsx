@@ -122,7 +122,7 @@ const VerifiedAvatar: React.FC<VerifiedAvatarProps> = ({
               </span>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs text-center">
-              <p>Sayın Av. {name} sistemde baro sicili ve hukuk bölüm mezuniyeti doğrulanmıştır.</p>
+              <p>Bu avukatın baro sicili ve hukuk fakültesi mezuniyeti doğrulanmıştır.</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

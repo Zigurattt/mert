@@ -1221,6 +1221,7 @@ const LawyerSearch: React.FC = () => {
                               fallback={lawyer.name.split(' ').map(n => n[0]).join('')}
                               isVerified={!lawyer.id.startsWith('mock')}
                               size="md"
+                              name={lawyer.name}
                               className="border-2 border-primary/20 group-hover:border-primary/40 transition-colors"
                             />
                             <div className="flex-1">
