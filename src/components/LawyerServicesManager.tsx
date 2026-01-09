@@ -749,10 +749,20 @@ const LawyerServicesManager: React.FC = () => {
                                       <span className="text-sm text-muted-foreground">TL</span>
                                     </div>
                                   )}
-                                  {/* Seçilen yüzdeliklerle hesaplanmış maksimum bedel */}
-                                  {subService.enabled && totalPercent > 0 && (
+                                  {/* Seçilen yüzdeliklerle hesaplanmış maksimum bedel - sadece Hukuki Danışmanlık dışındaki hizmetler için */}
+                                  {!isConsultationService && subService.enabled && totalPercent > 0 && (
                                     <div className="flex items-center gap-2 mt-1 pt-1 border-t border-dashed">
-                                      <span className="text-xs text-primary font-medium whitespace-nowrap">Maks. Bedel (+%{totalPercent}):</span>
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                          <div className="flex items-center gap-1 cursor-help">
+                                            <span className="text-xs text-primary font-medium whitespace-nowrap">Maks. Bedel (+%{totalPercent}):</span>
+                                            <Info className="h-3 w-3 text-primary" />
+                                          </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent className="max-w-xs">
+                                          <p>Müvekkil tüm faktörleri ve soruları seçtiğinde uygulanacak maksimum hizmet bedelidir.</p>
+                                        </TooltipContent>
+                                      </Tooltip>
                                       <span className="text-sm font-bold text-primary">{calculatedMaxPrice.toLocaleString('tr-TR')} TL</span>
                                     </div>
                                   )}
