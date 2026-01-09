@@ -147,7 +147,7 @@ export const CONSULTATION_DURATIONS = [
 // AAÜT'de belirli modifier yüzdeleri yoktur, avukat serbestçe belirleyebilir
 // Ancak makul sınırlar içinde kalınmalıdır (Madde 3: max 3 kat)
 export const MODIFIER_PERCENTAGE_OPTIONS = [
-  { value: 0, label: 'Uygulanmaz' },
+  { value: 0, label: '%0' },
   { value: 5, label: '%5' },
   { value: 10, label: '%10' },
   { value: 15, label: '%15' },
