@@ -7,17 +7,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Pencil, Trash2, Scale, Loader2, Clock, AlertCircle, ChevronDown, ChevronUp, Video, Building2, Monitor, Info, Calculator } from 'lucide-react';
+import { Plus, Pencil, Trash2, Scale, Loader2, Clock, AlertCircle, ChevronDown, ChevronUp, Video, Building2, Monitor, Info, Calculator, Settings2, FileQuestion } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { ALL_SPECIALIZATIONS, MAX_LAWYER_SPECIALIZATIONS } from '@/constants/specializations';
 import { LEGAL_SERVICES, getServicesBySpecialization } from '@/constants/legalServices';
 import { PRICE_MODIFIERS, STAGE_FEES, LEGAL_DISCLAIMER, calculateFinalPrice, CONSULTATION_DURATIONS, MODIFIER_PERCENTAGE_OPTIONS } from '@/constants/feeRules';
+import { SPECIALIZATION_QUESTIONS, GENERAL_QUESTIONS, AAUT_SPECIALIZATION_NOTES } from '@/constants/clientQuestions';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface LawyerService {
   id: string;
@@ -38,6 +41,7 @@ interface SubServicePrice {
   enabled: boolean;
   feeType: string;
   modifierPercentages: Record<string, number>; // Changed from selectedModifiers to percentages
+  questionFactorPercentages: Record<string, number>; // New: Client question factor percentages
 }
 
 const LawyerServicesManager: React.FC = () => {
@@ -166,6 +170,17 @@ const LawyerServicesManager: React.FC = () => {
     setSelectedSpecialization(spec);
     
     const legalServices = getServicesBySpecialization(spec);
+    const specializationQuestions = SPECIALIZATION_QUESTIONS[spec] || [];
+    const allQuestions = [...specializationQuestions, ...GENERAL_QUESTIONS];
+    
+    // Initialize question factor percentages with defaults
+    const defaultQuestionFactors: Record<string, number> = {};
+    allQuestions.forEach(q => {
+      if (q.affectedModifier !== 'NISPI_HESAP') {
+        defaultQuestionFactors[q.id] = q.defaultImpactPercent;
+      }
+    });
+    
     setSubServicePrices(
       legalServices.map(service => ({
         id: service.id,
@@ -176,7 +191,8 @@ const LawyerServicesManager: React.FC = () => {
         baseAdditionalHourFee: service.additionalHourFee || null,
         enabled: true,
         feeType: service.feeType,
-        modifierPercentages: {} // Empty object, will be filled by user
+        modifierPercentages: {},
+        questionFactorPercentages: defaultQuestionFactors
       }))
     );
   };
