@@ -23,10 +23,10 @@ const createService = (
   arabuluculukBonus,
 });
 
-// Common modifiers for different service types
-const DAVA_MODIFIERS: ModifierKey[] = ['DAVALI_SAYISI', 'DOSYA_HACMI', 'BILIRKISI', 'KESIF', 'TEKNIK_UZMANLIK', 'ACIL_ISLEM', 'SEHIR_DISI', 'ULUSLARARASI'];
-const IDARI_MODIFIERS: ModifierKey[] = ['DOSYA_HACMI', 'BILIRKISI', 'KESIF', 'ACIL_ISLEM'];
-const CEZA_MODIFIERS: ModifierKey[] = ['DAVALI_SAYISI', 'DOSYA_HACMI', 'ACIL_ISLEM', 'SEHIR_DISI'];
+// Common modifiers for different service types - Updated with new modifier IDs
+const DAVA_MODIFIERS: ModifierKey[] = ['TARAF_SAYISI', 'COGRAFI_ZORLUK', 'DOSYA_KARMASIKLIGI', 'DELIL_TESPIT', 'ACILIYET', 'YARGI_SURECI', 'EKSTRA_SUREC'];
+const IDARI_MODIFIERS: ModifierKey[] = ['DOSYA_KARMASIKLIGI', 'DELIL_TESPIT', 'ACILIYET'];
+const CEZA_MODIFIERS: ModifierKey[] = ['TARAF_SAYISI', 'DOSYA_KARMASIKLIGI', 'COGRAFI_ZORLUK', 'ACILIYET'];
 
 // ============= ALL LEGAL SERVICES BY CATEGORY =============
 export const LEGAL_SERVICES: Record<string, LegalService[]> = {
@@ -35,7 +35,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
     createService('arabuluculuk_ticari', 'Ticari Arabuluculuk', 'MAKTU_OR_NISPI', Math.round(COURT_BASE_FEES.ASLIYE * 1.25), 'ASLIYE', DAVA_MODIFIERS, 0.25),
     createService('arabuluculuk_is', 'İş Uyuşmazlıkları Arabuluculuğu', 'MAKTU_OR_NISPI', Math.round(COURT_BASE_FEES.ASLIYE * 1.25), 'ASLIYE', DAVA_MODIFIERS, 0.25),
     createService('arabuluculuk_tuketici', 'Tüketici Arabuluculuğu', 'MAKTU_OR_NISPI', Math.round(COURT_BASE_FEES.TUKETICI * 1.25), 'TUKETICI', DAVA_MODIFIERS, 0.25),
-    createService('arabuluculuk_aile', 'Aile Arabuluculuğu', 'MAKTU', Math.round(COURT_BASE_FEES.ASLIYE * 1.25), 'ASLIYE', ['ACIL_ISLEM'], 0.25),
+    createService('arabuluculuk_aile', 'Aile Arabuluculuğu', 'MAKTU', Math.round(COURT_BASE_FEES.ASLIYE * 1.25), 'ASLIYE', ['ACILIYET'], 0.25),
     createService('arabuluculuk_kira', 'Kira Uyuşmazlıkları Arabuluculuğu', 'MAKTU_OR_NISPI', Math.round(COURT_BASE_FEES.SULH_HUKUK * 1.25), 'SULH_HUKUK', DAVA_MODIFIERS, 0.25),
     createService('arabuluculuk_ortaklik', 'Ortaklık Uyuşmazlıkları', 'MAKTU_OR_NISPI', Math.round(COURT_BASE_FEES.ASLIYE * 1.25), 'ASLIYE', DAVA_MODIFIERS, 0.25),
     createService('arabuluculuk_miras', 'Miras Arabuluculuğu', 'MAKTU_OR_NISPI', Math.round(COURT_BASE_FEES.ASLIYE * 1.25), 'ASLIYE', DAVA_MODIFIERS, 0.25),
@@ -69,25 +69,25 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
     createService('medeni_sozlesme', 'Sözleşme İhlali', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('medeni_haksiz_fiil', 'Haksız Fiil', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('medeni_esya', 'Eşya Hukuku Davası', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('medeni_kisilik', 'Kişi Varlığı Hakları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACIL_ISLEM', 'DOSYA_HACMI']),
+    createService('medeni_kisilik', 'Kişi Varlığı Hakları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACILIYET', 'DOSYA_KARMASIKLIGI']),
     createService('medeni_iyiniyetli', 'İyiniyetli Üçüncü Kişi', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
   ],
 
   // ============= AİLE HUKUKU =============
   'Aile Hukuku': [
-    createService('aile_bosanma', 'Boşanma Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DOSYA_HACMI', 'ACIL_ISLEM']),
-    createService('aile_velayet', 'Velayet Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['BILIRKISI', 'ACIL_ISLEM']),
+    createService('aile_bosanma', 'Boşanma Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DOSYA_KARMASIKLIGI', 'ACILIYET']),
+    createService('aile_velayet', 'Velayet Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DELIL_TESPIT', 'ACILIYET']),
     createService('aile_nafaka', 'Nafaka Davası', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('aile_mal_rejimi', 'Mal Rejimi Davası', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('aile_evlilik_iptali', 'Evlilik İptali', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACIL_ISLEM']),
+    createService('aile_evlilik_iptali', 'Evlilik İptali', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACILIYET']),
     createService('aile_nisan_iptali', 'Nişan İptali', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('aile_soybagi', 'Soybağı Tespiti', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['BILIRKISI']),
+    createService('aile_soybagi', 'Soybağı Tespiti', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DELIL_TESPIT']),
   ],
 
   // ============= TİCARET HUKUKU =============
   'Ticaret Hukuku': [
     createService('ticaret_sirket', 'Şirket Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('ticaret_konkordato', 'Konkordato', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DOSYA_HACMI', 'DAVALI_SAYISI']),
+    createService('ticaret_konkordato', 'Konkordato', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DOSYA_KARMASIKLIGI', 'TARAF_SAYISI']),
     createService('ticaret_kira', 'Kira Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.SULH_HUKUK, 'SULH_HUKUK', DAVA_MODIFIERS),
     createService('ticaret_sozlesmeler', 'Ticari Sözleşmeler (Dava)', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('ticaret_marka', 'Marka Hukuku (Dava)', 'MAKTU_OR_NISPI', COURT_BASE_FEES.FSH, 'FSH', DAVA_MODIFIERS),
@@ -102,15 +102,15 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
     createService('is_ihbar', 'İhbar Tazminatı', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('is_mobbing', 'Mobbing Davası', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('is_kaza', 'İş Kazası Tazminatı', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('is_sendikal', 'Sendikal Haklar', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DAVALI_SAYISI', 'DOSYA_HACMI']),
-    createService('is_iade', 'İşe İade Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACIL_ISLEM', 'DOSYA_HACMI']),
+    createService('is_sendikal', 'Sendikal Haklar', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['TARAF_SAYISI', 'DOSYA_KARMASIKLIGI']),
+    createService('is_iade', 'İşe İade Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACILIYET', 'DOSYA_KARMASIKLIGI']),
   ],
 
   // ============= MİRAS HUKUKU =============
   'Miras Hukuku': [
-    createService('miras_red', 'Mirasın Reddi', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DOSYA_HACMI']),
+    createService('miras_red', 'Mirasın Reddi', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DOSYA_KARMASIKLIGI']),
     createService('miras_mal_kacirma', 'Mirastan Mal Kaçırma', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('miras_vasiyet_iptal', 'Vasiyet İptal Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['BILIRKISI', 'DOSYA_HACMI']),
+    createService('miras_vasiyet_iptal', 'Vasiyet İptal Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DELIL_TESPIT', 'DOSYA_KARMASIKLIGI']),
     createService('miras_tenkis', 'Tenkis Davası', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('miras_taksim', 'Miras Taksimi', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('miras_sakli_pay', 'Saklı Pay Davası', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
@@ -122,7 +122,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
     createService('gayrimenkul_tescil', 'Tescil Davası', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('gayrimenkul_izale', 'İzale-i Şuyu', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('gayrimenkul_kamulastirma', 'Kamulaştırma', 'MAKTU_OR_NISPI', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
-    createService('gayrimenkul_kat_mulkiyeti', 'Kat Mülkiyeti', 'MAKTU', COURT_BASE_FEES.SULH_HUKUK, 'SULH_HUKUK', ['DAVALI_SAYISI', 'DOSYA_HACMI']),
+    createService('gayrimenkul_kat_mulkiyeti', 'Kat Mülkiyeti', 'MAKTU', COURT_BASE_FEES.SULH_HUKUK, 'SULH_HUKUK', ['TARAF_SAYISI', 'DOSYA_KARMASIKLIGI']),
     createService('gayrimenkul_emlak_vergisi', 'Emlak Vergisi', 'MAKTU', COURT_BASE_FEES.VERGI_DURUSMALI, 'VERGI_DURUSMALI', IDARI_MODIFIERS),
   ],
 
@@ -130,7 +130,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
   'İdare Hukuku': [
     createService('idare_iptal', 'İptal Davası', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
     createService('idare_tam_yargi', 'Tam Yargı Davası', 'MAKTU_OR_NISPI', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
-    createService('idare_icra_edilemezlik', 'İcra Edilemezlik', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', ['ACIL_ISLEM']),
+    createService('idare_icra_edilemezlik', 'İcra Edilemezlik', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', ['ACILIYET']),
     createService('idare_personel', 'Personel Davaları', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
     createService('idare_vergi', 'Vergi Davaları', 'MAKTU', COURT_BASE_FEES.VERGI_DURUSMALI, 'VERGI_DURUSMALI', IDARI_MODIFIERS),
     createService('idare_imar', 'İmar Davaları', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
@@ -148,12 +148,12 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
 
   // ============= İCRA İFLAS HUKUKU =============
   'İcra İflas Hukuku': [
-    createService('icra_takip', 'İcra Takibi', 'MAKTU', COURT_BASE_FEES.ICRA_TAKIBI, 'ICRA_TAKIBI', ['DAVALI_SAYISI', 'DOSYA_HACMI']),
-    createService('icra_iflas', 'İflas Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DAVALI_SAYISI', 'DOSYA_HACMI']),
+    createService('icra_takip', 'İcra Takibi', 'MAKTU', COURT_BASE_FEES.ICRA_TAKIBI, 'ICRA_TAKIBI', ['TARAF_SAYISI', 'DOSYA_KARMASIKLIGI']),
+    createService('icra_iflas', 'İflas Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['TARAF_SAYISI', 'DOSYA_KARMASIKLIGI']),
     createService('icra_menfi_tespit', 'Menfi Tespit', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('icra_istirdat', 'İstirdat Davası', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('icra_konkordato', 'Konkordato Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DAVALI_SAYISI', 'DOSYA_HACMI']),
-    createService('icra_haciz_iptal', 'Haciz İptali', 'MAKTU', COURT_BASE_FEES.ICRA_MAHKEMESI_DURUSMALI, 'ICRA_MAHKEMESI_DURUSMALI', ['ACIL_ISLEM']),
+    createService('icra_konkordato', 'Konkordato Davası', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['TARAF_SAYISI', 'DOSYA_KARMASIKLIGI']),
+    createService('icra_haciz_iptal', 'Haciz İptali', 'MAKTU', COURT_BASE_FEES.ICRA_MAHKEMESI_DURUSMALI, 'ICRA_MAHKEMESI_DURUSMALI', ['ACILIYET']),
   ],
 
   // ============= SİGORTA HUKUKU =============
@@ -199,7 +199,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
   // ============= SAĞLIK HUKUKU =============
   'Sağlık Hukuku': [
     createService('saglik_malpraktis', 'Tıbbi Malpraktis', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('saglik_hasta', 'Hasta Hakları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACIL_ISLEM', 'DOSYA_HACMI']),
+    createService('saglik_hasta', 'Hasta Hakları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACILIYET', 'DOSYA_KARMASIKLIGI']),
     createService('saglik_ilac', 'İlaç Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('saglik_sigorta', 'Sağlık Sigortası', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('saglik_biyomedikal', 'Biyomedikal Hukuk', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
@@ -210,10 +210,10 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
   'Spor Hukuku': [
     createService('spor_sozlesmeler', 'Sporcu Sözleşmeleri', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('spor_transfer', 'Transfer Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('spor_doping', 'Doping Davaları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['TEKNIK_UZMANLIK', 'ACIL_ISLEM']),
+    createService('spor_doping', 'Doping Davaları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['DOSYA_KARMASIKLIGI', 'ACILIYET']),
     createService('spor_kulup', 'Spor Kulübü Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('spor_sponsorluk', 'Spor Sponsorluk', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('spor_hakem', 'Hakem Kararları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACIL_ISLEM']),
+    createService('spor_hakem', 'Hakem Kararları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACILIYET']),
   ],
 
   // ============= TELİF HUKUKU =============
@@ -228,7 +228,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
 
   // ============= PATENT HUKUKU =============
   'Patent Hukuku': [
-    createService('patent_basvuru', 'Patent Başvurusu', 'MAKTU', CONSULTATION_FEES.SIRKET_SOZLESMESI, 'ASLIYE', ['TEKNIK_UZMANLIK']),
+    createService('patent_basvuru', 'Patent Başvurusu', 'MAKTU', CONSULTATION_FEES.SIRKET_SOZLESMESI, 'ASLIYE', ['DOSYA_KARMASIKLIGI']),
     createService('patent_ihlal', 'Patent İhlali Davası', 'MAKTU_OR_NISPI', COURT_BASE_FEES.FSH, 'FSH', DAVA_MODIFIERS),
     createService('patent_faydali', 'Faydalı Model', 'MAKTU_OR_NISPI', COURT_BASE_FEES.FSH, 'FSH', DAVA_MODIFIERS),
     createService('patent_endustriyel', 'Endüstriyel Tasarım', 'MAKTU_OR_NISPI', COURT_BASE_FEES.FSH, 'FSH', DAVA_MODIFIERS),
@@ -238,7 +238,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
 
   // ============= MARKA HUKUKU =============
   'Marka Hukuku': [
-    createService('marka_tescil', 'Marka Tescili', 'MAKTU', CONSULTATION_FEES.SIRKET_SOZLESMESI, 'ASLIYE', ['TEKNIK_UZMANLIK']),
+    createService('marka_tescil', 'Marka Tescili', 'MAKTU', CONSULTATION_FEES.SIRKET_SOZLESMESI, 'ASLIYE', ['DOSYA_KARMASIKLIGI']),
     createService('marka_ihlal', 'Marka İhlali Davası', 'MAKTU_OR_NISPI', COURT_BASE_FEES.FSH, 'FSH', DAVA_MODIFIERS),
     createService('marka_iptal', 'Marka İptali', 'MAKTU', COURT_BASE_FEES.FSH, 'FSH', DAVA_MODIFIERS),
     createService('marka_cografi', 'Coğrafi İşaret', 'MAKTU', COURT_BASE_FEES.FSH, 'FSH', DAVA_MODIFIERS),
@@ -250,7 +250,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
   'Rekabet Hukuku': [
     createService('rekabet_haksiz', 'Haksız Rekabet', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('rekabet_kartel', 'Kartel İnceleme', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
-    createService('rekabet_birlesme', 'Birleşme ve Devralma', 'MAKTU', CONSULTATION_FEES.SIRKET_SOZLESMESI, 'ASLIYE', ['DOSYA_HACMI', 'TEKNIK_UZMANLIK']),
+    createService('rekabet_birlesme', 'Birleşme ve Devralma', 'MAKTU', CONSULTATION_FEES.SIRKET_SOZLESMESI, 'ASLIYE', ['DOSYA_KARMASIKLIGI']),
     createService('rekabet_hakimlik', 'Piyasada Hakimlik', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
     createService('rekabet_kurul', 'Rekabet Kurulu Davaları', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
     createService('rekabet_tuketici', 'Tüketici Rekabeti', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
@@ -261,7 +261,7 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
     createService('bilisim_kvkk', 'Veri Koruma ve KVKK', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('bilisim_siber', 'Siber Güvenlik Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('bilisim_eticaret', 'E-Ticaret Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
-    createService('bilisim_yazilim', 'Yazılım Lisans Sözleşmeleri', 'MAKTU', CONSULTATION_FEES.SIRKET_SOZLESMESI, 'ASLIYE', ['TEKNIK_UZMANLIK']),
+    createService('bilisim_yazilim', 'Yazılım Lisans Sözleşmeleri', 'MAKTU', CONSULTATION_FEES.SIRKET_SOZLESMESI, 'ASLIYE', ['DOSYA_KARMASIKLIGI']),
     createService('bilisim_domain', 'Domain ve Hosting', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('bilisim_sosyal', 'Sosyal Medya Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('bilisim_dijital', 'Dijital İçerik Hukuku', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
@@ -325,24 +325,24 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
 
   // ============= İNSAN HAKLARI =============
   'İnsan Hakları': [
-    createService('insan_aihm', 'Avrupa İnsan Hakları Mahkemesi', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['ULUSLARARASI', 'DOSYA_HACMI']),
-    createService('insan_anayasal', 'Anayasal Haklar İhlali', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['ACIL_ISLEM', 'DOSYA_HACMI']),
-    createService('insan_ifade', 'İfade Özgürlüğü', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['ACIL_ISLEM']),
-    createService('insan_ozel', 'Özel Yaşamın Gizliliği', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['ACIL_ISLEM']),
-    createService('insan_ayrimcilik', 'Ayrımcılık Yasağı', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['DOSYA_HACMI']),
+    createService('insan_aihm', 'Avrupa İnsan Hakları Mahkemesi', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['COGRAFI_ZORLUK', 'DOSYA_KARMASIKLIGI']),
+    createService('insan_anayasal', 'Anayasal Haklar İhlali', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['ACILIYET', 'DOSYA_KARMASIKLIGI']),
+    createService('insan_ifade', 'İfade Özgürlüğü', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['ACILIYET']),
+    createService('insan_ozel', 'Özel Yaşamın Gizliliği', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['ACILIYET']),
+    createService('insan_ayrimcilik', 'Ayrımcılık Yasağı', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['DOSYA_KARMASIKLIGI']),
     createService('insan_multeci', 'Mülteci ve Sığınmacı Hukuku', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
-    createService('insan_cocuk', 'Çocuk Hakları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACIL_ISLEM', 'BILIRKISI']),
+    createService('insan_cocuk', 'Çocuk Hakları', 'MAKTU', COURT_BASE_FEES.ASLIYE, 'ASLIYE', ['ACILIYET', 'DELIL_TESPIT']),
   ],
 
   // ============= ANAYASA HUKUKU =============
   'Anayasa Hukuku': [
-    createService('anayasa_basvuru', 'Anayasa Mahkemesi Başvurusu', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['DOSYA_HACMI']),
-    createService('anayasa_bireysel', 'Bireysel Başvuru', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['ACIL_ISLEM', 'DOSYA_HACMI']),
-    createService('anayasa_norm', 'Norm Denetimi', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['DOSYA_HACMI']),
-    createService('anayasa_temel', 'Temel Haklar ve Özgürlükler', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['DOSYA_HACMI']),
-    createService('anayasa_devlet', 'Devlet Örgütü Hukuku', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['DOSYA_HACMI']),
-    createService('anayasa_secim', 'Seçim Hukuku', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['ACIL_ISLEM']),
-    createService('anayasa_parti', 'Parti Kapatma Davaları', 'MAKTU', COURT_BASE_FEES.YUCE_DIVAN, 'YUCE_DIVAN', ['DOSYA_HACMI']),
+    createService('anayasa_basvuru', 'Anayasa Mahkemesi Başvurusu', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['DOSYA_KARMASIKLIGI']),
+    createService('anayasa_bireysel', 'Bireysel Başvuru', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['ACILIYET', 'DOSYA_KARMASIKLIGI']),
+    createService('anayasa_norm', 'Norm Denetimi', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['DOSYA_KARMASIKLIGI']),
+    createService('anayasa_temel', 'Temel Haklar ve Özgürlükler', 'MAKTU', COURT_BASE_FEES.AYM_BIREYSEL_DURUSMALI, 'AYM_BIREYSEL_DURUSMALI', ['DOSYA_KARMASIKLIGI']),
+    createService('anayasa_devlet', 'Devlet Örgütü Hukuku', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['DOSYA_KARMASIKLIGI']),
+    createService('anayasa_secim', 'Seçim Hukuku', 'MAKTU', COURT_BASE_FEES.AYM_DIGER, 'AYM_DIGER', ['ACILIYET']),
+    createService('anayasa_parti', 'Parti Kapatma Davaları', 'MAKTU', COURT_BASE_FEES.YUCE_DIVAN, 'YUCE_DIVAN', ['DOSYA_KARMASIKLIGI']),
   ],
 
   // ============= CEZA HUKUKU =============

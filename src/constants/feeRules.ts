@@ -207,86 +207,95 @@ export const AAUT_RULES = {
 // Not: Bu modifiers AAÜT'de açıkça belirtilmemiştir ancak Madde 3'e göre
 // avukatın emeği, çabası, işin önemi, niteliği ve davanın süresi dikkate alınır
 export const PRICE_MODIFIERS = {
-  DAVALI_SAYISI: { 
-    id: 'davali_sayisi', 
-    label: 'Ek Davalı/Davacı Sayısı', 
-    rate: 0.15, 
-    perPerson: true, 
-    description: 'AAÜT Madde 3: Birden fazla davalı aleyhine açılan davalarda, ret sebebi ayrı olan her davalı için ayrı ayrı avukatlık ücretine hükmolunur. Birden fazla taraf olduğunda ek ücret uygulanabilir.',
-    applicableToAll: true  // Tüm dava türlerine uygulanabilir
-  },
-  DOSYA_HACMI: { 
-    id: 'dosya_hacmi', 
-    label: 'Dosya Hacmi Yüksek', 
-    rate: 0.10, 
-    description: 'AAÜT Madde 3: Avukatın emeği, çabası ve işin niteliği göz önünde tutulur. Kapsamlı dosyalar daha fazla inceleme ve hazırlık süresi gerektirir.',
+  TARAF_SAYISI: { 
+    id: 'taraf_sayisi', 
+    label: 'Taraf Sayısı', 
+    category: 'Taraf Sayısı',
+    rate: 0, 
+    description: 'AAÜT Madde 3: Birden fazla davalı/davacı olması durumunda uygulanabilir. Davalı/Davacı sayısına göre seçin: 1 kişi, 2-5 kişi, 5+ kişi.',
+    options: [
+      { value: '1', label: '1 kişi', rate: 0 },
+      { value: '2-5', label: '2-5 kişi', rate: 0.10 },
+      { value: '5+', label: '5+ kişi', rate: 0.20 }
+    ],
     applicableToAll: true
   },
-  BILIRKISI: { 
-    id: 'bilirkisi', 
-    label: 'Bilirkişi İncelemesi', 
-    rate: 0.15, 
-    description: 'Davada teknik veya uzmanlık gerektiren konularda bilirkişi raporu alınması gerektiğinde uygulanır. Rapor takibi ve değerlendirmesi ek süreç gerektirir.',
+  COGRAFI_ZORLUK: { 
+    id: 'cografi_zorluk', 
+    label: 'Coğrafi Zorluk', 
+    category: 'Coğrafi Zorluk',
+    rate: 0, 
+    description: 'AAÜT Birinci Kısım Madde 2: Şehir dışı duruşma veya yurtdışı unsuru barındıran dosyalar için uygulanır.',
+    options: [
+      { value: 'yok', label: 'Yok', rate: 0 },
+      { value: 'sehir_disi', label: 'Şehir dışı duruşma', rate: 0.10 },
+      { value: 'yurtdisi', label: 'Yurtdışı unsuru', rate: 0.25 }
+    ],
     applicableToAll: true
   },
-  KESIF: { 
-    id: 'kesif', 
-    label: 'Keşif Yapılması', 
-    rate: 0.15, 
-    description: 'AAÜT İkinci Kısım Birinci Bölüm ve İstinaf düzenlemesi: Keşif gibi avukatın da bulunması gereken sair işlemleri olan işlerde ek ücret uygulanır.',
+  DOSYA_KARMASIKLIGI: { 
+    id: 'dosya_karmasikligi', 
+    label: 'Dosya Karmaşıklığı', 
+    category: 'Dosya Karmaşıklığı',
+    rate: 0, 
+    description: 'AAÜT Madde 3: Dosya hacmi yüksek veya uzmanlık gerektiren durumlarda uygulanır.',
+    options: [
+      { value: 'normal', label: 'Normal', rate: 0 },
+      { value: 'hacim_yuksek', label: 'Dosya hacmi yüksek', rate: 0.10 },
+      { value: 'uzmanlik', label: 'Uzmanlık gerektiriyor', rate: 0.15 }
+    ],
     applicableToAll: true
   },
-  TEKNIK_UZMANLIK: { 
-    id: 'teknik_uzmanlik', 
-    label: 'Teknik/Uzmanlık Gerektiren Dosya', 
-    rate: 0.15, 
-    description: 'AAÜT Madde 3: İşin önemi ve niteliği göz önünde tutulur. Özel teknik bilgi gerektiren karmaşık dosyalar için uygulanır.',
+  DELIL_TESPIT: { 
+    id: 'delil_tespit', 
+    label: 'Delil ve Tespit', 
+    category: 'Delil ve Tespit',
+    rate: 0, 
+    description: 'Davada bilirkişi raporu veya keşif işlemi gerektiğinde uygulanır.',
+    options: [
+      { value: 'yok', label: 'Yok', rate: 0 },
+      { value: 'bilirkisi', label: 'Bilirkişi', rate: 0.10 },
+      { value: 'kesif', label: 'Keşif', rate: 0.15 }
+    ],
     applicableToAll: true
   },
-  ACIL_ISLEM: { 
-    id: 'acil_islem', 
-    label: 'Acil İşlem (İhtiyati Tedbir/Haciz)', 
-    rate: 0.15, 
-    description: 'AAÜT İkinci Kısım Birinci Bölüm Madde 1: İhtiyati haciz, ihtiyati tedbir, delillerin tespiti gibi acil işlemler için ayrı ücret öngörülmüştür.',
+  ACILIYET: { 
+    id: 'aciliyet', 
+    label: 'Aciliyet', 
+    category: 'Aciliyet',
+    rate: 0, 
+    description: 'AAÜT İkinci Kısım: İhtiyati tedbir veya haciz gibi acil işlemler için uygulanır.',
+    options: [
+      { value: 'yok', label: 'Yok', rate: 0 },
+      { value: 'ihtiyati_tedbir', label: 'İhtiyati tedbir', rate: 0.10 },
+      { value: 'haciz', label: 'Haciz', rate: 0.15 }
+    ],
     applicableToAll: true
   },
-  SEHIR_DISI: { 
-    id: 'sehir_disi', 
-    label: 'Şehir Dışı Duruşma', 
-    rate: 0.10, 
-    description: 'AAÜT Birinci Kısım Birinci Bölüm Madde 2: Çağrı üzerine gidilen yerde hizmet için daha yüksek ücret öngörülmüştür. Yol ve konaklama giderleri ayrıca değerlendirilebilir.',
+  YARGI_SURECI: { 
+    id: 'yargi_sureci', 
+    label: 'Yargı Süreci Aşaması', 
+    category: 'Yargı Süreci Aşaması',
+    rate: 0, 
+    description: 'AAÜT Madde 2/2: Davanın hangi aşamada olduğuna göre ücretlendirme yapılır.',
+    options: [
+      { value: 'ilk_derece', label: 'İlk derece', rate: 0 },
+      { value: 'istinaf', label: 'İstinaf', rate: 0.15 },
+      { value: 'temyiz', label: 'Temyiz', rate: 0.25 }
+    ],
     applicableToAll: true
   },
-  ULUSLARARASI: { 
-    id: 'uluslararasi', 
-    label: 'Uluslararası Unsur', 
-    rate: 0.25, 
-    description: 'AAÜT Birinci Kısım İkinci Bölüm Madde 5: Uluslararası yargı yerlerinde takip edilen işlerde duruşmasız 110.000 TL, duruşmalı 200.000 TL öngörülmüştür.',
+  EKSTRA_SUREC: { 
+    id: 'ekstra_surec', 
+    label: 'Ekstra Süreç', 
+    category: 'Ekstra Süreç',
+    rate: 0, 
+    description: 'AAÜT Madde 8/1: Karşı dava açılması durumunda ek ücret uygulanabilir.',
+    options: [
+      { value: 'yok', label: 'Yok', rate: 0 },
+      { value: 'karsi_dava', label: 'Karşı dava (açıldı)', rate: 0.20 }
+    ],
     applicableToAll: true
-  },
-  ISTINAF_ASAMASI: { 
-    id: 'istinaf_asamasi', 
-    label: 'İstinaf Aşaması Dahil', 
-    rate: 0.0, // Ayrı ücret olarak hesaplanır
-    description: 'AAÜT Madde 2/2: İstinaf başvurusu üzerine görülen işlerin duruşmaları ayrı ücreti gerektirir. Bu ayrı bir kalem olarak eklenir.',
-    applicableToAll: true,
-    isStage: true
-  },
-  TEMYIZ_ASAMASI: { 
-    id: 'temyiz_asamasi', 
-    label: 'Temyiz Aşaması Dahil', 
-    rate: 0.0, // Ayrı ücret olarak hesaplanır
-    description: 'AAÜT Madde 2/2: Yargıtay, Danıştay ve Sayıştay\'da temyizen görülen işlerin duruşmaları ayrı ücreti gerektirir.',
-    applicableToAll: true,
-    isStage: true
-  },
-  KARSILIK_DAVA: { 
-    id: 'karsilik_dava', 
-    label: 'Karşılık Dava', 
-    rate: 0.0, // Ayrı dava ücreti
-    description: 'AAÜT Madde 8/1: Bir davanın takibi sırasında karşılık dava açılması durumunda, her dava için ayrı ücrete hükmolunur.',
-    applicableToAll: true,
-    isStage: true
   },
 } as const;
 
