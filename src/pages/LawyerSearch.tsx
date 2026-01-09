@@ -1234,12 +1234,8 @@ const LawyerSearch: React.FC = () => {
                                 <span className="text-sm text-muted-foreground">{lawyer.location}</span>
                               </div>
                               <Badge 
-                                className={`mt-2 ${
-                                  lawyer.status === 'available' 
-                                    ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800' 
-                                    : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800'
-                                }`}
-                                variant="outline"
+                                variant="secondary"
+                                className={lawyer.status === 'available' ? 'mt-2 bg-foreground text-background hover:bg-foreground/90' : 'mt-2'}
                               >
                                 {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
                               </Badge>
