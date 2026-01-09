@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, GraduationCap, Building, FileText, MessageSquare, Phone } from "lucide-react";
+import { MapPin, GraduationCap, Building, MessageSquare, Phone } from "lucide-react";
+import { VerificationBadges } from "@/components/VerifiedBadge";
 
 interface LawyerCardProps {
   name: string;
@@ -10,11 +11,13 @@ interface LawyerCardProps {
   status: "available" | "busy";
   barAssociation: string;
   university: string;
-  completedCases: number;
   specializations: string[];
   price: string;
   consultationType: string;
   profileImage: string;
+  isBarVerified?: boolean;
+  isIdentityVerified?: boolean;
+  isPremium?: boolean;
 }
 
 const LawyerCard = ({ 
@@ -24,11 +27,13 @@ const LawyerCard = ({
   status, 
   barAssociation, 
   university, 
-  completedCases, 
   specializations, 
   price, 
   consultationType,
-  profileImage 
+  profileImage,
+  isBarVerified = true,
+  isIdentityVerified = false,
+  isPremium = false
 }: LawyerCardProps) => {
   return (
     <Card className="group p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 border-border/50 hover:border-primary/20">
@@ -42,7 +47,15 @@ const LawyerCard = ({
             />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-foreground">{name}</h3>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-lg font-semibold text-foreground">{name}</h3>
+              <VerificationBadges 
+                isBarVerified={isBarVerified}
+                isIdentityVerified={isIdentityVerified}
+                isPremium={isPremium}
+                size="sm"
+              />
+            </div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
               <Building className="w-4 h-4" />
               <span>{experience}</span>
@@ -72,13 +85,6 @@ const LawyerCard = ({
             <span className="font-medium">Mezun Olduğu Üniversite</span>
           </div>
           <p className="text-muted-foreground ml-6">{university}</p>
-
-          <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-primary" />
-            <span className="font-medium">Tamamlanan Dava Sayısı</span>
-          </div>
-          <p className="text-muted-foreground ml-6">{completedCases}</p>
-
           <div className="flex items-center gap-2">
             <Building className="w-4 h-4 text-primary" />
             <span className="font-medium">Uzmanlık Alanları</span>
