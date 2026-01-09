@@ -29,6 +29,7 @@ import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
+import { HelpCenter } from "@/components/HelpCenter";
 
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
@@ -507,6 +508,12 @@ const { user, loading } = useAuth();
           {activeTab === "all-files" && lawyerData?.id && (
             <div className="mt-6">
               <AllCaseFilesList lawyerId={lawyerData.id} />
+            </div>
+          )}
+
+          {activeTab === "help" && (
+            <div className="mt-6">
+              <HelpCenter />
             </div>
           )}
         </div>

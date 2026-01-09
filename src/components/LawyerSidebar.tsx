@@ -13,7 +13,8 @@ import {
   Users,
   MessageSquare,
   FileText,
-  FolderOpen
+  FolderOpen,
+  HelpCircle
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -117,6 +118,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       href: "#",
       icon: <CalendarCheck className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("google-cal")
+    },
+    {
+      label: "Yardım Merkezi",
+      href: "#",
+      icon: <HelpCircle className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("help")
     },
     {
       label: "Profil",

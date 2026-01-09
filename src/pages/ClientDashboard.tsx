@@ -33,6 +33,7 @@ import ClientBalancePanel from "@/components/ClientBalancePanel";
 import SessionPaymentModal from "@/components/SessionPaymentModal";
 import ClientMessagesPanel from "@/components/ClientMessagesPanel";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
+import { HelpCenter } from "@/components/HelpCenter";
 
 import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
 const ClientDashboard = () => {
@@ -261,7 +262,7 @@ const ClientDashboard = () => {
 
         {/* Main Dashboard Tabs - Hidden on mobile, using sidebar instead */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
-          <TabsList className="grid w-full grid-cols-11 h-auto flex-wrap">
+          <TabsList className="grid w-full grid-cols-12 h-auto flex-wrap">
             <TabsTrigger value="workflow" className="text-xs">Dava İlerleyişi</TabsTrigger>
             <TabsTrigger value="case-listings" className="text-xs">Dava İlanlarım</TabsTrigger>
             <TabsTrigger value="caseListing" className="text-xs">İlan Oluştur</TabsTrigger>
@@ -273,6 +274,7 @@ const ClientDashboard = () => {
             <TabsTrigger value="payments" className="text-xs">Bakiye & Ödemeler</TabsTrigger>
             <TabsTrigger value="search" className="text-xs">Avukat Ara</TabsTrigger>
             <TabsTrigger value="appointments" className="text-xs">Randevularım</TabsTrigger>
+            <TabsTrigger value="help" className="text-xs">Yardım</TabsTrigger>
           </TabsList>
 
           <TabsContent value="workflow" className="mt-6">
@@ -372,6 +374,10 @@ const ClientDashboard = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="help" className="mt-6">
+            <HelpCenter />
           </TabsContent>
 
           <TabsContent value="appointments" className="mt-6">

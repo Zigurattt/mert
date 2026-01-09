@@ -13,7 +13,8 @@ import {
   Briefcase,
   CalendarDays,
   MessageSquare,
-  Scale
+  Scale,
+  HelpCircle
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -129,6 +130,12 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       href: "#",
       icon: <Search className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("search")
+    },
+    {
+      label: "Yardım Merkezi",
+      href: "#",
+      icon: <HelpCircle className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("help")
     },
     {
       label: "Profil",

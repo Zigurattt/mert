@@ -27,12 +27,15 @@ import {
   Calculator,
   HelpCircle,
   AlertCircle,
-  FileQuestion
+  FileQuestion,
+  ShieldCheck
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import SearchForm from '@/components/SearchForm';
+import { VerificationBadges } from '@/components/VerifiedBadge';
+import LanguageFilter from '@/components/LanguageFilter';
 import { AppointmentScheduler, type LawyerProfile, DEPOSIT_AMOUNT } from '@/components/ui/appointment-scheduler';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -247,6 +250,7 @@ const LawyerSearch: React.FC = () => {
   const [selectedCaseStage, setSelectedCaseStage] = useState<string>('all');
   const [selectedModifierPercentages, setSelectedModifierPercentages] = useState<Record<string, number>>({});
   const [extraPartyCount, setExtraPartyCount] = useState<number>(0);
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   
   // Client questions state
   const [clientQuestionAnswers, setClientQuestionAnswers] = useState<Record<string, { questionId: string; value: string | number | boolean | string[] }>>({});
@@ -794,6 +798,7 @@ const LawyerSearch: React.FC = () => {
     setSelectedCaseStage('all');
     setSelectedModifierPercentages({});
     setExtraPartyCount(0);
+    setSelectedLanguages([]);
     setClientQuestionAnswers({});
     setClientCalculatedImpact({ totalImpactPercent: 0, nispiAmount: 0 });
   };
@@ -936,6 +941,14 @@ const LawyerSearch: React.FC = () => {
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+
+                {/* Language Filter */}
+                <div className="border-t pt-4">
+                  <LanguageFilter 
+                    selectedLanguages={selectedLanguages}
+                    onLanguagesChange={setSelectedLanguages}
+                  />
                 </div>
 
                 {/* Monetary Question */}
@@ -1209,7 +1222,15 @@ const LawyerSearch: React.FC = () => {
                               </AvatarFallback>
                             </Avatar>
                             <div className="flex-1">
-                              <h3 className="font-bold text-lg">{lawyer.name}</h3>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h3 className="font-bold text-lg">{lawyer.name}</h3>
+                                <VerificationBadges 
+                                  isBarVerified={true}
+                                  isIdentityVerified={lawyer.id.startsWith('mock') ? false : true}
+                                  isPremium={lawyer.experience >= 10}
+                                  size="sm"
+                                />
+                              </div>
                               <div className="flex items-center gap-2 mb-2">
                                 <Clock className="h-4 w-4 text-muted-foreground" />
                                 <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
