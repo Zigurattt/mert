@@ -44,7 +44,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Kurumsal işveren olması uyuşmazlığın kapsamını ve prosedürünü etkileyebilir.',
       affectedModifier: 'KURUMSAL_TARAF',
       impactDescription: 'Kurumsal taraf söz konusu ise ek ücret uygulanabilir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'is_ek_talep',
@@ -53,7 +53,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Örneğin işçilik alacak davasına ek olarak mobbing davası da açılacaksa iş yükü artar.',
       affectedModifier: 'EK_DAVA',
       impactDescription: 'AAÜT Madde 8: Her dava için ayrı ücrete hükmolunur.',
-      defaultImpactPercent: 25
+      defaultImpactPercent: 0
     },
     {
       id: 'is_isverenler',
@@ -62,7 +62,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Müteselsil sorumluluk durumunda birden fazla davalı olabilir.',
       affectedModifier: 'DAVALI_SAYISI',
       impactDescription: 'AAÜT Madde 3/2: Birden fazla davalı için ek ücret uygulanabilir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'is_arabuluculuk',
@@ -90,7 +90,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Yabancı dilde belge, farklı ülke mevzuatı veya yurtdışı tebligat gerektiren durumlar.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'AAÜT Birinci Kısım İkinci Bölüm Madde 5: Uluslararası unsur ek ücret gerektirir.',
-      defaultImpactPercent: 25
+      defaultImpactPercent: 0
     },
     {
       id: 'ticaret_tedbir',
@@ -99,7 +99,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Mahkemeden ihtiyati tedbir, ihtiyati haciz gibi acil işlemler.',
       affectedModifier: 'ACIL_ISLEM',
       impactDescription: 'AAÜT İkinci Kısım Birinci Bölüm: İhtiyati tedbir/haciz için ayrı ücret öngörülmüştür.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'ticaret_davali_sayisi',
@@ -108,7 +108,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden fazla davalı olması dilekçe ve duruşma sayısını artırır.',
       affectedModifier: 'DAVALI_SAYISI',
       impactDescription: 'AAÜT Madde 3/2: Her ek davalı için ek ücret belirlenebilir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'ticaret_dava_degeri',
@@ -127,7 +127,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Karmaşık ticari uyuşmazlıklarda bilirkişi raporu sıklıkla gerekir.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Bilirkişi takibi ve rapor değerlendirmesi ek süreç gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -140,7 +140,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Gemi haczi, hızla ve ayrı bir başvuru ile yapılması gereken uzmanlık gerektiren bir işlemdir.',
       affectedModifier: 'ACIL_ISLEM',
       impactDescription: 'İhtiyati haciz işlemi AAÜT\'ye göre ayrı maktu ücrete tabidir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'deniz_uluslararasi',
@@ -149,7 +149,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Yabancı bayrak veya taraf, yasal süreçleri karmaşıklaştırır.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Farklı hukuk uygulaması ve yabancı mahkeme kararlarının tanınması gerekebilir.',
-      defaultImpactPercent: 25
+      defaultImpactPercent: 0
     },
     {
       id: 'deniz_bilirkisi',
@@ -158,7 +158,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Çatma veya makine arızası uyuşmazlıklarında denizcilik uzmanı bilirkişi raporları gerekir.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik inceleme ve uzman bilirkişi süreci ek zaman gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'deniz_dava_degeri',
@@ -185,7 +185,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Anlaşmalı boşanmalar genelde tek celsede sonuçlanırken, çekişmeli davalar uzun sürebilir.',
       affectedModifier: 'CEKISMELI_DAVA',
       impactDescription: 'Çekişmeli davalarda daha fazla hazırlık ve duruşma süreci gerekir.',
-      defaultImpactPercent: 25
+      defaultImpactPercent: 0
     },
     {
       id: 'aile_cocuk',
@@ -194,7 +194,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Çocuk varsa ve velayet konusunda anlaşmazlık bekleniyorsa dava daha karmaşık olacaktır.',
       affectedModifier: 'VELAYET_UYUSMAZLIGI',
       impactDescription: 'AAÜT İkinci Kısım Madde 6: Çocuk teslimi ve kişisel ilişki işlemleri ayrı ücrete tabidir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'aile_mal_paylasimi',
@@ -203,7 +203,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Mal rejimi tasfiyesi veya maddi-manevi tazminat talepleri ek dava konusu olabilir.',
       affectedModifier: 'EK_DAVA',
       impactDescription: 'AAÜT Madde 8: Mal paylaşımı ayrı dava olarak nispi ücrete tabidir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'aile_mal_degeri',
@@ -222,7 +222,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Ziynet alacağı ayrı bir alacak davası olarak açılabilir.',
       affectedModifier: 'EK_DAVA',
       impactDescription: 'Ziynet alacağı davaları nispi ücrete tabidir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -250,7 +250,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Borçlunun ödeme emrine itiraz edeceği öngörülüyorsa, itirazın kaldırılması davası açılacaktır.',
       affectedModifier: 'ITIRAZ_DAVA',
       impactDescription: 'AAÜT: İtirazın kaldırılması davası ayrı maktu ücrete tabidir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'icra_tahsilat',
@@ -259,7 +259,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Hacze kabil mal bulunamaması durumunda ek araştırma ve işlem gerekebilir.',
       affectedModifier: 'TAHSILAT_GUCLUGU',
       impactDescription: 'Zorlu tahsilat süreçleri daha fazla emek ve takip gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'icra_alacak_tutari',
@@ -290,7 +290,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Ayıbın tespiti için bilirkişi incelemesi gereken karmaşık durumlar.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik inceleme ve bilirkişi raporu takibi ek süreç gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'tuketici_coklu',
@@ -299,7 +299,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Toplu davalar avukat için koordinasyon gerektirir.',
       affectedModifier: 'TOPLU_DAVA',
       impactDescription: 'Birden fazla müvekkil koordinasyonu ek iş yükü oluşturur.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'tuketici_kredi_uyarlama',
@@ -321,7 +321,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'İddianame düzenlenmeden avukata ihtiyaç duyuluyorsa, hem soruşturma hem dava aşaması kapsamlı hizmet demektir.',
       affectedModifier: 'SORUSTURMA_DAHIL',
       impactDescription: 'AAÜT İkinci Kısım Madde 7: Soruşturma aşaması için ayrı maktu ücret belirlenmiştr.',
-      defaultImpactPercent: 25
+      defaultImpactPercent: 0
     },
     {
       id: 'ceza_tutuklu',
@@ -330,7 +330,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Tutuklu müvekkili temsil etmek, ek ziyaretler ve tutukluluk itirazı dilekçeleri gerektirir.',
       affectedModifier: 'TUTUKLULUK',
       impactDescription: 'Tutukluluk durumu ek çalışma ve cezaevi ziyaretleri gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'ceza_suc_sayisi',
@@ -339,7 +339,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden çok suça ilişkin yargılama aynı dosyada yapılsa da her biri ayrı değerlendirme gerektirir.',
       affectedModifier: 'COK_SUC',
       impactDescription: 'Her ek suç için ayrı savunma hazırlanması gerekir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'ceza_magdur_sayisi',
@@ -348,7 +348,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden fazla katılanın bulunduğu karmaşık davalar daha fazla hazırlık gerektirir.',
       affectedModifier: 'COK_MAGDUR',
       impactDescription: 'Her katılan için ayrı iletişim ve duruşma süreci olabilir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'ceza_istinaf_temyiz',
@@ -376,7 +376,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'İdari işlemin dava süresince durmasını sağlamak için mahkemeden yürütmeyi durdurma kararı istenebilir.',
       affectedModifier: 'YURUTME_DURDURMA',
       impactDescription: 'Yürütmeyi durdurma talebi ek dilekçe ve bazen duruşma gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'idare_islem_sayisi',
@@ -385,7 +385,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Bir dilekçede birden çok benzer idari işlem iptali talep edilebilir.',
       affectedModifier: 'COK_ISLEM',
       impactDescription: 'Her ilave işlem ayrı inceleme gerektirir.',
-      defaultImpactPercent: 5
+      defaultImpactPercent: 0
     },
     {
       id: 'idare_tazminat',
@@ -426,7 +426,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden fazla yıl/dönem için dava açılıyorsa her biri ayrı inceleme gerektirir.',
       affectedModifier: 'COK_DONEM',
       impactDescription: 'Her ek vergi dönemi için ek çalışma gerekir.',
-      defaultImpactPercent: 5
+      defaultImpactPercent: 0
     },
     {
       id: 'vergi_yurutme_durdurma',
@@ -435,7 +435,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Vergi borcunun tahsilatının durdurulması için yürütmeyi durdurma istenebilir.',
       affectedModifier: 'YURUTME_DURDURMA',
       impactDescription: 'Yürütmeyi durdurma ek dilekçe ve takip gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'vergi_uzlasma',
@@ -466,7 +466,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'İhlal devam ederken ürünlerin toplatılması veya kullanımın durdurulması için tedbir istenebilir.',
       affectedModifier: 'ACIL_ISLEM',
       impactDescription: 'AAÜT: Tedbir başvurusu duruşmalı ise ayrı ücrete tabidir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'fikri_tazminat',
@@ -494,7 +494,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Patent ve teknik konularda uzman bilirkişi raporları zorunludur.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik uzman bilirkişi süreçleri uzun yargılama gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -517,7 +517,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Gayrimenkul davalarında çoğunlukla keşif zorunludur.',
       affectedModifier: 'KESIF',
       impactDescription: 'AAÜT: Keşif gibi avukatın bulunması gereken işlemler ek ücret gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'gayrimenkul_davali',
@@ -526,7 +526,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Ortaklığın giderilmesi davalarında çok sayıda taraf olabilir.',
       affectedModifier: 'DAVALI_SAYISI',
       impactDescription: 'AAÜT Madde 3/2: Birden fazla taraf için ek ücret belirlenebilir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'gayrimenkul_bilirkisi',
@@ -535,7 +535,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Değer tespiti için uzman bilirkişi raporu gerekir.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Bilirkişi raporlarının takibi ve değerlendirmesi ek süreç gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -558,7 +558,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Çok sayıda mirasçı olması süreci karmaşıklaştırır.',
       affectedModifier: 'DAVALI_SAYISI',
       impactDescription: 'Her mirasçı için ayrı iletişim ve koordinasyon gerekir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'miras_bilirkisi',
@@ -567,7 +567,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Tereke tespiti veya soybağı tespiti için bilirkişi gerekebilir.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Bilirkişi süreçleri ek takip ve değerlendirme gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'miras_kesif',
@@ -576,7 +576,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Miras malları arasında gayrimenkul varsa keşif gerekebilir.',
       affectedModifier: 'KESIF',
       impactDescription: 'Keşif avukatın katılımını gerektiren önemli bir aşamadır.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -608,7 +608,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Özellikle araç veya yapı hasarlarında bilirkişi incelemesi gerekir.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi raporlarının takibi ve değerlendirmesi.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -631,7 +631,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Müteselsil sorumluluk veya birden fazla sorumlu olması durumu.',
       affectedModifier: 'DAVALI_SAYISI',
       impactDescription: 'AAÜT Madde 3/2: Her davalı için ek ücret belirlenebilir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'medeni_bilirkisi',
@@ -640,7 +640,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Teknik veya uzmanlık gerektiren konularda bilirkişi raporu.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Bilirkişi süreçleri ek takip gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -663,7 +663,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Yurtdışı taşıma, CMR sözleşmesi gibi uluslararası unsurlar.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası mevzuat uygulaması ek uzmanlık gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'ulastirma_kesif',
@@ -672,7 +672,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Özellikle trafik kazalarında mahallinde keşif yapılabilir.',
       affectedModifier: 'KESIF',
       impactDescription: 'Keşif işlemi ek hazırlık ve katılım gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'ulastirma_sigorta',
@@ -681,7 +681,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Sigorta uyuşmazlığı da varsa dosya kapsamı genişler.',
       affectedModifier: 'SIGORTA_DAHIL',
       impactDescription: 'Sigorta hukuku boyutu ek çalışma gerektirir.',
-      defaultImpactPercent: 5
+      defaultImpactPercent: 0
     },
     {
       id: 'ulastirma_taraf',
@@ -694,7 +694,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Kurumsal taraf olması süreci etkileyebilir.',
       affectedModifier: 'KURUMSAL_TARAF',
       impactDescription: 'Kurumsal taraf söz konusu ise ek karmaşıklık.',
-      defaultImpactPercent: 5
+      defaultImpactPercent: 0
     },
     {
       id: 'ulastirma_bilirkisi',
@@ -703,7 +703,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Hasar hesaplaması veya kusur oranı tespiti için bilirkişi.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Bilirkişi raporu takibi ek süreç gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     }
   ],
 
@@ -726,7 +726,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'EPDK kararlarına itiraz idari yargıda görülür.',
       affectedModifier: 'DUZENLEME_KURUMU',
       impactDescription: 'İdari yargı süreci ve düzenleyici kurum boyutu.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'enerji_uluslararasi',
@@ -735,7 +735,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Yabancı yatırımcı veya şirket söz konusu mu?',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası unsur ek uzmanlık gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'enerji_kesif',
@@ -744,7 +744,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Santral veya enerji tesisi için mahallinde inceleme.',
       affectedModifier: 'KESIF',
       impactDescription: 'Keşif işlemi ek hazırlık ve katılım gerektirir.',
-      defaultImpactPercent: 8
+      defaultImpactPercent: 0
     },
     {
       id: 'enerji_kamu_ozel',
@@ -753,7 +753,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'PPP modeli veya kamu ihalesi içeren projeler.',
       affectedModifier: 'KAMU_OZEL',
       impactDescription: 'Kamu hukuku boyutu ek karmaşıklık getirir.',
-      defaultImpactPercent: 12
+      defaultImpactPercent: 0
     },
     {
       id: 'enerji_bilirkisi',
@@ -762,7 +762,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Enerji projeleri teknik uzmanlık gerektirir.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi raporu takibi.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     }
   ],
 
@@ -794,7 +794,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Kirlilik ölçümü, çevresel hasar tespiti vb.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi raporu takibi.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'cevre_kesif',
@@ -803,7 +803,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Kirlenme alanında inceleme gerekebilir.',
       affectedModifier: 'KESIF',
       impactDescription: 'Keşif işlemi ek hazırlık gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'cevre_uluslararasi',
@@ -812,7 +812,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Sınır ötesi kirlenme veya uluslararası anlaşmalar.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası hukuk boyutu ek uzmanlık gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     }
   ],
 
@@ -835,7 +835,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Tıbbi hata tespiti için ATK veya uzman görüşü.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Tıbbi bilirkişi süreçleri uzun ve detaylıdır.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'saglik_ciddi_sonuc',
@@ -844,7 +844,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Ölüm veya kalıcı sakatlık durumları daha karmaşıktır.',
       affectedModifier: 'CIDDI_SONUC',
       impactDescription: 'Ciddi sonuçlar daha kapsamlı çalışma gerektirir.',
-      defaultImpactPercent: 25
+      defaultImpactPercent: 0
     },
     {
       id: 'saglik_kamu',
@@ -853,7 +853,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Devlet hastanesi ise idari yargı süreci geçerli.',
       affectedModifier: 'KAMU_KURUMU',
       impactDescription: 'İdari yargı farklı prosedür izler.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'saglik_yabanci',
@@ -862,7 +862,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Sağlık turizmi kapsamında yabancı unsur.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası unsur ek karmaşıklık getirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -885,7 +885,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Tıbbi hata tespiti için mutlaka bilirkişi gerekir.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'ATK süreçleri uzun zaman alabilir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'malpraktis_ciddi_sonuc',
@@ -894,7 +894,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Ölüm veya kalıcı sakatlık durumları.',
       affectedModifier: 'CIDDI_SONUC',
       impactDescription: 'Ciddi sonuçlar daha kapsamlı çalışma gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'malpraktis_ceza',
@@ -903,7 +903,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'TCK md.85, 89 kapsamında ceza davası.',
       affectedModifier: 'CEZA_DAVASI',
       impactDescription: 'AAÜT: Asliye Ceza 45.000 TL maktu ücret.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'malpraktis_kamu',
@@ -912,7 +912,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Kamu hastanesi ise tam yargı davası açılır.',
       affectedModifier: 'KAMU_KURUMU',
       impactDescription: 'İdari yargı farklı prosedür izler.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     }
   ],
 
@@ -935,7 +935,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'FIFA, UEFA veya Spor Tahkim Mahkemesi (CAS) süreci.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası spor hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'spor_yuksek_bedel',
@@ -944,7 +944,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Profesyonel sporcularda yüksek sözleşme bedelleri.',
       affectedModifier: 'YUKSEK_BEDEL',
       impactDescription: 'Yüksek bedelli sözleşmeler daha dikkatli çalışma gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'spor_disiplin',
@@ -953,7 +953,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Federasyon cezasına itiraz veya disiplin süreci.',
       affectedModifier: 'DISIPLIN_SURECI',
       impactDescription: 'Disiplin süreçleri ayrı hazırlık gerektirir.',
-      defaultImpactPercent: 8
+      defaultImpactPercent: 0
     },
     {
       id: 'spor_tahkim',
@@ -962,7 +962,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Spor Tahkim Kurulu veya CAS başvurusu.',
       affectedModifier: 'TAHKIM',
       impactDescription: 'AAÜT Madde 17/3: SGM Tahkim Kurulu için idare mahkemesi ücreti.',
-      defaultImpactPercent: 12
+      defaultImpactPercent: 0
     }
   ],
 
@@ -985,7 +985,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden fazla ülkede tescil veya ihlal durumu.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası telif hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'telif_coklu_eser',
@@ -994,7 +994,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden fazla eserin izinsiz kullanımı.',
       affectedModifier: 'COKLU_IHLAL',
       impactDescription: 'Her eser için ayrı değerlendirme gerekir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'telif_bilirkisi',
@@ -1003,7 +1003,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Eser benzerliği tespiti için bilirkişi.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Bilirkişi süreçleri ek takip gerektirir.',
-      defaultImpactPercent: 7
+      defaultImpactPercent: 0
     },
     {
       id: 'telif_ticari_zarar',
@@ -1012,7 +1012,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'İhlalin ticari kayba yol açması durumu.',
       affectedModifier: 'TICARI_ZARAR',
       impactDescription: 'Ticari zarar hesaplaması ek çalışma gerektirir.',
-      defaultImpactPercent: 12
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1035,7 +1035,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden fazla ülkede patent koruması.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası patent hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'patent_bilirkisi',
@@ -1044,7 +1044,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Patent karşılaştırması için teknik uzman.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi süreçleri uzun sürebilir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'patent_uzmanlik',
@@ -1053,7 +1053,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'İlaç, kimya, elektronik gibi özel alanlar.',
       affectedModifier: 'TEKNIK_UZMANLIK',
       impactDescription: 'Teknik alanda derinlemesine bilgi gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1076,7 +1076,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden fazla ülkede marka koruması.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası marka hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'marka_bilirkisi',
@@ -1085,7 +1085,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Benzerlik ve iltibas tespiti.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Bilirkişi raporu takibi ek süreç gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'marka_coklu',
@@ -1094,7 +1094,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Birden fazla markaya tecavüz.',
       affectedModifier: 'COKLU_IHLAL',
       impactDescription: 'Her marka için ayrı değerlendirme.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1117,7 +1117,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Rekabet Kurumu soruşturması veya kararı.',
       affectedModifier: 'KURUL_KARARI',
       impactDescription: 'İdari yargı süreci gerektirebilir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'rekabet_yuksek_zarar',
@@ -1126,7 +1126,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Büyük ölçekli zarar iddiaları.',
       affectedModifier: 'YUKSEK_BEDEL',
       impactDescription: 'Yüksek tutarlı davalar daha dikkatli çalışma gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'rekabet_reklam',
@@ -1135,7 +1135,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Yanıltıcı reklam veya marka ihlali boyutu.',
       affectedModifier: 'REKLAM_IHLALI',
       impactDescription: 'Reklam hukuku boyutu ek inceleme gerektirir.',
-      defaultImpactPercent: 8
+      defaultImpactPercent: 0
     },
     {
       id: 'rekabet_yerinde',
@@ -1144,7 +1144,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Şirket tesislerinde inceleme.',
       affectedModifier: 'YERINDE_INCELEME',
       impactDescription: 'Yerinde inceleme koordinasyon gerektirir.',
-      defaultImpactPercent: 5
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1185,7 +1185,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Siber güvenlik uzmanı veya dijital adli bilişim.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi süreçleri ek zaman alır.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'bilisim_uluslararasi',
@@ -1194,7 +1194,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'GDPR veya yabancı veri koruma mevzuatı.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası veri hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1226,7 +1226,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Finansal hesaplama veya denetim.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Mali bilirkişi süreçleri ek takip gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'finans_uluslararasi',
@@ -1235,7 +1235,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Uluslararası kredi veya yatırım.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası finans hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1267,7 +1267,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Hesap hatası veya usulsüz işlem incelemesi.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Mali bilirkişi süreçleri ek takip gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'banka_uzmanlik',
@@ -1276,7 +1276,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Karmaşık finansal ürünler veya türev araçlar.',
       affectedModifier: 'TEKNIK_UZMANLIK',
       impactDescription: 'Bankacılık uzmanlığı ek çalışma gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1317,7 +1317,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'GTİP tespiti veya değer kontrolü.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi süreçleri ek takip gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'gumruk_uluslararasi',
@@ -1326,7 +1326,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'İthalat/ihracat uyuşmazlığı.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Dış ticaret hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 5
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1349,7 +1349,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Gemi alacağı nedeniyle haciz işlemi.',
       affectedModifier: 'ACIL_ISLEM',
       impactDescription: 'Gemi haczi özel prosedür gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'deniz_uluslararasi',
@@ -1358,7 +1358,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Uluslararası deniz hukuku uygulaması.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası unsur ek uzmanlık gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'deniz_bilirkisi',
@@ -1367,7 +1367,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Gemi mühendisi veya denizcilik uzmanı.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi süreçleri ek zaman alır.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'deniz_uzmanlik',
@@ -1376,7 +1376,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Gemi ipoteği, P&I kulübü vb. konular.',
       affectedModifier: 'TEKNIK_UZMANLIK',
       impactDescription: 'Denizcilik hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1399,7 +1399,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Varşova/Montreal Sözleşmesi uygulaması.',
       affectedModifier: 'ULUSLARARASI',
       impactDescription: 'Uluslararası havacılık hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'havacilik_bilirkisi',
@@ -1408,7 +1408,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Kaza incelemesi veya teknik değerlendirme.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi süreçleri ek zaman alır.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'havacilik_uzmanlik',
@@ -1417,7 +1417,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Uçak kiralama, slot hakları vb.',
       affectedModifier: 'TEKNIK_UZMANLIK',
       impactDescription: 'Havacılık hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1440,7 +1440,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'İç hukuk yolları tükendikten sonra AİHM başvurusu.',
       affectedModifier: 'AIHM_BASVURU',
       impactDescription: 'AİHM süreci ek uzmanlık ve uzun süre gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     },
     {
       id: 'insan_haklari_aym',
@@ -1458,7 +1458,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Ağır hak ihlali iddiaları.',
       affectedModifier: 'AGIR_IHLAL',
       impactDescription: 'Ciddi ihlaller kapsamlı çalışma gerektirir.',
-      defaultImpactPercent: 25
+      defaultImpactPercent: 0
     },
     {
       id: 'insan_haklari_kamu',
@@ -1467,7 +1467,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Devlet memuru veya güvenlik gücü.',
       affectedModifier: 'KAMU_GOREVLISI',
       impactDescription: 'Kamu aleyhine dava farklı prosedür gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1507,7 +1507,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Temel haklar veya anayasal yorum.',
       affectedModifier: 'TEKNIK_UZMANLIK',
       impactDescription: 'Anayasa hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     }
   ],
 
@@ -1530,7 +1530,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Yapı kusurları, metraj hesabı, iş artışı vb.',
       affectedModifier: 'BILIRKISI',
       impactDescription: 'Teknik bilirkişi süreçleri ek takip gerektirir.',
-      defaultImpactPercent: 15
+      defaultImpactPercent: 0
     },
     {
       id: 'insaat_kesif',
@@ -1539,7 +1539,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Mahallinde inceleme ve keşif.',
       affectedModifier: 'KESIF',
       impactDescription: 'Keşif işlemi ek hazırlık ve katılım gerektirir.',
-      defaultImpactPercent: 10
+      defaultImpactPercent: 0
     },
     {
       id: 'insaat_davali',
@@ -1548,7 +1548,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'Çoklu taraf içeren uyuşmazlıklar.',
       affectedModifier: 'DAVALI_SAYISI',
       impactDescription: 'Her taraf için ayrı koordinasyon gerekir.',
-      defaultImpactPercent: 5
+      defaultImpactPercent: 0
     },
     {
       id: 'insaat_uzmanlik',
@@ -1557,7 +1557,7 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
       helpText: 'FIDIC, altyapı, özel yapı türleri.',
       affectedModifier: 'TEKNIK_UZMANLIK',
       impactDescription: 'İnşaat hukuku ek uzmanlık gerektirir.',
-      defaultImpactPercent: 20
+      defaultImpactPercent: 0
     }
   ]
 };
@@ -1571,7 +1571,7 @@ export const GENERAL_QUESTIONS: ClientQuestion[] = [
     helpText: 'Avukatın şehir dışına seyahat etmesi gerektiğinde ek masraf oluşur.',
     affectedModifier: 'SEHIR_DISI',
     impactDescription: 'AAÜT Birinci Kısım Madde 2: Gidilen yerde hizmet için daha yüksek ücret.',
-    defaultImpactPercent: 10
+    defaultImpactPercent: 0
   },
   {
     id: 'genel_acil',
@@ -1580,7 +1580,7 @@ export const GENERAL_QUESTIONS: ClientQuestion[] = [
     helpText: 'Süre kısıtlaması nedeniyle hızlı hareket edilmesi gereken durumlar.',
     affectedModifier: 'ACIL_ISLEM',
     impactDescription: 'Acil işlemler öncelikli çalışma ve hızlı müdahale gerektirir.',
-    defaultImpactPercent: 15
+    defaultImpactPercent: 0
   },
   {
     id: 'genel_dosya_hacmi',
@@ -1589,7 +1589,7 @@ export const GENERAL_QUESTIONS: ClientQuestion[] = [
     helpText: 'Kapsamlı dosyalar daha fazla inceleme ve hazırlık süresi gerektirir.',
     affectedModifier: 'DOSYA_HACMI',
     impactDescription: 'AAÜT Madde 3: Avukatın emeği ve çabası göz önünde tutulur.',
-    defaultImpactPercent: 10
+    defaultImpactPercent: 0
   },
   {
     id: 'genel_teknik',
@@ -1598,7 +1598,7 @@ export const GENERAL_QUESTIONS: ClientQuestion[] = [
     helpText: 'Örneğin mühendislik, tıp, finans gibi alanlarda uzmanlık gerektiren durumlar.',
     affectedModifier: 'TEKNIK_UZMANLIK',
     impactDescription: 'AAÜT Madde 3: İşin önemi ve niteliği dikkate alınır.',
-    defaultImpactPercent: 15
+    defaultImpactPercent: 0
   }
 ];
 
@@ -1626,30 +1626,18 @@ export const AAUT_SPECIALIZATION_NOTES: Record<string, string> = {
   'Ceza Hukuku': 'AAÜT İkinci Kısım: Ağır Ceza 65.000 TL, Asliye Ceza 45.000 TL, Sulh Ceza 18.000 TL, Soruşturma 11.000 TL maktu ücretler.',
   'İcra İflas Hukuku': 'AAÜT Madde 11: 56.250 TL\'ye kadar takiplerde maktu ücret (9.000 TL). Borçlu süresinde öderse %75\'i alınır.',
   'İdare Hukuku': 'AAÜT İkinci Kısım Madde 17: İdare Mahkemesi duruşmasız 30.000 TL, duruşmalı 40.000 TL. Tam yargı davalarında nispi hesaplama yapılabilir.',
-  'Vergi Hukuku': 'AAÜT: Vergi Mahkemesi ücretleri İdare Mahkemesi ile aynıdır. Vergi uzlaşma komisyonu için ayrıca 24.000 TL maktu ücret.',
-  'Tüketici Hukuku': 'AAÜT Madde 12: Tüketici hakem heyetlerinde nispi ücret, ancak en az 7.000 TL. Kredi uyarlama davaları 20.000 TL maktu.',
-  'Gayrimenkul Hukuku': 'AAÜT: Tapu iptali, tescil, izale-i şuyu davaları gayrimenkul değeri üzerinden nispi hesaplama. Ortaklığın giderilmesi için 40.000 TL özel maktu ücret.',
-  'Miras Hukuku': 'AAÜT: Tenkis ve miras paylaşımı davaları tereke değeri üzerinden nispi. Veraset ilamı, mirasın reddi gibi işlemler maktu ücrete tabi.',
-  'Fikri Mülkiyet Hukuku': 'AAÜT İkinci Kısım Madde 12: Fikri ve Sınai Haklar Mahkemelerinde 55.000 TL maktu ücret. Tazminat talebi varsa ayrıca nispi hesaplama.',
-  'Sigorta Hukuku': 'AAÜT Madde 17/2: Sigorta Tahkim Komisyonlarında talebi kısmen/tamamen reddedilenler aleyhine hesaplanan ücretin 1/5\'i.',
-  'Denizcilik Hukuku': 'Deniz ticareti davaları Asliye Ticaret Mahkemelerinde görülür. Gemi haczi için ihtiyati tedbir ücreti ayrıca uygulanır.',
-  'Ulaştırma Hukuku': 'Karayolu/demiryolu taşıma davaları Asliye Mahkemelerinde görülür. Uluslararası taşıma için CMR sözleşmesi uygulanabilir.',
-  'Enerji Hukuku': 'EPDK kararlarına itiraz idari yargıda görülür (40.000 TL duruşmalı). Enerji projeleri nispi ücrete tabi olabilir.',
-  'Çevre Hukuku': 'Çevre cezası iptali idari yargıda 30.000 TL maktu. Çevresel tazminat davaları nispi hesaplamaya tabidir.',
-  'Sağlık Hukuku': 'Hasta hakları davaları 45.000 TL (Asliye). Devlet hastanesi için idari yargı, özel hastane için adli yargı geçerli.',
-  'Tıbbi Malpraktis': 'Malpraktis tazminat davaları nispi, ceza davaları maktu (Asliye Ceza 45.000 TL). Bilirkişi zorunludur.',
-  'Spor Hukuku': 'AAÜT Madde 17/3: SGM Tahkim Kurulu idare mahkemesi ücretine tabi. Uluslararası tahkim (CAS) ayrı değerlendirilir.',
-  'Telif Hukuku': 'Fikri ve Sınai Haklar Mahkemesi 55.000 TL maktu. Tazminat talebi varsa nispi ücret de eklenir.',
-  'Patent Hukuku': 'Fikri ve Sınai Haklar Mahkemesi 55.000 TL maktu. Teknik bilirkişi zorunludur.',
-  'Marka Hukuku': 'Fikri ve Sınai Haklar Mahkemesi 55.000 TL maktu. İhlal ve hükümsüzlük davaları için aynı tarife.',
-  'Rekabet Hukuku': 'Rekabet Kurulu kararı iptali idari yargıda 40.000 TL. Haksız rekabet davaları nispi hesaplamaya tabidir.',
-  'Bilişim Hukuku': 'Bilişim suçları Asliye Ceza 45.000 TL. KVKK tazminat davaları nispi. Erişim engeli 30.000 TL maktu.',
-  'Finans Hukuku': 'SPK kararı iptali idari yargıda 40.000 TL. Finans sözleşme uyuşmazlıkları nispi hesaplamaya tabidir.',
-  'Bankacılık Hukuku': 'BDDK kararı iptali idari yargıda 30.000 TL. Kredi sözleşme davaları nispi hesaplamaya tabidir.',
-  'Gümrük Hukuku': 'Gümrük cezası iptali idari yargıda 30.000 TL. Kaçakçılık davaları Ağır Ceza 65.000 TL maktu.',
-  'Deniz Hukuku': 'Asliye Ticaret Mahkemesi 45.000 TL. Gemi ipoteği ve haczi için ihtiyati tedbir ücreti ayrıca uygulanır.',
-  'Havacılık Hukuku': 'Asliye Ticaret/Hukuk Mahkemesi 45.000 TL. Montreal Sözleşmesi uluslararası davalarda geçerlidir.',
-  'İnsan Hakları Hukuku': 'AAÜT: AYM bireysel başvuru duruşmasız 40.000 TL, duruşmalı 80.000 TL. AİHM ayrı değerlendirilir.',
-  'Anayasa Hukuku': 'AAÜT: Yüce Divan 120.000 TL, AYM diğer davalar 90.000 TL, bireysel başvuru 40.000-80.000 TL.',
-  'İnşaat Hukuku': 'Asliye Mahkemesi 45.000 TL. Kat karşılığı ve sözleşme davaları nispi hesaplamaya tabidir.'
+  'Vergi Hukuku': 'AAÜT Birinci Kısım Madde 4: Uzlaşma komisyonu 24.000 TL. Vergi Mahkemesi duruşmasız 30.000 TL.',
+  'Gayrimenkul Hukuku': 'AAÜT Üçüncü Kısım: Gayrimenkul değeri üzerinden nispi hesaplama yapılır. Keşif işlemleri ek ücret gerektirir.',
+  'Miras Hukuku': 'AAÜT Üçüncü Kısım: Tereke değeri üzerinden nispi hesaplama. Veraset ilamı için Sulh Hukuk tarifesi (30.000 TL) uygulanır.',
+  'Fikri Mülkiyet Hukuku': 'AAÜT: Fikri ve Sınai Haklar Mahkemesi 55.000 TL maktu. Tazminat talepleri için nispi hesaplama eklenir.',
+  'Tüketici Hukuku': 'AAÜT İkinci Kısım: Tüketici Mahkemesi 30.000 TL maktu. Kredi uyarlama davaları 20.000 TL özel tarife.',
+  'Sigorta Hukuku': 'AAÜT Madde 17: Sigorta Tahkim Komisyonunda %25 artış uygulanır.',
+  'Denizcilik Hukuku': 'Deniz Ticaret Mahkemesi yetki alanında Asliye Ticaret tarifesi uygulanır. Gemi haczi özel prosedür gerektirir.',
+  'Sağlık Hukuku': 'Kamu hastanesi ise idari yargıda tam yargı davası açılır. Özel hastane ise tüketici veya genel mahkemede dava görülür.',
+  'Tıbbi Malpraktis': 'AAÜT Üçüncü Kısım: Tazminat talebi için nispi hesaplama. Ceza boyutu varsa Asliye Ceza tarifesi de eklenir.',
+  'Spor Hukuku': 'AAÜT Madde 17/3: SGM Tahkim Kurulu için İdare Mahkemesi duruşmasız tarifesi (30.000 TL) uygulanır.',
+  'Bilişim Hukuku': 'AAÜT: TCK 243-246 kapsamında Asliye Ceza tarifesi. 5651 tedbir başvuruları Sulh Hukuk tarifesiyle.',
+  'Anayasa Hukuku': 'AAÜT İkinci Kısım: AYM duruşmasız 40.000 TL, duruşmalı 80.000 TL. Yüce Divan 120.000 TL.',
+  'İnsan Hakları Hukuku': 'AİHM başvuruları özel uzmanlık gerektirir ve AAÜT kapsamı dışındadır. AYM bireysel başvuru için tarife mevcuttur.',
+  'İnşaat Hukuku': 'AAÜT Üçüncü Kısım: Sözleşme değeri üzerinden nispi hesaplama. Bilirkişi ve keşif süreçleri ek ücret gerektirir.'
 };
