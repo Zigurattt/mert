@@ -642,139 +642,159 @@ const LawyerServicesManager: React.FC = () => {
                   {selectedSpecialization && subServicePrices.length > 0 && (
                     <div className="space-y-3">
                       <Label>Alt Hizmetler ve Fiyatlar (2026 AAÜT)</Label>
-                      <div className="border rounded-lg p-4 space-y-3 max-h-[400px] overflow-y-auto">
-                        {subServicePrices.map((subService, index) => (
-                          <div 
-                            key={subService.id} 
-                            className={`p-4 rounded-lg border transition-colors ${
-                              subService.enabled 
-                                ? 'bg-primary/5 border-primary/20' 
-                                : 'bg-muted/30 border-muted opacity-60'
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-4 mb-3">
-                              <div className="flex items-start gap-3 flex-1">
-                                <Checkbox
-                                  id={`sub-${index}`}
-                                  checked={subService.enabled}
-                                  onCheckedChange={(checked) => handleSubServiceToggle(index, checked as boolean)}
-                                  className="mt-1"
-                                />
-                                <div className="flex-1">
-                                  <label 
-                                    htmlFor={`sub-${index}`}
-                                    className={`text-sm font-medium cursor-pointer ${!subService.enabled && 'line-through text-muted-foreground'}`}
-                                  >
-                                    {subService.name}
-                                  </label>
-                                  <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                    <Badge variant="outline" className="text-xs">
-                                      {getFeeTypeLabel(subService.feeType)}
-                                    </Badge>
-                                    <span className="text-xs text-muted-foreground">
-                                      AAÜT Min: {subService.baseFee.toLocaleString('tr-TR')} TL
-                                    </span>
-                                    {subService.baseAdditionalHourFee && (
+                      <div className="border rounded-lg p-4 space-y-3 max-h-[300px] overflow-y-auto">
+                        {subServicePrices.map((subService, index) => {
+                          const isConsultationService = selectedSpecialization === 'Hukuki Danışmanlık';
+                          const priceLabel = isConsultationService ? 'İlk Saat:' : 'Hizmet Bedeli:';
+                          
+                          // Seçilen yüzdelerle hesaplanan maksimum bedeli hesapla
+                          const totalModifierPercent = Object.values(subService.modifierPercentages).reduce((sum, p) => sum + (p || 0), 0);
+                          const totalQuestionFactorPercent = Object.values(subService.questionFactorPercentages).reduce((sum, p) => sum + (p || 0), 0);
+                          const totalPercent = totalModifierPercent + totalQuestionFactorPercent;
+                          const calculatedMaxPrice = Math.round(subService.price * (1 + totalPercent / 100));
+                          
+                          return (
+                            <div 
+                              key={subService.id} 
+                              className={`p-4 rounded-lg border transition-colors ${
+                                subService.enabled 
+                                  ? 'bg-primary/5 border-primary/20' 
+                                  : 'bg-muted/30 border-muted opacity-60'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-start gap-3 flex-1">
+                                  <Checkbox
+                                    id={`sub-${index}`}
+                                    checked={subService.enabled}
+                                    onCheckedChange={(checked) => handleSubServiceToggle(index, checked as boolean)}
+                                    className="mt-1"
+                                  />
+                                  <div className="flex-1">
+                                    <label 
+                                      htmlFor={`sub-${index}`}
+                                      className={`text-sm font-medium cursor-pointer ${!subService.enabled && 'line-through text-muted-foreground'}`}
+                                    >
+                                      {subService.name}
+                                    </label>
+                                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                      <Badge variant="outline" className="text-xs">
+                                        {getFeeTypeLabel(subService.feeType)}
+                                      </Badge>
                                       <span className="text-xs text-muted-foreground">
-                                        (Ek saat min: {subService.baseAdditionalHourFee.toLocaleString('tr-TR')} TL)
+                                        AAÜT Min: {subService.baseFee.toLocaleString('tr-TR')} TL
                                       </span>
-                                    )}
+                                      {subService.baseAdditionalHourFee && (
+                                        <span className="text-xs text-muted-foreground">
+                                          (Ek saat min: {subService.baseAdditionalHourFee.toLocaleString('tr-TR')} TL)
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                              <div className="flex flex-col gap-2 items-end">
-                                {/* İlk saat ücreti */}
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs text-muted-foreground whitespace-nowrap">İlk Saat:</span>
-                                  <Input
-                                    type="number"
-                                    value={subService.price}
-                                    onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
-                                    min={subService.baseFee}
-                                    className="w-28 text-right h-8"
-                                    disabled={!subService.enabled}
-                                  />
-                                  <span className="text-sm text-muted-foreground">TL</span>
-                                </div>
-                                {/* Ek saat ücreti - sadece danışmanlık hizmetleri için */}
-                                {subService.baseAdditionalHourFee !== null && (
+                                <div className="flex flex-col gap-2 items-end">
+                                  {/* Hizmet bedeli */}
                                   <div className="flex items-center gap-2">
-                                    <span className="text-xs text-muted-foreground whitespace-nowrap">Ek Saat:</span>
+                                    <span className="text-xs text-muted-foreground whitespace-nowrap">{priceLabel}</span>
                                     <Input
                                       type="number"
-                                      value={subService.additionalHourPrice || 0}
-                                      onChange={(e) => handleAdditionalHourPriceChange(index, Number(e.target.value))}
-                                      min={subService.baseAdditionalHourFee}
+                                      value={subService.price}
+                                      onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
+                                      min={subService.baseFee}
                                       className="w-28 text-right h-8"
                                       disabled={!subService.enabled}
                                     />
                                     <span className="text-sm text-muted-foreground">TL</span>
                                   </div>
-                                )}
+                                  {/* Ek saat ücreti - sadece danışmanlık hizmetleri için */}
+                                  {subService.baseAdditionalHourFee !== null && (
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xs text-muted-foreground whitespace-nowrap">Ek Saat:</span>
+                                      <Input
+                                        type="number"
+                                        value={subService.additionalHourPrice || 0}
+                                        onChange={(e) => handleAdditionalHourPriceChange(index, Number(e.target.value))}
+                                        min={subService.baseAdditionalHourFee}
+                                        className="w-28 text-right h-8"
+                                        disabled={!subService.enabled}
+                                      />
+                                      <span className="text-sm text-muted-foreground">TL</span>
+                                    </div>
+                                  )}
+                                  {/* Seçilen yüzdeliklerle hesaplanmış maksimum bedel */}
+                                  {subService.enabled && totalPercent > 0 && (
+                                    <div className="flex items-center gap-2 mt-1 pt-1 border-t border-dashed">
+                                      <span className="text-xs text-primary font-medium whitespace-nowrap">Maks. Bedel (+%{totalPercent}):</span>
+                                      <span className="text-sm font-bold text-primary">{calculatedMaxPrice.toLocaleString('tr-TR')} TL</span>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                            
-                            {/* Price Modifiers - Dropdown version */}
-                            {subService.enabled && (
-                              <div className="ml-7 pt-2 border-t">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <p className="text-xs text-muted-foreground">
-                                    Fiyatı Etkileyen Faktörler (Yüzde seçin):
-                                  </p>
-                                  <Tooltip>
-                                    <TooltipTrigger>
-                                      <Info className="h-3 w-3 text-muted-foreground" />
-                                    </TooltipTrigger>
-                                    <TooltipContent className="max-w-xs">
-                                      <p>Her faktör için uygulamak istediğiniz yüzde oranını seçin. Bu oranlar AAÜT asgari ücretinin üzerine eklenir.</p>
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                  {Object.values(PRICE_MODIFIERS).map((modifier) => (
-                                    <div 
-                                      key={modifier.id} 
-                                      className="flex items-center gap-2 text-xs"
-                                    >
-                                      <div className="flex items-center gap-1 flex-1">
-                                        <span className="truncate">{modifier.label}</span>
-                                        <Tooltip>
-                                          <TooltipTrigger>
-                                            <Info className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                                          </TooltipTrigger>
-                                          <TooltipContent className="max-w-xs">
-                                            <p>{modifier.description}</p>
-                                          </TooltipContent>
-                                        </Tooltip>
-                                      </div>
-                                      <Select
-                                        value={(subService.modifierPercentages[modifier.id] || 0).toString()}
-                                        onValueChange={(value) => handleModifierPercentageChange(index, modifier.id, parseInt(value), index === 0)}
-                                      >
-                                        <SelectTrigger className="w-20 h-7 text-xs">
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                          {MODIFIER_PERCENTAGE_OPTIONS.map((opt) => (
-                                            <SelectItem key={opt.value} value={opt.value.toString()} className="text-xs">
-                                              {opt.label}
-                                            </SelectItem>
-                                          ))}
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                       <p className="text-xs text-muted-foreground">
                         {subServicePrices.filter(s => s.enabled).length} / {subServicePrices.length} hizmet seçili
                       </p>
                       
-                      {/* LawyerFactorSettings entegrasyonu */}
+                      {/* Fiyatı Etkileyen Faktörler - Tüm hizmetler için tek bir bölüm */}
+                      <div className="mt-4 pt-4 border-t">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Settings2 className="h-4 w-4 text-primary" />
+                          <h4 className="text-sm font-medium">Fiyatı Etkileyen Faktörler</h4>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <Info className="h-3 w-3 text-muted-foreground" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-xs">
+                              <p>Her faktör için uygulamak istediğiniz yüzde oranını seçin. Bu oranlar tüm hizmetlere uygulanır.</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
+                          {Object.values(PRICE_MODIFIERS).map((modifier) => {
+                            const firstEnabledService = subServicePrices.find(s => s.enabled);
+                            const currentPercent = firstEnabledService?.modifierPercentages?.[modifier.id] || 0;
+                            
+                            return (
+                              <div 
+                                key={modifier.id} 
+                                className="flex items-center gap-2 text-xs"
+                              >
+                                <div className="flex items-center gap-1 flex-1">
+                                  <span className="truncate">{modifier.label}</span>
+                                  <Tooltip>
+                                    <TooltipTrigger>
+                                      <Info className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+                                    </TooltipTrigger>
+                                    <TooltipContent className="max-w-xs">
+                                      <p>{modifier.description}</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </div>
+                                <Select
+                                  value={currentPercent.toString()}
+                                  onValueChange={(value) => handleModifierPercentageChange(0, modifier.id, parseInt(value), true)}
+                                >
+                                  <SelectTrigger className="w-20 h-7 text-xs">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {MODIFIER_PERCENTAGE_OPTIONS.map((opt) => (
+                                      <SelectItem key={opt.value} value={opt.value.toString()} className="text-xs">
+                                        {opt.label}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      
+                      {/* Müvekkil Soru Faktörleri */}
                       <div className="mt-4 pt-4 border-t">
                         <div className="flex items-center gap-2 mb-3">
                           <FileQuestion className="h-4 w-4 text-primary" />
