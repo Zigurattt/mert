@@ -782,7 +782,7 @@ const LawyerServicesManager: React.FC = () => {
                           <div className="mt-4 pt-4 border-t">
                             <div className="flex items-center gap-2 mb-3">
                               <Settings2 className="h-4 w-4 text-primary" />
-                              <h4 className="text-sm font-medium">Fiyatı Etkileyen Faktörler</h4>
+                              <h4 className="text-sm font-medium">Fiyatı Etkileyen Faktörler (Yüzde seçin)</h4>
                               <Tooltip>
                                 <TooltipTrigger>
                                   <Info className="h-3 w-3 text-muted-foreground" />
@@ -792,7 +792,7 @@ const LawyerServicesManager: React.FC = () => {
                                 </TooltipContent>
                               </Tooltip>
                             </div>
-                            <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
                               {Object.values(PRICE_MODIFIERS).map((modifier) => {
                                 const firstEnabledService = subServicePrices.find(s => s.enabled);
                                 const currentPercent = firstEnabledService?.modifierPercentages?.[modifier.id] || 0;
@@ -800,16 +800,16 @@ const LawyerServicesManager: React.FC = () => {
                                 return (
                                   <div 
                                     key={modifier.id} 
-                                    className="flex items-center gap-2 text-xs"
+                                    className="flex items-center gap-2 text-xs p-2 rounded border bg-card"
                                   >
-                                    <div className="flex items-center gap-1 flex-1">
-                                      <span className="truncate">{modifier.label}</span>
+                                    <div className="flex items-center gap-1 flex-1 min-w-0">
+                                      <span className="font-medium">{modifier.label}</span>
                                       <Tooltip>
                                         <TooltipTrigger>
                                           <Info className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                                         </TooltipTrigger>
                                         <TooltipContent className="max-w-xs">
-                                          <p>{modifier.description}</p>
+                                          <p className="text-xs">{modifier.description}</p>
                                         </TooltipContent>
                                       </Tooltip>
                                     </div>
@@ -832,104 +832,15 @@ const LawyerServicesManager: React.FC = () => {
                                 );
                               })}
                             </div>
-                          </div>
-                          
-                          {/* Müvekkil Soru Faktörleri - Sadece Hukuki Danışmanlık dışındaki alanlar için */}
-                          <div className="mt-4 pt-4 border-t">
-                            <div className="flex items-center gap-2 mb-3">
-                              <FileQuestion className="h-4 w-4 text-primary" />
-                              <h4 className="text-sm font-medium">Müvekkil Soru Faktörleri</h4>
-                            </div>
-                            <p className="text-xs text-muted-foreground mb-3">
-                              Müvekkillerin cevaplarına göre fiyata uygulanacak yüzde oranlarını belirleyin. Her soru için varsayılan değer belirlenmiş ancak özelleştirebilirsiniz.
-                            </p>
-                            <div className="space-y-2">
-                              {(SPECIALIZATION_QUESTIONS[selectedSpecialization] || []).map((question, qIdx) => {
-                                if (question.affectedModifier === 'NISPI_HESAP') {
-                                  return (
-                                    <div key={question.id} className="flex items-center justify-between p-2 rounded bg-muted/30 text-xs">
-                                      <span className="text-muted-foreground">{question.question}</span>
-                                      <Badge variant="outline">Otomatik Nispi</Badge>
-                                    </div>
-                                  );
-                                }
-                                
-                                const firstEnabledService = subServicePrices.find(s => s.enabled);
-                                const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
-                                
-                                return (
-                                  <div key={question.id} className="flex items-center justify-between gap-3 p-2 rounded border bg-card">
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-xs font-medium truncate">{question.question}</p>
-                                      <p className="text-xs text-muted-foreground truncate">{question.helpText}</p>
-                                    </div>
-                                    <Select
-                                      value={currentPercent.toString()}
-                                      onValueChange={(value) => {
-                                        const newPrices = subServicePrices.map(sp => ({
-                                          ...sp,
-                                          questionFactorPercentages: {
-                                            ...sp.questionFactorPercentages,
-                                            [question.id]: parseInt(value)
-                                          }
-                                        }));
-                                        setSubServicePrices(newPrices);
-                                      }}
-                                    >
-                                      <SelectTrigger className="w-20 h-7 text-xs">
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {MODIFIER_PERCENTAGE_OPTIONS.map((opt) => (
-                                          <SelectItem key={opt.value} value={opt.value.toString()} className="text-xs">
-                                            {opt.label}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                );
-                              })}
-                              
-                              {/* Genel faktörler */}
-                              <div className="mt-2 pt-2 border-t">
-                                <p className="text-xs text-muted-foreground mb-2">Genel Faktörler:</p>
-                                {GENERAL_QUESTIONS.map((question) => {
-                                  const firstEnabledService = subServicePrices.find(s => s.enabled);
-                                  const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
-                                  
-                                  return (
-                                    <div key={question.id} className="flex items-center justify-between gap-3 p-2 rounded border bg-card mb-1">
-                                      <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-medium truncate">{question.question}</p>
-                                      </div>
-                                      <Select
-                                        value={currentPercent.toString()}
-                                        onValueChange={(value) => {
-                                          const newPrices = subServicePrices.map(sp => ({
-                                            ...sp,
-                                            questionFactorPercentages: {
-                                              ...sp.questionFactorPercentages,
-                                              [question.id]: parseInt(value)
-                                            }
-                                          }));
-                                          setSubServicePrices(newPrices);
-                                        }}
-                                      >
-                                        <SelectTrigger className="w-20 h-7 text-xs">
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                          {MODIFIER_PERCENTAGE_OPTIONS.map((opt) => (
-                                            <SelectItem key={opt.value} value={opt.value.toString()} className="text-xs">
-                                              {opt.label}
-                                            </SelectItem>
-                                          ))}
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
-                                  );
-                                })}
+                            
+                            {/* Avukat için bilgilendirme notu */}
+                            <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                              <div className="flex items-start gap-2">
+                                <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                                <div className="text-xs text-blue-800 dark:text-blue-200 space-y-1">
+                                  <p>Aşağıda belirli ek faktörler için artırımlar belirleyebilirsiniz. Avukat arama kısmından müvekkil dava isteğini sizlere bu seçenekleri seçerek yollayacaktır.</p>
+                                  <p>İsterseniz AAÜT asgari ücreti ve üstünde fiyatınızı da belirleyebilirsiniz.</p>
+                                </div>
                               </div>
                             </div>
                           </div>
