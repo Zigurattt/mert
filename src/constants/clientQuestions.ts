@@ -1571,7 +1571,7 @@ export const GENERAL_QUESTIONS: ClientQuestion[] = [
     helpText: 'Avukatın şehir dışına seyahat etmesi gerektiğinde ek masraf oluşur.',
     affectedModifier: 'SEHIR_DISI',
     impactDescription: 'AAÜT Birinci Kısım Madde 2: Gidilen yerde hizmet için daha yüksek ücret.',
-    defaultImpactPercent: 0
+    defaultImpactPercent: 10
   },
   {
     id: 'genel_acil',
@@ -1580,7 +1580,7 @@ export const GENERAL_QUESTIONS: ClientQuestion[] = [
     helpText: 'Süre kısıtlaması nedeniyle hızlı hareket edilmesi gereken durumlar.',
     affectedModifier: 'ACIL_ISLEM',
     impactDescription: 'Acil işlemler öncelikli çalışma ve hızlı müdahale gerektirir.',
-    defaultImpactPercent: 0
+    defaultImpactPercent: 15
   },
   {
     id: 'genel_dosya_hacmi',
@@ -1589,7 +1589,7 @@ export const GENERAL_QUESTIONS: ClientQuestion[] = [
     helpText: 'Kapsamlı dosyalar daha fazla inceleme ve hazırlık süresi gerektirir.',
     affectedModifier: 'DOSYA_HACMI',
     impactDescription: 'AAÜT Madde 3: Avukatın emeği ve çabası göz önünde tutulur.',
-    defaultImpactPercent: 0
+    defaultImpactPercent: 10
   },
   {
     id: 'genel_teknik',
@@ -1598,7 +1598,7 @@ export const GENERAL_QUESTIONS: ClientQuestion[] = [
     helpText: 'Örneğin mühendislik, tıp, finans gibi alanlarda uzmanlık gerektiren durumlar.',
     affectedModifier: 'TEKNIK_UZMANLIK',
     impactDescription: 'AAÜT Madde 3: İşin önemi ve niteliği dikkate alınır.',
-    defaultImpactPercent: 0
+    defaultImpactPercent: 15
   }
 ];
 

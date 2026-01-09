@@ -1051,7 +1051,7 @@ const LawyerSearch: React.FC = () => {
                             <Info className="h-3 w-3 text-muted-foreground" />
                           </TooltipTrigger>
                           <TooltipContent className="max-w-xs">
-                            <p>{PRICE_MODIFIERS.TARAF_SAYISI.description}</p>
+                            <p>{PRICE_MODIFIERS.DAVALI_SAYISI.description}</p>
                           </TooltipContent>
                         </Tooltip>
                       </div>
@@ -1067,7 +1067,7 @@ const LawyerSearch: React.FC = () => {
                     
                     {/* Other Modifiers as Checkboxes */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {Object.values(PRICE_MODIFIERS).filter(m => m.id !== 'taraf_sayisi').map((modifier) => (
+                      {Object.values(PRICE_MODIFIERS).filter(m => m.id !== 'davali_sayisi').map((modifier) => (
                         <div 
                           key={modifier.id}
                           className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
