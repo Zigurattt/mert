@@ -690,6 +690,67 @@ export type Database = {
           },
         ]
       }
+      client_question_answers: {
+        Row: {
+          answers: Json
+          appointment_id: string
+          calculated_impact_percent: number | null
+          client_id: string
+          created_at: string
+          id: string
+          nispi_amount: number | null
+          specialization: string
+          total_price: number | null
+          updated_at: string
+        }
+        Insert: {
+          answers?: Json
+          appointment_id: string
+          calculated_impact_percent?: number | null
+          client_id: string
+          created_at?: string
+          id?: string
+          nispi_amount?: number | null
+          specialization: string
+          total_price?: number | null
+          updated_at?: string
+        }
+        Update: {
+          answers?: Json
+          appointment_id?: string
+          calculated_impact_percent?: number | null
+          client_id?: string
+          created_at?: string
+          id?: string
+          nispi_amount?: number | null
+          specialization?: string
+          total_price?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_question_answers_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_question_answers_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "client_question_answers_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           created_at: string

@@ -9,12 +9,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Clock, User, MapPin, Star, Calendar as CalendarIcon, FileText, Shield, Scale, ChevronRight, Video, Building2 } from 'lucide-react';
+import { Clock, User, MapPin, Star, Calendar as CalendarIcon, FileText, Shield, Scale, ChevronRight, Video, Building2, ChevronDown, ChevronUp } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
 import PaymentModal from './PaymentModal';
 import ServiceContractModal from './ServiceContractModal';
+import ClientQuestionsForm from './ClientQuestionsForm';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 interface Lawyer {
   id: string;
@@ -72,7 +74,11 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
   const [selectedConsultationType, setSelectedConsultationType] = useState<'online' | 'office'>(
     lawyer.consultation_type === 'office' ? 'office' : 'online'
   );
-
+  
+  // Client question answers
+  const [questionAnswers, setQuestionAnswers] = useState<Record<string, any>>({});
+  const [calculatedImpact, setCalculatedImpact] = useState({ totalPercent: 0, nispiAmount: 0 });
+  const [showQuestions, setShowQuestions] = useState(true);
   useEffect(() => {
     fetchClientInfo();
     fetchLawyerServices();
@@ -271,6 +277,21 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           contract_text: contractText,
         });
 
+      // Save client question answers
+      if (Object.keys(questionAnswers).length > 0) {
+        const specialization = selectedService.service_name.split(' - ')[0];
+        await supabase
+          .from('client_question_answers')
+          .insert({
+            appointment_id: appointmentData.id,
+            client_id: clientData.id,
+            specialization: specialization,
+            answers: questionAnswers,
+            calculated_impact_percent: calculatedImpact.totalPercent,
+            nispi_amount: calculatedImpact.nispiAmount,
+            total_price: selectedService.price
+          });
+      }
       await supabase
         .from('lawyer_availability')
         .update({ is_available: false })
@@ -507,6 +528,29 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
               </p>
             </div>
           </div>
+        )}
+
+        {/* Client Questions Form */}
+        {selectedService && selectedSpecialization && (
+          <Collapsible open={showQuestions} onOpenChange={setShowQuestions}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="w-full justify-between p-3 bg-muted/50 rounded-lg">
+                <span className="text-sm font-medium">Dava Detayları (İsteğe Bağlı)</span>
+                {showQuestions ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="pt-3">
+              <ClientQuestionsForm
+                selectedSpecialization={selectedSpecialization}
+                answers={questionAnswers}
+                onAnswerChange={(questionId, value) => {
+                  setQuestionAnswers(prev => ({ ...prev, [questionId]: value }));
+                }}
+                onCalculatedImpact={(totalPercent, nispiAmount) => setCalculatedImpact({ totalPercent, nispiAmount })}
+                showCompactMode={true}
+              />
+            </CollapsibleContent>
+          </Collapsible>
         )}
 
         {/* Consultation Type Selection - Only show if lawyer offers both */}

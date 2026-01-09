@@ -1,6 +1,6 @@
 // 2026 AAÜT Uyumlu Tüm Hukuki Hizmetler Listesi
 
-import { COURT_BASE_FEES, CONSULTATION_FEES, PRICE_MODIFIERS, FeeType, LegalService } from './feeRules';
+import { COURT_BASE_FEES, CONSULTATION_FEES, PRICE_MODIFIERS, FeeType, LegalService, IS_TAKIBI_FEES } from './feeRules';
 
 type ModifierKey = keyof typeof PRICE_MODIFIERS;
 
@@ -375,6 +375,17 @@ export const LEGAL_SERVICES: Record<string, LegalService[]> = {
     createService('insaat_izin', 'Yapı Kullanma İzni', 'MAKTU', COURT_BASE_FEES.IDARE_DURUSMALI, 'IDARE_DURUSMALI', IDARI_MODIFIERS),
     createService('insaat_kooperatif', 'Yapı Kooperatifleri', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
     createService('insaat_kentsel', 'Kentsel Dönüşüm', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
+    createService('insaat_kat_karsiligi', 'Kat Karşılığı İnşaat Davası', 'NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
+    createService('insaat_ayip', 'Yapı Ayıpları Davası', 'MAKTU_OR_NISPI', COURT_BASE_FEES.ASLIYE, 'ASLIYE', DAVA_MODIFIERS),
+  ],
+
+  // ============= TÜKETİCİ HUKUKU =============
+  'Tüketici Hukuku': [
+    createService('tuketici_hakem', 'Tüketici Hakem Heyeti Başvurusu', 'NISPI', IS_TAKIBI_FEES.TUKETICI_HAKEM_HEYETI_MAKTU, 'TUKETICI', DAVA_MODIFIERS),
+    createService('tuketici_mahkeme', 'Tüketici Mahkemesi Davası', 'NISPI', COURT_BASE_FEES.TUKETICI, 'TUKETICI', DAVA_MODIFIERS),
+    createService('tuketici_ayipli_mal', 'Ayıplı Mal/Hizmet Davası', 'NISPI', COURT_BASE_FEES.TUKETICI, 'TUKETICI', DAVA_MODIFIERS),
+    createService('tuketici_kredi', 'Kredi Uyarlama Davası', 'MAKTU', COURT_BASE_FEES.TUKETICI_KREDI_UYARLAMA, 'TUKETICI', DAVA_MODIFIERS),
+    createService('tuketici_sozlesme', 'Tüketici Sözleşmesi İptali', 'MAKTU', COURT_BASE_FEES.TUKETICI, 'TUKETICI', DAVA_MODIFIERS),
   ],
 };
 
