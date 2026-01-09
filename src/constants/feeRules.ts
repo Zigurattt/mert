@@ -436,7 +436,7 @@ export function calculateFinalPrice(
         ? modifierPercentages[modifierId] / 100 
         : modifier.rate;
         
-      if (modifier.id === 'davali_sayisi' && 'perPerson' in modifier) {
+      if (modifier.id === 'taraf_sayisi' && 'perPerson' in modifier) {
         totalModifierRate += rate * extraPartyCount;
       } else {
         totalModifierRate += rate;
@@ -490,8 +490,8 @@ export function generatePriceExplanation(
   }
   
   if (extraPartyCount > 0) {
-    const davaliFee = modifierPercentages['davali_sayisi'] ?? Math.round(PRICE_MODIFIERS.DAVALI_SAYISI.rate * 100);
-    modifierLabels.push(`${extraPartyCount} ek taraf - AAÜT Madde 3/2 (%${davaliFee} x ${extraPartyCount})`);
+    const tarafFee = modifierPercentages['taraf_sayisi'] ?? Math.round(PRICE_MODIFIERS.TARAF_SAYISI.rate * 100);
+    modifierLabels.push(`${extraPartyCount} ek taraf - AAÜT Madde 3/2 (%${tarafFee} x ${extraPartyCount})`);
   }
   
   if (modifierLabels.length > 0) {
