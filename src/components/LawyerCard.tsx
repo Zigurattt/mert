@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, GraduationCap, Building, MessageSquare, Phone } from "lucide-react";
-import { VerificationBadges } from "@/components/VerifiedBadge";
+import { VerifiedAvatar } from "@/components/ui/avatar";
 
 interface LawyerCardProps {
   name: string;
@@ -39,22 +39,18 @@ const LawyerCard = ({
     <Card className="group p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 border-border/50 hover:border-primary/20">
       <CardContent className="p-0">
         <div className="flex items-start gap-4 mb-4">
-          <div className="relative w-16 h-16 rounded-full overflow-hidden bg-muted ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all duration-300">
-            <img 
-              src={profileImage} 
-              alt={name} 
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" 
-            />
-          </div>
+          <VerifiedAvatar
+            src={profileImage}
+            alt={name}
+            fallback={name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+            isVerified={isBarVerified}
+            name={name}
+            size="md"
+            className="ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all duration-300"
+          />
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-lg font-semibold text-foreground">{name}</h3>
-              <VerificationBadges 
-                isBarVerified={isBarVerified}
-                isIdentityVerified={isIdentityVerified}
-                isPremium={isPremium}
-                size="sm"
-              />
             </div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
               <Building className="w-4 h-4" />
@@ -65,8 +61,8 @@ const LawyerCard = ({
               <span>{location}</span>
             </div>
             <Badge 
-              variant={status === "available" ? "default" : "secondary"} 
-              className="mt-2"
+              variant="secondary"
+              className={status === "available" ? "mt-2 bg-foreground text-background hover:bg-foreground/90" : "mt-2"}
             >
               {status === "available" ? "Müsait" : "Yoğun"}
             </Badge>
