@@ -199,6 +199,12 @@ const translations: Record<Language, Record<string, string>> = {
     'home.testimonials': 'Müşteri Yorumları',
     'home.faq': 'Sıkça Sorulan Sorular',
     'home.cta': 'Hemen Başla',
+    'home.caseListing.title': 'Davanızı İlan Edin',
+    'home.caseListing.subtitle': 'Bütçenizi belirleyin, uzman avukatlardan teklifler alın. Şeffaf fiyatlandırma, güvenli ödeme.',
+    'home.caseListing.button': 'Dava İlanı Oluştur',
+    'home.stats.verified': 'Baro sicil kayıtlarıyla doğrulanmış avukatlar',
+    'home.stats.escrow': 'Escrow sistemi ile güvenli ödeme',
+    'home.stats.transparent': 'Şeffaf fiyatlandırma, sürpriz masraf yok',
 
     // Sidebar
     'sidebar.caseProgress': 'Dava İlerleyiş',
@@ -425,6 +431,12 @@ const translations: Record<Language, Record<string, string>> = {
     'home.testimonials': 'Testimonials',
     'home.faq': 'FAQ',
     'home.cta': 'Get Started',
+    'home.caseListing.title': 'List Your Case',
+    'home.caseListing.subtitle': 'Set your budget, receive offers from expert lawyers. Transparent pricing, secure payment.',
+    'home.caseListing.button': 'Create Case Listing',
+    'home.stats.verified': 'Lawyers verified with bar registry records',
+    'home.stats.escrow': 'Secure payment with escrow system',
+    'home.stats.transparent': 'Transparent pricing, no hidden fees',
 
     // Sidebar
     'sidebar.caseProgress': 'Case Progress',
@@ -651,6 +663,12 @@ const translations: Record<Language, Record<string, string>> = {
     'home.testimonials': 'Kundenbewertungen',
     'home.faq': 'FAQ',
     'home.cta': 'Jetzt starten',
+    'home.caseListing.title': 'Ihren Fall ausschreiben',
+    'home.caseListing.subtitle': 'Legen Sie Ihr Budget fest, erhalten Sie Angebote von Fachanwälten. Transparente Preise, sichere Zahlung.',
+    'home.caseListing.button': 'Fallausschreibung erstellen',
+    'home.stats.verified': 'Anwälte mit Baro-Registrierungsdaten verifiziert',
+    'home.stats.escrow': 'Sichere Zahlung mit Treuhandsystem',
+    'home.stats.transparent': 'Transparente Preise, keine versteckten Kosten',
 
     // Sidebar
     'sidebar.caseProgress': 'Fallfortschritt',
@@ -877,6 +895,12 @@ const translations: Record<Language, Record<string, string>> = {
     'home.testimonials': 'Témoignages',
     'home.faq': 'FAQ',
     'home.cta': 'Commencer',
+    'home.caseListing.title': 'Publiez votre affaire',
+    'home.caseListing.subtitle': 'Définissez votre budget, recevez des offres d\'avocats experts. Tarification transparente, paiement sécurisé.',
+    'home.caseListing.button': 'Créer une annonce',
+    'home.stats.verified': 'Avocats vérifiés avec les registres du barreau',
+    'home.stats.escrow': 'Paiement sécurisé avec système de séquestre',
+    'home.stats.transparent': 'Tarification transparente, pas de frais cachés',
 
     // Sidebar
     'sidebar.caseProgress': "Progression de l'affaire",
@@ -959,7 +983,7 @@ export const useLanguage = (): LanguageContextType => {
 
 export const LANGUAGES: { code: Language; name: string; flag: string }[] = [
   { code: 'tr', name: 'Türkçe', flag: '🇹🇷' },
-  { code: 'en', name: 'English', flag: '🇬🇧' },
+  { code: 'en', name: 'EN', flag: '🇺🇸' },
   { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
   { code: 'fr', name: 'Français', flag: '🇫🇷' },
 ];

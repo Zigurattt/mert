@@ -11,10 +11,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import AnimatedText from "@/components/ui/animated-text";
 import { HowItWorks } from "@/components/ui/how-it-works";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Home = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const handleCaseListingClick = () => {
     if (!user) {
@@ -43,14 +45,14 @@ const Home = () => {
         <section className="relative py-20 px-4">
           <div className="container mx-auto text-center max-w-3xl">
             <AnimatedText 
-              text="Davanızı İlan Edin"
+              text={t('home.caseListing.title')}
               className="text-3xl md:text-4xl font-semibold text-foreground mb-6"
               animationType="letters"
               staggerDelay={0.05}
               duration={0.6}
             />
             <AnimatedText 
-              text="Bütçenizi belirleyin, uzman avukatlardan teklifler alın. Şeffaf fiyatlandırma, güvenli ödeme."
+              text={t('home.caseListing.subtitle')}
               className="text-lg text-muted-foreground mb-8"
               animationType="words"
               staggerDelay={0.08}
@@ -63,7 +65,7 @@ const Home = () => {
               className="bg-foreground text-background hover:bg-foreground/90 font-medium"
             >
               <Plus className="w-4 h-4 mr-2" />
-              Dava İlanı Oluştur
+              {t('home.caseListing.button')}
             </Button>
           </div>
         </section>
@@ -73,13 +75,13 @@ const Home = () => {
           <div className="container mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
               <div className="text-center">
-                <p className="text-muted-foreground text-sm">Baro sicil kayıtlarıyla doğrulanmış avukatlar</p>
+                <p className="text-muted-foreground text-sm">{t('home.stats.verified')}</p>
               </div>
               <div className="text-center">
-                <p className="text-muted-foreground text-sm">Escrow sistemi ile güvenli ödeme</p>
+                <p className="text-muted-foreground text-sm">{t('home.stats.escrow')}</p>
               </div>
               <div className="text-center">
-                <p className="text-muted-foreground text-sm">Şeffaf fiyatlandırma, sürpriz masraf yok</p>
+                <p className="text-muted-foreground text-sm">{t('home.stats.transparent')}</p>
               </div>
             </div>
           </div>
