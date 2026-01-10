@@ -8,6 +8,7 @@ import { Link, useNavigate } from "react-router-dom";
 import UserProfileMenu from "@/components/UserProfileMenu";
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationBell } from "@/components/NotificationBell";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -284,6 +285,7 @@ const LegalNavbar = ({
             </div>
           </div>
           <div className="flex gap-2 items-center">
+            <LanguageSelector variant="default" />
             {showUserProfile ? (
               <>
                 <NotificationBell />
@@ -313,6 +315,7 @@ const LegalNavbar = ({
             </Link>
             
             <div className="flex items-center gap-2">
+              <LanguageSelector variant="icon-only" />
               {showUserProfile && <NotificationBell />}
               <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetTrigger asChild>

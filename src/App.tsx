@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "next-themes";
 import SessionExpiryWarning from "@/components/SessionExpiryWarning";
@@ -37,40 +38,42 @@ const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <SessionExpiryWarning />
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/avukat-dashboard" element={<LawyerDashboard />} />
-                <Route path="/musvekkil-dashboard" element={<ClientDashboard />} />
-                <Route path="/admin-dashboard" element={<AdminDashboard />} />
-                <Route path="/arama-sonuclari" element={<SearchResults />} />
-                <Route path="/abonelik-paketleri" element={<PricingPlans />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/misyonumuz" element={<Mission />} />
-                <Route path="/ozellikler" element={<Features />} />
-                <Route path="/blog" element={<Blog />} />
-                <Route path="/blog/:id" element={<BlogPost />} />
-                <Route path="/kullanim-sozlesmesi" element={<TermsOfService />} />
-                <Route path="/gizlilik-politikasi" element={<PrivacyPolicy />} />
-                <Route path="/cerez-politikasi" element={<CookiePolicy />} />
-                <Route path="/mesafeli-satis-sozlesmesi" element={<DistanceSalesAgreement />} />
-                <Route path="/avukat-ara" element={<LawyerSearch />} />
-                <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
-                <Route path="/profil" element={<ProfileSettings />} />
-                <Route path="/ayarlar" element={<Settings />} />
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
-          </TooltipProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <SessionExpiryWarning />
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/avukat-dashboard" element={<LawyerDashboard />} />
+                  <Route path="/musvekkil-dashboard" element={<ClientDashboard />} />
+                  <Route path="/admin-dashboard" element={<AdminDashboard />} />
+                  <Route path="/arama-sonuclari" element={<SearchResults />} />
+                  <Route path="/abonelik-paketleri" element={<PricingPlans />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/misyonumuz" element={<Mission />} />
+                  <Route path="/ozellikler" element={<Features />} />
+                  <Route path="/blog" element={<Blog />} />
+                  <Route path="/blog/:id" element={<BlogPost />} />
+                  <Route path="/kullanim-sozlesmesi" element={<TermsOfService />} />
+                  <Route path="/gizlilik-politikasi" element={<PrivacyPolicy />} />
+                  <Route path="/cerez-politikasi" element={<CookiePolicy />} />
+                  <Route path="/mesafeli-satis-sozlesmesi" element={<DistanceSalesAgreement />} />
+                  <Route path="/avukat-ara" element={<LawyerSearch />} />
+                  <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
+                  <Route path="/profil" element={<ProfileSettings />} />
+                  <Route path="/ayarlar" element={<Settings />} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </BrowserRouter>
+            </TooltipProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </QueryClientProvider>
   </ErrorBoundary>
