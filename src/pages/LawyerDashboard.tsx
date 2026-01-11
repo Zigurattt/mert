@@ -46,10 +46,14 @@ const { user, loading } = useAuth();
     totalAppointments: 0,
     completedAppointments: 0,
     pendingAppointments: 0,
-    monthlyEarnings: "0₺",
+    monthlyEarnings: 0,
+    lastMonthEarnings: 0,
+    platformFee: 0,
+    netEarnings: 0,
   });
   const [servicesCount, setServicesCount] = useState(0);
   const [isLoadingData, setIsLoadingData] = useState(true);
+  const PLATFORM_FEE_RATE = 0.15; // %15 platform kesintisi
 
   // Listen for tab switch events from profile completion component
   useEffect(() => {
@@ -88,18 +92,47 @@ const { user, loading } = useAuth();
           .eq('lawyer_id', lawyerProfile.id);
 
         if (!appointmentsError && appointments) {
+          const now = new Date();
+          const currentMonth = now.getMonth();
+          const currentYear = now.getFullYear();
+          const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+          const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+
           const totalAppointments = appointments.length;
           const completedAppointments = appointments.filter(a => a.status === 'completed').length;
           const pendingAppointments = appointments.filter(a => a.status === 'pending').length;
+          
+          // Bu ay tamamlanan randevulardan kazanç
           const monthlyEarnings = appointments
-            .filter(a => a.status === 'completed')
+            .filter(a => {
+              if (a.status !== 'completed') return false;
+              const appointmentDate = new Date(a.appointment_date);
+              return appointmentDate.getMonth() === currentMonth && 
+                     appointmentDate.getFullYear() === currentYear;
+            })
             .reduce((sum, apt) => sum + (apt.price || 0), 0);
+          
+          // Geçen ay tamamlanan randevulardan kazanç
+          const lastMonthEarnings = appointments
+            .filter(a => {
+              if (a.status !== 'completed') return false;
+              const appointmentDate = new Date(a.appointment_date);
+              return appointmentDate.getMonth() === lastMonth && 
+                     appointmentDate.getFullYear() === lastMonthYear;
+            })
+            .reduce((sum, apt) => sum + (apt.price || 0), 0);
+
+          const platformFee = monthlyEarnings * PLATFORM_FEE_RATE;
+          const netEarnings = monthlyEarnings - platformFee;
           
           setDashboardStats({
             totalAppointments,
             completedAppointments,
             pendingAppointments,
-            monthlyEarnings: `${monthlyEarnings.toLocaleString('tr-TR')}₺`,
+            monthlyEarnings,
+            lastMonthEarnings,
+            platformFee,
+            netEarnings,
           });
         }
 
@@ -276,7 +309,7 @@ const { user, loading } = useAuth();
                 <CreditCard className="w-5 h-5 text-primary flex-shrink-0" />
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm text-muted-foreground truncate">Aylık Kazanç</p>
-                  <p className="text-lg sm:text-2xl font-bold truncate">{dashboardStats.monthlyEarnings}</p>
+                  <p className="text-lg sm:text-2xl font-bold truncate">{dashboardStats.monthlyEarnings.toLocaleString('tr-TR')}₺</p>
                 </div>
               </div>
             </CardContent>
@@ -363,11 +396,19 @@ const { user, loading } = useAuth();
                 <CardContent className="p-4 md:p-6 pt-0">
                   <div className="mb-4 md:mb-6 text-center md:text-left">
                     <p className="text-xs md:text-sm text-muted-foreground mb-1">Bu Aykı Brüt Gelir</p>
-                    <p className="text-2xl md:text-4xl font-bold text-foreground">45.000 TL</p>
-                    <p className="text-xs md:text-sm text-green-600 flex items-center justify-center md:justify-start mt-1">
-                      <span className="mr-1">↗</span>
-                      Geçen aya göre %12.5 artış
-                    </p>
+                    <p className="text-2xl md:text-4xl font-bold text-foreground">{dashboardStats.monthlyEarnings.toLocaleString('tr-TR')} TL</p>
+                    {dashboardStats.lastMonthEarnings > 0 ? (
+                      <p className={`text-xs md:text-sm flex items-center justify-center md:justify-start mt-1 ${
+                        dashboardStats.monthlyEarnings >= dashboardStats.lastMonthEarnings ? 'text-green-600' : 'text-red-600'
+                      }`}>
+                        <span className="mr-1">{dashboardStats.monthlyEarnings >= dashboardStats.lastMonthEarnings ? '↗' : '↘'}</span>
+                        Geçen aya göre %{Math.abs(((dashboardStats.monthlyEarnings - dashboardStats.lastMonthEarnings) / dashboardStats.lastMonthEarnings) * 100).toFixed(1)} {dashboardStats.monthlyEarnings >= dashboardStats.lastMonthEarnings ? 'artış' : 'azalış'}
+                      </p>
+                    ) : (
+                      <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center md:justify-start mt-1">
+                        Geçen ay verisi yok
+                      </p>
+                    )}
                   </div>
                   
                   <div className="grid grid-cols-3 gap-2 md:gap-4">
@@ -376,15 +417,15 @@ const { user, loading } = useAuth();
                         <Briefcase className="w-3 h-3 md:w-4 md:h-4 text-white" />
                       </div>
                       <p className="text-[10px] md:text-sm text-muted-foreground">Tamamlanan</p>
-                      <p className="text-lg md:text-2xl font-bold">8</p>
+                      <p className="text-lg md:text-2xl font-bold">{dashboardStats.completedAppointments}</p>
                     </div>
                     
                     <div className="text-center p-2 md:p-4 bg-red-50 dark:bg-red-950/20 rounded-lg">
                       <div className="w-6 h-6 md:w-8 md:h-8 bg-red-500 rounded-lg mx-auto mb-1 md:mb-2 flex items-center justify-center">
                         <CreditCard className="w-3 h-3 md:w-4 md:h-4 text-white" />
                       </div>
-                      <p className="text-[10px] md:text-sm text-muted-foreground">Kesinti</p>
-                      <p className="text-sm md:text-2xl font-bold">6.750₺</p>
+                      <p className="text-[10px] md:text-sm text-muted-foreground">Kesinti (%15)</p>
+                      <p className="text-sm md:text-2xl font-bold">{dashboardStats.platformFee.toLocaleString('tr-TR')}₺</p>
                     </div>
                     
                     <div className="text-center p-2 md:p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
@@ -392,7 +433,7 @@ const { user, loading } = useAuth();
                         <CheckCircle className="w-3 h-3 md:w-4 md:h-4 text-white" />
                       </div>
                       <p className="text-[10px] md:text-sm text-muted-foreground">Net Gelir</p>
-                      <p className="text-sm md:text-2xl font-bold">38.250₺</p>
+                      <p className="text-sm md:text-2xl font-bold">{dashboardStats.netEarnings.toLocaleString('tr-TR')}₺</p>
                     </div>
                   </div>
                 </CardContent>
