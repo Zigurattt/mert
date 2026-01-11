@@ -13,53 +13,56 @@ import {
   Clock
 } from "lucide-react";
 import realisticPaymentImage from "@/assets/realistic-payment-tracking.jpg";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const PlatformTabs = () => {
+  const { t } = useLanguage();
+
   const lawyerFeatures: CardItem[] = [
     {
       id: "appointment-management",
-      title: "Randevu Yönetimi",
-      description: "Müşteri randevularınızı kolayca planlayın, düzenleyin ve takip edin.",
+      title: t('platform.appointmentManagement'),
+      description: t('platform.appointmentManagement.desc'),
       imgSrc: "https://images.unsplash.com/photo-1551836022-deb4988cc6c0?auto=format&fit=crop&w=1200",
       icon: <Calendar size={24} />,
       linkHref: "#",
     },
     {
       id: "client-management",
-      title: "Müvekkil Yönetimi",
-      description: "Tüm müvekkillerinizin bilgilerini güvenli bir şekilde saklayın.",
+      title: t('platform.clientManagement'),
+      description: t('platform.clientManagement.desc'),
       imgSrc: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?auto=format&fit=crop&w=1200",
       icon: <Users size={24} />,
       linkHref: "#",
     },
     {
       id: "document-management",
-      title: "Belge Yönetimi",
-      description: "Dava dosyalarınızı dijital ortamda organize edin.",
+      title: t('platform.documentManagement'),
+      description: t('platform.documentManagement.desc'),
       imgSrc: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200",
       icon: <FileText size={24} />,
       linkHref: "#",
     },
     {
       id: "secure-communication",
-      title: "Güvenli İletişim",
-      description: "Müvekkillerinizle platform üzerinden güvenli mesajlaşma.",
+      title: t('platform.secureCommunication'),
+      description: t('platform.secureCommunication.desc'),
       imgSrc: "https://images.unsplash.com/photo-1577563908411-5077b6dc7624?auto=format&fit=crop&w=1200",
       icon: <MessageSquare size={24} />,
       linkHref: "#",
     },
     {
       id: "payment-tracking",
-      title: "Ödeme Takibi",
-      description: "Escrow sistemi ile güvenli ödemeler.",
+      title: t('platform.paymentTracking'),
+      description: t('platform.paymentTracking.desc'),
       imgSrc: realisticPaymentImage,
       icon: <CreditCard size={24} />,
       linkHref: "#",
     },
     {
       id: "dava-ilani",
-      title: "Dava İlanı",
-      description: "Davanızı ilan edin, bütçenizi belirleyin.",
+      title: t('platform.caseListingFeature'),
+      description: t('platform.caseListingFeature.desc'),
       imgSrc: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200",
       icon: <Scale size={24} />,
       linkHref: "#",
@@ -69,40 +72,40 @@ const PlatformTabs = () => {
   const clientFeatures: CardItem[] = [
     {
       id: "lawyer-search",
-      title: "Avukat Arama",
-      description: "Uzmanlık alanı, konum ve deneyime göre en uygun avukatı bulun.",
+      title: t('platform.lawyerSearch'),
+      description: t('platform.lawyerSearch.desc'),
       imgSrc: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200",
       icon: <Search size={24} />,
       linkHref: "#",
     },
     {
       id: "rating-system",
-      title: "Değerlendirme Sistemi",
-      description: "Geçmiş müvekkillerin objektif değerlendirmelerini inceleyin.",
+      title: t('platform.ratingSystem'),
+      description: t('platform.ratingSystem.desc'),
       imgSrc: "https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=1200",
       icon: <Star size={24} />,
       linkHref: "#",
     },
     {
       id: "secure-payment",
-      title: "Escrow Ödeme",
-      description: "Escrow sistemi ile ödemeniz güvende.",
+      title: t('platform.securePayment'),
+      description: t('platform.securePayment.desc'),
       imgSrc: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1200",
       icon: <Shield size={24} />,
       linkHref: "#",
     },
     {
       id: "case-tracking",
-      title: "Dava Takibi",
-      description: "Davanızın ilerleyişini anlık olarak takip edin.",
+      title: t('platform.caseTracking'),
+      description: t('platform.caseTracking.desc'),
       imgSrc: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200",
       icon: <Scale size={24} />,
       linkHref: "#",
     },
     {
       id: "kisilestirilmis-gorusmeler",
-      title: "Kişileştirilmiş Görüşmeler",
-      description: "Avukatınızla güvenli video görüşmeler yapın.",
+      title: t('platform.personalizedMeetings'),
+      description: t('platform.personalizedMeetings.desc'),
       imgSrc: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200",
       icon: <Clock size={24} />,
       linkHref: "#",
@@ -114,17 +117,17 @@ const PlatformTabs = () => {
       <div className="container mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-4">
-            Platformumuz Her İki Taraf İçin Tasarlandı
+            {t('platform.title')}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Avukatımdan, hem hukuk profesyonelleri hem de müvekkiller için şeffaf, güvenli ve verimli bir dijital deneyim sunar.
+            {t('platform.subtitle')}
           </p>
         </div>
 
         <Tabs defaultValue="lawyers" className="w-full">
           <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8 bg-secondary border border-border">
-            <TabsTrigger value="lawyers" className="data-[state=active]:bg-background">Avukatlarımız İçin</TabsTrigger>
-            <TabsTrigger value="clients" className="data-[state=active]:bg-background">Müvekkilerimiz İçin</TabsTrigger>
+            <TabsTrigger value="lawyers" className="data-[state=active]:bg-background">{t('platform.forLawyers')}</TabsTrigger>
+            <TabsTrigger value="clients" className="data-[state=active]:bg-background">{t('platform.forClients')}</TabsTrigger>
           </TabsList>
           
           <TabsContent value="lawyers" className="space-y-6">

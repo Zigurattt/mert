@@ -3,55 +3,58 @@ import Footer from "@/components/Footer";
 import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { Search, Shield, Star, MessageSquare, Percent, BarChart3, Clock, Headphones, LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Features = () => {
+  const { t } = useLanguage();
+
   const features = [
     {
       icon: Search,
-      title: "Objektif Avukat Arama",
-      description: "Avukatları sadece uzmanlık alanı, şehir ve deneyim gibi somut kriterlere göre arayın. Reklam veya yanıltıcı sıralama olmadan, ihtiyacınıza en uygun profesyonel bulun.",
+      title: t('features.objectiveSearch'),
+      description: t('features.objectiveSearch.desc'),
       area: "md:[grid-area:1/1/2/7] xl:[grid-area:1/1/2/5]"
     },
     {
       icon: Shield,
-      title: "Güvenli Ödeme Sistemi (Escrow)",
-      description: "Hizmet bedeli, iş tamamlanana kadar platformun güvenli hesabında tutulur. Hizmet onayınızla birlikte avukata aktarılır, ödemeli güvence altına alınır.",
+      title: t('features.escrow'),
+      description: t('features.escrow.desc'),
       area: "md:[grid-area:1/7/2/13] xl:[grid-area:2/1/3/5]"
     },
     {
       icon: MessageSquare,
-      title: "Platform İçi Güvenli İletişim",
-      description: "Müvekkil neden platformı dışına çıkmasın? Çünkü: Kayıt & görüşme tutanakları eklenebilir (özellikle dolandırıcılık olursa). Fatura & makbuz sistemi platformdan çıkarsa bunları alamaz.",
+      title: t('features.communication'),
+      description: t('features.communication.desc'),
       area: "md:[grid-area:2/1/3/7] xl:[grid-area:1/5/3/8]"
     },
     {
       icon: Percent,
-      title: "Şeffaf Komisyon Oranı",
-      description: "Gizli ücretler yok. Platform, tamamlanan her işlem üzerinden %15'lik standart ve şeffaf bir hizmet bedeli alır. Her şey en başından net.",
+      title: t('features.commission'),
+      description: t('features.commission.desc'),
       area: "md:[grid-area:2/7/3/13] xl:[grid-area:1/8/2/13]"
     },
     {
       icon: Star,
-      title: "Nesnel & Reklam Yasaklarına Uyumlu",
-      description: "Tüm bilgiler nesnel ve doğrulanmış veriler üzerinden sunulur. Kullanıcılar, avukatların sıralamasını veya profillerini manipüle edemez; reklam yasağına tamamen uyulur.",
+      title: t('features.objective'),
+      description: t('features.objective.desc'),
       area: "md:[grid-area:3/1/4/7] xl:[grid-area:2/8/3/13]"
     },
     {
       icon: BarChart3,
-      title: "Serbest Piyasada Fiyatlandırma",
-      description: "Avukatlar, hizmet bedellerini serbest piyasa koşullarında kendileri belirler. Bu, rekabeti artırarak size en uygun fiyat ve kalite dengesini bulma imkanı tanır.",
+      title: t('features.freeMarket'),
+      description: t('features.freeMarket.desc'),
       area: "md:[grid-area:3/7/4/13] xl:[grid-area:2/5/3/8]"
     },
     {
       icon: Clock,
-      title: "7/24 Platform Desteği",
-      description: "Platform üzerinden her zaman destek alabilirsiniz. Acil durumlar için hızlı yanıt sistemi ve teknik problemler için anında çözüm desteği.",
+      title: t('features.support'),
+      description: t('features.support.desc'),
       area: "md:[grid-area:4/1/5/7] xl:[grid-area:3/1/4/5]"
     },
     {
       icon: Headphones,
-      title: "Müşteri Memnuniyet Garantisi",
-      description: "Hizmet kalitesinden memnun kalmazsanız, para iade garantimiz var. Müşteri memnuniyeti bizim önceliğimizdir ve her durumda yanınızdayız.",
+      title: t('features.satisfaction'),
+      description: t('features.satisfaction.desc'),
       area: "md:[grid-area:4/7/5/13] xl:[grid-area:3/5/4/13]"
     },
   ];
@@ -100,14 +103,13 @@ const Features = () => {
       <Header />
       
       {/* Hero Section */}
-      <section className="py-20 px-4">
+      <section className="py-20 px-4 pt-28">
         <div className="container mx-auto text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-            Platform Özelliklerimiz
+            {t('features.title')}
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Avukatımdan platformu, hukuki ihtiyaçlarınızı karşılamak için tasarlanmış 
-            gelişmiş özelliklerle donatılmıştır.
+            {t('features.subtitle')}
           </p>
         </div>
       </section>
