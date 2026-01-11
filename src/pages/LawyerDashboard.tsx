@@ -216,7 +216,7 @@ const { user, loading } = useAuth();
 
   return (
     <MeshGradientBackground className="min-h-screen">
-      <div className="min-h-screen bg-transparent flex flex-col">
+      <div className="min-h-screen bg-transparent flex flex-col pt-20">
         <Header />
         <div className="flex min-h-screen w-full">
           <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
