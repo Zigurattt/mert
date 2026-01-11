@@ -265,7 +265,7 @@ const LegalNavbar = ({
   const dashboardItems = isLawyer ? lawyerDashboardItems : clientDashboardItems;
 
   return (
-    <section className="py-4 bg-background/80 backdrop-blur-md border-b border-border/50 fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <section className="py-4 bg-transparent backdrop-blur-sm fixed top-0 left-0 right-0 z-50 transition-all duration-300">
       <div className="container">
         {/* Desktop Navigation */}
         <nav className="hidden justify-between lg:flex">

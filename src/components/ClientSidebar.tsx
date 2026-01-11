@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 
 interface ClientSidebarProps {
@@ -32,6 +33,7 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const { unreadCount } = useUnreadMessages();
 
@@ -39,14 +41,14 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
     try {
       await signOut();
       toast({
-        title: "Başarıyla çıkış yapıldı",
-        description: "Tekrar görüşmek üzere!",
+        title: t('auth.logoutSuccess'),
+        description: t('auth.logoutSuccess'),
       });
       navigate('/', { replace: true });
     } catch (error) {
       toast({
-        title: "Hata",
-        description: "Çıkış yapılırken bir hata oluştu.",
+        title: t('common.error'),
+        description: t('common.error'),
         variant: "destructive",
       });
     }
@@ -54,43 +56,43 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
 
   const links = [
     {
-      label: "Dava İlerleyişi",
+      label: t('client.caseProgress'),
       href: "#",
       icon: <Scale className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("workflow")
     },
     {
-      label: "Dava İlanlarım",
+      label: t('client.caseListings'),
       href: "#",
       icon: <FileText className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("case-listings")
     },
     {
-      label: "İlan Oluştur",
+      label: t('client.createListing'),
       href: "#",
       icon: <PlusCircle className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("caseListing")
     },
     {
-      label: "Başvurular",
+      label: t('client.applications'),
       href: "#",
       icon: <Briefcase className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("applications")
     },
     {
-      label: "Takvim",
+      label: t('client.calendar'),
       href: "#",
       icon: <CalendarDays className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("calendar")
     },
     {
-      label: "Randevularım",
+      label: t('client.appointments'),
       href: "#",
       icon: <Calendar className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("appointments")
     },
     {
-      label: "Mesajlar & Belgeler",
+      label: t('client.messagesAndDocs'),
       href: "#",
       icon: (
         <div className="relative">
@@ -108,43 +110,43 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       action: () => setActiveTab("messages")
     },
     {
-      label: "Bildirimler",
+      label: t('client.notifications'),
       href: "#",
       icon: <Bell className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("notifications")
     },
     {
-      label: "Dava Takip",
+      label: t('client.caseTracker'),
       href: "#",
       icon: <Search className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("case-tracker")
     },
     {
-      label: "Ödemeler",
+      label: t('client.payments'),
       href: "#",
       icon: <CreditCard className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("payments")
     },
     {
-      label: "Avukat Ara",
+      label: t('client.searchLawyer'),
       href: "#",
       icon: <Search className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("search")
     },
     {
-      label: "Yardım Merkezi",
+      label: t('client.helpCenter'),
       href: "#",
       icon: <HelpCircle className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("help")
     },
     {
-      label: "Profil",
+      label: t('client.profile'),
       href: "#",
       icon: <User className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("profile")
     },
     {
-      label: "Çıkış Yap",
+      label: t('nav.logout'),
       href: "#",
       icon: <LogOut className="text-white h-5 w-5 flex-shrink-0" />,
       action: handleSignOut,

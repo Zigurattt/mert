@@ -1,13 +1,15 @@
-
 import { Pricing } from "@/components/ui/pricing";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const PricingSection = () => {
+  const { t } = useLanguage();
+
   const pricingPlans = [
     {
-      name: "Temel",
+      name: t('pricing.basic'),
       price: "999",
       yearlyPrice: "799",
-      period: "ay",
+      period: t('pricing.month'),
       features: [
         "Profil oluşturma ve yayınlama",
         "Doğrulanmış avukat rozeti",
@@ -15,16 +17,16 @@ const PricingSection = () => {
         "Toplam 10.000 TL'ye kadar hizmet bedeli",
         "Platform içi temel mesajlaşma"
       ],
-      description: "Platforma yeni başlayanlar için ideal başlangıç.",
-      buttonText: "Temel Planı Seç",
+      description: t('pricing.basicDesc'),
+      buttonText: t('pricing.selectBasic'),
       href: "/pricing",
       isPopular: false,
     },
     {
-      name: "Profesyonel",
+      name: t('pricing.professional'),
       price: "2999",
       yearlyPrice: "2399",
-      period: "ay",
+      period: t('pricing.month'),
       features: [
         "Temel Paketteki her şey",
         "Maks. 10 hizmet listeleme",
@@ -34,16 +36,16 @@ const PricingSection = () => {
         "Emsal Karar Arama'ya erişim",
         "Öncelikli müşteri desteği"
       ],
-      description: "Büyüyen bürolar ve daha fazla müvekkile ulaşmak isteyenler için.",
-      buttonText: "Profesyonel Planı Seç",
+      description: t('pricing.professionalDesc'),
+      buttonText: t('pricing.selectProfessional'),
       href: "/pricing",
       isPopular: true,
     },
     {
-      name: "Premium",
+      name: t('pricing.premium'),
       price: "4999",
       yearlyPrice: "3999",
-      period: "ay",
+      period: t('pricing.month'),
       features: [
         "Profesyonel Paketteki her şey",
         "Sınırsız hizmet listeleme",
@@ -52,8 +54,8 @@ const PricingSection = () => {
         "Sözleşme Karşılaştırıcı'ya erişim",
         "Öncelikli destek ve danışmanlık"
       ],
-      description: "Tüm özelliklere sınırsız erişim ve maksimum görünürlük.",
-      buttonText: "Premium Planı Seç",
+      description: t('pricing.premiumDesc'),
+      buttonText: t('pricing.selectPremium'),
       href: "/pricing",
       isPopular: false,
     },
@@ -63,8 +65,8 @@ const PricingSection = () => {
     <section id="pricing" className="relative py-20">
       <Pricing 
         plans={pricingPlans}
-        title="Şeffaf ve Adil Fiyatlandırma"
-        description="İhtiyacınıza en uygun paketi seçin ve hemen başlayın.\nTüm paketlerde %15 platform komisyonu dahildir."
+        title={t('pricing.title')}
+        description={t('pricing.subtitle')}
       />
     </section>
   );

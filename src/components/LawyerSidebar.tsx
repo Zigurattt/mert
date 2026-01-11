@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 
 interface LawyerSidebarProps {
@@ -32,6 +33,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const { unreadCount } = useUnreadMessages();
 
@@ -39,14 +41,14 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
     try {
       await signOut();
       toast({
-        title: "Başarıyla çıkış yapıldı",
-        description: "Tekrar görüşmek üzere!",
+        title: t('auth.logoutSuccess'),
+        description: t('auth.logoutSuccess'),
       });
       navigate('/', { replace: true });
     } catch (error) {
       toast({
-        title: "Hata",
-        description: "Çıkış yapılırken bir hata oluştu.",
+        title: t('common.error'),
+        description: t('common.error'),
         variant: "destructive",
       });
     }
@@ -54,19 +56,19 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
 
   const links = [
     {
-      label: "Genel Bakış",
+      label: t('lawyer.overview'),
       href: "#",
       icon: <LayoutDashboard className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("overview")
     },
     {
-      label: "Randevular",
+      label: t('lawyer.appointments'),
       href: "#",
       icon: <Calendar className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("appointments")
     },
     {
-      label: "Müvekkillerim",
+      label: t('lawyer.clients'),
       href: "#",
       icon: (
         <div className="relative">
@@ -84,55 +86,55 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       action: () => setActiveTab("clients")
     },
     {
-      label: "Tüm Dosyalarım",
+      label: t('lawyer.allFiles'),
       href: "#",
       icon: <FolderOpen className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("all-files")
     },
     {
-      label: "Zorunlu Belgeler",
+      label: t('lawyer.requiredDocs'),
       href: "#",
       icon: <FileText className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("documents")
     },
     {
-      label: "Müsaitlik",
+      label: t('lawyer.availability'),
       href: "#",
       icon: <Clock className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("availability")
     },
     {
-      label: "Hizmetler",
+      label: t('lawyer.services'),
       href: "#",
       icon: <Briefcase className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("services")
     },
     {
-      label: "Takvim",
+      label: t('lawyer.calendar'),
       href: "#",
       icon: <CalendarCheck className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("calendar")
     },
     {
-      label: "Google Takvim",
+      label: t('lawyer.googleCalendar'),
       href: "#",
       icon: <CalendarCheck className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("google-cal")
     },
     {
-      label: "Yardım Merkezi",
+      label: t('lawyer.helpCenter'),
       href: "#",
       icon: <HelpCircle className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("help")
     },
     {
-      label: "Profil",
+      label: t('lawyer.profile'),
       href: "#",
       icon: <User className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("profile")
     },
     {
-      label: "Çıkış Yap",
+      label: t('nav.logout'),
       href: "#",
       icon: <LogOut className="text-white h-5 w-5 flex-shrink-0" />,
       action: handleSignOut,
