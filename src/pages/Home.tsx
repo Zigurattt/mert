@@ -28,7 +28,7 @@ const Home = () => {
 
   return (
     <MeshGradientBackground>
-      <div className="relative min-h-screen">
+      <div className="relative min-h-screen pt-16">
         {/* Hero Section */}
         <section className="relative">
           <AnimatedHero />
