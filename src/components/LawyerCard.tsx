@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CopyButton } from "@/components/ui/copy-button";
 import { MapPin, GraduationCap, Building, MessageSquare, Phone } from "lucide-react";
 import { VerifiedAvatar } from "@/components/ui/avatar";
 
@@ -19,8 +18,6 @@ interface LawyerCardProps {
   isBarVerified?: boolean;
   isIdentityVerified?: boolean;
   isPremium?: boolean;
-  email?: string;
-  phone?: string;
 }
 
 const LawyerCard = ({ 
@@ -36,9 +33,7 @@ const LawyerCard = ({
   profileImage,
   isBarVerified = true,
   isIdentityVerified = false,
-  isPremium = false,
-  email,
-  phone
+  isPremium = false
 }: LawyerCardProps) => {
   return (
     <Card className="group p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 border-border/50 hover:border-primary/20">
@@ -56,7 +51,6 @@ const LawyerCard = ({
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-lg font-semibold text-foreground">{name}</h3>
-              <CopyButton value={name} tooltipText="İsmi kopyala" showToast={false} />
             </div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
               <Building className="w-4 h-4" />
@@ -65,7 +59,6 @@ const LawyerCard = ({
             <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
               <MapPin className="w-4 h-4" />
               <span>{location}</span>
-              <CopyButton value={location} tooltipText="Konumu kopyala" showToast={false} />
             </div>
             <Badge 
               variant="secondary"
@@ -81,20 +74,13 @@ const LawyerCard = ({
             <Building className="w-4 h-4 text-primary" />
             <span className="font-medium">Kayıtlı Olduğu Baro</span>
           </div>
-          <div className="ml-6 flex items-center gap-1">
-            <p className="text-muted-foreground">{barAssociation}</p>
-            <CopyButton value={barAssociation} tooltipText="Baro bilgisini kopyala" showToast={false} />
-          </div>
+          <p className="text-muted-foreground ml-6">{barAssociation}</p>
 
           <div className="flex items-center gap-2">
             <GraduationCap className="w-4 h-4 text-primary" />
             <span className="font-medium">Mezun Olduğu Üniversite</span>
           </div>
-          <div className="ml-6 flex items-center gap-1">
-            <p className="text-muted-foreground">{university}</p>
-            <CopyButton value={university} tooltipText="Üniversiteyi kopyala" showToast={false} />
-          </div>
-          
+          <p className="text-muted-foreground ml-6">{university}</p>
           <div className="flex items-center gap-2">
             <Building className="w-4 h-4 text-primary" />
             <span className="font-medium">Uzmanlık Alanları</span>
@@ -111,10 +97,9 @@ const LawyerCard = ({
         <div className="mt-6 p-4 bg-muted/50 rounded-lg">
           <div className="text-sm font-medium mb-2">Ücret & Çalışma Modeli</div>
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1">
+            <div>
               <span className="text-sm">Danışmanlık: </span>
               <span className="font-semibold">{price}</span>
-              <CopyButton value={price} tooltipText="Ücreti kopyala" showToast={false} />
             </div>
             <Badge variant="outline">{consultationType}</Badge>
           </div>
