@@ -819,7 +819,7 @@ const LawyerSearch: React.FC = () => {
       <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col">
           <Header />
-          <div className="container mx-auto px-4 py-8 flex-1">
+          <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
             <div className="max-w-4xl mx-auto">
               <div className="text-center mb-8">
                 <h1 className="text-4xl font-bold text-foreground mb-4">
@@ -843,7 +843,7 @@ const LawyerSearch: React.FC = () => {
       <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col">
           <Header />
-          <div className="container mx-auto px-4 py-8 flex-1">
+          <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
             {/* Page Header */}
             <div className="text-center mb-8">
               <h1 className="text-4xl font-bold text-foreground mb-4">
