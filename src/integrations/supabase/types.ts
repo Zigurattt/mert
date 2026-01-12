@@ -1368,6 +1368,44 @@ export type Database = {
         }
         Relationships: []
       }
+      meeting_participants: {
+        Row: {
+          created_at: string
+          id: string
+          joined_at: string
+          left_at: string | null
+          meeting_id: string
+          user_id: string
+          user_role: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          meeting_id: string
+          user_id: string
+          user_role: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          meeting_id?: string
+          user_id?: string
+          user_role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_participants_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meeting_transcripts: {
         Row: {
           appointment_id: string
@@ -1415,6 +1453,72 @@ export type Database = {
           },
           {
             foreignKeyName: "meeting_transcripts_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+        ]
+      }
+      meetings: {
+        Row: {
+          appointment_id: string | null
+          client_id: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          join_url: string
+          lawyer_id: string
+          meeting_type: Database["public"]["Enums"]["meeting_type"]
+          open_at: string
+          room_id: string
+          start_at: string
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          client_id: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          join_url: string
+          lawyer_id: string
+          meeting_type?: Database["public"]["Enums"]["meeting_type"]
+          open_at: string
+          room_id: string
+          start_at: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          client_id?: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          join_url?: string
+          lawyer_id?: string
+          meeting_type?: Database["public"]["Enums"]["meeting_type"]
+          open_at?: string
+          room_id?: string
+          start_at?: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meetings_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meetings_appointment_id_fkey"
             columns: ["appointment_id"]
             isOneToOne: false
             referencedRelation: "lawyer_client_appointments"
@@ -2112,6 +2216,7 @@ export type Database = {
     }
     Enums: {
       app_role: "client" | "lawyer" | "admin"
+      meeting_type: "danismanlik" | "dava" | "arabuluculuk" | "diger"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2240,6 +2345,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["client", "lawyer", "admin"],
+      meeting_type: ["danismanlik", "dava", "arabuluculuk", "diger"],
     },
   },
 } as const
