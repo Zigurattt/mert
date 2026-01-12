@@ -65,3 +65,9 @@ verify_jwt = false
 
 [functions.notification-scheduler]
 verify_jwt = false
+
+[functions.create-meeting]
+verify_jwt = false
+
+[functions.join-meeting]
+verify_jwt = false
