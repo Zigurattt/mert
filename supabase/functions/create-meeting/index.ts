@@ -55,8 +55,8 @@ serve(async (req) => {
     }
 
     const start = parseISOOrThrow(startAt);
-    // open_at = start_at - 2 dakika
-    const openAt = new Date(start.getTime() - 2 * 60 * 1000);
+    // open_at = start_at - 3 dakika
+    const openAt = new Date(start.getTime() - 3 * 60 * 1000);
 
     const roomId = generateRoomId(Number.isFinite(roomLen) ? roomLen : 48);
     const joinUrl = buildJitsiUrl(roomId);

@@ -40,7 +40,7 @@ serve(async (req) => {
 
     if (mErr || !meeting) throw new Error(mErr?.message ?? "Meeting not found");
 
-    // 2) Check 2 minute gate
+    // 2) Check 3 minute gate
     const now = Date.now();
     const openAtMs = new Date(meeting.open_at).getTime();
     
