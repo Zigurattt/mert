@@ -33,12 +33,14 @@ const UserProfileMenu: React.FC = () => {
 
   const handleSignOut = async () => {
     try {
+      setShowLogoutDialog(false);
       await signOut();
-      navigate('/');
       toast({
         title: "Başarıyla çıkış yapıldı",
         description: "Tekrar görüşmek üzere!",
       });
+      // Force a full page reload to reset all state cleanly
+      window.location.href = '/';
     } catch (error) {
       toast({
         title: "Hata",
