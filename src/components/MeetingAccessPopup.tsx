@@ -92,7 +92,7 @@ export const MeetingAccessPopup = ({
         <div className="flex items-start gap-3">
           <Clock className="w-4 h-4 mt-0.5 text-primary shrink-0" />
           <p>
-            Toplantı bağlantısı, randevu başlangıç saatinden <strong className="text-foreground">2 dakika önce</strong> aktif hale gelir. 
+            Toplantı bağlantısı, randevu başlangıç saatinden <strong className="text-foreground">3 dakika önce</strong> aktif hale gelir. 
             Bu süre, toplantı öncesi teknik kontrollerinizi yapabilmeniz için ayrılmıştır.
           </p>
         </div>
@@ -150,7 +150,7 @@ export const MeetingAccessPopup = ({
         <div className="flex items-start gap-3">
           <Clock className="w-4 h-4 mt-0.5 text-primary shrink-0" />
           <p>
-            Toplantı bağlantısı, randevu başlangıç saatinden <strong className="text-foreground">2 dakika önce</strong> aktif olacaktır. 
+            Toplantı bağlantısı, randevu başlangıç saatinden <strong className="text-foreground">3 dakika önce</strong> aktif olacaktır. 
             Bu süre içerisinde toplantıya giriş yaparak kamera ve mikrofon ayarlarınızı kontrol edebilirsiniz.
           </p>
         </div>
