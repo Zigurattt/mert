@@ -8,6 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { CopyButton } from "@/components/ui/copy-button";
 import { 
   ArrowLeft, 
   User, 
@@ -371,11 +372,13 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
               <span className="flex items-center gap-1">
                 <Mail className="h-4 w-4" />
                 {client.email}
+                <CopyButton value={client.email} tooltipText="E-postayı kopyala" />
               </span>
               {client.phone && (
                 <span className="flex items-center gap-1">
                   <Phone className="h-4 w-4" />
                   {client.phone}
+                  <CopyButton value={client.phone} tooltipText="Telefonu kopyala" />
                 </span>
               )}
             </div>
@@ -477,8 +480,16 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
                           </div>
                           <div className="space-y-2">
                             <p className="text-sm font-medium text-muted-foreground">İletişim</p>
-                            <p className="text-sm">{client.email}</p>
-                            {client.phone && <p className="text-sm">{client.phone}</p>}
+                            <div className="flex items-center gap-1 text-sm">
+                              {client.email}
+                              <CopyButton value={client.email} tooltipText="E-postayı kopyala" />
+                            </div>
+                            {client.phone && (
+                              <div className="flex items-center gap-1 text-sm">
+                                {client.phone}
+                                <CopyButton value={client.phone} tooltipText="Telefonu kopyala" />
+                              </div>
+                            )}
                           </div>
                           <div className="space-y-2">
                             <p className="text-sm font-medium text-muted-foreground">Ücret</p>
