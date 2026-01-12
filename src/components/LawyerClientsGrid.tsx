@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Search, Users, Calendar, FileText, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { NotificationButton } from "@/components/ui/notification-button";
@@ -247,13 +248,15 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
                     <h3 className="font-semibold text-foreground truncate">
                       {client.name}
                     </h3>
-                    <p className="text-sm text-muted-foreground truncate">
-                      {client.email}
-                    </p>
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                      <span className="truncate">{client.email}</span>
+                      <CopyButton value={client.email} tooltipText="E-postayı kopyala" />
+                    </div>
                     {client.phone && (
-                      <p className="text-sm text-muted-foreground">
-                        {client.phone}
-                      </p>
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <span>{client.phone}</span>
+                        <CopyButton value={client.phone} tooltipText="Telefonu kopyala" />
+                      </div>
                     )}
                   </div>
                 </div>

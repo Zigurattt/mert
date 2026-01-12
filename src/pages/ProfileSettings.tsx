@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CopyButton } from "@/components/ui/copy-button";
 import { toast } from "sonner";
 import { 
   User, 
@@ -595,12 +596,15 @@ const ProfileSettings = () => {
 
                     <div className="space-y-2">
                       <Label htmlFor="email">E-posta</Label>
-                      <Input
-                        id="email"
-                        value={profile.email}
-                        disabled
-                        className="bg-muted"
-                      />
+                      <div className="flex items-center gap-2">
+                        <Input
+                          id="email"
+                          value={profile.email}
+                          disabled
+                          className="bg-muted flex-1"
+                        />
+                        <CopyButton value={profile.email} tooltipText="E-postayı kopyala" />
+                      </div>
                       <p className="text-xs text-muted-foreground">
                         E-posta adresi değiştirilemez
                       </p>
@@ -608,12 +612,16 @@ const ProfileSettings = () => {
 
                     <div className="space-y-2">
                       <Label htmlFor="phone">Telefon</Label>
-                      <Input
-                        id="phone"
-                        value={profile.phone || ""}
-                        onChange={(e) => setProfile(prev => prev ? {...prev, phone: e.target.value} : null)}
-                        placeholder="+90 555 123 4567"
-                      />
+                      <div className="flex items-center gap-2">
+                        <Input
+                          id="phone"
+                          value={profile.phone || ""}
+                          onChange={(e) => setProfile(prev => prev ? {...prev, phone: e.target.value} : null)}
+                          placeholder="+90 555 123 4567"
+                          className="flex-1"
+                        />
+                        {profile.phone && <CopyButton value={profile.phone} tooltipText="Telefonu kopyala" />}
+                      </div>
                     </div>
 
                     {userType === "lawyer" && (
@@ -669,12 +677,15 @@ const ProfileSettings = () => {
 
                         <div className="space-y-2">
                           <Label htmlFor="bar_registry_number">Baro Sicil No</Label>
-                          <Input
-                            id="bar_registry_number"
-                            value={profile.bar_registry_number || ""}
-                            disabled
-                            className="bg-muted"
-                          />
+                          <div className="flex items-center gap-2">
+                            <Input
+                              id="bar_registry_number"
+                              value={profile.bar_registry_number || ""}
+                              disabled
+                              className="bg-muted flex-1"
+                            />
+                            {profile.bar_registry_number && <CopyButton value={profile.bar_registry_number} tooltipText="Sicil numarasını kopyala" />}
+                          </div>
                           <p className="text-xs text-muted-foreground">
                             Baro sicil numarası değiştirilemez
                           </p>
