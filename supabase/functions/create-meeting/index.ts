@@ -6,14 +6,27 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-function generateRoomId(len = 48): string {
-  const bytes = new Uint8Array(Math.ceil((len * 3) / 4));
-  crypto.getRandomValues(bytes);
-  const b64 = btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
-  return b64.length >= len ? b64.slice(0, len) : generateRoomId(len);
+function sanitizeName(name: string): string {
+  // Türkçe karakterleri dönüştür ve sadece alfanumerik karakterleri tut
+  return name
+    .replace(/ğ/g, "g").replace(/Ğ/g, "G")
+    .replace(/ü/g, "u").replace(/Ü/g, "U")
+    .replace(/ş/g, "s").replace(/Ş/g, "S")
+    .replace(/ı/g, "i").replace(/İ/g, "I")
+    .replace(/ö/g, "o").replace(/Ö/g, "O")
+    .replace(/ç/g, "c").replace(/Ç/g, "C")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(0, 30); // Max 30 karakter
+}
+
+function generateRandomNumber(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString(); // 6 haneli
+}
+
+function generateRoomId(lawyerName?: string): string {
+  const sanitized = lawyerName ? sanitizeName(lawyerName) : "Avukat";
+  const randomNum = generateRandomNumber();
+  return `Avukatimdan-${sanitized}-${randomNum}`;
 }
 
 function buildJitsiUrl(roomId: string): string {
@@ -39,7 +52,7 @@ serve(async (req) => {
       return new Response("Method Not Allowed", { status: 405, headers: corsHeaders });
     }
 
-    const { appointmentId, lawyerId, clientId, startAt, meetingType, roomLen } = await req.json();
+    const { appointmentId, lawyerId, clientId, startAt, meetingType, lawyerName } = await req.json();
 
     if (!lawyerId || !clientId || !startAt) {
       return new Response(JSON.stringify({ error: "lawyerId, clientId, startAt required" }), {
@@ -58,7 +71,7 @@ serve(async (req) => {
     // open_at = start_at - 3 dakika
     const openAt = new Date(start.getTime() - 3 * 60 * 1000);
 
-    const roomId = generateRoomId(Number.isFinite(roomLen) ? roomLen : 48);
+    const roomId = generateRoomId(lawyerName);
     const joinUrl = buildJitsiUrl(roomId);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
