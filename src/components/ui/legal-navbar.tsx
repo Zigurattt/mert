@@ -208,13 +208,14 @@ const LegalNavbar = ({
 
   const handleSignOut = async () => {
     try {
+      setSheetOpen(false);
       await signOut();
       toast({
         title: "Başarıyla çıkış yapıldı",
         description: "Tekrar görüşmek üzere!",
       });
-      setSheetOpen(false);
-      navigate('/', { replace: true });
+      // Force a full page reload to reset all state cleanly
+      window.location.href = '/';
     } catch (error) {
       toast({
         title: "Hata",
