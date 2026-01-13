@@ -14,7 +14,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MapPin, Navigation, Car, Loader2, AlertCircle, Footprints, Bike, Bus, ArrowRight } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MapPin, Navigation, Car, Loader2, AlertCircle, Footprints, Bike, Bus, ArrowRight, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import "leaflet/dist/leaflet.css";
@@ -62,22 +68,30 @@ interface TransitRouteResponse {
 
 type TransportMode = "driving" | "walking" | "cycling" | "transit";
 
-const transportModeConfig: Record<TransportMode, { label: string; icon: React.ElementType; osrmProfile?: string }> = {
-  driving: { label: "Araç ile", icon: Car, osrmProfile: "driving" },
-  walking: { label: "Yürüyerek", icon: Footprints, osrmProfile: "foot" },
-  cycling: { label: "Bisiklet ile", icon: Bike, osrmProfile: "bike" },
-  transit: { label: "Toplu Taşıma (İstanbul)", icon: Bus },
+// Average speeds for different transport modes (km/h)
+const TRANSPORT_SPEEDS: Record<TransportMode, number> = {
+  driving: 35,   // Urban driving average
+  walking: 5,    // Average walking speed
+  cycling: 15,   // Average cycling speed
+  transit: 20,   // Average transit speed (handled by edge function)
+};
+
+const transportModeConfig: Record<TransportMode, { label: string; icon: React.ElementType; googleMode: string }> = {
+  driving: { label: "Araç ile", icon: Car, googleMode: "driving" },
+  walking: { label: "Yürüyerek", icon: Footprints, googleMode: "walking" },
+  cycling: { label: "Bisiklet ile", icon: Bike, googleMode: "bicycling" },
+  transit: { label: "Toplu Taşıma (İstanbul)", icon: Bus, googleMode: "transit" },
 };
 
 // Segment type colors for transit
 const SEGMENT_COLORS: Record<string, string> = {
-  walking: "#22C55E",    // Green for walking
-  metro: "#FF0000",      // Red for metro
-  marmaray: "#0066CC",   // Blue for marmaray
-  metrobus: "#FF6600",   // Orange for metrobus
-  tram: "#009933",       // Green for tram
-  bus: "#666666",        // Gray for bus
-  ferry: "#003366",      // Dark blue for ferry
+  walking: "#22C55E",
+  metro: "#FF0000",
+  marmaray: "#0066CC",
+  metrobus: "#FF6600",
+  tram: "#009933",
+  bus: "#666666",
+  ferry: "#003366",
 };
 
 // Helper to format duration in hours and minutes
@@ -91,6 +105,26 @@ const formatDuration = (minutes: number): string => {
     return `${hours} saat`;
   }
   return `${hours} saat ${mins} dk`;
+};
+
+// Haversine distance calculation
+const calculateHaversineDistance = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number => {
+  const R = 6371; // Earth's radius in km
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
 };
 
 export const LocationMapModal = ({
@@ -191,6 +225,31 @@ export const LocationMapModal = ({
     );
   }, [toast]);
 
+  // Open in Google Maps
+  const openInGoogleMaps = useCallback(() => {
+    if (!userLocation) return;
+    
+    const mode = transportModeConfig[transportMode].googleMode;
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${officeLat},${officeLng}&travelmode=${mode}`;
+    window.open(url, "_blank");
+  }, [userLocation, officeLat, officeLng, transportMode]);
+
+  // Open in Apple Maps
+  const openInAppleMaps = useCallback(() => {
+    if (!userLocation) return;
+    
+    // Apple Maps direction modes: d (driving), w (walking), r (transit)
+    const modeMap: Record<TransportMode, string> = {
+      driving: "d",
+      walking: "w",
+      cycling: "w", // Apple Maps doesn't have cycling, fallback to walking
+      transit: "r",
+    };
+    
+    const url = `https://maps.apple.com/?saddr=${userLocation[0]},${userLocation[1]}&daddr=${officeLat},${officeLng}&dirflg=${modeMap[transportMode]}`;
+    window.open(url, "_blank");
+  }, [userLocation, officeLat, officeLng, transportMode]);
+
   const handleCalculateRoute = useCallback(async () => {
     if (!userLocation) return;
 
@@ -226,7 +285,6 @@ export const LocationMapModal = ({
 
           setTransitSegments(data.segments);
 
-          // Convert segments to map format with colors
           const mapSegments = data.segments.map((seg) => ({
             coordinates: seg.coordinates,
             color: SEGMENT_COLORS[seg.type] || ROUTE_COLORS.transit,
@@ -240,38 +298,63 @@ export const LocationMapModal = ({
         return;
       }
 
-      // OSRM routing for driving, walking, cycling
-      const config = transportModeConfig[transportMode];
-      const osrmBaseUrl = "https://router.project-osrm.org";
-      const profile = config.osrmProfile || "driving";
-      const url = `${osrmBaseUrl}/route/v1/${profile}/${userLocation[1]},${userLocation[0]};${officeLng},${officeLat}?overview=full&geometries=geojson`;
+      // For driving, use OSRM for accurate road distance
+      if (transportMode === "driving") {
+        const osrmBaseUrl = "https://router.project-osrm.org";
+        const url = `${osrmBaseUrl}/route/v1/driving/${userLocation[1]},${userLocation[0]};${officeLng},${officeLat}?overview=full&geometries=geojson`;
 
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        throw new Error("Rota hesaplanamadı");
+        const response = await fetch(url);
+        
+        if (response.ok) {
+          const data = await response.json();
+
+          if (data.code === "Ok" && data.routes?.length) {
+            const route = data.routes[0];
+            const durationMinutes = Math.round(route.duration / 60);
+            const distanceKm = Math.round(route.distance / 100) / 10;
+
+            setRouteInfo({
+              duration: durationMinutes,
+              distance: distanceKm,
+            });
+
+            const coordinates = route.geometry.coordinates.map(
+              (coord: [number, number]) => [coord[1], coord[0]] as [number, number]
+            );
+            setRouteCoordinates(coordinates);
+            setIsLoadingRoute(false);
+            return;
+          }
+        }
       }
 
-      const data = await response.json();
+      // For walking and cycling (or if driving OSRM fails), calculate based on straight-line distance
+      const straightLineDistance = calculateHaversineDistance(
+        userLocation[0],
+        userLocation[1],
+        officeLat,
+        officeLng
+      );
 
-      if (data.code !== "Ok" || !data.routes?.length) {
-        throw new Error("Rota bulunamadı");
-      }
+      // Apply detour factors based on mode
+      const detourFactors: Record<TransportMode, number> = {
+        driving: 1.4,   // Roads are ~40% longer than straight line
+        walking: 1.3,   // Walking paths are ~30% longer
+        cycling: 1.35,  // Bike routes are ~35% longer
+        transit: 1.5,   // Transit is handled separately
+      };
 
-      const route = data.routes[0];
-      const durationMinutes = Math.round(route.duration / 60);
-      const distanceKm = Math.round(route.distance / 100) / 10;
+      const actualDistance = straightLineDistance * detourFactors[transportMode];
+      const speed = TRANSPORT_SPEEDS[transportMode];
+      const durationMinutes = Math.round((actualDistance / speed) * 60);
 
       setRouteInfo({
         duration: durationMinutes,
-        distance: distanceKm,
+        distance: Math.round(actualDistance * 10) / 10,
       });
 
-      // Convert GeoJSON coordinates to Leaflet format [lat, lng]
-      const coordinates = route.geometry.coordinates.map(
-        (coord: [number, number]) => [coord[1], coord[0]] as [number, number]
-      );
-      setRouteCoordinates(coordinates);
+      // Show straight line for non-driving modes
+      setRouteCoordinates([userLocation, [officeLat, officeLng]]);
 
     } catch (error) {
       console.error("Route calculation error:", error);
@@ -285,7 +368,7 @@ export const LocationMapModal = ({
     }
   }, [userLocation, officeLat, officeLng, transportMode, toast]);
 
-  // Recalculate route when transport mode changes and we have a user location
+  // Recalculate route when transport mode changes
   useEffect(() => {
     if (userLocation && routeInfo) {
       handleCalculateRoute();
@@ -458,6 +541,39 @@ export const LocationMapModal = ({
                       </div>
                     </div>
                   )}
+
+                  {/* Open in external maps */}
+                  <div className="mt-3 pt-3 border-t border-primary/20">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="w-full">
+                          <ExternalLink className="w-4 h-4 mr-2" />
+                          Harita Uygulamasında Aç
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="center" className="w-48">
+                        <DropdownMenuItem onClick={openInGoogleMaps}>
+                          <img 
+                            src="https://www.google.com/images/branding/product/ico/maps15_bnuw3a_32dp.ico" 
+                            alt="Google Maps" 
+                            className="w-4 h-4 mr-2"
+                          />
+                          Google Maps
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={openInAppleMaps}>
+                          <img 
+                            src="https://maps.apple.com/icons/apple-maps-icon.svg" 
+                            alt="Apple Maps" 
+                            className="w-4 h-4 mr-2"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23007AFF'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z'/%3E%3C/svg%3E";
+                            }}
+                          />
+                          Apple Maps
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
               )}
 
