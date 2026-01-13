@@ -330,10 +330,13 @@ export function AppointmentScheduler({
                 {hasMapLocation ? (
                   <button
                     onClick={() => setIsMapOpen(true)}
-                    className="text-xs text-primary hover:underline cursor-pointer flex items-center gap-1 transition-colors"
+                    className="text-xs text-primary hover:underline cursor-pointer flex items-center gap-1.5 transition-all hover:text-primary/80 group"
                   >
-                    <span>{displayLocation}</span>
-                    <Navigation className="w-3 h-3" />
+                    <span className="font-medium">{displayLocation}</span>
+                    <span className="flex items-center gap-0.5 bg-primary/10 px-1.5 py-0.5 rounded-full group-hover:bg-primary/20 transition-colors">
+                      <Navigation className="w-3 h-3" />
+                      <span className="text-[10px]">Harita</span>
+                    </span>
                   </button>
                 ) : (
                   <span className="text-xs">{displayLocation}</span>
