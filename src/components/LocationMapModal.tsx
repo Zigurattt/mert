@@ -25,6 +25,10 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import "leaflet/dist/leaflet.css";
 
+// Map app icons
+import appleMapsIcon from "@/assets/apple-maps-icon.png";
+import yandexMapsIcon from "@/assets/yandex-maps-icon.png";
+
 // Lazy load the map component
 const LazyMap = lazy(() => import("./LazyLeafletMap"));
 
@@ -226,27 +230,53 @@ export const LocationMapModal = ({
   }, [toast]);
 
   // Open in Google Maps
+  // https://www.google.com/maps/dir/?api=1&origin=LAT,LNG&destination=LAT,LNG&travelmode=MODE
+  // MODE: driving, walking, bicycling, transit
   const openInGoogleMaps = useCallback(() => {
     if (!userLocation) return;
     
-    const mode = transportModeConfig[transportMode].googleMode;
-    const url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${officeLat},${officeLng}&travelmode=${mode}`;
+    const googleModeMap: Record<TransportMode, string> = {
+      driving: "driving",
+      walking: "walking",
+      cycling: "bicycling",
+      transit: "transit",
+    };
+    
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${officeLat},${officeLng}&travelmode=${googleModeMap[transportMode]}`;
     window.open(url, "_blank");
   }, [userLocation, officeLat, officeLng, transportMode]);
 
   // Open in Apple Maps
+  // https://maps.apple.com/?saddr=LAT,LNG&daddr=LAT,LNG&dirflg=FLAG
+  // FLAG: d (driving), w (walking), b (bicycling), r (transit)
   const openInAppleMaps = useCallback(() => {
     if (!userLocation) return;
     
-    // Apple Maps direction modes: d (driving), w (walking), r (transit)
-    const modeMap: Record<TransportMode, string> = {
+    const appleModeMap: Record<TransportMode, string> = {
       driving: "d",
       walking: "w",
-      cycling: "w", // Apple Maps doesn't have cycling, fallback to walking
+      cycling: "b",
       transit: "r",
     };
     
-    const url = `https://maps.apple.com/?saddr=${userLocation[0]},${userLocation[1]}&daddr=${officeLat},${officeLng}&dirflg=${modeMap[transportMode]}`;
+    const url = `https://maps.apple.com/?saddr=${userLocation[0]},${userLocation[1]}&daddr=${officeLat},${officeLng}&dirflg=${appleModeMap[transportMode]}`;
+    window.open(url, "_blank");
+  }, [userLocation, officeLat, officeLng, transportMode]);
+
+  // Open in Yandex Maps
+  // https://yandex.com/maps/?rtext=LAT1,LNG1~LAT2,LNG2&rtt=MODE
+  // MODE: auto (driving), pedestrian (walking), bicycle, mt (transit)
+  const openInYandexMaps = useCallback(() => {
+    if (!userLocation) return;
+    
+    const yandexModeMap: Record<TransportMode, string> = {
+      driving: "auto",
+      walking: "pd",
+      cycling: "bc",
+      transit: "mt",
+    };
+    
+    const url = `https://yandex.com/maps/?rtext=${userLocation[0]},${userLocation[1]}~${officeLat},${officeLng}&rtt=${yandexModeMap[transportMode]}`;
     window.open(url, "_blank");
   }, [userLocation, officeLat, officeLng, transportMode]);
 
@@ -551,25 +581,30 @@ export const LocationMapModal = ({
                           Harita Uygulamasında Aç
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="center" className="w-48">
-                        <DropdownMenuItem onClick={openInGoogleMaps}>
+                      <DropdownMenuContent align="center" className="w-52">
+                        <DropdownMenuItem onClick={openInGoogleMaps} className="cursor-pointer">
                           <img 
                             src="https://www.google.com/images/branding/product/ico/maps15_bnuw3a_32dp.ico" 
                             alt="Google Maps" 
-                            className="w-4 h-4 mr-2"
+                            className="w-5 h-5 mr-2"
                           />
                           Google Maps
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={openInAppleMaps}>
+                        <DropdownMenuItem onClick={openInAppleMaps} className="cursor-pointer">
                           <img 
-                            src="https://maps.apple.com/icons/apple-maps-icon.svg" 
+                            src={appleMapsIcon}
                             alt="Apple Maps" 
-                            className="w-4 h-4 mr-2"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23007AFF'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z'/%3E%3C/svg%3E";
-                            }}
+                            className="w-5 h-5 mr-2 rounded"
                           />
                           Apple Maps
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={openInYandexMaps} className="cursor-pointer">
+                          <img 
+                            src={yandexMapsIcon}
+                            alt="Yandex Maps" 
+                            className="w-5 h-5 mr-2 rounded"
+                          />
+                          Yandex Haritalar
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
