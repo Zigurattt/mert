@@ -1,7 +1,10 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
-import { ChevronLeft, ChevronRight, Clock, Globe, Video, MapPin, GraduationCap, Scale, Building2, AlertCircle, Wallet } from "lucide-react"
+import { useState, useEffect, useMemo, lazy, Suspense } from "react"
+import { ChevronLeft, ChevronRight, Clock, Globe, Video, MapPin, GraduationCap, Scale, Building2, AlertCircle, Wallet, Navigation } from "lucide-react"
+
+// Lazy load the map modal
+const LocationMapModal = lazy(() => import("@/components/LocationMapModal"))
 import { VerifiedAvatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -49,6 +52,13 @@ export interface LawyerProfile {
   price: number
   bio?: string
   status: string
+  // Location map props
+  work_mode?: 'office' | 'online' | 'hybrid'
+  address_city?: string
+  address_district?: string
+  office_lat?: number | null
+  office_lng?: number | null
+  address_full?: string
 }
 
 export interface AppointmentSchedulerProps {
@@ -241,6 +251,16 @@ export function AppointmentScheduler({
   // Kalan ücret hesaplama
   const remainingAmount = selectedService ? Math.max(0, selectedService.price - DEPOSIT_AMOUNT) : 0
 
+  // Location map state
+  const [isMapOpen, setIsMapOpen] = useState(false)
+  const showLocation = lawyer.work_mode !== 'online'
+  const hasMapLocation = lawyer.office_lat && lawyer.office_lng
+
+  // Format location display as İl/İlçe
+  const displayLocation = lawyer.address_city && lawyer.address_district 
+    ? `${lawyer.address_city}/${lawyer.address_district}`
+    : lawyer.location
+
   return (
     <>
       <div className="flex flex-col lg:flex-row w-full max-w-5xl gap-0 rounded-xl border border-border bg-card overflow-hidden shadow-2xl">
@@ -304,10 +324,22 @@ export function AppointmentScheduler({
               <span className="text-xs">{lawyer.experience} Yıl Deneyim</span>
             </div>
 
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-              <span className="text-xs">{lawyer.location}</span>
-            </div>
+            {showLocation && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+                {hasMapLocation ? (
+                  <button
+                    onClick={() => setIsMapOpen(true)}
+                    className="text-xs text-primary hover:underline cursor-pointer flex items-center gap-1 transition-colors"
+                  >
+                    <span>{displayLocation}</span>
+                    <Navigation className="w-3 h-3" />
+                  </button>
+                ) : (
+                  <span className="text-xs">{displayLocation}</span>
+                )}
+              </div>
+            )}
 
             <div className="flex items-center gap-2 text-muted-foreground">
               <Scale className="h-3.5 w-3.5 flex-shrink-0" />
@@ -674,6 +706,20 @@ export function AppointmentScheduler({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Location Map Modal */}
+      {hasMapLocation && (
+        <Suspense fallback={null}>
+          <LocationMapModal
+            isOpen={isMapOpen}
+            onClose={() => setIsMapOpen(false)}
+            lawyerName={lawyer.name}
+            officeLat={lawyer.office_lat!}
+            officeLng={lawyer.office_lng!}
+            addressText={lawyer.address_full || displayLocation}
+          />
+        </Suspense>
+      )}
     </>
   )
 }
