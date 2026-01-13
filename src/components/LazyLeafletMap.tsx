@@ -3,7 +3,6 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 // Fix for default marker icons in Leaflet with bundlers
-// (Leaflet otherwise tries to load icons from /images which may not exist in Vite builds)
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl:
@@ -38,6 +37,20 @@ const userIcon = new L.Icon({
   shadowSize: [41, 41],
 });
 
+// Transport mode colors
+export const ROUTE_COLORS: Record<string, string> = {
+  driving: "#3B82F6",   // Blue
+  walking: "#22C55E",   // Green
+  cycling: "#F97316",   // Orange
+  transit: "#8B5CF6",   // Purple
+};
+
+interface RouteSegment {
+  coordinates: [number, number][];
+  color?: string;
+  dashed?: boolean;
+}
+
 interface LazyLeafletMapProps {
   officeLat: number;
   officeLng: number;
@@ -45,6 +58,8 @@ interface LazyLeafletMapProps {
   addressText: string;
   userLocation: [number, number] | null;
   routeCoordinates: [number, number][] | null;
+  routeColor?: string;
+  routeSegments?: RouteSegment[];
 }
 
 /**
@@ -61,6 +76,8 @@ const LazyLeafletMap = ({
   addressText,
   userLocation,
   routeCoordinates,
+  routeColor = ROUTE_COLORS.driving,
+  routeSegments,
 }: LazyLeafletMapProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -68,6 +85,7 @@ const LazyLeafletMap = ({
   const officeMarkerRef = useRef<L.Marker | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
   const routeRef = useRef<L.Polyline | null>(null);
+  const segmentsRef = useRef<L.Polyline[]>([]);
 
   const officePosition = useMemo<[number, number]>(
     () => [officeLat, officeLng],
@@ -112,8 +130,6 @@ const LazyLeafletMap = ({
     officeMarkerRef.current = officeMarker;
 
     // Fix sizing when used inside Dialog/Portal
-    // Dialog open animations can report a smaller size on the first frame,
-    // so we invalidate twice (rAF + delayed).
     const invalidate = () => {
       try {
         map.invalidateSize();
@@ -137,6 +153,7 @@ const LazyLeafletMap = ({
         officeMarkerRef.current = null;
         userMarkerRef.current = null;
         routeRef.current = null;
+        segmentsRef.current = [];
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -167,27 +184,55 @@ const LazyLeafletMap = ({
       userMarkerRef.current = null;
     }
 
-    // Route polyline
-    if (routeCoordinates && routeCoordinates.length > 0) {
-      if (!routeRef.current) {
-        routeRef.current = L.polyline(routeCoordinates, {
-          color: `hsl(var(--primary))`,
-          weight: 5,
-          opacity: 0.8,
-          lineCap: "round",
-          lineJoin: "round",
-        }).addTo(map);
-      } else {
-        routeRef.current.setLatLngs(routeCoordinates);
+    // Clear existing segments
+    segmentsRef.current.forEach((seg) => {
+      try {
+        seg.remove();
+      } catch {
+        // ignore
       }
-    } else if (routeRef.current) {
+    });
+    segmentsRef.current = [];
+
+    // Clear existing route
+    if (routeRef.current) {
       routeRef.current.remove();
       routeRef.current = null;
     }
 
+    // Draw route segments if provided (for transit with multiple segments)
+    if (routeSegments && routeSegments.length > 0) {
+      routeSegments.forEach((segment) => {
+        const polyline = L.polyline(segment.coordinates, {
+          color: segment.color || routeColor,
+          weight: 5,
+          opacity: 0.85,
+          lineCap: "round",
+          lineJoin: "round",
+          dashArray: segment.dashed ? "10, 10" : undefined,
+        }).addTo(map);
+        segmentsRef.current.push(polyline);
+      });
+    } else if (routeCoordinates && routeCoordinates.length > 0) {
+      // Single color route
+      routeRef.current = L.polyline(routeCoordinates, {
+        color: routeColor,
+        weight: 5,
+        opacity: 0.85,
+        lineCap: "round",
+        lineJoin: "round",
+      }).addTo(map);
+    }
+
     // Fit bounds
     try {
-      if (routeRef.current) {
+      if (segmentsRef.current.length > 0) {
+        const allCoords = segmentsRef.current.flatMap((seg) => seg.getLatLngs() as L.LatLng[]);
+        if (allCoords.length > 0) {
+          const bounds = L.latLngBounds(allCoords);
+          map.fitBounds(bounds, { padding: [50, 50] });
+        }
+      } else if (routeRef.current) {
         map.fitBounds(routeRef.current.getBounds(), { padding: [50, 50] });
       } else if (userLocation) {
         const bounds = L.latLngBounds([userLocation, officePosition]);
@@ -198,7 +243,7 @@ const LazyLeafletMap = ({
     } catch {
       // ignore
     }
-  }, [officePosition, userLocation, routeCoordinates]);
+  }, [officePosition, userLocation, routeCoordinates, routeColor, routeSegments]);
 
   return (
     <div
