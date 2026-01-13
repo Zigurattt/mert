@@ -338,9 +338,9 @@ export function AppointmentScheduler({
                       borderRadius="9999px"
                       shimmerSize="0.08em"
                       background="hsl(var(--primary))"
-                      className="!px-2.5 !py-1 text-[10px] font-medium shadow-lg hover:shadow-primary/25"
+                      className="!px-1.5 !py-0 text-[10px] font-medium shadow-md hover:shadow-primary/25 h-[18px]"
                     >
-                      <Navigation className="w-3 h-3 mr-1" />
+                      <Navigation className="w-2.5 h-2.5 mr-0.5" />
                       Harita
                     </ShimmerButton>
                   </div>
