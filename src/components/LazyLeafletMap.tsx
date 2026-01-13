@@ -87,6 +87,32 @@ const LazyLeafletMap = ({
   userLocation,
   routeCoordinates,
 }: LazyLeafletMapProps) => {
+  // React 18 StrictMode + Leaflet can throw "Map container is already initialized"
+  // on mount/unmount cycles. Keep a ref and force cleanup on unmount.
+  const mapRef = useRef<L.Map | null>(null);
+
+  useEffect(() => {
+    return () => {
+      const map = mapRef.current;
+      if (!map) return;
+
+      try {
+        map.off();
+        map.remove();
+
+        const container = map.getContainer?.();
+        if (container) {
+          // @ts-expect-error - leaflet internal
+          container._leaflet_id = null;
+        }
+      } catch {
+        // ignore cleanup errors
+      } finally {
+        mapRef.current = null;
+      }
+    };
+  }, []);
+
   const officePosition = useMemo<[number, number]>(
     () => [officeLat, officeLng],
     [officeLat, officeLng]
@@ -117,6 +143,13 @@ const LazyLeafletMap = ({
       style={{ height: "100%", width: "100%" }}
       zoomControl={true}
       scrollWheelZoom={true}
+      whenReady={() => {
+        // no-op; keeps map lifecycle predictable
+      }}
+      ref={(map) => {
+        // react-leaflet forwards Leaflet map instance here
+        mapRef.current = (map as unknown as L.Map) ?? null;
+      }}
     >
       {/* Primary: OpenTopoMap tile layer */}
       <TileLayer
