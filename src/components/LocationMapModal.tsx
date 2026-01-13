@@ -4,11 +4,10 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Navigation, Car, Loader2, AlertCircle, X } from "lucide-react";
+import { MapPin, Navigation, Car, Loader2, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import "leaflet/dist/leaflet.css";
 
@@ -174,7 +173,7 @@ export const LocationMapModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl w-[95vw] h-[85vh] max-h-[800px] p-0 gap-0 overflow-hidden">
+      <DialogContent className="max-w-4xl w-[95vw] h-[85vh] max-h-[800px] p-0 !flex !flex-col !gap-0 overflow-hidden">
         {/* Header */}
         <DialogHeader className="p-4 pb-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="flex items-center justify-between">
@@ -186,19 +185,13 @@ export const LocationMapModal = ({
                 <DialogTitle className="text-lg font-semibold">
                   {lawyerName}
                 </DialogTitle>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Ofis Konumu
-                </p>
+                <DialogDescription className="sr-only">
+                  Avukat ofis konumunu haritada görüntüleyin. Konumunuzu alabilir ve
+                  araçla rota süresini hesaplayabilirsiniz.
+                </DialogDescription>
+                <p className="text-sm text-muted-foreground mt-0.5">Ofis Konumu</p>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="h-8 w-8 rounded-full"
-            >
-              <X className="h-4 w-4" />
-            </Button>
           </div>
         </DialogHeader>
 
