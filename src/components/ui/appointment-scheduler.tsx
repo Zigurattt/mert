@@ -8,6 +8,7 @@ const LocationMapModal = lazy(() => import("@/components/LocationMapModal"))
 import { VerifiedAvatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { cn } from "@/lib/utils"
 import { format, addMonths, subMonths, getDaysInMonth, startOfMonth, getDay, isBefore, isAfter, isSameMonth } from "date-fns"
 import { tr } from "date-fns/locale"
@@ -328,16 +329,21 @@ export function AppointmentScheduler({
               <div className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
                 {hasMapLocation ? (
-                  <button
-                    onClick={() => setIsMapOpen(true)}
-                    className="text-xs text-primary hover:underline cursor-pointer flex items-center gap-1.5 transition-all hover:text-primary/80 group"
-                  >
-                    <span className="font-medium">{displayLocation}</span>
-                    <span className="flex items-center gap-0.5 bg-primary/10 px-1.5 py-0.5 rounded-full group-hover:bg-primary/20 transition-colors">
-                      <Navigation className="w-3 h-3" />
-                      <span className="text-[10px]">Harita</span>
-                    </span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium">{displayLocation}</span>
+                    <ShimmerButton
+                      onClick={() => setIsMapOpen(true)}
+                      shimmerColor="hsl(var(--primary))"
+                      shimmerDuration="2s"
+                      borderRadius="9999px"
+                      shimmerSize="0.08em"
+                      background="hsl(var(--primary))"
+                      className="!px-2.5 !py-1 text-[10px] font-medium shadow-lg hover:shadow-primary/25"
+                    >
+                      <Navigation className="w-3 h-3 mr-1" />
+                      Harita
+                    </ShimmerButton>
+                  </div>
                 ) : (
                   <span className="text-xs">{displayLocation}</span>
                 )}
