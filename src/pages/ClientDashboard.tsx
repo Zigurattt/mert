@@ -434,15 +434,18 @@ const ClientDashboard = () => {
                                     address_city: appointment.lawyers.address_city,
                                     address_district: appointment.lawyers.address_district,
                                   })}
-                                  className="flex items-center gap-1 text-xs text-primary hover:underline mt-1 transition-colors"
+                                  className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 mt-1 transition-all group"
                                 >
                                   <MapPin className="h-3 w-3" />
-                                  <span>
+                                  <span className="font-medium">
                                     {appointment.lawyers.address_city && appointment.lawyers.address_district
                                       ? `${appointment.lawyers.address_city}/${appointment.lawyers.address_district}`
                                       : 'Konumu Gör'}
                                   </span>
-                                  <Navigation className="h-3 w-3" />
+                                  <span className="flex items-center gap-0.5 bg-primary/10 px-1.5 py-0.5 rounded-full group-hover:bg-primary/20 transition-colors">
+                                    <Navigation className="h-2.5 w-2.5" />
+                                    <span className="text-[10px]">Harita</span>
+                                  </span>
                                 </button>
                               )}
                             </div>
