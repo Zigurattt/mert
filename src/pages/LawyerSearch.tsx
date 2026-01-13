@@ -489,10 +489,13 @@ const LawyerSearch: React.FC = () => {
 
   const fetchLawyers = async () => {
     try {
+      // Fetch from lawyers table to get location data
       const { data, error } = await supabase
-        .from('lawyer_public_profiles')
-        .select('*')
-        .eq('status', 'available');
+        .from('lawyers')
+        .select('id, name, specialization, experience, location, bar_association, university, completed_cases, price, consultation_type, profile_image, bio, status, work_mode, address_city, address_district, address_street, address_road, building_no, apartment_no, address_full, office_lat, office_lng')
+        .eq('status', 'available')
+        .eq('approval_status', 'approved')
+        .eq('is_active', true);
 
       if (error) throw error;
 
@@ -544,7 +547,10 @@ const LawyerSearch: React.FC = () => {
         }
       ];
 
-      setLawyers(data && data.length > 0 ? data : mockLawyers);
+      setLawyers(data && data.length > 0 ? data.map(lawyer => ({
+        ...lawyer,
+        work_mode: lawyer.work_mode as 'office' | 'online' | 'hybrid' | undefined
+      })) : mockLawyers);
     } catch (error) {
       console.error('Error fetching lawyers:', error);
       toast({
@@ -1260,11 +1266,19 @@ const LawyerSearch: React.FC = () => {
                                       }}
                                       className="text-sm text-primary hover:underline flex items-center gap-1 transition-colors"
                                     >
-                                      <span>{lawyer.location}</span>
+                                      <span>
+                                        {lawyer.address_city && lawyer.address_district 
+                                          ? `${lawyer.address_city}/${lawyer.address_district}`
+                                          : lawyer.location}
+                                      </span>
                                       <Navigation className="h-3 w-3" />
                                     </button>
                                   ) : (
-                                    <span className="text-sm text-muted-foreground">{lawyer.location}</span>
+                                    <span className="text-sm text-muted-foreground">
+                                      {lawyer.address_city && lawyer.address_district 
+                                        ? `${lawyer.address_city}/${lawyer.address_district}`
+                                        : lawyer.location}
+                                    </span>
                                   )}
                                 </div>
                               )}
@@ -1449,6 +1463,13 @@ const LawyerSearch: React.FC = () => {
                       university: selectedLawyer.university,
                       price: selectedLawyer.price,
                       status: selectedLawyer.status,
+                      // Location map props
+                      work_mode: selectedLawyer.work_mode,
+                      address_city: selectedLawyer.address_city,
+                      address_district: selectedLawyer.address_district,
+                      office_lat: selectedLawyer.office_lat,
+                      office_lng: selectedLawyer.office_lng,
+                      address_full: selectedLawyer.address_full,
                     }}
                     services={lawyerServices}
                     availableDates={availableDates}
