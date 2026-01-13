@@ -112,15 +112,21 @@ const LazyLeafletMap = ({
     officeMarkerRef.current = officeMarker;
 
     // Fix sizing when used inside Dialog/Portal
-    requestAnimationFrame(() => {
+    // Dialog open animations can report a smaller size on the first frame,
+    // so we invalidate twice (rAF + delayed).
+    const invalidate = () => {
       try {
         map.invalidateSize();
       } catch {
         // ignore
       }
-    });
+    };
+
+    requestAnimationFrame(invalidate);
+    const invalidateTimer = window.setTimeout(invalidate, 350);
 
     return () => {
+      window.clearTimeout(invalidateTimer);
       try {
         map.off();
         map.remove();
