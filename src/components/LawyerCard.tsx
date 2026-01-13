@@ -1,8 +1,12 @@
+import { useState, lazy, Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, GraduationCap, Building, MessageSquare, Phone } from "lucide-react";
+import { MapPin, GraduationCap, Building, MessageSquare, Phone, Navigation } from "lucide-react";
 import { VerifiedAvatar } from "@/components/ui/avatar";
+
+// Lazy load the map modal
+const LocationMapModal = lazy(() => import("./LocationMapModal"));
 
 interface LawyerCardProps {
   name: string;
@@ -18,6 +22,11 @@ interface LawyerCardProps {
   isBarVerified?: boolean;
   isIdentityVerified?: boolean;
   isPremium?: boolean;
+  // New props for location map
+  workMode?: 'office' | 'online' | 'hybrid';
+  officeLat?: number | null;
+  officeLng?: number | null;
+  addressFull?: string;
 }
 
 const LawyerCard = ({ 
@@ -33,90 +42,128 @@ const LawyerCard = ({
   profileImage,
   isBarVerified = true,
   isIdentityVerified = false,
-  isPremium = false
+  isPremium = false,
+  workMode = 'hybrid',
+  officeLat,
+  officeLng,
+  addressFull,
 }: LawyerCardProps) => {
+  const [isMapOpen, setIsMapOpen] = useState(false);
+  
+  // Only show location if not online-only and has coordinates
+  const showLocation = workMode !== 'online';
+  const hasMapLocation = officeLat && officeLng;
+  
   return (
-    <Card className="group p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 border-border/50 hover:border-primary/20">
-      <CardContent className="p-0">
-        <div className="flex items-start gap-4 mb-4">
-          <VerifiedAvatar
-            src={profileImage}
-            alt={name}
-            fallback={name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-            isVerified={isBarVerified}
-            name={name}
-            size="md"
-            className="ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all duration-300"
-          />
-          <div className="flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-lg font-semibold text-foreground">{name}</h3>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-              <Building className="w-4 h-4" />
-              <span>{experience}</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-              <MapPin className="w-4 h-4" />
-              <span>{location}</span>
-            </div>
-            <Badge 
-              variant="secondary"
-              className={status === "available" ? "mt-2 bg-foreground text-background hover:bg-foreground/90" : "mt-2"}
-            >
-              {status === "available" ? "Müsait" : "Yoğun"}
-            </Badge>
-          </div>
-        </div>
-
-        <div className="space-y-3 text-sm">
-          <div className="flex items-center gap-2">
-            <Building className="w-4 h-4 text-primary" />
-            <span className="font-medium">Kayıtlı Olduğu Baro</span>
-          </div>
-          <p className="text-muted-foreground ml-6">{barAssociation}</p>
-
-          <div className="flex items-center gap-2">
-            <GraduationCap className="w-4 h-4 text-primary" />
-            <span className="font-medium">Mezun Olduğu Üniversite</span>
-          </div>
-          <p className="text-muted-foreground ml-6">{university}</p>
-          <div className="flex items-center gap-2">
-            <Building className="w-4 h-4 text-primary" />
-            <span className="font-medium">Uzmanlık Alanları</span>
-          </div>
-          <div className="ml-6 flex flex-wrap gap-2">
-            {specializations.map((spec) => (
-              <Badge key={spec} variant="outline" className="text-xs">
-                {spec}
+    <>
+      <Card className="group p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 border-border/50 hover:border-primary/20">
+        <CardContent className="p-0">
+          <div className="flex items-start gap-4 mb-4">
+            <VerifiedAvatar
+              src={profileImage}
+              alt={name}
+              fallback={name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+              isVerified={isBarVerified}
+              name={name}
+              size="md"
+              className="ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all duration-300"
+            />
+            <div className="flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-lg font-semibold text-foreground">{name}</h3>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                <Building className="w-4 h-4" />
+                <span>{experience}</span>
+              </div>
+              {showLocation && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                  <MapPin className="w-4 h-4" />
+                  {hasMapLocation ? (
+                    <button
+                      onClick={() => setIsMapOpen(true)}
+                      className="text-primary hover:underline cursor-pointer flex items-center gap-1 transition-colors"
+                    >
+                      <span>{location}</span>
+                      <Navigation className="w-3 h-3" />
+                    </button>
+                  ) : (
+                    <span>{location}</span>
+                  )}
+                </div>
+              )}
+              <Badge 
+                variant="secondary"
+                className={status === "available" ? "mt-2 bg-foreground text-background hover:bg-foreground/90" : "mt-2"}
+              >
+                {status === "available" ? "Müsait" : "Yoğun"}
               </Badge>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 p-4 bg-muted/50 rounded-lg">
-          <div className="text-sm font-medium mb-2">Ücret & Çalışma Modeli</div>
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-sm">Danışmanlık: </span>
-              <span className="font-semibold">{price}</span>
             </div>
-            <Badge variant="outline">{consultationType}</Badge>
           </div>
-        </div>
 
-        <div className="flex gap-2 mt-4">
-          <Button className="flex-1 group/btn hover:shadow-lg transition-shadow" size="sm">
-            <MessageSquare className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
-            Mesaj Gönder
-          </Button>
-          <Button variant="outline" size="sm" className="hover:shadow-lg transition-shadow">
-            <Phone className="w-4 h-4 mr-2" />
-            Randevu Al
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+          <div className="space-y-3 text-sm">
+            <div className="flex items-center gap-2">
+              <Building className="w-4 h-4 text-primary" />
+              <span className="font-medium">Kayıtlı Olduğu Baro</span>
+            </div>
+            <p className="text-muted-foreground ml-6">{barAssociation}</p>
+
+            <div className="flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-primary" />
+              <span className="font-medium">Mezun Olduğu Üniversite</span>
+            </div>
+            <p className="text-muted-foreground ml-6">{university}</p>
+            <div className="flex items-center gap-2">
+              <Building className="w-4 h-4 text-primary" />
+              <span className="font-medium">Uzmanlık Alanları</span>
+            </div>
+            <div className="ml-6 flex flex-wrap gap-2">
+              {specializations.map((spec) => (
+                <Badge key={spec} variant="outline" className="text-xs">
+                  {spec}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 p-4 bg-muted/50 rounded-lg">
+            <div className="text-sm font-medium mb-2">Ücret & Çalışma Modeli</div>
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-sm">Danışmanlık: </span>
+                <span className="font-semibold">{price}</span>
+              </div>
+              <Badge variant="outline">{consultationType}</Badge>
+            </div>
+          </div>
+
+          <div className="flex gap-2 mt-4">
+            <Button className="flex-1 group/btn hover:shadow-lg transition-shadow" size="sm">
+              <MessageSquare className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
+              Mesaj Gönder
+            </Button>
+            <Button variant="outline" size="sm" className="hover:shadow-lg transition-shadow">
+              <Phone className="w-4 h-4 mr-2" />
+              Randevu Al
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Location Map Modal */}
+      {hasMapLocation && (
+        <Suspense fallback={null}>
+          <LocationMapModal
+            isOpen={isMapOpen}
+            onClose={() => setIsMapOpen(false)}
+            lawyerName={name}
+            officeLat={officeLat!}
+            officeLng={officeLng!}
+            addressText={addressFull || location}
+          />
+        </Suspense>
+      )}
+    </>
   );
 };
 

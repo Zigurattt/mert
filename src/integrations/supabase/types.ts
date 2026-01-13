@@ -1286,12 +1286,20 @@ export type Database = {
       }
       lawyers: {
         Row: {
+          address_city: string | null
+          address_district: string | null
+          address_full: string | null
+          address_neighborhood: string | null
+          address_road: string | null
+          address_street: string | null
+          apartment_no: string | null
           approval_status: string | null
           approved_at: string | null
           approved_by: string | null
           bar_association: string
           bar_registry_number: string | null
           bio: string | null
+          building_no: string | null
           completed_cases: number | null
           consultation_type: string
           created_at: string
@@ -1301,6 +1309,8 @@ export type Database = {
           is_active: boolean | null
           location: string
           name: string
+          office_lat: number | null
+          office_lng: number | null
           phone: string | null
           price: number
           profile_image: string | null
@@ -1311,14 +1321,23 @@ export type Database = {
           university: string
           updated_at: string
           user_id: string
+          work_mode: string | null
         }
         Insert: {
+          address_city?: string | null
+          address_district?: string | null
+          address_full?: string | null
+          address_neighborhood?: string | null
+          address_road?: string | null
+          address_street?: string | null
+          apartment_no?: string | null
           approval_status?: string | null
           approved_at?: string | null
           approved_by?: string | null
           bar_association: string
           bar_registry_number?: string | null
           bio?: string | null
+          building_no?: string | null
           completed_cases?: number | null
           consultation_type: string
           created_at?: string
@@ -1328,6 +1347,8 @@ export type Database = {
           is_active?: boolean | null
           location: string
           name: string
+          office_lat?: number | null
+          office_lng?: number | null
           phone?: string | null
           price: number
           profile_image?: string | null
@@ -1338,14 +1359,23 @@ export type Database = {
           university: string
           updated_at?: string
           user_id: string
+          work_mode?: string | null
         }
         Update: {
+          address_city?: string | null
+          address_district?: string | null
+          address_full?: string | null
+          address_neighborhood?: string | null
+          address_road?: string | null
+          address_street?: string | null
+          apartment_no?: string | null
           approval_status?: string | null
           approved_at?: string | null
           approved_by?: string | null
           bar_association?: string
           bar_registry_number?: string | null
           bio?: string | null
+          building_no?: string | null
           completed_cases?: number | null
           consultation_type?: string
           created_at?: string
@@ -1355,6 +1385,8 @@ export type Database = {
           is_active?: boolean | null
           location?: string
           name?: string
+          office_lat?: number | null
+          office_lng?: number | null
           phone?: string | null
           price?: number
           profile_image?: string | null
@@ -1365,6 +1397,7 @@ export type Database = {
           university?: string
           updated_at?: string
           user_id?: string
+          work_mode?: string | null
         }
         Relationships: []
       }
