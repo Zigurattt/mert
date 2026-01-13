@@ -7,7 +7,14 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation, Car, Loader2, AlertCircle } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { MapPin, Navigation, Car, Loader2, AlertCircle, Footprints, Bike, Bus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import "leaflet/dist/leaflet.css";
 
@@ -28,6 +35,28 @@ interface RouteInfo {
   distance: number; // in km
 }
 
+type TransportMode = "driving" | "walking" | "cycling" | "transit";
+
+const transportModeConfig: Record<TransportMode, { label: string; icon: React.ElementType; osrmProfile?: string }> = {
+  driving: { label: "Araç ile", icon: Car, osrmProfile: "driving" },
+  walking: { label: "Yürüyerek", icon: Footprints, osrmProfile: "foot" },
+  cycling: { label: "Bisiklet ile", icon: Bike, osrmProfile: "bike" },
+  transit: { label: "Toplu Taşıma (İstanbul)", icon: Bus },
+};
+
+// Helper to format duration in hours and minutes
+const formatDuration = (minutes: number): string => {
+  if (minutes < 60) {
+    return `${minutes} dk`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (mins === 0) {
+    return `${hours} saat`;
+  }
+  return `${hours} saat ${mins} dk`;
+};
+
 export const LocationMapModal = ({
   isOpen,
   onClose,
@@ -43,6 +72,7 @@ export const LocationMapModal = ({
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
   const [routeCoordinates, setRouteCoordinates] = useState<[number, number][] | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [transportMode, setTransportMode] = useState<TransportMode>("driving");
 
   // Reset state when modal closes
   useEffect(() => {
@@ -51,6 +81,7 @@ export const LocationMapModal = ({
       setRouteInfo(null);
       setRouteCoordinates(null);
       setLocationError(null);
+      setTransportMode("driving");
     }
   }, [isOpen]);
 
@@ -120,6 +151,17 @@ export const LocationMapModal = ({
     );
   }, [toast]);
 
+  const calculateTransitTime = useCallback((distanceKm: number): number => {
+    // Istanbul public transit estimation based on average speeds:
+    // Average wait time: 5-10 min
+    // Average speed including stops: ~20 km/h for metro/tram, ~12 km/h for bus
+    // We use a blended average of ~15 km/h plus 7 min average wait
+    const averageSpeedKmH = 15;
+    const averageWaitMinutes = 7;
+    const travelMinutes = Math.round((distanceKm / averageSpeedKmH) * 60);
+    return travelMinutes + averageWaitMinutes;
+  }, []);
+
   const handleCalculateRoute = useCallback(async () => {
     if (!userLocation) return;
 
@@ -128,9 +170,41 @@ export const LocationMapModal = ({
     setRouteCoordinates(null);
 
     try {
-      // OSRM public endpoint (can be configured via ENV for self-hosted)
+      const config = transportModeConfig[transportMode];
+      
+      // For transit, we estimate based on straight-line distance with a detour factor
+      if (transportMode === "transit") {
+        // Calculate straight-line distance using Haversine formula
+        const R = 6371; // Earth's radius in km
+        const dLat = (officeLat - userLocation[0]) * Math.PI / 180;
+        const dLon = (officeLng - userLocation[1]) * Math.PI / 180;
+        const a = 
+          Math.sin(dLat/2) * Math.sin(dLat/2) +
+          Math.cos(userLocation[0] * Math.PI / 180) * Math.cos(officeLat * Math.PI / 180) *
+          Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        const straightLineDistance = R * c;
+        
+        // Apply detour factor for urban transit (typically 1.3-1.5x)
+        const transitDistance = straightLineDistance * 1.4;
+        const transitDuration = calculateTransitTime(transitDistance);
+        
+        setRouteInfo({
+          duration: transitDuration,
+          distance: Math.round(transitDistance * 10) / 10,
+        });
+        
+        // For transit, show straight line on map (no detailed route)
+        setRouteCoordinates([userLocation, [officeLat, officeLng]]);
+        
+        setIsLoadingRoute(false);
+        return;
+      }
+
+      // OSRM routing for driving, walking, cycling
       const osrmBaseUrl = "https://router.project-osrm.org";
-      const url = `${osrmBaseUrl}/route/v1/driving/${userLocation[1]},${userLocation[0]};${officeLng},${officeLat}?overview=full&geometries=geojson`;
+      const profile = config.osrmProfile || "driving";
+      const url = `${osrmBaseUrl}/route/v1/${profile}/${userLocation[1]},${userLocation[0]};${officeLng},${officeLat}?overview=full&geometries=geojson`;
 
       const response = await fetch(url);
       
@@ -169,7 +243,17 @@ export const LocationMapModal = ({
     } finally {
       setIsLoadingRoute(false);
     }
-  }, [userLocation, officeLat, officeLng, toast]);
+  }, [userLocation, officeLat, officeLng, transportMode, calculateTransitTime, toast]);
+
+  // Recalculate route when transport mode changes and we have a user location
+  useEffect(() => {
+    if (userLocation && routeInfo) {
+      handleCalculateRoute();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transportMode]);
+
+  const CurrentModeIcon = transportModeConfig[transportMode].icon;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -187,7 +271,7 @@ export const LocationMapModal = ({
                 </DialogTitle>
                 <DialogDescription className="sr-only">
                   Avukat ofis konumunu haritada görüntüleyin. Konumunuzu alabilir ve
-                  araçla rota süresini hesaplayabilirsiniz.
+                  farklı ulaşım modlarıyla rota süresini hesaplayabilirsiniz.
                 </DialogDescription>
                 <p className="text-sm text-muted-foreground mt-0.5">Ofis Konumu</p>
               </div>
@@ -234,16 +318,62 @@ export const LocationMapModal = ({
                 </div>
               )}
 
+              {/* Transport Mode Selector */}
+              {userLocation && (
+                <div className="mb-4">
+                  <label className="text-xs font-medium text-muted-foreground mb-2 block">
+                    Ulaşım Şekli
+                  </label>
+                  <Select
+                    value={transportMode}
+                    onValueChange={(value) => setTransportMode(value as TransportMode)}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="driving">
+                        <div className="flex items-center gap-2">
+                          <Car className="w-4 h-4" />
+                          <span>Araç ile</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="walking">
+                        <div className="flex items-center gap-2">
+                          <Footprints className="w-4 h-4" />
+                          <span>Yürüyerek</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="cycling">
+                        <div className="flex items-center gap-2">
+                          <Bike className="w-4 h-4" />
+                          <span>Bisiklet ile</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="transit">
+                        <div className="flex items-center gap-2">
+                          <Bus className="w-4 h-4" />
+                          <span>Toplu Taşıma (İstanbul)</span>
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               {/* Route Info */}
               {routeInfo && (
                 <div className="flex items-center gap-4 mb-4 p-3 rounded-lg bg-primary/10">
-                  <Car className="w-5 h-5 text-primary" />
+                  <CurrentModeIcon className="w-5 h-5 text-primary" />
                   <div>
                     <p className="text-sm font-medium text-foreground">
-                      Tahmini sürüş: <span className="text-primary">{routeInfo.duration} dk</span>
+                      Tahmini süre: <span className="text-primary">{formatDuration(routeInfo.duration)}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Mesafe: {routeInfo.distance} km
+                      {transportMode === "transit" && (
+                        <span className="ml-2 text-muted-foreground/70">(tahmini)</span>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -289,8 +419,8 @@ export const LocationMapModal = ({
                     </>
                   ) : (
                     <>
-                      <Car className="w-4 h-4 mr-2" />
-                      Araçla Ne Kadar Sürer?
+                      <CurrentModeIcon className="w-4 h-4 mr-2" />
+                      Rota Hesapla
                     </>
                   )}
                 </Button>
