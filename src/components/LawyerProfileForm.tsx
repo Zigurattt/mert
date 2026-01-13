@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { uploadImage, uploadDocument, deleteFile } from "@/utils/fileUpload";
 import { TURKISH_PROVINCES, PROVINCE_LIST } from "@/constants/turkishLocations";
 import { TURKISH_LAW_FACULTIES, getBarEntryYears } from "@/constants/turkishLawFaculties";
+import LawyerWorkModeAddress, { type AddressData } from "@/components/LawyerWorkModeAddress";
 
 interface LawyerProfileFormProps {
   onSave?: () => void;
@@ -66,6 +67,30 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
     cvFileName: "",
     isActive: true
   });
+
+  // Work mode and address state
+  const [addressData, setAddressData] = useState<AddressData>({
+    workMode: 'hybrid',
+    addressCity: '',
+    addressDistrict: '',
+    addressNeighborhood: '',
+    addressStreet: '',
+    addressRoad: '',
+    buildingNo: '',
+    apartmentNo: '',
+    addressFull: '',
+    officeLat: null,
+    officeLng: null,
+  });
+  const [addressValid, setAddressValid] = useState(true);
+
+  const handleAddressChange = useCallback((data: AddressData) => {
+    setAddressData(data);
+  }, []);
+
+  const handleAddressValidation = useCallback((isValid: boolean) => {
+    setAddressValid(isValid);
+  }, []);
 
   const barEntryYears = getBarEntryYears();
   const districts = profileData.province ? TURKISH_PROVINCES[profileData.province] || [] : [];
@@ -245,6 +270,16 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
       return;
     }
 
+    // Validate address if work mode requires it
+    if (addressData.workMode !== 'online' && !addressValid) {
+      toast({
+        title: "Eksik Bilgi",
+        description: "Ofis adresi bilgileri eksik. Lütfen tüm zorunlu alanları doldurun.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       // Calculate experience from bar entry year
@@ -255,6 +290,13 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
       const universityValue = profileData.university === "Diğer" 
         ? profileData.customUniversity?.trim() 
         : profileData.university;
+
+      // Determine consultation type based on work mode
+      const consultationType = addressData.workMode === 'online' 
+        ? 'Online Görüşme' 
+        : addressData.workMode === 'office' 
+          ? 'Yalnızca Ofiste' 
+          : 'Her İkisi';
       
       // Insert lawyer profile in the database
       const { error } = await supabase
@@ -268,13 +310,25 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
           bar_association: profileData.barAssociation,
           bar_registry_number: profileData.barRegistryNumber.trim(),
           university: universityValue || null,
-          consultation_type: 'online', // Default, can be changed in services
+          consultation_type: consultationType,
           price: 3500, // Default TBB minimum
           location: `${profileData.province}, ${profileData.district}`,
           bio: profileData.bio?.trim() || null,
           profile_image: profileData.profileImage || null,
           cv_file: profileData.cvFile || null,
-          is_active: profileData.isActive
+          is_active: profileData.isActive,
+          // Work mode and address fields
+          work_mode: addressData.workMode,
+          address_city: addressData.workMode !== 'online' ? addressData.addressCity : null,
+          address_district: addressData.workMode !== 'online' ? addressData.addressDistrict : null,
+          address_neighborhood: addressData.workMode !== 'online' ? addressData.addressNeighborhood : null,
+          address_street: addressData.workMode !== 'online' ? addressData.addressStreet : null,
+          address_road: addressData.workMode !== 'online' ? addressData.addressRoad : null,
+          building_no: addressData.workMode !== 'online' ? addressData.buildingNo : null,
+          apartment_no: addressData.workMode !== 'online' ? addressData.apartmentNo : null,
+          address_full: addressData.workMode !== 'online' ? addressData.addressFull : null,
+          office_lat: addressData.workMode !== 'online' ? addressData.officeLat : null,
+          office_lng: addressData.workMode !== 'online' ? addressData.officeLng : null,
         });
 
       if (error) {
@@ -557,7 +611,13 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
         </CardContent>
       </Card>
 
-      {/* CV Upload */}
+      {/* Work Mode & Office Address */}
+      <LawyerWorkModeAddress
+        initialData={addressData}
+        onChange={handleAddressChange}
+        onValidation={handleAddressValidation}
+      />
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
