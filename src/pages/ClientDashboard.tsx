@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, Calendar, User, Star, Clock, CheckCircle, XCircle, Video, CreditCard, Upload, Edit, Wallet, MessageSquare, Scale } from "lucide-react";
+import { Search, Calendar, User, Star, Clock, CheckCircle, XCircle, Video, CreditCard, Upload, Edit, Wallet, MessageSquare, Scale, MapPin, Navigation } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -34,8 +34,10 @@ import SessionPaymentModal from "@/components/SessionPaymentModal";
 import ClientMessagesPanel from "@/components/ClientMessagesPanel";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 import { HelpCenter } from "@/components/HelpCenter";
-
 import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
+
+// Lazy load the map modal
+const LocationMapModal = lazy(() => import("@/components/LocationMapModal"));
 const ClientDashboard = () => {
   const {
     user,
@@ -56,6 +58,15 @@ const ClientDashboard = () => {
   const [clientBalance, setClientBalance] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingAppointments, setIsLoadingAppointments] = useState(false);
+  // Map modal state
+  const [mapModalLawyer, setMapModalLawyer] = useState<{
+    name: string;
+    office_lat: number;
+    office_lng: number;
+    address_full?: string;
+    address_city?: string;
+    address_district?: string;
+  } | null>(null);
   const fetchClientProfile = async () => {
     setIsLoading(true);
     try {
@@ -109,7 +120,13 @@ const ClientDashboard = () => {
           *,
           lawyers (
             name,
-            specialization
+            specialization,
+            work_mode,
+            address_city,
+            address_district,
+            office_lat,
+            office_lng,
+            address_full
           )
         `).eq('client_id', clientId).order('appointment_date', {
         ascending: false
@@ -406,6 +423,28 @@ const ClientDashboard = () => {
                             <div>
                               <h3 className="font-medium">{appointment.lawyers?.name || 'Avukat'}</h3>
                               <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
+                              {/* Location - Clickable if available */}
+                              {appointment.lawyers?.work_mode !== 'online' && appointment.lawyers?.office_lat && appointment.lawyers?.office_lng && (
+                                <button
+                                  onClick={() => setMapModalLawyer({
+                                    name: appointment.lawyers?.name || 'Avukat',
+                                    office_lat: appointment.lawyers.office_lat,
+                                    office_lng: appointment.lawyers.office_lng,
+                                    address_full: appointment.lawyers.address_full,
+                                    address_city: appointment.lawyers.address_city,
+                                    address_district: appointment.lawyers.address_district,
+                                  })}
+                                  className="flex items-center gap-1 text-xs text-primary hover:underline mt-1 transition-colors"
+                                >
+                                  <MapPin className="h-3 w-3" />
+                                  <span>
+                                    {appointment.lawyers.address_city && appointment.lawyers.address_district
+                                      ? `${appointment.lawyers.address_city}/${appointment.lawyers.address_district}`
+                                      : 'Konumu Gör'}
+                                  </span>
+                                  <Navigation className="h-3 w-3" />
+                                </button>
+                              )}
                             </div>
                           </div>
                           <Badge className={`${getStatusColor(appointment.status)} text-white`}>
@@ -611,6 +650,23 @@ const ClientDashboard = () => {
       setShowPayment(false);
       setSelectedAppointment(null);
     }} />}
+
+      {/* Location Map Modal */}
+      {mapModalLawyer && (
+        <Suspense fallback={null}>
+          <LocationMapModal
+            isOpen={!!mapModalLawyer}
+            onClose={() => setMapModalLawyer(null)}
+            lawyerName={mapModalLawyer.name}
+            officeLat={mapModalLawyer.office_lat}
+            officeLng={mapModalLawyer.office_lng}
+            addressText={mapModalLawyer.address_full || 
+              (mapModalLawyer.address_city && mapModalLawyer.address_district 
+                ? `${mapModalLawyer.address_city}/${mapModalLawyer.address_district}` 
+                : 'Ofis Konumu')}
+          />
+        </Suspense>
+      )}
     </MeshGradientBackground>;
 };
 export default ClientDashboard;
