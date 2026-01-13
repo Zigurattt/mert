@@ -71,3 +71,6 @@ verify_jwt = false
 
 [functions.join-meeting]
 verify_jwt = false
+
+[functions.transit-route]
+verify_jwt = false

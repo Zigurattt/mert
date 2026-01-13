@@ -14,12 +14,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MapPin, Navigation, Car, Loader2, AlertCircle, Footprints, Bike, Bus } from "lucide-react";
+import { MapPin, Navigation, Car, Loader2, AlertCircle, Footprints, Bike, Bus, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import "leaflet/dist/leaflet.css";
 
 // Lazy load the map component
 const LazyMap = lazy(() => import("./LazyLeafletMap"));
+
+// Import route colors
+import { ROUTE_COLORS } from "./LazyLeafletMap";
 
 interface LocationMapModalProps {
   isOpen: boolean;
@@ -33,6 +37,27 @@ interface LocationMapModalProps {
 interface RouteInfo {
   duration: number; // in minutes
   distance: number; // in km
+  summary?: string;
+  walkingDistance?: number;
+}
+
+interface RouteSegment {
+  type: string;
+  typeName: string;
+  from: string;
+  to: string;
+  duration: number;
+  distance: number;
+  coordinates: [number, number][];
+}
+
+interface TransitRouteResponse {
+  success: boolean;
+  duration: number;
+  distance: number;
+  segments: RouteSegment[];
+  walkingDistance: number;
+  summary: string;
 }
 
 type TransportMode = "driving" | "walking" | "cycling" | "transit";
@@ -42,6 +67,17 @@ const transportModeConfig: Record<TransportMode, { label: string; icon: React.El
   walking: { label: "Yürüyerek", icon: Footprints, osrmProfile: "foot" },
   cycling: { label: "Bisiklet ile", icon: Bike, osrmProfile: "bike" },
   transit: { label: "Toplu Taşıma (İstanbul)", icon: Bus },
+};
+
+// Segment type colors for transit
+const SEGMENT_COLORS: Record<string, string> = {
+  walking: "#22C55E",    // Green for walking
+  metro: "#FF0000",      // Red for metro
+  marmaray: "#0066CC",   // Blue for marmaray
+  metrobus: "#FF6600",   // Orange for metrobus
+  tram: "#009933",       // Green for tram
+  bus: "#666666",        // Gray for bus
+  ferry: "#003366",      // Dark blue for ferry
 };
 
 // Helper to format duration in hours and minutes
@@ -71,6 +107,8 @@ export const LocationMapModal = ({
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
   const [routeCoordinates, setRouteCoordinates] = useState<[number, number][] | null>(null);
+  const [routeSegments, setRouteSegments] = useState<Array<{ coordinates: [number, number][]; color: string; dashed?: boolean }> | null>(null);
+  const [transitSegments, setTransitSegments] = useState<RouteSegment[] | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [transportMode, setTransportMode] = useState<TransportMode>("driving");
 
@@ -80,6 +118,8 @@ export const LocationMapModal = ({
       setUserLocation(null);
       setRouteInfo(null);
       setRouteCoordinates(null);
+      setRouteSegments(null);
+      setTransitSegments(null);
       setLocationError(null);
       setTransportMode("driving");
     }
@@ -151,57 +191,57 @@ export const LocationMapModal = ({
     );
   }, [toast]);
 
-  const calculateTransitTime = useCallback((distanceKm: number): number => {
-    // Istanbul public transit estimation based on average speeds:
-    // Average wait time: 5-10 min
-    // Average speed including stops: ~20 km/h for metro/tram, ~12 km/h for bus
-    // We use a blended average of ~15 km/h plus 7 min average wait
-    const averageSpeedKmH = 15;
-    const averageWaitMinutes = 7;
-    const travelMinutes = Math.round((distanceKm / averageSpeedKmH) * 60);
-    return travelMinutes + averageWaitMinutes;
-  }, []);
-
   const handleCalculateRoute = useCallback(async () => {
     if (!userLocation) return;
 
     setIsLoadingRoute(true);
     setRouteInfo(null);
     setRouteCoordinates(null);
+    setRouteSegments(null);
+    setTransitSegments(null);
 
     try {
-      const config = transportModeConfig[transportMode];
-      
-      // For transit, we estimate based on straight-line distance with a detour factor
+      // For transit, use our edge function
       if (transportMode === "transit") {
-        // Calculate straight-line distance using Haversine formula
-        const R = 6371; // Earth's radius in km
-        const dLat = (officeLat - userLocation[0]) * Math.PI / 180;
-        const dLon = (officeLng - userLocation[1]) * Math.PI / 180;
-        const a = 
-          Math.sin(dLat/2) * Math.sin(dLat/2) +
-          Math.cos(userLocation[0] * Math.PI / 180) * Math.cos(officeLat * Math.PI / 180) *
-          Math.sin(dLon/2) * Math.sin(dLon/2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-        const straightLineDistance = R * c;
-        
-        // Apply detour factor for urban transit (typically 1.3-1.5x)
-        const transitDistance = straightLineDistance * 1.4;
-        const transitDuration = calculateTransitTime(transitDistance);
-        
-        setRouteInfo({
-          duration: transitDuration,
-          distance: Math.round(transitDistance * 10) / 10,
+        const { data, error } = await supabase.functions.invoke<TransitRouteResponse>("transit-route", {
+          body: {
+            origin_lat: userLocation[0],
+            origin_lon: userLocation[1],
+            dest_lat: officeLat,
+            dest_lon: officeLng,
+          },
         });
-        
-        // For transit, show straight line on map (no detailed route)
-        setRouteCoordinates([userLocation, [officeLat, officeLng]]);
-        
+
+        if (error) {
+          throw new Error("Transit route calculation failed");
+        }
+
+        if (data && data.success) {
+          setRouteInfo({
+            duration: data.duration,
+            distance: data.distance,
+            summary: data.summary,
+            walkingDistance: data.walkingDistance,
+          });
+
+          setTransitSegments(data.segments);
+
+          // Convert segments to map format with colors
+          const mapSegments = data.segments.map((seg) => ({
+            coordinates: seg.coordinates,
+            color: SEGMENT_COLORS[seg.type] || ROUTE_COLORS.transit,
+            dashed: seg.type === "walking",
+          }));
+
+          setRouteSegments(mapSegments);
+        }
+
         setIsLoadingRoute(false);
         return;
       }
 
       // OSRM routing for driving, walking, cycling
+      const config = transportModeConfig[transportMode];
       const osrmBaseUrl = "https://router.project-osrm.org";
       const profile = config.osrmProfile || "driving";
       const url = `${osrmBaseUrl}/route/v1/${profile}/${userLocation[1]},${userLocation[0]};${officeLng},${officeLat}?overview=full&geometries=geojson`;
@@ -220,7 +260,7 @@ export const LocationMapModal = ({
 
       const route = data.routes[0];
       const durationMinutes = Math.round(route.duration / 60);
-      const distanceKm = Math.round(route.distance / 100) / 10; // Round to 1 decimal
+      const distanceKm = Math.round(route.distance / 100) / 10;
 
       setRouteInfo({
         duration: durationMinutes,
@@ -243,7 +283,7 @@ export const LocationMapModal = ({
     } finally {
       setIsLoadingRoute(false);
     }
-  }, [userLocation, officeLat, officeLng, transportMode, calculateTransitTime, toast]);
+  }, [userLocation, officeLat, officeLng, transportMode, toast]);
 
   // Recalculate route when transport mode changes and we have a user location
   useEffect(() => {
@@ -254,6 +294,7 @@ export const LocationMapModal = ({
   }, [transportMode]);
 
   const CurrentModeIcon = transportModeConfig[transportMode].icon;
+  const currentRouteColor = ROUTE_COLORS[transportMode];
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -298,12 +339,14 @@ export const LocationMapModal = ({
               addressText={addressText}
               userLocation={userLocation}
               routeCoordinates={routeCoordinates}
+              routeColor={currentRouteColor}
+              routeSegments={routeSegments || undefined}
             />
           </Suspense>
 
           {/* Controls Overlay */}
           <div className="absolute bottom-4 left-4 right-4 z-[1000]">
-            <div className="bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 rounded-xl border shadow-lg p-4">
+            <div className="bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 rounded-xl border shadow-lg p-4 max-h-[45vh] overflow-y-auto">
               {/* Address Display */}
               <div className="flex items-start gap-2 mb-4 pb-4 border-b">
                 <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
@@ -334,25 +377,25 @@ export const LocationMapModal = ({
                     <SelectContent>
                       <SelectItem value="driving">
                         <div className="flex items-center gap-2">
-                          <Car className="w-4 h-4" />
+                          <Car className="w-4 h-4" style={{ color: ROUTE_COLORS.driving }} />
                           <span>Araç ile</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="walking">
                         <div className="flex items-center gap-2">
-                          <Footprints className="w-4 h-4" />
+                          <Footprints className="w-4 h-4" style={{ color: ROUTE_COLORS.walking }} />
                           <span>Yürüyerek</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="cycling">
                         <div className="flex items-center gap-2">
-                          <Bike className="w-4 h-4" />
+                          <Bike className="w-4 h-4" style={{ color: ROUTE_COLORS.cycling }} />
                           <span>Bisiklet ile</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="transit">
                         <div className="flex items-center gap-2">
-                          <Bus className="w-4 h-4" />
+                          <Bus className="w-4 h-4" style={{ color: ROUTE_COLORS.transit }} />
                           <span>Toplu Taşıma (İstanbul)</span>
                         </div>
                       </SelectItem>
@@ -363,19 +406,58 @@ export const LocationMapModal = ({
 
               {/* Route Info */}
               {routeInfo && (
-                <div className="flex items-center gap-4 mb-4 p-3 rounded-lg bg-primary/10">
-                  <CurrentModeIcon className="w-5 h-5 text-primary" />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      Tahmini süre: <span className="text-primary">{formatDuration(routeInfo.duration)}</span>
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Mesafe: {routeInfo.distance} km
-                      {transportMode === "transit" && (
-                        <span className="ml-2 text-muted-foreground/70">(tahmini)</span>
-                      )}
-                    </p>
+                <div className="mb-4 p-3 rounded-lg bg-primary/10">
+                  <div className="flex items-center gap-4 mb-2">
+                    <CurrentModeIcon className="w-5 h-5" style={{ color: currentRouteColor }} />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-foreground">
+                        Tahmini süre: <span style={{ color: currentRouteColor }}>{formatDuration(routeInfo.duration)}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Mesafe: {routeInfo.distance} km
+                        {routeInfo.walkingDistance && (
+                          <span className="ml-2">(Yürüyüş: {routeInfo.walkingDistance} km)</span>
+                        )}
+                      </p>
+                    </div>
                   </div>
+
+                  {/* Transit route summary */}
+                  {routeInfo.summary && (
+                    <p className="text-xs text-muted-foreground mt-1 italic">
+                      {routeInfo.summary}
+                    </p>
+                  )}
+
+                  {/* Transit segments detail */}
+                  {transitSegments && transitSegments.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-primary/20">
+                      <p className="text-xs font-medium text-muted-foreground mb-2">Rota Detayı:</p>
+                      <div className="space-y-2">
+                        {transitSegments.map((segment, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center gap-2 text-xs"
+                          >
+                            <div
+                              className="w-3 h-3 rounded-full shrink-0"
+                              style={{ backgroundColor: SEGMENT_COLORS[segment.type] || ROUTE_COLORS.transit }}
+                            />
+                            <span className="font-medium" style={{ color: SEGMENT_COLORS[segment.type] || ROUTE_COLORS.transit }}>
+                              {segment.typeName}
+                            </span>
+                            <ArrowRight className="w-3 h-3 text-muted-foreground" />
+                            <span className="text-muted-foreground truncate">
+                              {segment.from} → {segment.to}
+                            </span>
+                            <span className="ml-auto text-muted-foreground shrink-0">
+                              {segment.duration} dk
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
