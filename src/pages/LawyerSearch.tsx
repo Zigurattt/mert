@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +28,8 @@ import {
   HelpCircle,
   AlertCircle,
   FileQuestion,
-  ShieldCheck
+  ShieldCheck,
+  Navigation
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -78,6 +79,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+// Lazy load LocationMapModal
+const LocationMapModal = lazy(() => import('@/components/LocationMapModal'));
+
 interface Lawyer {
   id: string;
   name: string;
@@ -92,6 +96,17 @@ interface Lawyer {
   profile_image?: string;
   bio?: string;
   status: string;
+  // Location map fields
+  work_mode?: 'office' | 'online' | 'hybrid';
+  address_city?: string;
+  address_district?: string;
+  address_street?: string;
+  address_road?: string;
+  building_no?: string;
+  apartment_no?: string;
+  address_full?: string;
+  office_lat?: number;
+  office_lng?: number;
 }
 
 interface AvailableDate {
@@ -243,6 +258,9 @@ const LawyerSearch: React.FC = () => {
   const [lawyerServicesMap, setLawyerServicesMap] = useState<Record<string, LawyerServiceItem[]>>({});
   const [expandedLawyerId, setExpandedLawyerId] = useState<string | null>(null);
   const [allServicesData, setAllServicesData] = useState<LawyerServiceItem[]>([]);
+  
+  // Location map modal state
+  const [mapModalLawyer, setMapModalLawyer] = useState<Lawyer | null>(null);
   
   // New filter states
   const [isMonetary, setIsMonetary] = useState<boolean | null>(null);
@@ -1230,10 +1248,26 @@ const LawyerSearch: React.FC = () => {
                                 <Clock className="h-4 w-4 text-muted-foreground" />
                                 <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
                               </div>
-                              <div className="flex items-center gap-2">
-                                <MapPin className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-sm text-muted-foreground">{lawyer.location}</span>
-                              </div>
+                              {/* Location - Clickable if has coordinates */}
+                              {lawyer.work_mode !== 'online' && (
+                                <div className="flex items-center gap-2">
+                                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                                  {lawyer.office_lat && lawyer.office_lng ? (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setMapModalLawyer(lawyer);
+                                      }}
+                                      className="text-sm text-primary hover:underline flex items-center gap-1 transition-colors"
+                                    >
+                                      <span>{lawyer.location}</span>
+                                      <Navigation className="h-3 w-3" />
+                                    </button>
+                                  ) : (
+                                    <span className="text-sm text-muted-foreground">{lawyer.location}</span>
+                                  )}
+                                </div>
+                              )}
                               <Badge 
                                 variant="secondary"
                                 className={lawyer.status === 'available' ? 'mt-2 bg-black text-white hover:bg-black/90' : 'mt-2'}
@@ -1427,6 +1461,20 @@ const LawyerSearch: React.FC = () => {
                   />
                 </div>
               </div>
+            )}
+
+            {/* Location Map Modal */}
+            {mapModalLawyer && mapModalLawyer.office_lat && mapModalLawyer.office_lng && (
+              <Suspense fallback={null}>
+                <LocationMapModal
+                  isOpen={!!mapModalLawyer}
+                  onClose={() => setMapModalLawyer(null)}
+                  lawyerName={mapModalLawyer.name}
+                  officeLat={mapModalLawyer.office_lat}
+                  officeLng={mapModalLawyer.office_lng}
+                  addressText={mapModalLawyer.address_full || mapModalLawyer.location}
+                />
+              </Suspense>
             )}
           </div>
           <Footer />
