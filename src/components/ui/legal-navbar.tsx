@@ -253,6 +253,16 @@ const LegalNavbar = ({
         icon: <LayoutDashboard className="size-5 shrink-0" />,
       },
       {
+        title: "Avukat Ara",
+        url: "/avukat-ara",
+        icon: <Search className="size-5 shrink-0" />,
+      },
+      {
+        title: "Dava İlanı Oluştur",
+        url: "/musvekkil-dashboard?tab=caseListing",
+        icon: <PlusCircle className="size-5 shrink-0" />,
+      },
+      {
         title: "Fiyatlar",
         url: "/#pricing",
       },
