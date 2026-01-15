@@ -62,7 +62,7 @@ const PricingSection = () => {
   ];
 
   return (
-    <section id="pricing" className="relative py-20">
+    <section id="pricing" className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
       <Pricing 
         plans={pricingPlans}
         title={t('pricing.title')}

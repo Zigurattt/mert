@@ -109,9 +109,10 @@ const LegalNavbar = ({
   menu = [
     {
       title: "Panelim",
-      url: "#",
+      url: "/giris-yap",
       icon: <LayoutDashboard className="size-5 shrink-0" />,
       requiresAuth: true,
+      action: "panel",
     },
     {
       title: "Hizmetler",
@@ -514,10 +515,28 @@ const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
     );
   }
 
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
   const handleClick = (e: React.MouseEvent) => {
-    if (item.requiresAuth && getDashboardUrl) {
-      window.location.href = getDashboardUrl();
-      return;
+    // Panel button auth check
+    if (item.requiresAuth) {
+      if (!user) {
+        e.preventDefault();
+        toast({
+          title: "Giriş yapmanız gerekiyor",
+          description: "Panele erişmek için lütfen giriş yapın veya üye olun.",
+          variant: "destructive",
+        });
+        navigate("/giris-yap");
+        return;
+      }
+      if (getDashboardUrl) {
+        e.preventDefault();
+        navigate(getDashboardUrl());
+        return;
+      }
     }
     if (item.url.startsWith('/#')) {
       return;
@@ -530,7 +549,7 @@ const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
     }
   };
 
-  const linkUrl = item.requiresAuth && getDashboardUrl ? getDashboardUrl() : item.url;
+  const linkUrl = item.requiresAuth && getDashboardUrl && user ? getDashboardUrl() : item.url;
 
   return (
     <Link

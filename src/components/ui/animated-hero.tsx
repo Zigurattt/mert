@@ -22,16 +22,16 @@ function AnimatedHero() {
   }, [titleNumber, titles]);
 
   return (
-    <div className="w-full">
+    <div className="w-full px-4">
       <div className="container mx-auto">
-        <div className="flex gap-8 py-20 lg:py-40 items-center justify-center flex-col">
-          <div className="flex gap-4 flex-col">
+        <div className="flex gap-4 sm:gap-6 md:gap-8 py-12 sm:py-16 md:py-20 lg:py-40 items-center justify-center flex-col">
+          <div className="flex gap-3 sm:gap-4 flex-col w-full">
             <h1 
-              className={`text-5xl md:text-7xl max-w-4xl tracking-tight text-center font-semibold transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+              className={`text-3xl sm:text-4xl md:text-5xl lg:text-7xl max-w-4xl tracking-tight text-center font-semibold transition-all duration-700 mx-auto ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
               style={{ transitionDelay: '200ms' }}
             >
               <span className="text-foreground">Türkiye'nin</span>
-              <span className="relative flex w-full justify-center overflow-hidden text-center md:pb-4 md:pt-1">
+              <span className="relative flex w-full justify-center overflow-hidden text-center pb-2 pt-1 md:pb-4">
                 &nbsp;
                 {titles.map((title, index) => (
                   <span
@@ -40,8 +40,8 @@ function AnimatedHero() {
                       titleNumber === index
                         ? 'opacity-100 translate-y-0'
                         : titleNumber > index 
-                          ? 'opacity-0 -translate-y-12' 
-                          : 'opacity-0 translate-y-12'
+                          ? 'opacity-0 -translate-y-8 md:-translate-y-12' 
+                          : 'opacity-0 translate-y-8 md:translate-y-12'
                     }`}
                   >
                     {title}
@@ -52,7 +52,7 @@ function AnimatedHero() {
             </h1>
 
             <p 
-              className={`text-lg md:text-xl leading-relaxed tracking-normal text-muted-foreground max-w-3xl text-center transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
+              className={`text-sm sm:text-base md:text-lg lg:text-xl leading-relaxed tracking-normal text-muted-foreground max-w-3xl text-center transition-all duration-700 mx-auto px-2 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
               style={{ transitionDelay: '400ms' }}
             >
               Hukuki sorunlarınız için en uygun avukatı bulun. Binlerce baro sicilli avukat arasından 

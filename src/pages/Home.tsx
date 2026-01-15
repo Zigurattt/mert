@@ -28,32 +28,32 @@ const Home = () => {
 
   return (
     <MeshGradientBackground>
-      <div className="relative min-h-screen pt-16">
+      <div className="relative min-h-screen pt-12 sm:pt-14 md:pt-16">
         {/* Hero Section */}
         <section className="relative">
           <AnimatedHero />
         </section>
 
         {/* Search Form Section */}
-        <section className="relative py-8 px-4 -mt-16">
+        <section className="relative py-4 sm:py-6 md:py-8 px-3 sm:px-4 -mt-8 sm:-mt-12 md:-mt-16">
           <div className="max-w-6xl mx-auto">
             <SearchForm />
           </div>
         </section>
 
         {/* Case Listing CTA */}
-        <section className="relative py-20 px-4">
+        <section className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
           <div className="container mx-auto text-center max-w-3xl">
             <AnimatedText 
               text={t('home.caseListing.title')}
-              className="text-3xl md:text-4xl font-semibold text-foreground mb-6"
+              className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-4 sm:mb-6 px-2"
               animationType="letters"
               staggerDelay={0.05}
               duration={0.6}
             />
             <AnimatedText 
               text={t('home.caseListing.subtitle')}
-              className="text-lg text-muted-foreground mb-8"
+              className="text-sm sm:text-base md:text-lg text-muted-foreground mb-6 sm:mb-8 px-2"
               animationType="words"
               staggerDelay={0.08}
               delay={0.3}
@@ -62,7 +62,7 @@ const Home = () => {
             <Button 
               onClick={handleCaseListingClick}
               size="lg"
-              className="bg-foreground text-background hover:bg-foreground/90 font-medium"
+              className="bg-foreground text-background hover:bg-foreground/90 font-medium text-sm sm:text-base"
             >
               <Plus className="w-4 h-4 mr-2" />
               {t('home.caseListing.button')}
@@ -71,17 +71,17 @@ const Home = () => {
         </section>
 
         {/* Stats Section */}
-        <section className="relative py-16 px-4 border-y border-border">
+        <section className="relative py-8 sm:py-12 md:py-16 px-3 sm:px-4 border-y border-border">
           <div className="container mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 md:gap-8 max-w-4xl mx-auto">
               <div className="text-center">
-                <p className="text-muted-foreground text-sm">{t('home.stats.verified')}</p>
+                <p className="text-muted-foreground text-xs sm:text-sm">{t('home.stats.verified')}</p>
               </div>
               <div className="text-center">
-                <p className="text-muted-foreground text-sm">{t('home.stats.escrow')}</p>
+                <p className="text-muted-foreground text-xs sm:text-sm">{t('home.stats.escrow')}</p>
               </div>
               <div className="text-center">
-                <p className="text-muted-foreground text-sm">{t('home.stats.transparent')}</p>
+                <p className="text-muted-foreground text-xs sm:text-sm">{t('home.stats.transparent')}</p>
               </div>
             </div>
           </div>
