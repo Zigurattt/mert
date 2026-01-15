@@ -2,7 +2,6 @@
 import { SlidingNumber } from '@/components/ui/sliding-number';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Clock } from 'lucide-react';
 
 // Timezone offsets for countries (relative to UTC)
 const COUNTRY_TIMEZONES: Record<string, { offset: number; label: string }> = {
@@ -50,9 +49,8 @@ export function HeaderClock() {
   }, [timezone.offset]);
 
   return (
-    <div className="inline-flex items-center gap-1 text-xs font-medium text-foreground tabular-nums whitespace-nowrap">
-      <Clock className="h-3 w-3 text-muted-foreground" />
-      <span className="text-[10px] text-muted-foreground">{timezone.label}</span>
+    <div className="inline-flex items-center gap-0.5 text-xs font-medium text-foreground tabular-nums whitespace-nowrap">
+      <span className="text-[10px] text-muted-foreground mr-1">{timezone.label}</span>
       <SlidingNumber value={hours} padStart />
       <span className="opacity-70">:</span>
       <SlidingNumber value={minutes} padStart />
