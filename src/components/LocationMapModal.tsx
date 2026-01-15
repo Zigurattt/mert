@@ -141,6 +141,7 @@ export const LocationMapModal = ({
 }: LocationMapModalProps) => {
   const { toast } = useToast();
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [locationAccuracy, setLocationAccuracy] = useState<number | null>(null);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
@@ -154,6 +155,7 @@ export const LocationMapModal = ({
   useEffect(() => {
     if (!isOpen) {
       setUserLocation(null);
+      setLocationAccuracy(null);
       setRouteInfo(null);
       setRouteCoordinates(null);
       setRouteSegments(null);
@@ -187,19 +189,69 @@ export const LocationMapModal = ({
 
     setIsLoadingLocation(true);
     setLocationError(null);
+    setLocationAccuracy(null);
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
+    // Use watchPosition for more accurate location with multiple readings
+    let bestAccuracy = Infinity;
+    let bestPosition: GeolocationPosition | null = null;
+    let attempts = 0;
+    const maxAttempts = 5;
+    const timeout = setTimeout(() => {
+      // After timeout, use the best position we got
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+      }
+      if (bestPosition) {
+        const { latitude, longitude, accuracy } = bestPosition.coords;
         setUserLocation([latitude, longitude]);
+        setLocationAccuracy(accuracy);
         setIsLoadingLocation(false);
         toast({
           title: "Konum Alındı",
-          description: "Konumunuz haritada gösteriliyor.",
+          description: `Konumunuz alındı. Doğruluk: ±${Math.round(accuracy)}m`,
         });
+      } else {
+        setIsLoadingLocation(false);
+        setLocationError("Konum alınamadı. Lütfen tekrar deneyin.");
+      }
+    }, 15000); // 15 second overall timeout
+
+    const watchId = navigator.geolocation.watchPosition(
+      (position) => {
+        attempts++;
+        const { latitude, longitude, accuracy } = position.coords;
+        
+        console.log(`Konum alındı (deneme ${attempts}): accuracy=${accuracy}m, lat=${latitude}, lng=${longitude}`);
+        
+        // Keep the best (most accurate) position
+        if (accuracy < bestAccuracy) {
+          bestAccuracy = accuracy;
+          bestPosition = position;
+        }
+        
+        // If we get a very accurate reading (< 20m) or enough attempts, stop
+        if (accuracy < 20 || attempts >= maxAttempts) {
+          navigator.geolocation.clearWatch(watchId);
+          clearTimeout(timeout);
+          
+          // Use the best position we found
+          if (bestPosition) {
+            setUserLocation([bestPosition.coords.latitude, bestPosition.coords.longitude]);
+            setLocationAccuracy(bestPosition.coords.accuracy);
+          }
+          
+          setIsLoadingLocation(false);
+          toast({
+            title: "Konum Alındı",
+            description: `Konumunuz alındı. Doğruluk: ±${Math.round(bestPosition?.coords.accuracy || accuracy)}m`,
+          });
+        }
       },
       (error) => {
+        navigator.geolocation.clearWatch(watchId);
+        clearTimeout(timeout);
         setIsLoadingLocation(false);
+        
         let errorMessage = "Konum alınamadı.";
         
         switch (error.code) {
@@ -207,10 +259,10 @@ export const LocationMapModal = ({
             errorMessage = "Konum izni verilmedi. Tarayıcı ayarlarından izin verebilirsiniz.";
             break;
           case error.POSITION_UNAVAILABLE:
-            errorMessage = "Konum bilgisi mevcut değil.";
+            errorMessage = "Konum bilgisi mevcut değil. GPS'inizi kontrol edin.";
             break;
           case error.TIMEOUT:
-            errorMessage = "Konum alma işlemi zaman aşımına uğradı.";
+            errorMessage = "Konum alma işlemi zaman aşımına uğradı. Tekrar deneyin.";
             break;
         }
         
@@ -471,6 +523,21 @@ export const LocationMapModal = ({
                 <div className="flex items-center gap-2 p-3 mb-4 rounded-lg bg-destructive/10 text-destructive text-sm">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{locationError}</span>
+                </div>
+              )}
+
+              {/* Location Accuracy Info */}
+              {userLocation && locationAccuracy && (
+                <div className="flex items-center gap-2 p-3 mb-4 rounded-lg bg-primary/10 text-sm">
+                  <Navigation className="w-4 h-4 text-primary shrink-0" />
+                  <span>
+                    Konumunuz alındı. Doğruluk: <strong>±{Math.round(locationAccuracy)}m</strong>
+                    {locationAccuracy > 100 && (
+                      <span className="text-amber-600 dark:text-amber-400 ml-2">
+                        (Daha iyi doğruluk için açık alana çıkın)
+                      </span>
+                    )}
+                  </span>
                 </div>
               )}
 
