@@ -12,6 +12,7 @@ import { LanguageSelector } from "@/components/LanguageSelector";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MobileDock } from "@/components/ui/mobile-dock";
+import { HeaderClock } from "@/components/ui/header-clock";
 
 import {
   Accordion,
@@ -299,6 +300,7 @@ const LegalNavbar = ({
               </div>
             </div>
             <div className="flex gap-2 items-center">
+              <HeaderClock />
               <LanguageSelector variant="default" />
               {showUserProfile ? (
                 <>
@@ -329,6 +331,7 @@ const LegalNavbar = ({
               </Link>
 
               <div className="flex items-center gap-2">
+                <HeaderClock />
                 <LanguageSelector variant="icon-only" />
                 {showUserProfile && <NotificationBell />}
               </div>
