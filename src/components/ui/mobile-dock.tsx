@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Home, Search, User, Menu } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 type IconComponentType = React.ElementType<{ className?: string }>;
 
@@ -21,24 +21,21 @@ const MobileDock: React.FC<MobileDockProps> = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
-  const { toast } = useToast();
   
   const userType = user?.user_metadata?.user_type;
   const isLawyer = userType === 'lawyer';
 
   const handlePanelClick = useCallback(() => {
     if (!user) {
-      toast({
-        title: "Giriş yapmanız gerekiyor",
+      toast.error("Giriş yapmanız gerekiyor", {
         description: "Panele erişmek için lütfen giriş yapın veya üye olun.",
-        variant: "destructive",
       });
       navigate('/giris-yap');
       return;
     }
     const dashboardUrl = isLawyer ? '/avukat-dashboard' : '/musvekkil-dashboard';
     navigate(dashboardUrl);
-  }, [user, isLawyer, navigate, toast]);
+  }, [user, isLawyer, navigate]);
 
   const handleMenuClick = useCallback(() => {
     onMenuClick?.();
