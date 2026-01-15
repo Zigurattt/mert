@@ -9,33 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
-import { 
-  Star, 
-  MapPin, 
-  User, 
-  Calendar, 
-  Filter,
-  GraduationCap,
-  Scale,
-  Clock,
-  Video,
-  Building2,
-  ChevronDown,
-  ChevronUp,
-  Briefcase,
-  Info,
-  Calculator,
-  HelpCircle,
-  AlertCircle,
-  FileQuestion,
-  ShieldCheck,
-  Navigation
-} from 'lucide-react';
+import { Star, MapPin, User, Calendar, Filter, GraduationCap, Scale, Clock, Video, Building2, ChevronDown, ChevronUp, Briefcase, Info, Calculator, HelpCircle, AlertCircle, FileQuestion, ShieldCheck, Navigation } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import SearchForm from '@/components/SearchForm';
-
 import LanguageFilter from '@/components/LanguageFilter';
 import { AppointmentScheduler, type LawyerProfile, DEPOSIT_AMOUNT } from '@/components/ui/appointment-scheduler';
 import { useAuth } from '@/contexts/AuthContext';
@@ -43,45 +21,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { PROVINCE_LIST } from '@/constants/turkishLocations';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
-import { 
-  PRICE_MODIFIERS, 
-  STAGE_FEES, 
-  CASE_STAGES,
-  LEGAL_DISCLAIMER,
-  RANDOM_ORDER_DISCLAIMER,
-  ADVISORY_TEXT,
-  CASE_STAGE_DESCRIPTIONS,
-  MODIFIER_PERCENTAGE_OPTIONS,
-  calculateNispiFee,
-  calculateFinalPrice,
-  generatePriceExplanation
-} from '@/constants/feeRules';
+import { PRICE_MODIFIERS, STAGE_FEES, CASE_STAGES, LEGAL_DISCLAIMER, RANDOM_ORDER_DISCLAIMER, ADVISORY_TEXT, CASE_STAGE_DESCRIPTIONS, MODIFIER_PERCENTAGE_OPTIONS, calculateNispiFee, calculateFinalPrice, generatePriceExplanation } from '@/constants/feeRules';
 import { LEGAL_SERVICES, getServicesBySpecialization, SPECIALIZATION_LIST } from '@/constants/legalServices';
 import { getQuestionsForSpecialization, AAUT_SPECIALIZATION_NOTES } from '@/constants/clientQuestions';
 import ClientQuestionsForm from '@/components/ClientQuestionsForm';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 // Lazy load LocationMapModal
 const LocationMapModal = lazy(() => import('@/components/LocationMapModal'));
-
 interface Lawyer {
   id: string;
   name: string;
@@ -108,18 +57,15 @@ interface Lawyer {
   office_lat?: number;
   office_lng?: number;
 }
-
 interface AvailableDate {
   date: number;
   hasSlots: boolean;
 }
-
 interface TimeSlot {
   time: string;
   available: boolean;
   id?: string;
 }
-
 interface LawyerServiceItem {
   id: string;
   lawyerId: string;
@@ -138,30 +84,39 @@ const PriceExplanationDialog: React.FC<{
   isMonetary: boolean;
   monetaryAmount: number;
   selectedModifiers: string[];
-}> = ({ service, isMonetary, monetaryAmount, selectedModifiers }) => {
+}> = ({
+  service,
+  isMonetary,
+  monetaryAmount,
+  selectedModifiers
+}) => {
   const basePrice = service.baseFee;
-  const isNispi = service.feeType === 'NISPI' || (service.feeType === 'MAKTU_OR_NISPI' && isMonetary);
+  const isNispi = service.feeType === 'NISPI' || service.feeType === 'MAKTU_OR_NISPI' && isMonetary;
   const nispiCalculated = isNispi && monetaryAmount > 0 ? calculateNispiFee(monetaryAmount) : 0;
   const effectiveBase = isNispi ? Math.max(basePrice, nispiCalculated) : basePrice;
-  
+
   // Calculate modifier totals
   let modifierTotal = 0;
-  const modifierBreakdown: { label: string; rate: number; amount: number }[] = [];
-  
+  const modifierBreakdown: {
+    label: string;
+    rate: number;
+    amount: number;
+  }[] = [];
   selectedModifiers.forEach(modId => {
     const mod = Object.values(PRICE_MODIFIERS).find(m => m.id === modId);
     if (mod) {
       const rate = mod.rate;
       const amount = Math.round(effectiveBase * rate);
       modifierTotal += amount;
-      modifierBreakdown.push({ label: mod.label, rate: rate * 100, amount });
+      modifierBreakdown.push({
+        label: mod.label,
+        rate: rate * 100,
+        amount
+      });
     }
   });
-  
   const finalPrice = effectiveBase + modifierTotal;
-
-  return (
-    <Dialog>
+  return <Dialog>
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" className="gap-1 text-xs text-primary hover:text-primary/80">
           <HelpCircle className="h-3 w-3" />
@@ -187,14 +142,12 @@ const PriceExplanationDialog: React.FC<{
               <span className="font-medium">{basePrice.toLocaleString('tr-TR')} TL</span>
             </div>
             
-            {isNispi && monetaryAmount > 0 && (
-              <div className="flex justify-between text-sm">
+            {isNispi && monetaryAmount > 0 && <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">
                   Nispi Hesaplama ({monetaryAmount.toLocaleString('tr-TR')} TL üzerinden)
                 </span>
                 <span className="font-medium">{nispiCalculated.toLocaleString('tr-TR')} TL</span>
-              </div>
-            )}
+              </div>}
             
             <div className="border-t pt-2 flex justify-between text-sm font-medium">
               <span>Baz Ücret</span>
@@ -203,19 +156,15 @@ const PriceExplanationDialog: React.FC<{
           </div>
           
           {/* Modifiers */}
-          {modifierBreakdown.length > 0 && (
-            <div className="p-3 bg-muted rounded-lg space-y-2">
+          {modifierBreakdown.length > 0 && <div className="p-3 bg-muted rounded-lg space-y-2">
               <p className="text-sm font-medium mb-2">Ek Faktörler</p>
-              {modifierBreakdown.map((mod, idx) => (
-                <div key={idx} className="flex justify-between text-sm">
+              {modifierBreakdown.map((mod, idx) => <div key={idx} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">
                     {mod.label} (+%{mod.rate})
                   </span>
                   <span className="font-medium">+{mod.amount.toLocaleString('tr-TR')} TL</span>
-                </div>
-              ))}
-            </div>
-          )}
+                </div>)}
+            </div>}
           
           {/* Total */}
           <div className="p-4 bg-primary/10 rounded-lg flex justify-between items-center">
@@ -229,10 +178,8 @@ const PriceExplanationDialog: React.FC<{
           </p>
         </div>
       </DialogContent>
-    </Dialog>
-  );
+    </Dialog>;
 };
-
 const LawyerSearch: React.FC = () => {
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [filteredLawyers, setFilteredLawyers] = useState<Lawyer[]>([]);
@@ -252,16 +199,22 @@ const LawyerSearch: React.FC = () => {
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [lawyerServices, setLawyerServices] = useState<{ name: string; price: number }[]>([{ name: "Danışmanlık", price: 2000 }]);
+  const [lawyerServices, setLawyerServices] = useState<{
+    name: string;
+    price: number;
+  }[]>([{
+    name: "Danışmanlık",
+    price: 2000
+  }]);
   const [clientBalance, setClientBalance] = useState(0);
   const [clientId, setClientId] = useState<string | null>(null);
   const [lawyerServicesMap, setLawyerServicesMap] = useState<Record<string, LawyerServiceItem[]>>({});
   const [expandedLawyerId, setExpandedLawyerId] = useState<string | null>(null);
   const [allServicesData, setAllServicesData] = useState<LawyerServiceItem[]>([]);
-  
+
   // Location map modal state
   const [mapModalLawyer, setMapModalLawyer] = useState<Lawyer | null>(null);
-  
+
   // New filter states
   const [isMonetary, setIsMonetary] = useState<boolean | null>(null);
   const [monetaryAmount, setMonetaryAmount] = useState<string>('');
@@ -269,42 +222,43 @@ const LawyerSearch: React.FC = () => {
   const [selectedModifierPercentages, setSelectedModifierPercentages] = useState<Record<string, number>>({});
   const [extraPartyCount, setExtraPartyCount] = useState<number>(0);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
-  
-  // Client questions state
-  const [clientQuestionAnswers, setClientQuestionAnswers] = useState<Record<string, { questionId: string; value: string | number | boolean | string[] }>>({});
-  const [clientCalculatedImpact, setClientCalculatedImpact] = useState<{ totalImpactPercent: number; nispiAmount: number }>({ totalImpactPercent: 0, nispiAmount: 0 });
-  
-  const { toast } = useToast();
-  const { user } = useAuth();
 
+  // Client questions state
+  const [clientQuestionAnswers, setClientQuestionAnswers] = useState<Record<string, {
+    questionId: string;
+    value: string | number | boolean | string[];
+  }>>({});
+  const [clientCalculatedImpact, setClientCalculatedImpact] = useState<{
+    totalImpactPercent: number;
+    nispiAmount: number;
+  }>({
+    totalImpactPercent: 0,
+    nispiAmount: 0
+  });
+  const {
+    toast
+  } = useToast();
+  const {
+    user
+  } = useAuth();
   const cities = PROVINCE_LIST;
 
   // Calculate dynamic price based on client inputs including client questions
   const calculateServicePrice = (service: LawyerServiceItem): number => {
-    const amount = monetaryAmount ? parseInt(monetaryAmount) : (clientCalculatedImpact.nispiAmount > 0 ? clientCalculatedImpact.nispiAmount : 0);
-    const isServiceNispi = service.feeType === 'NISPI' || (service.feeType === 'MAKTU_OR_NISPI' && (isMonetary || clientCalculatedImpact.nispiAmount > 0));
-    
+    const amount = monetaryAmount ? parseInt(monetaryAmount) : clientCalculatedImpact.nispiAmount > 0 ? clientCalculatedImpact.nispiAmount : 0;
+    const isServiceNispi = service.feeType === 'NISPI' || service.feeType === 'MAKTU_OR_NISPI' && (isMonetary || clientCalculatedImpact.nispiAmount > 0);
+
     // Calculate total modifier percentage including client question impacts
     const clientModifierIds = Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0);
-    
+
     // Add impact from client questions
     const clientImpactPercent = clientCalculatedImpact.totalImpactPercent;
-    
-    let basePrice = calculateFinalPrice(
-      service.baseFee,
-      service.feeType as any,
-      isMonetary || clientCalculatedImpact.nispiAmount > 0,
-      amount > 0 ? amount : clientCalculatedImpact.nispiAmount,
-      [...service.modifiers, ...clientModifierIds],
-      extraPartyCount,
-      false
-    );
-    
+    let basePrice = calculateFinalPrice(service.baseFee, service.feeType as any, isMonetary || clientCalculatedImpact.nispiAmount > 0, amount > 0 ? amount : clientCalculatedImpact.nispiAmount, [...service.modifiers, ...clientModifierIds], extraPartyCount, false);
+
     // Apply additional client question impact
     if (clientImpactPercent > 0) {
       basePrice = Math.round(basePrice * (1 + clientImpactPercent / 100));
     }
-    
     return basePrice;
   };
 
@@ -312,26 +266,30 @@ const LawyerSearch: React.FC = () => {
   const handleClientQuestionChange = useCallback((questionId: string, value: string | number | boolean | string[]) => {
     setClientQuestionAnswers(prev => ({
       ...prev,
-      [questionId]: { questionId, value }
+      [questionId]: {
+        questionId,
+        value
+      }
     }));
   }, []);
 
   // Handle calculated impact from client questions form
   const handleCalculatedImpact = useCallback((totalImpactPercent: number, nispiAmount: number) => {
-    setClientCalculatedImpact({ totalImpactPercent, nispiAmount });
+    setClientCalculatedImpact({
+      totalImpactPercent,
+      nispiAmount
+    });
     // Also update monetary amount if nispi is calculated
     if (nispiAmount > 0) {
       setIsMonetary(true);
     }
   }, []);
-
   useEffect(() => {
     fetchLawyers();
     if (user) {
       fetchClientData();
     }
   }, [user]);
-
   useEffect(() => {
     filterLawyers();
   }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, minPrice, maxPrice, lawyers, allServicesData, isMonetary, monetaryAmount, selectedCaseStage, selectedModifierPercentages, extraPartyCount]);
@@ -352,23 +310,20 @@ const LawyerSearch: React.FC = () => {
   useEffect(() => {
     const fetchAllServices = async () => {
       try {
-        const { data, error } = await supabase
-          .from('lawyer_services')
-          .select('id, lawyer_id, service_name, price, description')
-          .eq('is_active', true);
-
+        const {
+          data,
+          error
+        } = await supabase.from('lawyer_services').select('id, lawyer_id, service_name, price, description').eq('is_active', true);
         if (error) throw error;
-
         const parsedServices: LawyerServiceItem[] = (data || []).map(s => {
           const parts = s.service_name.split(' - ');
           const specName = parts[0] || '';
           const subName = parts[1] || s.service_name;
-          
+
           // Parse description for fee type and modifiers
           let feeType = 'MAKTU';
           let modifiers: string[] = [];
           let baseFee = s.price;
-          
           try {
             if (s.description) {
               const descData = JSON.parse(s.description);
@@ -378,7 +333,7 @@ const LawyerSearch: React.FC = () => {
           } catch (e) {
             // Not JSON, use defaults
           }
-          
+
           // Get base fee from legal services definition
           const legalServices = getServicesBySpecialization(specName);
           const legalService = legalServices.find(ls => ls.name === subName);
@@ -386,7 +341,6 @@ const LawyerSearch: React.FC = () => {
             baseFee = legalService.baseFee;
             feeType = legalService.feeType;
           }
-          
           return {
             id: s.id,
             lawyerId: s.lawyer_id,
@@ -399,9 +353,8 @@ const LawyerSearch: React.FC = () => {
             description: s.description || undefined
           };
         });
-
         setAllServicesData(parsedServices);
-        
+
         // Extract unique specializations from actual services
         const uniqueSpecs = [...new Set(parsedServices.map(s => s.specialization))].filter(Boolean).sort();
         setAvailableSpecializations(uniqueSpecs);
@@ -409,7 +362,6 @@ const LawyerSearch: React.FC = () => {
         console.error('Error fetching all services:', error);
       }
     };
-
     fetchAllServices();
   }, []);
 
@@ -419,11 +371,7 @@ const LawyerSearch: React.FC = () => {
       setAvailableSubServices([]);
       setSelectedSubService('all');
     } else {
-      const subServices = [...new Set(
-        allServicesData
-          .filter(s => s.specialization === selectedSpecialization)
-          .map(s => s.subService)
-      )];
+      const subServices = [...new Set(allServicesData.filter(s => s.specialization === selectedSpecialization).map(s => s.subService))];
       setAvailableSubServices(subServices);
       setSelectedSubService('all');
     }
@@ -440,24 +388,16 @@ const LawyerSearch: React.FC = () => {
   // Müvekkil bilgilerini ve bakiyesini getir
   const fetchClientData = async () => {
     if (!user) return;
-
     try {
-      const { data: clientData, error: clientError } = await supabase
-        .from('clients')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
-
+      const {
+        data: clientData,
+        error: clientError
+      } = await supabase.from('clients').select('id').eq('user_id', user.id).single();
       if (clientError || !clientData) return;
-      
       setClientId(clientData.id);
-
-      const { data: balanceData } = await supabase
-        .from('client_balances')
-        .select('balance')
-        .eq('client_id', clientData.id)
-        .single();
-
+      const {
+        data: balanceData
+      } = await supabase.from('client_balances').select('balance').eq('client_id', clientData.id).single();
       if (balanceData) {
         setClientBalance(Number(balanceData.balance) || 0);
       }
@@ -465,88 +405,83 @@ const LawyerSearch: React.FC = () => {
       console.error('Error fetching client data:', error);
     }
   };
-
   const fetchLawyerServicesForScheduler = async (lawyerId: string, defaultPrice: number) => {
     try {
-      const { data, error } = await supabase
-        .from('lawyer_services')
-        .select('service_name, price')
-        .eq('lawyer_id', lawyerId)
-        .eq('is_active', true);
-
+      const {
+        data,
+        error
+      } = await supabase.from('lawyer_services').select('service_name, price').eq('lawyer_id', lawyerId).eq('is_active', true);
       if (error) throw error;
-
       if (data && data.length > 0) {
-        setLawyerServices(data.map(s => ({ name: s.service_name, price: s.price })));
+        setLawyerServices(data.map(s => ({
+          name: s.service_name,
+          price: s.price
+        })));
       } else {
-        setLawyerServices([{ name: "Danışmanlık", price: defaultPrice }]);
+        setLawyerServices([{
+          name: "Danışmanlık",
+          price: defaultPrice
+        }]);
       }
     } catch (error) {
       console.error('Error fetching lawyer services:', error);
-      setLawyerServices([{ name: "Danışmanlık", price: defaultPrice }]);
+      setLawyerServices([{
+        name: "Danışmanlık",
+        price: defaultPrice
+      }]);
     }
   };
-
   const fetchLawyers = async () => {
     try {
       // Fetch from lawyers table to get location data
-      const { data, error } = await supabase
-        .from('lawyers')
-        .select('id, name, specialization, experience, location, bar_association, university, completed_cases, price, consultation_type, profile_image, bio, status, work_mode, address_city, address_district, address_street, address_road, building_no, apartment_no, address_full, office_lat, office_lng')
-        .eq('status', 'available')
-        .eq('approval_status', 'approved')
-        .eq('is_active', true);
-
+      const {
+        data,
+        error
+      } = await supabase.from('lawyers').select('id, name, specialization, experience, location, bar_association, university, completed_cases, price, consultation_type, profile_image, bio, status, work_mode, address_city, address_district, address_street, address_road, building_no, apartment_no, address_full, office_lat, office_lng').eq('status', 'available').eq('approval_status', 'approved').eq('is_active', true);
       if (error) throw error;
-
-      const mockLawyers: Lawyer[] = [
-        {
-          id: 'mock-1',
-          name: 'Av. Ayşe Yılmaz',
-          specialization: 'Aile Hukuku',
-          experience: 12,
-          location: 'İstanbul',
-          bar_association: 'İstanbul Barosu',
-          university: 'İstanbul Üniversitesi Hukuk Fakültesi',
-          completed_cases: 152,
-          price: 45000,
-          consultation_type: 'Online Görüşme',
-          status: 'available',
-          profile_image: '',
-          bio: 'Aile hukuku alanında 12 yıllık deneyime sahip, başarılı dava geçmişi olan avukat.'
-        },
-        {
-          id: 'mock-2',
-          name: 'Av. Mehmet Kaya',
-          specialization: 'Ceza Hukuku',
-          experience: 8,
-          location: 'Ankara',
-          bar_association: 'Ankara Barosu',
-          university: 'Ankara Üniversitesi Hukuk Fakültesi',
-          completed_cases: 89,
-          price: 45000,
-          consultation_type: 'Yalnızca Ofiste',
-          status: 'busy',
-          profile_image: '',
-          bio: 'Ceza hukuku ve bilişim suçları alanında uzman, 8 yıllık tecrübe.'
-        },
-        {
-          id: 'mock-3',
-          name: 'Av. Fatma Demir',
-          specialization: 'Ticaret Hukuku',
-          experience: 15,
-          location: 'İzmir',
-          bar_association: 'İzmir Barosu',
-          university: 'Dokuz Eylül Üniversitesi Hukuk Fakültesi',
-          completed_cases: 210,
-          price: 55000,
-          consultation_type: 'Her İkisi',
-          status: 'available',
-          profile_image: '',
-          bio: 'Şirketler hukuku ve ticaret hukuku alanında 15 yıllık deneyim.'
-        }
-      ];
-
+      const mockLawyers: Lawyer[] = [{
+        id: 'mock-1',
+        name: 'Av. Ayşe Yılmaz',
+        specialization: 'Aile Hukuku',
+        experience: 12,
+        location: 'İstanbul',
+        bar_association: 'İstanbul Barosu',
+        university: 'İstanbul Üniversitesi Hukuk Fakültesi',
+        completed_cases: 152,
+        price: 45000,
+        consultation_type: 'Online Görüşme',
+        status: 'available',
+        profile_image: '',
+        bio: 'Aile hukuku alanında 12 yıllık deneyime sahip, başarılı dava geçmişi olan avukat.'
+      }, {
+        id: 'mock-2',
+        name: 'Av. Mehmet Kaya',
+        specialization: 'Ceza Hukuku',
+        experience: 8,
+        location: 'Ankara',
+        bar_association: 'Ankara Barosu',
+        university: 'Ankara Üniversitesi Hukuk Fakültesi',
+        completed_cases: 89,
+        price: 45000,
+        consultation_type: 'Yalnızca Ofiste',
+        status: 'busy',
+        profile_image: '',
+        bio: 'Ceza hukuku ve bilişim suçları alanında uzman, 8 yıllık tecrübe.'
+      }, {
+        id: 'mock-3',
+        name: 'Av. Fatma Demir',
+        specialization: 'Ticaret Hukuku',
+        experience: 15,
+        location: 'İzmir',
+        bar_association: 'İzmir Barosu',
+        university: 'Dokuz Eylül Üniversitesi Hukuk Fakültesi',
+        completed_cases: 210,
+        price: 55000,
+        consultation_type: 'Her İkisi',
+        status: 'available',
+        profile_image: '',
+        bio: 'Şirketler hukuku ve ticaret hukuku alanında 15 yıllık deneyim.'
+      }];
       setLawyers(data && data.length > 0 ? data.map(lawyer => ({
         ...lawyer,
         work_mode: lawyer.work_mode as 'office' | 'online' | 'hybrid' | undefined
@@ -556,66 +491,49 @@ const LawyerSearch: React.FC = () => {
       toast({
         title: "Hata",
         description: "Avukatlar yüklenirken bir hata oluştu.",
-        variant: "destructive",
+        variant: "destructive"
       });
     } finally {
       setLoading(false);
     }
   };
-
   const fetchAvailableDates = async (lawyerId: string, month: Date) => {
     try {
       const startDate = new Date(month.getFullYear(), month.getMonth(), 1);
       const endDate = new Date(month.getFullYear(), month.getMonth() + 1, 0);
-
-      const { data, error } = await supabase
-        .from('lawyer_availability')
-        .select('date, is_available')
-        .eq('lawyer_id', lawyerId)
-        .eq('is_available', true)
-        .gte('date', format(startDate, 'yyyy-MM-dd'))
-        .lte('date', format(endDate, 'yyyy-MM-dd'));
-
+      const {
+        data,
+        error
+      } = await supabase.from('lawyer_availability').select('date, is_available').eq('lawyer_id', lawyerId).eq('is_available', true).gte('date', format(startDate, 'yyyy-MM-dd')).lte('date', format(endDate, 'yyyy-MM-dd'));
       if (error) throw error;
-
       const datesWithSlots = new Set<number>();
       data?.forEach(item => {
         const dateObj = new Date(item.date);
         datesWithSlots.add(dateObj.getDate());
       });
-
       const availableDatesArray: AvailableDate[] = Array.from(datesWithSlots).map(date => ({
         date,
         hasSlots: true
       }));
-
       setAvailableDates(availableDatesArray);
     } catch (error) {
       console.error('Error fetching available dates:', error);
     }
   };
-
   const fetchTimeSlots = async (lawyerId: string, date: Date) => {
     setLoadingSlots(true);
     try {
       const formattedDate = format(date, 'yyyy-MM-dd');
-
-      const { data, error } = await supabase
-        .from('lawyer_availability')
-        .select('id, start_time, end_time, is_available')
-        .eq('lawyer_id', lawyerId)
-        .eq('date', formattedDate)
-        .eq('is_available', true)
-        .order('start_time');
-
+      const {
+        data,
+        error
+      } = await supabase.from('lawyer_availability').select('id, start_time, end_time, is_available').eq('lawyer_id', lawyerId).eq('date', formattedDate).eq('is_available', true).order('start_time');
       if (error) throw error;
-
       const slots: TimeSlot[] = (data || []).map(slot => ({
         time: slot.start_time.slice(0, 5),
         available: slot.is_available ?? true,
         id: slot.id
       }));
-
       setTimeSlots(slots);
     } catch (error) {
       console.error('Error fetching time slots:', error);
@@ -624,35 +542,19 @@ const LawyerSearch: React.FC = () => {
       setLoadingSlots(false);
     }
   };
-
   const filterLawyers = () => {
     let filtered = lawyers;
-
     if (searchTerm) {
-      filtered = filtered.filter(lawyer =>
-        lawyer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        lawyer.specialization.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      filtered = filtered.filter(lawyer => lawyer.name.toLowerCase().includes(searchTerm.toLowerCase()) || lawyer.specialization.toLowerCase().includes(searchTerm.toLowerCase()));
     }
-
     if (selectedSpecialization !== 'all') {
-      const lawyerIdsWithSpec = [...new Set(
-        allServicesData
-          .filter(s => s.specialization === selectedSpecialization)
-          .map(s => s.lawyerId)
-      )];
+      const lawyerIdsWithSpec = [...new Set(allServicesData.filter(s => s.specialization === selectedSpecialization).map(s => s.lawyerId))];
       filtered = filtered.filter(lawyer => lawyerIdsWithSpec.includes(lawyer.id));
     }
-
     if (selectedSubService !== 'all') {
-      const lawyerIdsWithSubService = [...new Set(
-        allServicesData
-          .filter(s => s.specialization === selectedSpecialization && s.subService === selectedSubService)
-          .map(s => s.lawyerId)
-      )];
+      const lawyerIdsWithSubService = [...new Set(allServicesData.filter(s => s.specialization === selectedSpecialization && s.subService === selectedSubService).map(s => s.lawyerId))];
       filtered = filtered.filter(lawyer => lawyerIdsWithSubService.includes(lawyer.id));
     }
-
     if (selectedLocation !== 'all') {
       filtered = filtered.filter(lawyer => lawyer.location === selectedLocation);
     }
@@ -661,24 +563,19 @@ const LawyerSearch: React.FC = () => {
     if (minPrice || maxPrice) {
       const min = minPrice ? parseInt(minPrice) : 0;
       const max = maxPrice ? parseInt(maxPrice) : Infinity;
-      
       filtered = filtered.filter(lawyer => {
         const lawyerServicesList = lawyerServicesMap[lawyer.id] || [];
         if (lawyerServicesList.length === 0) {
           return lawyer.price >= min && lawyer.price <= max;
         }
-        
         const prices = lawyerServicesList.map(s => calculateServicePrice(s));
         const minLawyerPrice = Math.min(...prices);
         const maxLawyerPrice = Math.max(...prices);
-        
         return minLawyerPrice <= max && maxLawyerPrice >= min;
       });
     }
-
     setFilteredLawyers(filtered);
   };
-
   const handleAppointmentClick = (lawyer: Lawyer) => {
     if (!user) {
       setShowLoginWarning(true);
@@ -686,104 +583,85 @@ const LawyerSearch: React.FC = () => {
       window.location.href = '/auth';
       return;
     }
-    
     setSelectedLawyer(lawyer);
     setCurrentMonth(new Date());
     setAvailableDates([]);
     setTimeSlots([]);
     setShowScheduling(true);
   };
-
   const handleDateSelect = (date: Date) => {
     if (selectedLawyer) {
       fetchTimeSlots(selectedLawyer.id, date);
     }
   };
-
   const handleMonthChange = (date: Date) => {
     setCurrentMonth(date);
     setTimeSlots([]);
   };
-
-  const handleConfirmBooking = async (
-    selectedDate: Date, 
-    selectedTime: string, 
-    selectedService: { name: string; price: number }, 
-    notes: string,
-    depositAmount: number
-  ) => {
+  const handleConfirmBooking = async (selectedDate: Date, selectedTime: string, selectedService: {
+    name: string;
+    price: number;
+  }, notes: string, depositAmount: number) => {
     if (!selectedLawyer || !user || !clientId) {
       toast({
         title: "Hata",
         description: "Müşteri bilgileri bulunamadı.",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
-
     try {
       const selectedSlot = timeSlots.find(s => s.time === selectedTime);
       const endTimeHour = parseInt(selectedTime.split(':')[0]) + 1;
       const endTime = `${endTimeHour.toString().padStart(2, '0')}:${selectedTime.split(':')[1]}`;
-
       const isOnline = selectedLawyer.consultation_type.includes('Online') || selectedLawyer.consultation_type === 'Her İkisi';
       const meetLink = isOnline ? generateMeetingUrl(generateRoomName(selectedLawyer.id, clientId)) : null;
-
-      const { data: appointmentData, error: appointmentError } = await supabase
-        .from('appointments')
-        .insert({
-          client_id: clientId,
-          lawyer_id: selectedLawyer.id,
-          appointment_date: format(selectedDate, 'yyyy-MM-dd'),
-          start_time: selectedTime,
-          end_time: endTime,
-          consultation_type: selectedLawyer.consultation_type,
-          price: selectedService.price,
-          notes: `${selectedService.name}: ${notes}`,
-          status: 'pending',
-          payment_status: 'deposit_pending',
-          meet_link: meetLink
-        })
-        .select('id')
-        .single();
-
+      const {
+        data: appointmentData,
+        error: appointmentError
+      } = await supabase.from('appointments').insert({
+        client_id: clientId,
+        lawyer_id: selectedLawyer.id,
+        appointment_date: format(selectedDate, 'yyyy-MM-dd'),
+        start_time: selectedTime,
+        end_time: endTime,
+        consultation_type: selectedLawyer.consultation_type,
+        price: selectedService.price,
+        notes: `${selectedService.name}: ${notes}`,
+        status: 'pending',
+        payment_status: 'deposit_pending',
+        meet_link: meetLink
+      }).select('id').single();
       if (appointmentError) throw appointmentError;
-
-      const { error: paymentError } = await supabase
-        .from('payment_transactions')
-        .insert({
-          client_id: clientId,
-          appointment_id: appointmentData.id,
-          amount: depositAmount,
-          transaction_type: 'deposit',
-          status: 'completed',
-          description: `${selectedLawyer.name} ile randevu depozitosu - ${selectedService.name}`,
-          metadata: {
-            lawyer_id: selectedLawyer.id,
-            lawyer_name: selectedLawyer.name,
-            service_name: selectedService.name,
-            service_price: selectedService.price,
-            appointment_date: format(selectedDate, 'yyyy-MM-dd'),
-            appointment_time: selectedTime
-          }
-        });
-
+      const {
+        error: paymentError
+      } = await supabase.from('payment_transactions').insert({
+        client_id: clientId,
+        appointment_id: appointmentData.id,
+        amount: depositAmount,
+        transaction_type: 'deposit',
+        status: 'completed',
+        description: `${selectedLawyer.name} ile randevu depozitosu - ${selectedService.name}`,
+        metadata: {
+          lawyer_id: selectedLawyer.id,
+          lawyer_name: selectedLawyer.name,
+          service_name: selectedService.name,
+          service_price: selectedService.price,
+          appointment_date: format(selectedDate, 'yyyy-MM-dd'),
+          appointment_time: selectedTime
+        }
+      });
       if (paymentError) throw paymentError;
-
       if (selectedSlot?.id) {
-        await supabase
-          .from('lawyer_availability')
-          .update({ is_available: false })
-          .eq('id', selectedSlot.id);
+        await supabase.from('lawyer_availability').update({
+          is_available: false
+        }).eq('id', selectedSlot.id);
       }
-
       setClientBalance(prev => prev + depositAmount);
-
       toast({
         title: "Başarılı",
-        description: `Randevunuz oluşturuldu ve ${depositAmount.toLocaleString('tr-TR')} TL depozito bakiyenize eklendi.`,
+        description: `Randevunuz oluşturuldu ve ${depositAmount.toLocaleString('tr-TR')} TL depozito bakiyenize eklendi.`
       });
-
       setShowScheduling(false);
       setSelectedLawyer(null);
     } catch (error) {
@@ -791,25 +669,22 @@ const LawyerSearch: React.FC = () => {
       toast({
         title: "Hata",
         description: "Randevu oluşturulurken bir hata oluştu.",
-        variant: "destructive",
+        variant: "destructive"
       });
     }
   };
-
   const getConsultationIcon = (type: string) => {
     if (type.includes('Online') || type === 'Her İkisi') {
       return <Video className="h-4 w-4" />;
     }
     return <Building2 className="h-4 w-4" />;
   };
-
   const handleModifierPercentageChange = (modifierId: string, percentage: number) => {
     setSelectedModifierPercentages(prev => ({
       ...prev,
       [modifierId]: percentage
     }));
   };
-
   const clearFilters = () => {
     setSearchTerm('');
     setSelectedSpecialization('all');
@@ -824,7 +699,10 @@ const LawyerSearch: React.FC = () => {
     setExtraPartyCount(0);
     setSelectedLanguages([]);
     setClientQuestionAnswers({});
-    setClientCalculatedImpact({ totalImpactPercent: 0, nispiAmount: 0 });
+    setClientCalculatedImpact({
+      totalImpactPercent: 0,
+      nispiAmount: 0
+    });
   };
 
   // Calculate minimum AAÜT fee for display
@@ -837,10 +715,8 @@ const LawyerSearch: React.FC = () => {
     }
     return null;
   }, [isMonetary, monetaryAmount]);
-
   if (loading) {
-    return (
-      <MeshGradientBackground className="min-h-screen">
+    return <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col">
           <Header />
           <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
@@ -858,12 +734,9 @@ const LawyerSearch: React.FC = () => {
           </div>
           <Footer />
         </div>
-      </MeshGradientBackground>
-    );
+      </MeshGradientBackground>;
   }
-
-  return (
-    <TooltipProvider>
+  return <TooltipProvider>
       <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col pb-20 lg:pb-0">
           <Header />
@@ -886,18 +759,16 @@ const LawyerSearch: React.FC = () => {
                   {/* Specialization Filter */}
                   <div className="space-y-2">
                     <Label>Uzmanlık Alanı</Label>
-                    <Select value={selectedSpecialization} onValueChange={(value) => {
-                      setSelectedSpecialization(value);
-                      setSelectedSubService('all');
-                    }}>
+                    <Select value={selectedSpecialization} onValueChange={value => {
+                    setSelectedSpecialization(value);
+                    setSelectedSubService('all');
+                  }}>
                       <SelectTrigger>
                         <SelectValue placeholder="Tümü" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Tümü</SelectItem>
-                        {Object.keys(LEGAL_SERVICES).map(spec => (
-                          <SelectItem key={spec} value={spec}>{spec}</SelectItem>
-                        ))}
+                        {Object.keys(LEGAL_SERVICES).map(spec => <SelectItem key={spec} value={spec}>{spec}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -905,19 +776,13 @@ const LawyerSearch: React.FC = () => {
                   {/* Sub-Service Filter */}
                   <div className="space-y-2">
                     <Label>Alt Hizmet</Label>
-                    <Select 
-                      value={selectedSubService} 
-                      onValueChange={setSelectedSubService}
-                      disabled={selectedSpecialization === 'all'}
-                    >
+                    <Select value={selectedSubService} onValueChange={setSelectedSubService} disabled={selectedSpecialization === 'all'}>
                       <SelectTrigger>
                         <SelectValue placeholder={selectedSpecialization === 'all' ? "Önce uzmanlık seçin" : "Tümü"} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Tümü</SelectItem>
-                        {selectedSpecialization !== 'all' && LEGAL_SERVICES[selectedSpecialization]?.map(service => (
-                          <SelectItem key={service.id} value={service.name}>{service.name}</SelectItem>
-                        ))}
+                        {selectedSpecialization !== 'all' && LEGAL_SERVICES[selectedSpecialization]?.map(service => <SelectItem key={service.id} value={service.name}>{service.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -931,9 +796,7 @@ const LawyerSearch: React.FC = () => {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Tümü</SelectItem>
-                        {cities.map(city => (
-                          <SelectItem key={city} value={city}>{city}</SelectItem>
-                        ))}
+                        {cities.map(city => <SelectItem key={city} value={city}>{city}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -947,8 +810,7 @@ const LawyerSearch: React.FC = () => {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Tümü</SelectItem>
-                        {CASE_STAGES.map(stage => (
-                          <SelectItem key={stage.id} value={stage.id}>
+                        {CASE_STAGES.map(stage => <SelectItem key={stage.id} value={stage.id}>
                             <div className="flex items-center gap-2">
                               <span>{stage.label}</span>
                               <Tooltip>
@@ -960,8 +822,7 @@ const LawyerSearch: React.FC = () => {
                                 </TooltipContent>
                               </Tooltip>
                             </div>
-                          </SelectItem>
-                        ))}
+                          </SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -969,10 +830,7 @@ const LawyerSearch: React.FC = () => {
 
                 {/* Language Filter */}
                 <div className="border-t pt-4">
-                  <LanguageFilter 
-                    selectedLanguages={selectedLanguages}
-                    onLanguagesChange={setSelectedLanguages}
-                  />
+                  <LanguageFilter selectedLanguages={selectedLanguages} onLanguagesChange={setSelectedLanguages} />
                 </div>
 
                 {/* Monetary Question */}
@@ -992,36 +850,21 @@ const LawyerSearch: React.FC = () => {
                     
                     <div className="flex items-center gap-4">
                       <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="monetary-no"
-                          checked={isMonetary === false}
-                          onCheckedChange={() => {
-                            setIsMonetary(false);
-                            setMonetaryAmount('');
-                          }}
-                        />
+                        <Checkbox id="monetary-no" checked={isMonetary === false} onCheckedChange={() => {
+                        setIsMonetary(false);
+                        setMonetaryAmount('');
+                      }} />
                         <label htmlFor="monetary-no" className="text-sm cursor-pointer">Hayır (Maktu)</label>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="monetary-yes"
-                          checked={isMonetary === true}
-                          onCheckedChange={() => setIsMonetary(true)}
-                        />
+                        <Checkbox id="monetary-yes" checked={isMonetary === true} onCheckedChange={() => setIsMonetary(true)} />
                         <label htmlFor="monetary-yes" className="text-sm cursor-pointer">Evet (Nispi)</label>
                       </div>
                     </div>
                     
-                    {isMonetary && (
-                      <div className="flex-1 max-w-xs">
+                    {isMonetary && <div className="flex-1 max-w-xs">
                         <div className="flex items-center gap-2">
-                          <Input
-                            type="number"
-                            placeholder="Talep tutarı (TL)"
-                            value={monetaryAmount}
-                            onChange={(e) => setMonetaryAmount(e.target.value)}
-                            min="0"
-                          />
+                          <Input type="number" placeholder="Talep tutarı (TL)" value={monetaryAmount} onChange={e => setMonetaryAmount(e.target.value)} min="0" />
                           <Tooltip>
                             <TooltipTrigger>
                               <Calculator className="h-4 w-4 text-muted-foreground" />
@@ -1031,27 +874,22 @@ const LawyerSearch: React.FC = () => {
                             </TooltipContent>
                           </Tooltip>
                         </div>
-                      </div>
-                    )}
+                      </div>}
                   </div>
 
                   {/* Show calculated AAÜT minimum for nispi */}
-                  {calculatedMinFee && (
-                    <div className="mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg flex items-center gap-2">
+                  {calculatedMinFee && <div className="mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg flex items-center gap-2">
                       <AlertCircle className="h-4 w-4 text-primary" />
                       <span className="text-sm">
                         AAÜT 2026 nispi hesaplama: <strong>{calculatedMinFee.toLocaleString('tr-TR')} TL</strong> (minimum)
                       </span>
-                    </div>
-                  )}
+                    </div>}
                 </div>
 
                 {/* Price Modifiers */}
                 <Collapsible>
                   <CollapsibleTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between">
-                      <span className="flex items-center gap-2">
-                        <Scale className="h-4 w-4" />
+                    <Button variant="outline" className="w-full justify-between">FHizmet Kapsamını Etkileyen Faktörler(Opsiyonel)<span className="flex items-center gap-2">FHizmet Kapsamını Etkileyen Faktörler(Opsiyonel)<Scale className="h-4 w-4" />
                         Fiyatı Etkileyen Faktörler (Opsiyonel)
                         <Tooltip>
                           <TooltipTrigger>
@@ -1079,38 +917,17 @@ const LawyerSearch: React.FC = () => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <Input
-                        type="number"
-                        min="0"
-                        max="20"
-                        value={extraPartyCount}
-                        onChange={(e) => setExtraPartyCount(Math.max(0, parseInt(e.target.value) || 0))}
-                        className="w-20"
-                      />
+                      <Input type="number" min="0" max="20" value={extraPartyCount} onChange={e => setExtraPartyCount(Math.max(0, parseInt(e.target.value) || 0))} className="w-20" />
                     </div>
                     
                     {/* Other Modifiers as Checkboxes */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {Object.values(PRICE_MODIFIERS).filter(m => m.id !== 'taraf_sayisi').map((modifier) => (
-                        <div 
-                          key={modifier.id}
-                          className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
-                        >
-                          <Checkbox
-                            id={`modifier-${modifier.id}`}
-                            checked={(selectedModifierPercentages[modifier.id] || 0) > 0}
-                            onCheckedChange={(checked) => {
-                              handleModifierPercentageChange(
-                                modifier.id, 
-                                checked ? Math.round(modifier.rate * 100) : 0
-                              );
-                            }}
-                          />
+                      {Object.values(PRICE_MODIFIERS).filter(m => m.id !== 'taraf_sayisi').map(modifier => <div key={modifier.id} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors">
+                          <Checkbox id={`modifier-${modifier.id}`} checked={(selectedModifierPercentages[modifier.id] || 0) > 0} onCheckedChange={checked => {
+                        handleModifierPercentageChange(modifier.id, checked ? Math.round(modifier.rate * 100) : 0);
+                      }} />
                           <div className="flex items-center gap-2 flex-1">
-                            <label 
-                              htmlFor={`modifier-${modifier.id}`}
-                              className="text-sm cursor-pointer flex-1"
-                            >
+                            <label htmlFor={`modifier-${modifier.id}`} className="text-sm cursor-pointer flex-1">
                               {modifier.label}
                             </label>
                             <Tooltip>
@@ -1122,66 +939,38 @@ const LawyerSearch: React.FC = () => {
                               </TooltipContent>
                             </Tooltip>
                           </div>
-                        </div>
-                      ))}
+                        </div>)}
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
 
                 {/* Client Questions Form - Only show if specialization is selected */}
-                {selectedSpecialization !== 'all' && (
-                  <ClientQuestionsForm
-                    selectedSpecialization={selectedSpecialization}
-                    answers={clientQuestionAnswers}
-                    onAnswerChange={handleClientQuestionChange}
-                    onCalculatedImpact={handleCalculatedImpact}
-                    showCompactMode={true}
-                    className="border-t pt-4"
-                  />
-                )}
+                {selectedSpecialization !== 'all' && <ClientQuestionsForm selectedSpecialization={selectedSpecialization} answers={clientQuestionAnswers} onAnswerChange={handleClientQuestionChange} onCalculatedImpact={handleCalculatedImpact} showCompactMode={true} className="border-t pt-4" />}
 
                 {/* Impact Summary */}
-                {(clientCalculatedImpact.totalImpactPercent > 0 || clientCalculatedImpact.nispiAmount > 0) && (
-                  <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-between flex-wrap gap-3">
+                {(clientCalculatedImpact.totalImpactPercent > 0 || clientCalculatedImpact.nispiAmount > 0) && <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-between flex-wrap gap-3">
                     <div className="flex items-center gap-2">
                       <Calculator className="h-5 w-5 text-primary" />
                       <span className="font-medium">Hesaplanan Etkiler</span>
                     </div>
                     <div className="flex items-center gap-4 text-sm">
-                      {clientCalculatedImpact.nispiAmount > 0 && (
-                        <Badge variant="secondary">
+                      {clientCalculatedImpact.nispiAmount > 0 && <Badge variant="secondary">
                           Nispi: {clientCalculatedImpact.nispiAmount.toLocaleString('tr-TR')} TL
-                        </Badge>
-                      )}
-                      {clientCalculatedImpact.totalImpactPercent > 0 && (
-                        <Badge variant="secondary">
+                        </Badge>}
+                      {clientCalculatedImpact.totalImpactPercent > 0 && <Badge variant="secondary">
                           Faktörler: +%{clientCalculatedImpact.totalImpactPercent}
-                        </Badge>
-                      )}
+                        </Badge>}
                     </div>
-                  </div>
-                )}
+                  </div>}
 
                 {/* Price Range & Actions */}
                 <div className="flex flex-col md:flex-row gap-4 items-end border-t pt-4">
                   <div className="flex-1">
                     <Label className="mb-2 block">Fiyat Aralığı (TL)</Label>
                     <div className="flex gap-2 items-center">
-                      <Input
-                        type="number"
-                        placeholder="Min"
-                        value={minPrice}
-                        onChange={(e) => setMinPrice(e.target.value)}
-                        min="0"
-                      />
+                      <Input type="number" placeholder="Min" value={minPrice} onChange={e => setMinPrice(e.target.value)} min="0" />
                       <span className="text-muted-foreground">-</span>
-                      <Input
-                        type="number"
-                        placeholder="Max"
-                        value={maxPrice}
-                        onChange={(e) => setMaxPrice(e.target.value)}
-                        min="0"
-                      />
+                      <Input type="number" placeholder="Max" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} min="0" />
                     </div>
                   </div>
 
@@ -1190,11 +979,9 @@ const LawyerSearch: React.FC = () => {
                       <Filter className="h-4 w-4 mr-2" />
                       Filtrele
                     </Button>
-                    {(minPrice || maxPrice || selectedSpecialization !== 'all' || selectedLocation !== 'all' || isMonetary !== null) && (
-                      <Button variant="outline" onClick={clearFilters}>
+                    {(minPrice || maxPrice || selectedSpecialization !== 'all' || selectedLocation !== 'all' || isMonetary !== null) && <Button variant="outline" onClick={clearFilters}>
                         Temizle
-                      </Button>
-                    )}
+                      </Button>}
                   </div>
                 </div>
 
@@ -1216,8 +1003,7 @@ const LawyerSearch: React.FC = () => {
 
             {/* Lawyers Grid */}
             <div className="w-full">
-              {filteredLawyers.length === 0 ? (
-                <Card>
+              {filteredLawyers.length === 0 ? <Card>
                   <CardContent className="text-center py-12">
                     <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
                     <p className="text-muted-foreground">Arama kriterlerinize uygun avukat bulunamadı.</p>
@@ -1225,29 +1011,15 @@ const LawyerSearch: React.FC = () => {
                       Filtreleri Temizle
                     </Button>
                   </CardContent>
-                </Card>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredLawyers.map((lawyer) => {
-                    const lawyerServicesList = lawyerServicesMap[lawyer.id] || [];
-                    const lowestPrice = lawyerServicesList.length > 0
-                      ? Math.min(...lawyerServicesList.map(s => calculateServicePrice(s)))
-                      : lawyer.price;
-
-                    return (
-                      <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
+                </Card> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredLawyers.map(lawyer => {
+                const lawyerServicesList = lawyerServicesMap[lawyer.id] || [];
+                const lowestPrice = lawyerServicesList.length > 0 ? Math.min(...lawyerServicesList.map(s => calculateServicePrice(s))) : lawyer.price;
+                return <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
                         <CardContent className="p-6 space-y-4">
                           {/* Lawyer Header */}
                           <div className="flex items-start gap-4">
-                            <VerifiedAvatar
-                              src={lawyer.profile_image}
-                              alt={lawyer.name}
-                              fallback={lawyer.name.split(' ').map(n => n[0]).join('')}
-                              isVerified={!lawyer.id.startsWith('mock')}
-                              size="md"
-                              name={lawyer.name}
-                              className="border-2 border-primary/20 group-hover:border-primary/40 transition-colors"
-                            />
+                            <VerifiedAvatar src={lawyer.profile_image} alt={lawyer.name} fallback={lawyer.name.split(' ').map(n => n[0]).join('')} isVerified={!lawyer.id.startsWith('mock')} size="md" name={lawyer.name} className="border-2 border-primary/20 group-hover:border-primary/40 transition-colors" />
                             <div className="flex-1">
                               <h3 className="font-bold text-lg">{lawyer.name}</h3>
                               <div className="flex items-center gap-2 mb-2">
@@ -1255,37 +1027,21 @@ const LawyerSearch: React.FC = () => {
                                 <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>
                               </div>
                               {/* Location - Clickable if has coordinates */}
-                              {lawyer.work_mode !== 'online' && (
-                                <div className="flex items-center gap-2">
+                              {lawyer.work_mode !== 'online' && <div className="flex items-center gap-2">
                                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                                  {lawyer.office_lat && lawyer.office_lng ? (
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setMapModalLawyer(lawyer);
-                                      }}
-                                      className="text-sm text-primary hover:underline flex items-center gap-1 transition-colors"
-                                    >
+                                  {lawyer.office_lat && lawyer.office_lng ? <button onClick={e => {
+                            e.stopPropagation();
+                            setMapModalLawyer(lawyer);
+                          }} className="text-sm text-primary hover:underline flex items-center gap-1 transition-colors">
                                       <span>
-                                        {lawyer.address_city && lawyer.address_district 
-                                          ? `${lawyer.address_city}/${lawyer.address_district}`
-                                          : lawyer.location}
+                                        {lawyer.address_city && lawyer.address_district ? `${lawyer.address_city}/${lawyer.address_district}` : lawyer.location}
                                       </span>
                                       <Navigation className="h-3 w-3" />
-                                    </button>
-                                  ) : (
-                                    <span className="text-sm text-muted-foreground">
-                                      {lawyer.address_city && lawyer.address_district 
-                                        ? `${lawyer.address_city}/${lawyer.address_district}`
-                                        : lawyer.location}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                              <Badge 
-                                variant="secondary"
-                                className={lawyer.status === 'available' ? 'mt-2 bg-black text-white hover:bg-black/90' : 'mt-2'}
-                              >
+                                    </button> : <span className="text-sm text-muted-foreground">
+                                      {lawyer.address_city && lawyer.address_district ? `${lawyer.address_city}/${lawyer.address_district}` : lawyer.location}
+                                    </span>}
+                                </div>}
+                              <Badge variant="secondary" className={lawyer.status === 'available' ? 'mt-2 bg-black text-white hover:bg-black/90' : 'mt-2'}>
                                 {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
                               </Badge>
                             </div>
@@ -1323,32 +1079,19 @@ const LawyerSearch: React.FC = () => {
                           </div>
 
                           {/* Services with Prices */}
-                          {lawyerServicesList.length > 0 && (
-                            <div className="border-t pt-3">
-                              <button
-                                onClick={() => setExpandedLawyerId(expandedLawyerId === lawyer.id ? null : lawyer.id)}
-                                className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
-                              >
+                          {lawyerServicesList.length > 0 && <div className="border-t pt-3">
+                              <button onClick={() => setExpandedLawyerId(expandedLawyerId === lawyer.id ? null : lawyer.id)} className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors">
                                 <div className="flex items-center gap-2">
                                   <Briefcase className="h-4 w-4 text-muted-foreground" />
                                   <span>Sunulan Hizmetler ({lawyerServicesList.length})</span>
                                 </div>
-                                {expandedLawyerId === lawyer.id ? (
-                                  <ChevronUp className="h-4 w-4" />
-                                ) : (
-                                  <ChevronDown className="h-4 w-4" />
-                                )}
+                                {expandedLawyerId === lawyer.id ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                               </button>
                               
-                              {expandedLawyerId === lawyer.id && (
-                                <div className="mt-3 space-y-2 max-h-64 overflow-y-auto">
+                              {expandedLawyerId === lawyer.id && <div className="mt-3 space-y-2 max-h-64 overflow-y-auto">
                                   {lawyerServicesList.map((service, idx) => {
-                                    const calculatedPrice = calculateServicePrice(service);
-                                    return (
-                                      <div 
-                                        key={idx} 
-                                        className="p-3 rounded-lg bg-muted/50 space-y-2"
-                                      >
+                          const calculatedPrice = calculateServicePrice(service);
+                          return <div key={idx} className="p-3 rounded-lg bg-muted/50 space-y-2">
                                         <div className="flex items-center justify-between">
                                           <span className="text-sm text-muted-foreground flex-1 mr-2 line-clamp-1">
                                             {service.specialization} - {service.subService}
@@ -1362,31 +1105,20 @@ const LawyerSearch: React.FC = () => {
                                         <div className="flex items-center justify-between">
                                           <div className="flex items-center gap-2">
                                             <Badge variant="outline" className="text-xs">
-                                              {service.feeType === 'MAKTU' ? 'Maktu' : 
-                                               service.feeType === 'NISPI' ? 'Nispi' : 'Maktu/Nispi'}
+                                              {service.feeType === 'MAKTU' ? 'Maktu' : service.feeType === 'NISPI' ? 'Nispi' : 'Maktu/Nispi'}
                                             </Badge>
-                                            {service.modifiers.length > 0 && (
-                                              <span className="text-xs text-muted-foreground">
+                                            {service.modifiers.length > 0 && <span className="text-xs text-muted-foreground">
                                                 +{service.modifiers.length} faktör
-                                              </span>
-                                            )}
+                                              </span>}
                                           </div>
                                           
                                           {/* Price Explanation */}
-                                          <PriceExplanationDialog
-                                            service={service}
-                                            isMonetary={isMonetary || clientCalculatedImpact.nispiAmount > 0}
-                                            monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : clientCalculatedImpact.nispiAmount}
-                                            selectedModifiers={[...service.modifiers, ...Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0)]}
-                                          />
+                                          <PriceExplanationDialog service={service} isMonetary={isMonetary || clientCalculatedImpact.nispiAmount > 0} monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : clientCalculatedImpact.nispiAmount} selectedModifiers={[...service.modifiers, ...Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0)]} />
                                         </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-                          )}
+                                      </div>;
+                        })}
+                                </div>}
+                            </div>}
 
                           {/* Pricing & Consultation Type */}
                           <div className="border-t pt-4">
@@ -1407,102 +1139,68 @@ const LawyerSearch: React.FC = () => {
                             </div>
 
                             {/* Action Button */}
-                            <Button 
-                              onClick={() => handleAppointmentClick(lawyer)}
-                              className="w-full"
-                              disabled={lawyer.status !== 'available'}
-                            >
+                            <Button onClick={() => handleAppointmentClick(lawyer)} className="w-full" disabled={lawyer.status !== 'available'}>
                               <Calendar className="h-4 w-4 mr-2" />
                               Randevu Al
                             </Button>
                           </div>
                         </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
-              )}
+                      </Card>;
+              })}
+                </div>}
             </div>
             
             {/* Login Warning */}
-            {showLoginWarning && (
-              <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground p-4 rounded-lg shadow-lg z-50 max-w-sm animate-in slide-in-from-right">
+            {showLoginWarning && <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground p-4 rounded-lg shadow-lg z-50 max-w-sm animate-in slide-in-from-right">
                 <p className="text-sm font-medium">
                   Randevu alabilmek için müvekkil girişi yapmanız gerekiyor.
                 </p>
-              </div>
-            )}
+              </div>}
 
             {/* Scheduling Modal */}
-            {showScheduling && selectedLawyer && (
-              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-auto">
+            {showScheduling && selectedLawyer && <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-auto">
                 <div className="w-full max-w-5xl my-8 relative">
-                  <button 
-                    onClick={() => {
-                      setShowScheduling(false);
-                      setSelectedLawyer(null);
-                    }}
-                    className="absolute -top-2 -right-2 z-10 bg-background rounded-full p-2 shadow-lg hover:bg-muted transition-colors"
-                  >
+                  <button onClick={() => {
+                setShowScheduling(false);
+                setSelectedLawyer(null);
+              }} className="absolute -top-2 -right-2 z-10 bg-background rounded-full p-2 shadow-lg hover:bg-muted transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="18" y1="6" x2="6" y2="18"></line>
                       <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
                   </button>
                   
-                  <AppointmentScheduler
-                    lawyer={{
-                      id: selectedLawyer.id,
-                      name: selectedLawyer.name,
-                      profile_image: selectedLawyer.profile_image,
-                      specialization: selectedLawyer.specialization,
-                      experience: selectedLawyer.experience,
-                      location: selectedLawyer.location,
-                      bar_association: selectedLawyer.bar_association,
-                      consultation_type: selectedLawyer.consultation_type,
-                      university: selectedLawyer.university,
-                      price: selectedLawyer.price,
-                      status: selectedLawyer.status,
-                      // Location map props
-                      work_mode: selectedLawyer.work_mode,
-                      address_city: selectedLawyer.address_city,
-                      address_district: selectedLawyer.address_district,
-                      office_lat: selectedLawyer.office_lat,
-                      office_lng: selectedLawyer.office_lng,
-                      address_full: selectedLawyer.address_full,
-                    }}
-                    services={lawyerServices}
-                    availableDates={availableDates}
-                    timeSlots={timeSlots}
-                    isLoading={loadingSlots}
-                    onDateSelect={handleDateSelect}
-                    onMonthChange={handleMonthChange}
-                    onConfirmBooking={handleConfirmBooking}
-                    currentMonth={currentMonth}
-                  />
+                  <AppointmentScheduler lawyer={{
+                id: selectedLawyer.id,
+                name: selectedLawyer.name,
+                profile_image: selectedLawyer.profile_image,
+                specialization: selectedLawyer.specialization,
+                experience: selectedLawyer.experience,
+                location: selectedLawyer.location,
+                bar_association: selectedLawyer.bar_association,
+                consultation_type: selectedLawyer.consultation_type,
+                university: selectedLawyer.university,
+                price: selectedLawyer.price,
+                status: selectedLawyer.status,
+                // Location map props
+                work_mode: selectedLawyer.work_mode,
+                address_city: selectedLawyer.address_city,
+                address_district: selectedLawyer.address_district,
+                office_lat: selectedLawyer.office_lat,
+                office_lng: selectedLawyer.office_lng,
+                address_full: selectedLawyer.address_full
+              }} services={lawyerServices} availableDates={availableDates} timeSlots={timeSlots} isLoading={loadingSlots} onDateSelect={handleDateSelect} onMonthChange={handleMonthChange} onConfirmBooking={handleConfirmBooking} currentMonth={currentMonth} />
                 </div>
-              </div>
-            )}
+              </div>}
 
             {/* Location Map Modal */}
-            {mapModalLawyer && mapModalLawyer.office_lat && mapModalLawyer.office_lng && (
-              <Suspense fallback={null}>
-                <LocationMapModal
-                  isOpen={!!mapModalLawyer}
-                  onClose={() => setMapModalLawyer(null)}
-                  lawyerName={mapModalLawyer.name}
-                  officeLat={mapModalLawyer.office_lat}
-                  officeLng={mapModalLawyer.office_lng}
-                  addressText={mapModalLawyer.address_full || mapModalLawyer.location}
-                />
-              </Suspense>
-            )}
+            {mapModalLawyer && mapModalLawyer.office_lat && mapModalLawyer.office_lng && <Suspense fallback={null}>
+                <LocationMapModal isOpen={!!mapModalLawyer} onClose={() => setMapModalLawyer(null)} lawyerName={mapModalLawyer.name} officeLat={mapModalLawyer.office_lat} officeLng={mapModalLawyer.office_lng} addressText={mapModalLawyer.address_full || mapModalLawyer.location} />
+              </Suspense>}
           </div>
           <Footer />
         </div>
       </MeshGradientBackground>
-    </TooltipProvider>
-  );
+    </TooltipProvider>;
 };
-
 export default LawyerSearch;
