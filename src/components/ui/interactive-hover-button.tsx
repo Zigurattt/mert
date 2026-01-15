@@ -15,20 +15,15 @@ const InteractiveHoverButton = React.forwardRef<
     <button
       ref={ref}
       className={cn(
-        "group relative w-44 cursor-pointer overflow-hidden rounded-lg bg-black p-3 text-center font-semibold text-white shadow-md hover:shadow-lg transition-all duration-150",
+        "group relative w-44 cursor-pointer overflow-hidden rounded-lg bg-black p-3 text-center font-semibold text-white shadow-md hover:shadow-lg hover:bg-white hover:text-black transition-all duration-150",
         className,
       )}
       {...props}
     >
-      <span className="inline-block translate-x-1 transition-all duration-150 group-hover:translate-x-12 group-hover:opacity-0 text-sm flex items-center justify-center gap-2">
+      <span className="flex items-center justify-center gap-2 text-sm">
         <Search className="h-4 w-4" />
         {text}
       </span>
-      <div className="absolute top-0 z-10 flex h-full w-full translate-x-12 items-center justify-center gap-2 text-black opacity-0 transition-all duration-150 group-hover:-translate-x-1 group-hover:opacity-100">
-        <Search className="h-4 w-4" />
-        <span className="text-sm font-semibold">{text}</span>
-      </div>
-      <div className="absolute left-[10%] top-[45%] h-2 w-2 scale-[1] rounded-lg bg-white transition-all duration-150 group-hover:left-[0%] group-hover:top-[0%] group-hover:h-full group-hover:w-full group-hover:scale-[1.8] group-hover:bg-white"></div>
     </button>
   );
 });
