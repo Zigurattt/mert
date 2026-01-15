@@ -962,25 +962,14 @@ const LawyerSearch: React.FC = () => {
                   </div>}
 
                 {/* Price Range & Actions */}
-                <div className="flex flex-col md:flex-row gap-4 items-end border-t pt-4">
-                  <div className="flex-1">
-                    <Label className="mb-2 block">Fiyat Aralığı (TL)</Label>
-                    <div className="flex gap-2 items-center">
-                      <Input type="number" placeholder="Min" value={minPrice} onChange={e => setMinPrice(e.target.value)} min="0" />
-                      <span className="text-muted-foreground">-</span>
-                      <Input type="number" placeholder="Max" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} min="0" />
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button onClick={filterLawyers} className="px-8">
-                      <Filter className="h-4 w-4 mr-2" />
-                      Filtrele
-                    </Button>
-                    {(minPrice || maxPrice || selectedSpecialization !== 'all' || selectedLocation !== 'all' || isMonetary !== null) && <Button variant="outline" onClick={clearFilters}>
-                        Temizle
-                      </Button>}
-                  </div>
+                <div className="flex gap-2 border-t pt-4">
+                  <Button onClick={filterLawyers} className="px-8">
+                    <Filter className="h-4 w-4 mr-2" />
+                    Filtrele
+                  </Button>
+                  {(selectedSpecialization !== 'all' || selectedLocation !== 'all' || isMonetary !== null) && <Button variant="outline" onClick={clearFilters}>
+                      Temizle
+                    </Button>}
                 </div>
 
                 {/* Advisory Text */}
