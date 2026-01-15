@@ -28,6 +28,7 @@ import ClientQuestionsForm from '@/components/ClientQuestionsForm';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 
 // Lazy load LocationMapModal
 const LocationMapModal = lazy(() => import('@/components/LocationMapModal'));
@@ -962,11 +963,8 @@ const LawyerSearch: React.FC = () => {
                   </div>}
 
                 {/* Price Range & Actions */}
-                <div className="flex gap-2 border-t pt-4">
-                  <Button onClick={filterLawyers} className="px-8">
-                    <Filter className="h-4 w-4 mr-2" />
-                    Filtrele
-                  </Button>
+                <div className="flex justify-center gap-2 border-t pt-4">
+                  <InteractiveHoverButton text="Avukat Ara" onClick={filterLawyers} />
                   {(selectedSpecialization !== 'all' || selectedLocation !== 'all' || isMonetary !== null) && <Button variant="outline" onClick={clearFilters}>
                       Temizle
                     </Button>}
