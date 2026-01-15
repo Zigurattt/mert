@@ -894,16 +894,9 @@ const LawyerSearch: React.FC = () => {
                 <Collapsible>
                   <CollapsibleTrigger asChild>
                     <Button variant="outline" className="w-full justify-between">
-                      <span className="flex items-center gap-2">Hizmet Kapsamını Etkileyen Faktörler (Opsiyonel)<Scale className="h-4 w-4" />
-                        Fiyatı Etkileyen Faktörler (Opsiyonel)
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <Info className="h-3 w-3 text-muted-foreground" />
-                          </TooltipTrigger>
-                          <TooltipContent className="max-w-xs">
-                            <p>Dosyanıza uygun faktörleri seçerek fiyat hesaplamasına dahil edebilirsiniz.</p>
-                          </TooltipContent>
-                        </Tooltip>
+                      <span className="flex items-center gap-2">
+                        <Scale className="h-4 w-4" />
+                        Hizmet Kapsamını Etkileyen Faktörler
                       </span>
                       <ChevronDown className="h-4 w-4" />
                     </Button>
