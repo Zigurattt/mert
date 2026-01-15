@@ -166,7 +166,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
             <div className="space-y-4">
               <h3 className="font-semibold flex items-center gap-2">
                 <Calculator className="h-4 w-4 text-primary" />
-                Hizmetler ve Fiyat Aralıkları
+                Tahmini Hizmet Bedelleri Aralıkları
               </h3>
 
               {loading ? (
