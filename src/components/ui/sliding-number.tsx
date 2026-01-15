@@ -11,9 +11,9 @@ import useMeasure from 'react-use-measure';
 
 const TRANSITION = {
   type: 'spring',
-  stiffness: 280,
-  damping: 18,
-  mass: 0.3,
+  stiffness: 200,
+  damping: 25,
+  mass: 0.5,
 };
 
 function Digit({ value, place }: { value: number; place: number }) {
@@ -26,16 +26,16 @@ function Digit({ value, place }: { value: number; place: number }) {
   }, [animatedValue, valueRoundedToPlace]);
 
   return (
-    <div className='relative w-[1ch] tabular-nums'>
+    <span className='relative inline-block w-[1ch] h-[1.2em] overflow-hidden tabular-nums'>
       <span className='invisible'>0</span>
       {Array.from({ length: 10 }, (_, i) => (
-        <Number key={i} mv={animatedValue} number={i} />
+        <NumberItem key={i} mv={animatedValue} number={i} />
       ))}
-    </div>
+    </span>
   );
 }
 
-function Number({ mv, number }: { mv: MotionValue; number: number }) {
+function NumberItem({ mv, number }: { mv: MotionValue; number: number }) {
   const uniqueId = useId();
   const [ref, bounds] = useMeasure();
 
@@ -52,7 +52,6 @@ function Number({ mv, number }: { mv: MotionValue; number: number }) {
     return memo;
   });
 
-  // don't render the animated number until we know the height
   if (!bounds.height) {
     return (
       <span ref={ref} className='invisible absolute'>
@@ -95,7 +94,7 @@ export function SlidingNumber({
   );
 
   return (
-    <span className='flex items-center'>
+    <span className='inline-flex items-center'>
       {value < 0 && '-'}
       {integerDigits.map((_, index) => (
         <Digit key={index} value={integerValue} place={integerPlaces[index]} />

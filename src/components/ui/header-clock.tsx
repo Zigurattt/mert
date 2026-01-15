@@ -30,7 +30,6 @@ export function HeaderClock() {
   const { language } = useLanguage();
   const [hours, setHours] = useState(0);
   const [minutes, setMinutes] = useState(0);
-  const [seconds, setSeconds] = useState(0);
 
   const timezone = COUNTRY_TIMEZONES[language] || COUNTRY_TIMEZONES.tr;
 
@@ -42,7 +41,6 @@ export function HeaderClock() {
       
       setHours(localTime.getHours());
       setMinutes(localTime.getMinutes());
-      setSeconds(localTime.getSeconds());
     };
 
     updateTime();
@@ -51,13 +49,11 @@ export function HeaderClock() {
   }, [timezone.offset]);
 
   return (
-    <div className="flex items-center gap-1 text-sm font-medium text-foreground tabular-nums">
-      <span className="text-xs text-muted-foreground mr-1">{timezone.label}</span>
+    <div className="inline-flex items-center gap-0.5 text-xs font-medium text-foreground tabular-nums whitespace-nowrap">
+      <span className="text-[10px] text-muted-foreground mr-1">{timezone.label}</span>
       <SlidingNumber value={hours} padStart />
-      <span className="animate-pulse">:</span>
+      <span className="opacity-70">:</span>
       <SlidingNumber value={minutes} padStart />
-      <span className="animate-pulse">:</span>
-      <SlidingNumber value={seconds} padStart />
     </div>
   );
 }
