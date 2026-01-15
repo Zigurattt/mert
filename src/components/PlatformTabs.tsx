@@ -113,31 +113,31 @@ const PlatformTabs = () => {
   ];
 
   return (
-    <section className="relative py-20 px-4 bg-card/50">
+    <section className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4 bg-card/50">
       <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-4">
+        <div className="text-center mb-6 sm:mb-8 md:mb-12">
+          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-2 sm:mb-4 px-2">
             {t('platform.title')}
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
             {t('platform.subtitle')}
           </p>
         </div>
 
         <Tabs defaultValue="lawyers" className="w-full">
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8 bg-secondary border border-border">
-            <TabsTrigger value="lawyers" className="data-[state=active]:bg-background">{t('platform.forLawyers')}</TabsTrigger>
-            <TabsTrigger value="clients" className="data-[state=active]:bg-background">{t('platform.forClients')}</TabsTrigger>
+          <TabsList className="grid w-full max-w-xs sm:max-w-md mx-auto grid-cols-2 mb-6 sm:mb-8 bg-secondary border border-border">
+            <TabsTrigger value="lawyers" className="data-[state=active]:bg-background text-xs sm:text-sm">{t('platform.forLawyers')}</TabsTrigger>
+            <TabsTrigger value="clients" className="data-[state=active]:bg-background text-xs sm:text-sm">{t('platform.forClients')}</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="lawyers" className="space-y-6">
-            <div className="flex w-full flex-col items-center justify-center space-y-8">
+          <TabsContent value="lawyers" className="space-y-4 sm:space-y-6">
+            <div className="flex w-full flex-col items-center justify-center space-y-4 sm:space-y-8">
               <ExpandingCards items={lawyerFeatures} defaultActiveIndex={0} />
             </div>
           </TabsContent>
           
-          <TabsContent value="clients" className="space-y-6">
-            <div className="flex w-full flex-col items-center justify-center space-y-8">
+          <TabsContent value="clients" className="space-y-4 sm:space-y-6">
+            <div className="flex w-full flex-col items-center justify-center space-y-4 sm:space-y-8">
               <ExpandingCards items={clientFeatures} defaultActiveIndex={0} />
             </div>
           </TabsContent>

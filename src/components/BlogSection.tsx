@@ -18,19 +18,19 @@ const BlogSection = () => {
   ];
 
   return (
-    <section className="relative py-20 px-4">
+    <section className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
       <div className="container mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-4">{t('blog.title')}</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{t('blog.subtitle')}</p>
+        <div className="text-center mb-8 sm:mb-12 md:mb-16">
+          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-foreground mb-2 sm:mb-4">{t('blog.title')}</h2>
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">{t('blog.subtitle')}</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8 max-w-6xl mx-auto">
           {articles.map((article) => (
             <ArticleCard key={article.id} headline={article.headline} excerpt={article.excerpt} cover={article.cover} tag={article.tag} readingTime={article.readingTime} writer={article.writer} publishedAt={article.publishedAt} clampLines={3} onClick={() => navigate(`/blog/${article.id}`)} />
           ))}
         </div>
-        <div className="text-center mt-12">
-          <Button variant="outline" size="lg" className="border-border text-foreground hover:bg-secondary" onClick={() => navigate('/blog')}>
+        <div className="text-center mt-8 sm:mt-10 md:mt-12">
+          <Button variant="outline" size="default" className="border-border text-foreground hover:bg-secondary text-sm sm:text-base" onClick={() => navigate('/blog')}>
             <span>{t('common.readAll')}</span>
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>

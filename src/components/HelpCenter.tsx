@@ -221,39 +221,40 @@ export const HelpCenter = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="text-center mb-8">
+      <div className="text-center mb-4 sm:mb-6 md:mb-8">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <Book className="h-8 w-8 text-primary" />
-          <h2 className="text-2xl font-bold">Yardım Merkezi</h2>
+          <Book className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+          <h2 className="text-xl sm:text-2xl font-bold">Yardım Merkezi</h2>
         </div>
-        <p className="text-muted-foreground">
+        <p className="text-sm sm:text-base text-muted-foreground">
           Sıkça sorulan sorular ve destek
         </p>
       </div>
 
       {/* Search */}
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-3 sm:p-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Sorunuzu arayın..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
+              className="pl-10 text-sm"
             />
           </div>
         </CardContent>
       </Card>
 
       {/* Category Filters */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
         <Button
           variant={selectedCategory === null ? "default" : "outline"}
           size="sm"
           onClick={() => setSelectedCategory(null)}
+          className="text-xs sm:text-sm h-8 sm:h-9"
         >
           Tümü
         </Button>
@@ -263,41 +264,41 @@ export const HelpCenter = () => {
             variant={selectedCategory === key ? "default" : "outline"}
             size="sm"
             onClick={() => setSelectedCategory(key)}
-            className="gap-2"
+            className="gap-1 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9"
           >
             {icon}
-            {label}
+            <span className="hidden xs:inline">{label}</span>
           </Button>
         ))}
       </div>
 
       {/* FAQ Accordion */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Sıkça Sorulan Sorular</CardTitle>
-          <CardDescription>
+        <CardHeader className="p-3 sm:p-4 md:p-6">
+          <CardTitle className="text-base sm:text-lg">Sıkça Sorulan Sorular</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">
             {filteredFAQ.length} soru bulundu
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-3 sm:p-4 md:p-6 pt-0">
           {filteredFAQ.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <Search className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>Aramanızla eşleşen soru bulunamadı.</p>
+            <div className="text-center py-6 sm:py-8 text-muted-foreground">
+              <Search className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
+              <p className="text-sm sm:text-base">Aramanızla eşleşen soru bulunamadı.</p>
             </div>
           ) : (
             <Accordion type="single" collapsible className="w-full">
               {filteredFAQ.map((item) => (
                 <AccordionItem key={item.id} value={item.id}>
-                  <AccordionTrigger className="text-left">
-                    <div className="flex items-start gap-3">
-                      <Badge variant="secondary" className="shrink-0 mt-0.5">
+                  <AccordionTrigger className="text-left text-sm sm:text-base py-3 sm:py-4">
+                    <div className="flex flex-col sm:flex-row items-start gap-2 sm:gap-3 pr-4">
+                      <Badge variant="secondary" className="shrink-0 text-xs">
                         {CATEGORY_LABELS[item.category]?.label || item.category}
                       </Badge>
-                      <span>{item.question}</span>
+                      <span className="text-left">{item.question}</span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground pl-[90px]">
+                  <AccordionContent className="text-muted-foreground text-xs sm:text-sm pl-0 sm:pl-[90px] pb-4">
                     {item.answer}
                   </AccordionContent>
                 </AccordionItem>
@@ -308,65 +309,65 @@ export const HelpCenter = () => {
       </Card>
 
       {/* Quick Links */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => window.open('/gizlilik-politikasi', '_blank')}>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <Shield className="h-5 w-5 text-primary" />
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 bg-primary/10 rounded-lg shrink-0">
+              <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
-            <div className="flex-1">
-              <h4 className="font-medium">Gizlilik Politikası</h4>
-              <p className="text-sm text-muted-foreground">KVKK uyumlu veri koruma</p>
+            <div className="flex-1 min-w-0">
+              <h4 className="font-medium text-sm sm:text-base truncate">Gizlilik Politikası</h4>
+              <p className="text-xs sm:text-sm text-muted-foreground truncate">KVKK uyumlu veri koruma</p>
             </div>
-            <ExternalLink className="h-4 w-4 text-muted-foreground" />
+            <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0" />
           </CardContent>
         </Card>
 
         <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => window.open('/kullanim-sartlari', '_blank')}>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <FileText className="h-5 w-5 text-primary" />
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 bg-primary/10 rounded-lg shrink-0">
+              <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
-            <div className="flex-1">
-              <h4 className="font-medium">Kullanım Şartları</h4>
-              <p className="text-sm text-muted-foreground">Platform kullanım kuralları</p>
+            <div className="flex-1 min-w-0">
+              <h4 className="font-medium text-sm sm:text-base truncate">Kullanım Şartları</h4>
+              <p className="text-xs sm:text-sm text-muted-foreground truncate">Platform kullanım kuralları</p>
             </div>
-            <ExternalLink className="h-4 w-4 text-muted-foreground" />
+            <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0" />
           </CardContent>
         </Card>
 
         <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => window.open('https://www.resmigazete.gov.tr/eskiler/2025/11/20251104-9-1.pdf', '_blank')}>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <Scale className="h-5 w-5 text-primary" />
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 bg-primary/10 rounded-lg shrink-0">
+              <Scale className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
-            <div className="flex-1">
-              <h4 className="font-medium">2025-2026 AAÜT</h4>
-              <p className="text-sm text-muted-foreground">Resmi Gazete</p>
+            <div className="flex-1 min-w-0">
+              <h4 className="font-medium text-sm sm:text-base truncate">2025-2026 AAÜT</h4>
+              <p className="text-xs sm:text-sm text-muted-foreground truncate">Resmi Gazete</p>
             </div>
-            <ExternalLink className="h-4 w-4 text-muted-foreground" />
+            <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0" />
           </CardContent>
         </Card>
       </div>
 
       {/* Support Request */}
       <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-primary/10 rounded-full">
-                <MessageSquare className="h-6 w-6 text-primary" />
+        <CardContent className="p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 bg-primary/10 rounded-full shrink-0">
+                <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold">Cevabınızı bulamadınız mı?</h3>
-                <p className="text-sm text-muted-foreground">
-                  Destek ekibimize ulaşın, size yardımcı olalım
+                <h3 className="font-semibold text-sm sm:text-base">Cevabınızı bulamadınız mı?</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                  Destek ekibimize ulaşın
                 </p>
               </div>
             </div>
             <Dialog open={supportDialogOpen} onOpenChange={setSupportDialogOpen}>
               <DialogTrigger asChild>
-                <Button>
+                <Button className="w-full sm:w-auto text-sm" size="sm">
                   <Send className="h-4 w-4 mr-2" />
                   Destek Talebi
                 </Button>
