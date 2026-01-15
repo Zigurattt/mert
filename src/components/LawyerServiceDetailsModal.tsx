@@ -1,95 +1,119 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Info, Briefcase, Calculator, AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { PRICE_MODIFIERS, calculateFinalPrice, calculateNispiFee, LEGAL_DISCLAIMER } from '@/constants/feeRules';
+import { supabase } from '@/integrations/supabase/client';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
-interface LawyerServiceItem {
+interface LawyerService {
   id: string;
-  lawyerId: string;
-  specialization: string;
-  subService: string;
+  service_name: string;
+  description: string | null;
   price: number;
-  feeType: string;
-  baseFee: number;
-  modifiers: string[];
-  description?: string;
+  duration: number | null;
+  is_active: boolean;
 }
 
 interface LawyerServiceDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   lawyerName: string;
-  services: LawyerServiceItem[];
+  lawyerId: string;
   consultationType: string;
   isMonetary: boolean | null;
   monetaryAmount: number;
   selectedModifierPercentages: Record<string, number>;
   extraPartyCount: number;
   clientImpactPercent: number;
+  onRequestAppointment: (service: LawyerService, estimatedPrice: number) => void;
 }
+
+// Min-Max faktör aralıkları (test için random değerler)
+const FACTOR_RANGES: Record<string, { min: number; max: number }> = {
+  'taraf_sayisi': { min: 0, max: 20 },
+  'cografi_zorluk': { min: 0, max: 25 },
+  'dosya_karmasikligi': { min: 0, max: 15 },
+  'delil_tespit': { min: 0, max: 15 },
+  'aciliyet': { min: 0, max: 15 },
+  'yargi_sureci': { min: 0, max: 25 },
+  'ekstra_surec': { min: 0, max: 20 },
+};
 
 const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   isOpen,
   onClose,
   lawyerName,
-  services,
+  lawyerId,
   consultationType,
   isMonetary,
   monetaryAmount,
   selectedModifierPercentages,
   extraPartyCount,
   clientImpactPercent,
+  onRequestAppointment,
 }) => {
-  // Calculate service price with all modifiers
-  const calculateServicePrice = (service: LawyerServiceItem): { minPrice: number; maxPrice: number } => {
-    const amount = monetaryAmount > 0 ? monetaryAmount : 0;
-    const isServiceNispi = service.feeType === 'NISPI' || (service.feeType === 'MAKTU_OR_NISPI' && isMonetary);
+  const [services, setServices] = useState<LawyerService[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedService, setSelectedService] = useState<string | null>(null);
 
-    // Min price = base fee only (no modifiers)
-    const minPrice = service.baseFee;
+  // Fetch lawyer services from database
+  useEffect(() => {
+    const fetchServices = async () => {
+      if (!isOpen || !lawyerId) return;
+      
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('lawyer_services')
+        .select('*')
+        .eq('lawyer_id', lawyerId)
+        .eq('is_active', true)
+        .order('price', { ascending: true });
 
-    // Max price = with all selected modifiers + service modifiers
-    const clientModifierIds = Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0);
-    let maxPrice = calculateFinalPrice(
-      service.baseFee,
-      service.feeType as any,
-      isMonetary || false,
-      amount,
-      [...service.modifiers, ...clientModifierIds],
-      extraPartyCount,
-      false
-    );
+      if (!error && data) {
+        setServices(data);
+      }
+      setLoading(false);
+    };
 
-    // Apply additional client question impact
-    if (clientImpactPercent > 0) {
-      maxPrice = Math.round(maxPrice * (1 + clientImpactPercent / 100));
-    }
+    fetchServices();
+  }, [isOpen, lawyerId]);
 
+  // Calculate price range for a service
+  const calculateServicePriceRange = (service: LawyerService): { minPrice: number; maxPrice: number } => {
+    const basePrice = service.price;
+    
+    // Min price = base fee only
+    const minPrice = basePrice;
+    
+    // Max price = base + all max factors
+    let maxModifier = 0;
+    Object.values(FACTOR_RANGES).forEach(range => {
+      maxModifier += range.max;
+    });
+    
+    const maxPrice = Math.round(basePrice * (1 + maxModifier / 100));
+    
     return { minPrice, maxPrice };
   };
 
   // Calculate estimated price with selected factors
-  const calculateEstimatedPrice = (service: LawyerServiceItem): number => {
-    const amount = monetaryAmount > 0 ? monetaryAmount : 0;
-    const clientModifierIds = Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0);
+  const calculateEstimatedPrice = (service: LawyerService): number => {
+    const basePrice = service.price;
     
-    let price = calculateFinalPrice(
-      service.baseFee,
-      service.feeType as any,
-      isMonetary || false,
-      amount,
-      [...service.modifiers, ...clientModifierIds],
-      extraPartyCount,
-      false
-    );
-
+    let totalModifier = 0;
+    Object.entries(selectedModifierPercentages).forEach(([modId, val]) => {
+      if (val > 0) totalModifier += val;
+    });
+    
     if (clientImpactPercent > 0) {
-      price = Math.round(price * (1 + clientImpactPercent / 100));
+      totalModifier += clientImpactPercent;
     }
 
-    return price;
+    return Math.round(basePrice * (1 + totalModifier / 100));
   };
 
   // Get total modifier percentage
@@ -106,6 +130,16 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
 
   const totalModifierPercent = getTotalModifierPercent();
   const hasSelectedModifiers = totalModifierPercent > 0;
+
+  const handleRequestAppointment = () => {
+    const service = services.find(s => s.id === selectedService);
+    if (service) {
+      const estimatedPrice = calculateEstimatedPrice(service);
+      onRequestAppointment(service, estimatedPrice);
+    }
+  };
+
+  const selectedServiceData = services.find(s => s.id === selectedService);
 
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
@@ -135,27 +169,58 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                 Hizmetler ve Fiyat Aralıkları
               </h3>
 
-              {services.length === 0 ? (
+              {loading ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                  <span className="ml-2 text-muted-foreground">Yükleniyor...</span>
+                </div>
+              ) : services.length === 0 ? (
                 <div className="p-4 text-center text-muted-foreground bg-muted/30 rounded-lg">
                   Bu avukat henüz hizmet tanımlamamış.
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {services.map((service, idx) => {
-                    const { minPrice, maxPrice } = calculateServicePrice(service);
+                <RadioGroup 
+                  value={selectedService || ''} 
+                  onValueChange={setSelectedService}
+                  className="space-y-3"
+                >
+                  {services.map((service) => {
+                    const { minPrice, maxPrice } = calculateServicePriceRange(service);
                     const estimatedPrice = calculateEstimatedPrice(service);
+                    const isSelected = selectedService === service.id;
 
                     return (
-                      <div key={idx} className="p-4 border rounded-lg bg-card space-y-3">
-                        {/* Service Name */}
+                      <div 
+                        key={service.id} 
+                        className={`p-4 border rounded-lg bg-card space-y-3 cursor-pointer transition-all ${
+                          isSelected ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/50'
+                        }`}
+                        onClick={() => setSelectedService(service.id)}
+                      >
+                        {/* Service Header */}
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="font-medium">{service.specialization}</p>
-                            <p className="text-sm text-muted-foreground">{service.subService}</p>
+                          <div className="flex items-start gap-3">
+                            <RadioGroupItem value={service.id} id={service.id} className="mt-1" />
+                            <div>
+                              <Label htmlFor={service.id} className="font-medium text-base cursor-pointer">
+                                {service.service_name}
+                              </Label>
+                              {service.description && (
+                                <p className="text-sm text-muted-foreground mt-1">{service.description}</p>
+                              )}
+                              {service.duration && (
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  Süre: ~{service.duration} dakika
+                                </p>
+                              )}
+                            </div>
                           </div>
-                          <Badge variant="outline" className="text-xs whitespace-nowrap">
-                            {service.feeType === 'MAKTU' ? 'Maktu' : service.feeType === 'NISPI' ? 'Nispi' : 'Maktu/Nispi'}
-                          </Badge>
+                          {isSelected && (
+                            <Badge className="bg-primary text-primary-foreground">
+                              <Check className="h-3 w-3 mr-1" />
+                              Seçili
+                            </Badge>
+                          )}
                         </div>
 
                         {/* Price Range */}
@@ -170,7 +235,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                         {hasSelectedModifiers && (
                           <div className="flex items-center justify-between p-3 bg-primary/10 border border-primary/30 rounded-lg">
                             <div className="flex items-center gap-1">
-                              <span className="text-sm font-medium">Tahmini Hizmet Bedeli</span>
+                              <span className="text-sm font-medium">Tahmini Avukatlık Hizmet Bedeli</span>
                               <Tooltip>
                                 <TooltipTrigger>
                                   <Info className="h-3.5 w-3.5 text-muted-foreground" />
@@ -185,21 +250,10 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                             </span>
                           </div>
                         )}
-
-                        {/* Lawyer's Modifiers */}
-                        {service.modifiers.length > 0 && (
-                          <div className="text-xs text-muted-foreground">
-                            <span className="font-medium">Avukatın eklediği faktörler: </span>
-                            {service.modifiers.map((modId, i) => {
-                              const mod = Object.values(PRICE_MODIFIERS).find(m => m.id === modId);
-                              return mod ? (i > 0 ? ', ' : '') + mod.label : '';
-                            })}
-                          </div>
-                        )}
                       </div>
                     );
                   })}
-                </div>
+                </RadioGroup>
               )}
             </div>
 
@@ -241,6 +295,18 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                 </span>
               </p>
             </div>
+
+            {/* Request Appointment Button */}
+            {selectedService && (
+              <Button 
+                onClick={handleRequestAppointment}
+                className="w-full gap-2"
+                size="lg"
+              >
+                <Calendar className="h-5 w-5" />
+                Randevu Talep Et
+              </Button>
+            )}
 
             {/* Legal Disclaimer */}
             <div className="text-xs text-muted-foreground p-3 bg-muted/30 rounded-lg">
