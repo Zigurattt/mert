@@ -275,3 +275,31 @@
 .animation-delay-600 {
   animation-delay: 600ms;
 }
+
+/* Mobile Dock Animation */
+@keyframes dock-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-4px);
+  }
+  40% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateY(-2px);
+  }
+  80% {
+    transform: translateY(0);
+  }
+}
+
+.animate-dock-bounce {
+  animation: dock-bounce 0.5s ease-out;
+}
+
+/* Mobile dock safe area padding */
+.pb-dock {
+  padding-bottom: 80px;
+}

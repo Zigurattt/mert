@@ -11,6 +11,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { MobileDock } from "@/components/ui/mobile-dock";
 
 import {
   Accordion,
@@ -316,7 +317,7 @@ const LegalNavbar = ({
           </div>
         </nav>
 
-        {/* Mobile Navigation */}
+        {/* Mobile Navigation - Top Bar */}
         <div className="block lg:hidden">
           <div className="flex items-center justify-between">
             <Link to={logo.url} className="flex items-center gap-2 group">
@@ -329,133 +330,122 @@ const LegalNavbar = ({
             <div className="flex items-center gap-2">
               <LanguageSelector variant="icon-only" />
               {showUserProfile && <NotificationBell />}
-              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                <SheetTrigger asChild>
-                  {showUserProfile ? (
-                    <button className="flex items-center justify-center w-10 h-10 rounded-full bg-card border border-border shadow-sm">
-                      <Avatar className="w-8 h-8">
-                        <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-                          {getUserInitials()}
-                        </AvatarFallback>
-                      </Avatar>
-                    </button>
-                  ) : (
-                    <Button variant="ghost" size="icon">
-                      <Menu className="size-5" />
-                    </Button>
-                  )}
-                </SheetTrigger>
-                <SheetContent className="overflow-y-auto bg-card border-border w-full max-w-xs">
-                  <SheetHeader>
-                    <SheetTitle>
-                      <Link to={logo.url} className="flex items-center gap-2" onClick={() => setSheetOpen(false)}>
-                        <Scale className="w-6 h-6 text-foreground" />
-                        <span className="text-lg font-normal text-foreground font-dm-serif tracking-wide">
-                          {logo.title}
-                        </span>
-                      </Link>
-                    </SheetTitle>
-                  </SheetHeader>
-
-                  <div className="my-6 flex flex-col gap-4">
-                    {/* User Profile Section - Only when logged in */}
-                    {showUserProfile && user && (
-                      <div className="flex items-center gap-3 p-4 bg-secondary/50 rounded-lg mb-2">
-                        <Avatar className="w-12 h-12 ring-2 ring-primary/20">
-                          <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
-                          <AvatarFallback className="bg-primary text-primary-foreground">
-                            {getUserInitials()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="font-medium text-foreground truncate">
-                            {user?.user_metadata?.name || "Kullanıcı"}
-                          </span>
-                          <span className="text-xs text-muted-foreground truncate">
-                            {user?.email}
-                          </span>
-                          <span className="text-xs text-primary mt-1">
-                            {isLawyer ? "Avukat" : "Müvekkil"}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Dashboard Navigation Items - Only when logged in */}
-                    {showUserProfile && user && (
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-2 mb-2">
-                          Panel Menüsü
-                        </p>
-                        {dashboardItems.map((item) => (
-                          <button
-                            key={item.action}
-                            onClick={() => handleDashboardAction(item.action)}
-                            className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
-                          >
-                            <div className="text-muted-foreground group-hover:text-primary transition-colors">
-                              {item.icon}
-                            </div>
-                            <span className="text-sm font-medium text-foreground">
-                              {item.title}
-                            </span>
-                          </button>
-                        ))}
-                        
-                        {/* Sign Out Button */}
-                        <button
-                          onClick={handleSignOut}
-                          className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-destructive/10 transition-colors group mt-2"
-                        >
-                          <LogOut className="size-5 text-destructive" />
-                          <span className="text-sm font-medium text-destructive">
-                            Çıkış Yap
-                          </span>
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Regular Menu - When not logged in */}
-                    {!showUserProfile && (
-                      <>
-                        <Accordion
-                          type="single"
-                          collapsible
-                          className="flex w-full flex-col gap-4"
-                        >
-                          {menu.map((item) => renderMobileMenuItem(item, () => setSheetOpen(false)))}
-                        </Accordion>
-                        <div className="border-t border-border py-4">
-                          <div className="grid grid-cols-2 justify-start">
-                            {mobileExtraLinks.map((link, idx) => (
-                              <Link
-                                key={idx}
-                                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                                to={link.url}
-                                onClick={() => setSheetOpen(false)}
-                              >
-                                {link.name}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-3">
-                          <Button asChild variant="outline" className="border-border text-foreground hover:bg-secondary">
-                            <Link to={auth.login.url} onClick={() => setSheetOpen(false)}>{auth.login.text}</Link>
-                          </Button>
-                          <Button asChild className="bg-foreground text-background hover:bg-foreground/90 font-medium">
-                            <Link to={auth.signup.url} onClick={() => setSheetOpen(false)}>{auth.signup.text}</Link>
-                          </Button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </SheetContent>
-              </Sheet>
             </div>
           </div>
         </div>
+
+        {/* Mobile Bottom Dock */}
+        <MobileDock onMenuClick={() => setSheetOpen(true)} />
+
+        {/* Mobile Sheet Menu */}
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+          <SheetContent className="overflow-y-auto bg-card border-border w-full max-w-xs">
+            <SheetHeader>
+              <SheetTitle>
+                <Link to={logo.url} className="flex items-center gap-2" onClick={() => setSheetOpen(false)}>
+                  <Scale className="w-6 h-6 text-foreground" />
+                  <span className="text-lg font-normal text-foreground font-dm-serif tracking-wide">
+                    {logo.title}
+                  </span>
+                </Link>
+              </SheetTitle>
+            </SheetHeader>
+
+            <div className="my-6 flex flex-col gap-4">
+              {/* User Profile Section - Only when logged in */}
+              {showUserProfile && user && (
+                <div className="flex items-center gap-3 p-4 bg-secondary/50 rounded-lg mb-2">
+                  <Avatar className="w-12 h-12 ring-2 ring-primary/20">
+                    <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.user_metadata?.name || user?.email}`} />
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                      {getUserInitials()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <span className="font-medium text-foreground truncate">
+                      {user?.user_metadata?.name || "Kullanıcı"}
+                    </span>
+                    <span className="text-xs text-muted-foreground truncate">
+                      {user?.email}
+                    </span>
+                    <span className="text-xs text-primary mt-1">
+                      {isLawyer ? "Avukat" : "Müvekkil"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Dashboard Navigation Items - Only when logged in */}
+              {showUserProfile && user && (
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-2 mb-2">
+                    Panel Menüsü
+                  </p>
+                  {dashboardItems.map((item) => (
+                    <button
+                      key={item.action}
+                      onClick={() => handleDashboardAction(item.action)}
+                      className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
+                    >
+                      <div className="text-muted-foreground group-hover:text-primary transition-colors">
+                        {item.icon}
+                      </div>
+                      <span className="text-sm font-medium text-foreground">
+                        {item.title}
+                      </span>
+                    </button>
+                  ))}
+                  
+                  {/* Sign Out Button */}
+                  <button
+                    onClick={handleSignOut}
+                    className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-destructive/10 transition-colors group mt-2"
+                  >
+                    <LogOut className="size-5 text-destructive" />
+                    <span className="text-sm font-medium text-destructive">
+                      Çıkış Yap
+                    </span>
+                  </button>
+                </div>
+              )}
+
+              {/* Regular Menu - When not logged in */}
+              {!showUserProfile && (
+                <>
+                  <Accordion
+                    type="single"
+                    collapsible
+                    className="flex w-full flex-col gap-4"
+                  >
+                    {menu.map((item) => renderMobileMenuItem(item, () => setSheetOpen(false)))}
+                  </Accordion>
+                  <div className="border-t border-border py-4">
+                    <div className="grid grid-cols-2 justify-start">
+                      {mobileExtraLinks.map((link, idx) => (
+                        <Link
+                          key={idx}
+                          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                          to={link.url}
+                          onClick={() => setSheetOpen(false)}
+                        >
+                          {link.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    <Button asChild variant="outline" className="border-border text-foreground hover:bg-secondary">
+                      <Link to={auth.login.url} onClick={() => setSheetOpen(false)}>{auth.login.text}</Link>
+                    </Button>
+                    <Button asChild className="bg-foreground text-background hover:bg-foreground/90 font-medium">
+                      <Link to={auth.signup.url} onClick={() => setSheetOpen(false)}>{auth.signup.text}</Link>
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </section>
   );
