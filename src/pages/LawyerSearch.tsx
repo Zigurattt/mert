@@ -865,7 +865,7 @@ const LawyerSearch: React.FC = () => {
   return (
     <TooltipProvider>
       <MeshGradientBackground className="min-h-screen">
-        <div className="min-h-screen bg-transparent flex flex-col">
+        <div className="min-h-screen bg-transparent flex flex-col pb-20 lg:pb-0">
           <Header />
           <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
             {/* Page Header */}
