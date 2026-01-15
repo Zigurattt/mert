@@ -8,6 +8,7 @@ import { PRICE_MODIFIERS, calculateFinalPrice, calculateNispiFee, LEGAL_DISCLAIM
 import { supabase } from '@/integrations/supabase/client';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface LawyerService {
   id: string;
@@ -59,28 +60,75 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   const [services, setServices] = useState<LawyerService[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedService, setSelectedService] = useState<string | null>(null);
+  const [lawyerSpecializations, setLawyerSpecializations] = useState<string[]>([]);
+  const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
 
-  // Fetch lawyer services from database
+  // Fetch lawyer services and specializations from database
   useEffect(() => {
-    const fetchServices = async () => {
+    const fetchData = async () => {
       if (!isOpen || !lawyerId) return;
       
       setLoading(true);
-      const { data, error } = await supabase
+      
+      // Fetch services
+      const { data: servicesData, error: servicesError } = await supabase
         .from('lawyer_services')
         .select('*')
         .eq('lawyer_id', lawyerId)
         .eq('is_active', true)
         .order('price', { ascending: true });
 
-      if (!error && data) {
-        setServices(data);
+      // Fetch lawyer's specialization
+      const { data: lawyerData, error: lawyerError } = await supabase
+        .from('lawyers')
+        .select('specialization')
+        .eq('id', lawyerId)
+        .single();
+
+      if (!servicesError && servicesData) {
+        setServices(servicesData);
+        
+        // Extract unique specializations from service names
+        const specs = new Set<string>();
+        if (lawyerData?.specialization) {
+          lawyerData.specialization.split(',').forEach((s: string) => specs.add(s.trim()));
+        }
+        // Also extract from service names
+        servicesData.forEach(service => {
+          const name = service.service_name.toLowerCase();
+          if (name.includes('ceza')) specs.add('Ceza Hukuku');
+          if (name.includes('medeni') || name.includes('aile') || name.includes('boşanma')) specs.add('Medeni Hukuk');
+          if (name.includes('iş') || name.includes('işçi') || name.includes('işveren')) specs.add('İş Hukuku');
+          if (name.includes('danışmanlık') || name.includes('hukuki')) specs.add('Hukuki Danışmanlık');
+          if (name.includes('ticaret') || name.includes('şirket')) specs.add('Ticaret Hukuku');
+          if (name.includes('gayrimenkul') || name.includes('tapu')) specs.add('Gayrimenkul Hukuku');
+          if (name.includes('icra') || name.includes('iflas')) specs.add('İcra ve İflas Hukuku');
+          if (name.includes('miras') || name.includes('veraset')) specs.add('Miras Hukuku');
+        });
+        setLawyerSpecializations(Array.from(specs));
       }
       setLoading(false);
     };
 
-    fetchServices();
+    fetchData();
   }, [isOpen, lawyerId]);
+
+  // Filter services based on selected specialization
+  const filteredServices = selectedSpecialization === 'all' 
+    ? services 
+    : services.filter(service => {
+        const name = service.service_name.toLowerCase();
+        const spec = selectedSpecialization.toLowerCase();
+        if (spec.includes('ceza')) return name.includes('ceza');
+        if (spec.includes('medeni')) return name.includes('medeni') || name.includes('aile') || name.includes('boşanma');
+        if (spec.includes('iş')) return name.includes('iş') || name.includes('işçi') || name.includes('işveren');
+        if (spec.includes('danışmanlık')) return name.includes('danışmanlık') || name.includes('hukuki');
+        if (spec.includes('ticaret')) return name.includes('ticaret') || name.includes('şirket');
+        if (spec.includes('gayrimenkul')) return name.includes('gayrimenkul') || name.includes('tapu');
+        if (spec.includes('icra')) return name.includes('icra') || name.includes('iflas');
+        if (spec.includes('miras')) return name.includes('miras') || name.includes('veraset');
+        return true;
+      });
 
   // Calculate price range for a service
   const calculateServicePriceRange = (service: LawyerService): { minPrice: number; maxPrice: number } => {
@@ -164,19 +212,39 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
 
             {/* Services List */}
             <div className="space-y-4">
-              <h3 className="font-semibold flex items-center gap-2">
-                <Calculator className="h-4 w-4 text-primary" />
-                Tahmini Hizmet Bedelleri Aralıkları
-              </h3>
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="font-semibold flex items-center gap-2">
+                  <Calculator className="h-4 w-4 text-primary" />
+                  Tahmini Hizmet Bedelleri Aralıkları
+                </h3>
+                
+                {lawyerSpecializations.length > 0 && (
+                  <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
+                    <SelectTrigger className="w-[200px] h-9 bg-background">
+                      <SelectValue placeholder="Uzmanlık Alanı Seç" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-background z-50">
+                      <SelectItem value="all">Tüm Hizmetler</SelectItem>
+                      {lawyerSpecializations.map((spec) => (
+                        <SelectItem key={spec} value={spec}>
+                          {spec}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
 
               {loading ? (
                 <div className="flex items-center justify-center py-8">
                   <Loader2 className="h-6 w-6 animate-spin text-primary" />
                   <span className="ml-2 text-muted-foreground">Yükleniyor...</span>
                 </div>
-              ) : services.length === 0 ? (
+              ) : filteredServices.length === 0 ? (
                 <div className="p-4 text-center text-muted-foreground bg-muted/30 rounded-lg">
-                  Bu avukat henüz hizmet tanımlamamış.
+                  {selectedSpecialization === 'all' 
+                    ? 'Bu avukat henüz hizmet tanımlamamış.'
+                    : 'Bu uzmanlık alanında hizmet bulunamadı.'}
                 </div>
               ) : (
                 <RadioGroup 
@@ -184,7 +252,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                   onValueChange={setSelectedService}
                   className="space-y-3"
                 >
-                  {services.map((service) => {
+                  {filteredServices.map((service) => {
                     const { minPrice, maxPrice } = calculateServicePriceRange(service);
                     const estimatedPrice = calculateEstimatedPrice(service);
                     const isSelected = selectedService === service.id;
