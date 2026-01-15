@@ -204,41 +204,41 @@ const ClientDashboard = () => {
     }
   };
   return <MeshGradientBackground className="min-h-screen">
-      <div className="min-h-screen bg-transparent flex flex-col">
+      <div className="min-h-screen bg-transparent flex flex-col pt-16 sm:pt-20">
         <Header />
         <div className="flex min-h-screen w-full">
           <ClientSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           <div className="flex-1 flex flex-col w-full min-w-0">
-            <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 flex-1 max-w-full">
+            <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
         {/* Dashboard Header */}
-        <div className="mb-6 md:mb-8 text-center md:text-left">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Müvekkil Paneli</h1>
-          <p className="text-sm sm:text-base text-muted-foreground">
+        <div className="mb-4 md:mb-8 text-center md:text-left">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">Müvekkil Paneli</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Hoş geldiniz, {mockData.profile.name}
           </p>
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-6 md:mb-8">
-          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
-            <CardContent className="p-3 sm:p-4 md:p-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
-                <Calendar className="w-5 h-5 text-primary flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Toplam Randevu</p>
-                  <p className="text-xl sm:text-2xl font-bold">{appointments.length}</p>
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 md:gap-4 mb-4 md:mb-8">
+          <Card className="hover:shadow-md transition-shadow">
+            <CardContent className="p-2 sm:p-3 md:p-4">
+              <div className="flex items-center gap-2 text-left">
+                <Calendar className="w-4 h-4 text-primary flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Randevu</p>
+                  <p className="text-base sm:text-lg md:text-xl font-bold">{appointments.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
-            <CardContent className="p-3 sm:p-4 md:p-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
-                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Tamamlanan</p>
-                  <p className="text-xl sm:text-2xl font-bold">
+          <Card className="hover:shadow-md transition-shadow">
+            <CardContent className="p-2 sm:p-3 md:p-4">
+              <div className="flex items-center gap-2 text-left">
+                <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Tamamlanan</p>
+                  <p className="text-base sm:text-lg md:text-xl font-bold">
                     {appointments.filter(a => a.status === "completed").length}
                   </p>
                 </div>
@@ -246,13 +246,13 @@ const ClientDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
-            <CardContent className="p-3 sm:p-4 md:p-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
-                <Clock className="w-5 h-5 text-blue-500 flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Yaklaşan</p>
-                  <p className="text-xl sm:text-2xl font-bold">
+          <Card className="hover:shadow-md transition-shadow">
+            <CardContent className="p-2 sm:p-3 md:p-4">
+              <div className="flex items-center gap-2 text-left">
+                <Clock className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Yaklaşan</p>
+                  <p className="text-base sm:text-lg md:text-xl font-bold">
                     {appointments.filter(a => a.status === "confirmed").length}
                   </p>
                 </div>
@@ -260,14 +260,14 @@ const ClientDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer" onClick={() => setActiveTab("payments")}>
-            <CardContent className="p-3 sm:p-4 md:p-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:space-x-2 text-center sm:text-left">
-                <Wallet className="w-5 h-5 text-primary flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Bakiyem</p>
-                  <p className="text-lg sm:text-2xl font-bold text-primary truncate">
-                    {clientBalance.toLocaleString('tr-TR')} TL
+          <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setActiveTab("payments")}>
+            <CardContent className="p-2 sm:p-3 md:p-4">
+              <div className="flex items-center gap-2 text-left">
+                <Wallet className="w-4 h-4 text-primary flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Bakiyem</p>
+                  <p className="text-sm sm:text-lg md:text-xl font-bold text-primary truncate">
+                    {clientBalance.toLocaleString('tr-TR')} ₺
                   </p>
                 </div>
               </div>
@@ -294,19 +294,19 @@ const ClientDashboard = () => {
             <TabsTrigger value="help" className="text-xs">Yardım</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="workflow" className="mt-6">
+          <TabsContent value="workflow" className="mt-4 md:mt-6">
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Scale className="h-5 w-5 text-slate-600" />
+              <CardHeader className="p-3 sm:p-4 md:p-6">
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <Scale className="h-4 w-4 sm:h-5 sm:w-5 text-slate-600" />
                   Dava İlerleyişi
                 </CardTitle>
-                <CardDescription>
-                  Davalarınızın iş akışı sürecini takip edin
+                <CardDescription className="text-xs sm:text-sm">
+                  Davalarınızın iş akışını takip edin
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                {appointments.length === 0 ? <div className="text-center py-8 text-muted-foreground">
+              <CardContent className="p-2 sm:p-4 md:p-6 pt-0">
+                {appointments.length === 0 ? <div className="text-center py-6 text-sm text-muted-foreground">
                     Henüz dava iş akışı bulunmamaktadır
                   </div> : <CaseWorkflowList appointments={appointments.map(apt => ({
                       ...apt,
@@ -316,75 +316,70 @@ const ClientDashboard = () => {
             </Card>
           </TabsContent>
 
-          <TabsContent value="case-listings" className="mt-6">
+          <TabsContent value="case-listings" className="mt-4 md:mt-6">
             <CaseListings userType="client" />
           </TabsContent>
 
-          <TabsContent value="caseListing" className="mt-6">
+          <TabsContent value="caseListing" className="mt-4 md:mt-6">
             <CaseListingForm />
           </TabsContent>
 
-          <TabsContent value="applications" className="mt-6">
+          <TabsContent value="applications" className="mt-4 md:mt-6">
             <CaseApplications />
           </TabsContent>
 
-          <TabsContent value="calendar" className="mt-6">
+          <TabsContent value="calendar" className="mt-4 md:mt-6">
             <ClientCalendar />
           </TabsContent>
 
-          <TabsContent value="messages" className="mt-6">
+          <TabsContent value="messages" className="mt-4 md:mt-6">
             {clientId && <ClientMessagesPanel clientId={clientId} clientName={clientName} />}
           </TabsContent>
 
-          <TabsContent value="notifications" className="mt-6">
+          <TabsContent value="notifications" className="mt-4 md:mt-6">
             <NotificationSystem />
           </TabsContent>
 
-          <TabsContent value="case-tracker" className="mt-6">
+          <TabsContent value="case-tracker" className="mt-4 md:mt-6">
             <CaseTracker />
           </TabsContent>
 
-          <TabsContent value="payments" className="mt-6">
+          <TabsContent value="payments" className="mt-4 md:mt-6">
             <ClientBalancePanel />
           </TabsContent>
 
-          <TabsContent value="search" className="mt-6">
-            <div className="space-y-6">
-              {/* Search Section */}
+          <TabsContent value="search" className="mt-4 md:mt-6">
+            <div className="space-y-4 md:space-y-6">
               <Card>
-                <CardHeader>
-                  <CardTitle>Avukat Arama & Randevu</CardTitle>
-                  <CardDescription>
-                    İhtiyacınıza uygun avukatı bulun ve hemen randevu alın
+                <CardHeader className="p-3 sm:p-4 md:p-6">
+                  <CardTitle className="text-base sm:text-lg">Avukat Ara</CardTitle>
+                  <CardDescription className="text-xs sm:text-sm">
+                    İhtiyacınıza uygun avukatı bulun
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-3 sm:p-4 md:p-6 pt-0">
                   <SearchForm />
-                  <div className="mt-6">
-                    <Button onClick={() => window.location.href = '/avukat-ara'} className="w-full">
-                      Gelişmiş Avukat Arama ve Randevu Alma
+                  <div className="mt-4">
+                    <Button onClick={() => window.location.href = '/avukat-ara'} className="w-full text-sm">
+                      Gelişmiş Arama
                     </Button>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Recent Searches */}
               <Card>
-                <CardHeader>
-                  <CardTitle>Son Aramalarım</CardTitle>
-                  <CardDescription>
-                    Daha önce aradığınız avukat türleri
-                  </CardDescription>
+                <CardHeader className="p-3 sm:p-4 md:p-6">
+                  <CardTitle className="text-base sm:text-lg">Son Aramalarım</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {mockData.recentSearches.map((search, index) => <div key={index} className="flex items-center justify-between p-3 bg-secondary rounded-lg">
-                        <div className="flex items-center space-x-3">
-                          <Search className="w-4 h-4 text-muted-foreground" />
-                          <span className="text-sm">{search}</span>
+                <CardContent className="p-3 sm:p-4 md:p-6 pt-0">
+                  <div className="space-y-2">
+                    {mockData.recentSearches.map((search, index) => <div key={index} className="flex items-center justify-between p-2 sm:p-3 bg-secondary rounded-lg">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <Search className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground flex-shrink-0" />
+                          <span className="text-xs sm:text-sm truncate">{search}</span>
                         </div>
-                        <Button variant="ghost" size="sm">
-                          Tekrar Ara
+                        <Button variant="ghost" size="sm" className="text-xs shrink-0">
+                          Ara
                         </Button>
                       </div>)}
                   </div>
@@ -393,7 +388,7 @@ const ClientDashboard = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="help" className="mt-6">
+          <TabsContent value="help" className="mt-4 md:mt-6">
             <HelpCenter />
           </TabsContent>
 
