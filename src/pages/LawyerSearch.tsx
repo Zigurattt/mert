@@ -33,6 +33,23 @@ import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button
 // Lazy load LocationMapModal
 const LocationMapModal = lazy(() => import('@/components/LocationMapModal'));
 import LawyerServiceDetailsModal from '@/components/LawyerServiceDetailsModal';
+import ConsultationFeePopup from '@/components/ConsultationFeePopup';
+import { format as formatDate } from 'date-fns';
+import { tr } from 'date-fns/locale';
+
+interface SelectedServiceInfo {
+  service: {
+    id: string;
+    service_name: string;
+    description: string | null;
+    price: number;
+    duration: number | null;
+    is_active: boolean;
+  };
+  estimatedPrice: number;
+  lawyer: Lawyer;
+}
+
 interface Lawyer {
   id: string;
   name: string;
@@ -219,6 +236,11 @@ const LawyerSearch: React.FC = () => {
 
   // Service details modal state
   const [serviceDetailsLawyer, setServiceDetailsLawyer] = useState<Lawyer | null>(null);
+
+  // Consultation fee popup state
+  const [selectedServiceInfo, setSelectedServiceInfo] = useState<SelectedServiceInfo | null>(null);
+  const [showConsultationFeePopup, setShowConsultationFeePopup] = useState(false);
+  const [consultationFeeLoading, setConsultationFeeLoading] = useState(false);
 
   // New filter states
   const [isMonetary, setIsMonetary] = useState<boolean | null>(null);
@@ -690,6 +712,116 @@ const LawyerSearch: React.FC = () => {
       [modifierId]: percentage
     }));
   };
+
+  // Handle service selection from modal
+  const handleServiceRequestAppointment = (
+    service: SelectedServiceInfo['service'],
+    estimatedPrice: number
+  ) => {
+    if (!serviceDetailsLawyer) return;
+    
+    setSelectedServiceInfo({
+      service,
+      estimatedPrice,
+      lawyer: serviceDetailsLawyer
+    });
+    setServiceDetailsLawyer(null);
+    setShowConsultationFeePopup(true);
+  };
+
+  // Handle consultation fee payment confirmation
+  const handleConsultationFeePayment = async () => {
+    if (!selectedServiceInfo || !user) {
+      toast({
+        title: "Hata",
+        description: "Lütfen giriş yapın.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setConsultationFeeLoading(true);
+
+    try {
+      // Get client ID
+      const { data: clientData } = await supabase
+        .from('clients')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!clientData) {
+        toast({
+          title: "Hata",
+          description: "Müvekkil bilgisi bulunamadı.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      const consultationFee = 500; // Ön görüşme katılım bedeli
+
+      // Create payment transaction (held in escrow)
+      const { error: paymentError } = await supabase
+        .from('payment_transactions')
+        .insert({
+          client_id: clientData.id,
+          amount: consultationFee,
+          transaction_type: 'deposit',
+          status: 'completed',
+          description: 'Ön görüşme katılım bedeli (emanet)',
+          metadata: {
+            type: 'consultation_fee',
+            lawyer_id: selectedServiceInfo.lawyer.id,
+            lawyer_name: selectedServiceInfo.lawyer.name,
+            service_name: selectedServiceInfo.service.service_name,
+            estimated_price: selectedServiceInfo.estimatedPrice,
+            held_in_escrow: true
+          }
+        });
+
+      if (paymentError) throw paymentError;
+
+      // Update client balance
+      setClientBalance(prev => prev + consultationFee);
+
+      // Create notification for the lawyer
+      const { data: lawyerData } = await supabase
+        .from('lawyers')
+        .select('user_id')
+        .eq('id', selectedServiceInfo.lawyer.id)
+        .single();
+
+      if (lawyerData) {
+        await supabase.from('notifications').insert({
+          user_id: lawyerData.user_id,
+          title: '🔔 Yeni Randevu Talebi',
+          message: `Yeni bir ön görüşme talebi aldınız. Hizmet: ${selectedServiceInfo.service.service_name}`,
+          type: 'appointment',
+          related_id: selectedServiceInfo.lawyer.id,
+          related_type: 'consultation_request'
+        });
+      }
+
+      toast({
+        title: "Başarılı",
+        description: `Ön görüşme katılım bedeli (${consultationFee.toLocaleString('tr-TR')} TL) ödendi. Randevu talebiniz avukata iletildi.`
+      });
+
+      setShowConsultationFeePopup(false);
+      setSelectedServiceInfo(null);
+    } catch (error) {
+      console.error('Error processing consultation fee:', error);
+      toast({
+        title: "Hata",
+        description: "Ödeme işlemi sırasında bir hata oluştu.",
+        variant: "destructive"
+      });
+    } finally {
+      setConsultationFeeLoading(false);
+    }
+  };
+
   const clearFilters = () => {
     setSearchTerm('');
     setSelectedSpecialization('all');
@@ -1143,13 +1275,33 @@ const LawyerSearch: React.FC = () => {
                 isOpen={!!serviceDetailsLawyer}
                 onClose={() => setServiceDetailsLawyer(null)}
                 lawyerName={serviceDetailsLawyer.name}
-                services={lawyerServicesMap[serviceDetailsLawyer.id] || []}
+                lawyerId={serviceDetailsLawyer.id}
                 consultationType={serviceDetailsLawyer.consultation_type}
                 isMonetary={isMonetary}
                 monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : clientCalculatedImpact.nispiAmount}
                 selectedModifierPercentages={selectedModifierPercentages}
                 extraPartyCount={extraPartyCount}
                 clientImpactPercent={clientCalculatedImpact.totalImpactPercent}
+                onRequestAppointment={handleServiceRequestAppointment}
+              />
+            )}
+
+            {/* Consultation Fee Popup */}
+            {showConsultationFeePopup && selectedServiceInfo && (
+              <ConsultationFeePopup
+                isOpen={showConsultationFeePopup}
+                onClose={() => {
+                  setShowConsultationFeePopup(false);
+                  setSelectedServiceInfo(null);
+                }}
+                onConfirmPayment={handleConsultationFeePayment}
+                lawyerName={selectedServiceInfo.lawyer.name}
+                serviceName={selectedServiceInfo.service.service_name}
+                servicePrice={selectedServiceInfo.estimatedPrice}
+                consultationFee={500}
+                appointmentDate={formatDate(new Date(), 'd MMMM yyyy', { locale: tr })}
+                appointmentTime="Avukat tarafından belirlenecek"
+                isLoading={consultationFeeLoading}
               />
             )}
           </div>
