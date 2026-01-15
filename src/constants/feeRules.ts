@@ -455,7 +455,7 @@ export const LEGAL_DISCLAIMER = `Bu platformda yer alan tüm ücretler, Türkiye
 
 export const RANDOM_ORDER_DISCLAIMER = `Platformumuzdaki avukatlar hiçbir şekilde bir sıralamaya göre değil, tamamen rastgele bir şekilde listelenmektedir. Bu sistem, serbest piyasa modeline ve Avukatlık Kanunu'nun reklam yasağına uygun olarak tüm avukatların eşit şekilde görünürlük elde etmesini sağlamaktadır.`;
 
-export const ADVISORY_TEXT = `Avukatlardan danışmanlık alarak size en uygun şekilde dava seçiminizi yapmanızı tavsiye ederiz. Bu bir tavsiyedir. Eğer davanızı tam bir şekilde biliyorsanız, doğrudan avukatlarımızdan hizmet alabilirsiniz.`;
+export const ADVISORY_TEXT = `Avukatlardan danışmanlık alarak hukuki durumunuza en uygun yolu değerlendirmenizi tavsiye ederiz. Bu bir bilgilendirme ve yönlendirme niteliğindedir. Hukuki hizmet alma kararı tamamen tarafınıza aittir.`;
 
 // AAÜT spesifik bilgilendirme metni
 export const AAUT_INFO_TEXT = `AAÜT 2025-2026 Hakkında:
