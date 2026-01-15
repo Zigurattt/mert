@@ -876,6 +876,10 @@ const LawyerSearch: React.FC = () => {
                         </div>
                       </div>}
                   </div>
+                  <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+                    <Info className="h-3 w-3" />
+                    Ücretlendirme türü, ilgili mevzuata ve avukatın değerlendirmesine göre değişebilir.
+                  </p>
 
                   {/* Show calculated AAÜT minimum for nispi */}
                   {calculatedMinFee && <div className="mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg flex items-center gap-2">
