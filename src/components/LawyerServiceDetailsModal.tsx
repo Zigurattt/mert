@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { PRICE_MODIFIERS, LEGAL_DISCLAIMER, CONSULTATION_FEES, COURT_BASE_FEES } from '@/constants/feeRules';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,6 +11,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format, addMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, isBefore, startOfDay, getDay } from 'date-fns';
 import { tr } from 'date-fns/locale';
+
+// Lazy load the map modal
+const LocationMapModal = lazy(() => import('./LocationMapModal'));
 
 interface LawyerService {
   id: string;
@@ -107,6 +110,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [step, setStep] = useState<'services' | 'calendar'>('services');
+  const [isMapOpen, setIsMapOpen] = useState(false);
 
   // Fetch lawyer data
   useEffect(() => {
@@ -290,15 +294,47 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
             {/* Left Sidebar - Lawyer Info */}
             <div className="w-full lg:w-80 bg-muted/30 p-6 border-b lg:border-b-0 lg:border-r flex-shrink-0">
               {lawyerInfo && (
-                <div className="space-y-4">
-                  {/* Lawyer Header */}
-                  <div className="flex items-center gap-3">
-                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
-                      {lawyerInfo.profile_image ? (
-                        <img src={lawyerInfo.profile_image} alt={lawyerInfo.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <User className="h-8 w-8 text-primary" />
-                      )}
+                <div className="space-y-5">
+                  {/* Lawyer Header with Verified Badge */}
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden ring-2 ring-primary/20">
+                        {lawyerInfo.profile_image ? (
+                          <img src={lawyerInfo.profile_image} alt={lawyerInfo.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="h-8 w-8 text-primary" />
+                        )}
+                      </div>
+                      {/* Verified Badge */}
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="absolute -end-1 -top-1 cursor-pointer">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width={20}
+                              height={20}
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                            >
+                              <path
+                                className="fill-foreground"
+                                d="M3.046 8.277A4.402 4.402 0 0 1 8.303 3.03a4.4 4.4 0 0 1 7.411 0 4.397 4.397 0 0 1 5.19 3.068c.207.713.23 1.466.067 2.19a4.4 4.4 0 0 1 0 7.415 4.403 4.403 0 0 1-3.06 5.187 4.398 4.398 0 0 1-2.186.072 4.398 4.398 0 0 1-7.422 0 4.398 4.398 0 0 1-5.257-5.248 4.4 4.4 0 0 1 0-7.437Z"
+                              />
+                              <path
+                                className="fill-background"
+                                d="M4.674 8.954a3.602 3.602 0 0 1 4.301-4.293 3.6 3.6 0 0 1 6.064 0 3.598 3.598 0 0 1 4.3 4.302 3.6 3.6 0 0 1 0 6.067 3.6 3.6 0 0 1-4.29 4.302 3.6 3.6 0 0 1-6.074 0 3.598 3.598 0 0 1-4.3-4.293 3.6 3.6 0 0 1 0-6.085Z"
+                              />
+                              <path
+                                className="fill-foreground"
+                                d="M15.707 9.293a1 1 0 0 1 0 1.414l-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 1 1 1.414-1.414L11 12.586l3.293-3.293a1 1 0 0 1 1.414 0Z"
+                              />
+                            </svg>
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-xs text-center">
+                          <p>Bu avukatın baro sicili ve hukuk fakültesi mezuniyeti doğrulanmıştır.</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </div>
                     <div>
                       <h3 className="font-semibold text-lg">{lawyerInfo.name}</h3>
@@ -307,12 +343,25 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                   </div>
 
                   {/* Lawyer Details */}
-                  <div className="space-y-3 text-sm">
+                  <div className="space-y-4 text-sm">
+                    {/* Location with Map Button */}
                     <div className="flex items-start gap-2">
                       <MapPin className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <div>
+                      <div className="flex-1">
                         <p className="font-medium">Konum</p>
-                        <p className="text-muted-foreground">{lawyerInfo.location}</p>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          {lawyerInfo.office_lat && lawyerInfo.office_lng ? (
+                            <button
+                              onClick={() => setIsMapOpen(true)}
+                              className="text-primary hover:underline cursor-pointer flex items-center gap-1.5 transition-colors text-left"
+                            >
+                              <span>{lawyerInfo.location}</span>
+                              <Navigation className="h-3.5 w-3.5 flex-shrink-0" />
+                            </button>
+                          ) : (
+                            <span className="text-muted-foreground">{lawyerInfo.location}</span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -332,13 +381,18 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </div>
                     </div>
 
+                    {/* Organized Specializations */}
                     <div className="flex items-start gap-2">
                       <Scale className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium">Uzmanlık Alanları</p>
-                        <div className="flex flex-wrap gap-1 mt-1">
+                      <div className="flex-1">
+                        <p className="font-medium mb-2">Uzmanlık Alanları</p>
+                        <div className="grid grid-cols-1 gap-1.5">
                           {lawyerSpecializations.map((spec) => (
-                            <Badge key={spec} variant="secondary" className="text-xs">
+                            <Badge 
+                              key={spec} 
+                              variant="secondary" 
+                              className="text-xs justify-start py-1.5 px-2.5 w-fit"
+                            >
                               {spec}
                             </Badge>
                           ))}
@@ -346,11 +400,23 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </div>
                     </div>
 
+                    {/* Consultation Type - Bigger Online */}
                     <div className="flex items-start gap-2">
                       <Video className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                       <div>
                         <p className="font-medium">Çalışma Modeli</p>
-                        <Badge variant="outline" className="mt-1">{lawyerInfo.consultation_type}</Badge>
+                        <Badge 
+                          variant={lawyerInfo.consultation_type?.toLowerCase().includes('online') ? 'default' : 'outline'} 
+                          className={`mt-1.5 ${
+                            lawyerInfo.consultation_type?.toLowerCase().includes('online') 
+                              ? 'bg-primary text-primary-foreground text-sm font-semibold px-3 py-1' 
+                              : ''
+                          }`}
+                        >
+                          {lawyerInfo.consultation_type?.toLowerCase().includes('online') 
+                            ? 'ONLINE' 
+                            : lawyerInfo.consultation_type}
+                        </Badge>
                       </div>
                     </div>
                   </div>
@@ -429,7 +495,14 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-start gap-3">
-                                <RadioGroupItem value={service.id} id={service.id} className="mt-1" />
+                                {/* Custom Radio Button with filled center and border gap */}
+                                <div className="mt-1 flex-shrink-0">
+                                  <RadioGroupItem 
+                                    value={service.id} 
+                                    id={service.id} 
+                                    className="h-5 w-5 border-2 border-primary data-[state=checked]:bg-transparent data-[state=checked]:border-primary [&>span]:data-[state=checked]:bg-primary [&>span]:data-[state=checked]:h-3 [&>span]:data-[state=checked]:w-3 [&>span]:data-[state=checked]:rounded-full" 
+                                  />
+                                </div>
                                 <div>
                                   <Label htmlFor={service.id} className="font-medium text-base cursor-pointer">
                                     {service.service_name}
@@ -624,6 +697,20 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
             </div>
           </div>
         </TooltipProvider>
+
+        {/* Location Map Modal */}
+        {lawyerInfo?.office_lat && lawyerInfo?.office_lng && (
+          <Suspense fallback={null}>
+            <LocationMapModal
+              isOpen={isMapOpen}
+              onClose={() => setIsMapOpen(false)}
+              lawyerName={lawyerInfo.name}
+              officeLat={lawyerInfo.office_lat}
+              officeLng={lawyerInfo.office_lng}
+              addressText={lawyerInfo.location}
+            />
+          </Suspense>
+        )}
       </DialogContent>
     </Dialog>
   );
