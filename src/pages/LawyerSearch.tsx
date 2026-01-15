@@ -32,6 +32,7 @@ import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button
 
 // Lazy load LocationMapModal
 const LocationMapModal = lazy(() => import('@/components/LocationMapModal'));
+import LawyerServiceDetailsModal from '@/components/LawyerServiceDetailsModal';
 interface Lawyer {
   id: string;
   name: string;
@@ -215,6 +216,9 @@ const LawyerSearch: React.FC = () => {
 
   // Location map modal state
   const [mapModalLawyer, setMapModalLawyer] = useState<Lawyer | null>(null);
+
+  // Service details modal state
+  const [serviceDetailsLawyer, setServiceDetailsLawyer] = useState<Lawyer | null>(null);
 
   // New filter states
   const [isMonetary, setIsMonetary] = useState<boolean | null>(null);
@@ -998,8 +1002,6 @@ const LawyerSearch: React.FC = () => {
                   </CardContent>
                 </Card> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredLawyers.map(lawyer => {
-                const lawyerServicesList = lawyerServicesMap[lawyer.id] || [];
-                const lowestPrice = lawyerServicesList.length > 0 ? Math.min(...lawyerServicesList.map(s => calculateServicePrice(s))) : lawyer.price;
                 return <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
                         <CardContent className="p-6 space-y-4">
                           {/* Lawyer Header */}
@@ -1030,6 +1032,12 @@ const LawyerSearch: React.FC = () => {
                                 {lawyer.status === 'available' ? 'Müsait' : 'Yoğun'}
                               </Badge>
                             </div>
+                          </div>
+
+                          {/* Work Mode - Moved to top */}
+                          <div className="flex items-center gap-2 mb-3 p-2 bg-muted/50 rounded-lg">
+                            {getConsultationIcon(lawyer.consultation_type)}
+                            <span className="text-sm font-medium">{lawyer.consultation_type}</span>
                           </div>
 
                           {/* Credentials */}
@@ -1063,70 +1071,16 @@ const LawyerSearch: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Services with Prices */}
-                          {lawyerServicesList.length > 0 && <div className="border-t pt-3">
-                              <button onClick={() => setExpandedLawyerId(expandedLawyerId === lawyer.id ? null : lawyer.id)} className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors">
-                                <div className="flex items-center gap-2">
-                                  <Briefcase className="h-4 w-4 text-muted-foreground" />
-                                  <span>Sunulan Hizmetler ({lawyerServicesList.length})</span>
-                                </div>
-                                {expandedLawyerId === lawyer.id ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                              </button>
-                              
-                              {expandedLawyerId === lawyer.id && <div className="mt-3 space-y-2 max-h-64 overflow-y-auto">
-                                  {lawyerServicesList.map((service, idx) => {
-                          const calculatedPrice = calculateServicePrice(service);
-                          return <div key={idx} className="p-3 rounded-lg bg-muted/50 space-y-2">
-                                        <div className="flex items-center justify-between">
-                                          <span className="text-sm text-muted-foreground flex-1 mr-2 line-clamp-1">
-                                            {service.specialization} - {service.subService}
-                                          </span>
-                                          <span className="font-semibold text-primary whitespace-nowrap">
-                                            {calculatedPrice.toLocaleString('tr-TR')} TL
-                                          </span>
-                                        </div>
-                                        
-                                        {/* Fee Type Badge */}
-                                        <div className="flex items-center justify-between">
-                                          <div className="flex items-center gap-2">
-                                            <Badge variant="outline" className="text-xs">
-                                              {service.feeType === 'MAKTU' ? 'Maktu' : service.feeType === 'NISPI' ? 'Nispi' : 'Maktu/Nispi'}
-                                            </Badge>
-                                            {service.modifiers.length > 0 && <span className="text-xs text-muted-foreground">
-                                                +{service.modifiers.length} faktör
-                                              </span>}
-                                          </div>
-                                          
-                                          {/* Price Explanation */}
-                                          <PriceExplanationDialog service={service} isMonetary={isMonetary || clientCalculatedImpact.nispiAmount > 0} monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : clientCalculatedImpact.nispiAmount} selectedModifiers={[...service.modifiers, ...Object.keys(selectedModifierPercentages).filter(k => selectedModifierPercentages[k] > 0)]} />
-                                        </div>
-                                      </div>;
-                        })}
-                                </div>}
-                            </div>}
 
-                          {/* Pricing & Consultation Type */}
+                          {/* Action Button */}
                           <div className="border-t pt-4">
-                            <div className="flex items-center justify-between mb-4">
-                              <div>
-                                <p className="text-sm font-medium">Başlangıç Fiyatı</p>
-                                <span className="text-xl font-bold text-primary">
-                                  {lowestPrice.toLocaleString('tr-TR')} TL
-                                </span>
-                              </div>
-                              <div className="text-right">
-                                <p className="text-sm font-medium mb-1">Çalışma Modeli</p>
-                                <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                                  {getConsultationIcon(lawyer.consultation_type)}
-                                  <span className="text-xs">{lawyer.consultation_type}</span>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Action Button */}
-                            <Button onClick={() => handleAppointmentClick(lawyer)} className="w-full" disabled={lawyer.status !== 'available'}>
-                              <Calendar className="h-4 w-4 mr-2" />
-                              Randevu Al
+                            <Button 
+                              onClick={() => setServiceDetailsLawyer(lawyer)} 
+                              className="w-full" 
+                              variant="default"
+                            >
+                              <Briefcase className="h-4 w-4 mr-2" />
+                              Hizmet Detaylarını Gör
                             </Button>
                           </div>
                         </CardContent>
@@ -1182,6 +1136,22 @@ const LawyerSearch: React.FC = () => {
             {mapModalLawyer && mapModalLawyer.office_lat && mapModalLawyer.office_lng && <Suspense fallback={null}>
                 <LocationMapModal isOpen={!!mapModalLawyer} onClose={() => setMapModalLawyer(null)} lawyerName={mapModalLawyer.name} officeLat={mapModalLawyer.office_lat} officeLng={mapModalLawyer.office_lng} addressText={mapModalLawyer.address_full || mapModalLawyer.location} />
               </Suspense>}
+
+            {/* Service Details Modal */}
+            {serviceDetailsLawyer && (
+              <LawyerServiceDetailsModal
+                isOpen={!!serviceDetailsLawyer}
+                onClose={() => setServiceDetailsLawyer(null)}
+                lawyerName={serviceDetailsLawyer.name}
+                services={lawyerServicesMap[serviceDetailsLawyer.id] || []}
+                consultationType={serviceDetailsLawyer.consultation_type}
+                isMonetary={isMonetary}
+                monetaryAmount={monetaryAmount ? parseInt(monetaryAmount) : clientCalculatedImpact.nispiAmount}
+                selectedModifierPercentages={selectedModifierPercentages}
+                extraPartyCount={extraPartyCount}
+                clientImpactPercent={clientCalculatedImpact.totalImpactPercent}
+              />
+            )}
           </div>
           <Footer />
         </div>
