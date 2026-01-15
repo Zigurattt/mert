@@ -17,6 +17,7 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'en', name: 'İngilizce', flag: '🇬🇧' },
   { code: 'de', name: 'Almanca', flag: '🇩🇪' },
   { code: 'fr', name: 'Fransızca', flag: '🇫🇷' },
+  { code: 'az', name: 'Azerice', flag: '🇦🇿' },
   { code: 'ar', name: 'Arapça', flag: '🇸🇦' },
   { code: 'ru', name: 'Rusça', flag: '🇷🇺' },
   { code: 'es', name: 'İspanyolca', flag: '🇪🇸' },
@@ -30,9 +31,7 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'bg', name: 'Bulgarca', flag: '🇧🇬' },
   { code: 'ro', name: 'Romence', flag: '🇷🇴' },
   { code: 'uk', name: 'Ukraynaca', flag: '🇺🇦' },
-  { code: 'fa', name: 'Farsça', flag: '🇮🇷' },
-  { code: 'ku', name: 'Kürtçe', flag: '🏳️' },
-  { code: 'az', name: 'Azerice', flag: '🇦🇿' }
+  { code: 'fa', name: 'Farsça', flag: '🇮🇷' }
 ];
 
 interface LanguageFilterProps {
