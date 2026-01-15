@@ -292,7 +292,7 @@ const LegalNavbar = ({
             <div className="flex items-center">
               <NavigationMenu>
                 <NavigationMenuList>
-                  {getFilteredMenu().filter(item => !item.requiresAuth || user).map((item) => renderMenuItem(item, getDashboardUrl))}
+                  {getFilteredMenu().filter(item => !item.requiresAuth || user).map((item) => renderMenuItem(item, { getDashboardUrl, user, navigate, toast }))}
                 </NavigationMenuList>
               </NavigationMenu>
             </div>
@@ -451,7 +451,16 @@ const LegalNavbar = ({
   );
 };
 
-const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
+type RenderMenuItemCtx = {
+  user: any;
+  navigate: any;
+  toast: any;
+  getDashboardUrl?: () => string;
+};
+
+const renderMenuItem = (item: MenuItem, ctx: RenderMenuItemCtx) => {
+  const { user, navigate, toast, getDashboardUrl } = ctx;
+
   if (item.items) {
     return (
       <NavigationMenuItem key={item.title}>
@@ -465,12 +474,15 @@ const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
             </div>
             <NavigationMenuLink>
               {item.items.map((subItem) => {
-                const { user } = useAuth();
                 const handleSubItemClick = (e: React.MouseEvent) => {
                   if (subItem.requiresAuth && !user) {
                     e.preventDefault();
-                    window.location.href = "/auth";
-                    return;
+                    toast({
+                      title: "Giriş yapmanız gerekiyor",
+                      description: "Bu sayfaya erişmek için lütfen giriş yapın veya üye olun.",
+                      variant: "destructive",
+                    });
+                    navigate("/giris-yap");
                   }
                 };
 
@@ -505,10 +517,6 @@ const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
     );
   }
 
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const { toast } = useToast();
-
   const handleClick = (e: React.MouseEvent) => {
     // Panel button auth check
     if (item.requiresAuth) {
@@ -528,6 +536,7 @@ const renderMenuItem = (item: MenuItem, getDashboardUrl?: () => string) => {
         return;
       }
     }
+
     if (item.url.startsWith('/#')) {
       return;
     } else if (item.url.startsWith('#')) {
