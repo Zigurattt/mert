@@ -48,6 +48,7 @@ interface SelectedServiceInfo {
   };
   estimatedPrice: number;
   lawyer: Lawyer;
+  selectedDate?: string;
 }
 
 interface Lawyer {
@@ -716,14 +717,16 @@ const LawyerSearch: React.FC = () => {
   // Handle service selection from modal
   const handleServiceRequestAppointment = (
     service: SelectedServiceInfo['service'],
-    estimatedPrice: number
+    estimatedPrice: number,
+    selectedDate?: string
   ) => {
     if (!serviceDetailsLawyer) return;
     
     setSelectedServiceInfo({
       service,
       estimatedPrice,
-      lawyer: serviceDetailsLawyer
+      lawyer: serviceDetailsLawyer,
+      selectedDate
     });
     setServiceDetailsLawyer(null);
     setShowConsultationFeePopup(true);
@@ -1299,7 +1302,9 @@ const LawyerSearch: React.FC = () => {
                 serviceName={selectedServiceInfo.service.service_name}
                 servicePrice={selectedServiceInfo.estimatedPrice}
                 consultationFee={500}
-                appointmentDate={formatDate(new Date(), 'd MMMM yyyy', { locale: tr })}
+                appointmentDate={selectedServiceInfo.selectedDate 
+                  ? formatDate(new Date(selectedServiceInfo.selectedDate), 'd MMMM yyyy, EEEE', { locale: tr })
+                  : 'Tarih seçilmedi'}
                 appointmentTime="Avukat tarafından belirlenecek"
                 isLoading={consultationFeeLoading}
               />
