@@ -317,7 +317,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-5xl max-h-[85vh] md:max-h-[90vh] overflow-hidden p-0 mx-4 md:mx-8 lg:mx-auto rounded-xl md:rounded-lg">
+      <DialogContent className="max-w-5xl max-h-[85vh] md:max-h-[90vh] overflow-hidden p-0 rounded-xl md:rounded-lg">
         <TooltipProvider>
           <div className="flex flex-col lg:flex-row h-full max-h-[85vh] md:max-h-[90vh]">
             {/* Left Sidebar - Lawyer Info - NOT scrollable */}
