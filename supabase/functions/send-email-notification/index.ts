@@ -12,7 +12,7 @@ const corsHeaders = {
 interface EmailRequest {
   to: string;
   subject: string;
-  template: "appointment_reminder" | "appointment_reminder_24h" | "appointment_reminder_1h" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "appointment_cancelled" | "appointment_cancelled_lawyer" | "application_status" | "profile_approved" | "documents_uploaded" | "documents_verified" | "document_reminder" | "document_deadline" | "payment_deadline" | "case_expiring" | "profile_incomplete" | "new_message" | "new_application" | "action_required" | "deadline_warning" | "general";
+  template: "appointment_reminder" | "appointment_reminder_24h" | "appointment_reminder_1h" | "appointment_request" | "appointment_confirmed" | "appointment_confirmed_lawyer" | "appointment_cancelled" | "appointment_cancelled_lawyer" | "application_status" | "profile_approved" | "documents_uploaded" | "documents_verified" | "document_reminder" | "document_deadline" | "payment_deadline" | "case_expiring" | "profile_incomplete" | "new_message" | "new_application" | "action_required" | "deadline_warning" | "consultation_fee_paid" | "general";
   data: any;
 }
 
@@ -513,6 +513,33 @@ const getEmailTemplate = (template: string, data: any) => {
               ${data.warningMessage}
             </p>
             <a href="${data.dashboardUrl}" class="button" style="background: #dc2626;">Hemen İşlem Yap</a>
+            <div class="footer">
+              <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
+            </div>
+          </div>
+        </div>
+      `;
+    case "consultation_fee_paid":
+      return `
+        ${baseStyle}
+        <div class="container">
+          <div class="header" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">
+            <h1>✅ Ön Görüşme Bedeli Ödendi</h1>
+          </div>
+          <div class="content">
+            <p>Sayın <strong>${data.recipientName}</strong>,</p>
+            <p>${data.userType === 'client' ? 'Ön görüşme katılım bedeliniz başarıyla ödendi.' : 'Yeni bir ön görüşme talebi aldınız.'}</p>
+            <div class="info-box" style="border-left: 4px solid #22c55e; background: #f0fdf4;">
+              <p><strong>${data.userType === 'client' ? '👨‍⚖️ Avukat' : '👤 Müvekkil'}:</strong> ${data.otherPartyName}</p>
+              <p><strong>📋 Hizmet:</strong> ${data.serviceName}</p>
+              <p><strong>📅 Randevu Tarihi:</strong> ${data.appointmentDate}</p>
+              <p><strong>💰 Ön Görüşme Bedeli:</strong> ${data.consultationFee} TL</p>
+              <p><strong>💵 Tahmini Hizmet Bedeli:</strong> ${data.estimatedPrice} TL</p>
+            </div>
+            ${data.userType === 'client' 
+              ? '<p>Randevunuz avukata iletildi. Avukat onayı bekleniyor.</p>' 
+              : '<p>Lütfen randevu talebini inceleyip onaylayın veya reddedin.</p>'}
+            <a href="${data.dashboardUrl}" class="button" style="background: #22c55e;">Panele Git</a>
             <div class="footer">
               <p>AvukatımDan - Türkiye'nin Dijital Avukat Ağı</p>
             </div>

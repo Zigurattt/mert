@@ -47,6 +47,9 @@ interface SelectedServiceInfo {
     is_active: boolean;
   };
   estimatedPrice: number;
+  servicePriceMin: number;
+  servicePriceMax: number;
+  consultationFee: number;
   lawyer: Lawyer;
   selectedDate?: string;
 }
@@ -718,13 +721,19 @@ const LawyerSearch: React.FC = () => {
   const handleServiceRequestAppointment = (
     service: SelectedServiceInfo['service'],
     estimatedPrice: number,
-    selectedDate?: string
+    selectedDate?: string,
+    servicePriceMin?: number,
+    servicePriceMax?: number,
+    consultationFee?: number
   ) => {
     if (!serviceDetailsLawyer) return;
     
     setSelectedServiceInfo({
       service,
       estimatedPrice,
+      servicePriceMin: servicePriceMin || service.price,
+      servicePriceMax: servicePriceMax || service.price * 2,
+      consultationFee: consultationFee || 500,
       lawyer: serviceDetailsLawyer,
       selectedDate
     });
@@ -1301,7 +1310,9 @@ const LawyerSearch: React.FC = () => {
                 lawyerName={selectedServiceInfo.lawyer.name}
                 serviceName={selectedServiceInfo.service.service_name}
                 servicePrice={selectedServiceInfo.estimatedPrice}
-                consultationFee={500}
+                servicePriceMin={selectedServiceInfo.servicePriceMin}
+                servicePriceMax={selectedServiceInfo.servicePriceMax}
+                consultationFee={selectedServiceInfo.consultationFee}
                 appointmentDate={selectedServiceInfo.selectedDate 
                   ? formatDate(new Date(selectedServiceInfo.selectedDate), 'd MMMM yyyy, EEEE', { locale: tr })
                   : 'Tarih seçilmedi'}

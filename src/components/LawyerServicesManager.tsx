@@ -21,6 +21,7 @@ import { SPECIALIZATION_QUESTIONS, GENERAL_QUESTIONS, AAUT_SPECIALIZATION_NOTES 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import ConsultationFeeSettings from './ConsultationFeeSettings';
 
 interface LawyerService {
   id: string;
@@ -1131,6 +1132,13 @@ const LawyerServicesManager: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Ön Görüşme Katılım Bedeli Ayarları */}
+      {services.length > 0 && (
+        <ConsultationFeeSettings 
+          lawyerServices={services.map(s => ({ id: s.id, service_name: s.service_name, price: s.price }))}
+        />
+      )}
     </TooltipProvider>
   );
 };
