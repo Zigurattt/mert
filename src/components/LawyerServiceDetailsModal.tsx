@@ -382,10 +382,10 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                         {lawyerInfo.office_lat && lawyerInfo.office_lng ? (
                           <button
                             onClick={() => setIsMapOpen(true)}
-                            className="flex items-center gap-1 text-foreground underline underline-offset-2 decoration-muted-foreground/50 hover:decoration-foreground cursor-pointer text-left truncate text-[10px] md:text-sm transition-colors"
+                            className="group flex items-center gap-1 text-foreground underline underline-offset-2 decoration-muted-foreground/50 hover:decoration-foreground cursor-pointer text-left truncate text-[10px] md:text-sm transition-colors"
                           >
                             <span className="truncate">{lawyerInfo.location}</span>
-                            <MapIcon className="h-3 w-3 md:h-4 md:w-4 text-foreground flex-shrink-0" />
+                            <MapIcon className="h-3 w-3 md:h-4 md:w-4 text-foreground flex-shrink-0 transition-all duration-200 group-hover:scale-125 group-hover:text-primary" />
                           </button>
                         ) : (
                           <span className="text-muted-foreground truncate block text-[10px] md:text-sm">{lawyerInfo.location}</span>
