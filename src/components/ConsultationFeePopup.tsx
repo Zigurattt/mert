@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Info, AlertCircle, Wallet, Shield, Calendar, CreditCard, CheckCircle, User } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { Checkbox } from '@/components/ui/checkbox';
+import PhoneVerificationPopup from './PhoneVerificationPopup';
 
 interface ConsultationFeePopupProps {
   isOpen: boolean;
@@ -20,6 +22,8 @@ interface ConsultationFeePopupProps {
   isLoading?: boolean;
 }
 
+type Step = 'details' | 'confirmation' | 'phone_verification' | 'payment';
+
 const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
   isOpen,
   onClose,
@@ -34,78 +38,140 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
   appointmentTime,
   isLoading = false,
 }) => {
-  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [currentStep, setCurrentStep] = useState<Step>('details');
+  const [isAgreed, setIsAgreed] = useState(false);
 
   const handlePaymentClick = () => {
-    setShowConfirmation(true);
+    setCurrentStep('confirmation');
   };
 
-  const handleConfirmPayment = () => {
-    setShowConfirmation(false);
+  const handleConfirmAndProceed = () => {
+    if (isAgreed) {
+      setCurrentStep('phone_verification');
+    }
+  };
+
+  const handlePhoneVerified = () => {
+    setCurrentStep('payment');
+    // Proceed to actual payment
     onConfirmPayment();
   };
 
   const handleClose = () => {
-    setShowConfirmation(false);
+    setCurrentStep('details');
+    setIsAgreed(false);
     onClose();
   };
 
-  // Confirmation popup
-  if (showConfirmation) {
+  // Phone verification step
+  if (currentStep === 'phone_verification') {
     return (
-      <Dialog open={showConfirmation} onOpenChange={() => setShowConfirmation(false)}>
+      <PhoneVerificationPopup
+        isOpen={true}
+        onClose={() => setCurrentStep('confirmation')}
+        onVerified={handlePhoneVerified}
+        phoneNumber=""
+      />
+    );
+  }
+
+  // Final confirmation popup with checkbox
+  if (currentStep === 'confirmation') {
+    return (
+      <Dialog open={true} onOpenChange={() => setCurrentStep('details')}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
               <AlertCircle className="h-5 w-5 text-amber-500" />
-              Ödeme Onayı
+              Ön Görüşme Katılım Bedeli
             </DialogTitle>
-            <DialogDescription>
-              Ön görüşme katılım bedelini ödemeden önce lütfen dikkatle okuyun.
-            </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-3">
-            <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-              <p className="text-sm text-amber-800 dark:text-amber-200 font-medium mb-2">
-                ⚠️ Önemli Bilgilendirme
+            {/* Fee Amount - Dynamic */}
+            <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg text-center">
+              <p className="text-4xl font-bold text-primary">{consultationFee.toLocaleString('tr-TR')} TL</p>
+              <p className="text-sm text-muted-foreground mt-2 flex items-center justify-center gap-1">
+                <User className="h-4 w-4" />
+                Bu bedel avukat tarafından belirlenmiştir!
               </p>
-              <ul className="text-sm text-muted-foreground space-y-2">
-                <li className="flex items-start gap-2">
-                  <span className="text-amber-600">•</span>
-                  Bu ödeme platformun emanet sisteminde tutulacaktır.
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-amber-600">•</span>
-                  Avukata otomatik olarak aktarılmaz.
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-amber-600">•</span>
-                  Görüşme sonrası avukat tarafından işlem yapılır.
-                </li>
-              </ul>
             </div>
 
-            <div className="p-3 bg-primary/10 rounded-lg text-center">
-              <p className="text-sm text-muted-foreground">Ödenecek Tutar</p>
-              <p className="text-2xl font-bold text-primary">{consultationFee.toLocaleString('tr-TR')} TL</p>
+            <Separator />
+
+            {/* Görüşme Sonrası Section */}
+            <div className="space-y-3">
+              <h4 className="font-semibold text-sm flex items-center gap-2">
+                <Info className="h-4 w-4 text-amber-500" />
+                Görüşme Sonrası
+              </h4>
+              <p className="text-sm text-muted-foreground">
+                Avukat panelinde üç seçenek sunulur:
+              </p>
+              <div className="space-y-2.5">
+                <div className="flex items-start gap-3 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+                  <CheckCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium text-sm">Müvekkile İade Et</p>
+                    <p className="text-xs text-muted-foreground">(Avukat davadan vazgeçerse)</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-3 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                  <CheckCircle className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium text-sm">Hizmet Bedeline Mahsup Et</p>
+                    <p className="text-xs text-muted-foreground">(Dava hizmeti taraflarca anlaşılırsa)</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-3 p-3 bg-primary/10 border border-primary/20 rounded-lg">
+                  <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium text-sm">Ön Görüşme Bedeli Olarak Bırak</p>
+                    <p className="text-xs text-muted-foreground">(Müvekkil avukatlık hizmetinden vazgeçerse)</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Checkbox Agreement */}
+            <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+              <Checkbox
+                id="agreement"
+                checked={isAgreed}
+                onCheckedChange={(checked) => setIsAgreed(checked === true)}
+                className="mt-0.5"
+              />
+              <label 
+                htmlFor="agreement" 
+                className="text-sm cursor-pointer leading-relaxed"
+              >
+                Yukarıdaki bilgileri okudum ve <strong>onaylıyorum</strong>. Ön görüşme katılım bedelinin emanet sisteminde tutulacağını ve görüşme sonrası avukat tarafından işlem yapılacağını kabul ediyorum.
+              </label>
             </div>
           </div>
 
           <DialogFooter className="flex flex-col sm:flex-row gap-2">
             <Button 
               variant="outline" 
-              onClick={() => setShowConfirmation(false)}
+              onClick={() => {
+                setCurrentStep('details');
+                setIsAgreed(false);
+              }}
               className="w-full sm:w-auto"
             >
-              Vazgeç
+              Geri
             </Button>
             <Button 
-              onClick={handleConfirmPayment}
+              onClick={handleConfirmAndProceed}
+              disabled={!isAgreed}
               className="w-full sm:w-auto gap-2"
             >
               <CreditCard className="h-4 w-4" />
-              Ödemeye Devam Et
+              Devam Et
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -113,6 +179,7 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
     );
   }
 
+  // Main details popup
   return (
     <Dialog open={isOpen} onOpenChange={() => !isLoading && handleClose()}>
       <DialogContent className="max-w-lg">
@@ -206,39 +273,6 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
                 <p className="text-muted-foreground mt-1">
                   Ödemeniz platform cüzdanında emanet olarak tutulur. Avukata otomatik aktarılmaz.
                 </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-              <Info className="h-5 w-5 text-amber-500 mt-0.5 flex-shrink-0" />
-              <div className="text-sm">
-                <p className="font-medium text-amber-700 dark:text-amber-300">Görüşme Sonrası</p>
-                <p className="text-muted-foreground mt-1">
-                  Avukat panelinde üç seçenek sunulur:
-                </p>
-                <ul className="mt-2 space-y-1.5 text-muted-foreground">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="h-3.5 w-3.5 text-red-500 mt-0.5 flex-shrink-0" />
-                    <span>
-                      <strong>Müvekkile İade Et</strong>
-                      <span className="text-xs block text-muted-foreground/80">(Avukat davadan vazgeçerse)</span>
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="h-3.5 w-3.5 text-blue-500 mt-0.5 flex-shrink-0" />
-                    <span>
-                      <strong>Hizmet Bedeline Mahsup Et</strong>
-                      <span className="text-xs block text-muted-foreground/80">(Dava hizmeti taraflarca anlaşılırsa)</span>
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
-                    <span>
-                      <strong>Ön Görüşme Bedeli Olarak Bırak</strong>
-                      <span className="text-xs block text-muted-foreground/80">(Müvekkil avukatlık hizmetinden vazgeçerse)</span>
-                    </span>
-                  </li>
-                </ul>
               </div>
             </div>
 
