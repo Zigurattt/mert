@@ -510,7 +510,7 @@ export function NotificationsMenu() {
       if (error) throw error;
 
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
-      updateUnreadCount(notifications.map(n => ({ ...n, is_read: true })), workflowAlerts);
+      setUnreadCount(0);
       toast.success('Tüm bildirimler okundu olarak işaretlendi');
     } catch (error) {
       console.error('Error marking all as read:', error);
@@ -626,51 +626,47 @@ export function NotificationsMenu() {
       <PopoverTrigger asChild>
         <NotificationButton count={unreadCount} size="sm" />
       </PopoverTrigger>
-      <PopoverContent className="w-[calc(100vw-32px)] max-w-[420px] p-0 mx-4" align="end" sideOffset={8}>
+      <PopoverContent className="w-[calc(100vw-48px)] max-w-[380px] p-0" align="end" alignOffset={-8} sideOffset={8}>
         <Card className="border-0 shadow-none">
-          <CardHeader className="pb-2 pt-3 px-3 md:pb-3 md:pt-4 md:px-4 border-b">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-base md:text-lg">Bildirimleriniz</h3>
-              <div className="flex items-center gap-1">
+          <CardHeader className="pb-2 pt-3 px-2 md:pb-3 md:pt-4 md:px-3 border-b">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold text-sm md:text-base truncate">Bildirimleriniz</h3>
+              <div className="flex items-center gap-1 flex-shrink-0">
                 {unreadCount > 0 && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={markAllAsRead}
-                    className="h-7 md:h-8 text-[10px] md:text-xs px-2"
+                    className="h-6 md:h-7 text-[9px] md:text-[10px] px-1.5 md:px-2"
                   >
-                    <Check className="h-3 w-3 mr-1" />
-                    <span className="hidden xs:inline">Tümünü Oku</span>
-                    <span className="xs:hidden">Oku</span>
+                    <Check className="h-3 w-3 mr-0.5" />
+                    Oku
                   </Button>
                 )}
               </div>
             </div>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-2 md:mt-3">
-              <TabsList className="w-full grid grid-cols-4 h-8 md:h-9">
-                <TabsTrigger value="all" className="text-[10px] md:text-xs px-1 md:px-2">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-2">
+              <TabsList className="w-full grid grid-cols-4 h-7 md:h-8">
+                <TabsTrigger value="all" className="text-[9px] md:text-[10px] px-0.5 md:px-1">
                   Tümü
-                  <Badge variant="secondary" className="ml-0.5 md:ml-1 h-4 md:h-5 px-1 md:px-1.5 text-[9px] md:text-[10px]">
+                  <Badge variant="secondary" className="ml-0.5 h-4 px-1 text-[8px] md:text-[9px]">
                     {notifications.length + workflowAlerts.length}
                   </Badge>
                 </TabsTrigger>
-                <TabsTrigger value="workflow" className="text-[10px] md:text-xs px-1 md:px-2">
-                  <span className="hidden sm:inline">İşlemler</span>
-                  <span className="sm:hidden">İşlem</span>
+                <TabsTrigger value="workflow" className="text-[9px] md:text-[10px] px-0.5 md:px-1">
+                  İşlem
                   {workflowAlerts.length > 0 && (
-                    <Badge variant="secondary" className="ml-0.5 md:ml-1 h-4 md:h-5 px-1 md:px-1.5 text-[9px] md:text-[10px]">
+                    <Badge variant="secondary" className="ml-0.5 h-4 px-1 text-[8px] md:text-[9px]">
                       {workflowAlerts.length}
                     </Badge>
                   )}
                 </TabsTrigger>
-                <TabsTrigger value="messages" className="text-[10px] md:text-xs px-1 md:px-2">
-                  <span className="hidden sm:inline">Mesajlar</span>
-                  <span className="sm:hidden">Mesaj</span>
+                <TabsTrigger value="messages" className="text-[9px] md:text-[10px] px-0.5 md:px-1">
+                  Mesaj
                 </TabsTrigger>
-                <TabsTrigger value="deadlines" className="text-[10px] md:text-xs px-1 md:px-2">
-                  <span className="hidden sm:inline">Tarihler</span>
-                  <span className="sm:hidden">Tarih</span>
+                <TabsTrigger value="deadlines" className="text-[9px] md:text-[10px] px-0.5 md:px-1">
+                  Tarih
                 </TabsTrigger>
               </TabsList>
             </Tabs>
