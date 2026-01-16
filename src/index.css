@@ -299,13 +299,13 @@
   animation: dock-bounce 0.5s ease-out;
 }
 
-/* Pulse Scale Animation for Map Icon */
+/* Impulse Animation for Map Icon */
 @keyframes pulse-scale {
-  0%, 100% {
+  0%, 10%, 100% {
     transform: scale(1);
   }
-  50% {
-    transform: scale(1.08);
+  5% {
+    transform: scale(1.2);
   }
 }
 
