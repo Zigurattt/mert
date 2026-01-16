@@ -626,54 +626,58 @@ export function NotificationsMenu() {
       <PopoverTrigger asChild>
         <NotificationButton count={unreadCount} size="sm" />
       </PopoverTrigger>
-      <PopoverContent className="w-[420px] p-0" align="end" sideOffset={8}>
+      <PopoverContent className="w-[calc(100vw-32px)] max-w-[420px] p-0 mx-4" align="end" sideOffset={8}>
         <Card className="border-0 shadow-none">
-          <CardHeader className="pb-3 pt-4 px-4 border-b">
+          <CardHeader className="pb-2 pt-3 px-3 md:pb-3 md:pt-4 md:px-4 border-b">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-lg">Bildirimleriniz</h3>
+              <h3 className="font-semibold text-base md:text-lg">Bildirimleriniz</h3>
               <div className="flex items-center gap-1">
                 {unreadCount > 0 && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={markAllAsRead}
-                    className="h-8 text-xs"
+                    className="h-7 md:h-8 text-[10px] md:text-xs px-2"
                   >
                     <Check className="h-3 w-3 mr-1" />
-                    Tümünü Oku
+                    <span className="hidden xs:inline">Tümünü Oku</span>
+                    <span className="xs:hidden">Oku</span>
                   </Button>
                 )}
               </div>
             </div>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-3">
-              <TabsList className="w-full grid grid-cols-4 h-9">
-                <TabsTrigger value="all" className="text-xs px-2">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-2 md:mt-3">
+              <TabsList className="w-full grid grid-cols-4 h-8 md:h-9">
+                <TabsTrigger value="all" className="text-[10px] md:text-xs px-1 md:px-2">
                   Tümü
-                  <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
+                  <Badge variant="secondary" className="ml-0.5 md:ml-1 h-4 md:h-5 px-1 md:px-1.5 text-[9px] md:text-[10px]">
                     {notifications.length + workflowAlerts.length}
                   </Badge>
                 </TabsTrigger>
-                <TabsTrigger value="workflow" className="text-xs px-2">
-                  İşlemler
+                <TabsTrigger value="workflow" className="text-[10px] md:text-xs px-1 md:px-2">
+                  <span className="hidden sm:inline">İşlemler</span>
+                  <span className="sm:hidden">İşlem</span>
                   {workflowAlerts.length > 0 && (
-                    <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
+                    <Badge variant="secondary" className="ml-0.5 md:ml-1 h-4 md:h-5 px-1 md:px-1.5 text-[9px] md:text-[10px]">
                       {workflowAlerts.length}
                     </Badge>
                   )}
                 </TabsTrigger>
-                <TabsTrigger value="messages" className="text-xs px-2">
-                  Mesajlar
+                <TabsTrigger value="messages" className="text-[10px] md:text-xs px-1 md:px-2">
+                  <span className="hidden sm:inline">Mesajlar</span>
+                  <span className="sm:hidden">Mesaj</span>
                 </TabsTrigger>
-                <TabsTrigger value="deadlines" className="text-xs px-2">
-                  Tarihler
+                <TabsTrigger value="deadlines" className="text-[10px] md:text-xs px-1 md:px-2">
+                  <span className="hidden sm:inline">Tarihler</span>
+                  <span className="sm:hidden">Tarih</span>
                 </TabsTrigger>
               </TabsList>
             </Tabs>
           </CardHeader>
 
           <CardContent className="p-0">
-            <ScrollArea className="h-[350px]">
+            <ScrollArea className="h-[300px] md:h-[350px]">
               {totalItems > 0 ? (
                 <>
                   {/* Workflow Alerts First */}
