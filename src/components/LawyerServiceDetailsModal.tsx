@@ -56,7 +56,7 @@ interface LawyerServiceDetailsModalProps {
   selectedModifierPercentages: Record<string, number>;
   extraPartyCount: number;
   clientImpactPercent: number;
-  onRequestAppointment: (service: LawyerService, estimatedPrice: number, selectedDate?: string) => void;
+  onRequestAppointment: (service: LawyerService, estimatedPrice: number, selectedDate?: string, servicePriceMin?: number, servicePriceMax?: number, consultationFee?: number) => void;
 }
 
 // AAÜT bazlı min-max faktör aralıkları
@@ -278,7 +278,9 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
     const service = services.find(s => s.id === selectedService);
     if (service) {
       const estimatedPrice = calculateEstimatedPrice(service);
-      onRequestAppointment(service, estimatedPrice, selectedDate || undefined);
+      const { minPrice, maxPrice } = calculateServicePriceRange(service);
+      const consultationFee = 500; // Default consultation fee
+      onRequestAppointment(service, estimatedPrice, selectedDate || undefined, minPrice, maxPrice, consultationFee);
     }
   };
 

@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Info, AlertCircle, Wallet, Shield, Calendar, Clock, CreditCard, CheckCircle } from 'lucide-react';
+import { Info, AlertCircle, Wallet, Shield, Calendar, CreditCard, CheckCircle, User } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 interface ConsultationFeePopupProps {
@@ -12,6 +12,8 @@ interface ConsultationFeePopupProps {
   lawyerName: string;
   serviceName: string;
   servicePrice: number;
+  servicePriceMin: number;
+  servicePriceMax: number;
   consultationFee: number;
   appointmentDate: string;
   appointmentTime: string;
@@ -25,13 +27,94 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
   lawyerName,
   serviceName,
   servicePrice,
+  servicePriceMin,
+  servicePriceMax,
   consultationFee,
   appointmentDate,
   appointmentTime,
   isLoading = false,
 }) => {
+  const [showConfirmation, setShowConfirmation] = useState(false);
+
+  const handlePaymentClick = () => {
+    setShowConfirmation(true);
+  };
+
+  const handleConfirmPayment = () => {
+    setShowConfirmation(false);
+    onConfirmPayment();
+  };
+
+  const handleClose = () => {
+    setShowConfirmation(false);
+    onClose();
+  };
+
+  // Confirmation popup
+  if (showConfirmation) {
+    return (
+      <Dialog open={showConfirmation} onOpenChange={() => setShowConfirmation(false)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg">
+              <AlertCircle className="h-5 w-5 text-amber-500" />
+              Ödeme Onayı
+            </DialogTitle>
+            <DialogDescription>
+              Ön görüşme katılım bedelini ödemeden önce lütfen dikkatle okuyun.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-3">
+            <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+              <p className="text-sm text-amber-800 dark:text-amber-200 font-medium mb-2">
+                ⚠️ Önemli Bilgilendirme
+              </p>
+              <ul className="text-sm text-muted-foreground space-y-2">
+                <li className="flex items-start gap-2">
+                  <span className="text-amber-600">•</span>
+                  Bu ödeme platformun emanet sisteminde tutulacaktır.
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-amber-600">•</span>
+                  Avukata otomatik olarak aktarılmaz.
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-amber-600">•</span>
+                  Görüşme sonrası avukat tarafından işlem yapılır.
+                </li>
+              </ul>
+            </div>
+
+            <div className="p-3 bg-primary/10 rounded-lg text-center">
+              <p className="text-sm text-muted-foreground">Ödenecek Tutar</p>
+              <p className="text-2xl font-bold text-primary">{consultationFee.toLocaleString('tr-TR')} TL</p>
+            </div>
+          </div>
+
+          <DialogFooter className="flex flex-col sm:flex-row gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowConfirmation(false)}
+              className="w-full sm:w-auto"
+            >
+              Vazgeç
+            </Button>
+            <Button 
+              onClick={handleConfirmPayment}
+              className="w-full sm:w-auto gap-2"
+            >
+              <CreditCard className="h-4 w-4" />
+              Ödemeye Devam Et
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
-    <Dialog open={isOpen} onOpenChange={() => !isLoading && onClose()}>
+    <Dialog open={isOpen} onOpenChange={() => !isLoading && handleClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg">
@@ -72,14 +155,28 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
 
           {/* Ücret Bilgileri */}
           <div className="space-y-3">
+            {/* Hizmet Bedeli Aralığı */}
+            <div className="p-3 border rounded-lg">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Hizmet Bedeli Aralığı (AAÜT Bazlı)</p>
+                  <p className="font-medium text-lg">
+                    {servicePriceMin.toLocaleString('tr-TR')} TL - {servicePriceMax.toLocaleString('tr-TR')} TL
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tahmini Hizmet Bedeli */}
             <div className="flex items-center justify-between p-3 border rounded-lg">
               <div>
-                <p className="text-sm text-muted-foreground">Hizmet Bedeli (Tahmini)</p>
+                <p className="text-sm text-muted-foreground">Tahmini Hizmet Bedeli</p>
                 <p className="font-medium text-lg">{servicePrice.toLocaleString('tr-TR')} TL</p>
               </div>
               <Badge variant="outline">Görüşme sonrası netleşir</Badge>
             </div>
 
+            {/* Ön Görüşme Katılım Bedeli */}
             <div className="flex items-center justify-between p-4 bg-primary/10 border border-primary/30 rounded-lg">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/20 rounded-full">
@@ -88,6 +185,10 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
                 <div>
                   <p className="text-sm text-muted-foreground">Ön Görüşme Katılım Bedeli</p>
                   <p className="font-bold text-xl text-primary">{consultationFee.toLocaleString('tr-TR')} TL</p>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                    <User className="h-3 w-3" />
+                    Bu bedel avukat tarafından belirlenmiştir
+                  </p>
                 </div>
               </div>
               <Badge className="bg-primary text-primary-foreground">Şimdi Ödenecek</Badge>
@@ -115,18 +216,27 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
                 <p className="text-muted-foreground mt-1">
                   Avukat panelinde üç seçenek sunulur:
                 </p>
-                <ul className="mt-2 space-y-1 text-muted-foreground">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-3.5 w-3.5 text-green-500" />
-                    Müvekkile iade et
+                <ul className="mt-2 space-y-1.5 text-muted-foreground">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-3.5 w-3.5 text-red-500 mt-0.5 flex-shrink-0" />
+                    <span>
+                      <strong>Müvekkile İade Et</strong>
+                      <span className="text-xs block text-muted-foreground/80">(Avukat davadan vazgeçerse)</span>
+                    </span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-3.5 w-3.5 text-blue-500" />
-                    Hizmet bedeline mahsup et
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-3.5 w-3.5 text-blue-500 mt-0.5 flex-shrink-0" />
+                    <span>
+                      <strong>Hizmet Bedeline Mahsup Et</strong>
+                      <span className="text-xs block text-muted-foreground/80">(Dava hizmeti taraflarca anlaşılırsa)</span>
+                    </span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-3.5 w-3.5 text-primary" />
-                    Ön görüşme bedeli olarak bırak
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
+                    <span>
+                      <strong>Ön Görüşme Bedeli Olarak Bırak</strong>
+                      <span className="text-xs block text-muted-foreground/80">(Müvekkil avukatlık hizmetinden vazgeçerse)</span>
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -142,14 +252,14 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
         <DialogFooter className="flex flex-col sm:flex-row gap-2">
           <Button 
             variant="outline" 
-            onClick={onClose} 
+            onClick={handleClose} 
             disabled={isLoading}
             className="w-full sm:w-auto"
           >
             İptal
           </Button>
           <Button 
-            onClick={onConfirmPayment} 
+            onClick={handlePaymentClick} 
             disabled={isLoading}
             className="w-full sm:w-auto gap-2"
           >
@@ -161,7 +271,7 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
             ) : (
               <>
                 <Wallet className="h-4 w-4" />
-                Ön Görüşme Katılım Bedeli Öde ({consultationFee.toLocaleString('tr-TR')} TL)
+                Ön Görüşme Bedeli Öde ({consultationFee.toLocaleString('tr-TR')} TL)
               </>
             )}
           </Button>
