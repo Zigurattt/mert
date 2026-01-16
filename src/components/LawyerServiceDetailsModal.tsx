@@ -2,7 +2,7 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation } from 'lucide-react';
+import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation, LogIn } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { PRICE_MODIFIERS, LEGAL_DISCLAIMER, CONSULTATION_FEES, COURT_BASE_FEES } from '@/constants/feeRules';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,6 +11,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format, addMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, isBefore, startOfDay, getDay } from 'date-fns';
 import { tr } from 'date-fns/locale';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import('./LocationMapModal'));
@@ -72,19 +75,19 @@ const FACTOR_RANGES: Record<string, { min: number; max: number }> = {
 
 // AAÜT asgari ücretler (hizmet türüne göre)
 const AAUT_MIN_FEES: Record<string, number> = {
-  'danışmanlık': CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT, // 4000
-  'online': CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT, // 4000
-  'yüz yüze': CONSULTATION_FEES.GIDILEN_YERDE_ILK_SAAT, // 7000
-  'yazılı': CONSULTATION_FEES.YAZILI_GORUS_ILK_SAAT, // 7000
-  'ceza soruşturma': COURT_BASE_FEES.CEZA_SORUSTURMA, // 11000
-  'ceza': COURT_BASE_FEES.ASLIYE_CEZA, // 45000
-  'ağır ceza': COURT_BASE_FEES.AGIR_CEZA, // 65000
-  'boşanma': COURT_BASE_FEES.ASLIYE, // 45000
-  'velayet': COURT_BASE_FEES.ASLIYE, // 45000
-  'nafaka': COURT_BASE_FEES.ASLIYE, // 45000
-  'iş': COURT_BASE_FEES.ASLIYE, // 45000
-  'icra': COURT_BASE_FEES.ICRA_TAKIBI, // 9000
-  'tüketici': COURT_BASE_FEES.TUKETICI, // 22500
+  'danışmanlık': CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT,
+  'online': CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT,
+  'yüz yüze': CONSULTATION_FEES.GIDILEN_YERDE_ILK_SAAT,
+  'yazılı': CONSULTATION_FEES.YAZILI_GORUS_ILK_SAAT,
+  'ceza soruşturma': COURT_BASE_FEES.CEZA_SORUSTURMA,
+  'ceza': COURT_BASE_FEES.ASLIYE_CEZA,
+  'ağır ceza': COURT_BASE_FEES.AGIR_CEZA,
+  'boşanma': COURT_BASE_FEES.ASLIYE,
+  'velayet': COURT_BASE_FEES.ASLIYE,
+  'nafaka': COURT_BASE_FEES.ASLIYE,
+  'iş': COURT_BASE_FEES.ASLIYE,
+  'icra': COURT_BASE_FEES.ICRA_TAKIBI,
+  'tüketici': COURT_BASE_FEES.TUKETICI,
 };
 
 const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
@@ -100,6 +103,8 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   clientImpactPercent,
   onRequestAppointment,
 }) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [services, setServices] = useState<LawyerService[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedService, setSelectedService] = useState<string | null>(null);
@@ -112,10 +117,18 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   const [step, setStep] = useState<'services' | 'calendar'>('services');
   const [isMapOpen, setIsMapOpen] = useState(false);
 
+  // Check if user is logged in - redirect if not
+  useEffect(() => {
+    if (isOpen && !user) {
+      onClose();
+      navigate('/auth', { state: { returnUrl: '/avukat-ara' } });
+    }
+  }, [isOpen, user, onClose, navigate]);
+
   // Fetch lawyer data
   useEffect(() => {
     const fetchData = async () => {
-      if (!isOpen || !lawyerId) return;
+      if (!isOpen || !lawyerId || !user) return;
       
       setLoading(true);
       setStep('services');
@@ -180,7 +193,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
     };
 
     fetchData();
-  }, [isOpen, lawyerId]);
+  }, [isOpen, lawyerId, user]);
 
   // Filter services
   const filteredServices = selectedSpecialization === 'all' 
@@ -279,7 +292,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
     if (service) {
       const estimatedPrice = calculateEstimatedPrice(service);
       const { minPrice, maxPrice } = calculateServicePriceRange(service);
-      const consultationFee = 500; // Default consultation fee
+      const consultationFee = 500;
       onRequestAppointment(service, estimatedPrice, selectedDate || undefined, minPrice, maxPrice, consultationFee);
     }
   };
@@ -288,23 +301,28 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   const days = getDaysInMonth();
   const firstDayOfWeek = getDay(startOfMonth(currentMonth));
 
+  // If user is not logged in, don't render the modal
+  if (!user) {
+    return null;
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="max-w-5xl max-h-[95vh] md:max-h-[90vh] overflow-hidden p-0">
         <TooltipProvider>
-          <div className="flex flex-col lg:flex-row">
+          <div className="flex flex-col lg:flex-row h-full max-h-[95vh] md:max-h-[90vh]">
             {/* Left Sidebar - Lawyer Info */}
-            <div className="w-full lg:w-80 bg-muted/30 p-6 border-b lg:border-b-0 lg:border-r flex-shrink-0">
+            <div className="w-full lg:w-72 xl:w-80 bg-muted/30 p-4 md:p-6 border-b lg:border-b-0 lg:border-r flex-shrink-0 overflow-y-auto max-h-[35vh] lg:max-h-none">
               {lawyerInfo && (
-                <div className="space-y-5">
+                <div className="space-y-4 md:space-y-5">
                   {/* Lawyer Header with Verified Badge */}
-                  <div className="flex items-center gap-4">
-                    <div className="relative">
-                      <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden ring-2 ring-primary/20">
+                  <div className="flex items-center gap-3 md:gap-4">
+                    <div className="relative flex-shrink-0">
+                      <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden ring-2 ring-primary/20">
                         {lawyerInfo.profile_image ? (
                           <img src={lawyerInfo.profile_image} alt={lawyerInfo.name} className="w-full h-full object-cover" />
                         ) : (
-                          <User className="h-8 w-8 text-primary" />
+                          <User className="h-6 w-6 md:h-8 md:w-8 text-primary" />
                         )}
                       </div>
                       {/* Verified Badge */}
@@ -313,8 +331,8 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                           <span className="absolute -end-1 -top-1 cursor-pointer">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              width={20}
-                              height={20}
+                              width={18}
+                              height={18}
                               viewBox="0 0 24 24"
                               aria-hidden="true"
                             >
@@ -338,62 +356,62 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                         </TooltipContent>
                       </Tooltip>
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-lg">{lawyerInfo.name}</h3>
-                      <p className="text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-base md:text-lg truncate">{lawyerInfo.name}</h3>
+                      <p className="text-xs md:text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
                     </div>
                   </div>
 
-                  {/* Lawyer Details */}
-                  <div className="space-y-4 text-sm">
+                  {/* Lawyer Details - Compact on mobile */}
+                  <div className="space-y-3 md:space-y-4 text-xs md:text-sm">
                     {/* Location with Map Button */}
                     <div className="flex items-start gap-2">
-                      <MapPin className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <div className="flex-1">
+                      <MapPin className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
                         <p className="font-medium">Konum</p>
                         <div className="flex items-center gap-2 mt-0.5">
                           {lawyerInfo.office_lat && lawyerInfo.office_lng ? (
                             <button
                               onClick={() => setIsMapOpen(true)}
-                              className="text-primary hover:underline cursor-pointer flex items-center gap-1.5 transition-colors text-left"
+                              className="text-primary hover:underline cursor-pointer flex items-center gap-1.5 transition-colors text-left truncate"
                             >
-                              <span>{lawyerInfo.location}</span>
-                              <Navigation className="h-3.5 w-3.5 flex-shrink-0" />
+                              <span className="truncate">{lawyerInfo.location}</span>
+                              <span className="flex-shrink-0 text-xs bg-primary/10 px-1.5 py-0.5 rounded">Harita</span>
                             </button>
                           ) : (
-                            <span className="text-muted-foreground">{lawyerInfo.location}</span>
+                            <span className="text-muted-foreground truncate">{lawyerInfo.location}</span>
                           )}
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-2">
-                      <Building className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <div>
+                      <Building className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
+                      <div className="min-w-0">
                         <p className="font-medium">Kayıtlı Baro</p>
-                        <p className="text-muted-foreground">{lawyerInfo.bar_association}</p>
+                        <p className="text-muted-foreground truncate">{lawyerInfo.bar_association}</p>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-2">
-                      <GraduationCap className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <div>
+                      <GraduationCap className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
+                      <div className="min-w-0">
                         <p className="font-medium">Mezun Olunan Üniversite</p>
-                        <p className="text-muted-foreground">{lawyerInfo.university}</p>
+                        <p className="text-muted-foreground truncate">{lawyerInfo.university}</p>
                       </div>
                     </div>
 
                     {/* Organized Specializations */}
                     <div className="flex items-start gap-2">
-                      <Scale className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <div className="flex-1">
-                        <p className="font-medium mb-2">Uzmanlık Alanları</p>
-                        <div className="grid grid-cols-1 gap-1.5">
+                      <Scale className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium mb-1.5">Uzmanlık Alanları</p>
+                        <div className="flex flex-wrap gap-1">
                           {lawyerSpecializations.map((spec) => (
                             <Badge 
                               key={spec} 
                               variant="secondary" 
-                              className="text-xs justify-start py-1.5 px-2.5 w-fit"
+                              className="text-[10px] md:text-xs py-0.5 px-1.5 md:py-1 md:px-2"
                             >
                               {spec}
                             </Badge>
@@ -402,21 +420,21 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </div>
                     </div>
 
-                    {/* Consultation Type - Bigger Online */}
+                    {/* Consultation Type */}
                     <div className="flex items-start gap-2">
-                      <Video className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                      <Video className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
                       <div>
                         <p className="font-medium">Çalışma Modeli</p>
                         <Badge 
                           variant={lawyerInfo.consultation_type?.toLowerCase().includes('online') ? 'default' : 'outline'} 
-                          className={`mt-1.5 ${
+                          className={`mt-1 text-xs ${
                             lawyerInfo.consultation_type?.toLowerCase().includes('online') 
-                              ? 'bg-primary text-primary-foreground text-sm font-semibold px-3 py-1' 
+                              ? 'bg-primary text-primary-foreground font-semibold px-2 py-0.5' 
                               : ''
                           }`}
                         >
                           {lawyerInfo.consultation_type?.toLowerCase().includes('online') 
-                            ? 'ONLINE' 
+                            ? 'Online' 
                             : lawyerInfo.consultation_type}
                         </Badge>
                       </div>
@@ -427,275 +445,277 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
             </div>
 
             {/* Right Content */}
-            <div className="flex-1 p-6">
-              <DialogHeader className="mb-6">
-                <DialogTitle className="flex items-center gap-2">
-                  <Briefcase className="h-5 w-5 text-primary" />
-                  {step === 'services' ? 'Hizmet Seçimi' : 'Randevu Tarihi Seçimi'}
-                </DialogTitle>
-                <DialogDescription>
-                  {step === 'services' 
-                    ? 'Size uygun hizmeti seçin ve fiyat aralığını görün'
-                    : 'Randevu için uygun bir tarih seçin'}
-                </DialogDescription>
-              </DialogHeader>
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+              <div className="p-4 md:p-6 border-b flex-shrink-0">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2 text-base md:text-lg">
+                    <Briefcase className="h-4 w-4 md:h-5 md:w-5 text-primary" />
+                    {step === 'services' ? 'Hizmet Seçimi' : 'Randevu Tarihi Seçimi'}
+                  </DialogTitle>
+                  <DialogDescription className="text-xs md:text-sm">
+                    {step === 'services' 
+                      ? 'Size uygun hizmeti seçin ve fiyat aralığını görün'
+                      : 'Randevu için uygun bir tarih seçin'}
+                  </DialogDescription>
+                </DialogHeader>
+              </div>
 
-              {step === 'services' ? (
-                <div className="space-y-6">
-                  {/* Services Filter */}
-                  <div className="flex items-center justify-between gap-4">
-                    <h3 className="font-semibold flex items-center gap-2">
-                      <Calculator className="h-4 w-4 text-primary" />
-                      Tahmini Hizmet Bedelleri Aralıkları
-                    </h3>
-                    
-                    {lawyerSpecializations.length > 0 && (
-                      <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
-                        <SelectTrigger className="w-[180px] h-9 bg-background">
-                          <SelectValue placeholder="Uzmanlık Alanı" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-background z-50">
-                          <SelectItem value="all">Tüm Hizmetler</SelectItem>
-                          {lawyerSpecializations.map((spec) => (
-                            <SelectItem key={spec} value={spec}>{spec}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </div>
-
-                  {/* Services List */}
-                  {loading ? (
-                    <div className="flex items-center justify-center py-8">
-                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                      <span className="ml-2 text-muted-foreground">Yükleniyor...</span>
+              <ScrollArea className="flex-1 p-4 md:p-6">
+                {step === 'services' ? (
+                  <div className="space-y-4 md:space-y-6">
+                    {/* Services Filter */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <h3 className="font-semibold text-sm md:text-base flex items-center gap-2">
+                        <Calculator className="h-4 w-4 text-primary" />
+                        Tahmini Hizmet Bedelleri Aralıkları
+                      </h3>
+                      
+                      {lawyerSpecializations.length > 0 && (
+                        <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
+                          <SelectTrigger className="w-full sm:w-[180px] h-9 bg-background text-xs md:text-sm">
+                            <SelectValue placeholder="Uzmanlık Alanı" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-background z-50">
+                            <SelectItem value="all">Tüm Hizmetler</SelectItem>
+                            {lawyerSpecializations.map((spec) => (
+                              <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                     </div>
-                  ) : filteredServices.length === 0 ? (
-                    <div className="p-4 text-center text-muted-foreground bg-muted/30 rounded-lg">
-                      {selectedSpecialization === 'all' 
-                        ? 'Bu avukat henüz hizmet tanımlamamış.'
-                        : 'Bu alanda hizmet bulunamadı.'}
-                    </div>
-                  ) : (
-                    <RadioGroup 
-                      value={selectedService || ''} 
-                      onValueChange={setSelectedService}
-                      className="space-y-3 max-h-[400px] overflow-y-auto pr-2"
-                    >
-                      {filteredServices.map((service) => {
-                        const { minPrice, maxPrice } = calculateServicePriceRange(service);
-                        const estimatedPrice = calculateEstimatedPrice(service);
-                        const isSelected = selectedService === service.id;
 
-                        return (
-                          <div 
-                            key={service.id} 
-                            className={`p-4 border rounded-lg bg-card space-y-3 cursor-pointer transition-all ${
-                              isSelected ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/50'
-                            }`}
-                            onClick={() => setSelectedService(service.id)}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-start gap-3">
-                                {/* Custom Radio Button with filled center and border gap */}
-                                <div className="mt-1 flex-shrink-0">
-                                  <RadioGroupItem 
-                                    value={service.id} 
-                                    id={service.id} 
-                                    className="h-5 w-5 border-2 border-primary data-[state=checked]:bg-transparent data-[state=checked]:border-primary [&>span]:data-[state=checked]:bg-primary [&>span]:data-[state=checked]:h-3 [&>span]:data-[state=checked]:w-3 [&>span]:data-[state=checked]:rounded-full" 
-                                  />
+                    {/* Services List */}
+                    {loading ? (
+                      <div className="flex items-center justify-center py-8">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                        <span className="ml-2 text-muted-foreground text-sm">Yükleniyor...</span>
+                      </div>
+                    ) : filteredServices.length === 0 ? (
+                      <div className="p-4 text-center text-muted-foreground bg-muted/30 rounded-lg text-sm">
+                        {selectedSpecialization === 'all' 
+                          ? 'Bu avukat henüz hizmet tanımlamamış.'
+                          : 'Bu alanda hizmet bulunamadı.'}
+                      </div>
+                    ) : (
+                      <RadioGroup 
+                        value={selectedService || ''} 
+                        onValueChange={setSelectedService}
+                        className="space-y-3"
+                      >
+                        {filteredServices.map((service) => {
+                          const { minPrice, maxPrice } = calculateServicePriceRange(service);
+                          const estimatedPrice = calculateEstimatedPrice(service);
+                          const isSelected = selectedService === service.id;
+
+                          return (
+                            <div 
+                              key={service.id} 
+                              className={`p-3 md:p-4 border rounded-lg bg-card space-y-2 md:space-y-3 cursor-pointer transition-all ${
+                                isSelected ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/50'
+                              }`}
+                              onClick={() => setSelectedService(service.id)}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-start gap-2 md:gap-3 min-w-0">
+                                  <div className="mt-0.5 flex-shrink-0">
+                                    <RadioGroupItem 
+                                      value={service.id} 
+                                      id={service.id}
+                                    />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <Label htmlFor={service.id} className="font-medium text-sm md:text-base cursor-pointer line-clamp-2">
+                                      {service.service_name}
+                                    </Label>
+                                    {service.description && (
+                                      <p className="text-xs md:text-sm text-muted-foreground mt-1 line-clamp-2">{service.description}</p>
+                                    )}
+                                  </div>
                                 </div>
-                                <div>
-                                  <Label htmlFor={service.id} className="font-medium text-base cursor-pointer">
-                                    {service.service_name}
-                                  </Label>
-                                  {service.description && (
-                                    <p className="text-sm text-muted-foreground mt-1">{service.description}</p>
-                                  )}
-                                </div>
+                                {isSelected && (
+                                  <Badge className="bg-primary text-primary-foreground flex-shrink-0 text-[10px] md:text-xs">
+                                    <Check className="h-3 w-3 mr-0.5 md:mr-1" />
+                                    Seçili
+                                  </Badge>
+                                )}
                               </div>
-                              {isSelected && (
-                                <Badge className="bg-primary text-primary-foreground flex-shrink-0">
-                                  <Check className="h-3 w-3 mr-1" />
-                                  Seçili
-                                </Badge>
-                              )}
-                            </div>
 
-                            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                              <span className="text-sm text-muted-foreground">AAÜT Bazlı Fiyat Aralığı:</span>
-                              <span className="font-semibold text-primary">
-                                {minPrice.toLocaleString('tr-TR')} TL - {maxPrice.toLocaleString('tr-TR')} TL
-                              </span>
-                            </div>
-
-                            {hasSelectedModifiers && (
-                              <div className="flex items-center justify-between p-3 bg-primary/10 border border-primary/30 rounded-lg">
-                                <div className="flex items-center gap-1">
-                                  <span className="text-sm font-medium">Tahmini Hizmet Bedeli</span>
-                                  <Tooltip>
-                                    <TooltipTrigger>
-                                      <Info className="h-3.5 w-3.5 text-muted-foreground" />
-                                    </TooltipTrigger>
-                                    <TooltipContent className="max-w-xs">
-                                      <p>Seçtiğiniz faktörlere göre hesaplanan tahmini bedel (+%{totalModifierPercent})</p>
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </div>
-                                <span className="font-bold text-primary text-lg">
-                                  {estimatedPrice.toLocaleString('tr-TR')} TL
+                              <div className="flex items-center justify-between p-2 md:p-3 bg-muted/50 rounded-lg">
+                                <span className="text-xs md:text-sm text-muted-foreground">AAÜT Bazlı Fiyat Aralığı:</span>
+                                <span className="font-semibold text-primary text-xs md:text-sm">
+                                  {minPrice.toLocaleString('tr-TR')} - {maxPrice.toLocaleString('tr-TR')} TL
                                 </span>
                               </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </RadioGroup>
-                  )}
 
-                  {/* Info Text */}
-                  <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-                    <p className="text-sm flex items-start gap-2">
-                      <Info className="h-4 w-4 mt-0.5 flex-shrink-0 text-amber-600" />
-                      <span>
-                        Ücret, dosyanın kapsamına göre değişebilir.
-                        <br />
-                        Nihai hizmet bedeli, AAÜT dikkate alınarak avukat ile yapılan görüşme süreci sonrasında netleşir.
-                      </span>
-                    </p>
+                              {hasSelectedModifiers && (
+                                <div className="flex items-center justify-between p-2 md:p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                                  <div className="flex items-center gap-1">
+                                    <span className="text-xs md:text-sm font-medium">Tahmini Hizmet Bedeli</span>
+                                    <Tooltip>
+                                      <TooltipTrigger>
+                                        <Info className="h-3 w-3 text-muted-foreground" />
+                                      </TooltipTrigger>
+                                      <TooltipContent className="max-w-xs">
+                                        <p>Seçtiğiniz faktörlere göre hesaplanan tahmini bedel (+%{totalModifierPercent})</p>
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  </div>
+                                  <span className="font-bold text-primary text-sm md:text-lg">
+                                    {estimatedPrice.toLocaleString('tr-TR')} TL
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </RadioGroup>
+                    )}
+
+                    {/* Info Text */}
+                    <div className="p-3 md:p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                      <p className="text-xs md:text-sm flex items-start gap-2">
+                        <Info className="h-3.5 w-3.5 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-amber-600" />
+                        <span>
+                          Ücret, dosyanın kapsamına göre değişebilir. Nihai hizmet bedeli, AAÜT dikkate alınarak avukat ile yapılan görüşme süreci sonrasında netleşir.
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Continue Button */}
+                    {selectedService && (
+                      <Button onClick={handleContinueToCalendar} className="w-full gap-2" size="lg">
+                        <Calendar className="h-4 w-4 md:h-5 md:w-5" />
+                        Randevu Tarihini Seç
+                      </Button>
+                    )}
                   </div>
-
-                  {/* Continue Button */}
-                  {selectedService && (
-                    <Button onClick={handleContinueToCalendar} className="w-full gap-2" size="lg">
-                      <Calendar className="h-5 w-5" />
-                      Randevu Tarihini Seç
+                ) : (
+                  <div className="space-y-4 md:space-y-6">
+                    {/* Back Button */}
+                    <Button variant="ghost" onClick={() => setStep('services')} className="gap-2 text-sm h-9">
+                      <ChevronLeft className="h-4 w-4" />
+                      Hizmet Seçimine Dön
                     </Button>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {/* Back Button */}
-                  <Button variant="ghost" onClick={() => setStep('services')} className="gap-2">
-                    <ChevronLeft className="h-4 w-4" />
-                    Hizmet Seçimine Dön
-                  </Button>
 
-                  {/* Selected Service Summary */}
-                  {selectedServiceData && (
-                    <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                      <p className="text-sm font-medium">Seçilen Hizmet:</p>
-                      <p className="text-lg font-semibold text-primary">{selectedServiceData.service_name}</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Tahmini: {calculateEstimatedPrice(selectedServiceData).toLocaleString('tr-TR')} TL
-                      </p>
-                    </div>
-                  )}
+                    {/* Selected Service Summary */}
+                    {selectedServiceData && (
+                      <div className="p-3 md:p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                        <p className="text-xs md:text-sm font-medium">Seçilen Hizmet:</p>
+                        <p className="text-sm md:text-lg font-semibold text-primary line-clamp-1">{selectedServiceData.service_name}</p>
+                        <p className="text-xs md:text-sm text-muted-foreground mt-1">
+                          Tahmini: {calculateEstimatedPrice(selectedServiceData).toLocaleString('tr-TR')} TL
+                        </p>
+                      </div>
+                    )}
 
-                  {/* Calendar */}
-                  <div className="border rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-4">
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => setCurrentMonth(addMonths(currentMonth, -1))}
-                        disabled={isSameMonth(currentMonth, new Date())}
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <h4 className="font-semibold">
-                        {format(currentMonth, 'MMMM yyyy', { locale: tr })}
-                      </h4>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                        disabled={isSameMonth(currentMonth, addMonths(new Date(), 3))}
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    {/* Calendar */}
+                    <div className="border rounded-lg p-3 md:p-4">
+                      <div className="flex items-center justify-between mb-3 md:mb-4">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => setCurrentMonth(addMonths(currentMonth, -1))}
+                          disabled={isSameMonth(currentMonth, new Date())}
+                          className="h-8 w-8 p-0"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </Button>
+                        <h4 className="font-semibold text-sm md:text-base">
+                          {format(currentMonth, 'MMMM yyyy', { locale: tr })}
+                        </h4>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+                          disabled={isSameMonth(currentMonth, addMonths(new Date(), 3))}
+                          className="h-8 w-8 p-0"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </Button>
+                      </div>
 
-                    {/* Day Headers */}
-                    <div className="grid grid-cols-7 gap-1 mb-2">
-                      {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((day) => (
-                        <div key={day} className="text-center text-xs font-medium text-muted-foreground py-2">
-                          {day}
+                      {/* Day Headers */}
+                      <div className="grid grid-cols-7 gap-1 mb-2">
+                        {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((day) => (
+                          <div key={day} className="text-center text-[10px] md:text-xs font-medium text-muted-foreground py-1 md:py-2">
+                            {day}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Calendar Grid */}
+                      <div className="grid grid-cols-7 gap-1">
+                        {/* Empty cells for days before first day of month */}
+                        {Array.from({ length: firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1 }).map((_, i) => (
+                          <div key={`empty-${i}`} className="h-8 md:h-10" />
+                        ))}
+                        
+                        {days.map((day) => {
+                          const dateStr = format(day, 'yyyy-MM-dd');
+                          const isAvailable = isDateAvailable(day);
+                          const isPast = isBefore(day, startOfDay(new Date()));
+                          const isSelected = selectedDate === dateStr;
+
+                          return (
+                            <button
+                              key={dateStr}
+                              onClick={() => handleDateSelect(day)}
+                              disabled={isPast || !isAvailable}
+                              className={`h-8 md:h-10 rounded-md text-xs md:text-sm font-medium transition-colors ${
+                                isSelected
+                                  ? 'bg-primary text-primary-foreground'
+                                  : isAvailable && !isPast
+                                  ? 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300'
+                                  : 'text-muted-foreground/50 cursor-not-allowed'
+                              } ${isToday(day) ? 'ring-2 ring-primary/50' : ''}`}
+                            >
+                              {format(day, 'd')}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Legend */}
+                      <div className="flex items-center gap-3 md:gap-4 mt-3 md:mt-4 text-[10px] md:text-xs">
+                        <div className="flex items-center gap-1">
+                          <div className="w-3 h-3 md:w-4 md:h-4 rounded bg-green-100 dark:bg-green-900/30" />
+                          <span>Müsait</span>
                         </div>
-                      ))}
+                        <div className="flex items-center gap-1">
+                          <div className="w-3 h-3 md:w-4 md:h-4 rounded bg-muted" />
+                          <span>Dolu</span>
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Calendar Grid */}
-                    <div className="grid grid-cols-7 gap-1">
-                      {/* Empty cells for days before first day of month */}
-                      {Array.from({ length: firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1 }).map((_, i) => (
-                        <div key={`empty-${i}`} className="h-10" />
-                      ))}
-                      
-                      {days.map((day) => {
-                        const dateStr = format(day, 'yyyy-MM-dd');
-                        const isAvailable = isDateAvailable(day);
-                        const isPast = isBefore(day, startOfDay(new Date()));
-                        const isSelected = selectedDate === dateStr;
-
-                        return (
-                          <button
-                            key={dateStr}
-                            onClick={() => handleDateSelect(day)}
-                            disabled={isPast || !isAvailable}
-                            className={`h-10 rounded-md text-sm font-medium transition-colors ${
-                              isSelected
-                                ? 'bg-primary text-primary-foreground'
-                                : isAvailable && !isPast
-                                ? 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300'
-                                : 'text-muted-foreground/50 cursor-not-allowed'
-                            } ${isToday(day) ? 'ring-2 ring-primary/50' : ''}`}
-                          >
-                            {format(day, 'd')}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Legend */}
-                    <div className="flex items-center gap-4 mt-4 text-xs">
-                      <div className="flex items-center gap-1">
-                        <div className="w-4 h-4 rounded bg-green-100 dark:bg-green-900/30" />
-                        <span>Müsait</span>
+                    {/* Request Appointment Button */}
+                    {selectedDate && (
+                      <div className="space-y-3 md:space-y-4">
+                        <div className="p-2 md:p-3 bg-muted/50 rounded-lg text-center">
+                          <p className="text-xs md:text-sm text-muted-foreground">Seçilen Tarih:</p>
+                          <p className="font-semibold text-sm md:text-base">{format(new Date(selectedDate), 'd MMMM yyyy, EEEE', { locale: tr })}</p>
+                        </div>
+                        
+                        <Button onClick={handleRequestAppointment} className="w-full gap-2" size="lg">
+                          <Calendar className="h-4 w-4 md:h-5 md:w-5" />
+                          Hizmet İçin Randevu Talep Et
+                        </Button>
+                        
+                        <p className="text-[10px] md:text-xs text-center text-muted-foreground">
+                          Randevunuz taslak olarak kaydedilecek ve ön görüşme bedeli ödemeniz istenecektir.
+                        </p>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <div className="w-4 h-4 rounded bg-muted" />
-                        <span>Dolu</span>
-                      </div>
+                    )}
+
+                    {/* Legal Disclaimer */}
+                    <div className="text-[10px] md:text-xs text-muted-foreground p-2 md:p-3 bg-muted/30 rounded-lg">
+                      <AlertCircle className="h-3 w-3 inline mr-1" />
+                      {LEGAL_DISCLAIMER}
                     </div>
                   </div>
-
-                  {/* Request Appointment Button */}
-                  {selectedDate && (
-                    <div className="space-y-4">
-                      <div className="p-3 bg-muted/50 rounded-lg text-center">
-                        <p className="text-sm text-muted-foreground">Seçilen Tarih:</p>
-                        <p className="font-semibold">{format(new Date(selectedDate), 'd MMMM yyyy, EEEE', { locale: tr })}</p>
-                      </div>
-                      
-                      <Button onClick={handleRequestAppointment} className="w-full gap-2" size="lg">
-                        <Calendar className="h-5 w-5" />
-                        Hizmet İçin Randevu Talep Et
-                      </Button>
-                      
-                      <p className="text-xs text-center text-muted-foreground">
-                        Randevunuz taslak olarak kaydedilecek ve ön görüşme bedeli ödemeniz istenecektir.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Legal Disclaimer */}
-                  <div className="text-xs text-muted-foreground p-3 bg-muted/30 rounded-lg">
-                    <AlertCircle className="h-3 w-3 inline mr-1" />
-                    {LEGAL_DISCLAIMER}
-                  </div>
-                </div>
-              )}
+                )}
+              </ScrollArea>
             </div>
           </div>
         </TooltipProvider>
