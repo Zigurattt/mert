@@ -1,6 +1,5 @@
 import * as React from "react"
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
-import { Circle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -26,7 +25,14 @@ const RadioGroupItem = React.forwardRef<
     <RadioGroupPrimitive.Item
       ref={ref}
       className={cn(
-        "aspect-square h-5 w-5 rounded-full border-2 border-muted-foreground/50 ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-foreground data-[state=checked]:bg-primary",
+        "peer relative w-4 h-4 rounded-full border border-muted-foreground/50 bg-background transition-colors duration-200",
+        "hover:border-foreground/70 hover:bg-muted/50",
+        "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        "data-[state=checked]:border-foreground",
+        "after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:rounded-full after:bg-foreground after:transition-all after:duration-200",
+        "data-[state=checked]:after:w-2 data-[state=checked]:after:h-2",
+        "data-[state=unchecked]:after:w-0 data-[state=unchecked]:after:h-0",
         className
       )}
       {...props}
