@@ -14,6 +14,7 @@ import { tr } from 'date-fns/locale';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useToast } from '@/hooks/use-toast';
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import('./LocationMapModal'));
@@ -105,6 +106,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
 }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [services, setServices] = useState<LawyerService[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedService, setSelectedService] = useState<string | null>(null);
@@ -117,13 +119,20 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   const [step, setStep] = useState<'services' | 'calendar'>('services');
   const [isMapOpen, setIsMapOpen] = useState(false);
 
-  // Check if user is logged in - redirect if not
+  // Check if user is logged in - show warning toast and redirect if not
   useEffect(() => {
     if (isOpen && !user) {
+      toast({
+        title: "Giriş Yapmalısınız",
+        description: "Hizmet detaylarını görüntülemek için lütfen giriş yapın.",
+        variant: "destructive",
+      });
       onClose();
-      navigate('/auth', { state: { returnUrl: '/avukat-ara' } });
+      setTimeout(() => {
+        navigate('/auth', { state: { returnUrl: '/avukat-ara' } });
+      }, 500);
     }
-  }, [isOpen, user, onClose, navigate]);
+  }, [isOpen, user, onClose, navigate, toast]);
 
   // Fetch lawyer data
   useEffect(() => {
