@@ -299,6 +299,16 @@
   animation: dock-bounce 0.5s ease-out;
 }
 
+/* Pulse Scale Animation for Map Icon */
+@keyframes pulse-scale {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
 /* Mobile dock safe area padding */
 .pb-dock {
   padding-bottom: 80px;
