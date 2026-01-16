@@ -317,11 +317,11 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-5xl max-h-[85vh] md:max-h-[90vh] overflow-hidden p-0 mx-3 md:mx-auto rounded-xl md:rounded-lg">
+      <DialogContent className="max-w-5xl max-h-[85vh] md:max-h-[90vh] overflow-hidden p-0 mx-4 md:mx-8 lg:mx-auto rounded-xl md:rounded-lg">
         <TooltipProvider>
           <div className="flex flex-col lg:flex-row h-full max-h-[85vh] md:max-h-[90vh]">
-            {/* Left Sidebar - Lawyer Info */}
-            <div className="w-full lg:w-72 xl:w-80 bg-muted/30 p-3 md:p-6 border-b lg:border-b-0 lg:border-r flex-shrink-0 overflow-y-auto max-h-[28vh] lg:max-h-none">
+            {/* Left Sidebar - Lawyer Info - NOT scrollable */}
+            <div className="w-full lg:w-72 xl:w-80 bg-muted/30 p-3 md:p-6 border-b lg:border-b-0 lg:border-r flex-shrink-0 overflow-hidden">
               {lawyerInfo && (
                 <div className="space-y-2.5 md:space-y-5">
                   {/* Lawyer Header with Verified Badge */}
@@ -614,12 +614,18 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </p>
                     </div>
 
-                    {/* Continue Button */}
-                    {selectedService && (
+                    {/* Continue Button or Select Service Message */}
+                    {selectedService ? (
                       <Button onClick={handleContinueToCalendar} className="w-full gap-2 h-10 md:h-11" size="lg">
                         <Calendar className="h-4 w-4 md:h-5 md:w-5" />
                         Randevu Tarihini Seç
                       </Button>
+                    ) : (
+                      <div className="p-3 md:p-4 bg-muted/50 border border-dashed border-muted-foreground/30 rounded-lg text-center">
+                        <p className="text-xs md:text-sm text-muted-foreground font-medium">
+                          Devam etmek için yukarıdan bir hizmet seçiniz
+                        </p>
+                      </div>
                     )}
                   </div>
                 ) : (
