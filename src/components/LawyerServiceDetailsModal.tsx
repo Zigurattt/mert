@@ -2,7 +2,7 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation, LogIn } from 'lucide-react';
+import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation, LogIn, Map as MapIcon } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { PRICE_MODIFIERS, LEGAL_DISCLAIMER, CONSULTATION_FEES, COURT_BASE_FEES } from '@/constants/feeRules';
 import { supabase } from '@/integrations/supabase/client';
@@ -382,9 +382,10 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                         {lawyerInfo.office_lat && lawyerInfo.office_lng ? (
                           <button
                             onClick={() => setIsMapOpen(true)}
-                            className="text-primary hover:underline cursor-pointer text-left truncate text-[10px] md:text-sm"
+                            className="flex items-center gap-1 text-foreground underline underline-offset-2 decoration-muted-foreground/50 hover:decoration-foreground cursor-pointer text-left truncate text-[10px] md:text-sm transition-colors"
                           >
-                            {lawyerInfo.location}
+                            <span className="truncate">{lawyerInfo.location}</span>
+                            <MapIcon className="h-3 w-3 md:h-4 md:w-4 text-foreground flex-shrink-0" />
                           </button>
                         ) : (
                           <span className="text-muted-foreground truncate block text-[10px] md:text-sm">{lawyerInfo.location}</span>
