@@ -204,28 +204,28 @@ function NotificationItem({
 
   return (
     <div
-      className={`flex gap-3 p-3 border-b border-border/50 hover:bg-accent/50 transition-colors cursor-pointer ${
+      className={`flex gap-2 p-2 md:p-3 border-b border-border/50 hover:bg-accent/50 transition-colors cursor-pointer ${
         !notification.is_read ? 'bg-accent/30' : ''
       }`}
       onClick={handleClick}
     >
-      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border ${getNotificationColor(notification.type)}`}>
+      <div className={`flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center border ${getNotificationColor(notification.type)}`}>
         {getNotificationIcon(notification.type)}
       </div>
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-medium text-sm text-foreground truncate">
+      <div className="flex-1 min-w-0 overflow-hidden">
+        <div className="flex items-start justify-between gap-1">
+          <div className="flex-1 min-w-0 overflow-hidden">
+            <div className="flex items-center gap-1">
+              <span className="font-medium text-xs md:text-sm text-foreground truncate block">
                 {notification.title}
               </span>
               {!notification.is_read && (
-                <div className="h-2 w-2 bg-destructive rounded-full flex-shrink-0 animate-pulse" />
+                <div className="h-1.5 w-1.5 md:h-2 md:w-2 bg-destructive rounded-full flex-shrink-0 animate-pulse" />
               )}
             </div>
           </div>
-          <span className="text-xs text-muted-foreground whitespace-nowrap">
+          <span className="text-[9px] md:text-xs text-muted-foreground whitespace-nowrap flex-shrink-0">
             {formatDistanceToNow(new Date(notification.created_at), {
               addSuffix: true,
               locale: tr,
@@ -233,12 +233,12 @@ function NotificationItem({
           </span>
         </div>
 
-        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+        <p className="text-[10px] md:text-sm text-muted-foreground mt-0.5 md:mt-1 line-clamp-2 break-words">
           {notification.message}
         </p>
       </div>
       
-      <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-3" />
+      <ChevronRight className="h-3 w-3 md:h-4 md:w-4 text-muted-foreground flex-shrink-0 mt-2 md:mt-3" />
     </div>
   );
 }
@@ -626,23 +626,22 @@ export function NotificationsMenu() {
       <PopoverTrigger asChild>
         <NotificationButton count={unreadCount} size="sm" />
       </PopoverTrigger>
-      <PopoverContent className="w-[calc(100vw-48px)] max-w-[380px] p-0" align="end" alignOffset={-8} sideOffset={8}>
+      <PopoverContent className="w-[calc(100vw-32px)] max-w-[360px] p-0 left-4 right-4" align="center" sideOffset={8}>
         <Card className="border-0 shadow-none">
-          <CardHeader className="pb-2 pt-3 px-2 md:pb-3 md:pt-4 md:px-3 border-b">
+          <CardHeader className="pb-2 pt-2 px-3 md:pb-3 md:pt-3 md:px-4 border-b">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold text-sm md:text-base truncate">Bildirimleriniz</h3>
+              <h3 className="font-semibold text-xs md:text-sm truncate">Bildirimleriniz</h3>
               <div className="flex items-center gap-1 flex-shrink-0">
-                {unreadCount > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={markAllAsRead}
-                    className="h-6 md:h-7 text-[9px] md:text-[10px] px-1.5 md:px-2"
-                  >
-                    <Check className="h-3 w-3 mr-0.5" />
-                    Oku
-                  </Button>
-                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={markAllAsRead}
+                  disabled={unreadCount === 0}
+                  className="h-6 md:h-7 text-[9px] md:text-[10px] px-1.5 md:px-2 disabled:opacity-50"
+                >
+                  <Check className="h-3 w-3 mr-0.5" />
+                  Tümünü Oku
+                </Button>
               </div>
             </div>
 
