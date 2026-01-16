@@ -626,7 +626,7 @@ export function NotificationsMenu() {
       <PopoverTrigger asChild>
         <NotificationButton count={unreadCount} size="sm" />
       </PopoverTrigger>
-      <PopoverContent className="w-[calc(100vw-32px)] max-w-[420px] p-0" align="center" sideOffset={8}>
+      <PopoverContent className="w-[calc(100vw-32px)] max-w-[420px] p-0 mx-4" align="end" sideOffset={8}>
         <Card className="border-0 shadow-none">
           <CardHeader className="pb-2 pt-3 px-3 md:pb-3 md:pt-4 md:px-4 border-b">
             <div className="flex items-center justify-between">
