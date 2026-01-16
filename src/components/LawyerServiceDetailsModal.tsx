@@ -317,33 +317,34 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-5xl max-h-[95vh] md:max-h-[90vh] overflow-hidden p-0">
+      <DialogContent className="max-w-5xl max-h-[85vh] md:max-h-[90vh] overflow-hidden p-0 mx-3 md:mx-auto rounded-xl md:rounded-lg">
         <TooltipProvider>
-          <div className="flex flex-col lg:flex-row h-full max-h-[95vh] md:max-h-[90vh]">
+          <div className="flex flex-col lg:flex-row h-full max-h-[85vh] md:max-h-[90vh]">
             {/* Left Sidebar - Lawyer Info */}
-            <div className="w-full lg:w-72 xl:w-80 bg-muted/30 p-4 md:p-6 border-b lg:border-b-0 lg:border-r flex-shrink-0 overflow-y-auto max-h-[35vh] lg:max-h-none">
+            <div className="w-full lg:w-72 xl:w-80 bg-muted/30 p-3 md:p-6 border-b lg:border-b-0 lg:border-r flex-shrink-0 overflow-y-auto max-h-[28vh] lg:max-h-none">
               {lawyerInfo && (
-                <div className="space-y-4 md:space-y-5">
+                <div className="space-y-2.5 md:space-y-5">
                   {/* Lawyer Header with Verified Badge */}
-                  <div className="flex items-center gap-3 md:gap-4">
+                  <div className="flex items-center gap-2 md:gap-4">
                     <div className="relative flex-shrink-0">
-                      <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden ring-2 ring-primary/20">
+                      <div className="w-10 h-10 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden ring-2 ring-primary/20">
                         {lawyerInfo.profile_image ? (
                           <img src={lawyerInfo.profile_image} alt={lawyerInfo.name} className="w-full h-full object-cover" />
                         ) : (
-                          <User className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                          <User className="h-5 w-5 md:h-8 md:w-8 text-primary" />
                         )}
                       </div>
                       {/* Verified Badge */}
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span className="absolute -end-1 -top-1 cursor-pointer">
+                          <span className="absolute -end-0.5 -top-0.5 md:-end-1 md:-top-1 cursor-pointer">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              width={18}
-                              height={18}
+                              width={14}
+                              height={14}
                               viewBox="0 0 24 24"
                               aria-hidden="true"
+                              className="md:w-[18px] md:h-[18px]"
                             >
                               <path
                                 className="fill-foreground"
@@ -365,80 +366,58 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                         </TooltipContent>
                       </Tooltip>
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="font-semibold text-base md:text-lg truncate">{lawyerInfo.name}</h3>
-                      <p className="text-xs md:text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-sm md:text-lg truncate">{lawyerInfo.name}</h3>
+                      <p className="text-[10px] md:text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
                     </div>
                   </div>
 
-                  {/* Lawyer Details - Compact on mobile */}
-                  <div className="space-y-3 md:space-y-4 text-xs md:text-sm">
+                  {/* Lawyer Details - Very Compact on mobile */}
+                  <div className="grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-4 text-[10px] md:text-sm">
                     {/* Location with Map Button */}
-                    <div className="flex items-start gap-2">
-                      <MapPin className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <div className="flex items-start gap-1.5 md:gap-2">
+                      <MapPin className="h-3 w-3 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium">Konum</p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          {lawyerInfo.office_lat && lawyerInfo.office_lng ? (
-                            <button
-                              onClick={() => setIsMapOpen(true)}
-                              className="text-primary hover:underline cursor-pointer flex items-center gap-1.5 transition-colors text-left truncate"
-                            >
-                              <span className="truncate">{lawyerInfo.location}</span>
-                              <span className="flex-shrink-0 text-xs bg-primary/10 px-1.5 py-0.5 rounded">Harita</span>
-                            </button>
-                          ) : (
-                            <span className="text-muted-foreground truncate">{lawyerInfo.location}</span>
-                          )}
-                        </div>
+                        <p className="font-medium text-[10px] md:text-sm">Konum</p>
+                        {lawyerInfo.office_lat && lawyerInfo.office_lng ? (
+                          <button
+                            onClick={() => setIsMapOpen(true)}
+                            className="text-primary hover:underline cursor-pointer text-left truncate text-[10px] md:text-sm"
+                          >
+                            {lawyerInfo.location}
+                          </button>
+                        ) : (
+                          <span className="text-muted-foreground truncate block text-[10px] md:text-sm">{lawyerInfo.location}</span>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-2">
-                      <Building className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <div className="flex items-start gap-1.5 md:gap-2">
+                      <Building className="h-3 w-3 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
                       <div className="min-w-0">
-                        <p className="font-medium">Kayıtlı Baro</p>
-                        <p className="text-muted-foreground truncate">{lawyerInfo.bar_association}</p>
+                        <p className="font-medium text-[10px] md:text-sm">Kayıtlı Baro</p>
+                        <p className="text-muted-foreground truncate text-[10px] md:text-sm">{lawyerInfo.bar_association}</p>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-2">
-                      <GraduationCap className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <div className="flex items-start gap-1.5 md:gap-2">
+                      <GraduationCap className="h-3 w-3 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
                       <div className="min-w-0">
-                        <p className="font-medium">Mezun Olunan Üniversite</p>
-                        <p className="text-muted-foreground truncate">{lawyerInfo.university}</p>
-                      </div>
-                    </div>
-
-                    {/* Organized Specializations */}
-                    <div className="flex items-start gap-2">
-                      <Scale className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium mb-1.5">Uzmanlık Alanları</p>
-                        <div className="flex flex-wrap gap-1">
-                          {lawyerSpecializations.map((spec) => (
-                            <Badge 
-                              key={spec} 
-                              variant="secondary" 
-                              className="text-[10px] md:text-xs py-0.5 px-1.5 md:py-1 md:px-2"
-                            >
-                              {spec}
-                            </Badge>
-                          ))}
-                        </div>
+                        <p className="font-medium text-[10px] md:text-sm">Üniversite</p>
+                        <p className="text-muted-foreground truncate text-[10px] md:text-sm">{lawyerInfo.university}</p>
                       </div>
                     </div>
 
                     {/* Consultation Type */}
-                    <div className="flex items-start gap-2">
-                      <Video className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <div className="flex items-start gap-1.5 md:gap-2">
+                      <Video className="h-3 w-3 md:h-4 md:w-4 text-primary mt-0.5 flex-shrink-0" />
                       <div>
-                        <p className="font-medium">Çalışma Modeli</p>
+                        <p className="font-medium text-[10px] md:text-sm">Çalışma</p>
                         <Badge 
                           variant={lawyerInfo.consultation_type?.toLowerCase().includes('online') ? 'default' : 'outline'} 
-                          className={`mt-1 text-xs ${
+                          className={`text-[9px] md:text-xs py-0 px-1 md:py-0.5 md:px-2 ${
                             lawyerInfo.consultation_type?.toLowerCase().includes('online') 
-                              ? 'bg-primary text-primary-foreground font-semibold px-2 py-0.5' 
+                              ? 'bg-primary text-primary-foreground font-semibold' 
                               : ''
                           }`}
                         >
@@ -449,45 +428,89 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </div>
                     </div>
                   </div>
+
+                  {/* Specializations - Full width on mobile */}
+                  <div className="flex items-start gap-1.5 md:gap-2 md:hidden">
+                    <Scale className="h-3 w-3 text-primary mt-0.5 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-[10px] mb-1">Uzmanlık</p>
+                      <div className="flex flex-wrap gap-0.5">
+                        {lawyerSpecializations.slice(0, 3).map((spec) => (
+                          <Badge 
+                            key={spec} 
+                            variant="secondary" 
+                            className="text-[8px] py-0 px-1"
+                          >
+                            {spec}
+                          </Badge>
+                        ))}
+                        {lawyerSpecializations.length > 3 && (
+                          <Badge variant="outline" className="text-[8px] py-0 px-1">
+                            +{lawyerSpecializations.length - 3}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Desktop Specializations */}
+                  <div className="hidden md:flex items-start gap-2">
+                    <Scale className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium mb-1.5">Uzmanlık Alanları</p>
+                      <div className="flex flex-wrap gap-1">
+                        {lawyerSpecializations.map((spec) => (
+                          <Badge 
+                            key={spec} 
+                            variant="secondary" 
+                            className="text-xs py-1 px-2"
+                          >
+                            {spec}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Right Content */}
             <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-              <div className="p-4 md:p-6 border-b flex-shrink-0">
+              <div className="p-3 md:p-6 border-b flex-shrink-0">
                 <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2 text-base md:text-lg">
-                    <Briefcase className="h-4 w-4 md:h-5 md:w-5 text-primary" />
-                    {step === 'services' ? 'Hizmet Seçimi' : 'Randevu Tarihi Seçimi'}
+                  <DialogTitle className="flex items-center gap-2 text-sm md:text-lg">
+                    <Briefcase className="h-3.5 w-3.5 md:h-5 md:w-5 text-primary" />
+                    {step === 'services' ? 'Hizmet Seçimi' : 'Tarih Seçimi'}
                   </DialogTitle>
-                  <DialogDescription className="text-xs md:text-sm">
+                  <DialogDescription className="text-[10px] md:text-sm">
                     {step === 'services' 
-                      ? 'Size uygun hizmeti seçin ve fiyat aralığını görün'
-                      : 'Randevu için uygun bir tarih seçin'}
+                      ? 'Hizmeti seçin ve fiyat aralığını görün'
+                      : 'Uygun bir tarih seçin'}
                   </DialogDescription>
                 </DialogHeader>
               </div>
 
-              <ScrollArea className="flex-1 p-4 md:p-6">
+              <ScrollArea className="flex-1 p-3 md:p-6">
                 {step === 'services' ? (
-                  <div className="space-y-4 md:space-y-6">
+                  <div className="space-y-3 md:space-y-6">
                     {/* Services Filter */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <h3 className="font-semibold text-sm md:text-base flex items-center gap-2">
-                        <Calculator className="h-4 w-4 text-primary" />
-                        Tahmini Hizmet Bedelleri Aralıkları
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold text-xs md:text-base flex items-center gap-1.5 md:gap-2">
+                        <Calculator className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary" />
+                        <span className="hidden sm:inline">Tahmini Hizmet Bedelleri</span>
+                        <span className="sm:hidden">Hizmet Bedelleri</span>
                       </h3>
                       
                       {lawyerSpecializations.length > 0 && (
                         <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
-                          <SelectTrigger className="w-full sm:w-[180px] h-9 bg-background text-xs md:text-sm">
-                            <SelectValue placeholder="Uzmanlık Alanı" />
+                          <SelectTrigger className="w-[120px] md:w-[180px] h-8 md:h-9 bg-background text-[10px] md:text-sm">
+                            <SelectValue placeholder="Filtrele" />
                           </SelectTrigger>
                           <SelectContent className="bg-background z-50">
-                            <SelectItem value="all">Tüm Hizmetler</SelectItem>
+                            <SelectItem value="all" className="text-xs md:text-sm">Tümü</SelectItem>
                             {lawyerSpecializations.map((spec) => (
-                              <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                              <SelectItem key={spec} value={spec} className="text-xs md:text-sm">{spec}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
@@ -496,12 +519,12 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
 
                     {/* Services List */}
                     {loading ? (
-                      <div className="flex items-center justify-center py-8">
-                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                        <span className="ml-2 text-muted-foreground text-sm">Yükleniyor...</span>
+                      <div className="flex items-center justify-center py-6">
+                        <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                        <span className="ml-2 text-muted-foreground text-xs md:text-sm">Yükleniyor...</span>
                       </div>
                     ) : filteredServices.length === 0 ? (
-                      <div className="p-4 text-center text-muted-foreground bg-muted/30 rounded-lg text-sm">
+                      <div className="p-3 text-center text-muted-foreground bg-muted/30 rounded-lg text-xs md:text-sm">
                         {selectedSpecialization === 'all' 
                           ? 'Bu avukat henüz hizmet tanımlamamış.'
                           : 'Bu alanda hizmet bulunamadı.'}
@@ -510,7 +533,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       <RadioGroup 
                         value={selectedService || ''} 
                         onValueChange={setSelectedService}
-                        className="space-y-3"
+                        className="space-y-2 md:space-y-3"
                       >
                         {filteredServices.map((service) => {
                           const { minPrice, maxPrice } = calculateServicePriceRange(service);
@@ -520,13 +543,13 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                           return (
                             <div 
                               key={service.id} 
-                              className={`p-3 md:p-4 border rounded-lg bg-card space-y-2 md:space-y-3 cursor-pointer transition-all ${
+                              className={`p-2.5 md:p-4 border rounded-lg bg-card space-y-1.5 md:space-y-3 cursor-pointer transition-all ${
                                 isSelected ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/50'
                               }`}
                               onClick={() => setSelectedService(service.id)}
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <div className="flex items-start gap-2 md:gap-3 min-w-0">
+                                <div className="flex items-start gap-2 min-w-0">
                                   <div className="mt-0.5 flex-shrink-0">
                                     <RadioGroupItem 
                                       value={service.id} 
@@ -534,43 +557,43 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                                     />
                                   </div>
                                   <div className="min-w-0">
-                                    <Label htmlFor={service.id} className="font-medium text-sm md:text-base cursor-pointer line-clamp-2">
+                                    <Label htmlFor={service.id} className="font-medium text-xs md:text-base cursor-pointer line-clamp-2">
                                       {service.service_name}
                                     </Label>
                                     {service.description && (
-                                      <p className="text-xs md:text-sm text-muted-foreground mt-1 line-clamp-2">{service.description}</p>
+                                      <p className="text-[10px] md:text-sm text-muted-foreground mt-0.5 line-clamp-1 md:line-clamp-2">{service.description}</p>
                                     )}
                                   </div>
                                 </div>
                                 {isSelected && (
-                                  <Badge className="bg-primary text-primary-foreground flex-shrink-0 text-[10px] md:text-xs">
-                                    <Check className="h-3 w-3 mr-0.5 md:mr-1" />
+                                  <Badge className="bg-primary text-primary-foreground flex-shrink-0 text-[9px] md:text-xs py-0 px-1.5 md:py-0.5 md:px-2">
+                                    <Check className="h-2.5 w-2.5 md:h-3 md:w-3 mr-0.5" />
                                     Seçili
                                   </Badge>
                                 )}
                               </div>
 
-                              <div className="flex items-center justify-between p-2 md:p-3 bg-muted/50 rounded-lg">
-                                <span className="text-xs md:text-sm text-muted-foreground">AAÜT Bazlı Fiyat Aralığı:</span>
-                                <span className="font-semibold text-primary text-xs md:text-sm">
+                              <div className="flex items-center justify-between p-1.5 md:p-3 bg-muted/50 rounded-md md:rounded-lg">
+                                <span className="text-[10px] md:text-sm text-muted-foreground">Fiyat Aralığı:</span>
+                                <span className="font-semibold text-primary text-[10px] md:text-sm">
                                   {minPrice.toLocaleString('tr-TR')} - {maxPrice.toLocaleString('tr-TR')} TL
                                 </span>
                               </div>
 
                               {hasSelectedModifiers && (
-                                <div className="flex items-center justify-between p-2 md:p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                                <div className="flex items-center justify-between p-1.5 md:p-3 bg-primary/10 border border-primary/30 rounded-md md:rounded-lg">
                                   <div className="flex items-center gap-1">
-                                    <span className="text-xs md:text-sm font-medium">Tahmini Hizmet Bedeli</span>
+                                    <span className="text-[10px] md:text-sm font-medium">Tahmini Bedel</span>
                                     <Tooltip>
                                       <TooltipTrigger>
-                                        <Info className="h-3 w-3 text-muted-foreground" />
+                                        <Info className="h-2.5 w-2.5 md:h-3 md:w-3 text-muted-foreground" />
                                       </TooltipTrigger>
                                       <TooltipContent className="max-w-xs">
                                         <p>Seçtiğiniz faktörlere göre hesaplanan tahmini bedel (+%{totalModifierPercent})</p>
                                       </TooltipContent>
                                     </Tooltip>
                                   </div>
-                                  <span className="font-bold text-primary text-sm md:text-lg">
+                                  <span className="font-bold text-primary text-xs md:text-lg">
                                     {estimatedPrice.toLocaleString('tr-TR')} TL
                                   </span>
                                 </div>
@@ -582,55 +605,55 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                     )}
 
                     {/* Info Text */}
-                    <div className="p-3 md:p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-                      <p className="text-xs md:text-sm flex items-start gap-2">
-                        <Info className="h-3.5 w-3.5 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-amber-600" />
-                        <span>
-                          Ücret, dosyanın kapsamına göre değişebilir. Nihai hizmet bedeli, AAÜT dikkate alınarak avukat ile yapılan görüşme süreci sonrasında netleşir.
+                    <div className="p-2 md:p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                      <p className="text-[10px] md:text-sm flex items-start gap-1.5 md:gap-2">
+                        <Info className="h-3 w-3 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-amber-600" />
+                        <span className="leading-tight">
+                          Nihai hizmet bedeli, avukat ile görüşme sonrasında netleşir.
                         </span>
                       </p>
                     </div>
 
                     {/* Continue Button */}
                     {selectedService && (
-                      <Button onClick={handleContinueToCalendar} className="w-full gap-2" size="lg">
+                      <Button onClick={handleContinueToCalendar} className="w-full gap-2 h-10 md:h-11" size="lg">
                         <Calendar className="h-4 w-4 md:h-5 md:w-5" />
                         Randevu Tarihini Seç
                       </Button>
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-4 md:space-y-6">
+                  <div className="space-y-3 md:space-y-6">
                     {/* Back Button */}
-                    <Button variant="ghost" onClick={() => setStep('services')} className="gap-2 text-sm h-9">
-                      <ChevronLeft className="h-4 w-4" />
-                      Hizmet Seçimine Dön
+                    <Button variant="ghost" onClick={() => setStep('services')} className="gap-1.5 text-xs md:text-sm h-8 md:h-9 px-2 md:px-3">
+                      <ChevronLeft className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                      Geri
                     </Button>
 
                     {/* Selected Service Summary */}
                     {selectedServiceData && (
-                      <div className="p-3 md:p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                        <p className="text-xs md:text-sm font-medium">Seçilen Hizmet:</p>
-                        <p className="text-sm md:text-lg font-semibold text-primary line-clamp-1">{selectedServiceData.service_name}</p>
-                        <p className="text-xs md:text-sm text-muted-foreground mt-1">
+                      <div className="p-2 md:p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                        <p className="text-[10px] md:text-sm font-medium">Seçilen Hizmet:</p>
+                        <p className="text-xs md:text-lg font-semibold text-primary line-clamp-1">{selectedServiceData.service_name}</p>
+                        <p className="text-[10px] md:text-sm text-muted-foreground">
                           Tahmini: {calculateEstimatedPrice(selectedServiceData).toLocaleString('tr-TR')} TL
                         </p>
                       </div>
                     )}
 
                     {/* Calendar */}
-                    <div className="border rounded-lg p-3 md:p-4">
-                      <div className="flex items-center justify-between mb-3 md:mb-4">
+                    <div className="border rounded-lg p-2 md:p-4">
+                      <div className="flex items-center justify-between mb-2 md:mb-4">
                         <Button 
                           variant="ghost" 
                           size="sm" 
                           onClick={() => setCurrentMonth(addMonths(currentMonth, -1))}
                           disabled={isSameMonth(currentMonth, new Date())}
-                          className="h-8 w-8 p-0"
+                          className="h-7 w-7 md:h-8 md:w-8 p-0"
                         >
-                          <ChevronLeft className="h-4 w-4" />
+                          <ChevronLeft className="h-3.5 w-3.5 md:h-4 md:w-4" />
                         </Button>
-                        <h4 className="font-semibold text-sm md:text-base">
+                        <h4 className="font-semibold text-xs md:text-base">
                           {format(currentMonth, 'MMMM yyyy', { locale: tr })}
                         </h4>
                         <Button 
@@ -638,26 +661,26 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                           size="sm" 
                           onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
                           disabled={isSameMonth(currentMonth, addMonths(new Date(), 3))}
-                          className="h-8 w-8 p-0"
+                          className="h-7 w-7 md:h-8 md:w-8 p-0"
                         >
-                          <ChevronRight className="h-4 w-4" />
+                          <ChevronRight className="h-3.5 w-3.5 md:h-4 md:w-4" />
                         </Button>
                       </div>
 
                       {/* Day Headers */}
-                      <div className="grid grid-cols-7 gap-1 mb-2">
-                        {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((day) => (
-                          <div key={day} className="text-center text-[10px] md:text-xs font-medium text-muted-foreground py-1 md:py-2">
+                      <div className="grid grid-cols-7 gap-0.5 md:gap-1 mb-1 md:mb-2">
+                        {['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pa'].map((day) => (
+                          <div key={day} className="text-center text-[9px] md:text-xs font-medium text-muted-foreground py-0.5 md:py-2">
                             {day}
                           </div>
                         ))}
                       </div>
 
                       {/* Calendar Grid */}
-                      <div className="grid grid-cols-7 gap-1">
+                      <div className="grid grid-cols-7 gap-0.5 md:gap-1">
                         {/* Empty cells for days before first day of month */}
                         {Array.from({ length: firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1 }).map((_, i) => (
-                          <div key={`empty-${i}`} className="h-8 md:h-10" />
+                          <div key={`empty-${i}`} className="h-7 md:h-10" />
                         ))}
                         
                         {days.map((day) => {
@@ -671,13 +694,13 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                               key={dateStr}
                               onClick={() => handleDateSelect(day)}
                               disabled={isPast || !isAvailable}
-                              className={`h-8 md:h-10 rounded-md text-xs md:text-sm font-medium transition-colors ${
+                              className={`h-7 md:h-10 rounded-md text-[10px] md:text-sm font-medium transition-colors ${
                                 isSelected
                                   ? 'bg-primary text-primary-foreground'
                                   : isAvailable && !isPast
                                   ? 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300'
                                   : 'text-muted-foreground/50 cursor-not-allowed'
-                              } ${isToday(day) ? 'ring-2 ring-primary/50' : ''}`}
+                              } ${isToday(day) ? 'ring-1 md:ring-2 ring-primary/50' : ''}`}
                             >
                               {format(day, 'd')}
                             </button>
@@ -686,13 +709,13 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </div>
 
                       {/* Legend */}
-                      <div className="flex items-center gap-3 md:gap-4 mt-3 md:mt-4 text-[10px] md:text-xs">
-                        <div className="flex items-center gap-1">
-                          <div className="w-3 h-3 md:w-4 md:h-4 rounded bg-green-100 dark:bg-green-900/30" />
+                      <div className="flex items-center gap-2 md:gap-4 mt-2 md:mt-4 text-[9px] md:text-xs">
+                        <div className="flex items-center gap-0.5 md:gap-1">
+                          <div className="w-2.5 h-2.5 md:w-4 md:h-4 rounded bg-green-100 dark:bg-green-900/30" />
                           <span>Müsait</span>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <div className="w-3 h-3 md:w-4 md:h-4 rounded bg-muted" />
+                        <div className="flex items-center gap-0.5 md:gap-1">
+                          <div className="w-2.5 h-2.5 md:w-4 md:h-4 rounded bg-muted" />
                           <span>Dolu</span>
                         </div>
                       </div>
@@ -700,18 +723,18 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
 
                     {/* Request Appointment Button */}
                     {selectedDate && (
-                      <div className="space-y-3 md:space-y-4">
-                        <div className="p-2 md:p-3 bg-muted/50 rounded-lg text-center">
-                          <p className="text-xs md:text-sm text-muted-foreground">Seçilen Tarih:</p>
-                          <p className="font-semibold text-sm md:text-base">{format(new Date(selectedDate), 'd MMMM yyyy, EEEE', { locale: tr })}</p>
+                      <div className="space-y-2 md:space-y-4">
+                        <div className="p-1.5 md:p-3 bg-muted/50 rounded-lg text-center">
+                          <p className="text-[10px] md:text-sm text-muted-foreground">Seçilen Tarih:</p>
+                          <p className="font-semibold text-xs md:text-base">{format(new Date(selectedDate), 'd MMMM yyyy, EEEE', { locale: tr })}</p>
                         </div>
                         
-                        <Button onClick={handleRequestAppointment} className="w-full gap-2" size="lg">
+                        <Button onClick={handleRequestAppointment} className="w-full gap-2 h-10 md:h-11" size="lg">
                           <Calendar className="h-4 w-4 md:h-5 md:w-5" />
-                          Hizmet İçin Randevu Talep Et
+                          <span className="text-xs md:text-sm">Randevu Talep Et</span>
                         </Button>
                         
-                        <p className="text-[10px] md:text-xs text-center text-muted-foreground">
+                        <p className="text-[9px] md:text-xs text-center text-muted-foreground leading-tight">
                           Randevunuz taslak olarak kaydedilecek ve ön görüşme bedeli ödemeniz istenecektir.
                         </p>
                       </div>
