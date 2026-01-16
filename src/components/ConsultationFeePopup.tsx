@@ -276,6 +276,40 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
               </div>
             </div>
 
+            {/* Görüşme Sonrası Section - Added back */}
+            <div className="flex items-start gap-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+              <Info className="h-5 w-5 text-amber-500 mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium text-amber-700 dark:text-amber-300">Görüşme Sonrası</p>
+                <p className="text-muted-foreground mt-1">
+                  Avukat panelinde üç seçenek sunulur:
+                </p>
+                <ul className="mt-2 space-y-1.5 text-muted-foreground">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-3.5 w-3.5 text-red-500 mt-0.5 flex-shrink-0" />
+                    <span>
+                      <strong>Müvekkile İade Et</strong>
+                      <span className="text-xs block text-muted-foreground/80">(Avukat davadan vazgeçerse)</span>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-3.5 w-3.5 text-blue-500 mt-0.5 flex-shrink-0" />
+                    <span>
+                      <strong>Hizmet Bedeline Mahsup Et</strong>
+                      <span className="text-xs block text-muted-foreground/80">(Dava hizmeti taraflarca anlaşılırsa)</span>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
+                    <span>
+                      <strong>Ön Görüşme Bedeli Olarak Bırak</strong>
+                      <span className="text-xs block text-muted-foreground/80">(Müvekkil avukatlık hizmetinden vazgeçerse)</span>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
             <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1">
               <AlertCircle className="h-3 w-3" />
               Platform sadece teknik aracıdır. Hukuki sorumluluk taraflara aittir.

@@ -30,12 +30,12 @@ const MobileDock: React.FC<MobileDockProps> = ({ onMenuClick }) => {
       toast.error("Giriş yapmanız gerekiyor", {
         description: "Panele erişmek için lütfen giriş yapın veya üye olun.",
       });
-      navigate('/giris-yap');
+      navigate('/auth', { state: { returnUrl: location.pathname } });
       return;
     }
     const dashboardUrl = isLawyer ? '/avukat-dashboard' : '/musvekkil-dashboard';
     navigate(dashboardUrl);
-  }, [user, isLawyer, navigate]);
+  }, [user, isLawyer, navigate, location.pathname]);
 
   const handleMenuClick = useCallback(() => {
     onMenuClick?.();
