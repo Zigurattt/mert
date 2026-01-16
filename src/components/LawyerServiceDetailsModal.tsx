@@ -385,7 +385,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                             className="group flex items-center gap-1 text-foreground underline underline-offset-2 decoration-muted-foreground/50 hover:decoration-foreground cursor-pointer text-left truncate text-[10px] md:text-sm transition-colors"
                           >
                             <span className="truncate">{lawyerInfo.location}</span>
-                            <MapIcon className="h-3 w-3 md:h-4 md:w-4 text-foreground flex-shrink-0 animate-[pulse-scale_1.5s_ease-in-out_infinite] group-hover:scale-125 group-hover:text-primary transition-colors duration-200" />
+                            <MapIcon className="h-3 w-3 md:h-4 md:w-4 text-foreground flex-shrink-0 animate-[pulse-scale_3s_ease-in-out_infinite] group-hover:scale-125 group-hover:text-primary transition-colors duration-200" />
                           </button>
                         ) : (
                           <span className="text-muted-foreground truncate block text-[10px] md:text-sm">{lawyerInfo.location}</span>
