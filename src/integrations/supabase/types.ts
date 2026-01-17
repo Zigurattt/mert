@@ -781,6 +781,36 @@ export type Database = {
         }
         Relationships: []
       }
+      data_retention_policies: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          legal_basis: string | null
+          retention_days: number
+          table_name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          legal_basis?: string | null
+          retention_days: number
+          table_name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          legal_basis?: string | null
+          retention_days?: number
+          table_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       failed_login_attempts: {
         Row: {
           attempt_count: number | null
@@ -811,6 +841,47 @@ export type Database = {
         }
         Relationships: []
       }
+      file_scan_logs: {
+        Row: {
+          created_at: string
+          file_path: string
+          file_upload_id: string | null
+          id: string
+          scan_engine: string | null
+          scan_status: string
+          scanned_at: string | null
+          threat_name: string | null
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          file_upload_id?: string | null
+          id?: string
+          scan_engine?: string | null
+          scan_status?: string
+          scanned_at?: string | null
+          threat_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          file_upload_id?: string | null
+          id?: string
+          scan_engine?: string | null
+          scan_status?: string
+          scanned_at?: string | null
+          threat_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "file_scan_logs_file_upload_id_fkey"
+            columns: ["file_upload_id"]
+            isOneToOne: false
+            referencedRelation: "file_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       file_uploads: {
         Row: {
           created_at: string
@@ -818,6 +889,8 @@ export type Database = {
           file_size: number
           id: string
           mime_type: string
+          scan_result: string | null
+          scanned_at: string | null
           storage_path: string
           upload_type: string
           user_id: string
@@ -829,6 +902,8 @@ export type Database = {
           file_size: number
           id?: string
           mime_type: string
+          scan_result?: string | null
+          scanned_at?: string | null
           storage_path: string
           upload_type: string
           user_id: string
@@ -840,6 +915,8 @@ export type Database = {
           file_size?: number
           id?: string
           mime_type?: string
+          scan_result?: string | null
+          scanned_at?: string | null
           storage_path?: string
           upload_type?: string
           user_id?: string
@@ -880,6 +957,42 @@ export type Database = {
           refresh_token?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      kvkk_consent_logs: {
+        Row: {
+          consent_given: boolean
+          consent_type: string
+          consent_version: string | null
+          created_at: string
+          id: string
+          ip_address: unknown
+          user_agent: string | null
+          user_id: string
+          withdrawn_at: string | null
+        }
+        Insert: {
+          consent_given?: boolean
+          consent_type: string
+          consent_version?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          user_agent?: string | null
+          user_id: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          consent_given?: boolean
+          consent_type?: string
+          consent_version?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          user_agent?: string | null
+          user_id?: string
+          withdrawn_at?: string | null
         }
         Relationships: []
       }
@@ -1788,6 +1901,51 @@ export type Database = {
         }
         Relationships: []
       }
+      security_events: {
+        Row: {
+          created_at: string
+          description: string | null
+          event_type: string
+          id: string
+          ip_address: unknown
+          metadata: Json | null
+          resolved: boolean | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          event_type: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          event_type?: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       service_contracts: {
         Row: {
           appointment_id: string | null
@@ -1927,6 +2085,39 @@ export type Database = {
           },
         ]
       }
+      signed_url_logs: {
+        Row: {
+          accessed_at: string | null
+          bucket_name: string
+          created_at: string
+          expires_at: string
+          file_path: string
+          id: string
+          ip_address: unknown
+          user_id: string
+        }
+        Insert: {
+          accessed_at?: string | null
+          bucket_name: string
+          created_at?: string
+          expires_at: string
+          file_path: string
+          id?: string
+          ip_address?: unknown
+          user_id: string
+        }
+        Update: {
+          accessed_at?: string | null
+          bucket_name?: string
+          created_at?: string
+          expires_at?: string
+          file_path?: string
+          id?: string
+          ip_address?: unknown
+          user_id?: string
+        }
+        Relationships: []
+      }
       specialization_min_prices: {
         Row: {
           created_at: string
@@ -1948,6 +2139,45 @@ export type Database = {
           min_price?: number
           specialization?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      two_factor_auth: {
+        Row: {
+          backup_codes_encrypted: string | null
+          created_at: string
+          id: string
+          is_enabled: boolean | null
+          last_verified_at: string | null
+          method: string | null
+          phone_number: string | null
+          secret_encrypted: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          backup_codes_encrypted?: string | null
+          created_at?: string
+          id?: string
+          is_enabled?: boolean | null
+          last_verified_at?: string | null
+          method?: string | null
+          phone_number?: string | null
+          secret_encrypted?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          backup_codes_encrypted?: string | null
+          created_at?: string
+          id?: string
+          is_enabled?: boolean | null
+          last_verified_at?: string | null
+          method?: string | null
+          phone_number?: string | null
+          secret_encrypted?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2230,6 +2460,28 @@ export type Database = {
       is_client_of_current_lawyer: {
         Args: { p_client_id: string }
         Returns: boolean
+      }
+      log_security_event: {
+        Args: {
+          p_description: string
+          p_event_type: string
+          p_ip_address?: unknown
+          p_metadata?: Json
+          p_severity: string
+          p_user_agent?: string
+          p_user_id: string
+        }
+        Returns: string
+      }
+      log_signed_url_generation: {
+        Args: {
+          p_bucket_name: string
+          p_expires_at: string
+          p_file_path: string
+          p_ip_address?: unknown
+          p_user_id: string
+        }
+        Returns: string
       }
       record_lawyer_rejection: {
         Args: { p_lawyer_id: string }
