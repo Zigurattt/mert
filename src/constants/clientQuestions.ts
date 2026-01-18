@@ -1562,6 +1562,66 @@ export const SPECIALIZATION_QUESTIONS: Record<string, ClientQuestion[]> = {
   ]
 };
 
+// ============= COMMON PRICE FACTORS (ORTAK FİYAT FAKTÖRLERİ) =============
+// Dava ilanı oluştururken müvekkilin işaretleyebileceği faktörler
+export interface PriceFactor {
+  id: string;
+  label: string;
+  description: string;
+  impactPercent: number;
+}
+
+export const COMMON_PRICE_FACTORS: PriceFactor[] = [
+  {
+    id: 'taraf_sayisi',
+    label: 'Birden fazla taraf var',
+    description: 'Davada birden fazla davacı veya davalı bulunması',
+    impactPercent: 10
+  },
+  {
+    id: 'cografi_zorluk',
+    label: 'Farklı şehirde görülecek',
+    description: 'Dava avukatın bulunduğu şehirden farklı bir yerde görülecek',
+    impactPercent: 15
+  },
+  {
+    id: 'dosya_karmasikligi',
+    label: 'Karmaşık dosya',
+    description: 'Çok sayıda belge, delil veya teknik inceleme gerektiren durum',
+    impactPercent: 20
+  },
+  {
+    id: 'aciliyet',
+    label: 'Acil işlem gerekiyor',
+    description: 'İhtiyati tedbir, haciz veya süre kısıtlaması olan acil durumlar',
+    impactPercent: 15
+  },
+  {
+    id: 'uluslararasi',
+    label: 'Uluslararası unsur içeriyor',
+    description: 'Yabancı taraf, yabancı hukuk veya uluslararası anlaşma konusu',
+    impactPercent: 25
+  },
+  {
+    id: 'bilirkisi',
+    label: 'Bilirkişi incelemesi gerekecek',
+    description: 'Teknik, tıbbi veya muhasebe bilirkişisi gerektiren durumlar',
+    impactPercent: 10
+  },
+  {
+    id: 'ust_derece',
+    label: 'İstinaf/Temyiz dahil',
+    description: 'Üst derece mahkemelerine başvuru gerekebilir',
+    impactPercent: 30
+  },
+  {
+    id: 'arabuluculuk',
+    label: 'Arabuluculuk aşaması dahil',
+    description: 'Zorunlu veya ihtiyari arabuluculuk süreci gerekecek',
+    impactPercent: 5
+  }
+];
+
 // ============= GENEL EK FAKTÖRLER (TÜM UZMANLIKLARA UYGULANABİLİR) =============
 export const GENERAL_QUESTIONS: ClientQuestion[] = [
   {

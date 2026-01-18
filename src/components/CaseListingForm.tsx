@@ -5,17 +5,37 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Slider } from "@/components/ui/slider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { PlusCircle, AlertCircle } from "lucide-react";
+import { PlusCircle, AlertCircle, HelpCircle, ChevronDown, ChevronUp, Scale } from "lucide-react";
 import { SPECIALIZATIONS } from "@/constants/specializations";
+import { LEGAL_SERVICES } from "@/constants/legalServices";
+import { SPECIALIZATION_QUESTIONS, COMMON_PRICE_FACTORS } from "@/constants/clientQuestions";
+import { PRICE_MODIFIERS } from "@/constants/feeRules";
 import { caseListingSchema } from "@/lib/validations/case-listing";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ZodError } from "zod";
 
 interface SpecializationMinPrice {
   specialization: string;
   min_price: number;
+}
+
+interface FactorAnswer {
+  factorId: string;
+  value: number;
+  label: string;
+}
+
+interface QuestionAnswer {
+  questionId: string;
+  answer: string | number | boolean;
+  questionText: string;
 }
 
 const CaseListingForm = () => {
@@ -26,6 +46,8 @@ const CaseListingForm = () => {
   const [canCreateToday, setCanCreateToday] = useState(true);
   const [minPrices, setMinPrices] = useState<SpecializationMinPrice[]>([]);
   const [clientId, setClientId] = useState<string>("");
+  const [showFactors, setShowFactors] = useState(false);
+  const [showQuestions, setShowQuestions] = useState(false);
   
   const [formData, setFormData] = useState({
     title: "",
@@ -35,265 +57,26 @@ const CaseListingForm = () => {
     budget: ""
   });
 
+  const [factorAnswers, setFactorAnswers] = useState<FactorAnswer[]>([]);
+  const [questionAnswers, setQuestionAnswers] = useState<QuestionAnswer[]>([]);
+
   const specializations = SPECIALIZATIONS;
 
-  const subSpecializations = {
-    "Ceza Hukuku": [
-      { name: "Ağır Ceza Mahkemesi Davası", minFee: 15000 },
-      { name: "Asliye Ceza Mahkemesi Davası", minFee: 8000 },
-      { name: "Sulh Ceza Mahkemesi Davası", minFee: 5000 },
-      { name: "Ceza Temyizi", minFee: 12000 },
-      { name: "Kabahat Davası", minFee: 3000 },
-      { name: "Savunma İddianamesi", minFee: 4000 },
-      { name: "Beraat Davası", minFee: 10000 }
-    ],
-    "Medeni Hukuk": [
-      { name: "Tazminat Davası", minFee: 8000 },
-      { name: "Sözleşme İhlali", minFee: 6000 },
-      { name: "Haksız Fiil", minFee: 7000 },
-      { name: "Eşya Hukuku Davası", minFee: 5000 },
-      { name: "Kişi Varlığı Hakları", minFee: 6000 },
-      { name: "İyiniyetli Üçüncü Kişi", minFee: 4000 }
-    ],
-    "Aile Hukuku": [
-      { name: "Boşanma Davası", minFee: 8000 },
-      { name: "Velayet Davası", minFee: 6000 },
-      { name: "Nafaka Davası", minFee: 5000 },
-      { name: "Mal Rejimi Davası", minFee: 7000 },
-      { name: "Evlilik İptali", minFee: 6000 },
-      { name: "Nişan İptali", minFee: 3000 },
-      { name: "Soybağı Tespiti", minFee: 5000 }
-    ],
-    "İş Hukuku": [
-      { name: "İşçi Alacakları", minFee: 5000 },
-      { name: "Kıdem Tazminatı", minFee: 4000 },
-      { name: "İhbar Tazminatı", minFee: 3000 },
-      { name: "Mobbing Davası", minFee: 8000 },
-      { name: "İş Kazası Tazminatı", minFee: 10000 },
-      { name: "Sendikal Haklar", minFee: 4000 },
-      { name: "İşe İade Davası", minFee: 6000 }
-    ],
-    "Ticaret Hukuku": [
-      { name: "Şirket Hukuku", minFee: 10000 },
-      { name: "Konkordato", minFee: 15000 },
-      { name: "Kira Hukuku", minFee: 5000 },
-      { name: "Ticari Sözleşmeler", minFee: 6000 },
-      { name: "Marka Hukuku", minFee: 8000 },
-      { name: "Rekabetle İlgili", minFee: 12000 },
-      { name: "Ticari Dava", minFee: 7000 }
-    ],
-    "Miras Hukuku": [
-      { name: "Mirasın Reddi", minFee: 4000 },
-      { name: "Mirastan Mal Kaçırma", minFee: 8000 },
-      { name: "Vasiyet İptal Davası", minFee: 6000 },
-      { name: "Tenkis Davası", minFee: 10000 },
-      { name: "Miras Taksimi", minFee: 8000 },
-      { name: "Saklı Pay Davası", minFee: 7000 }
-    ],
-    "Gayrimenkul Hukuku": [
-      { name: "Tapu İptali", minFee: 8000 },
-      { name: "Tescil Davası", minFee: 6000 },
-      { name: "İzale-i Şuyu", minFee: 7000 },
-      { name: "Kamulaştırma", minFee: 10000 },
-      { name: "Kat Mülkiyeti", minFee: 5000 },
-      { name: "Emlak Vergisi", minFee: 3000 }
-    ],
-    "İdare Hukuku": [
-      { name: "İptal Davası", minFee: 8000 },
-      { name: "Tam Yargı Davası", minFee: 10000 },
-      { name: "İcra Edilemezlik", minFee: 5000 },
-      { name: "Personel Davaları", minFee: 6000 },
-      { name: "Vergi Davaları", minFee: 7000 },
-      { name: "İmار Davaları", minFee: 8000 }
-    ],
-    "Vergi Hukuku": [
-      { name: "Vergi Davası", minFee: 6000 },
-      { name: "Ceza Kesme", minFee: 4000 },
-      { name: "Tahakkuk İptali", minFee: 5000 },
-      { name: "KDV Davası", minFee: 5000 },
-      { name: "Gelir Vergisi", minFee: 4000 },
-      { name: "Kurumlar Vergisi", minFee: 6000 }
-    ],
-    "İcra İflas Hukuku": [
-      { name: "İcra Takibi", minFee: 3000 },
-      { name: "İflas Davası", minFee: 8000 },
-      { name: "Menfi Tespit", minFee: 4000 },
-      { name: "İstirdat Davası", minFee: 5000 },
-      { name: "Konkordato Davası", minFee: 10000 },
-      { name: "Haciz İptali", minFee: 4000 }
-    ],
-    "Sigorta Hukuku": [
-      { name: "Trafik Sigortası Davası", minFee: 5000 },
-      { name: "Kasko Sigortası Davası", minFee: 6000 },
-      { name: "Sağlık Sigortası Davası", minFee: 4000 },
-      { name: "Hayat Sigortası Davası", minFee: 7000 },
-      { name: "İş Kazası Sigortası", minFee: 8000 },
-      { name: "Sigorta Tazminat Davası", minFee: 6000 }
-    ],
-    "Ulaştırma Hukuku": [
-      { name: "Trafik Kazası Davası", minFee: 6000 },
-      { name: "Kargo Hasarı Davası", minFee: 4000 },
-      { name: "Denizcilik Hukuku", minFee: 8000 },
-      { name: "Havacılık Hukuku", minFee: 10000 },
-      { name: "Demiryolu Hukuku", minFee: 7000 },
-      { name: "Lojistik Sözleşmeleri", minFee: 5000 }
-    ],
-    "Enerji Hukuku": [
-      { name: "Elektrik Enerjisi Hukuku", minFee: 8000 },
-      { name: "Doğalgaz Hukuku", minFee: 7000 },
-      { name: "Yenilenebilir Enerji", minFee: 10000 },
-      { name: "Maden Hukuku", minFee: 12000 },
-      { name: "Petrol ve Gaz Hukuku", minFee: 15000 },
-      { name: "Enerji Lisansları", minFee: 6000 }
-    ],
-    "Çevre Hukuku": [
-      { name: "Çevre Kirliliği Davası", minFee: 8000 },
-      { name: "ÇED Raporları", minFee: 6000 },
-      { name: "Atık Yönetimi Hukuku", minFee: 5000 },
-      { name: "Su Hukuku", minFee: 7000 },
-      { name: "Orman Hukuku", minFee: 6000 },
-      { name: "İklim Değişikliği Hukuku", minFee: 10000 }
-    ],
-    "Sağlık Hukuku": [
-      { name: "Tıbbi Malpraktis", minFee: 10000 },
-      { name: "Hasta Hakları", minFee: 6000 },
-      { name: "İlaç Hukuku", minFee: 8000 },
-      { name: "Sağlık Sigortası", minFee: 5000 },
-      { name: "Biyomedikal Hukuk", minFee: 12000 },
-      { name: "Sağlık Tesisleri Hukuku", minFee: 7000 }
-    ],
-    "Spor Hukuku": [
-      { name: "Sporcu Sözleşmeleri", minFee: 8000 },
-      { name: "Transfer Hukuku", minFee: 10000 },
-      { name: "Doping Davaları", minFee: 12000 },
-      { name: "Spor Kulübü Hukuku", minFee: 7000 },
-      { name: "Spor Sponsorluk", minFee: 6000 },
-      { name: "Hakem Kararları", minFee: 5000 }
-    ],
-    "Telif Hukuku": [
-      { name: "Eser Sahibi Hakları", minFee: 6000 },
-      { name: "Bağlantılı Haklar", minFee: 5000 },
-      { name: "Telif İhlali Davası", minFee: 8000 },
-      { name: "Yazılım Telif Hakkı", minFee: 10000 },
-      { name: "Müzik Telif Hakkı", minFee: 7000 },
-      { name: "Edebiyat Eserleri", minFee: 5000 }
-    ],
-    "Patent Hukuku": [
-      { name: "Patent Başvurusu", minFee: 8000 },
-      { name: "Patent İhlali Davası", minFee: 12000 },
-      { name: "Faydalı Model", minFee: 6000 },
-      { name: "Endüstriyel Tasarım", minFee: 7000 },
-      { name: "Patent İptali", minFee: 10000 },
-      { name: "Teknik Buluşlar", minFee: 9000 }
-    ],
-    "Marka Hukuku": [
-      { name: "Marka Tescili", minFee: 5000 },
-      { name: "Marka İhlali Davası", minFee: 8000 },
-      { name: "Marka İptali", minFee: 7000 },
-      { name: "Coğrafi İşaret", minFee: 6000 },
-      { name: "Marka Lisansı", minFee: 5000 },
-      { name: "Domain Uyuşmazlıkları", minFee: 4000 }
-    ],
-    "Rekabet Hukuku": [
-      { name: "Haksız Rekabet", minFee: 10000 },
-      { name: "Kartel İnceleme", minFee: 15000 },
-      { name: "Birleşme ve Devralma", minFee: 20000 },
-      { name: "Piyasada Hakimlik", minFee: 18000 },
-      { name: "Rekabet Kurulu Davaları", minFee: 12000 },
-      { name: "Tüketici Rekabeti", minFee: 8000 }
-    ],
-    "Bilişim Hukuku": [
-      { name: "Veri Koruma ve KVKK", minFee: 8000 },
-      { name: "Siber Güvenlik Hukuku", minFee: 10000 },
-      { name: "E-Ticaret Hukuku", minFee: 6000 },
-      { name: "Yazılım Lisans Sözleşmeleri", minFee: 7000 },
-      { name: "Domain ve Hosting", minFee: 4000 },
-      { name: "Sosyal Medya Hukuku", minFee: 5000 },
-      { name: "Dijital İçerik Hukuku", minFee: 6000 },
-      { name: "Blockchain ve Kripto", minFee: 12000 }
-    ],
-    "Finans Hukuku": [
-      { name: "Sermaye Piyasası Hukuku", minFee: 12000 },
-      { name: "Borsa İşlemleri", minFee: 10000 },
-      { name: "Yatırım Danışmanlığı", minFee: 8000 },
-      { name: "Fon Yönetimi", minFee: 9000 },
-      { name: "Risk Yönetimi", minFee: 7000 },
-      { name: "Finansal Türevler", minFee: 11000 },
-      { name: "Leasing ve Faktoring", minFee: 6000 }
-    ],
-    "Bankacılık Hukuku": [
-      { name: "Kredi Sözleşmeleri", minFee: 6000 },
-      { name: "Mortgage ve Konut Kredisi", minFee: 7000 },
-      { name: "Kredi Kartı Uyuşmazlıkları", minFee: 4000 },
-      { name: "Banka Sorumluluk Davaları", minFee: 8000 },
-      { name: "Mevduat Sigortası", minFee: 5000 },
-      { name: "BDDK Düzenlemeleri", minFee: 9000 },
-      { name: "Elektronik Bankacılık", minFee: 6000 }
-    ],
-    "Gümrük Hukuku": [
-      { name: "Gümrük Vergileri", minFee: 6000 },
-      { name: "İthalat-İhracat Hukuku", minFee: 7000 },
-      { name: "Gümrük Birliği Hukuku", minFee: 8000 },
-      { name: "Kaçakçılık Suçları", minFee: 10000 },
-      { name: "Menşe Kuralları", minFee: 5000 },
-      { name: "Tercihli Ticaret", minFee: 6000 },
-      { name: "Serbest Bölgeler", minFee: 7000 }
-    ],
-    "Denizcilik Hukuku": [
-      { name: "Deniz Ticareti Hukuku", minFee: 10000 },
-      { name: "Gemi İpoteği", minFee: 8000 },
-      { name: "Deniz Sigortaları", minFee: 9000 },
-      { name: "Kargo ve Navlun", minFee: 7000 },
-      { name: "Deniz Kazaları", minFee: 12000 },
-      { name: "Liman Hukuku", minFee: 8000 },
-      { name: "Balıkçılık Hukuku", minFee: 6000 }
-    ],
-    "Havacılık Hukuku": [
-      { name: "Havayolu Yolcu Hakları", minFee: 6000 },
-      { name: "Uçak Kazaları", minFee: 15000 },
-      { name: "Havacılık Sigortaları", minFee: 10000 },
-      { name: "Hava Kargo Taşımacılığı", minFee: 8000 },
-      { name: "Havaalanı İşletmeciliği", minFee: 9000 },
-      { name: "SHGM Düzenlemeleri", minFee: 7000 },
-      { name: "Drone ve İHA Hukuku", minFee: 8000 }
-    ],
-    "İnsan Hakları": [
-      { name: "Avrupa İnsan Hakları Mahkemesi", minFee: 12000 },
-      { name: "Anayasal Haklar İhlali", minFee: 10000 },
-      { name: "İfade Özgürlüğü", minFee: 8000 },
-      { name: "Özel Yaşamın Gizliliği", minFee: 7000 },
-      { name: "Ayrımcılık Yasağı", minFee: 6000 },
-      { name: "Mülteci ve Sığınmacı Hukuku", minFee: 8000 },
-      { name: "Çocuk Hakları", minFee: 7000 }
-    ],
-    "Anayasa Hukuku": [
-      { name: "Anayasa Mahkemesi Başvurusu", minFee: 15000 },
-      { name: "Bireysel Başvuru", minFee: 10000 },
-      { name: "Norm Denetimi", minFee: 12000 },
-      { name: "Temel Haklar ve Özgürlükler", minFee: 9000 },
-      { name: "Devlet Örgütü Hukuku", minFee: 8000 },
-      { name: "Seçim Hukuku", minFee: 7000 },
-      { name: "Parti Kapatma Davaları", minFee: 20000 }
-    ],
-    "Tıbbi Malpraktis": [
-      { name: "Ameliyat Hatası", minFee: 15000 },
-      { name: "Tanı Hatası", minFee: 12000 },
-      { name: "İlaç Hatası", minFee: 10000 },
-      { name: "Doğum Komplikasyonları", minFee: 18000 },
-      { name: "Anestezi Hatası", minFee: 16000 },
-      { name: "Enfeksiyon Kaynaklı", minFee: 14000 },
-      { name: "Ölümle Sonuçlanan", minFee: 25000 }
-    ],
-    "İnşaat Hukuku": [
-      { name: "Yapı Denetim Hukuku", minFee: 8000 },
-      { name: "İnşaat Sözleşmeleri", minFee: 10000 },
-      { name: "Yapı Hasarları", minFee: 12000 },
-      { name: "Müteahhitlik Hukuku", minFee: 9000 },
-      { name: "İmar Planı Uyuşmazlıkları", minFee: 11000 },
-      { name: "Yapı Kullanma İzni", minFee: 6000 },
-      { name: "Yapı Kooperatifleri", minFee: 8000 },
-      { name: "Kentsel Dönüşüm", minFee: 15000 }
-    ]
+  // Alt uzmanlıkları LEGAL_SERVICES'den al - 2025-2026 AAÜT uyumlu
+  const getSubSpecializations = (specialization: string) => {
+    const services = LEGAL_SERVICES[specialization];
+    if (!services) return [];
+    return services.map(service => ({
+      name: service.name,
+      minFee: service.baseFee,
+      feeType: service.feeType
+    }));
+  };
+
+  // Uzmanlık alanına göre soruları al
+  const getSpecializationQuestions = () => {
+    if (!formData.specialization) return [];
+    return SPECIALIZATION_QUESTIONS[formData.specialization] || [];
   };
 
   useEffect(() => {
@@ -303,6 +86,12 @@ const CaseListingForm = () => {
       checkDailyLimit();
     }
   }, [user]);
+
+  // Uzmanlık değişince soru cevaplarını sıfırla
+  useEffect(() => {
+    setQuestionAnswers([]);
+    setFactorAnswers([]);
+  }, [formData.specialization]);
 
   const fetchClientData = async () => {
     try {
@@ -317,7 +106,6 @@ const CaseListingForm = () => {
         setClientId(client.id);
       }
     } catch (error) {
-      // Log error without sensitive data
       console.error('Error fetching client data');
     }
   };
@@ -331,7 +119,6 @@ const CaseListingForm = () => {
       if (error) throw error;
       setMinPrices(data || []);
     } catch (error) {
-      // Log error without sensitive data
       console.error('Error fetching minimum prices');
     }
   };
@@ -353,14 +140,14 @@ const CaseListingForm = () => {
         setCanCreateToday(data);
       }
     } catch (error) {
-      // Log error without sensitive data
       console.error('Error checking daily limit');
     }
   };
 
   const getMinPrice = (specialization: string, subSpecialization?: string) => {
-    if (subSpecialization && subSpecializations[specialization]) {
-      const subSpec = subSpecializations[specialization].find(sub => sub.name === subSpecialization);
+    if (subSpecialization) {
+      const subSpecs = getSubSpecializations(specialization);
+      const subSpec = subSpecs.find(sub => sub.name === subSpecialization);
       if (subSpec) return subSpec.minFee;
     }
     
@@ -369,17 +156,36 @@ const CaseListingForm = () => {
   };
 
   const getAvailableSubSpecializations = () => {
-    return formData.specialization ? (subSpecializations[formData.specialization] || []) : [];
+    return formData.specialization ? getSubSpecializations(formData.specialization) : [];
   };
 
-  const containsContactInfo = (text: string) => {
-    // Check for phone numbers (various Turkish formats)
-    const phoneRegex = /(\+90|0)?\s?[5][0-9]{2}\s?[0-9]{3}\s?[0-9]{2}\s?[0-9]{2}|(\+90|0)?\s?[2-4][0-9]{2}\s?[0-9]{3}\s?[0-9]{2}\s?[0-9]{2}|[0-9]{10,11}/;
-    
-    // Check for email addresses
-    const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-    
-    return phoneRegex.test(text) || emailRegex.test(text);
+  const handleFactorChange = (factorId: string, value: number, label: string) => {
+    setFactorAnswers(prev => {
+      const existing = prev.findIndex(f => f.factorId === factorId);
+      if (existing >= 0) {
+        const updated = [...prev];
+        updated[existing] = { factorId, value, label };
+        return updated;
+      }
+      return [...prev, { factorId, value, label }];
+    });
+  };
+
+  const handleQuestionAnswer = (questionId: string, answer: string | number | boolean, questionText: string) => {
+    setQuestionAnswers(prev => {
+      const existing = prev.findIndex(q => q.questionId === questionId);
+      if (existing >= 0) {
+        const updated = [...prev];
+        updated[existing] = { questionId, answer, questionText };
+        return updated;
+      }
+      return [...prev, { questionId, answer, questionText }];
+    });
+  };
+
+  // Faktörlere göre toplam etki hesapla
+  const calculateTotalImpact = () => {
+    return factorAnswers.reduce((sum, factor) => sum + factor.value, 0);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -406,7 +212,6 @@ const CaseListingForm = () => {
     setLoading(true);
 
     try {
-      // Validate with Zod
       const validatedData = caseListingSchema.parse(formData);
       
       const minPrice = getMinPrice(validatedData.specialization, validatedData.subSpecialization);
@@ -415,19 +220,27 @@ const CaseListingForm = () => {
       if (budget < minPrice) {
         toast({
           title: "Yetersiz Bütçe",
-          description: `${validatedData.specialization} için minimum bütçe ${minPrice} TL olmalıdır`,
+          description: `${validatedData.subSpecialization || validatedData.specialization} için 2025-2026 AAÜT minimum bütçe ${minPrice.toLocaleString('tr-TR')} TL olmalıdır`,
           variant: "destructive"
         });
         setLoading(false);
         return;
       }
 
+      // Meta verileri hazırla
+      const metadata = {
+        factors: factorAnswers,
+        questions: questionAnswers,
+        totalImpactPercent: calculateTotalImpact(),
+        subSpecialization: validatedData.subSpecialization
+      };
+
       const { error } = await supabase
         .from('case_listings')
         .insert({
           client_id: clientId,
           title: validatedData.title,
-          description: validatedData.description,
+          description: validatedData.description + (questionAnswers.length > 0 ? `\n\n--- Ek Bilgiler ---\n${questionAnswers.map(q => `${q.questionText}: ${q.answer}`).join('\n')}` : ''),
           specialization: validatedData.subSpecialization || validatedData.specialization,
           budget: budget
         });
@@ -447,11 +260,12 @@ const CaseListingForm = () => {
         subSpecialization: "",
         budget: ""
       });
+      setFactorAnswers([]);
+      setQuestionAnswers([]);
 
       setCanCreateToday(false);
     } catch (error) {
       if ((error as any)?.issues) {
-        // Zod validation error
         const zodError = error as ZodError;
         toast({
           title: "Doğrulama Hatası",
@@ -459,7 +273,6 @@ const CaseListingForm = () => {
           variant: "destructive"
         });
       } else {
-        // Log error without sensitive data
         console.error('Error creating case listing');
         toast({
           title: "Hata",
@@ -475,52 +288,57 @@ const CaseListingForm = () => {
   if (!canCreateToday) {
     return (
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-orange-500" />
-            Günlük Limit Doldu
-          </CardTitle>
-          <CardDescription>
+        <CardContent className="p-6 text-center">
+          <AlertCircle className="w-12 h-12 mx-auto text-yellow-500 mb-4" />
+          <h3 className="text-lg font-semibold mb-2">Günlük Limit Aşıldı</h3>
+          <p className="text-muted-foreground">
             Günde sadece bir dava ilanı oluşturabilirsiniz. Yarın tekrar deneyebilirsiniz.
-          </CardDescription>
-        </CardHeader>
+          </p>
+        </CardContent>
       </Card>
     );
   }
+
+  const subSpecs = getAvailableSubSpecializations();
+  const minPrice = getMinPrice(formData.specialization, formData.subSpecialization);
+  const questions = getSpecializationQuestions();
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <PlusCircle className="w-5 h-5" />
-          Yeni Dava İlanı Oluştur
+          Dava İlanı Oluştur
         </CardTitle>
         <CardDescription>
-          Davanız için avukat arayın. Günde sadece bir ilan oluşturabilirsiniz.
+          Hukuki sorununuz için avukat bulmak üzere ilan oluşturun. Fiyatlar 2025-2026 AAÜT tarifesine uygundur.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="title">Dava Başlığı</Label>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Başlık */}
+          <div className="space-y-2">
+            <Label htmlFor="title">İlan Başlığı *</Label>
             <Input
               id="title"
+              placeholder="Örn: Boşanma davası için avukat arıyorum"
               value={formData.title}
-              onChange={(e) => setFormData({...formData, title: e.target.value})}
-              placeholder="Dava başlığını kısaca belirtin"
-              required
+              onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+              maxLength={200}
             />
+            <p className="text-xs text-muted-foreground">{formData.title.length}/200 karakter</p>
           </div>
 
-          <div>
-            <Label htmlFor="specialization">Uzmanlık Alanı</Label>
-            <Select 
-              value={formData.specialization} 
-              onValueChange={(value) => setFormData({
-                ...formData, 
+          {/* Uzmanlık Alanı */}
+          <div className="space-y-2">
+            <Label htmlFor="specialization">Uzmanlık Alanı *</Label>
+            <Select
+              value={formData.specialization}
+              onValueChange={(value) => setFormData(prev => ({ 
+                ...prev, 
                 specialization: value,
-                subSpecialization: "" // Reset sub-specialization when main specialization changes
-              })}
+                subSpecialization: "" 
+              }))}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Uzmanlık alanı seçin" />
@@ -535,75 +353,226 @@ const CaseListingForm = () => {
             </Select>
           </div>
 
-          {formData.specialization && getAvailableSubSpecializations().length > 0 && (
-            <div>
-              <Label htmlFor="subSpecialization">Alt Uzmanlık Alanı</Label>
-              <Select 
-                value={formData.subSpecialization} 
-                onValueChange={(value) => setFormData({...formData, subSpecialization: value})}
+          {/* Alt Uzmanlık Alanı */}
+          {subSpecs.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="subSpecialization">
+                Alt Hizmet Alanı
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <HelpCircle className="w-4 h-4 ml-1 inline text-muted-foreground" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="max-w-xs">Alt hizmet seçimi, daha doğru fiyatlandırma ve eşleşme sağlar</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </Label>
+              <Select
+                value={formData.subSpecialization}
+                onValueChange={(value) => setFormData(prev => ({ ...prev, subSpecialization: value }))}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Alt uzmanlık alanı seçin" />
+                  <SelectValue placeholder="Alt hizmet seçin (opsiyonel)" />
                 </SelectTrigger>
                 <SelectContent>
-                  {getAvailableSubSpecializations().map((subSpec) => (
-                    <SelectItem key={subSpec.name} value={subSpec.name}>
-                      {subSpec.name} (Min: {subSpec.minFee.toLocaleString('tr-TR')} TL)
+                  {subSpecs.map((sub) => (
+                    <SelectItem key={sub.name} value={sub.name}>
+                      <div className="flex justify-between items-center w-full gap-4">
+                        <span>{sub.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          Min: {sub.minFee.toLocaleString('tr-TR')} TL
+                        </span>
+                      </div>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground mt-1">
-                *Türkiye Barolar Birliği 2024-2025 Asgari Ücret Tarifesi
-              </p>
             </div>
           )}
 
-          <div>
-            <Label htmlFor="budget">Bütçe (TL)</Label>
+          {/* Fiyatı Etkileyen Faktörler */}
+          {formData.specialization && (
+            <Collapsible open={showFactors} onOpenChange={setShowFactors}>
+              <CollapsibleTrigger asChild>
+                <Button variant="outline" type="button" className="w-full justify-between">
+                  <span className="flex items-center gap-2">
+                    <Scale className="w-4 h-4" />
+                    Fiyatı Etkileyebilecek Faktörler
+                    {factorAnswers.length > 0 && (
+                      <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
+                        {factorAnswers.length} seçildi
+                      </span>
+                    )}
+                  </span>
+                  {showFactors ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-4 space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Bu faktörler avukatın fiyatını etkileyebilir. Durumunuza uygun olanları işaretleyin.
+                </p>
+                
+                {COMMON_PRICE_FACTORS.map((factor) => (
+                  <div key={factor.id} className="space-y-2 p-3 border rounded-lg">
+                    <div className="flex items-start gap-2">
+                      <Checkbox
+                        id={factor.id}
+                        checked={factorAnswers.some(f => f.factorId === factor.id)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            handleFactorChange(factor.id, factor.impactPercent, factor.label);
+                          } else {
+                            setFactorAnswers(prev => prev.filter(f => f.factorId !== factor.id));
+                          }
+                        }}
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor={factor.id} className="cursor-pointer font-medium">
+                          {factor.label}
+                        </Label>
+                        <p className="text-xs text-muted-foreground mt-1">{factor.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                
+                {calculateTotalImpact() > 0 && (
+                  <div className="p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg">
+                    <p className="text-sm text-amber-800 dark:text-amber-200">
+                      Seçilen faktörler tahmini fiyat etkisi: +%{calculateTotalImpact()}
+                    </p>
+                  </div>
+                )}
+              </CollapsibleContent>
+            </Collapsible>
+          )}
+
+          {/* Uzmanlığa Özel Sorular */}
+          {questions.length > 0 && (
+            <Collapsible open={showQuestions} onOpenChange={setShowQuestions}>
+              <CollapsibleTrigger asChild>
+                <Button variant="outline" type="button" className="w-full justify-between">
+                  <span className="flex items-center gap-2">
+                    <HelpCircle className="w-4 h-4" />
+                    Dava Detayları ({questions.length} soru)
+                    {questionAnswers.length > 0 && (
+                      <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
+                        {questionAnswers.length} cevaplanmış
+                      </span>
+                    )}
+                  </span>
+                  {showQuestions ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-4 space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Bu sorular avukatların davanızı daha iyi anlamasına yardımcı olur.
+                </p>
+                
+                {questions.map((question) => (
+                  <div key={question.id} className="space-y-2 p-3 border rounded-lg">
+                    <Label className="font-medium">{question.question}</Label>
+                    {question.helpText && (
+                      <p className="text-xs text-muted-foreground">{question.helpText}</p>
+                    )}
+                    
+                    {question.questionType === 'BOOLEAN' && (
+                      <RadioGroup
+                        value={questionAnswers.find(q => q.questionId === question.id)?.answer?.toString() || ''}
+                        onValueChange={(value) => handleQuestionAnswer(question.id, value === 'true', question.question)}
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="true" id={`${question.id}-yes`} />
+                          <Label htmlFor={`${question.id}-yes`}>Evet</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="false" id={`${question.id}-no`} />
+                          <Label htmlFor={`${question.id}-no`}>Hayır</Label>
+                        </div>
+                      </RadioGroup>
+                    )}
+                    
+                    {question.questionType === 'NUMERIC' && (
+                      <Input
+                        type="number"
+                        placeholder="Tutar giriniz (TL)"
+                        value={questionAnswers.find(q => q.questionId === question.id)?.answer?.toString() || ''}
+                        onChange={(e) => handleQuestionAnswer(question.id, parseFloat(e.target.value) || 0, question.question)}
+                      />
+                    )}
+                    
+                    {question.questionType === 'SELECT' && question.options && (
+                      <Select
+                        value={questionAnswers.find(q => q.questionId === question.id)?.answer?.toString() || ''}
+                        onValueChange={(value) => handleQuestionAnswer(question.id, value, question.question)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seçiniz" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {question.options.map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </div>
+                ))}
+              </CollapsibleContent>
+            </Collapsible>
+          )}
+
+          {/* Bütçe */}
+          <div className="space-y-2">
+            <Label htmlFor="budget">
+              Bütçe (TL) *
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <HelpCircle className="w-4 h-4 ml-1 inline text-muted-foreground" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="max-w-xs">2025-2026 AAÜT tarifesine göre belirlenen minimum tutar üzerinde bir bütçe girmelisiniz</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </Label>
             <Input
               id="budget"
               type="number"
+              placeholder="Bütçenizi girin"
               value={formData.budget}
-              onChange={(e) => setFormData({...formData, budget: e.target.value})}
-              placeholder={formData.subSpecialization 
-                ? `Minimum ${getMinPrice(formData.specialization, formData.subSpecialization).toLocaleString('tr-TR')} TL` 
-                : formData.specialization 
-                  ? `Minimum ${getMinPrice(formData.specialization).toLocaleString('tr-TR')} TL` 
-                  : "Bütçenizi belirtin"
-              }
-              min={formData.subSpecialization 
-                ? getMinPrice(formData.specialization, formData.subSpecialization) 
-                : formData.specialization 
-                  ? getMinPrice(formData.specialization) 
-                  : 500
-              }
-              required
+              onChange={(e) => setFormData(prev => ({ ...prev, budget: e.target.value }))}
+              min={minPrice}
             />
-            {(formData.specialization || formData.subSpecialization) && (
-              <p className="text-sm text-muted-foreground mt-1">
-                {formData.subSpecialization 
-                  ? `${formData.subSpecialization} için minimum bütçe: ${getMinPrice(formData.specialization, formData.subSpecialization).toLocaleString('tr-TR')} TL`
-                  : `${formData.specialization} için minimum bütçe: ${getMinPrice(formData.specialization).toLocaleString('tr-TR')} TL`
-                }
+            {formData.specialization && (
+              <p className="text-xs text-muted-foreground">
+                2025-2026 AAÜT minimum: <span className="font-semibold text-primary">{minPrice.toLocaleString('tr-TR')} TL</span>
+                {formData.subSpecialization && ` (${formData.subSpecialization})`}
               </p>
             )}
           </div>
 
-          <div>
-            <Label htmlFor="description">Dava Açıklaması</Label>
+          {/* Açıklama */}
+          <div className="space-y-2">
+            <Label htmlFor="description">Açıklama *</Label>
             <Textarea
               id="description"
+              placeholder="Dava veya hukuki sorununuzu detaylı açıklayın. Telefon numarası ve e-posta adresi paylaşamazsınız."
               value={formData.description}
-              onChange={(e) => setFormData({...formData, description: e.target.value})}
-              placeholder="Davanızın detaylarını açıklayın..."
-              className="min-h-[120px]"
-              required
+              onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              rows={5}
+              maxLength={5000}
             />
+            <p className="text-xs text-muted-foreground">{formData.description.length}/5000 karakter</p>
           </div>
 
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "İlan Oluşturuluyor..." : "Dava İlanı Oluştur"}
+            {loading ? "Oluşturuluyor..." : "İlan Oluştur"}
           </Button>
         </form>
       </CardContent>

@@ -14,7 +14,8 @@ import {
   MessageSquare,
   FileText,
   FolderOpen,
-  HelpCircle
+  HelpCircle,
+  Gavel
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -90,6 +91,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       href: "#",
       icon: <FolderOpen className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("all-files")
+    },
+    {
+      label: "Dava İlanları",
+      href: "#",
+      icon: <Gavel className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("case-listings")
     },
     {
       label: t('lawyer.requiredDocs'),
