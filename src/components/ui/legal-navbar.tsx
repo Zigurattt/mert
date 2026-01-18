@@ -245,10 +245,40 @@ const LegalNavbar = ({
     return name.charAt(0).toUpperCase();
   };
 
-  // Filter menu for logged in users
+  // Filter menu for logged in users based on role
   const getFilteredMenu = () => {
     if (!user) return menu;
-    // For logged in users, simplify the menu
+    
+    // For lawyers: Panelim, Avukat Ara, Dava İlanları, Fiyatlar, Hakkımızda
+    if (isLawyer) {
+      return [
+        {
+          title: "Panelim",
+          url: getDashboardUrl(),
+          icon: <LayoutDashboard className="size-5 shrink-0" />,
+        },
+        {
+          title: "Avukat Ara",
+          url: "/avukat-ara",
+          icon: <Search className="size-5 shrink-0" />,
+        },
+        {
+          title: "Dava İlanları",
+          url: "/avukat-dashboard?tab=case-listings",
+          icon: <Gavel className="size-5 shrink-0" />,
+        },
+        {
+          title: "Fiyatlar",
+          url: "/#pricing",
+        },
+        {
+          title: "Hakkımızda",
+          url: "/about",
+        },
+      ];
+    }
+    
+    // For clients: Panelim, Avukat Ara, Dava İlanı Oluştur, Fiyatlar, Hakkımızda
     return [
       {
         title: "Panelim",
