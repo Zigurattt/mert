@@ -33,7 +33,7 @@ import { HelpCenter } from "@/components/HelpCenter";
 
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
-import CaseListings from "@/components/CaseListings";
+
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
@@ -553,24 +553,6 @@ const { user, loading } = useAuth();
             </div>
           )}
 
-          {activeTab === "case-listings" && (
-            <div className="mt-3 md:mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Briefcase className="w-5 h-5" />
-                    Dava İlanları
-                  </CardTitle>
-                  <CardDescription>
-                    Müvekkillerin yayınladığı aktif dava ilanlarını görüntüleyin ve başvurun
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <CaseListings userType="lawyer" />
-                </CardContent>
-              </Card>
-            </div>
-          )}
 
           {activeTab === "help" && (
             <div className="mt-3 md:mt-6">

@@ -264,7 +264,7 @@ const LegalNavbar = ({
         },
         {
           title: "Dava İlanları",
-          url: "/avukat-dashboard?tab=case-listings",
+          url: "/dava-ilanlari",
           icon: <Gavel className="size-5 shrink-0" />,
         },
         {
