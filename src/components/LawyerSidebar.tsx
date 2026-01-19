@@ -94,9 +94,9 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
     },
     {
       label: "Dava İlanları",
-      href: "#",
+      href: "/dava-ilanlari",
       icon: <Gavel className="text-white h-5 w-5 flex-shrink-0" />,
-      action: () => setActiveTab("case-listings")
+      action: () => navigate("/dava-ilanlari")
     },
     {
       label: t('lawyer.requiredDocs'),
