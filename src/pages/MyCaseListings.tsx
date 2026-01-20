@@ -164,7 +164,7 @@ const MyCaseListings = () => {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="container mx-auto px-4 py-8 pt-24 text-center">
+        <main className="container mx-auto px-4 py-8 text-center" style={{ paddingTop: 'calc(56px + 0.5rem)' }}>
           <p className="text-muted-foreground">Lütfen giriş yapın</p>
           <Button onClick={() => navigate('/auth')} className="mt-4">
             Giriş Yap
@@ -180,7 +180,7 @@ const MyCaseListings = () => {
       <MeshGradientBackground className="fixed inset-0 opacity-30" />
       <Header />
       
-      <main className="container mx-auto px-4 pt-14 pb-8 relative z-10">
+      <main className="container mx-auto px-4 pb-8 relative z-10" style={{ paddingTop: 'calc(56px + 0.5rem)' }}>
         <div className="max-w-5xl mx-auto">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
