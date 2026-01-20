@@ -180,7 +180,7 @@ const MyCaseListings = () => {
       <MeshGradientBackground className="fixed inset-0 opacity-30" />
       <Header />
       
-      <main className="container mx-auto px-4 pt-16 pb-8 relative z-10">
+      <main className="container mx-auto px-4 pt-14 pb-8 relative z-10">
         <div className="max-w-5xl mx-auto">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
