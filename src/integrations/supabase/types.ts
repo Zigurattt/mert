@@ -467,6 +467,7 @@ export type Database = {
           expires_at: string
           id: string
           lawyer_id: string | null
+          metadata: Json | null
           specialization: string
           status: string
           title: string
@@ -480,6 +481,7 @@ export type Database = {
           expires_at?: string
           id?: string
           lawyer_id?: string | null
+          metadata?: Json | null
           specialization: string
           status?: string
           title: string
@@ -493,6 +495,7 @@ export type Database = {
           expires_at?: string
           id?: string
           lawyer_id?: string | null
+          metadata?: Json | null
           specialization?: string
           status?: string
           title?: string
