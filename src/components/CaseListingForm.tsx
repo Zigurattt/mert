@@ -519,7 +519,7 @@ const CaseListingForm = () => {
                         />
                         <span className="text-sm font-medium">{service.name}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2 text-xs">
                         <span className={`px-2 py-0.5 rounded ${
                           service.feeType === 'MAKTU' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' :
                           service.feeType === 'NISPI' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' :
@@ -527,11 +527,44 @@ const CaseListingForm = () => {
                         }`}>
                           {service.feeType === 'MAKTU' ? 'Maktu' : service.feeType === 'NISPI' ? 'Nispi' : 'Maktu/Nispi'}
                         </span>
-                        <span>Min: {service.baseFee.toLocaleString('tr-TR')} TL</span>
+                        <span className="text-primary font-semibold">
+                          AAÜT Min: {service.baseFee.toLocaleString('tr-TR')} TL
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
+                
+                {/* Seçilen Hizmet AAÜT Bilgisi */}
+                {selectedService && (
+                  <div className="mt-4 p-4 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Scale className="w-5 h-5 text-blue-600" />
+                      <span className="font-semibold text-blue-700 dark:text-blue-300">Seçilen Hizmet: {selectedService.name}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="text-muted-foreground">Ücret Tipi:</span>
+                        <span className={`ml-2 px-2 py-0.5 rounded ${
+                          selectedService.feeType === 'MAKTU' ? 'bg-blue-500/20 text-blue-700' :
+                          selectedService.feeType === 'NISPI' ? 'bg-amber-500/20 text-amber-700' :
+                          'bg-purple-500/20 text-purple-700'
+                        }`}>
+                          {selectedService.feeType === 'MAKTU' ? 'Maktu' : selectedService.feeType === 'NISPI' ? 'Nispi' : 'Maktu/Nispi'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">AAÜT Minimum:</span>
+                        <span className="ml-2 font-bold text-blue-700 dark:text-blue-300">
+                          {selectedService.baseFee.toLocaleString('tr-TR')} TL
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">
+                      Bu tutar 2025-2026 AAÜT tarifesine göre belirlenen asgari ücrettir. Avukatlar bu tutarın altında teklif veremez.
+                    </p>
+                  </div>
+                )}
               </CollapsibleContent>
             </Collapsible>
           )}

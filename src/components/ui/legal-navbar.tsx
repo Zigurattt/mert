@@ -278,7 +278,7 @@ const LegalNavbar = ({
       ];
     }
     
-    // For clients: Panelim, Avukat Ara, Dava İlanı Oluştur, Fiyatlar, Hakkımızda
+    // For clients: Panelim, Avukat Ara, Dava İlanlarım, Dava İlanı Oluştur, Fiyatlar, Hakkımızda
     return [
       {
         title: "Panelim",
@@ -291,8 +291,13 @@ const LegalNavbar = ({
         icon: <Search className="size-5 shrink-0" />,
       },
       {
-        title: "Dava İlanı Oluştur",
-        url: "/musvekkil-dashboard?tab=caseListing",
+        title: "Dava İlanlarım",
+        url: "/dava-ilanlarim",
+        icon: <FileText className="size-5 shrink-0" />,
+      },
+      {
+        title: "İlan Oluştur",
+        url: "/dava-ilani-olustur",
         icon: <PlusCircle className="size-5 shrink-0" />,
       },
       {

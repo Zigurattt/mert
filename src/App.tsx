@@ -29,6 +29,8 @@ import CookiePolicy from "./pages/CookiePolicy";
 import DistanceSalesAgreement from "./pages/DistanceSalesAgreement";
 import LawyerSearch from "./pages/LawyerSearch";
 import CaseListingsPage from "./pages/CaseListingsPage";
+import CreateCaseListing from "./pages/CreateCaseListing";
+import MyCaseListings from "./pages/MyCaseListings";
 import { GoogleCalendarCallback } from "./pages/GoogleCalendarCallback";
 import ProfileSettings from "./pages/ProfileSettings";
 import Settings from "./pages/Settings";
@@ -66,6 +68,8 @@ const App = () => (
                   <Route path="/mesafeli-satis-sozlesmesi" element={<DistanceSalesAgreement />} />
                   <Route path="/avukat-ara" element={<LawyerSearch />} />
                   <Route path="/dava-ilanlari" element={<CaseListingsPage />} />
+                  <Route path="/dava-ilani-olustur" element={<CreateCaseListing />} />
+                  <Route path="/dava-ilanlarim" element={<MyCaseListings />} />
                   <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
                   <Route path="/profil" element={<ProfileSettings />} />
                   <Route path="/ayarlar" element={<Settings />} />

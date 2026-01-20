@@ -148,12 +148,24 @@ const CaseApplicationModal = ({
     return { min: minPrice, max: maxPrice };
   };
 
+  // AAÜT Minimum fiyatı al
+  const getAAUTMinimum = (): number => {
+    if (metadata.selectedService?.baseFee) {
+      return metadata.selectedService.baseFee;
+    }
+    return 9000; // Varsayılan AAÜT minimum (İcra takibi)
+  };
+
+  const aautMinimum = getAAUTMinimum();
+
   const handlePriceTypeChange = (value: 'same' | 'lower' | 'higher') => {
     setPriceType(value);
     if (value === 'same') {
       setProposedPrice(caseListing.budget.toString());
     } else if (value === 'lower') {
-      setProposedPrice(Math.round(caseListing.budget * 0.8).toString());
+      // AAÜT alt baremi kadar düşük olabilir
+      const suggestedLower = Math.max(aautMinimum, Math.round(caseListing.budget * 0.8));
+      setProposedPrice(suggestedLower.toString());
     } else {
       setProposedPrice(Math.round(caseListing.budget * 1.2).toString());
     }
@@ -473,7 +485,7 @@ const CaseApplicationModal = ({
                       <Label htmlFor="lower" className="flex-1 cursor-pointer">
                         <span className="font-medium">Daha düşük teklif</span>
                         <p className="text-sm text-muted-foreground">
-                          Müvekkilin bütçesinden daha düşük bir fiyat teklif etmek istiyorum
+                          AAÜT minimum ({aautMinimum.toLocaleString('tr-TR')} TL) kadar düşük teklif verebilirsiniz
                         </p>
                       </Label>
                     </div>
@@ -501,15 +513,37 @@ const CaseApplicationModal = ({
                         id="proposedPrice"
                         type="number"
                         value={proposedPrice}
-                        onChange={(e) => setProposedPrice(e.target.value)}
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value) || 0;
+                          // AAÜT minimumunun altına düşmesini engelle
+                          if (val < aautMinimum) {
+                            setProposedPrice(aautMinimum.toString());
+                          } else {
+                            setProposedPrice(e.target.value);
+                          }
+                        }}
                         className="pl-10"
-                        min={1}
+                        min={aautMinimum}
                       />
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Müvekkil bütçesi: {caseListing.budget.toLocaleString('tr-TR')} TL | 
-                      Fark: {(parseInt(proposedPrice) - caseListing.budget).toLocaleString('tr-TR')} TL
-                    </p>
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="text-muted-foreground">
+                        Müvekkil bütçesi: {caseListing.budget.toLocaleString('tr-TR')} TL
+                      </span>
+                      <span className="text-muted-foreground">|</span>
+                      <span className="text-blue-600 font-medium">
+                        AAÜT Min: {aautMinimum.toLocaleString('tr-TR')} TL
+                      </span>
+                      <span className="text-muted-foreground">|</span>
+                      <span className={parseInt(proposedPrice) < caseListing.budget ? 'text-green-600' : 'text-amber-600'}>
+                        Fark: {(parseInt(proposedPrice) - caseListing.budget).toLocaleString('tr-TR')} TL
+                      </span>
+                    </div>
+                    {parseInt(proposedPrice) < aautMinimum && (
+                      <p className="text-xs text-destructive">
+                        ⚠️ AAÜT tarifesinin altında teklif verilemez. Minimum: {aautMinimum.toLocaleString('tr-TR')} TL
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
