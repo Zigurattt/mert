@@ -230,7 +230,7 @@ const CaseListingsPage = () => {
       <MeshGradientBackground>
         <div className="min-h-screen">
           <Header />
-          <div className="container mx-auto px-4 pt-14 pb-8">
+          <div className="container mx-auto px-4 pt-24 pb-8">
             <div className="flex items-center justify-center min-h-[60vh]">
               <div className="animate-pulse flex flex-col items-center">
                 <Scale className="w-16 h-16 text-primary mb-4 animate-bounce" />
@@ -249,7 +249,7 @@ const CaseListingsPage = () => {
       <div className="min-h-screen flex flex-col">
         <Header />
         
-        <main className="flex-1 container mx-auto px-4 pt-14 pb-8">
+        <main className="flex-1 container mx-auto px-4 pt-24 pb-8">
           {/* Page Header */}
           <div className="mb-8 text-center">
             <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
