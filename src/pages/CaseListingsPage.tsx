@@ -1,17 +1,28 @@
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect, useMemo } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, User, DollarSign, FileText, Check, Search, Filter, Briefcase, Scale, AlertCircle } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { 
+  Clock, User, FileText, Check, Search, Filter, Briefcase, Scale, 
+  AlertCircle, ChevronDown, ChevronUp, Calendar, ArrowUpDown, 
+  SlidersHorizontal, X, Send
+} from "lucide-react";
+import { formatDistanceToNow, format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
 import { SPECIALIZATION_LIST } from "@/constants/legalServices";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import CaseApplicationModal from "@/components/CaseApplicationModal";
 
 interface CaseListing {
   id: string;
@@ -37,11 +48,19 @@ const CaseListingsPage = () => {
   const [loading, setLoading] = useState(true);
   const [lawyerId, setLawyerId] = useState<string>("");
   const [isLawyer, setIsLawyer] = useState(false);
+  
+  // Filter states
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'budget_high' | 'budget_low'>('newest');
+  const [showOnlyNew, setShowOnlyNew] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  
+  // Application states
   const [appliedCases, setAppliedCases] = useState<Set<string>>(new Set());
+  const [selectedCase, setSelectedCase] = useState<CaseListing | null>(null);
+  const [showApplicationModal, setShowApplicationModal] = useState(false);
 
-  // Get unique specializations from legal services
   const specializations = SPECIALIZATION_LIST;
 
   useEffect(() => {
@@ -70,7 +89,6 @@ const CaseListingsPage = () => {
         fetchListings();
         fetchAppliedCases(lawyer.id);
       } else {
-        // Not a lawyer, redirect to home
         toast({
           title: "Erişim Reddedildi",
           description: "Bu sayfaya sadece avukatlar erişebilir",
@@ -110,7 +128,6 @@ const CaseListingsPage = () => {
 
       if (error) throw error;
       
-      // Fetch client names separately
       if (data && data.length > 0) {
         const clientIds = [...new Set(data.map(listing => listing.client_id))];
         const { data: clientsData } = await supabase
@@ -137,244 +154,364 @@ const CaseListingsPage = () => {
     }
   };
 
-  const handleApplyToCase = async (caseId: string) => {
-    if (!lawyerId) {
-      toast({
-        title: "Hata",
-        description: "Avukat bilgisi bulunamadı",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    try {
-      const { error } = await supabase
-        .from('case_applications')
-        .insert({
-          case_listing_id: caseId,
-          lawyer_id: lawyerId,
-          message: "Bu davayı kabul etmek istiyorum."
-        });
-
-      if (error) {
-        if (error.code === '23505') {
-          toast({
-            title: "Zaten Başvurdunuz",
-            description: "Bu davaya zaten başvuru yaptınız",
-            variant: "destructive"
-          });
-        } else {
-          throw error;
-        }
-        return;
-      }
-
-      setAppliedCases(prev => new Set([...prev, caseId]));
-      
-      toast({
-        title: "Başarılı",
-        description: "Dava başvurunuz gönderildi"
-      });
-    } catch (error) {
-      console.error('Error applying to case:', error);
-      toast({
-        title: "Hata",
-        description: "Başvuru gönderilemedi",
-        variant: "destructive"
-      });
-    }
+  const handleOpenApplication = (listing: CaseListing) => {
+    setSelectedCase(listing);
+    setShowApplicationModal(true);
   };
 
-  // Filter listings based on search and specialization
-  const filteredListings = listings.filter(listing => {
-    const matchesSearch = listing.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          listing.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesSpecialization = selectedSpecialization === "all" || 
-                                   listing.specialization === selectedSpecialization;
-    return matchesSearch && matchesSpecialization;
-  });
+  const handleApplicationSuccess = () => {
+    if (selectedCase) {
+      setAppliedCases(prev => new Set([...prev, selectedCase.id]));
+    }
+    setSelectedCase(null);
+    setShowApplicationModal(false);
+  };
+
+  // Filter and sort listings
+  const filteredListings = useMemo(() => {
+    let result = [...listings];
+    
+    // Search filter
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      result = result.filter(listing => 
+        listing.title.toLowerCase().includes(term) ||
+        listing.description.toLowerCase().includes(term)
+      );
+    }
+    
+    // Specialization filter
+    if (selectedSpecialization !== "all") {
+      result = result.filter(listing => listing.specialization === selectedSpecialization);
+    }
+    
+    // New listings filter (last 24 hours)
+    if (showOnlyNew) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      result = result.filter(listing => new Date(listing.created_at) > yesterday);
+    }
+    
+    // Sorting
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case 'newest':
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        case 'oldest':
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        case 'budget_high':
+          return b.budget - a.budget;
+        case 'budget_low':
+          return a.budget - b.budget;
+        default:
+          return 0;
+      }
+    });
+    
+    return result;
+  }, [listings, searchTerm, selectedSpecialization, showOnlyNew, sortBy]);
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setSelectedSpecialization("all");
+    setShowOnlyNew(false);
+    setSortBy('newest');
+  };
+
+  const activeFiltersCount = [
+    searchTerm !== "",
+    selectedSpecialization !== "all",
+    showOnlyNew,
+    sortBy !== 'newest'
+  ].filter(Boolean).length;
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-center min-h-[60vh]">
-            <div className="animate-pulse flex flex-col items-center">
-              <Scale className="w-16 h-16 text-primary mb-4 animate-bounce" />
-              <p className="text-muted-foreground">Dava ilanları yükleniyor...</p>
+      <MeshGradientBackground>
+        <div className="min-h-screen">
+          <Header />
+          <div className="container mx-auto px-4 py-8">
+            <div className="flex items-center justify-center min-h-[60vh]">
+              <div className="animate-pulse flex flex-col items-center">
+                <Scale className="w-16 h-16 text-primary mb-4 animate-bounce" />
+                <p className="text-muted-foreground">Dava ilanları yükleniyor...</p>
+              </div>
             </div>
           </div>
+          <Footer />
         </div>
-      </div>
+      </MeshGradientBackground>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Dava İlanları</h1>
-          <p className="text-muted-foreground">
-            Müvekkillerin oluşturduğu dava ilanlarını görüntüleyin ve başvurun
-          </p>
-        </div>
+    <MeshGradientBackground>
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        
+        <main className="flex-1 container mx-auto px-4 py-8">
+          {/* Page Header */}
+          <div className="mb-8 text-center">
+            <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Müvekkillerin oluşturduğu dava ilanlarını inceleyin ve uzmanlık alanınıza uygun davalara başvurun
+            </p>
+          </div>
 
-        {/* Filters */}
-        <Card className="mb-6">
-          <CardContent className="p-4">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Dava ara..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
-                <SelectTrigger className="w-full md:w-[250px]">
-                  <Filter className="w-4 h-4 mr-2" />
-                  <SelectValue placeholder="Uzmanlık Alanı" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tüm Alanlar</SelectItem>
-                  {specializations.map((spec: string) => (
-                    <SelectItem key={spec} value={spec}>{spec}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+              <CardContent className="p-4 flex items-center gap-3">
+                <div className="p-3 rounded-full bg-primary/10">
+                  <Briefcase className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <p className="text-3xl font-bold">{listings.length}</p>
+                  <p className="text-sm text-muted-foreground">Aktif İlan</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+              <CardContent className="p-4 flex items-center gap-3">
+                <div className="p-3 rounded-full bg-green-500/10">
+                  <Check className="w-6 h-6 text-green-500" />
+                </div>
+                <div>
+                  <p className="text-3xl font-bold">{appliedCases.size}</p>
+                  <p className="text-sm text-muted-foreground">Başvurularınız</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+              <CardContent className="p-4 flex items-center gap-3">
+                <div className="p-3 rounded-full bg-orange-500/10">
+                  <Filter className="w-6 h-6 text-orange-500" />
+                </div>
+                <div>
+                  <p className="text-3xl font-bold">{filteredListings.length}</p>
+                  <p className="text-sm text-muted-foreground">Görüntülenen</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 rounded-full bg-primary/10">
-                <Briefcase className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{listings.length}</p>
-                <p className="text-sm text-muted-foreground">Toplam İlan</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 rounded-full bg-green-500/10">
-                <Check className="w-5 h-5 text-green-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{appliedCases.size}</p>
-                <p className="text-sm text-muted-foreground">Başvurularınız</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 rounded-full bg-orange-500/10">
-                <AlertCircle className="w-5 h-5 text-orange-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{filteredListings.length}</p>
-                <p className="text-sm text-muted-foreground">Filtrelenmiş</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+          {/* Search and Filters */}
+          <Card className="mb-6 bg-card/80 backdrop-blur-sm border-border/50">
+            <CardContent className="p-4">
+              <div className="flex flex-col lg:flex-row gap-4">
+                {/* Search Input */}
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    placeholder="Dava başlığı veya açıklaması ara..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-11 h-11"
+                  />
+                </div>
 
-        {/* Listings */}
-        {filteredListings.length === 0 ? (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <FileText className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Dava İlanı Bulunamadı</h3>
-              <p className="text-muted-foreground">
-                {searchTerm || selectedSpecialization !== "all" 
-                  ? "Arama kriterlerinize uygun ilan bulunamadı."
-                  : "Şu anda aktif dava ilanı bulunmuyor."}
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4">
-            {filteredListings.map((listing) => {
-              const hasApplied = appliedCases.has(listing.id);
-              
-              return (
-                <Card key={listing.id} className="hover:shadow-lg transition-all duration-300 border-l-4 border-l-primary">
-                  <CardHeader className="pb-2">
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                      <div className="flex-1">
-                        <CardTitle className="text-xl mb-1">{listing.title}</CardTitle>
-                        <CardDescription className="flex items-center gap-2">
-                          <User className="w-4 h-4" />
-                          {listing.clients?.name || 'Anonim Müvekkil'}
-                        </CardDescription>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="secondary" className="text-sm">
-                          {listing.specialization}
-                        </Badge>
-                        {hasApplied && (
-                          <Badge variant="outline" className="text-green-600 border-green-600">
-                            <Check className="w-3 h-3 mr-1" />
-                            Başvuruldu
-                          </Badge>
-                        )}
-                      </div>
+                {/* Quick Filters */}
+                <div className="flex flex-wrap gap-2">
+                  <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
+                    <SelectTrigger className="w-full sm:w-[200px] h-11">
+                      <Scale className="w-4 h-4 mr-2" />
+                      <SelectValue placeholder="Uzmanlık Alanı" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tüm Alanlar</SelectItem>
+                      {specializations.map((spec: string) => (
+                        <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={sortBy} onValueChange={(v) => setSortBy(v as any)}>
+                    <SelectTrigger className="w-full sm:w-[180px] h-11">
+                      <ArrowUpDown className="w-4 h-4 mr-2" />
+                      <SelectValue placeholder="Sırala" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">En Yeni</SelectItem>
+                      <SelectItem value="oldest">En Eski</SelectItem>
+                      <SelectItem value="budget_high">Bütçe (Yüksek)</SelectItem>
+                      <SelectItem value="budget_low">Bütçe (Düşük)</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Button
+                    variant={showFilters ? "secondary" : "outline"}
+                    size="default"
+                    onClick={() => setShowFilters(!showFilters)}
+                    className="h-11 gap-2"
+                  >
+                    <SlidersHorizontal className="w-4 h-4" />
+                    Filtreler
+                    {activeFiltersCount > 0 && (
+                      <Badge variant="secondary" className="ml-1 h-5 w-5 p-0 flex items-center justify-center rounded-full">
+                        {activeFiltersCount}
+                      </Badge>
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Extended Filters */}
+              <Collapsible open={showFilters}>
+                <CollapsibleContent className="pt-4">
+                  <div className="flex flex-wrap items-center gap-4 p-4 bg-muted/50 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="showNew"
+                        checked={showOnlyNew}
+                        onCheckedChange={(checked) => setShowOnlyNew(checked as boolean)}
+                      />
+                      <Label htmlFor="showNew" className="text-sm cursor-pointer">
+                        Son 24 saatte eklenen
+                      </Label>
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground mb-4 line-clamp-3">
-                      {listing.description}
-                    </p>
                     
-                    <div className="flex flex-wrap items-center gap-4 mb-4 text-sm">
-                      <div className="flex items-center gap-1 text-primary font-semibold">
-                        <DollarSign className="w-4 h-4" />
-                        {listing.budget.toLocaleString('tr-TR')} TL
-                      </div>
-                      <div className="flex items-center gap-1 text-muted-foreground">
-                        <Clock className="w-4 h-4" />
-                        {formatDistanceToNow(new Date(listing.created_at), { 
-                          addSuffix: true, 
-                          locale: tr 
-                        })}
-                      </div>
-                    </div>
+                    {activeFiltersCount > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={clearFilters}
+                        className="ml-auto gap-2 text-muted-foreground hover:text-foreground"
+                      >
+                        <X className="w-4 h-4" />
+                        Filtreleri Temizle
+                      </Button>
+                    )}
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+            </CardContent>
+          </Card>
 
-                    <div className="flex justify-end">
+          {/* Listings Grid */}
+          {filteredListings.length === 0 ? (
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+              <CardContent className="p-12 text-center">
+                <FileText className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-xl font-semibold mb-2">Dava İlanı Bulunamadı</h3>
+                <p className="text-muted-foreground mb-4">
+                  {searchTerm || selectedSpecialization !== "all" || showOnlyNew
+                    ? "Arama kriterlerinize uygun ilan bulunamadı."
+                    : "Şu anda aktif dava ilanı bulunmuyor."}
+                </p>
+                {activeFiltersCount > 0 && (
+                  <Button variant="outline" onClick={clearFilters}>
+                    Filtreleri Temizle
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredListings.map((listing) => {
+                const hasApplied = appliedCases.has(listing.id);
+                const isNew = new Date(listing.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000);
+                
+                return (
+                  <Card 
+                    key={listing.id} 
+                    className={`bg-card/80 backdrop-blur-sm border-border/50 hover:shadow-lg transition-all duration-300 ${
+                      hasApplied ? 'border-l-4 border-l-green-500' : 'border-l-4 border-l-primary'
+                    }`}
+                  >
+                    <CardContent className="p-5">
+                      {/* Header */}
+                      <div className="flex items-start justify-between gap-2 mb-3">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-lg line-clamp-1">{listing.title}</h3>
+                          <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+                            <User className="w-3 h-3" />
+                            {listing.clients?.name || 'Anonim Müvekkil'}
+                          </p>
+                        </div>
+                        <div className="flex flex-col items-end gap-1">
+                          {isNew && (
+                            <Badge variant="default" className="bg-green-500 text-xs">
+                              Yeni
+                            </Badge>
+                          )}
+                          {hasApplied && (
+                            <Badge variant="outline" className="text-green-600 border-green-600 text-xs">
+                              <Check className="w-3 h-3 mr-1" />
+                              Başvuruldu
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Specialization Badge */}
+                      <Badge variant="secondary" className="mb-3">
+                        {listing.specialization}
+                      </Badge>
+
+                      {/* Description */}
+                      <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
+                        {listing.description}
+                      </p>
+
+                      {/* Meta Info */}
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-4">
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {formatDistanceToNow(new Date(listing.created_at), { 
+                            addSuffix: true, 
+                            locale: tr 
+                          })}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Calendar className="w-3 h-3" />
+                          Son: {format(new Date(listing.expires_at), 'd MMM', { locale: tr })}
+                        </div>
+                      </div>
+
+                      {/* Action Button */}
                       <Button 
-                        onClick={() => handleApplyToCase(listing.id)}
+                        onClick={() => handleOpenApplication(listing)}
                         disabled={hasApplied}
-                        className="flex items-center gap-2"
+                        className="w-full gap-2"
                         variant={hasApplied ? "outline" : "default"}
                       >
                         {hasApplied ? (
                           <>
                             <Check className="w-4 h-4" />
-                            Başvuruldu
+                            Başvuru Gönderildi
                           </>
                         ) : (
                           <>
-                            <Briefcase className="w-4 h-4" />
-                            Davaya Başvur
+                            <Send className="w-4 h-4" />
+                            Dava Alma İsteği Gönder
                           </>
                         )}
                       </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </main>
+
+        <Footer />
+
+        {/* Application Modal */}
+        {selectedCase && (
+          <CaseApplicationModal
+            isOpen={showApplicationModal}
+            onClose={() => {
+              setShowApplicationModal(false);
+              setSelectedCase(null);
+            }}
+            caseListing={selectedCase}
+            lawyerId={lawyerId}
+            onSuccess={handleApplicationSuccess}
+          />
         )}
       </div>
-    </div>
+    </MeshGradientBackground>
   );
 };
 
