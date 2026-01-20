@@ -22,8 +22,6 @@ import DateChangeRequest from "@/components/DateChangeRequest";
 import VideoMeetingLink from "@/components/VideoMeetingLink";
 import PaymentModal from "@/components/PaymentModal";
 import { ClientSidebar } from "@/components/ClientSidebar";
-import CaseListingForm from "@/components/CaseListingForm";
-import CaseListings from "@/components/CaseListings";
 import CaseApplications from "@/components/CaseApplications";
 import { NotificationSystem, CaseTracker, PaymentIntegration } from "@/components/DashboardExtensions";
 import { SecureMessaging } from "@/components/SecureMessaging";
@@ -279,10 +277,8 @@ const ClientDashboard = () => {
 
         {/* Main Dashboard Tabs - Hidden on mobile, using sidebar instead */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
-          <TabsList className="grid w-full grid-cols-12 h-auto flex-wrap">
+          <TabsList className="grid w-full grid-cols-10 h-auto flex-wrap">
             <TabsTrigger value="workflow" className="text-xs">Dava İlerleyişi</TabsTrigger>
-            <TabsTrigger value="case-listings" className="text-xs">Dava İlanlarım</TabsTrigger>
-            <TabsTrigger value="caseListing" className="text-xs">İlan Oluştur</TabsTrigger>
             <TabsTrigger value="applications" className="text-xs">Başvurular</TabsTrigger>
             <TabsTrigger value="calendar" className="text-xs">Takvim</TabsTrigger>
             <TabsTrigger value="messages" className="text-xs">Mesajlar</TabsTrigger>
@@ -314,14 +310,6 @@ const ClientDashboard = () => {
                     }))} userType="client" />}
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="case-listings" className="mt-4 md:mt-6">
-            <CaseListings userType="client" />
-          </TabsContent>
-
-          <TabsContent value="caseListing" className="mt-4 md:mt-6">
-            <CaseListingForm />
           </TabsContent>
 
           <TabsContent value="applications" className="mt-4 md:mt-6">

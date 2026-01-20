@@ -62,16 +62,16 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       action: () => setActiveTab("workflow")
     },
     {
-      label: t('client.caseListings'),
-      href: "#",
-      icon: <FileText className="text-white h-5 w-5 flex-shrink-0" />,
-      action: () => setActiveTab("case-listings")
+      label: "Dava İlanı Oluştur",
+      href: "/dava-ilani-olustur",
+      icon: <PlusCircle className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => navigate("/dava-ilani-olustur")
     },
     {
-      label: t('client.createListing'),
-      href: "#",
-      icon: <PlusCircle className="text-white h-5 w-5 flex-shrink-0" />,
-      action: () => setActiveTab("caseListing")
+      label: "Dava İlanlarım",
+      href: "/dava-ilanlarim",
+      icon: <FileText className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => navigate("/dava-ilanlarim")
     },
     {
       label: t('client.applications'),

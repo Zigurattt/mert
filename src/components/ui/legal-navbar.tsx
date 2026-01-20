@@ -87,10 +87,8 @@ const lawyerDashboardItems = [
   { title: "Profil", action: "profile", icon: <User className="size-5 shrink-0" /> },
 ];
 
-// Client dashboard navigation items
+// Client dashboard navigation items - Dava ilanları panelden kaldırıldı, ayrı sayfalara taşındı
 const clientDashboardItems = [
-  { title: "Dava İlanlarım", action: "case-listings", icon: <FileText className="size-5 shrink-0" /> },
-  { title: "İlan Oluştur", action: "caseListing", icon: <PlusCircle className="size-5 shrink-0" /> },
   { title: "Başvurular", action: "applications", icon: <Briefcase className="size-5 shrink-0" /> },
   { title: "Takvim", action: "calendar", icon: <CalendarDays className="size-5 shrink-0" /> },
   { title: "Randevularım", action: "appointments", icon: <Calendar className="size-5 shrink-0" /> },
@@ -278,7 +276,7 @@ const LegalNavbar = ({
       ];
     }
     
-    // For clients: Panelim, Avukat Ara, Dava İlanlarım, Dava İlanı Oluştur, Fiyatlar, Hakkımızda
+    // For clients: Panelim, Avukat Ara, Dava İlanı Oluştur, Dava İlanlarım, Fiyatlar, Hakkımızda
     return [
       {
         title: "Panelim",
@@ -291,14 +289,14 @@ const LegalNavbar = ({
         icon: <Search className="size-5 shrink-0" />,
       },
       {
+        title: "Dava İlanı Oluştur",
+        url: "/dava-ilani-olustur",
+        icon: <PlusCircle className="size-5 shrink-0" />,
+      },
+      {
         title: "Dava İlanlarım",
         url: "/dava-ilanlarim",
         icon: <FileText className="size-5 shrink-0" />,
-      },
-      {
-        title: "İlan Oluştur",
-        url: "/dava-ilani-olustur",
-        icon: <PlusCircle className="size-5 shrink-0" />,
       },
       {
         title: "Fiyatlar",
