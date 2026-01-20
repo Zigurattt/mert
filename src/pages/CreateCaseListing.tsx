@@ -9,9 +9,9 @@ const CreateCaseListing = () => {
       <MeshGradientBackground className="fixed inset-0 opacity-30" />
       <Header />
       
-      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
+      <main className="container mx-auto px-4 pt-16 pb-8 relative z-10">
         <div className="max-w-3xl mx-auto">
-          <div className="mb-4 text-center">
+          <div className="mb-3 text-center">
             <h1 className="text-3xl font-bold text-foreground mb-2">Dava İlanı Oluştur</h1>
             <p className="text-muted-foreground">
               Hukuki sorununuz için avukat bulmak üzere ilan oluşturun. 
