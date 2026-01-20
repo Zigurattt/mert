@@ -232,7 +232,8 @@ const CaseListingsPage = () => {
       <MeshGradientBackground>
         <div className="min-h-screen">
           <Header />
-          <div className="container mx-auto px-4 pt-14 pb-8">
+          {/* pt-14'ten pt-6'ya düşürüldü */}
+          <div className="container mx-auto px-4 pt-6 pb-8">
             <div className="flex items-center justify-center min-h-[60vh]">
               <div className="animate-pulse flex flex-col items-center">
                 <Scale className="w-16 h-16 text-primary mb-4 animate-bounce" />
@@ -251,8 +252,8 @@ const CaseListingsPage = () => {
       <div className="min-h-screen flex flex-col">
         <Header />
 
-        {/* ❌ pt-14 KALDIRILDI */}
-        <main className="flex-1 container mx-auto px-4 pb-8">
+        {/* pt-14'ten pt-6'ya düşürülerek boşluk daraltıldı */}
+        <main className="flex-1 container mx-auto px-4 pt-6 pb-8">
           {/* Page Header */}
           <div className="mb-8 text-center">
             <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
@@ -274,7 +275,6 @@ const CaseListingsPage = () => {
                 </div>
               </CardContent>
             </Card>
-
             <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="p-3 rounded-full bg-green-500/10">
@@ -286,7 +286,6 @@ const CaseListingsPage = () => {
                 </div>
               </CardContent>
             </Card>
-
             <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="p-3 rounded-full bg-orange-500/10">
