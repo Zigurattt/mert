@@ -7,19 +7,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Slider } from "@/components/ui/slider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { PlusCircle, AlertCircle, HelpCircle, ChevronDown, ChevronUp, Scale } from "lucide-react";
+import { PlusCircle, AlertCircle, HelpCircle, ChevronDown, ChevronUp, Scale, Globe, Briefcase, Calculator } from "lucide-react";
 import { SPECIALIZATIONS } from "@/constants/specializations";
-import { LEGAL_SERVICES } from "@/constants/legalServices";
+import { LEGAL_SERVICES, getServicesBySpecialization } from "@/constants/legalServices";
 import { SPECIALIZATION_QUESTIONS, COMMON_PRICE_FACTORS } from "@/constants/clientQuestions";
-import { PRICE_MODIFIERS } from "@/constants/feeRules";
+import { PRICE_MODIFIERS, calculateFinalPrice, NISPI_BRACKETS } from "@/constants/feeRules";
 import { caseListingSchema } from "@/lib/validations/case-listing";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ZodError } from "zod";
+
+// Dil seçenekleri
+const LANGUAGES = [
+  { value: 'tr', label: 'Türkçe', flag: '🇹🇷' },
+  { value: 'en', label: 'İngilizce', flag: '🇬🇧' },
+  { value: 'de', label: 'Almanca', flag: '🇩🇪' },
+  { value: 'ar', label: 'Arapça', flag: '🇸🇦' },
+  { value: 'ru', label: 'Rusça', flag: '🇷🇺' },
+  { value: 'fr', label: 'Fransızca', flag: '🇫🇷' },
+];
 
 interface SpecializationMinPrice {
   specialization: string;
@@ -38,6 +47,13 @@ interface QuestionAnswer {
   questionText: string;
 }
 
+interface SelectedService {
+  id: string;
+  name: string;
+  baseFee: number;
+  feeType: string;
+}
+
 const CaseListingForm = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -48,6 +64,8 @@ const CaseListingForm = () => {
   const [clientId, setClientId] = useState<string>("");
   const [showFactors, setShowFactors] = useState(false);
   const [showQuestions, setShowQuestions] = useState(false);
+  const [showLanguages, setShowLanguages] = useState(false);
+  const [showServices, setShowServices] = useState(false);
   
   const [formData, setFormData] = useState({
     title: "",
@@ -59,6 +77,9 @@ const CaseListingForm = () => {
 
   const [factorAnswers, setFactorAnswers] = useState<FactorAnswer[]>([]);
   const [questionAnswers, setQuestionAnswers] = useState<QuestionAnswer[]>([]);
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['tr']);
+  const [selectedService, setSelectedService] = useState<SelectedService | null>(null);
+  const [nispiAmount, setNispiAmount] = useState<number>(0);
 
   const specializations = SPECIALIZATIONS;
 
@@ -67,10 +88,17 @@ const CaseListingForm = () => {
     const services = LEGAL_SERVICES[specialization];
     if (!services) return [];
     return services.map(service => ({
+      id: service.id,
       name: service.name,
       minFee: service.baseFee,
       feeType: service.feeType
     }));
+  };
+
+  // Uzmanlık alanına göre hizmetleri al
+  const getAvailableServices = () => {
+    if (!formData.specialization) return [];
+    return getServicesBySpecialization(formData.specialization);
   };
 
   // Uzmanlık alanına göre soruları al
@@ -91,6 +119,8 @@ const CaseListingForm = () => {
   useEffect(() => {
     setQuestionAnswers([]);
     setFactorAnswers([]);
+    setSelectedService(null);
+    setNispiAmount(0);
   }, [formData.specialization]);
 
   const fetchClientData = async () => {
@@ -145,6 +175,9 @@ const CaseListingForm = () => {
   };
 
   const getMinPrice = (specialization: string, subSpecialization?: string) => {
+    if (selectedService) {
+      return selectedService.baseFee;
+    }
     if (subSpecialization) {
       const subSpecs = getSubSpecializations(specialization);
       const subSpec = subSpecs.find(sub => sub.name === subSpecialization);
@@ -183,9 +216,49 @@ const CaseListingForm = () => {
     });
   };
 
+  const handleLanguageToggle = (lang: string) => {
+    setSelectedLanguages(prev => {
+      if (prev.includes(lang)) {
+        if (prev.length === 1) return prev; // En az bir dil seçili olmalı
+        return prev.filter(l => l !== lang);
+      }
+      return [...prev, lang];
+    });
+  };
+
+  const handleServiceSelect = (service: any) => {
+    setSelectedService({
+      id: service.id,
+      name: service.name,
+      baseFee: service.baseFee,
+      feeType: service.feeType
+    });
+  };
+
   // Faktörlere göre toplam etki hesapla
   const calculateTotalImpact = () => {
     return factorAnswers.reduce((sum, factor) => sum + factor.value, 0);
+  };
+
+  // Tahmini fiyat hesapla
+  const calculateEstimatedPrice = (): { min: number; max: number } => {
+    const basePrice = selectedService?.baseFee || getMinPrice(formData.specialization, formData.subSpecialization);
+    const impactPercent = calculateTotalImpact();
+    
+    // Min fiyat: sadece taban ücret
+    const minPrice = basePrice;
+    
+    // Max fiyat: taban ücret + faktör etkisi + nispi hesap
+    let maxPrice = Math.round(basePrice * (1 + impactPercent / 100));
+    
+    // Nispi hesap varsa ekle
+    if (nispiAmount > 0 && selectedService?.feeType !== 'MAKTU') {
+      // Basit nispi hesaplama - %12 oran uygula
+      const nispiUcret = nispiAmount * 0.12;
+      maxPrice += Math.round(nispiUcret);
+    }
+    
+    return { min: minPrice, max: maxPrice };
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -229,21 +302,26 @@ const CaseListingForm = () => {
 
       // Meta verileri hazırla
       const metadata = {
+        languages: selectedLanguages,
         factors: factorAnswers,
         questions: questionAnswers,
         totalImpactPercent: calculateTotalImpact(),
-        subSpecialization: validatedData.subSpecialization
+        subSpecialization: validatedData.subSpecialization,
+        selectedService: selectedService,
+        nispiAmount: nispiAmount,
+        estimatedPriceRange: calculateEstimatedPrice()
       };
 
       const { error } = await supabase
         .from('case_listings')
-        .insert({
+        .insert([{
           client_id: clientId,
           title: validatedData.title,
-          description: validatedData.description + (questionAnswers.length > 0 ? `\n\n--- Ek Bilgiler ---\n${questionAnswers.map(q => `${q.questionText}: ${q.answer}`).join('\n')}` : ''),
+          description: validatedData.description,
           specialization: validatedData.subSpecialization || validatedData.specialization,
-          budget: budget
-        });
+          budget: budget,
+          metadata: metadata as any
+        }]);
 
       if (error) throw error;
 
@@ -262,6 +340,9 @@ const CaseListingForm = () => {
       });
       setFactorAnswers([]);
       setQuestionAnswers([]);
+      setSelectedLanguages(['tr']);
+      setSelectedService(null);
+      setNispiAmount(0);
 
       setCanCreateToday(false);
     } catch (error) {
@@ -302,6 +383,8 @@ const CaseListingForm = () => {
   const subSpecs = getAvailableSubSpecializations();
   const minPrice = getMinPrice(formData.specialization, formData.subSpecialization);
   const questions = getSpecializationQuestions();
+  const availableServices = getAvailableServices();
+  const estimatedPrice = calculateEstimatedPrice();
 
   return (
     <Card>
@@ -329,6 +412,49 @@ const CaseListingForm = () => {
             <p className="text-xs text-muted-foreground">{formData.title.length}/200 karakter</p>
           </div>
 
+          {/* Dil Seçimi */}
+          <Collapsible open={showLanguages} onOpenChange={setShowLanguages}>
+            <CollapsibleTrigger asChild>
+              <Button variant="outline" type="button" className="w-full justify-between">
+                <span className="flex items-center gap-2">
+                  <Globe className="w-4 h-4" />
+                  Tercih Edilen Diller
+                  {selectedLanguages.length > 0 && (
+                    <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
+                      {selectedLanguages.map(l => LANGUAGES.find(lang => lang.value === l)?.flag).join(' ')}
+                    </span>
+                  )}
+                </span>
+                {showLanguages ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-4 space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Avukatla hangi dillerde iletişim kurmak istediğinizi seçin.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                {LANGUAGES.map((lang) => (
+                  <div
+                    key={lang.value}
+                    className={`flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-colors ${
+                      selectedLanguages.includes(lang.value) 
+                        ? 'border-primary bg-primary/5' 
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                    onClick={() => handleLanguageToggle(lang.value)}
+                  >
+                    <Checkbox
+                      checked={selectedLanguages.includes(lang.value)}
+                      onCheckedChange={() => handleLanguageToggle(lang.value)}
+                    />
+                    <span className="text-lg">{lang.flag}</span>
+                    <span className="text-sm">{lang.label}</span>
+                  </div>
+                ))}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
           {/* Uzmanlık Alanı */}
           <div className="space-y-2">
             <Label htmlFor="specialization">Uzmanlık Alanı *</Label>
@@ -353,8 +479,65 @@ const CaseListingForm = () => {
             </Select>
           </div>
 
+          {/* Hizmet Alanı Seçimi */}
+          {availableServices.length > 0 && (
+            <Collapsible open={showServices} onOpenChange={setShowServices}>
+              <CollapsibleTrigger asChild>
+                <Button variant="outline" type="button" className="w-full justify-between">
+                  <span className="flex items-center gap-2">
+                    <Briefcase className="w-4 h-4" />
+                    Hizmet Alanı Kapsamı
+                    {selectedService && (
+                      <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
+                        {selectedService.name}
+                      </span>
+                    )}
+                  </span>
+                  {showServices ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-4 space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  İhtiyacınız olan hukuki hizmet türünü seçin. Bu, avukatların davanızı daha iyi anlamasına yardımcı olur.
+                </p>
+                <div className="grid gap-2 max-h-[300px] overflow-y-auto">
+                  {availableServices.map((service) => (
+                    <div
+                      key={service.id}
+                      className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${
+                        selectedService?.id === service.id 
+                          ? 'border-primary bg-primary/5' 
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                      onClick={() => handleServiceSelect(service)}
+                    >
+                      <div className="flex items-center gap-2">
+                        <RadioGroupItem 
+                          value={service.id} 
+                          checked={selectedService?.id === service.id}
+                          className="pointer-events-none"
+                        />
+                        <span className="text-sm font-medium">{service.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className={`px-2 py-0.5 rounded ${
+                          service.feeType === 'MAKTU' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' :
+                          service.feeType === 'NISPI' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' :
+                          'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300'
+                        }`}>
+                          {service.feeType === 'MAKTU' ? 'Maktu' : service.feeType === 'NISPI' ? 'Nispi' : 'Maktu/Nispi'}
+                        </span>
+                        <span>Min: {service.baseFee.toLocaleString('tr-TR')} TL</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          )}
+
           {/* Alt Uzmanlık Alanı */}
-          {subSpecs.length > 0 && (
+          {subSpecs.length > 0 && !selectedService && (
             <div className="space-y-2">
               <Label htmlFor="subSpecialization">
                 Alt Hizmet Alanı
@@ -392,6 +575,27 @@ const CaseListingForm = () => {
             </div>
           )}
 
+          {/* Nispi Tutar (Hizmet tipine göre) */}
+          {selectedService && (selectedService.feeType === 'NISPI' || selectedService.feeType === 'MAKTU_OR_NISPI') && (
+            <div className="space-y-2 p-4 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
+              <Label htmlFor="nispiAmount" className="flex items-center gap-2">
+                <Calculator className="w-4 h-4 text-amber-600" />
+                Dava Değeri / Talep Tutarı (TL)
+              </Label>
+              <Input
+                id="nispiAmount"
+                type="number"
+                placeholder="Örn: 100000"
+                value={nispiAmount || ''}
+                onChange={(e) => setNispiAmount(parseFloat(e.target.value) || 0)}
+                min={0}
+              />
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                Bu hizmet nispi ücrete tabidir. Dava konusu tutarı girerek tahmini ücreti hesaplayabilirsiniz.
+              </p>
+            </div>
+          )}
+
           {/* Fiyatı Etkileyen Faktörler */}
           {formData.specialization && (
             <Collapsible open={showFactors} onOpenChange={setShowFactors}>
@@ -402,7 +606,7 @@ const CaseListingForm = () => {
                     Fiyatı Etkileyebilecek Faktörler
                     {factorAnswers.length > 0 && (
                       <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
-                        {factorAnswers.length} seçildi
+                        {factorAnswers.length} seçildi (+%{calculateTotalImpact()})
                       </span>
                     )}
                   </span>
@@ -431,6 +635,7 @@ const CaseListingForm = () => {
                       <div className="flex-1">
                         <Label htmlFor={factor.id} className="cursor-pointer font-medium">
                           {factor.label}
+                          <span className="ml-2 text-xs text-primary">+%{factor.impactPercent}</span>
                         </Label>
                         <p className="text-xs text-muted-foreground mt-1">{factor.description}</p>
                       </div>
@@ -526,6 +731,28 @@ const CaseListingForm = () => {
             </Collapsible>
           )}
 
+          {/* Tahmini Fiyat Aralığı */}
+          {formData.specialization && (selectedService || formData.subSpecialization) && (
+            <div className="p-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg border border-primary/20">
+              <div className="flex items-center gap-2 mb-2">
+                <Calculator className="w-5 h-5 text-primary" />
+                <span className="font-medium">Tahmini Fiyat Aralığı (AAÜT 2025-2026)</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-bold text-primary">
+                  {estimatedPrice.min.toLocaleString('tr-TR')} TL
+                </span>
+                <span className="text-muted-foreground">-</span>
+                <span className="text-2xl font-bold text-primary">
+                  {estimatedPrice.max.toLocaleString('tr-TR')} TL
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Bu aralık seçtiğiniz hizmet, faktörler ve AAÜT tarifesine göre hesaplanmıştır.
+              </p>
+            </div>
+          )}
+
           {/* Bütçe */}
           <div className="space-y-2">
             <Label htmlFor="budget">
@@ -552,7 +779,8 @@ const CaseListingForm = () => {
             {formData.specialization && (
               <p className="text-xs text-muted-foreground">
                 2025-2026 AAÜT minimum: <span className="font-semibold text-primary">{minPrice.toLocaleString('tr-TR')} TL</span>
-                {formData.subSpecialization && ` (${formData.subSpecialization})`}
+                {selectedService && ` (${selectedService.name})`}
+                {!selectedService && formData.subSpecialization && ` (${formData.subSpecialization})`}
               </p>
             )}
           </div>
