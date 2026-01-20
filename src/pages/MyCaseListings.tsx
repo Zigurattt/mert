@@ -180,10 +180,10 @@ const MyCaseListings = () => {
       <MeshGradientBackground className="fixed inset-0 opacity-30" />
       <Header />
       
-      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
+      <main className="container mx-auto px-4 pt-16 pb-8 relative z-10">
         <div className="max-w-5xl mx-auto">
           {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
             <div>
               <h1 className="text-3xl font-bold text-foreground">Dava İlanlarım</h1>
               <p className="text-muted-foreground mt-1">
@@ -197,7 +197,7 @@ const MyCaseListings = () => {
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
             <Card className="bg-card/80 backdrop-blur-sm">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
