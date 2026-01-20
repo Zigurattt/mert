@@ -9,10 +9,23 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { 
-  Clock, User, FileText, Check, Search, Filter, Briefcase, Scale, 
-  AlertCircle, ChevronDown, ChevronUp, Calendar, ArrowUpDown, 
-  SlidersHorizontal, X, Send
+import {
+  Clock,
+  User,
+  FileText,
+  Check,
+  Search,
+  Filter,
+  Briefcase,
+  Scale,
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  Calendar,
+  ArrowUpDown,
+  SlidersHorizontal,
+  X,
+  Send,
 } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -43,19 +56,19 @@ const CaseListingsPage = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  
+
   const [listings, setListings] = useState<CaseListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [lawyerId, setLawyerId] = useState<string>("");
   const [isLawyer, setIsLawyer] = useState(false);
-  
+
   // Filter states
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'budget_high' | 'budget_low'>('newest');
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "budget_high" | "budget_low">("newest");
   const [showOnlyNew, setShowOnlyNew] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  
+
   // Application states
   const [appliedCases, setAppliedCases] = useState<Set<string>>(new Set());
   const [selectedCase, setSelectedCase] = useState<CaseListing | null>(null);
@@ -67,19 +80,15 @@ const CaseListingsPage = () => {
     if (user) {
       checkUserRole();
     } else {
-      navigate('/auth');
+      navigate("/auth");
     }
   }, [user]);
 
   const checkUserRole = async () => {
     try {
-      const { data: lawyer, error } = await supabase
-        .from('lawyers')
-        .select('id')
-        .eq('user_id', user?.id)
-        .single();
+      const { data: lawyer, error } = await supabase.from("lawyers").select("id").eq("user_id", user?.id).single();
 
-      if (error && error.code !== 'PGRST116') {
+      if (error && error.code !== "PGRST116") {
         throw error;
       }
 
@@ -92,62 +101,56 @@ const CaseListingsPage = () => {
         toast({
           title: "Erişim Reddedildi",
           description: "Bu sayfaya sadece avukatlar erişebilir",
-          variant: "destructive"
+          variant: "destructive",
         });
-        navigate('/');
+        navigate("/");
       }
     } catch (error) {
-      console.error('Error checking user role:', error);
-      navigate('/');
+      console.error("Error checking user role:", error);
+      navigate("/");
     }
   };
 
   const fetchAppliedCases = async (lwId: string) => {
     try {
-      const { data, error } = await supabase
-        .from('case_applications')
-        .select('case_listing_id')
-        .eq('lawyer_id', lwId);
+      const { data, error } = await supabase.from("case_applications").select("case_listing_id").eq("lawyer_id", lwId);
 
       if (error) throw error;
-      
-      const appliedIds = new Set(data?.map(app => app.case_listing_id) || []);
+
+      const appliedIds = new Set(data?.map((app) => app.case_listing_id) || []);
       setAppliedCases(appliedIds);
     } catch (error) {
-      console.error('Error fetching applied cases:', error);
+      console.error("Error fetching applied cases:", error);
     }
   };
 
   const fetchListings = async () => {
     try {
       const { data, error } = await supabase
-        .from('case_listings')
-        .select('*')
-        .eq('status', 'active')
-        .order('created_at', { ascending: false });
+        .from("case_listings")
+        .select("*")
+        .eq("status", "active")
+        .order("created_at", { ascending: false });
 
       if (error) throw error;
-      
-      if (data && data.length > 0) {
-        const clientIds = [...new Set(data.map(listing => listing.client_id))];
-        const { data: clientsData } = await supabase
-          .from('clients')
-          .select('id, name')
-          .in('id', clientIds);
 
-        const clientsMap = new Map(clientsData?.map(client => [client.id, client]) || []);
-        
-        const listingsWithClients = data.map(listing => ({
+      if (data && data.length > 0) {
+        const clientIds = [...new Set(data.map((listing) => listing.client_id))];
+        const { data: clientsData } = await supabase.from("clients").select("id, name").in("id", clientIds);
+
+        const clientsMap = new Map(clientsData?.map((client) => [client.id, client]) || []);
+
+        const listingsWithClients = data.map((listing) => ({
           ...listing,
-          clients: clientsMap.get(listing.client_id) || { name: 'Anonim' }
+          clients: clientsMap.get(listing.client_id) || { name: "Anonim" },
         }));
-        
+
         setListings(listingsWithClients);
       } else {
         setListings([]);
       }
     } catch (error) {
-      console.error('Error fetching listings:', error);
+      console.error("Error fetching listings:", error);
       setListings([]);
     } finally {
       setLoading(false);
@@ -161,7 +164,7 @@ const CaseListingsPage = () => {
 
   const handleApplicationSuccess = () => {
     if (selectedCase) {
-      setAppliedCases(prev => new Set([...prev, selectedCase.id]));
+      setAppliedCases((prev) => new Set([...prev, selectedCase.id]));
     }
     setSelectedCase(null);
     setShowApplicationModal(false);
@@ -170,44 +173,43 @@ const CaseListingsPage = () => {
   // Filter and sort listings
   const filteredListings = useMemo(() => {
     let result = [...listings];
-    
+
     // Search filter
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
-      result = result.filter(listing => 
-        listing.title.toLowerCase().includes(term) ||
-        listing.description.toLowerCase().includes(term)
+      result = result.filter(
+        (listing) => listing.title.toLowerCase().includes(term) || listing.description.toLowerCase().includes(term),
       );
     }
-    
+
     // Specialization filter
     if (selectedSpecialization !== "all") {
-      result = result.filter(listing => listing.specialization === selectedSpecialization);
+      result = result.filter((listing) => listing.specialization === selectedSpecialization);
     }
-    
+
     // New listings filter (last 24 hours)
     if (showOnlyNew) {
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
-      result = result.filter(listing => new Date(listing.created_at) > yesterday);
+      result = result.filter((listing) => new Date(listing.created_at) > yesterday);
     }
-    
+
     // Sorting
     result.sort((a, b) => {
       switch (sortBy) {
-        case 'newest':
+        case "newest":
           return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        case 'oldest':
+        case "oldest":
           return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-        case 'budget_high':
+        case "budget_high":
           return b.budget - a.budget;
-        case 'budget_low':
+        case "budget_low":
           return a.budget - b.budget;
         default:
           return 0;
       }
     });
-    
+
     return result;
   }, [listings, searchTerm, selectedSpecialization, showOnlyNew, sortBy]);
 
@@ -215,14 +217,14 @@ const CaseListingsPage = () => {
     setSearchTerm("");
     setSelectedSpecialization("all");
     setShowOnlyNew(false);
-    setSortBy('newest');
+    setSortBy("newest");
   };
 
   const activeFiltersCount = [
     searchTerm !== "",
     selectedSpecialization !== "all",
     showOnlyNew,
-    sortBy !== 'newest'
+    sortBy !== "newest",
   ].filter(Boolean).length;
 
   if (loading) {
@@ -248,8 +250,9 @@ const CaseListingsPage = () => {
     <MeshGradientBackground>
       <div className="min-h-screen flex flex-col">
         <Header />
-        
-        <main className="flex-1 container mx-auto px-4 pt-14 pb-8">
+
+        {/* ❌ pt-14 KALDIRILDI */}
+        <main className="flex-1 container mx-auto px-4 pb-8">
           {/* Page Header */}
           <div className="mb-8 text-center">
             <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
@@ -271,6 +274,7 @@ const CaseListingsPage = () => {
                 </div>
               </CardContent>
             </Card>
+
             <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="p-3 rounded-full bg-green-500/10">
@@ -282,6 +286,7 @@ const CaseListingsPage = () => {
                 </div>
               </CardContent>
             </Card>
+
             <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="p-3 rounded-full bg-orange-500/10">
@@ -320,7 +325,9 @@ const CaseListingsPage = () => {
                     <SelectContent>
                       <SelectItem value="all">Tüm Alanlar</SelectItem>
                       {specializations.map((spec: string) => (
-                        <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                        <SelectItem key={spec} value={spec}>
+                          {spec}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -347,7 +354,10 @@ const CaseListingsPage = () => {
                     <SlidersHorizontal className="w-4 h-4" />
                     Filtreler
                     {activeFiltersCount > 0 && (
-                      <Badge variant="secondary" className="ml-1 h-5 w-5 p-0 flex items-center justify-center rounded-full">
+                      <Badge
+                        variant="secondary"
+                        className="ml-1 h-5 w-5 p-0 flex items-center justify-center rounded-full"
+                      >
                         {activeFiltersCount}
                       </Badge>
                     )}
@@ -369,7 +379,7 @@ const CaseListingsPage = () => {
                         Son 24 saatte eklenen
                       </Label>
                     </div>
-                    
+
                     {activeFiltersCount > 0 && (
                       <Button
                         variant="ghost"
@@ -410,12 +420,12 @@ const CaseListingsPage = () => {
               {filteredListings.map((listing) => {
                 const hasApplied = appliedCases.has(listing.id);
                 const isNew = new Date(listing.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000);
-                
+
                 return (
-                  <Card 
-                    key={listing.id} 
+                  <Card
+                    key={listing.id}
                     className={`bg-card/80 backdrop-blur-sm border-border/50 hover:shadow-lg transition-all duration-300 ${
-                      hasApplied ? 'border-l-4 border-l-green-500' : 'border-l-4 border-l-primary'
+                      hasApplied ? "border-l-4 border-l-green-500" : "border-l-4 border-l-primary"
                     }`}
                   >
                     <CardContent className="p-5">
@@ -425,7 +435,7 @@ const CaseListingsPage = () => {
                           <h3 className="font-semibold text-lg line-clamp-1">{listing.title}</h3>
                           <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                             <User className="w-3 h-3" />
-                            {listing.clients?.name || 'Anonim Müvekkil'}
+                            {listing.clients?.name || "Anonim Müvekkil"}
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1">
@@ -449,27 +459,25 @@ const CaseListingsPage = () => {
                       </Badge>
 
                       {/* Description */}
-                      <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
-                        {listing.description}
-                      </p>
+                      <p className="text-sm text-muted-foreground line-clamp-3 mb-4">{listing.description}</p>
 
                       {/* Meta Info */}
                       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-4">
                         <div className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {formatDistanceToNow(new Date(listing.created_at), { 
-                            addSuffix: true, 
-                            locale: tr 
+                          {formatDistanceToNow(new Date(listing.created_at), {
+                            addSuffix: true,
+                            locale: tr,
                           })}
                         </div>
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
-                          Son: {format(new Date(listing.expires_at), 'd MMM', { locale: tr })}
+                          Son: {format(new Date(listing.expires_at), "d MMM", { locale: tr })}
                         </div>
                       </div>
 
                       {/* Action Button */}
-                      <Button 
+                      <Button
                         onClick={() => handleOpenApplication(listing)}
                         disabled={hasApplied}
                         className="w-full gap-2"
