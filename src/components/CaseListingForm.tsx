@@ -233,6 +233,9 @@ const CaseListingForm = () => {
       baseFee: service.baseFee,
       feeType: service.feeType
     });
+    // Alt hizmet seçildiğinde başlığı otomatik oluştur
+    const autoTitle = `${formData.specialization} - ${service.name} Davası`;
+    setFormData(prev => ({ ...prev, title: autoTitle }));
   };
 
   // Faktörlere göre toplam etki hesapla
@@ -500,7 +503,14 @@ const CaseListingForm = () => {
                 <p className="text-sm text-muted-foreground">
                   İhtiyacınız olan hukuki hizmet türünü seçin. Bu, avukatların davanızı daha iyi anlamasına yardımcı olur.
                 </p>
-                <div className="grid gap-2 max-h-[300px] overflow-y-auto">
+                <RadioGroup
+                  value={selectedService?.id || ''}
+                  onValueChange={(value) => {
+                    const service = availableServices.find(s => s.id === value);
+                    if (service) handleServiceSelect(service);
+                  }}
+                  className="grid gap-2 max-h-[300px] overflow-y-auto"
+                >
                   {availableServices.map((service) => (
                     <div
                       key={service.id}
@@ -514,10 +524,10 @@ const CaseListingForm = () => {
                       <div className="flex items-center gap-2">
                         <RadioGroupItem 
                           value={service.id} 
-                          checked={selectedService?.id === service.id}
+                          id={service.id}
                           className="pointer-events-none"
                         />
-                        <span className="text-sm font-medium">{service.name}</span>
+                        <Label htmlFor={service.id} className="text-sm font-medium cursor-pointer">{service.name}</Label>
                       </div>
                       <div className="flex items-center gap-2 text-xs">
                         <span className={`px-2 py-0.5 rounded ${
@@ -533,7 +543,7 @@ const CaseListingForm = () => {
                       </div>
                     </div>
                   ))}
-                </div>
+                </RadioGroup>
                 
                 {/* Seçilen Hizmet AAÜT Bilgisi */}
                 {selectedService && (
@@ -647,39 +657,70 @@ const CaseListingForm = () => {
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-4 space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Bu faktörler avukatın fiyatını etkileyebilir. Durumunuza uygun olanları işaretleyin.
-                </p>
+                <div className="p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    <strong>İpucu:</strong> Aşağıdaki faktörleri seçerek tahmini fiyatınızı belirleyebilirsiniz. 
+                    İsterseniz faktörleri seçip yüzdelik etkileri ile hesaplayın, isterseniz tüm faktörleri %0'da bırakarak 
+                    doğrudan bütçe alanına aklınızdaki tutarı yazın.
+                  </p>
+                </div>
                 
-                {COMMON_PRICE_FACTORS.map((factor) => (
-                  <div key={factor.id} className="space-y-2 p-3 border rounded-lg">
-                    <div className="flex items-start gap-2">
-                      <Checkbox
-                        id={factor.id}
-                        checked={factorAnswers.some(f => f.factorId === factor.id)}
-                        onCheckedChange={(checked) => {
-                          if (checked) {
-                            handleFactorChange(factor.id, factor.impactPercent, factor.label);
-                          } else {
-                            setFactorAnswers(prev => prev.filter(f => f.factorId !== factor.id));
-                          }
-                        }}
-                      />
-                      <div className="flex-1">
-                        <Label htmlFor={factor.id} className="cursor-pointer font-medium">
-                          {factor.label}
-                          <span className="ml-2 text-xs text-primary">+%{factor.impactPercent}</span>
-                        </Label>
-                        <p className="text-xs text-muted-foreground mt-1">{factor.description}</p>
+                {COMMON_PRICE_FACTORS.map((factor) => {
+                  const currentFactor = factorAnswers.find(f => f.factorId === factor.id);
+                  const isSelected = !!currentFactor;
+                  
+                  return (
+                    <div key={factor.id} className="space-y-3 p-4 border rounded-lg bg-card">
+                      <div className="flex items-start gap-3">
+                        <Checkbox
+                          id={factor.id}
+                          checked={isSelected}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              handleFactorChange(factor.id, factor.impactPercent, factor.label);
+                            } else {
+                              setFactorAnswers(prev => prev.filter(f => f.factorId !== factor.id));
+                            }
+                          }}
+                        />
+                        <div className="flex-1">
+                          <Label htmlFor={factor.id} className="cursor-pointer font-medium">
+                            {factor.label}
+                          </Label>
+                          <p className="text-xs text-muted-foreground mt-1">{factor.description}</p>
+                        </div>
                       </div>
+                      
+                      {isSelected && (
+                        <div className="pl-7 pt-2 border-t">
+                          <Label className="text-xs text-muted-foreground mb-2 block">Yüzdelik Etki Seçin:</Label>
+                          <div className="flex flex-wrap gap-2">
+                            {[0, 5, 10, 15, 20, 25, 30].map((percent) => (
+                              <Button
+                                key={percent}
+                                type="button"
+                                variant={currentFactor?.value === percent ? "default" : "outline"}
+                                size="sm"
+                                className="h-8 px-3"
+                                onClick={() => handleFactorChange(factor.id, percent, factor.label)}
+                              >
+                                %{percent}
+                              </Button>
+                            ))}
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-2">
+                            Seçilen: <span className="font-semibold text-primary">+%{currentFactor?.value || 0}</span>
+                          </p>
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
                 
                 {calculateTotalImpact() > 0 && (
-                  <div className="p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg">
+                  <div className="p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
                     <p className="text-sm text-amber-800 dark:text-amber-200">
-                      Seçilen faktörler tahmini fiyat etkisi: +%{calculateTotalImpact()}
+                      <strong>Toplam Faktör Etkisi:</strong> +%{calculateTotalImpact()}
                     </p>
                   </div>
                 )}
