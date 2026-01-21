@@ -253,7 +253,7 @@ const CaseListingsPage = () => {
         <Header />
 
         {/* pt-14'ten pt-6'ya düşürülerek boşluk daraltıldı */}
-        <main className="flex-1 container mx-auto px-4 pt-6 pb-8">
+        <main className="flex-1 container mx-auto px-4 pt-0 pb-8">
           {/* Page Header */}
           <div className="mb-8 text-center">
             <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
