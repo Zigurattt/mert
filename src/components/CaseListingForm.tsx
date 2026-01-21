@@ -503,14 +503,7 @@ const CaseListingForm = () => {
                 <p className="text-sm text-muted-foreground">
                   İhtiyacınız olan hukuki hizmet türünü seçin. Bu, avukatların davanızı daha iyi anlamasına yardımcı olur.
                 </p>
-                <RadioGroup
-                  value={selectedService?.id || ''}
-                  onValueChange={(value) => {
-                    const service = availableServices.find(s => s.id === value);
-                    if (service) handleServiceSelect(service);
-                  }}
-                  className="grid gap-2 max-h-[300px] overflow-y-auto"
-                >
+                <div className="grid gap-2 max-h-[300px] overflow-y-auto">
                   {availableServices.map((service) => (
                     <div
                       key={service.id}
@@ -522,12 +515,16 @@ const CaseListingForm = () => {
                       onClick={() => handleServiceSelect(service)}
                     >
                       <div className="flex items-center gap-2">
-                        <RadioGroupItem 
-                          value={service.id} 
-                          id={service.id}
-                          className="pointer-events-none"
-                        />
-                        <Label htmlFor={service.id} className="text-sm font-medium cursor-pointer">{service.name}</Label>
+                        <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                          selectedService?.id === service.id 
+                            ? 'border-primary' 
+                            : 'border-muted-foreground/50'
+                        }`}>
+                          {selectedService?.id === service.id && (
+                            <div className="w-2 h-2 rounded-full bg-primary" />
+                          )}
+                        </div>
+                        <span className="text-sm font-medium">{service.name}</span>
                       </div>
                       <div className="flex items-center gap-2 text-xs">
                         <span className={`px-2 py-0.5 rounded ${
@@ -543,7 +540,7 @@ const CaseListingForm = () => {
                       </div>
                     </div>
                   ))}
-                </RadioGroup>
+                </div>
                 
                 {/* Seçilen Hizmet AAÜT Bilgisi */}
                 {selectedService && (
@@ -579,44 +576,7 @@ const CaseListingForm = () => {
             </Collapsible>
           )}
 
-          {/* Alt Uzmanlık Alanı */}
-          {subSpecs.length > 0 && !selectedService && (
-            <div className="space-y-2">
-              <Label htmlFor="subSpecialization">
-                Alt Hizmet Alanı
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <HelpCircle className="w-4 h-4 ml-1 inline text-muted-foreground" />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="max-w-xs">Alt hizmet seçimi, daha doğru fiyatlandırma ve eşleşme sağlar</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </Label>
-              <Select
-                value={formData.subSpecialization}
-                onValueChange={(value) => setFormData(prev => ({ ...prev, subSpecialization: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Alt hizmet seçin (opsiyonel)" />
-                </SelectTrigger>
-                <SelectContent>
-                  {subSpecs.map((sub) => (
-                    <SelectItem key={sub.name} value={sub.name}>
-                      <div className="flex justify-between items-center w-full gap-4">
-                        <span>{sub.name}</span>
-                        <span className="text-xs text-muted-foreground">
-                          Min: {sub.minFee.toLocaleString('tr-TR')} TL
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+          {/* Alt Uzmanlık Alanı dropdown kaldırıldı - Hizmet Alanı Kapsamı kullanılıyor */}
 
           {/* Nispi Tutar (Hizmet tipine göre) */}
           {selectedService && (selectedService.feeType === 'NISPI' || selectedService.feeType === 'MAKTU_OR_NISPI') && (
