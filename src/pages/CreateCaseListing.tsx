@@ -13,7 +13,7 @@ const CreateCaseListing = () => {
           Eğer Header "fixed" ise pt-20 gibi bir değer gerekebilir, 
           ama değilse pt-4 idealdir.
       */}
-      <main className="container mx-auto px-4 pt-4 pb-8 relative z-10">
+      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
         <div className="max-w-3xl mx-auto">
           {/* mb-3'ü mb-6 yaparak formla başlık arasını biraz açabilirsin */}
           <div className="mb-6 text-center">
