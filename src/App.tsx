@@ -31,6 +31,7 @@ import LawyerSearch from "./pages/LawyerSearch";
 import CaseListingsPage from "./pages/CaseListingsPage";
 import CreateCaseListing from "./pages/CreateCaseListing";
 import MyCaseListings from "./pages/MyCaseListings";
+import LawyerMyCases from "./pages/LawyerMyCases";
 import { GoogleCalendarCallback } from "./pages/GoogleCalendarCallback";
 import ProfileSettings from "./pages/ProfileSettings";
 import Settings from "./pages/Settings";
@@ -70,6 +71,7 @@ const App = () => (
                   <Route path="/dava-ilanlari" element={<CaseListingsPage />} />
                   <Route path="/dava-ilani-olustur" element={<CreateCaseListing />} />
                   <Route path="/dava-ilanlarim" element={<MyCaseListings />} />
+                  <Route path="/davalarim" element={<LawyerMyCases />} />
                   <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
                   <Route path="/profil" element={<ProfileSettings />} />
                   <Route path="/ayarlar" element={<Settings />} />
