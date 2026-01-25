@@ -240,6 +240,116 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_transfer_receipts: {
+        Row: {
+          admin_verified: boolean | null
+          admin_verified_at: string | null
+          admin_verified_by: string | null
+          amount: number
+          appointment_id: string
+          client_id: string
+          created_at: string
+          description: string | null
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+          installment_payment_id: string | null
+          lawyer_verified: boolean | null
+          lawyer_verified_at: string | null
+          lawyer_verified_by: string | null
+          mime_type: string
+          payment_plan_id: string | null
+          rejection_reason: string | null
+          sender_iban: string | null
+          sender_name: string | null
+          status: string
+          transfer_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          admin_verified?: boolean | null
+          admin_verified_at?: string | null
+          admin_verified_by?: string | null
+          amount: number
+          appointment_id: string
+          client_id: string
+          created_at?: string
+          description?: string | null
+          file_name: string
+          file_path: string
+          file_size: number
+          id?: string
+          installment_payment_id?: string | null
+          lawyer_verified?: boolean | null
+          lawyer_verified_at?: string | null
+          lawyer_verified_by?: string | null
+          mime_type: string
+          payment_plan_id?: string | null
+          rejection_reason?: string | null
+          sender_iban?: string | null
+          sender_name?: string | null
+          status?: string
+          transfer_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admin_verified?: boolean | null
+          admin_verified_at?: string | null
+          admin_verified_by?: string | null
+          amount?: number
+          appointment_id?: string
+          client_id?: string
+          created_at?: string
+          description?: string | null
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+          installment_payment_id?: string | null
+          lawyer_verified?: boolean | null
+          lawyer_verified_at?: string | null
+          lawyer_verified_by?: string | null
+          mime_type?: string
+          payment_plan_id?: string | null
+          rejection_reason?: string | null
+          sender_iban?: string | null
+          sender_name?: string | null
+          status?: string
+          transfer_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_transfer_receipts_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transfer_receipts_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "bank_transfer_receipts_installment_payment_id_fkey"
+            columns: ["installment_payment_id"]
+            isOneToOne: false
+            referencedRelation: "installment_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transfer_receipts_payment_plan_id_fkey"
+            columns: ["payment_plan_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_payment_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       case_applications: {
         Row: {
           case_listing_id: string
@@ -963,6 +1073,83 @@ export type Database = {
         }
         Relationships: []
       }
+      installment_payments: {
+        Row: {
+          amount: number
+          appointment_id: string
+          client_id: string
+          created_at: string
+          due_date: string
+          id: string
+          installment_number: number
+          paid_at: string | null
+          payment_method: string | null
+          payment_plan_id: string
+          status: string
+          transaction_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          appointment_id: string
+          client_id: string
+          created_at?: string
+          due_date: string
+          id?: string
+          installment_number: number
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_plan_id: string
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          appointment_id?: string
+          client_id?: string
+          created_at?: string
+          due_date?: string
+          id?: string
+          installment_number?: number
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_plan_id?: string
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "installment_payments_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installment_payments_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "installment_payments_payment_plan_id_fkey"
+            columns: ["payment_plan_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_payment_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installment_payments_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "payment_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kvkk_consent_logs: {
         Row: {
           consent_given: boolean
@@ -1265,6 +1452,75 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lawyers"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyer_payment_plans: {
+        Row: {
+          appointment_id: string
+          bank_details: Json | null
+          bank_transfer_enabled: boolean
+          client_accepted_at: string | null
+          created_at: string
+          id: string
+          installment_amount: number
+          installment_count: number
+          lawyer_id: string
+          notes: string | null
+          payment_method: string
+          status: string
+          total_amount: number
+          updated_at: string
+          upfront_amount: number
+        }
+        Insert: {
+          appointment_id: string
+          bank_details?: Json | null
+          bank_transfer_enabled?: boolean
+          client_accepted_at?: string | null
+          created_at?: string
+          id?: string
+          installment_amount?: number
+          installment_count?: number
+          lawyer_id: string
+          notes?: string | null
+          payment_method?: string
+          status?: string
+          total_amount: number
+          updated_at?: string
+          upfront_amount?: number
+        }
+        Update: {
+          appointment_id?: string
+          bank_details?: Json | null
+          bank_transfer_enabled?: boolean
+          client_accepted_at?: string | null
+          created_at?: string
+          id?: string
+          installment_amount?: number
+          installment_count?: number
+          lawyer_id?: string
+          notes?: string | null
+          payment_method?: string
+          status?: string
+          total_amount?: number
+          updated_at?: string
+          upfront_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_payment_plans_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_payment_plans_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
           },
         ]
       }
