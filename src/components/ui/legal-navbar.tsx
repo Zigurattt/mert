@@ -247,7 +247,7 @@ const LegalNavbar = ({
   const getFilteredMenu = () => {
     if (!user) return menu;
     
-    // For lawyers: Panelim, Avukat Ara, Dava İlanları, Fiyatlar, Hakkımızda
+    // For lawyers: Panelim, Avukat Ara, Davalarım, Dava İlanları, Fiyatlar, Hakkımızda
     if (isLawyer) {
       return [
         {
@@ -259,6 +259,11 @@ const LegalNavbar = ({
           title: "Avukat Ara",
           url: "/avukat-ara",
           icon: <Search className="size-5 shrink-0" />,
+        },
+        {
+          title: "Davalarım",
+          url: "/davalarim",
+          icon: <Briefcase className="size-5 shrink-0" />,
         },
         {
           title: "Dava İlanları",
