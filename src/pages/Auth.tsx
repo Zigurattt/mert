@@ -323,7 +323,7 @@ const Auth = () => {
     <MeshGradientBackground className="min-h-screen">
       <div className="min-h-screen bg-transparent flex flex-col">
         <Header />
-        <div className="container mx-auto px-4 py-8 flex-1">
+        <div className="container mx-auto px-4 pt-24 pb-8 flex-1">
           <div className="max-w-md mx-auto">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2">

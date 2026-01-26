@@ -9,14 +9,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   Calendar, Clock, Video, MapPin, User, FileText, 
   CheckCircle, AlertTriangle, XCircle, Briefcase, 
-  MessageSquare, ExternalLink, Phone, Mail
+  ExternalLink, CreditCard, Banknote, Link2
 } from "lucide-react";
 import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from "date-fns";
 import { tr } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
+import { generateRoomName, generateMeetingUrl } from "@/utils/generateMeetingLink";
 
 interface Appointment {
   id: string;
@@ -64,6 +67,7 @@ const WORKFLOW_STATUS_MAP: Record<string, { label: string; color: string; icon: 
   awaiting_documents: { label: "Belge Yüklemeniz Bekleniyor", color: "bg-orange-500/20 text-orange-400 border-orange-500/30", icon: FileText },
   awaiting_admin_approval: { label: "Admin Onayı Bekleniyor", color: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30", icon: Clock },
   awaiting_document_correction: { label: "Belge Düzeltme Gerekli", color: "bg-red-500/20 text-red-400 border-red-500/30", icon: AlertTriangle },
+  awaiting_payment_plan: { label: "Ödeme Planı Oluşturun", color: "bg-indigo-500/20 text-indigo-400 border-indigo-500/30", icon: CreditCard },
   completed: { label: "Tamamlandı", color: "bg-green-500/20 text-green-400 border-green-500/30", icon: CheckCircle },
   cancelled: { label: "İptal Edildi", color: "bg-gray-500/20 text-gray-400 border-gray-500/30", icon: XCircle },
 };
@@ -78,6 +82,12 @@ const LawyerMyCases = () => {
   const [caseApplications, setCaseApplications] = useState<CaseApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all");
+  
+  // Modal states
+  const [showActionModal, setShowActionModal] = useState(false);
+  const [currentAction, setCurrentAction] = useState<{ appointmentId: string; action: string } | null>(null);
+  const [actionNote, setActionNote] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -163,7 +173,6 @@ const LawyerMyCases = () => {
       return;
     }
 
-    // Fetch client names separately
     const clientIds = data?.map(app => (app.case_listings as any)?.client_id).filter(Boolean) || [];
     let clientsMap = new Map();
     
@@ -191,7 +200,7 @@ const LawyerMyCases = () => {
     switch (activeTab) {
       case "pending":
         return appointments.filter(a => 
-          ["deposit_pending", "awaiting_lawyer_response", "awaiting_remaining_payment"].includes(a.workflow_status || "")
+          ["deposit_pending", "awaiting_lawyer_response", "awaiting_remaining_payment", "awaiting_payment_plan"].includes(a.workflow_status || "")
         );
       case "active":
         return appointments.filter(a => 
@@ -214,9 +223,117 @@ const LawyerMyCases = () => {
     return format(date, "dd MMM yyyy", { locale: tr });
   };
 
-  const handleAction = (appointmentId: string, action: string) => {
-    // Navigate to dashboard with specific tab/action
-    navigate(`/avukat-dashboard?appointmentId=${appointmentId}&action=${action}`);
+  const handleAction = async (appointmentId: string, action: string) => {
+    if (action === "details") {
+      navigate(`/avukat-dashboard?appointmentId=${appointmentId}&action=details`);
+      return;
+    }
+    
+    if (action === "payment_plan") {
+      navigate(`/avukat-dashboard?appointmentId=${appointmentId}&tab=payment`);
+      return;
+    }
+    
+    if (action === "upload_documents" || action === "fix_documents") {
+      navigate(`/avukat-dashboard?appointmentId=${appointmentId}&tab=documents`);
+      return;
+    }
+    
+    if (action === "generate_meeting_link") {
+      await generateMeetingLink(appointmentId);
+      return;
+    }
+    
+    // For accept/reject, show modal
+    setCurrentAction({ appointmentId, action });
+    setActionNote("");
+    setShowActionModal(true);
+  };
+
+  const generateMeetingLink = async (appointmentId: string) => {
+    const appointment = appointments.find(a => a.id === appointmentId);
+    if (!appointment || !lawyerId) return;
+    
+    const roomName = generateRoomName(lawyerId, appointment.client.id);
+    const meetLink = generateMeetingUrl(roomName);
+    
+    const { error } = await supabase
+      .from("appointments")
+      .update({ meet_link: meetLink })
+      .eq("id", appointmentId);
+    
+    if (error) {
+      toast({ title: "Hata", description: "Link oluşturulamadı", variant: "destructive" });
+    } else {
+      toast({ title: "Başarılı", description: "Görüşme linki oluşturuldu" });
+      fetchAppointments(lawyerId);
+    }
+  };
+
+  const confirmAction = async () => {
+    if (!currentAction || !lawyerId) return;
+    
+    setActionLoading(true);
+    const { appointmentId, action } = currentAction;
+    
+    try {
+      if (action === "accept") {
+        await supabase
+          .from("appointments")
+          .update({ 
+            status: "confirmed",
+            workflow_status: "awaiting_remaining_payment"
+          })
+          .eq("id", appointmentId);
+        
+        await supabase
+          .from("appointment_workflow_history")
+          .insert({
+            appointment_id: appointmentId,
+            action: "lawyer_accepted",
+            from_status: "awaiting_lawyer_response",
+            to_status: "awaiting_remaining_payment",
+            action_by: "lawyer",
+            action_by_user_id: user?.id,
+            reason: actionNote || null
+          });
+        
+        toast({ title: "Başarılı", description: "Randevu kabul edildi" });
+      } else if (action === "reject") {
+        await supabase
+          .from("appointments")
+          .update({ 
+            status: "cancelled",
+            workflow_status: "cancelled",
+            cancellation_reason: actionNote,
+            cancelled_by: "lawyer"
+          })
+          .eq("id", appointmentId);
+        
+        await supabase
+          .from("appointment_workflow_history")
+          .insert({
+            appointment_id: appointmentId,
+            action: "lawyer_rejected",
+            from_status: "awaiting_lawyer_response",
+            to_status: "cancelled",
+            action_by: "lawyer",
+            action_by_user_id: user?.id,
+            reason: actionNote || null
+          });
+        
+        toast({ title: "Bilgi", description: "Randevu reddedildi" });
+      }
+      
+      fetchAppointments(lawyerId);
+      setShowActionModal(false);
+      setCurrentAction(null);
+    } catch (error) {
+      console.error("Action error:", error);
+      toast({ title: "Hata", description: "İşlem gerçekleştirilemedi", variant: "destructive" });
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   if (authLoading || loading) {
@@ -228,7 +345,7 @@ const LawyerMyCases = () => {
   }
 
   const pendingCount = appointments.filter(a => 
-    ["deposit_pending", "awaiting_lawyer_response", "awaiting_remaining_payment"].includes(a.workflow_status || "")
+    ["deposit_pending", "awaiting_lawyer_response", "awaiting_remaining_payment", "awaiting_payment_plan"].includes(a.workflow_status || "")
   ).length;
   
   const activeCount = appointments.filter(a => 
@@ -244,9 +361,9 @@ const LawyerMyCases = () => {
       <MeshGradientBackground />
       <LegalNavbar showUserProfile={!!user} />
       
-      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
+      <main className="container mx-auto px-4 pt-6 pb-8 relative z-10">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-6">
           <h1 className="text-3xl font-bold text-foreground mb-2">Davalarım</h1>
           <p className="text-muted-foreground">
             Tüm randevularınızı, dava başvurularınızı ve iş akışlarınızı buradan takip edebilirsiniz.
@@ -254,7 +371,7 @@ const LawyerMyCases = () => {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card className="bg-card/50 backdrop-blur-sm border-border/50">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
@@ -313,7 +430,7 @@ const LawyerMyCases = () => {
         </div>
 
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="bg-card/50 backdrop-blur-sm border border-border/50">
             <TabsTrigger value="all">Tümü ({appointments.length})</TabsTrigger>
             <TabsTrigger value="pending">Beklemede ({pendingCount})</TabsTrigger>
@@ -323,24 +440,18 @@ const LawyerMyCases = () => {
           </TabsList>
 
           {/* Appointments List */}
-          <TabsContent value="all" className="space-y-4">
-            {renderAppointmentsList(getFilteredAppointments(), handleAction, getDateLabel)}
-          </TabsContent>
-          
-          <TabsContent value="pending" className="space-y-4">
-            {renderAppointmentsList(getFilteredAppointments(), handleAction, getDateLabel)}
-          </TabsContent>
-          
-          <TabsContent value="active" className="space-y-4">
-            {renderAppointmentsList(getFilteredAppointments(), handleAction, getDateLabel)}
-          </TabsContent>
-          
-          <TabsContent value="completed" className="space-y-4">
-            {renderAppointmentsList(getFilteredAppointments(), handleAction, getDateLabel)}
-          </TabsContent>
+          {["all", "pending", "active", "completed", "cancelled"].map(tab => (
+            <TabsContent key={tab} value={tab} className="space-y-3">
+              <AppointmentsList 
+                appointments={getFilteredAppointments()} 
+                onAction={handleAction}
+                getDateLabel={getDateLabel}
+              />
+            </TabsContent>
+          ))}
 
           {/* Case Applications */}
-          <TabsContent value="applications" className="space-y-4">
+          <TabsContent value="applications" className="space-y-3">
             {caseApplications.length === 0 ? (
               <Card className="bg-card/50 backdrop-blur-sm border-border/50">
                 <CardContent className="p-8 text-center">
@@ -397,16 +508,59 @@ const LawyerMyCases = () => {
       </main>
 
       <Footer />
+
+      {/* Action Confirmation Modal */}
+      <Dialog open={showActionModal} onOpenChange={setShowActionModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {currentAction?.action === "accept" ? "Randevuyu Kabul Et" : "Randevuyu Reddet"}
+            </DialogTitle>
+            <DialogDescription>
+              {currentAction?.action === "accept" 
+                ? "Randevuyu kabul ettiğinizde müvekkil kalan ödemeyi yapmaya yönlendirilecektir."
+                : "Randevuyu reddettiğinizde müvekkile ödeme iadesi yapılacaktır."
+              }
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4">
+            <Textarea
+              placeholder={currentAction?.action === "accept" ? "Not ekleyin (opsiyonel)" : "Ret sebebini belirtin"}
+              value={actionNote}
+              onChange={(e) => setActionNote(e.target.value)}
+              rows={3}
+            />
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowActionModal(false)} disabled={actionLoading}>
+              İptal
+            </Button>
+            <Button 
+              variant={currentAction?.action === "accept" ? "default" : "destructive"}
+              onClick={confirmAction}
+              disabled={actionLoading || (currentAction?.action === "reject" && !actionNote)}
+            >
+              {actionLoading ? "İşleniyor..." : currentAction?.action === "accept" ? "Kabul Et" : "Reddet"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
 
-// Helper function to render appointments list
-const renderAppointmentsList = (
-  appointments: Appointment[], 
-  handleAction: (id: string, action: string) => void,
-  getDateLabel: (date: string) => string
-) => {
+// Extracted component for appointments list
+const AppointmentsList = ({ 
+  appointments, 
+  onAction, 
+  getDateLabel 
+}: { 
+  appointments: Appointment[]; 
+  onAction: (id: string, action: string) => void;
+  getDateLabel: (date: string) => string;
+}) => {
   if (appointments.length === 0) {
     return (
       <Card className="bg-card/50 backdrop-blur-sm border-border/50">
@@ -421,107 +575,128 @@ const renderAppointmentsList = (
     );
   }
 
-  return appointments.map((apt) => {
-    const statusInfo = WORKFLOW_STATUS_MAP[apt.workflow_status || ""] || {
-      label: apt.workflow_status || "Bilinmiyor",
-      color: "bg-gray-500/20 text-gray-400 border-gray-500/30",
-      icon: Clock
-    };
-    const StatusIcon = statusInfo.icon;
+  return (
+    <>
+      {appointments.map((apt) => {
+        const statusInfo = WORKFLOW_STATUS_MAP[apt.workflow_status || ""] || {
+          label: apt.workflow_status || "Bilinmiyor",
+          color: "bg-gray-500/20 text-gray-400 border-gray-500/30",
+          icon: Clock
+        };
+        const StatusIcon = statusInfo.icon;
 
-    return (
-      <Card key={apt.id} className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-all">
-        <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            {/* Left: Client & Date Info */}
-            <div className="flex items-start gap-4">
-              <div className="p-3 rounded-lg bg-primary/10">
-                <User className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground">{apt.client?.name}</h3>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground mt-1">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-4 h-4" />
-                    {getDateLabel(apt.appointment_date)}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" />
-                    {apt.start_time?.slice(0, 5)} - {apt.end_time?.slice(0, 5)}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    {apt.consultation_type === "video" ? (
-                      <Video className="w-4 h-4" />
-                    ) : (
-                      <MapPin className="w-4 h-4" />
+        return (
+          <Card key={apt.id} className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-all">
+            <CardContent className="p-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                {/* Left: Client & Date Info */}
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-lg bg-primary/10">
+                    <User className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground">{apt.client?.name}</h3>
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        {getDateLabel(apt.appointment_date)}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        {apt.start_time?.slice(0, 5)} - {apt.end_time?.slice(0, 5)}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        {apt.consultation_type === "video" ? (
+                          <Video className="w-4 h-4" />
+                        ) : (
+                          <MapPin className="w-4 h-4" />
+                        )}
+                        {apt.consultation_type === "video" ? "Online" : "Yüz yüze"}
+                      </span>
+                    </div>
+                    {apt.notes && (
+                      <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{apt.notes}</p>
                     )}
-                    {apt.consultation_type === "video" ? "Online" : "Yüz yüze"}
-                  </span>
+                  </div>
                 </div>
-                {apt.notes && (
-                  <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{apt.notes}</p>
-                )}
-              </div>
-            </div>
 
-            {/* Right: Status & Actions */}
-            <div className="flex flex-col md:items-end gap-2">
-              <Badge className={`${statusInfo.color} border`}>
-                <StatusIcon className="w-3 h-3 mr-1" />
-                {statusInfo.label}
-              </Badge>
-              
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-bold text-primary">
-                  {apt.price?.toLocaleString("tr-TR")} TL
-                </span>
-              </div>
+                {/* Right: Status & Actions */}
+                <div className="flex flex-col md:items-end gap-2">
+                  <Badge className={`${statusInfo.color} border`}>
+                    <StatusIcon className="w-3 h-3 mr-1" />
+                    {statusInfo.label}
+                  </Badge>
+                  
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-bold text-primary">
+                      {apt.price?.toLocaleString("tr-TR")} TL
+                    </span>
+                  </div>
 
-              <div className="flex gap-2 mt-1">
-                {apt.workflow_status === "awaiting_lawyer_response" && (
-                  <>
-                    <Button size="sm" onClick={() => handleAction(apt.id, "accept")}>
-                      Kabul Et
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {apt.workflow_status === "awaiting_lawyer_response" && (
+                      <>
+                        <Button size="sm" onClick={() => onAction(apt.id, "accept")}>
+                          <CheckCircle className="w-4 h-4 mr-1" />
+                          Kabul Et
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => onAction(apt.id, "reject")}>
+                          <XCircle className="w-4 h-4 mr-1" />
+                          Reddet
+                        </Button>
+                      </>
+                    )}
+                    
+                    {apt.workflow_status === "awaiting_payment_plan" && (
+                      <Button size="sm" onClick={() => onAction(apt.id, "payment_plan")}>
+                        <CreditCard className="w-4 h-4 mr-1" />
+                        Ödeme Planı Oluştur
+                      </Button>
+                    )}
+                    
+                    {apt.workflow_status === "awaiting_documents" && (
+                      <Button size="sm" onClick={() => onAction(apt.id, "upload_documents")}>
+                        <FileText className="w-4 h-4 mr-1" />
+                        Belge Yükle
+                      </Button>
+                    )}
+                    
+                    {apt.workflow_status === "awaiting_document_correction" && (
+                      <Button size="sm" variant="destructive" onClick={() => onAction(apt.id, "fix_documents")}>
+                        <FileText className="w-4 h-4 mr-1" />
+                        Belge Düzelt
+                      </Button>
+                    )}
+                    
+                    {/* Video meeting link */}
+                    {apt.consultation_type === "video" && apt.status === "confirmed" && !apt.meet_link && (
+                      <Button size="sm" variant="outline" onClick={() => onAction(apt.id, "generate_meeting_link")}>
+                        <Link2 className="w-4 h-4 mr-1" />
+                        Link Oluştur
+                      </Button>
+                    )}
+                    
+                    {apt.meet_link && apt.workflow_status !== "cancelled" && (
+                      <Button size="sm" variant="outline" asChild>
+                        <a href={apt.meet_link} target="_blank" rel="noopener noreferrer">
+                          <Video className="w-4 h-4 mr-1" />
+                          Görüşme
+                        </a>
+                      </Button>
+                    )}
+                    
+                    <Button size="sm" variant="ghost" onClick={() => onAction(apt.id, "details")}>
+                      <ExternalLink className="w-4 h-4" />
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => handleAction(apt.id, "reject")}>
-                      Reddet
-                    </Button>
-                  </>
-                )}
-                
-                {apt.workflow_status === "awaiting_documents" && (
-                  <Button size="sm" onClick={() => handleAction(apt.id, "upload_documents")}>
-                    <FileText className="w-4 h-4 mr-1" />
-                    Belge Yükle
-                  </Button>
-                )}
-                
-                {apt.workflow_status === "awaiting_document_correction" && (
-                  <Button size="sm" variant="destructive" onClick={() => handleAction(apt.id, "fix_documents")}>
-                    <FileText className="w-4 h-4 mr-1" />
-                    Belge Düzelt
-                  </Button>
-                )}
-                
-                {apt.meet_link && apt.workflow_status !== "cancelled" && (
-                  <Button size="sm" variant="outline" asChild>
-                    <a href={apt.meet_link} target="_blank" rel="noopener noreferrer">
-                      <Video className="w-4 h-4 mr-1" />
-                      Görüşme
-                    </a>
-                  </Button>
-                )}
-                
-                <Button size="sm" variant="ghost" onClick={() => handleAction(apt.id, "details")}>
-                  <ExternalLink className="w-4 h-4" />
-                </Button>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  });
+            </CardContent>
+          </Card>
+        );
+      })}
+    </>
+  );
 };
 
 export default LawyerMyCases;
