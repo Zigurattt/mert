@@ -11,15 +11,18 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Calendar, Clock, Video, MapPin, User, FileText, 
   CheckCircle, AlertTriangle, XCircle, Briefcase, 
-  ExternalLink, CreditCard, Banknote, Link2
+  ExternalLink, CreditCard, Banknote, Link2, Copy, Eye
 } from "lucide-react";
 import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from "date-fns";
 import { tr } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { generateRoomName, generateMeetingUrl } from "@/utils/generateMeetingLink";
+import LawyerPaymentPlanForm from "@/components/payment/LawyerPaymentPlanForm";
+import LawyerRequiredDocuments from "@/components/LawyerRequiredDocuments";
 
 interface Appointment {
   id: string;
@@ -88,6 +91,23 @@ const LawyerMyCases = () => {
   const [currentAction, setCurrentAction] = useState<{ appointmentId: string; action: string } | null>(null);
   const [actionNote, setActionNote] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
+  
+  // Payment Plan Modal
+  const [showPaymentPlanModal, setShowPaymentPlanModal] = useState(false);
+  const [paymentPlanAppointment, setPaymentPlanAppointment] = useState<{
+    id: string;
+    clientName: string;
+    serviceName: string;
+    totalPrice: number;
+  } | null>(null);
+  
+  // Document Upload Modal
+  const [showDocumentModal, setShowDocumentModal] = useState(false);
+  const [documentAppointmentId, setDocumentAppointmentId] = useState<string | null>(null);
+  
+  // Appointment Detail Modal
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [detailAppointment, setDetailAppointment] = useState<Appointment | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -157,14 +177,10 @@ const LawyerMyCases = () => {
   };
 
   const fetchCaseApplications = async (lawyerId: string) => {
+    // First fetch case applications
     const { data, error } = await supabase
       .from("case_applications")
-      .select(`
-        id, case_listing_id, message, status, created_at,
-        case_listings:case_listing_id (
-          id, title, description, specialization, budget, status, client_id
-        )
-      `)
+      .select("id, case_listing_id, message, status, created_at")
       .eq("lawyer_id", lawyerId)
       .order("created_at", { ascending: false });
 
@@ -173,7 +189,21 @@ const LawyerMyCases = () => {
       return;
     }
 
-    const clientIds = data?.map(app => (app.case_listings as any)?.client_id).filter(Boolean) || [];
+    if (!data || data.length === 0) {
+      setCaseApplications([]);
+      return;
+    }
+
+    // Fetch related case listings
+    const caseListingIds = data.map(app => app.case_listing_id).filter(Boolean);
+    const { data: caseListings } = await supabase
+      .from("case_listings")
+      .select("id, title, description, specialization, budget, status, client_id")
+      .in("id", caseListingIds);
+
+    const caseListingsMap = new Map(caseListings?.map(cl => [cl.id, cl]) || []);
+
+    const clientIds = caseListings?.map(cl => cl.client_id).filter(Boolean) || [];
     let clientsMap = new Map();
     
     if (clientIds.length > 0) {
@@ -185,13 +215,16 @@ const LawyerMyCases = () => {
       clientsMap = new Map(clientsData?.map(c => [c.id, c]) || []);
     }
 
-    const formatted = data?.map(app => ({
-      ...app,
-      case_listing: {
-        ...(app.case_listings as any),
-        client: clientsMap.get((app.case_listings as any)?.client_id) || { name: "Bilinmeyen" }
-      }
-    })) || [];
+    const formatted = data?.map(app => {
+      const caseListing = caseListingsMap.get(app.case_listing_id);
+      return {
+        ...app,
+        case_listing: {
+          ...caseListing,
+          client: clientsMap.get(caseListing?.client_id) || { name: "Bilinmeyen" }
+        }
+      };
+    }) || [];
     
     setCaseApplications(formatted);
   };
@@ -224,18 +257,32 @@ const LawyerMyCases = () => {
   };
 
   const handleAction = async (appointmentId: string, action: string) => {
+    const appointment = appointments.find(a => a.id === appointmentId);
+    
     if (action === "details") {
-      navigate(`/avukat-dashboard?appointmentId=${appointmentId}&action=details`);
+      if (appointment) {
+        setDetailAppointment(appointment);
+        setShowDetailModal(true);
+      }
       return;
     }
     
     if (action === "payment_plan") {
-      navigate(`/avukat-dashboard?appointmentId=${appointmentId}&tab=payment`);
+      if (appointment) {
+        setPaymentPlanAppointment({
+          id: appointment.id,
+          clientName: appointment.client?.name || "Müvekkil",
+          serviceName: appointment.consultation_type === "video" ? "Online Görüşme" : "Yüz Yüze Görüşme",
+          totalPrice: appointment.price
+        });
+        setShowPaymentPlanModal(true);
+      }
       return;
     }
     
     if (action === "upload_documents" || action === "fix_documents") {
-      navigate(`/avukat-dashboard?appointmentId=${appointmentId}&tab=documents`);
+      setDocumentAppointmentId(appointmentId);
+      setShowDocumentModal(true);
       return;
     }
     
@@ -544,6 +591,160 @@ const LawyerMyCases = () => {
               {actionLoading ? "İşleniyor..." : currentAction?.action === "accept" ? "Kabul Et" : "Reddet"}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Payment Plan Modal */}
+      {paymentPlanAppointment && lawyerId && (
+        <LawyerPaymentPlanForm
+          isOpen={showPaymentPlanModal}
+          onClose={() => {
+            setShowPaymentPlanModal(false);
+            setPaymentPlanAppointment(null);
+          }}
+          appointment={paymentPlanAppointment}
+          lawyerId={lawyerId}
+          onPlanCreated={() => {
+            fetchAppointments(lawyerId);
+            setShowPaymentPlanModal(false);
+            setPaymentPlanAppointment(null);
+          }}
+        />
+      )}
+
+      {/* Document Upload Modal */}
+      <Dialog open={showDocumentModal} onOpenChange={setShowDocumentModal}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-primary" />
+              Zorunlu Belge Yükleme
+            </DialogTitle>
+            <DialogDescription>
+              Randevu için gerekli UYAP belgelerini yükleyin
+            </DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="max-h-[65vh]">
+            {documentAppointmentId && lawyerId && (
+              <LawyerRequiredDocuments
+                appointmentId={documentAppointmentId}
+                lawyerId={lawyerId}
+                onDocumentsComplete={() => {
+                  toast({ title: "Başarılı", description: "Tüm belgeler yüklendi" });
+                  fetchAppointments(lawyerId);
+                  setShowDocumentModal(false);
+                  setDocumentAppointmentId(null);
+                }}
+              />
+            )}
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* Appointment Detail Modal */}
+      <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Eye className="h-5 w-5 text-primary" />
+              Randevu Detayları
+            </DialogTitle>
+          </DialogHeader>
+          {detailAppointment && (
+            <div className="space-y-4 py-4">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-lg bg-primary/10">
+                  <User className="w-8 h-8 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-lg">{detailAppointment.client?.name}</h3>
+                  <p className="text-sm text-muted-foreground">{detailAppointment.client?.email}</p>
+                  {detailAppointment.client?.phone && (
+                    <p className="text-sm text-muted-foreground">{detailAppointment.client?.phone}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <p className="text-xs text-muted-foreground mb-1">Tarih</p>
+                  <p className="font-medium flex items-center gap-2">
+                    <Calendar className="w-4 h-4" />
+                    {format(new Date(detailAppointment.appointment_date), "dd MMMM yyyy", { locale: tr })}
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <p className="text-xs text-muted-foreground mb-1">Saat</p>
+                  <p className="font-medium flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    {detailAppointment.start_time?.slice(0, 5)} - {detailAppointment.end_time?.slice(0, 5)}
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <p className="text-xs text-muted-foreground mb-1">Görüşme Tipi</p>
+                  <p className="font-medium flex items-center gap-2">
+                    {detailAppointment.consultation_type === "video" ? (
+                      <><Video className="w-4 h-4" /> Online</>
+                    ) : (
+                      <><MapPin className="w-4 h-4" /> Yüz Yüze</>
+                    )}
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <p className="text-xs text-muted-foreground mb-1">Ücret</p>
+                  <p className="font-bold text-primary text-lg">
+                    {detailAppointment.price?.toLocaleString("tr-TR")} TL
+                  </p>
+                </div>
+              </div>
+
+              {detailAppointment.meet_link && (
+                <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                  <p className="text-xs text-muted-foreground mb-2">Görüşme Linki</p>
+                  <div className="flex items-center gap-2">
+                    <input 
+                      type="text" 
+                      value={detailAppointment.meet_link} 
+                      readOnly 
+                      className="flex-1 bg-transparent text-sm truncate"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        navigator.clipboard.writeText(detailAppointment.meet_link || "");
+                        toast({ title: "Kopyalandı", description: "Link panoya kopyalandı" });
+                      }}
+                    >
+                      <Copy className="w-4 h-4" />
+                    </Button>
+                    <Button size="sm" asChild>
+                      <a href={detailAppointment.meet_link} target="_blank" rel="noopener noreferrer">
+                        <Video className="w-4 h-4 mr-1" />
+                        Katıl
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {detailAppointment.notes && (
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <p className="text-xs text-muted-foreground mb-1">Notlar</p>
+                  <p className="text-sm">{detailAppointment.notes}</p>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-2">
+                <Badge className={WORKFLOW_STATUS_MAP[detailAppointment.workflow_status || ""]?.color || "bg-gray-500/20 text-gray-400"}>
+                  {WORKFLOW_STATUS_MAP[detailAppointment.workflow_status || ""]?.label || detailAppointment.workflow_status}
+                </Badge>
+                <Button variant="outline" onClick={() => setShowDetailModal(false)}>
+                  Kapat
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </MeshGradientBackground>
