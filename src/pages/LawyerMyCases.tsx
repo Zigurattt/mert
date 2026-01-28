@@ -357,11 +357,10 @@ const LawyerMyCases = () => {
   ).length;
 
   return (
-    <div className="min-h-screen bg-background relative">
-      <MeshGradientBackground />
+    <MeshGradientBackground>
       <LegalNavbar showUserProfile={!!user} />
       
-      <main className="container mx-auto px-4 pt-6 pb-8 relative z-10">
+      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-foreground mb-2">Davalarım</h1>
@@ -547,7 +546,7 @@ const LawyerMyCases = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </MeshGradientBackground>
   );
 };
 
