@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { CreditCard, Calendar, Clock, User, AlertTriangle } from "lucide-react";
+import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText, MessageCircle, CheckCircle } from "lucide-react";
 import AppointmentWorkflowStatus from "./AppointmentWorkflowStatus";
 import RemainingPaymentModal from "./RemainingPaymentModal";
+import { ClientPaymentPlanView, PaymentPlanNegotiation } from "@/components/payment";
 import { useToast } from "@/hooks/use-toast";
 import { clientPaysRemaining } from "@/utils/workflowActions";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Appointment {
   id: string;
@@ -21,6 +23,7 @@ interface Appointment {
   price: number;
   consultation_type: string;
   lawyers?: {
+    id?: string;
     name: string;
     specialization: string;
   };
@@ -34,6 +37,35 @@ interface ClientAppointmentWorkflowProps {
 
 const DEPOSIT_AMOUNT = 1000;
 
+// Workflow aşama numaraları
+const WORKFLOW_STAGES: Record<string, { stage: number; total: number; stageLabel: string }> = {
+  deposit_pending: { stage: 1, total: 6, stageLabel: "Aşama 1/6" },
+  awaiting_lawyer_response: { stage: 2, total: 6, stageLabel: "Aşama 2/6" },
+  awaiting_payment_plan: { stage: 3, total: 6, stageLabel: "Aşama 3/6" },
+  awaiting_payment_plan_acceptance: { stage: 3, total: 6, stageLabel: "Aşama 3/6" },
+  awaiting_payment_plan_revision: { stage: 3, total: 6, stageLabel: "Aşama 3/6" },
+  awaiting_remaining_payment: { stage: 4, total: 6, stageLabel: "Aşama 4/6" },
+  awaiting_documents: { stage: 5, total: 6, stageLabel: "Aşama 5/6" },
+  awaiting_admin_approval: { stage: 6, total: 6, stageLabel: "Aşama 6/6" },
+  awaiting_document_correction: { stage: 5, total: 6, stageLabel: "Aşama 5/6" },
+  completed: { stage: 6, total: 6, stageLabel: "Tamamlandı" },
+  cancelled: { stage: 0, total: 6, stageLabel: "İptal" },
+};
+
+const WORKFLOW_STATUS_LABELS: Record<string, { label: string; color: string }> = {
+  deposit_pending: { label: "Depozito Ödemeniz Bekleniyor", color: "bg-amber-500/20 text-amber-600" },
+  awaiting_lawyer_response: { label: "Avukat Yanıtı Bekleniyor", color: "bg-blue-500/20 text-blue-600" },
+  awaiting_payment_plan: { label: "Ödeme Planı Hazırlanıyor", color: "bg-purple-500/20 text-purple-600" },
+  awaiting_payment_plan_acceptance: { label: "Ödeme Planını Onaylayın", color: "bg-indigo-500/20 text-indigo-600" },
+  awaiting_payment_plan_revision: { label: "Avukat Planı Düzenliyor", color: "bg-orange-500/20 text-orange-600" },
+  awaiting_remaining_payment: { label: "Kalan Ödemeyi Yapın", color: "bg-green-500/20 text-green-600" },
+  awaiting_documents: { label: "Avukat Belge Yüklüyor", color: "bg-cyan-500/20 text-cyan-600" },
+  awaiting_admin_approval: { label: "Admin Onayı Bekleniyor", color: "bg-gray-500/20 text-gray-600" },
+  awaiting_document_correction: { label: "Belge Düzeltme Bekleniyor", color: "bg-red-500/20 text-red-600" },
+  completed: { label: "Tamamlandı", color: "bg-green-500/20 text-green-600" },
+  cancelled: { label: "İptal Edildi", color: "bg-gray-500/20 text-gray-600" },
+};
+
 const ClientAppointmentWorkflow = ({ 
   appointments, 
   clientId, 
@@ -42,6 +74,21 @@ const ClientAppointmentWorkflow = ({
   const { toast } = useToast();
   const [showRemainingPayment, setShowRemainingPayment] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  
+  // Payment Plan View Modal
+  const [showPaymentPlanView, setShowPaymentPlanView] = useState(false);
+  const [paymentPlanAppointment, setPaymentPlanAppointment] = useState<{
+    id: string;
+    lawyerName: string;
+  } | null>(null);
+  
+  // Negotiation Modal
+  const [showNegotiation, setShowNegotiation] = useState(false);
+  const [negotiationData, setNegotiationData] = useState<{
+    appointmentId: string;
+    paymentPlanId: string;
+    lawyerName: string;
+  } | null>(null);
 
   // Filter appointments that need workflow attention
   const activeWorkflowAppointments = appointments.filter(
@@ -58,6 +105,24 @@ const ClientAppointmentWorkflow = ({
     if (action === "pay_remaining") {
       setSelectedAppointment(appointment);
       setShowRemainingPayment(true);
+    }
+    
+    if (action === "view_payment_plan" || action === "approve_payment_plan") {
+      // Fetch payment plan for this appointment
+      const { data: paymentPlan } = await supabase
+        .from("lawyer_payment_plans")
+        .select("id")
+        .eq("appointment_id", appointmentId)
+        .single();
+      
+      if (paymentPlan) {
+        setNegotiationData({
+          appointmentId,
+          paymentPlanId: paymentPlan.id,
+          lawyerName: appointment.lawyers?.name || "Avukat",
+        });
+        setShowNegotiation(true);
+      }
     }
   };
 
@@ -85,6 +150,52 @@ const ClientAppointmentWorkflow = ({
     }
   };
 
+  const getActionButton = (appointment: Appointment) => {
+    const status = appointment.workflow_status;
+    
+    if (status === "awaiting_payment_plan_acceptance") {
+      return (
+        <Button 
+          size="sm" 
+          onClick={() => handleWorkflowAction(appointment.id, "approve_payment_plan")}
+          className="w-full sm:w-auto"
+        >
+          <FileText className="h-4 w-4 mr-2" />
+          Ödeme Planını Görüntüle & Onayla
+        </Button>
+      );
+    }
+    
+    if (status === "awaiting_payment_plan_revision") {
+      return (
+        <Button 
+          size="sm" 
+          variant="outline"
+          onClick={() => handleWorkflowAction(appointment.id, "view_payment_plan")}
+          className="w-full sm:w-auto"
+        >
+          <Clock className="h-4 w-4 mr-2" />
+          Avukat Düzenleme Yapıyor
+        </Button>
+      );
+    }
+    
+    if (status === "awaiting_remaining_payment") {
+      return (
+        <Button 
+          size="sm" 
+          onClick={() => handleWorkflowAction(appointment.id, "pay_remaining")}
+          className="w-full sm:w-auto"
+        >
+          <CreditCard className="h-4 w-4 mr-2" />
+          Kalan Ödemeyi Yap
+        </Button>
+      );
+    }
+    
+    return null;
+  };
+
   if (activeWorkflowAppointments.length === 0) {
     return null;
   }
@@ -102,49 +213,66 @@ const ClientAppointmentWorkflow = ({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {activeWorkflowAppointments.map((appointment) => (
-            <div key={appointment.id} className="p-4 border rounded-lg space-y-4">
-              {/* Appointment Info */}
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10">
-                    <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${appointment.lawyers?.name}`} />
-                    <AvatarFallback>{appointment.lawyers?.name?.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h4 className="font-medium">{appointment.lawyers?.name || 'Avukat'}</h4>
-                    <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
+          {activeWorkflowAppointments.map((appointment) => {
+            const statusInfo = WORKFLOW_STATUS_LABELS[appointment.workflow_status] || {
+              label: appointment.workflow_status,
+              color: "bg-gray-500/20 text-gray-600"
+            };
+            const stageInfo = WORKFLOW_STAGES[appointment.workflow_status];
+            
+            return (
+              <div key={appointment.id} className="p-4 border rounded-lg space-y-4">
+                {/* Appointment Info */}
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${appointment.lawyers?.name}`} />
+                      <AvatarFallback>{appointment.lawyers?.name?.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h4 className="font-medium">{appointment.lawyers?.name || 'Avukat'}</h4>
+                      <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-primary">{appointment.price.toLocaleString('tr-TR')} TL</p>
+                    <Badge variant="outline" className="text-xs">
+                      {appointment.consultation_type === 'online' ? 'Online' : 'Ofis'}
+                    </Badge>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="font-bold text-primary">{appointment.price.toLocaleString('tr-TR')} TL</p>
-                  <Badge variant="outline" className="text-xs">
-                    {appointment.consultation_type === 'online' ? 'Online' : 'Ofis'}
-                  </Badge>
+
+                {/* Date/Time Info */}
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="h-4 w-4" />
+                    {format(parseISO(appointment.appointment_date), 'dd MMM yyyy', { locale: tr })}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Clock className="h-4 w-4" />
+                    {appointment.start_time.slice(0, 5)} - {appointment.end_time.slice(0, 5)}
+                  </span>
+                </div>
+
+                {/* Workflow Status Badge with Stage */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-col gap-1">
+                    <Badge className={`${statusInfo.color} border-0`}>
+                      {statusInfo.label}
+                    </Badge>
+                    {stageInfo && (
+                      <span className="text-xs text-muted-foreground">
+                        {stageInfo.stageLabel}
+                      </span>
+                    )}
+                  </div>
+                  
+                  {/* Action Button */}
+                  {getActionButton(appointment)}
                 </div>
               </div>
-
-              {/* Date/Time Info */}
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Calendar className="h-4 w-4" />
-                  {format(parseISO(appointment.appointment_date), 'dd MMM yyyy', { locale: tr })}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Clock className="h-4 w-4" />
-                  {appointment.start_time.slice(0, 5)} - {appointment.end_time.slice(0, 5)}
-                </span>
-              </div>
-
-              {/* Workflow Status */}
-              <AppointmentWorkflowStatus
-                appointmentId={appointment.id}
-                workflowStatus={appointment.workflow_status}
-                userType="client"
-                onAction={(action) => handleWorkflowAction(appointment.id, action)}
-              />
-            </div>
-          ))}
+            );
+          })}
         </CardContent>
       </Card>
 
@@ -167,6 +295,24 @@ const ClientAppointmentWorkflow = ({
           onPaymentComplete={() => {
             setShowRemainingPayment(false);
             setSelectedAppointment(null);
+            onRefresh();
+          }}
+        />
+      )}
+
+      {/* Payment Plan Negotiation Modal */}
+      {showNegotiation && negotiationData && (
+        <PaymentPlanNegotiation
+          isOpen={showNegotiation}
+          onClose={() => {
+            setShowNegotiation(false);
+            setNegotiationData(null);
+          }}
+          appointmentId={negotiationData.appointmentId}
+          paymentPlanId={negotiationData.paymentPlanId}
+          userType="client"
+          otherPartyName={negotiationData.lawyerName}
+          onStatusChange={() => {
             onRefresh();
           }}
         />

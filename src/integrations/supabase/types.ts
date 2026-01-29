@@ -2069,6 +2069,61 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_plan_negotiations: {
+        Row: {
+          action_type: string
+          appointment_id: string
+          created_at: string | null
+          id: string
+          message: string
+          payment_plan_id: string
+          sender_type: string
+          sender_user_id: string | null
+        }
+        Insert: {
+          action_type: string
+          appointment_id: string
+          created_at?: string | null
+          id?: string
+          message: string
+          payment_plan_id: string
+          sender_type: string
+          sender_user_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          appointment_id?: string
+          created_at?: string | null
+          id?: string
+          message?: string
+          payment_plan_id?: string
+          sender_type?: string
+          sender_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_plan_negotiations_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_plan_negotiations_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "payment_plan_negotiations_payment_plan_id_fkey"
+            columns: ["payment_plan_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_payment_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_transactions: {
         Row: {
           amount: number
