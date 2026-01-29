@@ -15,13 +15,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Calendar, Clock, Video, MapPin, User, FileText, 
   CheckCircle, AlertTriangle, XCircle, Briefcase, 
-  ExternalLink, CreditCard, Banknote, Link2, Copy, Eye
+  ExternalLink, CreditCard, Banknote, Link2, Copy, Eye,
+  MessageCircle
 } from "lucide-react";
 import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from "date-fns";
 import { tr } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { generateRoomName, generateMeetingUrl } from "@/utils/generateMeetingLink";
 import LawyerPaymentPlanForm from "@/components/payment/LawyerPaymentPlanForm";
+import { PaymentPlanNegotiation } from "@/components/payment";
 import LawyerRequiredDocuments from "@/components/LawyerRequiredDocuments";
 
 interface Appointment {
@@ -63,14 +65,31 @@ interface CaseApplication {
   };
 }
 
+// Workflow aşama numaraları ve etiketleri
+const WORKFLOW_STAGES: Record<string, { stage: number; total: number; stageLabel: string }> = {
+  deposit_pending: { stage: 1, total: 6, stageLabel: "Aşama 1/6" },
+  awaiting_lawyer_response: { stage: 2, total: 6, stageLabel: "Aşama 2/6" },
+  awaiting_payment_plan: { stage: 3, total: 6, stageLabel: "Aşama 3/6" },
+  awaiting_payment_plan_acceptance: { stage: 3, total: 6, stageLabel: "Aşama 3/6" },
+  awaiting_payment_plan_revision: { stage: 3, total: 6, stageLabel: "Aşama 3/6" },
+  awaiting_remaining_payment: { stage: 4, total: 6, stageLabel: "Aşama 4/6" },
+  awaiting_documents: { stage: 5, total: 6, stageLabel: "Aşama 5/6" },
+  awaiting_admin_approval: { stage: 6, total: 6, stageLabel: "Aşama 6/6" },
+  awaiting_document_correction: { stage: 5, total: 6, stageLabel: "Aşama 5/6" },
+  completed: { stage: 6, total: 6, stageLabel: "Tamamlandı" },
+  cancelled: { stage: 0, total: 6, stageLabel: "İptal" },
+};
+
 const WORKFLOW_STATUS_MAP: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   deposit_pending: { label: "Depozito Bekleniyor", color: "bg-amber-500/20 text-amber-400 border-amber-500/30", icon: Clock },
   awaiting_lawyer_response: { label: "Yanıtınız Bekleniyor", color: "bg-blue-500/20 text-blue-400 border-blue-500/30", icon: AlertTriangle },
+  awaiting_payment_plan: { label: "Ödeme Planı Oluşturun", color: "bg-indigo-500/20 text-indigo-400 border-indigo-500/30", icon: CreditCard },
+  awaiting_payment_plan_acceptance: { label: "Müvekkil Onayı Bekleniyor", color: "bg-purple-500/20 text-purple-400 border-purple-500/30", icon: Clock },
+  awaiting_payment_plan_revision: { label: "Ödeme Planı Düzeltme", color: "bg-orange-500/20 text-orange-400 border-orange-500/30", icon: AlertTriangle },
   awaiting_remaining_payment: { label: "Kalan Ödeme Bekleniyor", color: "bg-purple-500/20 text-purple-400 border-purple-500/30", icon: Clock },
   awaiting_documents: { label: "Belge Yüklemeniz Bekleniyor", color: "bg-orange-500/20 text-orange-400 border-orange-500/30", icon: FileText },
   awaiting_admin_approval: { label: "Admin Onayı Bekleniyor", color: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30", icon: Clock },
   awaiting_document_correction: { label: "Belge Düzeltme Gerekli", color: "bg-red-500/20 text-red-400 border-red-500/30", icon: AlertTriangle },
-  awaiting_payment_plan: { label: "Ödeme Planı Oluşturun", color: "bg-indigo-500/20 text-indigo-400 border-indigo-500/30", icon: CreditCard },
   completed: { label: "Tamamlandı", color: "bg-green-500/20 text-green-400 border-green-500/30", icon: CheckCircle },
   cancelled: { label: "İptal Edildi", color: "bg-gray-500/20 text-gray-400 border-gray-500/30", icon: XCircle },
 };
@@ -108,6 +127,14 @@ const LawyerMyCases = () => {
   // Appointment Detail Modal
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [detailAppointment, setDetailAppointment] = useState<Appointment | null>(null);
+  
+  // Payment Plan Negotiation Modal
+  const [showNegotiationModal, setShowNegotiationModal] = useState(false);
+  const [negotiationData, setNegotiationData] = useState<{
+    appointmentId: string;
+    paymentPlanId: string;
+    clientName: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -233,7 +260,7 @@ const LawyerMyCases = () => {
     switch (activeTab) {
       case "pending":
         return appointments.filter(a => 
-          ["deposit_pending", "awaiting_lawyer_response", "awaiting_remaining_payment", "awaiting_payment_plan"].includes(a.workflow_status || "")
+          ["deposit_pending", "awaiting_lawyer_response", "awaiting_remaining_payment", "awaiting_payment_plan", "awaiting_payment_plan_acceptance", "awaiting_payment_plan_revision"].includes(a.workflow_status || "")
         );
       case "active":
         return appointments.filter(a => 
@@ -286,6 +313,25 @@ const LawyerMyCases = () => {
       return;
     }
     
+    if (action === "view_negotiation") {
+      // Fetch payment plan for this appointment
+      const { data: paymentPlan } = await supabase
+        .from("lawyer_payment_plans")
+        .select("id")
+        .eq("appointment_id", appointmentId)
+        .single();
+      
+      if (paymentPlan && appointment) {
+        setNegotiationData({
+          appointmentId,
+          paymentPlanId: paymentPlan.id,
+          clientName: appointment.client?.name || "Müvekkil",
+        });
+        setShowNegotiationModal(true);
+      }
+      return;
+    }
+    
     if (action === "generate_meeting_link") {
       await generateMeetingLink(appointmentId);
       return;
@@ -325,11 +371,12 @@ const LawyerMyCases = () => {
     
     try {
       if (action === "accept") {
+        // Kabul sonrası ödeme planı oluşturma aşamasına geç
         await supabase
           .from("appointments")
           .update({ 
             status: "confirmed",
-            workflow_status: "awaiting_remaining_payment"
+            workflow_status: "awaiting_payment_plan"
           })
           .eq("id", appointmentId);
         
@@ -339,13 +386,13 @@ const LawyerMyCases = () => {
             appointment_id: appointmentId,
             action: "lawyer_accepted",
             from_status: "awaiting_lawyer_response",
-            to_status: "awaiting_remaining_payment",
+            to_status: "awaiting_payment_plan",
             action_by: "lawyer",
             action_by_user_id: user?.id,
             reason: actionNote || null
           });
         
-        toast({ title: "Başarılı", description: "Randevu kabul edildi" });
+        toast({ title: "Başarılı", description: "Randevu kabul edildi. Şimdi ödeme planı oluşturun." });
       } else if (action === "reject") {
         await supabase
           .from("appointments")
@@ -392,7 +439,7 @@ const LawyerMyCases = () => {
   }
 
   const pendingCount = appointments.filter(a => 
-    ["deposit_pending", "awaiting_lawyer_response", "awaiting_remaining_payment", "awaiting_payment_plan"].includes(a.workflow_status || "")
+    ["deposit_pending", "awaiting_lawyer_response", "awaiting_remaining_payment", "awaiting_payment_plan", "awaiting_payment_plan_acceptance", "awaiting_payment_plan_revision"].includes(a.workflow_status || "")
   ).length;
   
   const activeCount = appointments.filter(a => 
@@ -649,6 +696,9 @@ const LawyerMyCases = () => {
               <Eye className="h-5 w-5 text-primary" />
               Randevu Detayları
             </DialogTitle>
+            <DialogDescription>
+              Randevu ve müvekkil bilgilerini görüntüleyin
+            </DialogDescription>
           </DialogHeader>
           {detailAppointment && (
             <div className="space-y-4 py-4">
@@ -747,6 +797,24 @@ const LawyerMyCases = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Payment Plan Negotiation Modal */}
+      {negotiationData && lawyerId && (
+        <PaymentPlanNegotiation
+          isOpen={showNegotiationModal}
+          onClose={() => {
+            setShowNegotiationModal(false);
+            setNegotiationData(null);
+          }}
+          appointmentId={negotiationData.appointmentId}
+          paymentPlanId={negotiationData.paymentPlanId}
+          userType="lawyer"
+          otherPartyName={negotiationData.clientName}
+          onStatusChange={() => {
+            fetchAppointments(lawyerId);
+          }}
+        />
+      )}
     </MeshGradientBackground>
   );
 };
@@ -784,6 +852,7 @@ const AppointmentsList = ({
           icon: Clock
         };
         const StatusIcon = statusInfo.icon;
+        const stageInfo = WORKFLOW_STAGES[apt.workflow_status || ""];
 
         return (
           <Card key={apt.id} className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-all">
@@ -822,10 +891,18 @@ const AppointmentsList = ({
 
                 {/* Right: Status & Actions */}
                 <div className="flex flex-col md:items-end gap-2">
-                  <Badge className={`${statusInfo.color} border`}>
-                    <StatusIcon className="w-3 h-3 mr-1" />
-                    {statusInfo.label}
-                  </Badge>
+                  {/* Status badge with stage label */}
+                  <div className="flex flex-col items-end gap-1">
+                    <Badge className={`${statusInfo.color} border`}>
+                      <StatusIcon className="w-3 h-3 mr-1" />
+                      {statusInfo.label}
+                    </Badge>
+                    {stageInfo && (
+                      <span className="text-xs text-muted-foreground font-medium">
+                        {stageInfo.stageLabel}
+                      </span>
+                    )}
+                  </div>
                   
                   <div className="flex items-center gap-2">
                     <span className="text-lg font-bold text-primary">
@@ -851,6 +928,20 @@ const AppointmentsList = ({
                       <Button size="sm" onClick={() => onAction(apt.id, "payment_plan")}>
                         <CreditCard className="w-4 h-4 mr-1" />
                         Ödeme Planı Oluştur
+                      </Button>
+                    )}
+                    
+                    {apt.workflow_status === "awaiting_payment_plan_revision" && (
+                      <Button size="sm" variant="outline" onClick={() => onAction(apt.id, "view_negotiation")}>
+                        <MessageCircle className="w-4 h-4 mr-1" />
+                        Notları Gör & Düzenle
+                      </Button>
+                    )}
+                    
+                    {apt.workflow_status === "awaiting_payment_plan_acceptance" && (
+                      <Button size="sm" variant="outline" onClick={() => onAction(apt.id, "view_negotiation")}>
+                        <Clock className="w-4 h-4 mr-1" />
+                        Müvekkil Onayı Bekleniyor
                       </Button>
                     )}
                     
