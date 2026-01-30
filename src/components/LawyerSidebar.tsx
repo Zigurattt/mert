@@ -15,7 +15,9 @@ import {
   FileText,
   FolderOpen,
   HelpCircle,
-  Gavel
+  Gavel,
+  BookOpen,
+  FileSignature
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -97,6 +99,18 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       href: "/dava-ilanlari",
       icon: <Gavel className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => navigate("/dava-ilanlari")
+    },
+    {
+      label: "Emsal Karar Arama",
+      href: "/emsal-karar-arama",
+      icon: <BookOpen className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => navigate("/emsal-karar-arama")
+    },
+    {
+      label: "Dilekçe & Sözleşme",
+      href: "/belge-olusturucu",
+      icon: <FileSignature className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => navigate("/belge-olusturucu")
     },
     {
       label: t('lawyer.requiredDocs'),

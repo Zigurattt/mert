@@ -2,7 +2,7 @@ import { useState } from "react";
 import { 
   Scale, Menu, Users, LayoutDashboard, Search, PlusCircle, Video, CreditCard, 
   Gavel, Shield, MapPin, Calendar, Clock, Briefcase, FileText, FolderOpen,
-  User, LogOut, Bell, CalendarCheck, CalendarDays, MessageSquare
+  User, LogOut, Bell, CalendarCheck, CalendarDays, MessageSquare, BookOpen, FileSignature
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import UserProfileMenu from "@/components/UserProfileMenu";
@@ -247,7 +247,7 @@ const LegalNavbar = ({
   const getFilteredMenu = () => {
     if (!user) return menu;
     
-    // For lawyers: Panelim, Avukat Ara, Davalarım, Dava İlanları, Fiyatlar, Hakkımızda
+    // For lawyers: Panelim, Avukat Ara, Davalarım, Dava İlanları, Emsal Karar Arama, Dilekçe/Sözleşme, Fiyatlar, Hakkımızda
     if (isLawyer) {
       return [
         {
@@ -269,6 +269,16 @@ const LegalNavbar = ({
           title: "Dava İlanları",
           url: "/dava-ilanlari",
           icon: <Gavel className="size-5 shrink-0" />,
+        },
+        {
+          title: "Emsal Karar Arama",
+          url: "/emsal-karar-arama",
+          icon: <BookOpen className="size-5 shrink-0" />,
+        },
+        {
+          title: "Dilekçe & Sözleşme",
+          url: "/belge-olusturucu",
+          icon: <FileSignature className="size-5 shrink-0" />,
         },
         {
           title: "Fiyatlar",
