@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertTriangle, FileText, FileSignature, Scale, Globe, GraduationCap, Users } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertTriangle, FileText, FileSignature, Globe, GraduationCap, Users } from "lucide-react";
 
 // Sub-components
 import PetitionModule from "@/components/legal-tools/PetitionModule";
@@ -50,45 +49,40 @@ const DocumentGenerator = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
       <Header />
       
       <main className="container mx-auto px-4 py-8 pt-24">
-        {/* Disclaimer */}
-        <Alert className="mb-6 border-amber-500/50 bg-amber-500/10">
+        {/* Centered Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
+            Dilekçe & Sözleşme Oluşturucu
+          </h1>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            UYAP ve TBB uyumlu hukuki belge taslakları oluşturun
+          </p>
+        </div>
+
+        {/* Legal Disclaimer */}
+        <Alert className="mb-6 border-amber-500/50 bg-amber-500/10 max-w-4xl mx-auto">
           <AlertTriangle className="h-4 w-4 text-amber-500" />
-          <AlertTitle className="text-amber-500">Önemli Hukuki Uyarı</AlertTitle>
-          <AlertDescription className="text-muted-foreground">
-            Bu modül bilgilendirme ve taslak oluşturma amaçlıdır. Oluşturulan tüm belgeler yardımcı araç 
-            niteliğindedir ve mutlaka avukat tarafından incelenmeli ve düzenlenmelidir. 
-            Kesin hukuki değerlendirme için profesyonel danışmanlık alınız.
+          <AlertDescription className="text-muted-foreground text-sm">
+            <strong className="text-amber-600 dark:text-amber-400">Önemli Hukuki Uyarı:</strong> Bu modül bilgilendirme ve taslak oluşturma amaçlıdır. 
+            Oluşturulan tüm belgeler yardımcı araç niteliğindedir ve mutlaka avukat tarafından incelenmeli ve düzenlenmelidir.
           </AlertDescription>
         </Alert>
 
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 rounded-xl bg-primary/10">
-              <Scale className="h-8 w-8 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">Dilekçe & Sözleşme Oluşturucu</h1>
-              <p className="text-muted-foreground">AI destekli hukuki belge taslakları ve analizler</p>
-            </div>
-          </div>
-        </div>
-
         {/* Module Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1 bg-muted/50">
+          <TabsList className="flex flex-wrap justify-center gap-1 h-auto p-1.5 bg-muted/50 rounded-xl max-w-4xl mx-auto">
             {modules.map((module) => (
               <TabsTrigger 
                 key={module.id} 
                 value={module.id}
-                className="flex flex-col items-center gap-1 py-3 px-2 data-[state=active]:bg-background"
+                className="flex items-center gap-2 py-2.5 px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
               >
                 {module.icon}
-                <span className="text-xs font-medium text-center leading-tight">{module.title}</span>
+                <span className="text-sm font-medium hidden sm:inline">{module.title}</span>
               </TabsTrigger>
             ))}
           </TabsList>
