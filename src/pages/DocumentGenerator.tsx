@@ -3,14 +3,13 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertTriangle, FileText, FileSignature, Globe, GraduationCap, Users } from "lucide-react";
+import { AlertTriangle, FileText, FileSignature, Users } from "lucide-react";
+import NeuralNetworkBackground from "@/components/ui/neural-network-background";
 
 // Sub-components
 import PetitionModule from "@/components/legal-tools/PetitionModule";
 import ContractModule from "@/components/legal-tools/ContractModule";
 import MediationModule from "@/components/legal-tools/MediationModule";
-import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
-import LegalTranslationModule from "@/components/legal-tools/LegalTranslationModule";
 
 const DocumentGenerator = () => {
   const [activeTab, setActiveTab] = useState("petition");
@@ -33,26 +32,19 @@ const DocumentGenerator = () => {
       title: "Arabuluculuk",
       icon: <Users className="h-5 w-5" />,
       description: "Arabuluculuk belgeleri ve tutanak oluşturma"
-    },
-    {
-      id: "academic",
-      title: "Akademik Bilgi Notu",
-      icon: <GraduationCap className="h-5 w-5" />,
-      description: "Konu bazlı hukuki özet ve doktrin araştırması"
-    },
-    {
-      id: "translation",
-      title: "Hukuki Çeviri",
-      icon: <Globe className="h-5 w-5" />,
-      description: "Hukuk terminolojisi odaklı belge çevirisi"
     }
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+    <div className="min-h-screen bg-background relative">
+      {/* Neural Network Background */}
+      <div className="fixed inset-0 z-0">
+        <NeuralNetworkBackground />
+      </div>
+      
       <Header />
       
-      <main className="container mx-auto px-4 py-8 pt-24">
+      <main className="container mx-auto px-4 py-8 pt-24 relative z-10">
         {/* Centered Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
@@ -64,7 +56,7 @@ const DocumentGenerator = () => {
         </div>
 
         {/* Legal Disclaimer */}
-        <Alert className="mb-6 border-amber-500/50 bg-amber-500/10 max-w-4xl mx-auto">
+        <Alert className="mb-6 border-amber-500/50 bg-amber-500/10 backdrop-blur-sm max-w-4xl mx-auto">
           <AlertTriangle className="h-4 w-4 text-amber-500" />
           <AlertDescription className="text-muted-foreground text-sm">
             <strong className="text-amber-600 dark:text-amber-400">Önemli Hukuki Uyarı:</strong> Bu modül bilgilendirme ve taslak oluşturma amaçlıdır. 
@@ -74,7 +66,7 @@ const DocumentGenerator = () => {
 
         {/* Module Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="flex flex-wrap justify-center gap-1 h-auto p-1.5 bg-muted/50 rounded-xl max-w-4xl mx-auto">
+          <TabsList className="flex flex-wrap justify-center gap-1 h-auto p-1.5 bg-card/80 backdrop-blur-sm border border-border rounded-xl max-w-3xl mx-auto">
             {modules.map((module) => (
               <TabsTrigger 
                 key={module.id} 
@@ -88,25 +80,19 @@ const DocumentGenerator = () => {
           </TabsList>
 
           {/* Module Content */}
-          <TabsContent value="petition">
-            <PetitionModule />
-          </TabsContent>
+          <div className="bg-card/60 backdrop-blur-sm border border-border rounded-xl p-6">
+            <TabsContent value="petition" className="mt-0">
+              <PetitionModule />
+            </TabsContent>
 
-          <TabsContent value="contract">
-            <ContractModule />
-          </TabsContent>
+            <TabsContent value="contract" className="mt-0">
+              <ContractModule />
+            </TabsContent>
 
-          <TabsContent value="mediation">
-            <MediationModule />
-          </TabsContent>
-
-          <TabsContent value="academic">
-            <AcademicNoteModule />
-          </TabsContent>
-
-          <TabsContent value="translation">
-            <LegalTranslationModule />
-          </TabsContent>
+            <TabsContent value="mediation" className="mt-0">
+              <MediationModule />
+            </TabsContent>
+          </div>
         </Tabs>
       </main>
       

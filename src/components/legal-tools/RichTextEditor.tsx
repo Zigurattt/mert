@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
@@ -54,14 +54,57 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, plac
   const editorRef = useRef<HTMLDivElement>(null);
   const [selectedFont, setSelectedFont] = useState("Times New Roman");
   const [selectedSize, setSelectedSize] = useState("12");
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  // Initialize content only once when component mounts or content changes externally
+  useEffect(() => {
+    if (editorRef.current && content && !isInitialized) {
+      editorRef.current.innerHTML = content;
+      setIsInitialized(true);
+    }
+  }, [content, isInitialized]);
+
+  // Reset initialization when content is cleared
+  useEffect(() => {
+    if (!content) {
+      setIsInitialized(false);
+      if (editorRef.current) {
+        editorRef.current.innerHTML = '';
+      }
+    }
+  }, [content]);
+
+  const saveSelection = useCallback(() => {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount > 0) {
+      return selection.getRangeAt(0).cloneRange();
+    }
+    return null;
+  }, []);
+
+  const restoreSelection = useCallback((range: Range | null) => {
+    if (range) {
+      const selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
+  }, []);
 
   const execCommand = useCallback((command: string, value?: string) => {
+    const savedRange = saveSelection();
     document.execCommand(command, false, value);
-    editorRef.current?.focus();
+    
+    // Ensure focus stays on editor
     if (editorRef.current) {
+      editorRef.current.focus();
+      if (savedRange) {
+        restoreSelection(savedRange);
+      }
       onChange(editorRef.current.innerHTML);
     }
-  }, [onChange]);
+  }, [onChange, saveSelection, restoreSelection]);
 
   const handleFontChange = (font: string) => {
     setSelectedFont(font);
@@ -70,24 +113,66 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, plac
 
   const handleSizeChange = (size: string) => {
     setSelectedSize(size);
-    // Use fontSize with px value
-    const selection = window.getSelection();
-    if (selection && selection.rangeCount > 0) {
-      execCommand("fontSize", "7"); // Temporary size
-      // Then modify the font-size style
-      const fontElements = editorRef.current?.querySelectorAll('font[size="7"]');
-      fontElements?.forEach(el => {
+    const savedRange = saveSelection();
+    
+    // Use fontSize with a temporary size value
+    document.execCommand("fontSize", false, "7");
+    
+    // Then modify the font-size style
+    if (editorRef.current) {
+      const fontElements = editorRef.current.querySelectorAll('font[size="7"]');
+      fontElements.forEach(el => {
         (el as HTMLElement).removeAttribute("size");
         (el as HTMLElement).style.fontSize = `${size}pt`;
       });
-    }
-  };
-
-  const handleInput = () => {
-    if (editorRef.current) {
+      
+      editorRef.current.focus();
+      if (savedRange) {
+        restoreSelection(savedRange);
+      }
       onChange(editorRef.current.innerHTML);
     }
   };
+
+  const handleInput = useCallback(() => {
+    if (editorRef.current) {
+      onChange(editorRef.current.innerHTML);
+    }
+  }, [onChange]);
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    // Handle keyboard shortcuts
+    if (e.ctrlKey || e.metaKey) {
+      switch (e.key.toLowerCase()) {
+        case 'b':
+          e.preventDefault();
+          execCommand('bold');
+          break;
+        case 'i':
+          e.preventDefault();
+          execCommand('italic');
+          break;
+        case 'u':
+          e.preventDefault();
+          execCommand('underline');
+          break;
+        case 'z':
+          e.preventDefault();
+          execCommand(e.shiftKey ? 'redo' : 'undo');
+          break;
+        case 'y':
+          e.preventDefault();
+          execCommand('redo');
+          break;
+      }
+    }
+  }, [execCommand]);
+
+  const handlePaste = useCallback((e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const text = e.clipboardData.getData('text/plain');
+    document.execCommand('insertText', false, text);
+  }, []);
 
   const ToolbarButton = ({ 
     icon: Icon, 
@@ -105,6 +190,9 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, plac
         <TooltipTrigger asChild>
           <Toggle
             size="sm"
+            onMouseDown={(e) => {
+              e.preventDefault(); // Prevent losing focus from editor
+            }}
             onClick={() => execCommand(command, value)}
             className="h-8 w-8 p-0 data-[state=on]:bg-primary/20"
           >
@@ -202,14 +290,18 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, plac
           <div
             ref={editorRef}
             contentEditable
+            suppressContentEditableWarning
             onInput={handleInput}
-            className="w-[210mm] min-h-[297mm] bg-white shadow-lg p-[25mm] text-black outline-none"
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+            className="w-[210mm] min-h-[297mm] bg-white shadow-lg p-[25mm] text-black outline-none focus:ring-2 focus:ring-primary/20"
             style={{
               fontFamily: selectedFont,
               fontSize: `${selectedSize}pt`,
               lineHeight: "1.5",
+              whiteSpace: "pre-wrap",
+              wordWrap: "break-word",
             }}
-            dangerouslySetInnerHTML={{ __html: content }}
             data-placeholder={placeholder}
           />
         </div>

@@ -33,6 +33,7 @@ import { HelpCenter } from "@/components/HelpCenter";
 
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
+import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -557,6 +558,12 @@ const { user, loading } = useAuth();
           {activeTab === "help" && (
             <div className="mt-3 md:mt-6">
               <HelpCenter />
+            </div>
+          )}
+
+          {activeTab === "academic-notes" && (
+            <div className="mt-3 md:mt-6">
+              <AcademicNoteModule />
             </div>
           )}
         </div>

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { useState, useMemo } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,7 +15,10 @@ import {
   Copy, 
   Settings,
   Loader2,
-  ChevronRight
+  ChevronRight,
+  Building,
+  User,
+  Scale
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -25,6 +28,7 @@ import {
   CASE_TYPES, 
   WRITING_STYLES, 
   COURT_TYPES,
+  ADMINISTRATIVE_INSTITUTIONS,
   generatePetitionHTML 
 } from "@/constants/petitionTemplates";
 
@@ -52,7 +56,34 @@ const PetitionModule = () => {
     demands: "",
     evidences: "",
     attachments: "",
+    dosyaNo: "",
+    tebligTarihi: "",
+    institution: "",
   });
+
+  // Get selected petition type info
+  const selectedPetitionType = useMemo(() => 
+    PETITION_TYPES.find(pt => pt.value === petitionType),
+    [petitionType]
+  );
+
+  // Get selected case type info
+  const selectedCaseType = useMemo(() => 
+    CASE_TYPES.find(ct => ct.value === caseType),
+    [caseType]
+  );
+
+  // Determine if court selection is needed
+  const needsCourt = selectedPetitionType?.needsCourt !== false;
+  
+  // Determine if this is an appeal type (istinaf/temyiz)
+  const isAppealType = ['istinaf_dilekcesi', 'temyiz_dilekcesi'].includes(petitionType);
+  
+  // Determine if this is a response type (cevap/beyan)
+  const isResponseType = ['cevap_dilekcesi', 'beyan_dilekcesi'].includes(petitionType);
+
+  // Is talep dilekçesi (for institutions)
+  const isTalepDilekcesi = petitionType === 'talep_dilekcesi';
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -120,6 +151,26 @@ const PetitionModule = () => {
     toast({ title: "Word dosyası indirildi" });
   };
 
+  // Get placeholder text based on petition type
+  const getSubjectPlaceholder = () => {
+    switch (petitionType) {
+      case 'ihtarname':
+        return "Örn: Kira bedelinin ödenmesi ihtarı / Sözleşme feshi ihtarı";
+      case 'dava_dilekcesi':
+        return "Örn: İşe iade ve tazminat talebi / ... işleminin iptali istemi";
+      case 'cevap_dilekcesi':
+        return "Örn: Davaya karşı cevaplarımızın sunulmasıdır";
+      case 'istinaf_dilekcesi':
+        return "Örn: ... Mahkemesi kararının kaldırılması talebi";
+      case 'temyiz_dilekcesi':
+        return "Örn: BAM kararının bozulması talebi";
+      case 'talep_dilekcesi':
+        return "Örn: ... yardımından faydalanma talebi / İzin talebi";
+      default:
+        return "Dilekçe konusunu kısaca yazın";
+    }
+  };
+
   return (
     <div className="space-y-4">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -137,72 +188,136 @@ const PetitionModule = () => {
         <TabsContent value="form" className="space-y-6">
           <div className="grid lg:grid-cols-2 gap-6">
             {/* Sol Panel - Temel Bilgiler */}
-            <Card>
+            <Card className="bg-card/80 backdrop-blur-sm">
               <CardHeader className="pb-4">
-                <CardTitle className="text-lg">Dilekçe Türü ve Ayarlar</CardTitle>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Scale className="h-5 w-5" />
+                  Dilekçe Türü ve Ayarlar
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Dilekçe Türü *</Label>
-                    <Select value={petitionType} onValueChange={setPetitionType}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seçin" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {PETITION_TYPES.map(type => (
-                          <SelectItem key={type.value} value={type.value}>
-                            <div className="flex flex-col">
-                              <span>{type.label}</span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Dava/Hukuk Türü</Label>
-                    <Select value={caseType} onValueChange={setCaseType}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seçin" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {CASE_TYPES.map(type => (
-                          <SelectItem key={type.value} value={type.value}>
-                            {type.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="space-y-2">
+                  <Label>Dilekçe Türü *</Label>
+                  <Select value={petitionType} onValueChange={setPetitionType}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Dilekçe türünü seçin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PETITION_TYPES.map(type => (
+                        <SelectItem key={type.value} value={type.value}>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{type.label}</span>
+                            <span className="text-xs text-muted-foreground">{type.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Mahkeme Şehri</Label>
-                    <Input
-                      placeholder="Örn: İstanbul"
-                      value={formData.courtCity}
-                      onChange={(e) => handleInputChange('courtCity', e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Mahkeme Türü</Label>
-                    <Select value={formData.court} onValueChange={(v) => handleInputChange('court', v)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seçin" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {COURT_TYPES.map(type => (
-                          <SelectItem key={type.value} value={type.label}>
-                            {type.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="space-y-2">
+                  <Label>Dava/Hukuk Türü</Label>
+                  <Select value={caseType} onValueChange={setCaseType}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Seçin (Opsiyonel)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CASE_TYPES.map(type => (
+                        <SelectItem key={type.value} value={type.value}>
+                          <div className="flex flex-col">
+                            <span>{type.label}</span>
+                            <span className="text-xs text-muted-foreground">{type.court}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {selectedCaseType && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      İlgili Mevzuat: {selectedCaseType.laws?.join(', ')}
+                    </p>
+                  )}
                 </div>
+
+                {/* Court/Institution Selection based on type */}
+                {needsCourt && !isTalepDilekcesi && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Şehir</Label>
+                      <Input
+                        placeholder="Örn: İstanbul"
+                        value={formData.courtCity}
+                        onChange={(e) => handleInputChange('courtCity', e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Mahkeme Türü</Label>
+                      <Select value={formData.court} onValueChange={(v) => handleInputChange('court', v)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seçin" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {COURT_TYPES.map(type => (
+                            <SelectItem key={type.value} value={type.label}>
+                              {type.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+
+                {/* Institution selection for talep dilekçesi */}
+                {isTalepDilekcesi && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Şehir</Label>
+                      <Input
+                        placeholder="Örn: İstanbul"
+                        value={formData.courtCity}
+                        onChange={(e) => handleInputChange('courtCity', e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Kurum</Label>
+                      <Select value={formData.institution} onValueChange={(v) => handleInputChange('institution', v)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Kurum seçin" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ADMINISTRATIVE_INSTITUTIONS.map(inst => (
+                            <SelectItem key={inst.value} value={inst.label}>
+                              {inst.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+
+                {/* Dosya No for response/appeal types */}
+                {(isAppealType || isResponseType) && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Dosya No</Label>
+                      <Input
+                        placeholder="Örn: 2024/123 E."
+                        value={formData.dosyaNo}
+                        onChange={(e) => handleInputChange('dosyaNo', e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Tebliğ Tarihi</Label>
+                      <Input
+                        type="date"
+                        value={formData.tebligTarihi}
+                        onChange={(e) => handleInputChange('tebligTarihi', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <Separator />
 
@@ -224,13 +339,22 @@ const PetitionModule = () => {
             </Card>
 
             {/* Sağ Panel - Taraf Bilgileri */}
-            <Card>
+            <Card className="bg-card/80 backdrop-blur-sm">
               <CardHeader className="pb-4">
-                <CardTitle className="text-lg">Taraf Bilgileri</CardTitle>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <User className="h-5 w-5" />
+                  Taraf Bilgileri
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Davacı / Başvurucu / İhtar Eden *</Label>
+                  <Label>
+                    {petitionType === 'ihtarname' ? 'İhtar Eden' : 
+                     petitionType === 'talep_dilekcesi' ? 'Talep Eden' :
+                     isAppealType ? 'İstinaf/Temyiz Eden' :
+                     isResponseType ? 'Davalı / Beyan Eden' : 
+                     'Davacı / Başvurucu'} *
+                  </Label>
                   <Input
                     placeholder="Ad Soyad"
                     value={formData.plaintiff}
@@ -259,7 +383,7 @@ const PetitionModule = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Davacı Adresi</Label>
+                  <Label>Adres</Label>
                   <Textarea
                     placeholder="Tam adres"
                     value={formData.plaintiffAddress}
@@ -268,49 +392,72 @@ const PetitionModule = () => {
                   />
                 </div>
 
-                <Separator />
+                {/* Only show defendant for non-talep types */}
+                {!isTalepDilekcesi && (
+                  <>
+                    <Separator />
 
-                <div className="space-y-2">
-                  <Label>Davalı / Karşı Taraf / Muhatap</Label>
-                  <Input
-                    placeholder="Ad Soyad / Şirket Adı"
-                    value={formData.defendant}
-                    onChange={(e) => handleInputChange('defendant', e.target.value)}
-                  />
-                </div>
+                    <div className="space-y-2">
+                      <Label>
+                        {petitionType === 'ihtarname' ? 'Muhatap' : 
+                         isResponseType ? 'Davacı (Karşı Taraf)' :
+                         isAppealType ? 'Karşı Taraf' :
+                         'Davalı / Karşı Taraf'}
+                      </Label>
+                      <Input
+                        placeholder="Ad Soyad / Şirket Adı"
+                        value={formData.defendant}
+                        onChange={(e) => handleInputChange('defendant', e.target.value)}
+                      />
+                    </div>
 
-                <div className="space-y-2">
-                  <Label>Davalı Adresi</Label>
-                  <Textarea
-                    placeholder="Tam adres"
-                    value={formData.defendantAddress}
-                    onChange={(e) => handleInputChange('defendantAddress', e.target.value)}
-                    className="min-h-[60px]"
-                  />
-                </div>
+                    <div className="space-y-2">
+                      <Label>Karşı Taraf Adresi</Label>
+                      <Textarea
+                        placeholder="Tam adres"
+                        value={formData.defendantAddress}
+                        onChange={(e) => handleInputChange('defendantAddress', e.target.value)}
+                        className="min-h-[60px]"
+                      />
+                    </div>
+                  </>
+                )}
               </CardContent>
             </Card>
           </div>
 
           {/* Alt Panel - İçerik */}
-          <Card>
+          <Card className="bg-card/80 backdrop-blur-sm">
             <CardHeader className="pb-4">
-              <CardTitle className="text-lg">Dilekçe İçeriği</CardTitle>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Dilekçe İçeriği
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label>Konu / Dava Konusu *</Label>
                 <Input
-                  placeholder="Örn: İşe iade ve tazminat talebi / ... işleminin iptali istemi"
+                  placeholder={getSubjectPlaceholder()}
                   value={formData.subject}
                   onChange={(e) => handleInputChange('subject', e.target.value)}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Olayların Anlatımı (Açıklamalar) *</Label>
+                <Label>
+                  {isAppealType ? 'İstinaf/Temyiz Nedenleri *' :
+                   isResponseType ? 'Cevap ve İtirazlar *' :
+                   petitionType === 'ihtarname' ? 'İhtar Nedenleri *' :
+                   'Olayların Anlatımı (Açıklamalar) *'}
+                </Label>
                 <Textarea
-                  placeholder="Olayları kronolojik sırayla ve detaylı şekilde anlatın. Net, anlaşılır ve resmi bir dil kullanın..."
+                  placeholder={
+                    isAppealType ? "Yerel mahkeme/BAM kararının hukuka aykırılık nedenlerini maddeler halinde açıklayın..." :
+                    isResponseType ? "Davacı iddialarına karşı savunma ve itirazlarınızı yazın..." :
+                    petitionType === 'ihtarname' ? "İhtar nedenlerini ve olayları kronolojik sırayla anlatın..." :
+                    "Olayları kronolojik sırayla ve detaylı şekilde anlatın. Net, anlaşılır ve resmi bir dil kullanın..."
+                  }
                   className="min-h-[150px]"
                   value={formData.facts}
                   onChange={(e) => handleInputChange('facts', e.target.value)}
@@ -329,14 +476,33 @@ const PetitionModule = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Talep ve Sonuç</Label>
+                  <Label>
+                    {petitionType === 'ihtarname' ? 'İhtar ve Talep' :
+                     isResponseType ? 'Sonuç ve İstem' :
+                     'Talep ve Sonuç'}
+                  </Label>
                   <Textarea
-                    placeholder="Mahkemeden veya muhataptan talep edilen hususlar..."
+                    placeholder={
+                      petitionType === 'ihtarname' ? "Yapılması istenen eylem ve süre..." :
+                      isResponseType ? "Davanın reddi, talepler..." :
+                      "Mahkemeden veya muhataptan talep edilen hususlar..."
+                    }
                     className="min-h-[100px]"
                     value={formData.demands}
                     onChange={(e) => handleInputChange('demands', e.target.value)}
                   />
                 </div>
+              </div>
+
+              {/* Ekler */}
+              <div className="space-y-2">
+                <Label>Ekler (Her satıra bir ek)</Label>
+                <Textarea
+                  placeholder="Örn:&#10;1. Kimlik fotokopisi&#10;2. Sözleşme sureti&#10;3. İhtarname sureti"
+                  className="min-h-[80px]"
+                  value={formData.attachments}
+                  onChange={(e) => handleInputChange('attachments', e.target.value)}
+                />
               </div>
 
               <Alert className="bg-amber-500/10 border-amber-500/30">
