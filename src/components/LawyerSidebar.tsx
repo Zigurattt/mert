@@ -113,6 +113,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       action: () => navigate("/belge-olusturucu")
     },
     {
+      label: "Akademik Bilgi Notu",
+      href: "#",
+      icon: <Scale className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("academic-notes")
+    },
+    {
       label: t('lawyer.requiredDocs'),
       href: "#",
       icon: <FileText className="text-white h-5 w-5 flex-shrink-0" />,
