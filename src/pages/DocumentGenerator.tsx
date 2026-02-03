@@ -4,7 +4,6 @@ import Footer from "@/components/Footer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, FileText, FileSignature, Users } from "lucide-react";
-import NeuralNetworkBackground from "@/components/ui/neural-network-background";
 
 // Sub-components
 import PetitionModule from "@/components/legal-tools/PetitionModule";
@@ -37,9 +36,10 @@ const DocumentGenerator = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
-      {/* Neural Network Background */}
-      <div className="fixed inset-0 z-0">
-        <NeuralNetworkBackground />
+      {/* Gradient Background */}
+      <div className="fixed inset-0 z-0 bg-gradient-to-br from-background via-background to-muted/30">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-accent/5 via-transparent to-transparent" />
       </div>
       
       <Header />
