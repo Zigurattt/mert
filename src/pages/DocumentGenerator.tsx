@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, FileText, FileSignature, Users } from "lucide-react";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 // Sub-components
 import PetitionModule from "@/components/legal-tools/PetitionModule";
@@ -35,13 +36,7 @@ const DocumentGenerator = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background relative">
-      {/* Gradient Background */}
-      <div className="fixed inset-0 z-0 bg-gradient-to-br from-background via-background to-muted/30">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-accent/5 via-transparent to-transparent" />
-      </div>
-      
+    <MeshGradientBackground>
       <Header />
       
       <main className="container mx-auto px-4 py-8 pt-24 relative z-10">
@@ -97,7 +92,7 @@ const DocumentGenerator = () => {
       </main>
       
       <Footer />
-    </div>
+    </MeshGradientBackground>
   );
 };
 
