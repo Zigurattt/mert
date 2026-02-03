@@ -148,88 +148,124 @@ interface MeshGradientBackgroundProps {
 export function MeshGradientBackground({ children, className = "" }: MeshGradientBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [webglError, setWebglError] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (!mounted || !containerRef.current) return;
+    if (!mounted || !containerRef.current || webglError) return;
 
     const container = containerRef.current;
-    
-    // Setup
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-    camera.position.z = 1;
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    // Create shader material
-    const uniforms = {
-      iTime: { value: 0 },
-      iResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
-    };
-
-    const material = new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader,
-      fragmentShader,
-      side: THREE.DoubleSide
-    });
-
-    const geometry = new THREE.PlaneGeometry(2, 2);
-    const mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
-
-    // Animation loop
+    let renderer: THREE.WebGLRenderer | null = null;
     let animationId: number;
-    const clock = new THREE.Clock();
+    let geometry: THREE.PlaneGeometry | null = null;
+    let material: THREE.ShaderMaterial | null = null;
+    
+    try {
+      // Setup
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+      camera.position.z = 1;
 
-    const animate = () => {
-      uniforms.iTime.value = clock.getElapsedTime();
-      renderer.render(scene, camera);
-      animationId = requestAnimationFrame(animate);
-    };
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      
+      // Handle WebGL context loss
+      const canvas = renderer.domElement;
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        console.warn('WebGL context lost');
+        setWebglError(true);
+      });
+      
+      container.appendChild(canvas);
 
-    animate();
+      // Create shader material
+      const uniforms = {
+        iTime: { value: 0 },
+        iResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+      };
 
-    // Handle resize
-    const handleResize = () => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      renderer.setSize(width, height);
-      uniforms.iResolution.value.set(width, height);
-    };
+      material = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader,
+        fragmentShader,
+        side: THREE.DoubleSide
+      });
 
-    window.addEventListener('resize', handleResize);
+      geometry = new THREE.PlaneGeometry(2, 2);
+      const mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
 
-    // Cleanup
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(animationId);
-      renderer.dispose();
-      geometry.dispose();
-      material.dispose();
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-    };
-  }, [mounted]);
+      // Animation loop
+      const clock = new THREE.Clock();
+
+      const animate = () => {
+        if (!renderer || webglError) return;
+        try {
+          uniforms.iTime.value = clock.getElapsedTime();
+          renderer.render(scene, camera);
+          animationId = requestAnimationFrame(animate);
+        } catch (error) {
+          console.warn('WebGL render error:', error);
+          setWebglError(true);
+        }
+      };
+
+      animate();
+
+      // Handle resize
+      const handleResize = () => {
+        if (!renderer) return;
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        renderer.setSize(width, height);
+        uniforms.iResolution.value.set(width, height);
+      };
+
+      window.addEventListener('resize', handleResize);
+
+      // Cleanup
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        if (animationId) cancelAnimationFrame(animationId);
+        if (renderer) {
+          renderer.dispose();
+          if (container.contains(renderer.domElement)) {
+            container.removeChild(renderer.domElement);
+          }
+        }
+        if (geometry) geometry.dispose();
+        if (material) material.dispose();
+      };
+    } catch (error) {
+      console.warn('WebGL initialization error:', error);
+      setWebglError(true);
+      return () => {};
+    }
+  }, [mounted, webglError]);
 
   return (
     <div className={`relative min-h-screen w-full overflow-hidden ${className}`}>
       {/* CPPN Neural Network Shader Background */}
-      <div 
-        ref={containerRef}
-        className="fixed inset-0 -z-10 bg-black" 
-        aria-hidden
-      >
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/20" />
-      </div>
+      {!webglError ? (
+        <div 
+          ref={containerRef}
+          className="fixed inset-0 -z-10 bg-black" 
+          aria-hidden
+        >
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/20" />
+        </div>
+      ) : (
+        /* Fallback gradient when WebGL fails */
+        <div className="fixed inset-0 -z-10 bg-gradient-to-br from-background via-background to-muted/30">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-accent/5 via-transparent to-transparent" />
+        </div>
+      )}
       
       {/* Content */}
       <div className="relative z-10">
