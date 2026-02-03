@@ -74,14 +74,21 @@ interface LegalNavbarProps {
 }
 
 // Lawyer dashboard navigation items
-const lawyerDashboardItems = [
+const lawyerDashboardItems: { title: string; action?: string; url?: string; icon: JSX.Element }[] = [
+  { title: "Hizmetlerim", action: "services", icon: <Briefcase className="size-5 shrink-0" /> },
+  { title: "Avukat Ara", url: "/avukat-ara", icon: <Search className="size-5 shrink-0" /> },
+  { title: "Davalarım", url: "/davalarim", icon: <Gavel className="size-5 shrink-0" /> },
+  { title: "Dava İlanları", url: "/dava-ilanlari", icon: <FileText className="size-5 shrink-0" /> },
+  { title: "Emsal Karar Arama", url: "/emsal-karar-arama", icon: <BookOpen className="size-5 shrink-0" /> },
+  { title: "Dilekçe Oluşturucu", url: "/belge-olusturucu", icon: <FileSignature className="size-5 shrink-0" /> },
+  { title: "Sözleşme Analizi", action: "contract-analysis", icon: <FileText className="size-5 shrink-0" /> },
+  { title: "Arabuluculuk", action: "mediation", icon: <Scale className="size-5 shrink-0" /> },
   { title: "Genel Bakış", action: "overview", icon: <LayoutDashboard className="size-5 shrink-0" /> },
   { title: "Randevular", action: "appointments", icon: <Calendar className="size-5 shrink-0" /> },
   { title: "Müvekkillerim", action: "clients", icon: <Users className="size-5 shrink-0" /> },
   { title: "Tüm Dosyalarım", action: "all-files", icon: <FolderOpen className="size-5 shrink-0" /> },
   { title: "Zorunlu Belgeler", action: "documents", icon: <FileText className="size-5 shrink-0" /> },
   { title: "Müsaitlik", action: "availability", icon: <Clock className="size-5 shrink-0" /> },
-  { title: "Hizmetler", action: "services", icon: <Briefcase className="size-5 shrink-0" /> },
   { title: "Takvim", action: "calendar", icon: <CalendarCheck className="size-5 shrink-0" /> },
   { title: "Google Takvim", action: "google-cal", icon: <CalendarCheck className="size-5 shrink-0" /> },
   { title: "Profil", action: "profile", icon: <User className="size-5 shrink-0" /> },
@@ -431,18 +438,37 @@ const LegalNavbar = ({
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-2 mb-2">
                   Panel Menüsü
                 </p>
-                {dashboardItems.map((item) => (
-                  <button
-                    key={item.action}
-                    onClick={() => handleDashboardAction(item.action)}
-                    className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
-                  >
-                    <div className="text-muted-foreground group-hover:text-primary transition-colors">
-                      {item.icon}
-                    </div>
-                    <span className="text-sm font-medium text-foreground">{item.title}</span>
-                  </button>
-                ))}
+                {dashboardItems.map((item) => {
+                  // If item has url, render as Link
+                  if (item.url) {
+                    return (
+                      <Link
+                        key={item.url}
+                        to={item.url}
+                        onClick={() => setSheetOpen(false)}
+                        className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
+                      >
+                        <div className="text-muted-foreground group-hover:text-primary transition-colors">
+                          {item.icon}
+                        </div>
+                        <span className="text-sm font-medium text-foreground">{item.title}</span>
+                      </Link>
+                    );
+                  }
+                  // Otherwise render as button with action
+                  return (
+                    <button
+                      key={item.action}
+                      onClick={() => handleDashboardAction(item.action!)}
+                      className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
+                    >
+                      <div className="text-muted-foreground group-hover:text-primary transition-colors">
+                        {item.icon}
+                      </div>
+                      <span className="text-sm font-medium text-foreground">{item.title}</span>
+                    </button>
+                  );
+                })}
 
                 {/* Sign Out Button */}
                 <button
