@@ -3,13 +3,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertTriangle, FileText, FileSignature, Users } from "lucide-react";
+import { AlertTriangle, FileText, FileSignature } from "lucide-react";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 // Sub-components
 import PetitionModule from "@/components/legal-tools/PetitionModule";
 import ContractModule from "@/components/legal-tools/ContractModule";
-import MediationModule from "@/components/legal-tools/MediationModule";
 
 const DocumentGenerator = () => {
   const [activeTab, setActiveTab] = useState("petition");
@@ -26,12 +25,6 @@ const DocumentGenerator = () => {
       title: "Sözleşme Analizi",
       icon: <FileSignature className="h-5 w-5" />,
       description: "AI destekli sözleşme taslağı ve risk analizi"
-    },
-    {
-      id: "mediation",
-      title: "Arabuluculuk",
-      icon: <Users className="h-5 w-5" />,
-      description: "Arabuluculuk belgeleri ve tutanak oluşturma"
     }
   ];
 
@@ -82,10 +75,6 @@ const DocumentGenerator = () => {
 
             <TabsContent value="contract" className="mt-0">
               <ContractModule />
-            </TabsContent>
-
-            <TabsContent value="mediation" className="mt-0">
-              <MediationModule />
             </TabsContent>
           </div>
         </Tabs>

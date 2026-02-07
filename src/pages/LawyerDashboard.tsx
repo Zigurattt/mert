@@ -35,7 +35,7 @@ import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesLis
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
 import ContractModule from "@/components/legal-tools/ContractModule";
-import MediationModule from "@/components/legal-tools/MediationModule";
+// MediationModule moved to separate /arabuluculuk page
 
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -577,7 +577,10 @@ const { user, loading } = useAuth();
 
           {activeTab === "mediation" && (
             <div className="mt-3 md:mt-6">
-              <MediationModule />
+              <div className="text-center py-8">
+                <p className="text-muted-foreground mb-4">Arabuluculuk artık ayrı bir sayfada.</p>
+                <a href="/arabuluculuk" className="text-primary hover:underline">Arabuluculuk Sayfasına Git →</a>
+              </div>
             </div>
           )}
         </div>
