@@ -82,7 +82,7 @@ const lawyerDashboardItems: { title: string; action?: string; url?: string; icon
   { title: "Emsal Karar Arama", url: "/emsal-karar-arama", icon: <BookOpen className="size-5 shrink-0" /> },
   { title: "Dilekçe Oluşturucu", url: "/belge-olusturucu", icon: <FileSignature className="size-5 shrink-0" /> },
   { title: "Sözleşme Analizi", action: "contract-analysis", icon: <FileText className="size-5 shrink-0" /> },
-  { title: "Arabuluculuk", action: "mediation", icon: <Scale className="size-5 shrink-0" /> },
+  { title: "Arabuluculuk", url: "/arabuluculuk", icon: <Scale className="size-5 shrink-0" /> },
   { title: "Genel Bakış", action: "overview", icon: <LayoutDashboard className="size-5 shrink-0" /> },
   { title: "Randevular", action: "appointments", icon: <Calendar className="size-5 shrink-0" /> },
   { title: "Müvekkillerim", action: "clients", icon: <Users className="size-5 shrink-0" /> },
@@ -288,6 +288,11 @@ const LegalNavbar = ({
           icon: <FileSignature className="size-5 shrink-0" />,
         },
         {
+          title: "Arabuluculuk",
+          url: "/arabuluculuk",
+          icon: <Scale className="size-5 shrink-0" />,
+        },
+        {
           title: "Fiyatlar",
           url: "/#pricing",
         },
@@ -298,7 +303,7 @@ const LegalNavbar = ({
       ];
     }
     
-    // For clients: Panelim, Avukat Ara, Dava İlanı Oluştur, Dava İlanlarım, Fiyatlar, Hakkımızda
+    // For clients: Panelim, Avukat Ara, Dava İlanı Oluştur, Dava İlanlarım, Randevularım, Hakkımızda
     return [
       {
         title: "Panelim",
@@ -321,8 +326,9 @@ const LegalNavbar = ({
         icon: <FileText className="size-5 shrink-0" />,
       },
       {
-        title: "Fiyatlar",
-        url: "/#pricing",
+        title: "Randevularım",
+        url: "/musvekkil-dashboard?tab=appointments",
+        icon: <Calendar className="size-5 shrink-0" />,
       },
       {
         title: "Hakkımızda",
