@@ -67,7 +67,7 @@ const VideoMeeting = () => {
     }
   };
 
-  const handleJoinFromPopup = () => {
+  const handleJoinFromPopup = (_joinUrl?: string) => {
     setShowAccessPopup(false);
     setShowMeeting(true);
   };
