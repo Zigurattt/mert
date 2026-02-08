@@ -575,6 +575,27 @@ const { user, loading } = useAuth();
             </div>
           )}
 
+          {activeTab === "meetings" && (
+            <div className="mt-3 md:mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calendar className="h-5 w-5" />
+                    Görüşmelerim
+                  </CardTitle>
+                  <CardDescription>
+                    Müvekkillerinizle görüntülü görüşme linkleriniz
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground text-sm">
+                    Müvekkil detay panelinden veya Davalarım sayfasından görüşme linki oluşturabilirsiniz.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
           {activeTab === "mediation" && (
             <div className="mt-3 md:mt-6">
               <div className="text-center py-8">

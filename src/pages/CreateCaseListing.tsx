@@ -6,7 +6,7 @@ import { MeshGradientBackground } from "@/components/ui/mesh-gradient-background
 const CreateCaseListing = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      <MeshGradientBackground className="fixed inset-0 opacity-30" />
+      <MeshGradientBackground className="fixed inset-0" />
       <Header />
 
       {/* style kaldırıldı, yerine pt-4 (veya pt-2) eklendi. 

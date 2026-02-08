@@ -17,7 +17,8 @@ import {
   HelpCircle,
   Gavel,
   BookOpen,
-  FileSignature
+  FileSignature,
+  Video
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -99,6 +100,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       href: "/dava-ilanlari",
       icon: <Gavel className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => navigate("/dava-ilanlari")
+    },
+    {
+      label: "Görüşmelerim",
+      href: "#",
+      icon: <Video className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("meetings")
     },
     {
       label: "Emsal Karar Arama",

@@ -92,6 +92,12 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       action: () => setActiveTab("appointments")
     },
     {
+      label: "Görüşmelerim",
+      href: "#",
+      icon: <Video className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("meetings")
+    },
+    {
       label: t('client.messagesAndDocs'),
       href: "#",
       icon: (
