@@ -39,6 +39,7 @@ import LegalResearch from "./pages/LegalResearch";
 import DocumentGenerator from "./pages/DocumentGenerator";
 import VideoMeeting from "./pages/VideoMeeting";
 import Mediation from "./pages/Mediation";
+import MyMeetings from "./pages/MyMeetings";
 
 const queryClient = new QueryClient();
 
@@ -82,6 +83,7 @@ const App = () => (
                   <Route path="/emsal-karar-arama" element={<LegalResearch />} />
                   <Route path="/belge-olusturucu" element={<DocumentGenerator />} />
                   <Route path="/gorusme" element={<VideoMeeting />} />
+                  <Route path="/gorusmelerim" element={<MyMeetings />} />
                   <Route path="/arabuluculuk" element={<Mediation />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />

@@ -103,9 +103,9 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
     },
     {
       label: "Görüşmelerim",
-      href: "#",
+      href: "/gorusmelerim",
       icon: <Video className="text-white h-5 w-5 flex-shrink-0" />,
-      action: () => setActiveTab("meetings")
+      action: () => navigate("/gorusmelerim")
     },
     {
       label: "Emsal Karar Arama",
