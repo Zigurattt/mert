@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
+import { MeetingsPanel } from "@/components/MeetingsPanel";
+import { Loader2 } from "lucide-react";
+
+const MyMeetings = () => {
+  const { user, loading: authLoading } = useAuth();
+  const [role, setRole] = useState<"lawyer" | "client" | null>(null);
+  const [entityId, setEntityId] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    const init = async () => {
+      setIsLoading(true);
+      // Check if lawyer
+      const { data: lawyer } = await supabase
+        .from("lawyers")
+        .select("id, name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (lawyer) {
+        setRole("lawyer");
+        setEntityId(lawyer.id);
+        setDisplayName(lawyer.name || "Avukat");
+        setIsLoading(false);
+        return;
+      }
+      // Check if client
+      const { data: client } = await supabase
+        .from("clients")
+        .select("id, name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (client) {
+        setRole("client");
+        setEntityId(client.id);
+        setDisplayName(client.name || "Müvekkil");
+      }
+      setIsLoading(false);
+    };
+    init();
+  }, [user]);
+
+  if (authLoading || isLoading) {
+    return (
+      <MeshGradientBackground className="min-h-screen">
+        <Header />
+        <div className="min-h-screen flex items-center justify-center pt-20">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </MeshGradientBackground>
+    );
+  }
+
+  if (!user) return <Navigate to="/auth" replace />;
+
+  return (
+    <MeshGradientBackground className="min-h-screen">
+      <Header />
+      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-5xl">
+        {entityId && role ? (
+          <MeetingsPanel userRole={role} userId={entityId} displayName={displayName} />
+        ) : (
+          <div className="text-center py-12 text-muted-foreground">
+            Profil bilgisi bulunamadı.
+          </div>
+        )}
+      </main>
+      <Footer />
+    </MeshGradientBackground>
+  );
+};
+
+export default MyMeetings;

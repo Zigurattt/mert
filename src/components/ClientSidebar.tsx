@@ -93,9 +93,9 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
     },
     {
       label: "Görüşmelerim",
-      href: "#",
+      href: "/gorusmelerim",
       icon: <Video className="text-white h-5 w-5 flex-shrink-0" />,
-      action: () => setActiveTab("meetings")
+      action: () => navigate("/gorusmelerim")
     },
     {
       label: t('client.messagesAndDocs'),

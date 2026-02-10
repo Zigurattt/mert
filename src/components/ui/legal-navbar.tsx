@@ -79,7 +79,7 @@ const lawyerDashboardItems: { title: string; action?: string; url?: string; icon
   { title: "Avukat Ara", url: "/avukat-ara", icon: <Search className="size-5 shrink-0" /> },
   { title: "Davalarım", url: "/davalarim", icon: <Gavel className="size-5 shrink-0" /> },
   { title: "Dava İlanları", url: "/dava-ilanlari", icon: <FileText className="size-5 shrink-0" /> },
-  { title: "Görüşmelerim", url: "/avukat-dashboard?tab=meetings", icon: <Video className="size-5 shrink-0" /> },
+  { title: "Görüşmelerim", url: "/gorusmelerim", icon: <Video className="size-5 shrink-0" /> },
   { title: "Emsal Karar Arama", url: "/emsal-karar-arama", icon: <BookOpen className="size-5 shrink-0" /> },
   { title: "Dilekçe Oluşturucu", url: "/belge-olusturucu", icon: <FileSignature className="size-5 shrink-0" /> },
   { title: "Sözleşme Analizi", action: "contract-analysis", icon: <FileText className="size-5 shrink-0" /> },
@@ -143,7 +143,7 @@ const LegalNavbar = ({
           title: "Kişileştirilmiş Görüşmeler",
           description: "Avukatınızla güvenli video görüşmeler yapın",
           icon: <Video className="size-5 shrink-0" />,
-          url: "/musvekkil-dashboard?tab=meetings",
+          url: "/gorusmelerim",
           requiresAuth: true,
         },
         {
@@ -280,7 +280,7 @@ const LegalNavbar = ({
         },
         {
           title: "Görüşmelerim",
-          url: "/avukat-dashboard?tab=meetings",
+          url: "/gorusmelerim",
           icon: <Video className="size-5 shrink-0" />,
         },
         {
