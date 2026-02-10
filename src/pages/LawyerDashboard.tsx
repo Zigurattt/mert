@@ -28,6 +28,7 @@ import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegratio
 import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
+import { MeetingsPanel } from "@/components/MeetingsPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { HelpCenter } from "@/components/HelpCenter";
 
@@ -575,24 +576,13 @@ const { user, loading } = useAuth();
             </div>
           )}
 
-          {activeTab === "meetings" && (
+          {activeTab === "meetings" && lawyerData?.id && (
             <div className="mt-3 md:mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Calendar className="h-5 w-5" />
-                    Görüşmelerim
-                  </CardTitle>
-                  <CardDescription>
-                    Müvekkillerinizle görüntülü görüşme linkleriniz
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground text-sm">
-                    Müvekkil detay panelinden veya Davalarım sayfasından görüşme linki oluşturabilirsiniz.
-                  </p>
-                </CardContent>
-              </Card>
+              <MeetingsPanel
+                userRole="lawyer"
+                userId={lawyerData.id}
+                displayName={lawyerData?.name || "Avukat"}
+              />
             </div>
           )}
 
