@@ -33,6 +33,7 @@ import ClientMessagesPanel from "@/components/ClientMessagesPanel";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 import { HelpCenter } from "@/components/HelpCenter";
 import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
+import { MeetingsPanel } from "@/components/MeetingsPanel";
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import("@/components/LocationMapModal"));
@@ -495,33 +496,13 @@ const ClientDashboard = () => {
           </TabsContent>
 
           <TabsContent value="meetings" className="mt-6">
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Toplantılarım</CardTitle>
-                  <CardDescription>
-                    Video toplantı linkleriniz ve geçmiş toplantılarınız
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {isLoadingAppointments ? <>
-                        <AppointmentCardSkeleton />
-                        <AppointmentCardSkeleton />
-                      </> : appointments.filter(app => app.consultation_type === 'online' && app.meet_link).length === 0 ? <div className="text-center py-8 text-muted-foreground">
-                        Henüz online toplantınız bulunmamaktadır.
-                      </div> : appointments.filter(app => app.consultation_type === 'online' && app.meet_link).map(appointment => <div key={appointment.id}>
-                        <VideoMeetingLink appointmentId={appointment.id} meetingUrl={appointment.meet_link} appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', {
-                            locale: tr
-                          })} appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`} lawyerName={appointment.lawyers?.name || 'Avukat'} displayName={clientName} userRole="client" status={appointment.status === 'confirmed' ? 'scheduled' : appointment.status as any} />
-                        <div className="mt-4">
-                          <SecureMessaging appointmentId={appointment.id} />
-                        </div>
-                      </div>)}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            {clientId && (
+              <MeetingsPanel
+                userRole="client"
+                userId={clientId}
+                displayName={clientName}
+              />
+            )}
           </TabsContent>
 
           <TabsContent value="profile" className="mt-6">
