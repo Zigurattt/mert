@@ -41,7 +41,7 @@ export const subscribeToPushNotifications = async (userId: string): Promise<bool
       return false;
     }
 
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await navigator.serviceWorker.ready as any;
     
     // Check if already subscribed
     let subscription = await registration.pushManager.getSubscription();
@@ -80,7 +80,7 @@ export const unsubscribeFromPushNotifications = async (userId: string): Promise<
       return false;
     }
 
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await navigator.serviceWorker.ready as any;
     const subscription = await registration.pushManager.getSubscription();
 
     if (subscription) {
