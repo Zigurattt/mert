@@ -6,7 +6,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
-import { Loader2 } from "lucide-react";
+import { Loader2, Video } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 const MyMeetings = () => {
   const { user, loading: authLoading } = useAuth();
@@ -65,6 +66,26 @@ const MyMeetings = () => {
     <MeshGradientBackground className="min-h-screen">
       <Header />
       <main className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-5xl">
+        {/* Page Hero Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-4 mb-2">
+            <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">
+              <Video className="h-7 w-7 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
+                Görüşmelerim & Randevularım
+              </h1>
+              <p className="text-muted-foreground text-sm mt-0.5">
+                {role === "lawyer"
+                  ? "Müvekkillerinizle olan tüm randevu ve görüntülü görüşmelerinizi buradan yönetin."
+                  : "Avukatlarınızla olan tüm randevu ve görüntülü görüşmelerinizi buradan takip edin."}
+              </p>
+            </div>
+          </div>
+          <Separator className="mt-4" />
+        </div>
+
         {entityId && role ? (
           <MeetingsPanel userRole={role} userId={entityId} displayName={displayName} />
         ) : (
