@@ -200,28 +200,32 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
     <div className="space-y-6">
       {/* Mini Calendar - Upcoming dates */}
       {calendarDates.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
+        <Card className="overflow-hidden">
+          <CardHeader className="pb-3 bg-primary/5 border-b border-border/50">
             <CardTitle className="flex items-center gap-2 text-base">
               <Calendar className="h-5 w-5 text-primary" />
               Yaklaşan Takvim
             </CardTitle>
+            <CardDescription>Önümüzdeki 14 günde planlanmış etkinlikleriniz</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <div className="flex gap-3 overflow-x-auto pb-2">
-              {calendarDates.map(({ date, appointments: dayApps, meetings: dayMeets }) => (
-                <div key={date.toISOString()} className="flex-shrink-0 w-24 rounded-lg border p-3 text-center hover:border-primary/50 transition-colors">
-                  <p className="text-xs text-muted-foreground">{format(date, "EEEE", { locale: tr })}</p>
-                  <p className="text-lg font-bold">{format(date, "d")}</p>
-                  <p className="text-xs text-muted-foreground mb-2">{format(date, "MMM", { locale: tr })}</p>
-                  {dayMeets.length > 0 && (
-                    <Badge className="bg-primary/10 text-primary text-[10px] px-1.5">{dayMeets.length} görüşme</Badge>
-                  )}
-                  {dayApps.length > 0 && dayMeets.length === 0 && (
-                    <Badge variant="outline" className="text-[10px] px-1.5">{dayApps.length} randevu</Badge>
-                  )}
-                </div>
-              ))}
+              {calendarDates.map(({ date, appointments: dayApps, meetings: dayMeets }) => {
+                const isToday = format(date, "yyyy-MM-dd") === format(today, "yyyy-MM-dd");
+                return (
+                  <div key={date.toISOString()} className={`flex-shrink-0 w-24 rounded-xl border-2 p-3 text-center transition-all ${isToday ? "border-primary bg-primary/5 shadow-md" : "hover:border-primary/30 hover:bg-accent/30"}`}>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{format(date, "EEEE", { locale: tr })}</p>
+                    <p className={`text-2xl font-bold mt-0.5 ${isToday ? "text-primary" : ""}`}>{format(date, "d")}</p>
+                    <p className="text-xs text-muted-foreground mb-2">{format(date, "MMM", { locale: tr })}</p>
+                    {dayMeets.length > 0 && (
+                      <Badge className="bg-primary/10 text-primary text-[10px] px-1.5">{dayMeets.length} görüşme</Badge>
+                    )}
+                    {dayApps.length > 0 && dayMeets.length === 0 && (
+                      <Badge variant="outline" className="text-[10px] px-1.5">{dayApps.length} randevu</Badge>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </CardContent>
         </Card>
@@ -229,15 +233,16 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
 
       {/* Workflow Status - Active appointments requiring action */}
       {activeAppointments.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
+        <Card className="overflow-hidden">
+          <CardHeader className="pb-3 bg-accent/30 border-b border-border/50">
             <CardTitle className="flex items-center gap-2 text-base">
               <AlertCircle className="h-5 w-5 text-primary" />
               İş Akışı Durumu
+              <Badge variant="outline" className="ml-auto text-xs">{activeAppointments.length} aktif</Badge>
             </CardTitle>
             <CardDescription>Randevularınızın mevcut durumu ve yapmanız gerekenler</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <div className="space-y-3">
               {activeAppointments.map(apt => {
                 const wf = WORKFLOW_LABELS[apt.workflow_status || ""] || { label: apt.workflow_status || "Bilinmiyor", color: "bg-muted text-muted-foreground", icon: <Clock className="h-3.5 w-3.5" />, action: "" };
@@ -246,16 +251,16 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
                   (userRole === "client" && ["deposit_pending", "awaiting_payment_plan_acceptance", "awaiting_remaining_payment"].includes(apt.workflow_status || ""))
                 );
                 return (
-                  <div key={apt.id} className={`flex items-center justify-between p-3 rounded-lg border ${isMyAction ? "border-primary/30 bg-primary/5" : ""}`}>
+                  <div key={apt.id} className={`flex items-center justify-between p-3.5 rounded-xl border-2 transition-all ${isMyAction ? "border-primary/40 bg-primary/5 shadow-sm" : "border-border/50"}`}>
                     <div className="flex items-center gap-3 min-w-0">
-                      <Avatar className="h-9 w-9 flex-shrink-0">
-                        <AvatarFallback className="text-xs bg-primary/10 text-primary">
+                      <Avatar className="h-10 w-10 flex-shrink-0">
+                        <AvatarFallback className={`text-xs font-semibold ${isMyAction ? "bg-primary/15 text-primary" : "bg-muted"}`}>
                           {apt.other_name?.split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium truncate">{apt.other_name}</p>
-                        <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-semibold truncate">{apt.other_name}</p>
+                        <div className="flex items-center gap-2 flex-wrap mt-0.5">
                           <span className="text-xs text-muted-foreground">
                             {format(parseISO(apt.appointment_date), "dd MMM", { locale: tr })} · {apt.start_time?.slice(0, 5)}
                           </span>
@@ -265,7 +270,10 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
                           </Badge>
                         </div>
                         {isMyAction && wf.action && (
-                          <p className="text-xs text-primary font-medium mt-0.5">⚡ {wf.action}</p>
+                          <p className="text-xs text-primary font-semibold mt-1 flex items-center gap-1">
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                            {wf.action}
+                          </p>
                         )}
                       </div>
                     </div>
@@ -278,55 +286,60 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
       )}
 
       {/* Video Meetings - Cards */}
-      <Card>
-        <CardHeader>
+      <Card className="overflow-hidden">
+        <CardHeader className="bg-primary/5 border-b border-border/50">
           <CardTitle className="flex items-center gap-2">
             <Video className="h-5 w-5 text-primary" />
-            {upcomingMeetings.length > 0 ? `Görüntülü Görüşmeler (${upcomingMeetings.length})` : "Görüntülü Görüşmeler"}
+            Görüntülü Görüşmeler
+            {upcomingMeetings.length > 0 && (
+              <Badge className="bg-primary text-primary-foreground ml-2">{upcomingMeetings.length}</Badge>
+            )}
           </CardTitle>
           <CardDescription>
             {userRole === "lawyer" ? "Müvekkillerinizle görüntülü görüşme odaları" : "Avukatlarınızla görüntülü görüşme odaları"}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-4">
           {upcomingMeetings.length === 0 ? (
-            <div className="text-center py-8">
-              <VideoOff className="h-12 w-12 text-muted-foreground/40 mx-auto mb-3" />
-              <p className="text-muted-foreground">Aktif görüntülü görüşmeniz bulunmuyor.</p>
-              <p className="text-xs text-muted-foreground mt-1">Randevularınız onaylandığında görüşme linkleri burada görünecek.</p>
+            <div className="text-center py-10">
+              <div className="mx-auto w-16 h-16 rounded-2xl bg-muted/50 flex items-center justify-center mb-4">
+                <VideoOff className="h-8 w-8 text-muted-foreground/40" />
+              </div>
+              <p className="text-muted-foreground font-medium">Aktif görüntülü görüşmeniz bulunmuyor</p>
+              <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">Randevularınız onaylandığında görüşme linkleri burada görünecek.</p>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {upcomingMeetings.map(meeting => (
-                <Card key={meeting.id} className="border-2 hover:border-primary/30 transition-all hover:shadow-md">
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between mb-3">
+                <Card key={meeting.id} className="border-2 hover:border-primary/40 transition-all hover:shadow-lg group">
+                  <CardContent className="p-5">
+                    <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10">
-                          <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                        <Avatar className="h-11 w-11 ring-2 ring-primary/10">
+                          <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">
                             {meeting.other_name?.split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium text-sm">{meeting.other_name}</p>
+                          <p className="font-semibold text-sm">{meeting.other_name}</p>
                           <p className="text-xs text-muted-foreground">{meetingTypeLabel(meeting.meeting_type)}</p>
                         </div>
                       </div>
                       {getStatusBadge(meeting)}
                     </div>
 
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" />
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4 p-2.5 rounded-lg bg-muted/30">
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 text-primary/60" />
                         {format(parseISO(meeting.start_at), "dd MMM yyyy", { locale: tr })}
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5" />
+                      <span className="flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-primary/60" />
                         {format(parseISO(meeting.start_at), "HH:mm")}
                       </span>
                     </div>
 
-                    <Button className="w-full" disabled={!canJoin(meeting)} onClick={() => handleJoinMeeting(meeting)}>
+                    <Button className="w-full group-hover:shadow-md transition-all" size="lg" disabled={!canJoin(meeting)} onClick={() => handleJoinMeeting(meeting)}>
                       <Video className="h-4 w-4 mr-2" />
                       {canJoin(meeting) ? "Görüşmeye Katıl" : "Henüz Açılmadı"}
                       {canJoin(meeting) && <ArrowRight className="h-4 w-4 ml-2" />}
@@ -341,19 +354,20 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
 
       {/* Past Meetings */}
       {pastMeetings.length > 0 && (
-        <Card>
-          <CardHeader>
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-border/50">
             <CardTitle className="flex items-center gap-2 text-muted-foreground text-base">
               <Clock className="h-5 w-5" />
-              Geçmiş Görüşmeler ({pastMeetings.length})
+              Geçmiş Görüşmeler
+              <Badge variant="secondary" className="ml-auto">{pastMeetings.length}</Badge>
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
+          <CardContent className="pt-4">
+            <div className="space-y-2">
               {pastMeetings.slice(0, 10).map(meeting => (
-                <div key={meeting.id} className="flex items-center justify-between py-3 border-b last:border-0">
+                <div key={meeting.id} className="flex items-center justify-between py-3 px-3 rounded-lg hover:bg-muted/30 transition-colors">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
+                    <Avatar className="h-9 w-9">
                       <AvatarFallback className="text-xs bg-muted">
                         {meeting.other_name?.split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
                       </AvatarFallback>
@@ -366,7 +380,10 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
                       </p>
                     </div>
                   </div>
-                  <Badge variant="secondary">Tamamlandı</Badge>
+                  <Badge variant="secondary" className="flex items-center gap-1">
+                    <CheckCircle className="h-3 w-3" />
+                    Tamamlandı
+                  </Badge>
                 </div>
               ))}
             </div>
