@@ -514,6 +514,15 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             startWithVideoMuted: false,
             transcribingEnabled: true,
             transcription: { enabled: true, autoTranscribeOnRecord: true },
+            requireDisplayName: false,
+            enableLobby: false,
+            enableInsecureRoomNameWarning: false,
+            hideLoginButton: true,
+            disableInviteFunctions: true,
+            remoteVideoMenu: { disableKick: true, disableGrantModerator: true },
+            notifications: [],
+            disableModeratorIndicator: true,
+            enableClosePage: false,
           }}
           interfaceConfigOverwrite={{
             TOOLBAR_BUTTONS: [
