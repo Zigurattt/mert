@@ -514,8 +514,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             startWithVideoMuted: false,
             transcribingEnabled: true,
             transcription: { enabled: true, autoTranscribeOnRecord: true },
+            // Frictionless access - no login, no lobby, no moderator wait
             requireDisplayName: false,
             enableLobby: false,
+            lobbyModeEnabled: false,
             enableInsecureRoomNameWarning: false,
             hideLoginButton: true,
             disableInviteFunctions: true,
@@ -523,6 +525,17 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             notifications: [],
             disableModeratorIndicator: true,
             enableClosePage: false,
+            // Disable all auth prompts
+            enableAutomaticUrlCopy: false,
+            toolbarButtons: [],
+            hideConferenceSubject: false,
+            disableThirdPartyRequests: true,
+            // Security - everyone enters as equal participant
+            startAudioOnly: false,
+            channelLastN: -1,
+            p2p: { enabled: true },
+            // Disable waiting for owner/moderator
+            enableWaitingForOwner: false,
           }}
           interfaceConfigOverwrite={{
             TOOLBAR_BUTTONS: [
