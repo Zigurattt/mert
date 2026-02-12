@@ -196,7 +196,9 @@ export const MeetingAccessPopup = ({
   );
 
   return (
-    <AlertDialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <AlertDialog open={isOpen} onOpenChange={(open) => {
+      if (!open && !isJoining) onClose();
+    }}>
       <AlertDialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
@@ -213,7 +215,13 @@ export const MeetingAccessPopup = ({
           <AlertDialogCancel onClick={onClose} disabled={isJoining}>
             Vazgeç
           </AlertDialogCancel>
-          <AlertDialogAction onClick={handleJoinMeeting} disabled={isJoining}>
+          <AlertDialogAction
+            onClick={(e) => {
+              e.preventDefault();
+              handleJoinMeeting();
+            }}
+            disabled={isJoining}
+          >
             {isJoining ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
