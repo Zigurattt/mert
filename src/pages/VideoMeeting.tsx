@@ -426,14 +426,36 @@ const VideoMeeting = () => {
 
               {/* Jitsi Meeting */}
               {showMeeting && roomName && (
-                <JitsiMeet
-                  appointmentId={appointmentId}
-                  roomName={roomName}
-                  displayName={displayName}
-                  userRole={userRole}
-                  onClose={handleClose}
-                  durationLimitMinutes={durationMinutes}
-                />
+                <>
+                  <JitsiMeet
+                    appointmentId={appointmentId}
+                    roomName={roomName}
+                    displayName={displayName}
+                    userRole={userRole}
+                    onClose={handleClose}
+                    durationLimitMinutes={durationMinutes}
+                  />
+
+                  {/* Info Note */}
+                  <Card className="mt-4 border-primary/20 bg-primary/5 backdrop-blur-sm">
+                    <CardContent className="p-4 flex items-start gap-3">
+                      <div className="shrink-0 mt-0.5">
+                        <Shield className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="text-sm text-muted-foreground leading-relaxed">
+                        <p className="font-semibold text-foreground mb-1">Toplantı Erişim Bilgilendirmesi</p>
+                        <p>
+                          Avukat olarak toplantıya <strong className="text-foreground">toplantı sahibi (host)</strong> ve{" "}
+                          <strong className="text-foreground">moderatör</strong> olarak katılmanız gerekmektedir.
+                          Bunun için açılan ekranda <strong className="text-foreground">"Toplantı sahibiyim"</strong> seçeneğine tıklayarak{" "}
+                          <strong className="text-foreground">hesabınızla giriş yapınız</strong>.
+                          Siz moderatör olarak katıldığınızda, müvekkiliniz toplantıya{" "}
+                          <strong className="text-foreground">doğrudan katılabilecektir</strong>.
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </>
               )}
             </div>
           </div>
