@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Loader2, ArrowLeft, Video, Clock, Shield, User, Mic, MicOff,
-  VideoIcon, VideoOff, StickyNote, Save, Calendar, Phone, Info
+  VideoIcon, VideoOff, StickyNote, Save, Calendar, Phone
 } from "lucide-react";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -423,14 +423,6 @@ const VideoMeeting = () => {
                   </CardContent>
                 </Card>
               )}
-
-              {/* Meeting Role Info */}
-              <div className="mt-4 p-4 rounded-xl bg-primary/5 border border-primary/20 flex items-start gap-3">
-                <Info className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">Avukat</strong>, toplantıda <strong className="text-foreground">toplantı sahibi</strong> ve <strong className="text-foreground">moderatör</strong> rolündedir. Sisteme "<strong className="text-foreground">Toplantı sahibiyim</strong>" diyerek ve <strong className="text-foreground">hesabınızla giriş yaparak</strong> katılabilirsiniz. <strong className="text-foreground">Müvekkiliniz</strong> ise moderatör olduğunuzda <strong className="text-foreground">doğrudan katılabilecektir</strong>.
-                </p>
-              </div>
 
               {/* Jitsi Meeting */}
               {showMeeting && roomName && (
