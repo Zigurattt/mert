@@ -1811,6 +1811,66 @@ export type Database = {
           },
         ]
       }
+      meeting_recordings: {
+        Row: {
+          appointment_id: string
+          client_id: string | null
+          client_name: string | null
+          consultation_type: string | null
+          created_at: string
+          duration_seconds: number | null
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+          lawyer_id: string | null
+          lawyer_name: string | null
+          mime_type: string
+          recorded_by: string
+          recorded_by_role: string
+          room_name: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          client_id?: string | null
+          client_name?: string | null
+          consultation_type?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          file_name: string
+          file_path: string
+          file_size?: number
+          id?: string
+          lawyer_id?: string | null
+          lawyer_name?: string | null
+          mime_type?: string
+          recorded_by: string
+          recorded_by_role: string
+          room_name: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          client_id?: string | null
+          client_name?: string | null
+          consultation_type?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+          lawyer_id?: string | null
+          lawyer_name?: string | null
+          mime_type?: string
+          recorded_by?: string
+          recorded_by_role?: string
+          room_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       meeting_transcripts: {
         Row: {
           appointment_id: string

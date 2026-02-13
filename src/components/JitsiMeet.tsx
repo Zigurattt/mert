@@ -2,14 +2,13 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { JitsiMeeting } from '@jitsi/react-sdk';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, FileText, Download, History, ChevronDown, ChevronUp, FileDown, CircleDot, AlertTriangle, Mic, MicOff, Users, ShieldCheck } from 'lucide-react';
+import { Loader2, FileText, Download, History, ChevronDown, ChevronUp, FileDown, CircleDot, AlertTriangle, Mic, MicOff, Users, ShieldCheck, Video, Square, DownloadCloud } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
-// jsPDF removed - using HTML-based PDF for Turkish character support
 import { Json } from '@/integrations/supabase/types';
 import {
   AlertDialog,
@@ -94,6 +93,18 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   const recognitionRef = useRef<any>(null);
   const realtimeChannelRef = useRef<any>(null);
   const processedEntryIds = useRef<Set<string>>(new Set());
+
+  // MediaRecorder based recording
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const recordingStreamRef = useRef<MediaStream | null>(null);
+  const [recordingDuration, setRecordingDuration] = useState(0);
+  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [isUploadingRecording, setIsUploadingRecording] = useState(false);
+  const [showPastRecordings, setShowPastRecordings] = useState(false);
+  const [pastRecordings, setPastRecordings] = useState<any[]>([]);
+  const [recordingNotified, setRecordingNotified] = useState(false);
+  const recordingChannelRef = useRef<any>(null);
 
   // Time remaining
   const remainingSeconds = durationLimitMinutes
@@ -375,10 +386,274 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     }
   };
 
+
+  // Recording notification channel - listen for recording events from other participant
+  useEffect(() => {
+    const channel = supabase.channel(`recording-${appointmentId}`, {
+      config: { broadcast: { self: false } }
+    });
+    channel.on('broadcast', { event: 'recording_status' }, (payload: any) => {
+      const { status, recorderName } = payload.payload;
+      if (status === 'started') {
+        setRecordingNotified(true);
+        toast({
+          title: "🔴 Kayıt Başlatıldı",
+          description: `${recorderName} görüşmeyi kaydetmeye başladı. KVKK kapsamında bilgilendirildiniz.`,
+          variant: "destructive",
+        });
+      } else if (status === 'stopped') {
+        setRecordingNotified(false);
+        toast({
+          title: "Kayıt Durduruldu",
+          description: `${recorderName} kaydı durdurdu.`,
+        });
+      }
+    });
+    channel.subscribe();
+    recordingChannelRef.current = channel;
+    return () => {
+      supabase.removeChannel(channel);
+      recordingChannelRef.current = null;
+    };
+  }, [appointmentId, toast]);
+
+  // Fetch past recordings
+  const fetchPastRecordings = useCallback(async () => {
+    try {
+      const { data } = await supabase
+        .from('meeting_recordings')
+        .select('*')
+        .eq('appointment_id', appointmentId)
+        .order('created_at', { ascending: false });
+      setPastRecordings(data || []);
+    } catch (err) {
+      console.error('Error fetching recordings:', err);
+    }
+  }, [appointmentId]);
+
+  useEffect(() => {
+    fetchPastRecordings();
+  }, [fetchPastRecordings]);
+
+  // Start browser-based recording via MediaRecorder
+  const startBrowserRecording = async () => {
+    try {
+      // Get audio from microphone
+      const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Try to get display (screen) + audio
+      let combinedStream: MediaStream;
+      try {
+        const displayStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { width: 1280, height: 720 },
+          audio: true
+        });
+        // Combine display video + mic audio
+        const tracks = [
+          ...displayStream.getVideoTracks(),
+          ...audioStream.getAudioTracks(),
+        ];
+        // Also include display audio if available
+        const displayAudioTracks = displayStream.getAudioTracks();
+        if (displayAudioTracks.length > 0) {
+          tracks.push(...displayAudioTracks);
+        }
+        combinedStream = new MediaStream(tracks);
+        
+        // When user stops screen share, stop recording
+        displayStream.getVideoTracks()[0].onended = () => {
+          stopBrowserRecording();
+        };
+      } catch {
+        // If screen share denied, record audio only
+        combinedStream = audioStream;
+        toast({
+          title: "Yalnızca Ses Kaydı",
+          description: "Ekran paylaşımı reddedildi, yalnızca ses kaydedilecek.",
+        });
+      }
+
+      recordingStreamRef.current = combinedStream;
+      recordedChunksRef.current = [];
+
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+        ? 'video/webm;codecs=vp9,opus'
+        : MediaRecorder.isTypeSupported('video/webm')
+          ? 'video/webm'
+          : 'audio/webm';
+
+      const recorder = new MediaRecorder(combinedStream, { mimeType });
+      
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          recordedChunksRef.current.push(e.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        await uploadRecording();
+      };
+
+      recorder.start(1000); // Collect data every second
+      mediaRecorderRef.current = recorder;
+      setIsRecording(true);
+      setRecordingDuration(0);
+
+      // Start recording timer
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingDuration(prev => prev + 1);
+      }, 1000);
+
+      // Log event
+      await logEvent('recording_start', 'self', displayName);
+
+      // Notify other participant via realtime
+      if (recordingChannelRef.current) {
+        recordingChannelRef.current.send({
+          type: 'broadcast',
+          event: 'recording_status',
+          payload: { status: 'started', recorderName: displayName }
+        });
+      }
+
+      // Also send DB notification
+      try {
+        const { data: meeting } = await supabase.from('meetings').select('client_id, lawyer_id').eq('appointment_id', appointmentId).single();
+        if (meeting) {
+          const notifyUserId = userRole === 'lawyer' ? meeting.client_id : meeting.lawyer_id;
+          if (notifyUserId) {
+            await supabase.from('notifications').insert({
+              user_id: notifyUserId,
+              type: 'recording_started',
+              title: '🔴 Görüşme Kaydediliyor',
+              message: `${displayName} görüşmeyi kaydetmeye başladı. KVKK kapsamında bilgilendirildiniz.`,
+              related_id: appointmentId,
+              related_type: 'appointment'
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Failed to send recording notification:', err);
+      }
+
+      toast({ title: "🔴 Kayıt Başlatıldı", description: "Görüşme kaydediliyor. Karşı tarafa bildirim gönderildi." });
+    } catch (err: any) {
+      console.error('Recording failed:', err);
+      toast({ variant: "destructive", title: "Kayıt Hatası", description: "Kayıt başlatılamadı. Mikrofon ve ekran paylaşım izinlerini kontrol edin." });
+    }
+  };
+
+  const stopBrowserRecording = useCallback(async () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    // Stop all tracks
+    if (recordingStreamRef.current) {
+      recordingStreamRef.current.getTracks().forEach(t => t.stop());
+      recordingStreamRef.current = null;
+    }
+    // Stop timer
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+    setIsRecording(false);
+
+    await logEvent('recording_stop', 'self', displayName, recordingDuration);
+
+    // Notify other participant
+    if (recordingChannelRef.current) {
+      recordingChannelRef.current.send({
+        type: 'broadcast',
+        event: 'recording_status',
+        payload: { status: 'stopped', recorderName: displayName }
+      });
+    }
+  }, [recordingDuration, displayName]);
+
+  const uploadRecording = async () => {
+    if (recordedChunksRef.current.length === 0) return;
+    setIsUploadingRecording(true);
+    try {
+      const hasVideo = recordedChunksRef.current[0].type.includes('video');
+      const mimeType = hasVideo ? 'video/webm' : 'audio/webm';
+      const ext = hasVideo ? 'webm' : 'webm';
+      const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+      const fileName = `recording_${appointmentId}_${Date.now()}.${ext}`;
+      const filePath = `${appointmentId}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('meeting-recordings')
+        .upload(filePath, blob, { contentType: mimeType });
+
+      if (uploadError) throw uploadError;
+
+      // Get lawyer/client IDs from URL params (passed as props) 
+      const searchParams = new URLSearchParams(window.location.search);
+      const lawyerIdParam = searchParams.get('lawyerId') || '';
+      const clientIdParam = searchParams.get('clientId') || '';
+
+      await supabase.from('meeting_recordings').insert({
+        appointment_id: appointmentId,
+        room_name: roomName,
+        recorded_by: userRole === 'lawyer' ? lawyerIdParam : clientIdParam,
+        recorded_by_role: userRole,
+        file_path: filePath,
+        file_name: fileName,
+        file_size: blob.size,
+        mime_type: mimeType,
+        duration_seconds: recordingDuration,
+        lawyer_id: lawyerIdParam,
+        client_id: clientIdParam,
+        lawyer_name: lawyerName || null,
+        client_name: clientName || null,
+        consultation_type: consultationType || null,
+      });
+
+      recordedChunksRef.current = [];
+      await fetchPastRecordings();
+      toast({ title: "Kayıt Yüklendi", description: "Görüşme kaydı başarıyla kaydedildi. İki taraf da indirebilir." });
+    } catch (err: any) {
+      console.error('Upload error:', err);
+      toast({ variant: "destructive", title: "Yükleme Hatası", description: "Kayıt yüklenirken hata oluştu." });
+      // Fallback: download locally
+      const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `recording_${appointmentId}_${Date.now()}.webm`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } finally {
+      setIsUploadingRecording(false);
+    }
+  };
+
+  const downloadRecording = async (filePath: string, fileName: string) => {
+    try {
+      const { data, error } = await supabase.storage.from('meeting-recordings').download(filePath);
+      if (error) throw error;
+      const url = URL.createObjectURL(data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast({ title: "İndiriliyor", description: "Kayıt dosyası indiriliyor." });
+    } catch (err) {
+      console.error('Download error:', err);
+      toast({ variant: "destructive", title: "İndirme Hatası", description: "Dosya indirilemedi." });
+    }
+  };
+
   // Recording confirmation
   const handleRecordClick = () => {
     if (isRecording) {
-      apiRef.current?.executeCommand('stopRecording', 'file');
+      stopBrowserRecording();
       return;
     }
     setShowRecordConfirm(true);
@@ -386,23 +661,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
   const confirmStartRecording = async () => {
     setShowRecordConfirm(false);
-    try {
-      const { data: meeting } = await supabase.from('meetings').select('client_id').eq('appointment_id', appointmentId).single();
-      if (meeting) {
-        await supabase.from('notifications').insert({
-          user_id: meeting.client_id,
-          type: 'recording_started',
-          title: 'Görüşme Kaydediliyor',
-          message: 'Avukatınız görüşmeyi kaydetmeye başladı. KVKK kapsamında bu kayıt hukuki uyuşmazlıklarda kullanılabilir.',
-          related_id: appointmentId,
-          related_type: 'appointment'
-        });
-      }
-    } catch (err) {
-      console.error('Failed to notify client about recording:', err);
-    }
-    apiRef.current?.executeCommand('startRecording', { mode: 'file' });
-    toast({ title: "Kayıt Başlatıldı", description: "Görüşme kaydediliyor. Müvekkile bildirim gönderildi." });
+    await startBrowserRecording();
   };
 
   // ─── Bilateral Web Speech API Transcription ────────────────────────────────
@@ -531,7 +790,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     startSpeechRecognition();
   };
 
-  // Cleanup speech recognition and realtime channel on unmount
+  // Cleanup speech recognition, realtime channels, and recording on unmount
   useEffect(() => {
     return () => {
       if (recognitionRef.current) {
@@ -541,6 +800,16 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       if (realtimeChannelRef.current) {
         supabase.removeChannel(realtimeChannelRef.current);
         realtimeChannelRef.current = null;
+      }
+      // Stop recording if active
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+      }
+      if (recordingStreamRef.current) {
+        recordingStreamRef.current.getTracks().forEach(t => t.stop());
+      }
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
       }
     };
   }, []);
@@ -584,10 +853,13 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     externalApi.addListener('videoConferenceLeft', async () => {
       const self = Array.from(participantsRef.current.values()).find(p => p.name === displayName);
       const durationSec = self ? Math.round((Date.now() - self.joinTime) / 1000) : meetingDuration;
-      // Update heatmap
       setParticipantEvents(prev => prev.map(ev =>
         ev.name === displayName && !ev.leaveTime ? { ...ev, leaveTime: Date.now() } : ev
       ));
+      // Auto-stop recording if active
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        await stopBrowserRecording();
+      }
       await logEvent('leave', 'self', displayName, durationSec);
       await finalizeTranscript();
       stopSpeechRecognition();
@@ -623,9 +895,9 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       }
     });
 
+    // Jitsi native recording status (informational only, we use MediaRecorder)
     externalApi.addListener('recordingStatusChanged', async (event: any) => {
-      setIsRecording(event.on);
-      await logEvent(event.on ? 'recording_start' : 'recording_stop', 'system', displayName);
+      // No-op: we handle recording via MediaRecorder
     });
 
     // Jitsi native transcription events (if available)
@@ -650,12 +922,28 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
   return (
     <div className="relative w-full space-y-4">
+      {/* Recording notification banner for other party */}
+      {recordingNotified && !isRecording && (
+        <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-sm">
+          <CircleDot className="h-4 w-4 text-destructive animate-pulse" />
+          <span className="text-foreground font-medium">Karşı taraf bu görüşmeyi kaydetmektedir.</span>
+        </div>
+      )}
+
+      {/* Upload indicator */}
+      {isUploadingRecording && (
+        <div className="flex items-center gap-2 p-3 bg-primary/10 border border-primary/30 rounded-xl text-sm">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          <span className="text-foreground font-medium">Kayıt yükleniyor...</span>
+        </div>
+      )}
+
       {/* Timer Bar */}
       <div className="flex items-center justify-between p-3 bg-card/80 backdrop-blur-sm border border-border rounded-xl flex-wrap gap-2">
         <div className="flex items-center gap-4">
           <Badge variant={isRecording ? "destructive" : "secondary"} className="gap-1">
             {isRecording && <CircleDot className="h-3 w-3 animate-pulse" />}
-            {isRecording ? "Kayıt Yapılıyor" : "Kayıt Yok"}
+            {isRecording ? `Kayıt ${formatDuration(recordingDuration)}` : "Kayıt Yok"}
           </Badge>
           <span className="text-sm font-mono text-foreground font-semibold">
             {formatDuration(meetingDuration)}
@@ -671,12 +959,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           )}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {userRole === 'lawyer' && (
-            <Button variant={isRecording ? "destructive" : "outline"} size="sm" onClick={handleRecordClick}>
-              <CircleDot className="h-4 w-4 mr-1" />
-              {isRecording ? "Kaydı Durdur" : "Kaydet"}
-            </Button>
-          )}
+          {/* Recording button - available to both parties */}
+          <Button variant={isRecording ? "destructive" : "outline"} size="sm" onClick={handleRecordClick} disabled={isUploadingRecording}>
+            {isRecording ? <Square className="h-4 w-4 mr-1" /> : <Video className="h-4 w-4 mr-1" />}
+            {isRecording ? "Kaydı Durdur" : "Kaydet"}
+          </Button>
           {/* Speech-to-Text Toggle */}
           <Button
             variant={isTranscribing ? "default" : "outline"}
@@ -692,6 +979,9 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           </Button>
           <Button variant={showPastTranscripts ? "default" : "outline"} size="sm" onClick={() => setShowPastTranscripts(!showPastTranscripts)}>
             <History className="h-4 w-4 mr-1" /> Geçmiş
+          </Button>
+          <Button variant={showPastRecordings ? "default" : "outline"} size="sm" onClick={() => { setShowPastRecordings(!showPastRecordings); if (!showPastRecordings) fetchPastRecordings(); }}>
+            <DownloadCloud className="h-4 w-4 mr-1" /> Kayıtlar
           </Button>
           <Button variant={showHeatmap ? "default" : "outline"} size="sm" onClick={() => setShowHeatmap(!showHeatmap)}>
             <Users className="h-4 w-4 mr-1" /> Katılım
@@ -787,6 +1077,45 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         <TranscriptComplianceCheck transcripts={transcripts} />
       )}
 
+      {/* Past Recordings */}
+      {showPastRecordings && (
+        <Card className="border-border bg-card/80 backdrop-blur-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Video className="h-4 w-4 text-primary" />
+              Görüşme Kayıtları
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 pt-0">
+            {pastRecordings.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">Henüz kayıt bulunmuyor.</p>
+            ) : (
+              <ScrollArea className="max-h-48">
+                <div className="space-y-2">
+                  {pastRecordings.map((rec: any) => (
+                    <div key={rec.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
+                      <div>
+                        <p className="text-sm font-medium text-foreground">
+                          {format(new Date(rec.created_at), "d MMMM yyyy, HH:mm", { locale: tr })}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {rec.recorded_by_role === 'lawyer' ? 'Avukat' : 'Müvekkil'} tarafından •{' '}
+                          {rec.duration_seconds ? `${Math.floor(rec.duration_seconds / 60)}dk ${rec.duration_seconds % 60}sn` : 'N/A'} •{' '}
+                          {(rec.file_size / (1024 * 1024)).toFixed(1)} MB
+                        </p>
+                      </div>
+                      <Button variant="outline" size="sm" onClick={() => downloadRecording(rec.file_path, rec.file_name)}>
+                        <DownloadCloud className="h-4 w-4 mr-1" /> İndir
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Jitsi Meeting */}
       <div className="w-full rounded-xl overflow-hidden border border-border" style={{ minHeight: 500 }}>
         <JitsiMeeting
@@ -813,8 +1142,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             TOOLBAR_BUTTONS: [
               'microphone', 'camera', 'closedcaptions', 'desktop',
               'fullscreen', 'fodeviceselection', 'hangup', 'chat',
-              'recording', 'livestreaming', 'settings', 'raisehand',
-              'videoquality', 'tileview', 'download', 'help', 'transcribing'
+              'settings', 'raisehand',
+              'videoquality', 'tileview', 'help', 'transcribing'
             ],
             SHOW_JITSI_WATERMARK: false,
             SHOW_WATERMARK_FOR_GUESTS: false,
@@ -844,8 +1173,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <CircleDot className="h-5 w-5 text-destructive" />
-              Kayıt Onayı
+              <Video className="h-5 w-5 text-destructive" />
+              Görüşme Kaydı Onayı
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3">
@@ -853,14 +1182,15 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
                 <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm">
                   <p className="font-medium text-foreground mb-1">KVKK Uyarısı</p>
                   <p className="text-muted-foreground text-xs">
-                    Müvekkile kayıt başlatıldığına dair bildirim gönderilecektir.
+                    Karşı tarafa kayıt başlatıldığına dair anlık bildirim gönderilecektir.
                     Kayıtların saklanması ve hukuka uygun kullanılması sorumluluğu size aittir.
                   </p>
                 </div>
                 <ul className="text-sm text-muted-foreground list-disc pl-4 space-y-1">
-                  <li>Müvekkile bildirim gönderilecek</li>
-                  <li>Kayıt size kaydedilecek ve indirebileceksiniz</li>
-                  <li>Görüşme logları tutulacak</li>
+                  <li>Karşı tarafa anlık bildirim gönderilecek</li>
+                  <li>Ekran paylaşımı + mikrofon kaydedilecek</li>
+                  <li>Kayıt Supabase'e yüklenecek, iki taraf da indirebilecek</li>
+                  <li>Ekran paylaşımı reddedilirse yalnızca ses kaydedilecek</li>
                 </ul>
               </div>
             </AlertDialogDescription>
@@ -868,7 +1198,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           <AlertDialogFooter>
             <AlertDialogCancel>Vazgeç</AlertDialogCancel>
             <AlertDialogAction onClick={confirmStartRecording} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              <CircleDot className="h-4 w-4 mr-2" />
+              <Video className="h-4 w-4 mr-2" />
               Kaydı Başlat
             </AlertDialogAction>
           </AlertDialogFooter>
