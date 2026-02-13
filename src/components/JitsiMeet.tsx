@@ -1120,7 +1120,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       {/* Jitsi Meeting */}
       <div
         className="w-full rounded-xl overflow-hidden border border-border"
-        style={{ minHeight: isMobileDevice ? '70vh' : '500px' }}
+        style={{ minHeight: isMobileDevice ? 'calc(100vh - 160px)' : '500px' }}
       >
         <JitsiMeeting
           domain="meet.jit.si"
@@ -1141,52 +1141,55 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             notifications: [],
             disableModeratorIndicator: true,
             enableClosePage: false,
-            resolution: isMobileDevice ? 480 : 720,
-            constraints: {
-              video: isMobileDevice
-                ? {
-                    height: { ideal: 640, max: 1280, min: 180 },
-                    width: { ideal: 480, max: 720, min: 240 },
-                    facingMode: 'user',
-                    aspectRatio: { ideal: 4 / 3 },
-                  }
-                : {
-                    height: { ideal: 720, max: 720, min: 180 },
-                    width: { ideal: 1280, max: 1280, min: 320 },
-                    facingMode: 'user',
+            ...(isMobileDevice
+              ? {
+                  resolution: 360,
+                  constraints: {
+                    video: {
+                      facingMode: 'user',
+                    }
                   },
-            },
-            videoQuality: {
-              maxBitratesVideo: {
-                low: 200000,
-                standard: 500000,
-                high: isMobileDevice ? 1000000 : 2000000,
-              },
-            },
+                  disableSimulcast: true,
+                  enableLayerSuspension: true,
+                }
+              : {
+                  resolution: 720,
+                  constraints: {
+                    video: {
+                      height: { ideal: 720, max: 720, min: 180 },
+                      width: { ideal: 1280, max: 1280, min: 320 },
+                      facingMode: 'user',
+                    }
+                  },
+                }
+            ),
           }}
           interfaceConfigOverwrite={{
-            TOOLBAR_BUTTONS: [
-              'microphone', 'camera', 'closedcaptions', 'desktop',
-              'fullscreen', 'fodeviceselection', 'hangup', 'chat',
-              'settings', 'raisehand',
-              'videoquality', 'tileview', 'help', 'transcribing'
-            ],
+            TOOLBAR_BUTTONS: isMobileDevice
+              ? ['microphone', 'camera', 'fullscreen', 'hangup', 'chat', 'tileview']
+              : [
+                  'microphone', 'camera', 'closedcaptions', 'desktop',
+                  'fullscreen', 'fodeviceselection', 'hangup', 'chat',
+                  'settings', 'raisehand',
+                  'videoquality', 'tileview', 'help', 'transcribing'
+                ],
             SHOW_JITSI_WATERMARK: false,
             SHOW_WATERMARK_FOR_GUESTS: false,
             TILE_VIEW_MAX_COLUMNS: isMobileDevice ? 1 : 2,
             MOBILE_APP_PROMO: false,
             DISABLE_VIDEO_BACKGROUND: isMobileDevice,
+            filmStripOnly: false,
           }}
           userInfo={{ displayName, email: '' }}
           onApiReady={handleApiReady}
           onReadyToClose={() => { if (onClose) onClose(); }}
           getIFrameRef={(iframeRef) => {
-            iframeRef.style.height = isMobileDevice ? '70vh' : '500px';
+            iframeRef.style.height = isMobileDevice ? 'calc(100vh - 160px)' : '500px';
             iframeRef.style.width = '100%';
             iframeRef.style.border = 'none';
           }}
           spinner={() => (
-            <div className="flex items-center justify-center" style={{ height: isMobileDevice ? '70vh' : '500px' }}>
+            <div className="flex items-center justify-center" style={{ height: isMobileDevice ? 'calc(100vh - 160px)' : '500px' }}>
               <div className="text-center space-y-3">
                 <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
                 <p className="text-muted-foreground text-sm">Görüşme yükleniyor...</p>
