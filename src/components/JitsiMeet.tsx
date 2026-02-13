@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
-import jsPDF from 'jspdf';
+// jsPDF removed - using HTML-based PDF for Turkish character support
 import { Json } from '@/integrations/supabase/types';
 import {
   AlertDialog,
@@ -135,6 +135,23 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // HTML-based PDF generator with full Turkish character support
+  const generateTranscriptPdf = (entries: TranscriptEntry[], pdfRoomName: string, durationSec?: number) => {
+    const transcriptRows = entries.map(t => {
+      const time = t.timestamp.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return `<tr><td style="white-space:nowrap;color:#666;padding:4px 12px 4px 0;vertical-align:top;font-size:12px;">[${time}]</td><td style="padding:4px 8px 4px 0;vertical-align:top;font-weight:600;font-size:13px;">${t.speaker}</td><td style="padding:4px 0;font-size:13px;">${t.text}</td></tr>`;
+    }).join('');
+
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Görüşme Transkripti</title><style>@page{size:A4;margin:20mm}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:#1a1a1a;line-height:1.6;margin:0;padding:20px}h1{font-size:20px;margin-bottom:4px;color:#1a1a1a}table{width:100%;border-collapse:collapse}hr{border:none;border-top:1px solid #ddd;margin:12px 0}.meta{font-size:12px;color:#666;margin-bottom:16px}.footer{margin-top:24px;font-size:10px;color:#999;text-align:center;border-top:1px solid #eee;padding-top:8px}</style></head><body><h1>📋 Görüşme Transkripti</h1><div class="meta">Tarih: ${new Date().toLocaleDateString('tr-TR')} &nbsp;|&nbsp; Oda: ${pdfRoomName}${durationSec ? ` &nbsp;|&nbsp; Süre: ${formatDuration(durationSec)}` : ''}</div><hr><table>${transcriptRows}</table><div class="footer">Bu belge otomatik olarak oluşturulmuştur. • ${new Date().toLocaleString('tr-TR')}</div></body></html>`;
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(html);
+      printWindow.document.close();
+      setTimeout(() => { printWindow.print(); }, 500);
+    }
+  };
+
   // Create or reuse existing transcript record for this appointment
   const createTranscriptRecord = useCallback(async () => {
     try {
@@ -213,30 +230,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       // Auto-export PDF if transcripts exist
       if (transcripts.length > 0) {
         try {
-          const filename = `gorusme_transkript_${roomName}_${new Date().toISOString().split('T')[0]}`;
-          const doc = new jsPDF();
-          const pageWidth = doc.internal.pageSize.getWidth();
-          const margin = 20;
-          const maxWidth = pageWidth - margin * 2;
-          let yPos = 20;
-          doc.setFontSize(16);
-          doc.text('Görüşme Transkripti', margin, yPos); yPos += 10;
-          doc.setFontSize(10);
-          doc.text(`Tarih: ${new Date().toLocaleDateString('tr-TR')}`, margin, yPos); yPos += 7;
-          doc.text(`Oda: ${roomName}`, margin, yPos); yPos += 7;
-          doc.text(`Süre: ${formatDuration(meetingDuration)}`, margin, yPos); yPos += 12;
-          doc.setFontSize(10);
-          transcripts.forEach((entry) => {
-            const timeStr = entry.timestamp.toLocaleTimeString('tr-TR');
-            const text = `[${timeStr}] ${entry.speaker}: ${entry.text}`;
-            const lines = doc.splitTextToSize(text, maxWidth);
-            lines.forEach((line: string) => {
-              if (yPos > doc.internal.pageSize.getHeight() - 20) { doc.addPage(); yPos = 20; }
-              doc.text(line, margin, yPos); yPos += 7;
-            });
-            yPos += 3;
-          });
-          doc.save(`${filename}.pdf`);
+          generateTranscriptPdf(transcripts, roomName, meetingDuration);
         } catch (pdfErr) {
           console.error('Auto PDF export failed:', pdfErr);
         }
@@ -287,34 +281,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     }
     const filename = `transcript_${transcriptRoomName || roomName}_${new Date().toISOString().split('T')[0]}`;
     if (formatType === 'pdf') {
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const margin = 20;
-      const maxWidth = pageWidth - margin * 2;
-      let yPosition = 20;
-      const lineHeight = 7;
-      doc.setFontSize(16);
-      doc.text('Görüşme Transkripti', margin, yPosition);
-      yPosition += 10;
-      doc.setFontSize(10);
-      doc.text(`Tarih: ${new Date().toLocaleDateString('tr-TR')}`, margin, yPosition);
-      yPosition += 10;
-      doc.text(`Oda: ${transcriptRoomName || roomName}`, margin, yPosition);
-      yPosition += 15;
-      doc.setFontSize(10);
-      transcriptEntries.forEach((entry) => {
-        const timeStr = entry.timestamp.toLocaleTimeString('tr-TR');
-        const text = `[${timeStr}] ${entry.speaker}: ${entry.text}`;
-        const lines = doc.splitTextToSize(text, maxWidth);
-        lines.forEach((line: string) => {
-          if (yPosition > doc.internal.pageSize.getHeight() - 20) { doc.addPage(); yPosition = 20; }
-          doc.text(line, margin, yPosition);
-          yPosition += lineHeight;
-        });
-        yPosition += 3;
-      });
-      doc.save(`${filename}.pdf`);
-      toast({ title: "PDF İndirildi", description: "Transkript PDF olarak kaydedildi." });
+      generateTranscriptPdf(transcriptEntries, transcriptRoomName || roomName);
+      toast({ title: "PDF Hazır", description: "Yazdır dialogundan PDF olarak kaydedin." });
     } else {
       const content = transcriptEntries.map(t => `[${t.timestamp.toLocaleTimeString('tr-TR')}] ${t.speaker}: ${t.text}`).join('\n');
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
