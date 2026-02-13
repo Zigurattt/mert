@@ -1814,39 +1814,51 @@ export type Database = {
       meeting_transcripts: {
         Row: {
           appointment_id: string
+          client_name: string | null
+          consultation_type: string | null
           created_at: string
           duration_seconds: number | null
           ended_at: string | null
           id: string
+          lawyer_name: string | null
           participants: string[] | null
           room_name: string
           started_at: string
           transcript_content: Json
           updated_at: string
+          verification_token: string | null
         }
         Insert: {
           appointment_id: string
+          client_name?: string | null
+          consultation_type?: string | null
           created_at?: string
           duration_seconds?: number | null
           ended_at?: string | null
           id?: string
+          lawyer_name?: string | null
           participants?: string[] | null
           room_name: string
           started_at?: string
           transcript_content?: Json
           updated_at?: string
+          verification_token?: string | null
         }
         Update: {
           appointment_id?: string
+          client_name?: string | null
+          consultation_type?: string | null
           created_at?: string
           duration_seconds?: number | null
           ended_at?: string | null
           id?: string
+          lawyer_name?: string | null
           participants?: string[] | null
           room_name?: string
           started_at?: string
           transcript_content?: Json
           updated_at?: string
+          verification_token?: string | null
         }
         Relationships: [
           {

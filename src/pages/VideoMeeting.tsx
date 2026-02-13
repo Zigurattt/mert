@@ -52,6 +52,7 @@ const VideoMeeting = () => {
   // Participant info
   const [lawyerName, setLawyerName] = useState<string>("");
   const [clientName, setClientName] = useState<string>("");
+  const [consultationType, setConsultationType] = useState<string>("");
 
   // Notes
   const [notes, setNotes] = useState<MeetingNote[]>([]);
@@ -81,9 +82,13 @@ const VideoMeeting = () => {
         const { data } = await supabase.from("clients").select("name").eq("id", clientId).maybeSingle();
         if (data) setClientName(data.name);
       }
+      if (appointmentId) {
+        const { data } = await supabase.from("appointments").select("consultation_type").eq("id", appointmentId).maybeSingle();
+        if (data) setConsultationType(data.consultation_type);
+      }
     };
     fetchNames();
-  }, [lawyerId, clientId]);
+  }, [lawyerId, clientId, appointmentId]);
 
   // Start timer when meeting starts
   useEffect(() => {
@@ -434,6 +439,9 @@ const VideoMeeting = () => {
                     userRole={userRole}
                     onClose={handleClose}
                     durationLimitMinutes={durationMinutes}
+                    lawyerName={lawyerName}
+                    clientName={clientName}
+                    consultationType={consultationType}
                   />
 
                   {/* Info Note */}

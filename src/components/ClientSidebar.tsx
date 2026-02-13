@@ -14,7 +14,8 @@ import {
   CalendarDays,
   MessageSquare,
   Scale,
-  HelpCircle
+  HelpCircle,
+  ShieldCheck
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -96,6 +97,12 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       href: "/gorusmelerim",
       icon: <Video className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => navigate("/gorusmelerim")
+    },
+    {
+      label: "Transkript Doğrula",
+      href: "/transkript-dogrula",
+      icon: <ShieldCheck className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => navigate("/transkript-dogrula")
     },
     {
       label: t('client.messagesAndDocs'),
