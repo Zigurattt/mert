@@ -1117,7 +1117,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       )}
 
       {/* Jitsi Meeting */}
-      <div className="w-full rounded-xl overflow-hidden border border-border" style={{ minHeight: 500 }}>
+      <div className="w-full rounded-xl overflow-hidden border border-border" style={{ minHeight: 'min(500px, 70vh)' }}>
         <JitsiMeeting
           domain="meet.jit.si"
           roomName={roomName}
@@ -1137,6 +1137,14 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             notifications: [],
             disableModeratorIndicator: true,
             enableClosePage: false,
+            resolution: 720,
+            constraints: {
+              video: {
+                height: { ideal: 720, max: 720, min: 180 },
+                width: { ideal: 1280, max: 1280, min: 320 },
+                facingMode: 'user',
+              }
+            },
           }}
           interfaceConfigOverwrite={{
             TOOLBAR_BUTTONS: [
@@ -1153,12 +1161,13 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           onApiReady={handleApiReady}
           onReadyToClose={() => { if (onClose) onClose(); }}
           getIFrameRef={(iframeRef) => {
-            iframeRef.style.height = '500px';
+            iframeRef.style.height = 'min(500px, 70vh)';
             iframeRef.style.width = '100%';
             iframeRef.style.border = 'none';
+            iframeRef.style.objectFit = 'contain';
           }}
           spinner={() => (
-            <div className="flex items-center justify-center h-[500px] bg-background">
+            <div className="flex items-center justify-center" style={{ height: 'min(500px, 70vh)' }}>
               <div className="text-center space-y-3">
                 <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
                 <p className="text-muted-foreground text-sm">Görüşme yükleniyor...</p>
