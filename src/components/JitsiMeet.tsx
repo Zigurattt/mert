@@ -63,6 +63,7 @@ interface TrackedParticipant {
 }
 
 export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onClose, durationLimitMinutes, lawyerName, clientName, consultationType }: JitsiMeetProps) => {
+  const isMobileDevice = typeof window !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   const apiRef = useRef<any>(null);
   const { toast } = useToast();
   const [isRecording, setIsRecording] = useState(false);
@@ -1117,7 +1118,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       )}
 
       {/* Jitsi Meeting */}
-      <div className="w-full rounded-xl overflow-hidden border border-border" style={{ minHeight: 'min(500px, 70vh)' }}>
+      <div
+        className="w-full rounded-xl overflow-hidden border border-border"
+        style={{ minHeight: isMobileDevice ? '70vh' : '500px' }}
+      >
         <JitsiMeeting
           domain="meet.jit.si"
           roomName={roomName}
@@ -1137,13 +1141,27 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             notifications: [],
             disableModeratorIndicator: true,
             enableClosePage: false,
-            resolution: 720,
+            resolution: isMobileDevice ? 480 : 720,
             constraints: {
-              video: {
-                height: { ideal: 720, max: 720, min: 180 },
-                width: { ideal: 1280, max: 1280, min: 320 },
-                facingMode: 'user',
-              }
+              video: isMobileDevice
+                ? {
+                    height: { ideal: 640, max: 1280, min: 180 },
+                    width: { ideal: 480, max: 720, min: 240 },
+                    facingMode: 'user',
+                    aspectRatio: { ideal: 4 / 3 },
+                  }
+                : {
+                    height: { ideal: 720, max: 720, min: 180 },
+                    width: { ideal: 1280, max: 1280, min: 320 },
+                    facingMode: 'user',
+                  },
+            },
+            videoQuality: {
+              maxBitratesVideo: {
+                low: 200000,
+                standard: 500000,
+                high: isMobileDevice ? 1000000 : 2000000,
+              },
             },
           }}
           interfaceConfigOverwrite={{
@@ -1155,19 +1173,20 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             ],
             SHOW_JITSI_WATERMARK: false,
             SHOW_WATERMARK_FOR_GUESTS: false,
-            TILE_VIEW_MAX_COLUMNS: 2,
+            TILE_VIEW_MAX_COLUMNS: isMobileDevice ? 1 : 2,
+            MOBILE_APP_PROMO: false,
+            DISABLE_VIDEO_BACKGROUND: isMobileDevice,
           }}
           userInfo={{ displayName, email: '' }}
           onApiReady={handleApiReady}
           onReadyToClose={() => { if (onClose) onClose(); }}
           getIFrameRef={(iframeRef) => {
-            iframeRef.style.height = 'min(500px, 70vh)';
+            iframeRef.style.height = isMobileDevice ? '70vh' : '500px';
             iframeRef.style.width = '100%';
             iframeRef.style.border = 'none';
-            iframeRef.style.objectFit = 'contain';
           }}
           spinner={() => (
-            <div className="flex items-center justify-center" style={{ height: 'min(500px, 70vh)' }}>
+            <div className="flex items-center justify-center" style={{ height: isMobileDevice ? '70vh' : '500px' }}>
               <div className="text-center space-y-3">
                 <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
                 <p className="text-muted-foreground text-sm">Görüşme yükleniyor...</p>
