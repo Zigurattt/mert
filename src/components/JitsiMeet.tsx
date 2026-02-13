@@ -90,7 +90,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   // Web Speech API transcription
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [showTranscriptConsent, setShowTranscriptConsent] = useState(false);
+  const [otherParticipantInRoom, setOtherParticipantInRoom] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const realtimeChannelRef = useRef<any>(null);
+  const processedEntryIds = useRef<Set<string>>(new Set());
 
   // Time remaining
   const remainingSeconds = durationLimitMinutes
@@ -153,7 +156,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   const verificationTokenRef = useRef<string | null>(null);
 
   // HTML-based PDF generator with full Turkish character support
-  const generateTranscriptPdf = (entries: TranscriptEntry[], pdfRoomName: string, durationSec?: number) => {
+  const generateTranscriptPdf = (entries: TranscriptEntry[], pdfRoomName: string, durationSec?: number, pdfToken?: string, pdfLawyerName?: string, pdfClientName?: string, pdfConsultationType?: string, pdfParticipants?: string[]) => {
     const transcriptRows = entries.map(t => {
       const time = t.timestamp.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       return `<tr><td style="white-space:nowrap;color:#666;padding:4px 12px 4px 0;vertical-align:top;font-size:12px;">[${time}]</td><td style="padding:4px 8px 4px 0;vertical-align:top;font-weight:600;font-size:13px;">${t.speaker}</td><td style="padding:4px 0;font-size:13px;">${t.text}</td></tr>`;
@@ -164,9 +167,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       ? meetingStartTime.current.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
       : new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
     
-    const participants = Array.from(participantsRef.current.values()).map(p => p.name);
-    const allParticipants = [...new Set([displayName, ...participants])];
-    const token = verificationTokenRef.current || '';
+    const resolvedParticipants = pdfParticipants || [...new Set([displayName, ...Array.from(participantsRef.current.values()).map(p => p.name)])];
+    const token = pdfToken || verificationTokenRef.current || 'TOKEN BULUNAMADI';
+    const resolvedLawyer = pdfLawyerName || lawyerName;
+    const resolvedClient = pdfClientName || clientName;
+    const resolvedType = pdfConsultationType || consultationType;
 
     const consultationLabels: Record<string, string> = {
       video: 'Görüntülü Görüşme',
@@ -174,19 +179,19 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       chat: 'Yazılı Görüşme',
       in_person: 'Yüz Yüze',
     };
-    const typeLabel = consultationType ? (consultationLabels[consultationType] || consultationType) : 'Danışmanlık';
+    const typeLabel = resolvedType ? (consultationLabels[resolvedType] || resolvedType) : 'Danışmanlık';
 
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Görüşme Transkripti</title><style>@page{size:A4;margin:20mm}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:#1a1a1a;line-height:1.6;margin:0;padding:20px}h1{font-size:20px;margin-bottom:4px;color:#1a1a1a}table{width:100%;border-collapse:collapse}hr{border:none;border-top:1px solid #ddd;margin:12px 0}.meta{font-size:12px;color:#444;margin-bottom:16px}.meta-table{width:100%;border-collapse:collapse;margin-bottom:16px}.meta-table td{padding:4px 12px 4px 0;font-size:13px;vertical-align:top}.meta-table .label{font-weight:600;color:#333;white-space:nowrap;width:140px}.meta-table .value{color:#555}.footer{margin-top:24px;font-size:10px;color:#999;text-align:center;border-top:1px solid #eee;padding-top:8px}.token-box{margin-top:20px;padding:10px 14px;border:2px dashed #999;border-radius:6px;text-align:center;font-size:11px;color:#666}.token-code{font-family:monospace;font-size:16px;font-weight:700;color:#1a1a1a;letter-spacing:2px;display:block;margin-top:4px}</style></head><body>
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Görüşme Transkripti</title><style>@page{size:A4;margin:20mm}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:#1a1a1a;line-height:1.6;margin:0;padding:20px}h1{font-size:20px;margin-bottom:4px;color:#1a1a1a}table{width:100%;border-collapse:collapse}hr{border:none;border-top:1px solid #ddd;margin:12px 0}.meta-table{width:100%;border-collapse:collapse;margin-bottom:16px}.meta-table td{padding:4px 12px 4px 0;font-size:13px;vertical-align:top}.meta-table .label{font-weight:600;color:#333;white-space:nowrap;width:140px}.meta-table .value{color:#555}.footer{margin-top:24px;font-size:10px;color:#999;text-align:center;border-top:1px solid #eee;padding-top:8px}.token-box{margin-top:20px;padding:10px 14px;border:2px dashed #999;border-radius:6px;text-align:center;font-size:11px;color:#666}.token-code{font-family:monospace;font-size:16px;font-weight:700;color:#1a1a1a;letter-spacing:2px;display:block;margin-top:4px}</style></head><body>
     <h1>📋 Görüşme Transkripti</h1>
     <hr>
     <table class="meta-table">
       <tr><td class="label">Tarih:</td><td class="value">${dateStr}</td></tr>
       <tr><td class="label">Saat:</td><td class="value">${timeStr}</td></tr>
-      ${lawyerName ? `<tr><td class="label">Avukat:</td><td class="value">${lawyerName}</td></tr>` : ''}
-      ${clientName ? `<tr><td class="label">Müvekkil:</td><td class="value">${clientName}</td></tr>` : ''}
+      ${resolvedLawyer ? `<tr><td class="label">Avukat:</td><td class="value">${resolvedLawyer}</td></tr>` : ''}
+      ${resolvedClient ? `<tr><td class="label">Müvekkil:</td><td class="value">${resolvedClient}</td></tr>` : ''}
       <tr><td class="label">Görüşme Türü:</td><td class="value">${typeLabel}</td></tr>
       ${durationSec ? `<tr><td class="label">Süre:</td><td class="value">${formatDuration(durationSec)}</td></tr>` : ''}
-      <tr><td class="label">Katılımcılar:</td><td class="value">${allParticipants.join(', ')}</td></tr>
+      <tr><td class="label">Katılımcılar:</td><td class="value">${resolvedParticipants.join(', ')}</td></tr>
       <tr><td class="label">Oda:</td><td class="value">${pdfRoomName}</td></tr>
     </table>
     <hr>
@@ -337,14 +342,23 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     }
   }, [appointmentId]);
 
-  const downloadTranscript = (transcriptEntries: TranscriptEntry[], transcriptRoomName?: string, formatType: 'txt' | 'pdf' = 'txt') => {
+  const downloadTranscript = (transcriptEntries: TranscriptEntry[], transcriptRoomName?: string, formatType: 'txt' | 'pdf' = 'txt', pastTranscript?: PastTranscript) => {
     if (transcriptEntries.length === 0) {
       toast({ title: "Transkript Boş", description: "Henüz transkript kaydı bulunmamaktadır.", variant: "destructive" });
       return;
     }
     const filename = `transcript_${transcriptRoomName || roomName}_${new Date().toISOString().split('T')[0]}`;
     if (formatType === 'pdf') {
-      generateTranscriptPdf(transcriptEntries, transcriptRoomName || roomName);
+      generateTranscriptPdf(
+        transcriptEntries,
+        transcriptRoomName || roomName,
+        pastTranscript?.duration_seconds || undefined,
+        pastTranscript?.verification_token || verificationTokenRef.current || undefined,
+        pastTranscript?.lawyer_name || lawyerName || undefined,
+        pastTranscript?.client_name || clientName || undefined,
+        pastTranscript?.consultation_type || consultationType || undefined,
+        pastTranscript?.participants || undefined
+      );
       toast({ title: "PDF Hazır", description: "Yazdır dialogundan PDF olarak kaydedin." });
     } else {
       const content = transcriptEntries.map(t => `[${t.timestamp.toLocaleTimeString('tr-TR')}] ${t.speaker}: ${t.text}`).join('\n');
@@ -391,13 +405,59 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     toast({ title: "Kayıt Başlatıldı", description: "Görüşme kaydediliyor. Müvekkile bildirim gönderildi." });
   };
 
-  // ─── Web Speech API Transcription ────────────────────────────────
+  // ─── Bilateral Web Speech API Transcription ────────────────────────────────
+  // Subscribe to realtime channel for receiving other participant's transcript entries
+  const setupRealtimeTranscript = useCallback(() => {
+    if (realtimeChannelRef.current) return;
+    const channel = supabase.channel(`transcript-${appointmentId}`, {
+      config: { broadcast: { self: false } }
+    });
+    channel.on('broadcast', { event: 'transcript_entry' }, (payload: any) => {
+      const entry = payload.payload as { id: string; speaker: string; text: string; timestamp: string };
+      if (entry && !processedEntryIds.current.has(entry.id)) {
+        processedEntryIds.current.add(entry.id);
+        setTranscripts(prev => [...prev, {
+          id: entry.id,
+          speaker: entry.speaker,
+          text: entry.text,
+          timestamp: new Date(entry.timestamp)
+        }]);
+      }
+    });
+    channel.subscribe();
+    realtimeChannelRef.current = channel;
+  }, [appointmentId]);
+
+  const broadcastTranscriptEntry = useCallback((entry: TranscriptEntry) => {
+    if (realtimeChannelRef.current) {
+      realtimeChannelRef.current.send({
+        type: 'broadcast',
+        event: 'transcript_entry',
+        payload: {
+          id: entry.id,
+          speaker: entry.speaker,
+          text: entry.text,
+          timestamp: entry.timestamp.toISOString()
+        }
+      });
+    }
+  }, []);
+
   const startSpeechRecognition = useCallback(() => {
+    // Check if other participant is in the room
+    if (!otherParticipantInRoom) {
+      toast({ variant: "destructive", title: "Katılımcı Bekleniyor", description: "Transkript başlatmak için diğer katılımcının toplantıya katılması gerekiyor." });
+      return;
+    }
+
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ variant: "destructive", title: "Desteklenmiyor", description: "Tarayıcınız konuşma tanıma özelliğini desteklemiyor." });
       return;
     }
+
+    // Setup realtime channel for bilateral sync
+    setupRealtimeTranscript();
 
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
@@ -410,12 +470,15 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           const text = event.results[i][0].transcript.trim();
           if (text) {
             const entry: TranscriptEntry = {
-              id: `stt-${Date.now()}-${i}`,
+              id: `stt-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
               speaker: displayName,
               text,
               timestamp: new Date()
             };
+            processedEntryIds.current.add(entry.id);
             setTranscripts(prev => [...prev, entry]);
+            // Broadcast to other participant
+            broadcastTranscriptEntry(entry);
           }
         }
       }
@@ -429,7 +492,6 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     };
 
     recognition.onend = () => {
-      // Auto-restart if still active
       if (isTranscribing && recognitionRef.current) {
         try { recognitionRef.current.start(); } catch {}
       }
@@ -439,12 +501,12 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     recognition.start();
     setIsTranscribing(true);
     setShowTranscript(true);
-    toast({ title: "Transkript Başlatıldı", description: "Konuşma metne dönüştürülüyor..." });
-  }, [displayName, isTranscribing, toast]);
+    toast({ title: "Transkript Başlatıldı", description: "Konuşmanız metne dönüştürülüyor. Karşı tarafın konuşmaları da canlı olarak aktarılacak." });
+  }, [displayName, isTranscribing, toast, otherParticipantInRoom, setupRealtimeTranscript, broadcastTranscriptEntry]);
 
   const stopSpeechRecognition = useCallback(() => {
     if (recognitionRef.current) {
-      recognitionRef.current.onend = null; // Prevent auto-restart
+      recognitionRef.current.onend = null;
       recognitionRef.current.stop();
       recognitionRef.current = null;
     }
@@ -456,6 +518,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     if (isTranscribing) {
       stopSpeechRecognition();
     } else {
+      if (!otherParticipantInRoom) {
+        toast({ variant: "destructive", title: "Katılımcı Yok", description: "Transkripti başlatmak için diğer katılımcının toplantıda olması gerekiyor." });
+        return;
+      }
       setShowTranscriptConsent(true);
     }
   };
@@ -465,12 +531,16 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     startSpeechRecognition();
   };
 
-  // Cleanup speech recognition on unmount
+  // Cleanup speech recognition and realtime channel on unmount
   useEffect(() => {
     return () => {
       if (recognitionRef.current) {
         recognitionRef.current.onend = null;
         recognitionRef.current.stop();
+      }
+      if (realtimeChannelRef.current) {
+        supabase.removeChannel(realtimeChannelRef.current);
+        realtimeChannelRef.current = null;
       }
     };
   }, []);
@@ -528,6 +598,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       const name = event.displayName || 'Unknown';
       participantsRef.current.set(event.id, { id: event.id, name, joinTime: Date.now() });
       setParticipantEvents(prev => [...prev, { id: event.id, name, joinTime: Date.now() }]);
+      setOtherParticipantInRoom(true);
 
       if (currentTranscriptId && name !== 'Unknown') {
         try {
@@ -547,6 +618,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           ev.id === event.id && !ev.leaveTime ? { ...ev, leaveTime: Date.now() } : ev
         ));
         participantsRef.current.delete(event.id);
+        // Check if any other participant remains
+        setOtherParticipantInRoom(participantsRef.current.size > 0);
       }
     });
 
@@ -609,10 +682,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             variant={isTranscribing ? "default" : "outline"}
             size="sm"
             onClick={handleTranscriptToggle}
-            className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : ""}
+            className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : !otherParticipantInRoom ? "opacity-60" : ""}
           >
             {isTranscribing ? <Mic className="h-4 w-4 mr-1 animate-pulse" /> : <MicOff className="h-4 w-4 mr-1" />}
-            {isTranscribing ? "Transkript Aktif" : "Transkript Başlat"}
+            {isTranscribing ? "Transkript Aktif" : otherParticipantInRoom ? "Transkript Başlat" : "Katılımcı Bekleniyor"}
           </Button>
           <Button variant={showTranscript ? "default" : "outline"} size="sm" onClick={() => setShowTranscript(!showTranscript)}>
             <FileText className="h-4 w-4 mr-1" /> Metin
@@ -690,7 +763,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
                     <PastTranscriptItem
                       key={pt.id}
                       transcript={pt}
-                      onDownload={(fmt) => downloadTranscript(pt.transcript_content, pt.room_name, fmt)}
+                      onDownload={(fmt) => downloadTranscript(pt.transcript_content, pt.room_name, fmt, pt)}
                     />
                   ))}
                 </div>
