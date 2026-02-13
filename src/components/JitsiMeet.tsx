@@ -31,6 +31,9 @@ interface JitsiMeetProps {
   userRole: 'lawyer' | 'client';
   onClose?: () => void;
   durationLimitMinutes?: number;
+  lawyerName?: string;
+  clientName?: string;
+  consultationType?: string;
 }
 
 interface TranscriptEntry {
@@ -48,6 +51,10 @@ interface PastTranscript {
   ended_at: string | null;
   duration_seconds: number | null;
   participants: string[];
+  verification_token: string | null;
+  lawyer_name: string | null;
+  client_name: string | null;
+  consultation_type: string | null;
 }
 
 interface TrackedParticipant {
@@ -56,7 +63,7 @@ interface TrackedParticipant {
   joinTime: number;
 }
 
-export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onClose, durationLimitMinutes }: JitsiMeetProps) => {
+export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onClose, durationLimitMinutes, lawyerName, clientName, consultationType }: JitsiMeetProps) => {
   const apiRef = useRef<any>(null);
   const { toast } = useToast();
   const [isRecording, setIsRecording] = useState(false);
@@ -135,6 +142,16 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Generate a unique verification token
+  const generateVerificationToken = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const seg1 = Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    const seg2 = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `VRF-${seg1}-${seg2}`;
+  };
+
+  const verificationTokenRef = useRef<string | null>(null);
+
   // HTML-based PDF generator with full Turkish character support
   const generateTranscriptPdf = (entries: TranscriptEntry[], pdfRoomName: string, durationSec?: number) => {
     const transcriptRows = entries.map(t => {
@@ -142,7 +159,43 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       return `<tr><td style="white-space:nowrap;color:#666;padding:4px 12px 4px 0;vertical-align:top;font-size:12px;">[${time}]</td><td style="padding:4px 8px 4px 0;vertical-align:top;font-weight:600;font-size:13px;">${t.speaker}</td><td style="padding:4px 0;font-size:13px;">${t.text}</td></tr>`;
     }).join('');
 
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Görüşme Transkripti</title><style>@page{size:A4;margin:20mm}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:#1a1a1a;line-height:1.6;margin:0;padding:20px}h1{font-size:20px;margin-bottom:4px;color:#1a1a1a}table{width:100%;border-collapse:collapse}hr{border:none;border-top:1px solid #ddd;margin:12px 0}.meta{font-size:12px;color:#666;margin-bottom:16px}.footer{margin-top:24px;font-size:10px;color:#999;text-align:center;border-top:1px solid #eee;padding-top:8px}</style></head><body><h1>📋 Görüşme Transkripti</h1><div class="meta">Tarih: ${new Date().toLocaleDateString('tr-TR')} &nbsp;|&nbsp; Oda: ${pdfRoomName}${durationSec ? ` &nbsp;|&nbsp; Süre: ${formatDuration(durationSec)}` : ''}</div><hr><table>${transcriptRows}</table><div class="footer">Bu belge otomatik olarak oluşturulmuştur. • ${new Date().toLocaleString('tr-TR')}</div></body></html>`;
+    const dateStr = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const timeStr = meetingStartTime.current
+      ? meetingStartTime.current.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      : new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    
+    const participants = Array.from(participantsRef.current.values()).map(p => p.name);
+    const allParticipants = [...new Set([displayName, ...participants])];
+    const token = verificationTokenRef.current || '';
+
+    const consultationLabels: Record<string, string> = {
+      video: 'Görüntülü Görüşme',
+      voice: 'Sesli Görüşme',
+      chat: 'Yazılı Görüşme',
+      in_person: 'Yüz Yüze',
+    };
+    const typeLabel = consultationType ? (consultationLabels[consultationType] || consultationType) : 'Danışmanlık';
+
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Görüşme Transkripti</title><style>@page{size:A4;margin:20mm}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:#1a1a1a;line-height:1.6;margin:0;padding:20px}h1{font-size:20px;margin-bottom:4px;color:#1a1a1a}table{width:100%;border-collapse:collapse}hr{border:none;border-top:1px solid #ddd;margin:12px 0}.meta{font-size:12px;color:#444;margin-bottom:16px}.meta-table{width:100%;border-collapse:collapse;margin-bottom:16px}.meta-table td{padding:4px 12px 4px 0;font-size:13px;vertical-align:top}.meta-table .label{font-weight:600;color:#333;white-space:nowrap;width:140px}.meta-table .value{color:#555}.footer{margin-top:24px;font-size:10px;color:#999;text-align:center;border-top:1px solid #eee;padding-top:8px}.token-box{margin-top:20px;padding:10px 14px;border:2px dashed #999;border-radius:6px;text-align:center;font-size:11px;color:#666}.token-code{font-family:monospace;font-size:16px;font-weight:700;color:#1a1a1a;letter-spacing:2px;display:block;margin-top:4px}</style></head><body>
+    <h1>📋 Görüşme Transkripti</h1>
+    <hr>
+    <table class="meta-table">
+      <tr><td class="label">Tarih:</td><td class="value">${dateStr}</td></tr>
+      <tr><td class="label">Saat:</td><td class="value">${timeStr}</td></tr>
+      ${lawyerName ? `<tr><td class="label">Avukat:</td><td class="value">${lawyerName}</td></tr>` : ''}
+      ${clientName ? `<tr><td class="label">Müvekkil:</td><td class="value">${clientName}</td></tr>` : ''}
+      <tr><td class="label">Görüşme Türü:</td><td class="value">${typeLabel}</td></tr>
+      ${durationSec ? `<tr><td class="label">Süre:</td><td class="value">${formatDuration(durationSec)}</td></tr>` : ''}
+      <tr><td class="label">Katılımcılar:</td><td class="value">${allParticipants.join(', ')}</td></tr>
+      <tr><td class="label">Oda:</td><td class="value">${pdfRoomName}</td></tr>
+    </table>
+    <hr>
+    <table>${transcriptRows}</table>
+    <div class="token-box">
+      Doğrulama Kodu (Bu belgenin orijinalliğini doğrulamak için kullanılır)
+      <span class="token-code">${token}</span>
+    </div>
+    <div class="footer">Bu belge Avukatımdan platformu tarafından otomatik olarak oluşturulmuştur. • ${new Date().toLocaleString('tr-TR')}</div></body></html>`;
 
     const printWindow = window.open('', '_blank');
     if (printWindow) {
@@ -155,10 +208,9 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   // Create or reuse existing transcript record for this appointment
   const createTranscriptRecord = useCallback(async () => {
     try {
-      // Check if an active (not ended) transcript already exists for this appointment
       const { data: existing } = await supabase
         .from('meeting_transcripts')
-        .select('id, participants')
+        .select('id, participants, verification_token')
         .eq('appointment_id', appointmentId)
         .is('ended_at', null)
         .order('started_at', { ascending: false })
@@ -167,8 +219,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
       if (existing) {
         setCurrentTranscriptId(existing.id);
+        verificationTokenRef.current = existing.verification_token || null;
         meetingStartTime.current = new Date();
-        // Add current user to participants if not already
         const currentParticipants = existing.participants || [];
         if (!currentParticipants.includes(displayName)) {
           await supabase.from('meeting_transcripts').update({
@@ -178,6 +230,9 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         return existing.id;
       }
 
+      const token = generateVerificationToken();
+      verificationTokenRef.current = token;
+
       const { data, error } = await supabase
         .from('meeting_transcripts')
         .insert({
@@ -185,7 +240,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           room_name: roomName,
           transcript_content: [],
           started_at: new Date().toISOString(),
-          participants: [displayName]
+          participants: [displayName],
+          verification_token: token,
+          lawyer_name: lawyerName || null,
+          client_name: clientName || null,
+          consultation_type: consultationType || null,
         })
         .select('id')
         .single();
@@ -198,7 +257,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       console.error('Error creating transcript record:', error);
       return null;
     }
-  }, [appointmentId, roomName, displayName]);
+  }, [appointmentId, roomName, displayName, lawyerName, clientName, consultationType]);
 
   const saveTranscriptsToDb = useCallback(async () => {
     if (!currentTranscriptId || transcripts.length === 0) return;
@@ -264,7 +323,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         started_at: t.started_at,
         ended_at: t.ended_at,
         duration_seconds: t.duration_seconds,
-        participants: t.participants || []
+        participants: t.participants || [],
+        verification_token: (t as any).verification_token || null,
+        lawyer_name: (t as any).lawyer_name || null,
+        client_name: (t as any).client_name || null,
+        consultation_type: (t as any).consultation_type || null,
       }));
       setPastTranscripts(formattedData);
     } catch (error) {
@@ -800,6 +863,11 @@ const PastTranscriptItem = ({ transcript, onDownload }: { transcript: PastTransc
           <p className="text-xs text-muted-foreground">
             Süre: {formatDuration(transcript.duration_seconds)} • {transcript.participants.length} Katılımcı
           </p>
+          {transcript.verification_token && (
+            <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
+              Token: {transcript.verification_token}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={() => onDownload('txt')} disabled={transcript.transcript_content.length === 0} title="TXT">

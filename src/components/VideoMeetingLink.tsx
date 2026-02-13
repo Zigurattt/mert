@@ -248,6 +248,7 @@ const VideoMeetingLink = ({
               displayName={displayName}
               userRole={userRole}
               onClose={handleCloseMeeting}
+              lawyerName={lawyerName}
             />
           )}
         </DialogContent>
