@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { JitsiMeeting } from '@jitsi/react-sdk';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, FileText, Download, History, ChevronDown, ChevronUp, FileDown, CircleDot, AlertTriangle } from 'lucide-react';
+import { Loader2, FileText, Download, History, ChevronDown, ChevronUp, FileDown, CircleDot, AlertTriangle, Mic, MicOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +28,6 @@ interface JitsiMeetProps {
   displayName: string;
   userRole: 'lawyer' | 'client';
   onClose?: () => void;
-  /** Duration limit in minutes for timed consultations (optional) */
   durationLimitMinutes?: number;
 }
 
@@ -49,6 +48,12 @@ interface PastTranscript {
   participants: string[];
 }
 
+interface TrackedParticipant {
+  id: string;
+  name: string;
+  joinTime: number;
+}
+
 export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onClose, durationLimitMinutes }: JitsiMeetProps) => {
   const apiRef = useRef<any>(null);
   const { toast } = useToast();
@@ -66,39 +71,40 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   const transcriptSaveInterval = useRef<NodeJS.Timeout | null>(null);
   const meetingStartTime = useRef<Date | null>(null);
 
-  // Time remaining calculation
-  const remainingSeconds = durationLimitMinutes 
-    ? Math.max(0, durationLimitMinutes * 60 - meetingDuration) 
+  // Participant tracking
+  const participantsRef = useRef<Map<string, TrackedParticipant>>(new Map());
+
+  // Web Speech API transcription
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [showTranscriptConsent, setShowTranscriptConsent] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  // Time remaining
+  const remainingSeconds = durationLimitMinutes
+    ? Math.max(0, durationLimitMinutes * 60 - meetingDuration)
     : null;
   const remainingMinutes = remainingSeconds !== null ? Math.ceil(remainingSeconds / 60) : null;
 
-  // Time warnings at 10 and 5 minutes
+  // Time warnings
   useEffect(() => {
     if (remainingMinutes === null) return;
-    
     const warningPoints = [10, 5];
     warningPoints.forEach(point => {
       if (remainingMinutes <= point && !timeWarningShown.has(point)) {
         setTimeWarningShown(prev => new Set([...prev, point]));
-        toast({
-          variant: "destructive",
-          title: `⏰ Süre Uyarısı`,
-          description: `Görüşme sürenizin bitmesine ${point} dakika kaldı!`,
-        });
+        toast({ variant: "destructive", title: `⏰ Süre Uyarısı`, description: `Görüşme sürenizin bitmesine ${point} dakika kaldı!` });
       }
     });
-
     if (remainingSeconds === 0 && !timeWarningShown.has(0)) {
       setTimeWarningShown(prev => new Set([...prev, 0]));
-      toast({
-        variant: "destructive",
-        title: "⏰ Süre Doldu",
-        description: "Danışmanlık süreniz sona erdi.",
-      });
+      toast({ variant: "destructive", title: "⏰ Süre Doldu", description: "Danışmanlık süreniz sona erdi." });
     }
   }, [remainingMinutes, remainingSeconds, timeWarningShown, toast]);
 
-  const logEvent = async (eventType: 'join' | 'leave' | 'recording_start' | 'recording_stop', participantId: string, participantName: string) => {
+  // Single session log per user (not per event)
+  const sessionLoggedRef = useRef(false);
+
+  const logEvent = async (eventType: 'join' | 'leave' | 'recording_start' | 'recording_stop', participantId: string, participantName: string, durationSec?: number) => {
     try {
       await supabase.from('video_meeting_logs').insert({
         appointment_id: appointmentId,
@@ -107,7 +113,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         participant_name: participantName,
         participant_role: userRole,
         event_type: eventType,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        ...(durationSec !== undefined ? { duration_seconds: durationSec } : {})
       });
     } catch (error) {
       console.error('Log error:', error);
@@ -118,14 +125,36 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     const hrs = Math.floor(seconds / 3600);
     const mins = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
-    if (hrs > 0) {
-      return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
+    if (hrs > 0) return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Create or reuse existing transcript record for this appointment
   const createTranscriptRecord = useCallback(async () => {
     try {
+      // Check if an active (not ended) transcript already exists for this appointment
+      const { data: existing } = await supabase
+        .from('meeting_transcripts')
+        .select('id, participants')
+        .eq('appointment_id', appointmentId)
+        .is('ended_at', null)
+        .order('started_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (existing) {
+        setCurrentTranscriptId(existing.id);
+        meetingStartTime.current = new Date();
+        // Add current user to participants if not already
+        const currentParticipants = existing.participants || [];
+        if (!currentParticipants.includes(displayName)) {
+          await supabase.from('meeting_transcripts').update({
+            participants: [...currentParticipants, displayName]
+          }).eq('id', existing.id);
+        }
+        return existing.id;
+      }
+
       const { data, error } = await supabase
         .from('meeting_transcripts')
         .insert({
@@ -152,18 +181,12 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     if (!currentTranscriptId || transcripts.length === 0) return;
     try {
       const transcriptData = transcripts.map(t => ({
-        id: t.id,
-        speaker: t.speaker,
-        text: t.text,
-        timestamp: t.timestamp.toISOString()
+        id: t.id, speaker: t.speaker, text: t.text, timestamp: t.timestamp.toISOString()
       }));
-      await supabase
-        .from('meeting_transcripts')
-        .update({
-          transcript_content: transcriptData as unknown as Json,
-          duration_seconds: meetingDuration
-        })
-        .eq('id', currentTranscriptId);
+      await supabase.from('meeting_transcripts').update({
+        transcript_content: transcriptData as unknown as Json,
+        duration_seconds: meetingDuration
+      }).eq('id', currentTranscriptId);
     } catch (error) {
       console.error('Error saving transcripts:', error);
     }
@@ -173,23 +196,14 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     if (!currentTranscriptId) return;
     try {
       const transcriptData = transcripts.map(t => ({
-        id: t.id,
-        speaker: t.speaker,
-        text: t.text,
-        timestamp: t.timestamp.toISOString()
+        id: t.id, speaker: t.speaker, text: t.text, timestamp: t.timestamp.toISOString()
       }));
-      await supabase
-        .from('meeting_transcripts')
-        .update({
-          transcript_content: transcriptData as unknown as Json,
-          ended_at: new Date().toISOString(),
-          duration_seconds: meetingDuration
-        })
-        .eq('id', currentTranscriptId);
-      toast({
-        title: "Transkript Kaydedildi",
-        description: "Görüşme transkripti veritabanına kaydedildi.",
-      });
+      await supabase.from('meeting_transcripts').update({
+        transcript_content: transcriptData as unknown as Json,
+        ended_at: new Date().toISOString(),
+        duration_seconds: meetingDuration
+      }).eq('id', currentTranscriptId);
+      toast({ title: "Transkript Kaydedildi", description: "Görüşme transkripti veritabanına kaydedildi." });
     } catch (error) {
       console.error('Error finalizing transcript:', error);
     }
@@ -202,6 +216,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         .from('meeting_transcripts')
         .select('*')
         .eq('appointment_id', appointmentId)
+        .not('ended_at', 'is', null) // Only show finalized transcripts
         .order('started_at', { ascending: false });
       if (error) throw error;
       const formattedData: PastTranscript[] = (data || []).map(t => ({
@@ -253,10 +268,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         const text = `[${timeStr}] ${entry.speaker}: ${entry.text}`;
         const lines = doc.splitTextToSize(text, maxWidth);
         lines.forEach((line: string) => {
-          if (yPosition > doc.internal.pageSize.getHeight() - 20) {
-            doc.addPage();
-            yPosition = 20;
-          }
+          if (yPosition > doc.internal.pageSize.getHeight() - 20) { doc.addPage(); yPosition = 20; }
           doc.text(line, margin, yPosition);
           yPosition += lineHeight;
         });
@@ -279,10 +291,9 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     }
   };
 
-  // Handle recording confirmation for lawyer
+  // Recording confirmation
   const handleRecordClick = () => {
     if (isRecording) {
-      // Stop recording directly
       apiRef.current?.executeCommand('stopRecording', 'file');
       return;
     }
@@ -291,15 +302,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
   const confirmStartRecording = async () => {
     setShowRecordConfirm(false);
-    // Notify client
     try {
-      // Get meeting info to find client
-      const { data: meeting } = await supabase
-        .from('meetings')
-        .select('client_id')
-        .eq('appointment_id', appointmentId)
-        .single();
-
+      const { data: meeting } = await supabase.from('meetings').select('client_id').eq('appointment_id', appointmentId).single();
       if (meeting) {
         await supabase.from('notifications').insert({
           user_id: meeting.client_id,
@@ -313,19 +317,98 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     } catch (err) {
       console.error('Failed to notify client about recording:', err);
     }
-
     apiRef.current?.executeCommand('startRecording', { mode: 'file' });
-    toast({
-      title: "Kayıt Başlatıldı",
-      description: "Görüşme kaydediliyor. Müvekkile bildirim gönderildi.",
-    });
+    toast({ title: "Kayıt Başlatıldı", description: "Görüşme kaydediliyor. Müvekkile bildirim gönderildi." });
   };
+
+  // ─── Web Speech API Transcription ────────────────────────────────
+  const startSpeechRecognition = useCallback(() => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast({ variant: "destructive", title: "Desteklenmiyor", description: "Tarayıcınız konuşma tanıma özelliğini desteklemiyor." });
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'tr-TR';
+
+    recognition.onresult = (event: any) => {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          const text = event.results[i][0].transcript.trim();
+          if (text) {
+            const entry: TranscriptEntry = {
+              id: `stt-${Date.now()}-${i}`,
+              speaker: displayName,
+              text,
+              timestamp: new Date()
+            };
+            setTranscripts(prev => [...prev, entry]);
+          }
+        }
+      }
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error:', event.error);
+      if (event.error !== 'no-speech') {
+        setIsTranscribing(false);
+      }
+    };
+
+    recognition.onend = () => {
+      // Auto-restart if still active
+      if (isTranscribing && recognitionRef.current) {
+        try { recognitionRef.current.start(); } catch {}
+      }
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsTranscribing(true);
+    setShowTranscript(true);
+    toast({ title: "Transkript Başlatıldı", description: "Konuşma metne dönüştürülüyor..." });
+  }, [displayName, isTranscribing, toast]);
+
+  const stopSpeechRecognition = useCallback(() => {
+    if (recognitionRef.current) {
+      recognitionRef.current.onend = null; // Prevent auto-restart
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
+    setIsTranscribing(false);
+    toast({ title: "Transkript Durduruldu", description: "Konuşma tanıma kapatıldı." });
+  }, [toast]);
+
+  const handleTranscriptToggle = () => {
+    if (isTranscribing) {
+      stopSpeechRecognition();
+    } else {
+      setShowTranscriptConsent(true);
+    }
+  };
+
+  const confirmTranscriptConsent = () => {
+    setShowTranscriptConsent(false);
+    startSpeechRecognition();
+  };
+
+  // Cleanup speech recognition on unmount
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.onend = null;
+        recognitionRef.current.stop();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     fetchPastTranscripts();
   }, [fetchPastTranscripts]);
 
-  // Cleanup intervals on unmount
   useEffect(() => {
     return () => {
       if (durationInterval.current) clearInterval(durationInterval.current);
@@ -337,45 +420,56 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     apiRef.current = externalApi;
     await createTranscriptRecord();
 
-    // Duration timer
     durationInterval.current = setInterval(() => {
       setMeetingDuration(prev => prev + 1);
     }, 1000);
 
-    // Auto-save transcripts every 30s
     transcriptSaveInterval.current = setInterval(() => {
       saveTranscriptsToDb();
     }, 30000);
 
-    // Event listeners
+    // ─── Participant Tracking ────────────────────────────────
     externalApi.addListener('videoConferenceJoined', async (event: any) => {
-      await logEvent('join', event.id, displayName);
+      if (!sessionLoggedRef.current) {
+        sessionLoggedRef.current = true;
+        await logEvent('join', event.id, displayName);
+      }
+      participantsRef.current.set(event.id, { id: event.id, name: displayName, joinTime: Date.now() });
       toast({ title: "Görüşme Başladı", description: "Video görüşmesine katıldınız." });
     });
 
     externalApi.addListener('videoConferenceLeft', async () => {
-      await logEvent('leave', 'self', displayName);
+      const self = Array.from(participantsRef.current.values()).find(p => p.name === displayName);
+      const durationSec = self ? Math.round((Date.now() - self.joinTime) / 1000) : meetingDuration;
+      await logEvent('leave', 'self', displayName, durationSec);
       await finalizeTranscript();
+      stopSpeechRecognition();
       if (onClose) onClose();
     });
 
     externalApi.addListener('participantJoined', async (event: any) => {
-      await logEvent('join', event.id, event.displayName || 'Unknown');
-      if (currentTranscriptId && event.displayName) {
+      const name = event.displayName || 'Unknown';
+      participantsRef.current.set(event.id, { id: event.id, name, joinTime: Date.now() });
+
+      // Update transcript participants
+      if (currentTranscriptId && name !== 'Unknown') {
         try {
           const { data } = await supabase.from('meeting_transcripts').select('participants').eq('id', currentTranscriptId).single();
           const currentParticipants = data?.participants || [];
-          if (!currentParticipants.includes(event.displayName)) {
-            await supabase.from('meeting_transcripts').update({ participants: [...currentParticipants, event.displayName] }).eq('id', currentTranscriptId);
+          if (!currentParticipants.includes(name)) {
+            await supabase.from('meeting_transcripts').update({ participants: [...currentParticipants, name] }).eq('id', currentTranscriptId);
           }
-        } catch (error) {
-          console.error('Error updating participants:', error);
-        }
+        } catch {}
       }
     });
 
     externalApi.addListener('participantLeft', async (event: any) => {
-      await logEvent('leave', event.id, event.displayName || 'Unknown');
+      const participant = participantsRef.current.get(event.id);
+      if (participant) {
+        const durationSec = Math.round((Date.now() - participant.joinTime) / 1000);
+        console.log(`${participant.name} ayrıldı. Süre: ${durationSec} sn`);
+        participantsRef.current.delete(event.id);
+      }
     });
 
     externalApi.addListener('recordingStatusChanged', async (event: any) => {
@@ -383,10 +477,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       await logEvent(event.on ? 'recording_start' : 'recording_stop', 'system', displayName);
     });
 
+    // Jitsi native transcription events (if available)
     externalApi.addListener('transcriptionChunkReceived', (event: any) => {
       if (event.text) {
         const newEntry: TranscriptEntry = {
-          id: Date.now().toString(),
+          id: `jitsi-${Date.now()}`,
           speaker: event.participant?.name || displayName,
           text: event.text,
           timestamp: new Date()
@@ -397,6 +492,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
     externalApi.addListener('readyToClose', async () => {
       await finalizeTranscript();
+      stopSpeechRecognition();
       if (onClose) onClose();
     });
   };
@@ -404,7 +500,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   return (
     <div className="relative w-full space-y-4">
       {/* Timer Bar */}
-      <div className="flex items-center justify-between p-3 bg-card/80 backdrop-blur-sm border border-border rounded-xl">
+      <div className="flex items-center justify-between p-3 bg-card/80 backdrop-blur-sm border border-border rounded-xl flex-wrap gap-2">
         <div className="flex items-center gap-4">
           <Badge variant={isRecording ? "destructive" : "secondary"} className="gap-1">
             {isRecording && <CircleDot className="h-3 w-3 animate-pulse" />}
@@ -414,7 +510,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             {formatDuration(meetingDuration)}
           </span>
           {durationLimitMinutes && remainingSeconds !== null && (
-            <Badge 
+            <Badge
               variant={remainingMinutes! <= 5 ? "destructive" : remainingMinutes! <= 10 ? "outline" : "secondary"}
               className="gap-1"
             >
@@ -423,19 +519,25 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             </Badge>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {userRole === 'lawyer' && (
-            <Button
-              variant={isRecording ? "destructive" : "outline"}
-              size="sm"
-              onClick={handleRecordClick}
-            >
+            <Button variant={isRecording ? "destructive" : "outline"} size="sm" onClick={handleRecordClick}>
               <CircleDot className="h-4 w-4 mr-1" />
               {isRecording ? "Kaydı Durdur" : "Kaydet"}
             </Button>
           )}
+          {/* Speech-to-Text Toggle */}
+          <Button
+            variant={isTranscribing ? "default" : "outline"}
+            size="sm"
+            onClick={handleTranscriptToggle}
+            className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : ""}
+          >
+            {isTranscribing ? <Mic className="h-4 w-4 mr-1 animate-pulse" /> : <MicOff className="h-4 w-4 mr-1" />}
+            {isTranscribing ? "Transkript Aktif" : "Transkript Başlat"}
+          </Button>
           <Button variant={showTranscript ? "default" : "outline"} size="sm" onClick={() => setShowTranscript(!showTranscript)}>
-            <FileText className="h-4 w-4 mr-1" /> Transkript
+            <FileText className="h-4 w-4 mr-1" /> Metin
           </Button>
           <Button variant={showPastTranscripts ? "default" : "outline"} size="sm" onClick={() => setShowPastTranscripts(!showPastTranscripts)}>
             <History className="h-4 w-4 mr-1" /> Geçmiş
@@ -453,14 +555,26 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       {showTranscript && (
         <Card className="border-border bg-card/80 backdrop-blur-sm">
           <CardContent className="p-4">
-            <h4 className="font-semibold mb-2 text-foreground">Canlı Transkript</h4>
+            <h4 className="font-semibold mb-2 text-foreground flex items-center gap-2">
+              Canlı Transkript
+              {isTranscribing && (
+                <Badge variant="outline" className="text-green-600 border-green-600/30 gap-1 text-[10px]">
+                  <Mic className="h-2.5 w-2.5 animate-pulse" /> Dinleniyor
+                </Badge>
+              )}
+            </h4>
             <ScrollArea className="h-32">
               {transcripts.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Transkript kaydı için konuşmaya başlayın...</p>
+                <p className="text-sm text-muted-foreground">
+                  {isTranscribing ? "Konuşmaya başlayın, metin burada görünecek..." : "Transkript başlatmak için yukarıdaki butonu kullanın."}
+                </p>
               ) : (
                 <div className="space-y-2">
                   {transcripts.map((t) => (
                     <div key={t.id} className="text-sm">
+                      <span className="text-xs text-muted-foreground mr-1">
+                        [{t.timestamp.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}]
+                      </span>
                       <span className="font-medium text-foreground">{t.speaker}:</span>{" "}
                       <span className="text-muted-foreground">{t.text}</span>
                     </div>
@@ -502,7 +616,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         </Card>
       )}
 
-      {/* Jitsi Meeting - React SDK */}
+      {/* Jitsi Meeting */}
       <div className="w-full rounded-xl overflow-hidden border border-border" style={{ minHeight: 500 }}>
         <JitsiMeeting
           domain="meet.jit.si"
@@ -554,7 +668,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         />
       </div>
 
-      {/* Recording Confirmation Dialog (Lawyer Only) */}
+      {/* Recording Confirmation Dialog */}
       <AlertDialog open={showRecordConfirm} onOpenChange={setShowRecordConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -564,13 +678,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3">
-                <p>
-                  Görüşmeyi kaydetmeye başlamak istediğinize emin misiniz?
-                </p>
+                <p>Görüşmeyi kaydetmeye başlamak istediğinize emin misiniz?</p>
                 <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm">
                   <p className="font-medium text-foreground mb-1">KVKK Uyarısı</p>
                   <p className="text-muted-foreground text-xs">
-                    Müvekkile kayıt başlatıldığına dair bildirim gönderilecektir. 
+                    Müvekkile kayıt başlatıldığına dair bildirim gönderilecektir.
                     Kayıtların saklanması ve hukuka uygun kullanılması sorumluluğu size aittir.
                   </p>
                 </div>
@@ -587,6 +699,44 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             <AlertDialogAction onClick={confirmStartRecording} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               <CircleDot className="h-4 w-4 mr-2" />
               Kaydı Başlat
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Transcript Consent Dialog */}
+      <AlertDialog open={showTranscriptConsent} onOpenChange={setShowTranscriptConsent}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Mic className="h-5 w-5 text-primary" />
+              Konuşma Tanıma İzni
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3">
+                <p>
+                  Görüşme sırasında konuşmaların <strong className="text-foreground">otomatik olarak metne dönüştürülmesini</strong> başlatmak üzeresiniz.
+                </p>
+                <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg text-sm">
+                  <p className="font-medium text-foreground mb-1">KVKK Bilgilendirmesi</p>
+                  <p className="text-muted-foreground text-xs">
+                    Transkript verileri yalnızca bu görüşme kapsamında kaydedilecek ve tarafınızca erişilebilir olacaktır.
+                    Her iki tarafın da onayı ile bu özellik kullanılmaktadır.
+                  </p>
+                </div>
+                <ul className="text-sm text-muted-foreground list-disc pl-4 space-y-1">
+                  <li>Tarayıcınızın mikrofon erişimine izin vermeniz gerekecek</li>
+                  <li>Konuşmalar gerçek zamanlı olarak metne dönüştürülecek</li>
+                  <li>Transkript görüşme sonunda kaydedilecek</li>
+                </ul>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmTranscriptConsent}>
+              <Mic className="h-4 w-4 mr-2" />
+              Onaylıyorum, Başlat
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
