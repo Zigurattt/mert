@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { JitsiMeeting } from '@jitsi/react-sdk';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, FileText, Download, History, ChevronDown, ChevronUp, FileDown, CircleDot, AlertTriangle, Mic, MicOff } from 'lucide-react';
+import { Loader2, FileText, Download, History, ChevronDown, ChevronUp, FileDown, CircleDot, AlertTriangle, Mic, MicOff, Users, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +21,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ParticipantHeatmap, type ParticipantEvent } from '@/components/meeting/ParticipantHeatmap';
+import { TranscriptComplianceCheck } from '@/components/meeting/TranscriptComplianceCheck';
 
 interface JitsiMeetProps {
   appointmentId: string;
@@ -73,6 +75,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
   // Participant tracking
   const participantsRef = useRef<Map<string, TrackedParticipant>>(new Map());
+  const [participantEvents, setParticipantEvents] = useState<ParticipantEvent[]>([]);
+  const [showHeatmap, setShowHeatmap] = useState(false);
+  const [showCompliance, setShowCompliance] = useState(false);
+  const meetingStartTimeMs = useRef<number>(Date.now());
 
   // Web Speech API transcription
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -203,7 +209,40 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         ended_at: new Date().toISOString(),
         duration_seconds: meetingDuration
       }).eq('id', currentTranscriptId);
-      toast({ title: "Transkript Kaydedildi", description: "Görüşme transkripti veritabanına kaydedildi." });
+
+      // Auto-export PDF if transcripts exist
+      if (transcripts.length > 0) {
+        try {
+          const filename = `gorusme_transkript_${roomName}_${new Date().toISOString().split('T')[0]}`;
+          const doc = new jsPDF();
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const margin = 20;
+          const maxWidth = pageWidth - margin * 2;
+          let yPos = 20;
+          doc.setFontSize(16);
+          doc.text('Görüşme Transkripti', margin, yPos); yPos += 10;
+          doc.setFontSize(10);
+          doc.text(`Tarih: ${new Date().toLocaleDateString('tr-TR')}`, margin, yPos); yPos += 7;
+          doc.text(`Oda: ${roomName}`, margin, yPos); yPos += 7;
+          doc.text(`Süre: ${formatDuration(meetingDuration)}`, margin, yPos); yPos += 12;
+          doc.setFontSize(10);
+          transcripts.forEach((entry) => {
+            const timeStr = entry.timestamp.toLocaleTimeString('tr-TR');
+            const text = `[${timeStr}] ${entry.speaker}: ${entry.text}`;
+            const lines = doc.splitTextToSize(text, maxWidth);
+            lines.forEach((line: string) => {
+              if (yPos > doc.internal.pageSize.getHeight() - 20) { doc.addPage(); yPos = 20; }
+              doc.text(line, margin, yPos); yPos += 7;
+            });
+            yPos += 3;
+          });
+          doc.save(`${filename}.pdf`);
+        } catch (pdfErr) {
+          console.error('Auto PDF export failed:', pdfErr);
+        }
+      }
+
+      toast({ title: "Görüşme Tamamlandı", description: "Transkript kaydedildi ve PDF olarak indirildi." });
     } catch (error) {
       console.error('Error finalizing transcript:', error);
     }
@@ -429,18 +468,25 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     }, 30000);
 
     // ─── Participant Tracking ────────────────────────────────
+    meetingStartTimeMs.current = Date.now();
+
     externalApi.addListener('videoConferenceJoined', async (event: any) => {
       if (!sessionLoggedRef.current) {
         sessionLoggedRef.current = true;
         await logEvent('join', event.id, displayName);
       }
       participantsRef.current.set(event.id, { id: event.id, name: displayName, joinTime: Date.now() });
+      setParticipantEvents(prev => [...prev, { id: event.id, name: displayName, joinTime: Date.now() }]);
       toast({ title: "Görüşme Başladı", description: "Video görüşmesine katıldınız." });
     });
 
     externalApi.addListener('videoConferenceLeft', async () => {
       const self = Array.from(participantsRef.current.values()).find(p => p.name === displayName);
       const durationSec = self ? Math.round((Date.now() - self.joinTime) / 1000) : meetingDuration;
+      // Update heatmap
+      setParticipantEvents(prev => prev.map(ev =>
+        ev.name === displayName && !ev.leaveTime ? { ...ev, leaveTime: Date.now() } : ev
+      ));
       await logEvent('leave', 'self', displayName, durationSec);
       await finalizeTranscript();
       stopSpeechRecognition();
@@ -450,8 +496,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     externalApi.addListener('participantJoined', async (event: any) => {
       const name = event.displayName || 'Unknown';
       participantsRef.current.set(event.id, { id: event.id, name, joinTime: Date.now() });
+      setParticipantEvents(prev => [...prev, { id: event.id, name, joinTime: Date.now() }]);
 
-      // Update transcript participants
       if (currentTranscriptId && name !== 'Unknown') {
         try {
           const { data } = await supabase.from('meeting_transcripts').select('participants').eq('id', currentTranscriptId).single();
@@ -466,8 +512,9 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     externalApi.addListener('participantLeft', async (event: any) => {
       const participant = participantsRef.current.get(event.id);
       if (participant) {
-        const durationSec = Math.round((Date.now() - participant.joinTime) / 1000);
-        console.log(`${participant.name} ayrıldı. Süre: ${durationSec} sn`);
+        setParticipantEvents(prev => prev.map(ev =>
+          ev.id === event.id && !ev.leaveTime ? { ...ev, leaveTime: Date.now() } : ev
+        ));
         participantsRef.current.delete(event.id);
       }
     });
@@ -542,6 +589,12 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           <Button variant={showPastTranscripts ? "default" : "outline"} size="sm" onClick={() => setShowPastTranscripts(!showPastTranscripts)}>
             <History className="h-4 w-4 mr-1" /> Geçmiş
           </Button>
+          <Button variant={showHeatmap ? "default" : "outline"} size="sm" onClick={() => setShowHeatmap(!showHeatmap)}>
+            <Users className="h-4 w-4 mr-1" /> Katılım
+          </Button>
+          <Button variant={showCompliance ? "default" : "outline"} size="sm" onClick={() => setShowCompliance(!showCompliance)}>
+            <ShieldCheck className="h-4 w-4 mr-1" /> Uyum
+          </Button>
           <Button variant="outline" size="sm" onClick={() => downloadTranscript(transcripts, undefined, 'txt')} disabled={transcripts.length === 0}>
             <Download className="h-4 w-4 mr-1" /> TXT
           </Button>
@@ -614,6 +667,20 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             )}
           </CardContent>
         </Card>
+      )}
+
+      {/* Participant Heatmap */}
+      {showHeatmap && (
+        <ParticipantHeatmap
+          events={participantEvents}
+          meetingStartTime={meetingStartTimeMs.current}
+          meetingDuration={meetingDuration}
+        />
+      )}
+
+      {/* Compliance Check */}
+      {showCompliance && (
+        <TranscriptComplianceCheck transcripts={transcripts} />
       )}
 
       {/* Jitsi Meeting */}
