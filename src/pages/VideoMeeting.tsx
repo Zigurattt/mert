@@ -135,10 +135,7 @@ const VideoMeeting = () => {
   };
 
   const handleClose = () => {
-    // Redirect back to the same meeting page instead of navigating away
-    // This prevents the Jitsi 8x8 promotion page and allows re-joining
-    setShowMeeting(false);
-    setShowAccessPopup(true);
+    navigate(-1);
   };
 
   const addNote = () => {

@@ -844,144 +844,17 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     // ─── Participant Tracking ────────────────────────────────
     meetingStartTimeMs.current = Date.now();
 
-    // Track if user actually joined the conference
-    const conferenceJoinedRef = { current: false };
-
     externalApi.addListener('videoConferenceJoined', async (event: any) => {
-      conferenceJoinedRef.current = true;
       if (!sessionLoggedRef.current) {
         sessionLoggedRef.current = true;
         await logEvent('join', event.id, displayName);
       }
       participantsRef.current.set(event.id, { id: event.id, name: displayName, joinTime: Date.now() });
       setParticipantEvents(prev => [...prev, { id: event.id, name: displayName, joinTime: Date.now() }]);
-      toast({ title: "Görüşme Başladı", description: "Video görüşmesine katıldınız. Transkript otomatik olarak başlatılıyor." });
-
-      // Auto-start transcript (skip consent dialog, auto-approve)
-      setTimeout(() => {
-        if (!recognitionRef.current) {
-          console.log('[Transcript] Auto-starting transcript...');
-          setupRealtimeTranscript();
-          const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-          if (!SpeechRecognition) {
-            console.error('[Transcript] SpeechRecognition API not available in this browser');
-            toast({ variant: "destructive", title: "Desteklenmiyor", description: "Tarayıcınız konuşma tanıma özelliğini desteklemiyor. Chrome kullanmanız önerilir." });
-            return;
-          }
-          console.log('[Transcript] SpeechRecognition API found, creating instance...');
-          
-          // Request a separate mic stream for Speech API to ensure it works alongside Jitsi
-          navigator.mediaDevices.getUserMedia({ audio: true }).then((micStream) => {
-            console.log('[Transcript] Got separate mic stream for Speech API');
-            
-            const recognition = new SpeechRecognition();
-            recognition.continuous = true;
-            recognition.interimResults = true;
-            recognition.lang = 'tr-TR';
-            
-            let resultCount = 0;
-            recognition.onresult = (evt: any) => {
-              for (let i = evt.resultIndex; i < evt.results.length; i++) {
-                if (evt.results[i].isFinal) {
-                  const text = evt.results[i][0].transcript.trim();
-                  resultCount++;
-                  console.log(`[Transcript] Final result #${resultCount}: "${text}"`);
-                  if (text) {
-                    const entry: TranscriptEntry = {
-                      id: `stt-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-                      speaker: displayName,
-                      text,
-                      timestamp: new Date()
-                    };
-                    processedEntryIds.current.add(entry.id);
-                    setTranscripts(prev => [...prev, entry]);
-                    broadcastTranscriptEntry(entry);
-                  }
-                }
-              }
-            };
-            recognition.onerror = (evt: any) => {
-              console.error('[Transcript] Speech recognition error:', evt.error);
-              // If not-allowed, the mic is blocked - retry after a delay
-              if (evt.error === 'not-allowed' || evt.error === 'audio-capture') {
-                console.log('[Transcript] Mic access issue, retrying in 3s...');
-                setTimeout(() => {
-                  if (recognitionRef.current) {
-                    try { recognitionRef.current.start(); } catch (e) { console.error('[Transcript] Retry start failed:', e); }
-                  }
-                }, 3000);
-              }
-            };
-            recognition.onstart = () => {
-              console.log('[Transcript] Speech recognition STARTED successfully');
-            };
-            recognition.onend = () => {
-              console.log('[Transcript] Speech recognition ended, auto-restarting...');
-              if (recognitionRef.current) {
-                try { recognitionRef.current.start(); } catch (e) { console.error('[Transcript] Auto-restart failed:', e); }
-              }
-            };
-            recognitionRef.current = recognition;
-            recognition.start();
-            setIsTranscribing(true);
-            setShowTranscript(true);
-
-            // Add system entry
-            const activeNames = Array.from(participantsRef.current.values()).map(p => p.name);
-            const sysEntry: TranscriptEntry = {
-              id: `sys-start-${Date.now()}`,
-              speaker: '📋 Sistem',
-              text: `Transkript otomatik başlatıldı. Aktif katılımcılar: ${activeNames.join(', ') || displayName}`,
-              timestamp: new Date()
-            };
-            processedEntryIds.current.add(sysEntry.id);
-            setTranscripts(prev => [...prev, sysEntry]);
-            broadcastTranscriptEntry(sysEntry);
-          }).catch((micErr) => {
-            console.error('[Transcript] Could not get mic stream:', micErr);
-            // Try without separate stream anyway
-            const recognition = new SpeechRecognition();
-            recognition.continuous = true;
-            recognition.interimResults = true;
-            recognition.lang = 'tr-TR';
-            recognition.onresult = (evt: any) => {
-              for (let i = evt.resultIndex; i < evt.results.length; i++) {
-                if (evt.results[i].isFinal) {
-                  const text = evt.results[i][0].transcript.trim();
-                  if (text) {
-                    const entry: TranscriptEntry = {
-                      id: `stt-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-                      speaker: displayName,
-                      text,
-                      timestamp: new Date()
-                    };
-                    processedEntryIds.current.add(entry.id);
-                    setTranscripts(prev => [...prev, entry]);
-                    broadcastTranscriptEntry(entry);
-                  }
-                }
-              }
-            };
-            recognition.onerror = (evt: any) => console.error('[Transcript] Fallback error:', evt.error);
-            recognition.onend = () => {
-              if (recognitionRef.current) {
-                try { recognitionRef.current.start(); } catch {}
-              }
-            };
-            recognitionRef.current = recognition;
-            recognition.start();
-            setIsTranscribing(true);
-            setShowTranscript(true);
-          });
-        } else {
-          console.log('[Transcript] Recognition already active, skipping auto-start');
-        }
-      }, 3000); // 3s delay to let Jitsi fully initialize and mic settle
+      toast({ title: "Görüşme Başladı", description: "Video görüşmesine katıldınız." });
     });
 
     externalApi.addListener('videoConferenceLeft', async () => {
-      // Ignore if user never actually joined the conference (e.g. during auth/host flow)
-      if (!conferenceJoinedRef.current) return;
       const self = Array.from(participantsRef.current.values()).find(p => p.name === displayName);
       const durationSec = self ? Math.round((Date.now() - self.joinTime) / 1000) : meetingDuration;
       setParticipantEvents(prev => prev.map(ev =>
@@ -1071,7 +944,6 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     });
 
     externalApi.addListener('readyToClose', async () => {
-      if (!conferenceJoinedRef.current) return;
       await finalizeTranscript();
       stopSpeechRecognition();
       if (onClose) onClose();
@@ -1122,11 +994,16 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             {isRecording ? <Square className="h-4 w-4 mr-1" /> : <Video className="h-4 w-4 mr-1" />}
             {isRecording ? "Kaydı Durdur" : "Kaydet"}
           </Button>
-          {/* Transcript Status (auto-started, cannot be stopped) */}
-          <Badge variant="outline" className="border-green-600/30 text-green-600 gap-1 py-1.5 px-3">
-            <Mic className="h-3.5 w-3.5 animate-pulse" />
-            Transkript Aktif
-          </Badge>
+          {/* Speech-to-Text Toggle */}
+          <Button
+            variant={isTranscribing ? "default" : "outline"}
+            size="sm"
+            onClick={handleTranscriptToggle}
+            className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : !otherParticipantInRoom ? "opacity-60" : ""}
+          >
+            {isTranscribing ? <Mic className="h-4 w-4 mr-1 animate-pulse" /> : <MicOff className="h-4 w-4 mr-1" />}
+            {isTranscribing ? "Transkript Aktif" : otherParticipantInRoom ? "Transkript Başlat" : "Katılımcı Bekleniyor"}
+          </Button>
           <Button variant={showTranscript ? "default" : "outline"} size="sm" onClick={() => setShowTranscript(!showTranscript)}>
             <FileText className="h-4 w-4 mr-1" /> Metin
           </Button>

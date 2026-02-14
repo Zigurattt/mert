@@ -68,8 +68,8 @@ serve(async (req) => {
     }
 
     const start = parseISOOrThrow(startAt);
-    // open_at = start_at - 30 dakika
-    const openAt = new Date(start.getTime() - 30 * 60 * 1000);
+    // open_at = start_at - 3 dakika
+    const openAt = new Date(start.getTime() - 3 * 60 * 1000);
 
     const roomId = generateRoomId(lawyerName);
     const joinUrl = buildJitsiUrl(roomId);

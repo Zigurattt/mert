@@ -40,10 +40,9 @@ serve(async (req) => {
 
     if (mErr || !meeting) throw new Error(mErr?.message ?? "Meeting not found");
 
-    // 2) Check 30 minute gate (before) and 5 minute buffer (after)
+    // 2) Check 3 minute gate
     const now = Date.now();
     const openAtMs = new Date(meeting.open_at).getTime();
-    const startAtMs = new Date(meeting.start_at).getTime();
     
     if (now < openAtMs) {
       const remainingMs = openAtMs - now;
@@ -55,17 +54,6 @@ serve(async (req) => {
         startAt: meeting.start_at,
         remainingMinutes,
         message: `Toplantı linki ${remainingMinutes} dakika sonra aktif olacak.`
-      }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    // Check if meeting time has passed (start_at + duration + 5 min buffer)
-    // Default duration: 60 minutes if not specified
-    const durationMs = 60 * 60 * 1000; // 1 hour default
-    const endTimeWithBuffer = startAtMs + durationMs + (5 * 60 * 1000);
-    if (now > endTimeWithBuffer && meeting.status !== "active") {
-      return new Response(JSON.stringify({
-        error: "MEETING_EXPIRED",
-        message: "Toplantı süresi sona ermiştir."
       }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
