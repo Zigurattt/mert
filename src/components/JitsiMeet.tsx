@@ -851,7 +851,64 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       }
       participantsRef.current.set(event.id, { id: event.id, name: displayName, joinTime: Date.now() });
       setParticipantEvents(prev => [...prev, { id: event.id, name: displayName, joinTime: Date.now() }]);
-      toast({ title: "Görüşme Başladı", description: "Video görüşmesine katıldınız." });
+      toast({ title: "Görüşme Başladı", description: "Video görüşmesine katıldınız. Transkript otomatik olarak başlatılıyor." });
+
+      // Auto-start transcript (skip consent dialog, auto-approve)
+      setTimeout(() => {
+        if (!recognitionRef.current) {
+          setupRealtimeTranscript();
+          const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+          if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'tr-TR';
+            recognition.onresult = (evt: any) => {
+              for (let i = evt.resultIndex; i < evt.results.length; i++) {
+                if (evt.results[i].isFinal) {
+                  const text = evt.results[i][0].transcript.trim();
+                  if (text) {
+                    const entry: TranscriptEntry = {
+                      id: `stt-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+                      speaker: displayName,
+                      text,
+                      timestamp: new Date()
+                    };
+                    processedEntryIds.current.add(entry.id);
+                    setTranscripts(prev => [...prev, entry]);
+                    broadcastTranscriptEntry(entry);
+                  }
+                }
+              }
+            };
+            recognition.onerror = (evt: any) => {
+              console.error('Speech recognition error:', evt.error);
+            };
+            recognition.onend = () => {
+              // Auto-restart — never stop until meeting ends
+              if (recognitionRef.current) {
+                try { recognitionRef.current.start(); } catch {}
+              }
+            };
+            recognitionRef.current = recognition;
+            recognition.start();
+            setIsTranscribing(true);
+            setShowTranscript(true);
+
+            // Add system entry
+            const activeNames = Array.from(participantsRef.current.values()).map(p => p.name);
+            const sysEntry: TranscriptEntry = {
+              id: `sys-start-${Date.now()}`,
+              speaker: '📋 Sistem',
+              text: `Transkript otomatik başlatıldı. Aktif katılımcılar: ${activeNames.join(', ') || displayName}`,
+              timestamp: new Date()
+            };
+            processedEntryIds.current.add(sysEntry.id);
+            setTranscripts(prev => [...prev, sysEntry]);
+            broadcastTranscriptEntry(sysEntry);
+          }
+        }
+      }, 2000); // 2s delay to let Jitsi fully initialize
     });
 
     externalApi.addListener('videoConferenceLeft', async () => {
@@ -994,16 +1051,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             {isRecording ? <Square className="h-4 w-4 mr-1" /> : <Video className="h-4 w-4 mr-1" />}
             {isRecording ? "Kaydı Durdur" : "Kaydet"}
           </Button>
-          {/* Speech-to-Text Toggle */}
-          <Button
-            variant={isTranscribing ? "default" : "outline"}
-            size="sm"
-            onClick={handleTranscriptToggle}
-            className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : !otherParticipantInRoom ? "opacity-60" : ""}
-          >
-            {isTranscribing ? <Mic className="h-4 w-4 mr-1 animate-pulse" /> : <MicOff className="h-4 w-4 mr-1" />}
-            {isTranscribing ? "Transkript Aktif" : otherParticipantInRoom ? "Transkript Başlat" : "Katılımcı Bekleniyor"}
-          </Button>
+          {/* Transcript Status (auto-started, cannot be stopped) */}
+          <Badge variant="outline" className="border-green-600/30 text-green-600 gap-1 py-1.5 px-3">
+            <Mic className="h-3.5 w-3.5 animate-pulse" />
+            Transkript Aktif
+          </Badge>
           <Button variant={showTranscript ? "default" : "outline"} size="sm" onClick={() => setShowTranscript(!showTranscript)}>
             <FileText className="h-4 w-4 mr-1" /> Metin
           </Button>
