@@ -844,7 +844,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     // ─── Participant Tracking ────────────────────────────────
     meetingStartTimeMs.current = Date.now();
 
+    // Track if user actually joined the conference
+    const conferenceJoinedRef = { current: false };
+
     externalApi.addListener('videoConferenceJoined', async (event: any) => {
+      conferenceJoinedRef.current = true;
       if (!sessionLoggedRef.current) {
         sessionLoggedRef.current = true;
         await logEvent('join', event.id, displayName);
@@ -912,6 +916,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     });
 
     externalApi.addListener('videoConferenceLeft', async () => {
+      // Ignore if user never actually joined the conference (e.g. during auth/host flow)
+      if (!conferenceJoinedRef.current) return;
       const self = Array.from(participantsRef.current.values()).find(p => p.name === displayName);
       const durationSec = self ? Math.round((Date.now() - self.joinTime) / 1000) : meetingDuration;
       setParticipantEvents(prev => prev.map(ev =>
@@ -1001,6 +1007,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     });
 
     externalApi.addListener('readyToClose', async () => {
+      if (!conferenceJoinedRef.current) return;
       await finalizeTranscript();
       stopSpeechRecognition();
       if (onClose) onClose();
