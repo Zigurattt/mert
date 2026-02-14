@@ -704,12 +704,6 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   }, []);
 
   const startSpeechRecognition = useCallback(() => {
-    // Check if other participant is in the room
-    if (!otherParticipantInRoom) {
-      toast({ variant: "destructive", title: "Katılımcı Bekleniyor", description: "Transkript başlatmak için diğer katılımcının toplantıya katılması gerekiyor." });
-      return;
-    }
-
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ variant: "destructive", title: "Desteklenmiyor", description: "Tarayıcınız konuşma tanıma özelliğini desteklemiyor." });
@@ -761,8 +755,21 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     recognition.start();
     setIsTranscribing(true);
     setShowTranscript(true);
+
+    // Add system entry showing who is currently active
+    const activeParticipants = Array.from(participantsRef.current.values()).map(p => p.name);
+    const systemEntry: TranscriptEntry = {
+      id: `sys-start-${Date.now()}`,
+      speaker: '📋 Sistem',
+      text: `Transkript başlatıldı. Aktif katılımcılar: ${activeParticipants.length > 0 ? activeParticipants.join(', ') : displayName}`,
+      timestamp: new Date()
+    };
+    processedEntryIds.current.add(systemEntry.id);
+    setTranscripts(prev => [...prev, systemEntry]);
+    broadcastTranscriptEntry(systemEntry);
+
     toast({ title: "Transkript Başlatıldı", description: "Konuşmanız metne dönüştürülüyor. Karşı tarafın konuşmaları da canlı olarak aktarılacak." });
-  }, [displayName, isTranscribing, toast, otherParticipantInRoom, setupRealtimeTranscript, broadcastTranscriptEntry]);
+  }, [displayName, isTranscribing, toast, setupRealtimeTranscript, broadcastTranscriptEntry]);
 
   const stopSpeechRecognition = useCallback(() => {
     if (recognitionRef.current) {
@@ -778,10 +785,6 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     if (isTranscribing) {
       stopSpeechRecognition();
     } else {
-      if (!otherParticipantInRoom) {
-        toast({ variant: "destructive", title: "Katılımcı Yok", description: "Transkripti başlatmak için diğer katılımcının toplantıda olması gerekiyor." });
-        return;
-      }
       setShowTranscriptConsent(true);
     }
   };
@@ -882,16 +885,42 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
           }
         } catch {}
       }
+
+      // Add join entry to transcript if transcribing
+      if (isTranscribing && name !== 'Unknown') {
+        const joinEntry: TranscriptEntry = {
+          id: `sys-join-${Date.now()}-${event.id}`,
+          speaker: '📋 Sistem',
+          text: `${name} görüşmeye katıldı. (${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`,
+          timestamp: new Date()
+        };
+        processedEntryIds.current.add(joinEntry.id);
+        setTranscripts(prev => [...prev, joinEntry]);
+        broadcastTranscriptEntry(joinEntry);
+      }
     });
 
     externalApi.addListener('participantLeft', async (event: any) => {
       const participant = participantsRef.current.get(event.id);
       if (participant) {
+        // Add leave entry to transcript if transcribing
+        if (isTranscribing) {
+          const dur = Math.round((Date.now() - participant.joinTime) / 1000);
+          const leaveEntry: TranscriptEntry = {
+            id: `sys-leave-${Date.now()}-${event.id}`,
+            speaker: '📋 Sistem',
+            text: `${participant.name} görüşmeden ayrıldı. (Katılım süresi: ${formatDuration(dur)})`,
+            timestamp: new Date()
+          };
+          processedEntryIds.current.add(leaveEntry.id);
+          setTranscripts(prev => [...prev, leaveEntry]);
+          broadcastTranscriptEntry(leaveEntry);
+        }
+
         setParticipantEvents(prev => prev.map(ev =>
           ev.id === event.id && !ev.leaveTime ? { ...ev, leaveTime: Date.now() } : ev
         ));
         participantsRef.current.delete(event.id);
-        // Check if any other participant remains
         setOtherParticipantInRoom(participantsRef.current.size > 0);
       }
     });
