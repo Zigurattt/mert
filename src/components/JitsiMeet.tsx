@@ -860,9 +860,86 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       // Auto-start transcript (skip consent dialog, auto-approve)
       setTimeout(() => {
         if (!recognitionRef.current) {
+          console.log('[Transcript] Auto-starting transcript...');
           setupRealtimeTranscript();
           const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-          if (SpeechRecognition) {
+          if (!SpeechRecognition) {
+            console.error('[Transcript] SpeechRecognition API not available in this browser');
+            toast({ variant: "destructive", title: "Desteklenmiyor", description: "Tarayıcınız konuşma tanıma özelliğini desteklemiyor. Chrome kullanmanız önerilir." });
+            return;
+          }
+          console.log('[Transcript] SpeechRecognition API found, creating instance...');
+          
+          // Request a separate mic stream for Speech API to ensure it works alongside Jitsi
+          navigator.mediaDevices.getUserMedia({ audio: true }).then((micStream) => {
+            console.log('[Transcript] Got separate mic stream for Speech API');
+            
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'tr-TR';
+            
+            let resultCount = 0;
+            recognition.onresult = (evt: any) => {
+              for (let i = evt.resultIndex; i < evt.results.length; i++) {
+                if (evt.results[i].isFinal) {
+                  const text = evt.results[i][0].transcript.trim();
+                  resultCount++;
+                  console.log(`[Transcript] Final result #${resultCount}: "${text}"`);
+                  if (text) {
+                    const entry: TranscriptEntry = {
+                      id: `stt-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+                      speaker: displayName,
+                      text,
+                      timestamp: new Date()
+                    };
+                    processedEntryIds.current.add(entry.id);
+                    setTranscripts(prev => [...prev, entry]);
+                    broadcastTranscriptEntry(entry);
+                  }
+                }
+              }
+            };
+            recognition.onerror = (evt: any) => {
+              console.error('[Transcript] Speech recognition error:', evt.error);
+              // If not-allowed, the mic is blocked - retry after a delay
+              if (evt.error === 'not-allowed' || evt.error === 'audio-capture') {
+                console.log('[Transcript] Mic access issue, retrying in 3s...');
+                setTimeout(() => {
+                  if (recognitionRef.current) {
+                    try { recognitionRef.current.start(); } catch (e) { console.error('[Transcript] Retry start failed:', e); }
+                  }
+                }, 3000);
+              }
+            };
+            recognition.onstart = () => {
+              console.log('[Transcript] Speech recognition STARTED successfully');
+            };
+            recognition.onend = () => {
+              console.log('[Transcript] Speech recognition ended, auto-restarting...');
+              if (recognitionRef.current) {
+                try { recognitionRef.current.start(); } catch (e) { console.error('[Transcript] Auto-restart failed:', e); }
+              }
+            };
+            recognitionRef.current = recognition;
+            recognition.start();
+            setIsTranscribing(true);
+            setShowTranscript(true);
+
+            // Add system entry
+            const activeNames = Array.from(participantsRef.current.values()).map(p => p.name);
+            const sysEntry: TranscriptEntry = {
+              id: `sys-start-${Date.now()}`,
+              speaker: '📋 Sistem',
+              text: `Transkript otomatik başlatıldı. Aktif katılımcılar: ${activeNames.join(', ') || displayName}`,
+              timestamp: new Date()
+            };
+            processedEntryIds.current.add(sysEntry.id);
+            setTranscripts(prev => [...prev, sysEntry]);
+            broadcastTranscriptEntry(sysEntry);
+          }).catch((micErr) => {
+            console.error('[Transcript] Could not get mic stream:', micErr);
+            // Try without separate stream anyway
             const recognition = new SpeechRecognition();
             recognition.continuous = true;
             recognition.interimResults = true;
@@ -885,11 +962,8 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
                 }
               }
             };
-            recognition.onerror = (evt: any) => {
-              console.error('Speech recognition error:', evt.error);
-            };
+            recognition.onerror = (evt: any) => console.error('[Transcript] Fallback error:', evt.error);
             recognition.onend = () => {
-              // Auto-restart — never stop until meeting ends
               if (recognitionRef.current) {
                 try { recognitionRef.current.start(); } catch {}
               }
@@ -898,21 +972,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             recognition.start();
             setIsTranscribing(true);
             setShowTranscript(true);
-
-            // Add system entry
-            const activeNames = Array.from(participantsRef.current.values()).map(p => p.name);
-            const sysEntry: TranscriptEntry = {
-              id: `sys-start-${Date.now()}`,
-              speaker: '📋 Sistem',
-              text: `Transkript otomatik başlatıldı. Aktif katılımcılar: ${activeNames.join(', ') || displayName}`,
-              timestamp: new Date()
-            };
-            processedEntryIds.current.add(sysEntry.id);
-            setTranscripts(prev => [...prev, sysEntry]);
-            broadcastTranscriptEntry(sysEntry);
-          }
+          });
+        } else {
+          console.log('[Transcript] Recognition already active, skipping auto-start');
         }
-      }, 2000); // 2s delay to let Jitsi fully initialize
+      }, 3000); // 3s delay to let Jitsi fully initialize and mic settle
     });
 
     externalApi.addListener('videoConferenceLeft', async () => {
