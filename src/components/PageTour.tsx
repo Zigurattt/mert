@@ -239,20 +239,40 @@ export const PageTour = ({ pageKey }: PageTourProps) => {
       }}
       styles={{
         options: {
-          primaryColor: "hsl(var(--primary))",
+          primaryColor: "#ffffff",
+          backgroundColor: "#000000",
+          textColor: "#ffffff",
+          arrowColor: "#000000",
+          overlayColor: "rgba(0, 0, 0, 0.7)",
           zIndex: 10000,
         },
         tooltip: {
           borderRadius: 12,
           fontSize: 14,
+          backgroundColor: "#000000",
+          color: "#ffffff",
+          border: "1px solid rgba(255,255,255,0.15)",
         },
         buttonNext: {
           borderRadius: 8,
           padding: "8px 16px",
+          backgroundColor: "#ffffff",
+          color: "#000000",
+          fontWeight: 600,
         },
         buttonBack: {
           borderRadius: 8,
           marginRight: 8,
+          color: "#ffffff",
+        },
+        buttonSkip: {
+          color: "rgba(255,255,255,0.6)",
+        },
+        tooltipTitle: {
+          color: "#ffffff",
+        },
+        tooltipContent: {
+          color: "rgba(255,255,255,0.85)",
         },
       }}
     />
