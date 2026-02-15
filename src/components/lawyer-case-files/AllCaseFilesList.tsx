@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -102,6 +103,20 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
       setLoading(false);
     }
   };
+
+  // Realtime: case files and steps changes
+  useCaseRealtime({
+    table: "lawyer_case_files",
+    filter: `lawyer_id=eq.${lawyerId}`,
+    onChange: fetchAllCaseFiles,
+    enabled: !!lawyerId,
+  });
+
+  useCaseRealtime({
+    table: "case_file_steps",
+    onChange: fetchAllCaseFiles,
+    enabled: !!lawyerId,
+  });
 
   const getStatusBadge = (status: string) => {
     switch (status) {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { supabase } from "@/integrations/supabase/client";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
@@ -102,6 +103,14 @@ export const LawyerAvailabilityManager = () => {
       [dateStr]: data || [],
     });
   };
+
+  // Realtime: lawyer_availability changes
+  useCaseRealtime({
+    table: "lawyer_availability",
+    filter: lawyerId ? `lawyer_id=eq.${lawyerId}` : undefined,
+    onChange: fetchAvailability,
+    enabled: !!lawyerId,
+  });
 
   const handleToggleAvailability = async () => {
     if (!lawyerId) return;

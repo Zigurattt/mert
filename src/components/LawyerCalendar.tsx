@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
@@ -204,6 +205,19 @@ const LawyerCalendar: React.FC = () => {
   useEffect(() => {
     fetchCalendarData();
   }, [fetchCalendarData]);
+
+  // Realtime: appointments and availability changes
+  useCaseRealtime({
+    table: "appointments",
+    onChange: fetchCalendarData,
+    enabled: !!user,
+  });
+
+  useCaseRealtime({
+    table: "lawyer_availability",
+    onChange: fetchCalendarData,
+    enabled: !!user,
+  });
 
   if (loading) {
     return (

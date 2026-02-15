@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -137,6 +138,14 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
   useEffect(() => {
     if (userId) fetchData();
   }, [userId, fetchData]);
+
+  // Realtime: appointments changes
+  useCaseRealtime({
+    table: "appointments",
+    filter: userRole === "lawyer" ? `lawyer_id=eq.${userId}` : `client_id=eq.${userId}`,
+    onChange: fetchData,
+    enabled: !!userId,
+  });
 
   const handleJoinMeeting = (meeting: Meeting) => {
     const params = new URLSearchParams({

@@ -1,4 +1,5 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -155,6 +156,22 @@ const ClientDashboard = () => {
       fetchAppointments();
     }
   }, [clientId]);
+
+  // Realtime: appointments changes for this client
+  useCaseRealtime({
+    table: "appointments",
+    filter: clientId ? `client_id=eq.${clientId}` : undefined,
+    onChange: () => { if (clientId) fetchAppointments(); },
+    enabled: !!clientId,
+  });
+
+  // Realtime: client balance changes
+  useCaseRealtime({
+    table: "client_balances",
+    filter: clientId ? `client_id=eq.${clientId}` : undefined,
+    onChange: () => { if (clientId) fetchClientProfile(); },
+    enabled: !!clientId,
+  });
 
   // Redirect to auth if not logged in
   if (!authLoading && !user) {
