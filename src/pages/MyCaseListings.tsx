@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { 
   FileText, PlusCircle, Calendar, Clock, Users, CheckCircle, 
   XCircle, Eye, ArrowRight, Briefcase, Globe, Scale, Calculator 
@@ -74,12 +75,32 @@ const MyCaseListings = () => {
   const [selectedListing, setSelectedListing] = useState<CaseListing | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [activeTab, setActiveTab] = useState("active");
+  const [clientId, setClientId] = useState<string | null>(null);
+
+  const refetch = useCallback(() => {
+    if (user) fetchMyListings();
+  }, [user]);
 
   useEffect(() => {
     if (user) {
       fetchMyListings();
     }
   }, [user]);
+
+  // Realtime: case_listings changes
+  useCaseRealtime({
+    table: "case_listings",
+    filter: clientId ? `client_id=eq.${clientId}` : undefined,
+    onChange: refetch,
+    enabled: !!clientId,
+  });
+
+  // Realtime: case_applications changes
+  useCaseRealtime({
+    table: "case_applications",
+    onChange: refetch,
+    enabled: !!clientId,
+  });
 
   const fetchMyListings = async () => {
     try {
@@ -94,6 +115,8 @@ const MyCaseListings = () => {
         setLoading(false);
         return;
       }
+
+      setClientId(client.id);
 
       const { data: listingsData, error } = await supabase
         .from('case_listings')

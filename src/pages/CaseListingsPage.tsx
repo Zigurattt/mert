@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import {
   Clock,
   User,
@@ -75,6 +76,26 @@ const CaseListingsPage = () => {
   const [showApplicationModal, setShowApplicationModal] = useState(false);
 
   const specializations = SPECIALIZATION_LIST;
+
+  const refetchListings = useCallback(() => {
+    if (lawyerId) {
+      fetchListings();
+      fetchAppliedCases(lawyerId);
+    }
+  }, [lawyerId]);
+
+  // Realtime subscriptions
+  useCaseRealtime({
+    table: "case_listings",
+    onChange: refetchListings,
+    enabled: isLawyer,
+  });
+
+  useCaseRealtime({
+    table: "case_applications",
+    onChange: refetchListings,
+    enabled: isLawyer,
+  });
 
   useEffect(() => {
     if (user) {
