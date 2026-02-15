@@ -999,14 +999,14 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
               variant={isTranscribing ? "default" : "outline"}
               size="sm"
               onClick={handleTranscriptToggle}
-              className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : "animate-[pulse_3s_ease-in-out_infinite]"}
+              className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : ""}
             >
               {isTranscribing ? <Mic className="h-4 w-4 mr-1 animate-pulse" /> : <MicOff className="h-4 w-4 mr-1" />}
               {isTranscribing ? "Transkript Aktif" : "Transkripti Başlat"}
             </Button>
           </div>
           <Button variant={showTranscript ? "default" : "outline"} size="sm" onClick={() => setShowTranscript(!showTranscript)}>
-            <FileText className="h-4 w-4 mr-1" /> Metin
+            <FileText className="h-4 w-4 mr-1" /> Transkript Metni
           </Button>
           <Button variant={showPastTranscripts ? "default" : "outline"} size="sm" onClick={() => setShowPastTranscripts(!showPastTranscripts)}>
             <History className="h-4 w-4 mr-1" /> Geçmiş
