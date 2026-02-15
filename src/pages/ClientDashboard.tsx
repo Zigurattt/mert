@@ -35,6 +35,8 @@ import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 import { HelpCenter } from "@/components/HelpCenter";
 import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
+import { DashboardTour } from "@/components/DashboardTour";
+import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import("@/components/LocationMapModal"));
@@ -219,15 +221,21 @@ const ClientDashboard = () => {
         return "Bilinmiyor";
     }
   };
+  // Real-time in-app notifications
+  useRealtimeNotifications(clientId, "client");
+
   return <MeshGradientBackground className="min-h-screen">
+      <DashboardTour userType="client" />
       <div className="min-h-screen bg-transparent flex flex-col pt-16 sm:pt-20">
         <Header />
         <div className="flex min-h-screen w-full">
-          <ClientSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+          <div data-tour="client-sidebar">
+            <ClientSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+          </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
         {/* Dashboard Header */}
-        <div className="mb-4 md:mb-8 text-center md:text-left">
+        <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="client-welcome">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">Müvekkil Paneli</h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
             Hoş geldiniz, {mockData.profile.name}
@@ -235,7 +243,7 @@ const ClientDashboard = () => {
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 md:gap-4 mb-4 md:mb-8">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 md:gap-4 mb-4 md:mb-8" data-tour="client-stats">
           <Card className="hover:shadow-md transition-shadow">
             <CardContent className="p-2 sm:p-3 md:p-4">
               <div className="flex items-center gap-2 text-left">
@@ -295,7 +303,7 @@ const ClientDashboard = () => {
 
         {/* Main Dashboard Tabs - Hidden on mobile, using sidebar instead */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
-          <TabsList className="grid w-full grid-cols-10 h-auto flex-wrap">
+          <TabsList className="grid w-full grid-cols-10 h-auto flex-wrap" data-tour="client-tabs">
             <TabsTrigger value="workflow" className="text-xs">Dava İlerleyişi</TabsTrigger>
             <TabsTrigger value="applications" className="text-xs">Başvurular</TabsTrigger>
             <TabsTrigger value="calendar" className="text-xs">Takvim</TabsTrigger>

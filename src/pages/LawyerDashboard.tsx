@@ -42,6 +42,8 @@ import ContractModule from "@/components/legal-tools/ContractModule";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
+import { DashboardTour } from "@/components/DashboardTour";
+import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 
 const LawyerDashboard = () => {
 const { user, loading } = useAuth();
@@ -181,6 +183,9 @@ const { user, loading } = useAuth();
     enabled: !!lawyerData?.id,
   });
 
+  // Real-time in-app notifications
+  useRealtimeNotifications(lawyerData?.id || null, "lawyer");
+
   // Redirect to auth if not logged in - AFTER all hooks
   if (!loading && !user) {
     return <Navigate to="/giris-yap" replace />;
@@ -271,14 +276,17 @@ const { user, loading } = useAuth();
 
   return (
     <MeshGradientBackground className="min-h-screen">
+      <DashboardTour userType="lawyer" />
       <div className="min-h-screen bg-transparent flex flex-col pt-20">
         <Header />
         <div className="flex min-h-screen w-full">
-          <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+          <div data-tour="lawyer-sidebar">
+            <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+          </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
         {/* Dashboard Header */}
-        <div className="mb-4 md:mb-8 text-center md:text-left">
+        <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="lawyer-welcome">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">
             Avukat Paneli
           </h1>
@@ -288,7 +296,7 @@ const { user, loading } = useAuth();
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 md:gap-4 mb-4 md:mb-8">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 md:gap-4 mb-4 md:mb-8" data-tour="lawyer-stats">
           <Card>
             <CardContent className="p-2 sm:p-3 md:p-4">
               <div className="flex items-center gap-2 text-left">
@@ -357,7 +365,9 @@ const { user, loading } = useAuth();
           {activeTab === "overview" && (
             <div className="mt-3 md:mt-6 space-y-3 md:space-y-6">
             {/* Profile Completion Gauge */}
-            <LawyerProfileCompletion lawyerData={lawyerData} servicesCount={servicesCount} />
+            <div data-tour="lawyer-profile-completion">
+              <LawyerProfileCompletion lawyerData={lawyerData} servicesCount={servicesCount} />
+            </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-6">
               {/* Yeni Talepler */}
