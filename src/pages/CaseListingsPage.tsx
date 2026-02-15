@@ -37,6 +37,7 @@ import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import CaseApplicationModal from "@/components/CaseApplicationModal";
+import { PageTour } from "@/components/PageTour";
 
 interface CaseListing {
   id: string;
@@ -270,10 +271,10 @@ const CaseListingsPage = () => {
 
   return (
     <MeshGradientBackground>
-      <div className="min-h-screen flex flex-col">
+      <PageTour pageKey="caseListings" />
+      <div data-tour="case-listings-welcome" className="min-h-screen flex flex-col">
         <Header />
 
-        {/* pt-14'ten pt-6'ya düşürülerek boşluk daraltıldı */}
         <main className="flex-1 container mx-auto px-4 pt-20 pb-8">
           {/* Page Header */}
           <div className="mb-8 text-center">
@@ -284,7 +285,7 @@ const CaseListingsPage = () => {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div data-tour="case-listings-stats" className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="p-3 rounded-full bg-primary/10">
@@ -321,7 +322,7 @@ const CaseListingsPage = () => {
           </div>
 
           {/* Search and Filters */}
-          <Card className="mb-6 bg-card/80 backdrop-blur-sm border-border/50">
+          <Card data-tour="case-listings-search" className="mb-6 bg-card/80 backdrop-blur-sm border-border/50">
             <CardContent className="p-4">
               <div className="flex flex-col lg:flex-row gap-4">
                 {/* Search Input */}
@@ -436,7 +437,7 @@ const CaseListingsPage = () => {
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div data-tour="case-listings-grid" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredListings.map((listing) => {
                 const hasApplied = appliedCases.has(listing.id);
                 const isNew = new Date(listing.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000);

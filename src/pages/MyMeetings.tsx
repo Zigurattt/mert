@@ -8,6 +8,7 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
 import { Loader2, Video } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { PageTour } from "@/components/PageTour";
 
 const MyMeetings = () => {
   const { user, loading: authLoading } = useAuth();
@@ -64,8 +65,9 @@ const MyMeetings = () => {
 
   return (
     <MeshGradientBackground className="min-h-screen">
+      <PageTour pageKey="myMeetings" />
       <Header />
-      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-5xl">
+      <main data-tour="meetings-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-5xl">
         {/* Page Hero Header */}
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-2">
@@ -87,7 +89,9 @@ const MyMeetings = () => {
         </div>
 
         {entityId && role ? (
-          <MeetingsPanel userRole={role} userId={entityId} displayName={displayName} />
+          <div data-tour="meetings-panel">
+            <MeetingsPanel userRole={role} userId={entityId} displayName={displayName} />
+          </div>
         ) : (
           <div className="text-center py-12 text-muted-foreground">
             Profil bilgisi bulunamadı.

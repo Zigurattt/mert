@@ -25,6 +25,7 @@ import { generateRoomName, generateMeetingUrl } from "@/utils/generateMeetingLin
 import LawyerPaymentPlanForm from "@/components/payment/LawyerPaymentPlanForm";
 import { PaymentPlanNegotiation } from "@/components/payment";
 import LawyerRequiredDocuments from "@/components/LawyerRequiredDocuments";
+import { PageTour } from "@/components/PageTour";
 
 interface Appointment {
   id: string;
@@ -452,9 +453,10 @@ const LawyerMyCases = () => {
 
   return (
     <MeshGradientBackground>
+      <PageTour pageKey="lawyerMyCases" />
       <LegalNavbar showUserProfile={!!user} />
       
-      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
+      <main data-tour="lawyer-cases-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10">
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-foreground mb-2">Davalarım</h1>
@@ -464,7 +466,7 @@ const LawyerMyCases = () => {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div data-tour="lawyer-cases-stats" className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card className="bg-card/50 backdrop-blur-sm border-border/50">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
@@ -523,7 +525,7 @@ const LawyerMyCases = () => {
         </div>
 
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <Tabs data-tour="lawyer-cases-tabs" value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="bg-card/50 backdrop-blur-sm border border-border/50">
             <TabsTrigger value="all">Tümü ({appointments.length})</TabsTrigger>
             <TabsTrigger value="pending">Beklemede ({pendingCount})</TabsTrigger>

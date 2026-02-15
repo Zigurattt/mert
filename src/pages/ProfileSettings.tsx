@@ -42,6 +42,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { PageTour } from "@/components/PageTour";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 import { TURKISH_PROVINCES, PROVINCE_LIST } from "@/constants/turkishLocations";
@@ -518,8 +519,9 @@ const ProfileSettings = () => {
 
   return (
     <MeshGradientBackground className="min-h-screen">
+      <PageTour pageKey="profileSettings" />
       <Header />
-      <div className="container mx-auto px-4 py-8">
+      <div data-tour="profile-welcome" className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-2">
@@ -531,7 +533,7 @@ const ProfileSettings = () => {
           </div>
 
           <Tabs defaultValue="profile" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList data-tour="profile-info" className="grid w-full grid-cols-4">
               <TabsTrigger value="profile">Profil Bilgileri</TabsTrigger>
               <TabsTrigger value="security">Güvenlik</TabsTrigger>
               <TabsTrigger value="notifications">Bildirimler</TabsTrigger>
@@ -757,7 +759,7 @@ const ProfileSettings = () => {
               </Card>
             </TabsContent>
 
-            <TabsContent value="security" className="space-y-6">
+            <TabsContent data-tour="profile-security" value="security" className="space-y-6">
               {/* Email Verification Card */}
               <Card>
                 <CardHeader>
