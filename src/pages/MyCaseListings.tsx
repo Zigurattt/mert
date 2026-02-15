@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { PageTour } from "@/components/PageTour";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -194,9 +195,10 @@ const MyCaseListings = () => {
 
   return (
     <MeshGradientBackground>
+      <PageTour pageKey="myCaseListings" />
       <Header />
       
-      <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
+      <main data-tour="my-cases-welcome" className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
         <div className="max-w-5xl mx-auto">
           {/* Page Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
@@ -206,14 +208,14 @@ const MyCaseListings = () => {
                 Oluşturduğunuz dava ilanlarını ve başvuruları yönetin
               </p>
             </div>
-            <Button onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
+            <Button data-tour="my-cases-new-btn" onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
               <PlusCircle className="w-4 h-4" />
               Yeni İlan Oluştur
             </Button>
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          <div data-tour="my-cases-stats" className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
             <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -265,7 +267,7 @@ const MyCaseListings = () => {
           </div>
 
           {/* Tabs */}
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <Tabs data-tour="my-cases-tabs" value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="mb-4">
               <TabsTrigger value="active" className="gap-2">
                 <CheckCircle className="w-4 h-4" />

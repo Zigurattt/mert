@@ -35,6 +35,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { PageTour } from "@/components/PageTour";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 interface SettingsData {
@@ -273,8 +274,9 @@ const Settings = () => {
 
   return (
     <MeshGradientBackground className="min-h-screen">
+      <PageTour pageKey="settings" />
       <Header />
-      <div className="container mx-auto px-4 py-8">
+      <div data-tour="settings-welcome" className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
@@ -288,7 +290,7 @@ const Settings = () => {
 
           <div className="space-y-6">
             {/* Appearance Settings */}
-            <Card>
+            <Card data-tour="settings-appearance">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Palette className="w-5 h-5" />
@@ -363,7 +365,7 @@ const Settings = () => {
             </Card>
 
             {/* Notification Settings */}
-            <Card>
+            <Card data-tour="settings-notifications">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Bell className="w-5 h-5" />
@@ -474,7 +476,7 @@ const Settings = () => {
             </Card>
 
             {/* Privacy Settings */}
-            <Card>
+            <Card data-tour="settings-privacy">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Shield className="w-5 h-5" />

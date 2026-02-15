@@ -34,6 +34,7 @@ import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button
 // Lazy load LocationMapModal
 const LocationMapModal = lazy(() => import('@/components/LocationMapModal'));
 import LawyerServiceDetailsModal from '@/components/LawyerServiceDetailsModal';
+import { PageTour } from '@/components/PageTour';
 import ConsultationFeePopup from '@/components/ConsultationFeePopup';
 import { format as formatDate } from 'date-fns';
 import { tr } from 'date-fns/locale';
@@ -894,7 +895,8 @@ const LawyerSearch: React.FC = () => {
   }
   return <TooltipProvider>
       <MeshGradientBackground className="min-h-screen">
-        <div className="min-h-screen bg-transparent flex flex-col pb-20 lg:pb-0">
+        <PageTour pageKey="lawyerSearch" />
+        <div data-tour="search-welcome" className="min-h-screen bg-transparent flex flex-col pb-20 lg:pb-0">
           <Header />
           <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
             {/* Page Header */}
@@ -908,7 +910,7 @@ const LawyerSearch: React.FC = () => {
             </div>
 
             {/* Search Filters */}
-            <Card className="mb-8">
+            <Card data-tour="search-filters" className="mb-8">
               <CardContent className="p-6 space-y-6">
                 {/* Basic Filters Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1142,7 +1144,7 @@ const LawyerSearch: React.FC = () => {
             </Card>
 
             {/* Lawyers Grid */}
-            <div className="w-full">
+            <div data-tour="search-results" className="w-full">
               {filteredLawyers.length === 0 ? <Card>
                   <CardContent className="text-center py-12">
                     <User className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
