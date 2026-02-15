@@ -44,9 +44,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { Navigate } from "react-router-dom";
 import { DashboardTour } from "@/components/DashboardTour";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
+import { TestModeProvider, useTestMode, MOCK_LAWYER_APPOINTMENTS } from "@/contexts/TestModeContext";
+import { TestModeBanner } from "@/components/TestModeBanner";
 
-const LawyerDashboard = () => {
+const LawyerDashboardInner = () => {
 const { user, loading } = useAuth();
+  const { isTestMode } = useTestMode();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
@@ -186,6 +189,17 @@ const { user, loading } = useAuth();
   // Real-time in-app notifications
   useRealtimeNotifications(lawyerData?.id || null, "lawyer");
 
+  // Test mode: override stats with mock data
+  const displayStats = isTestMode ? {
+    totalAppointments: MOCK_LAWYER_APPOINTMENTS.length,
+    completedAppointments: MOCK_LAWYER_APPOINTMENTS.filter(a => a.status === "completed").length,
+    pendingAppointments: MOCK_LAWYER_APPOINTMENTS.filter(a => a.status === "pending").length,
+    monthlyEarnings: 8500,
+    lastMonthEarnings: 6200,
+    platformFee: 1275,
+    netEarnings: 7225,
+  } : dashboardStats;
+
   // Redirect to auth if not logged in - AFTER all hooks
   if (!loading && !user) {
     return <Navigate to="/giris-yap" replace />;
@@ -285,6 +299,11 @@ const { user, loading } = useAuth();
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
+        {/* Test Mode Banner */}
+        <div className="mb-4">
+          <TestModeBanner />
+        </div>
+
         {/* Dashboard Header */}
         <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="lawyer-welcome">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">
@@ -303,7 +322,7 @@ const { user, loading } = useAuth();
                 <Calendar className="w-4 h-4 text-primary flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Randevu</p>
-                  <p className="text-base sm:text-lg md:text-xl font-bold">{dashboardStats.totalAppointments}</p>
+                  <p className="text-base sm:text-lg md:text-xl font-bold">{displayStats.totalAppointments}</p>
                 </div>
               </div>
             </CardContent>
@@ -315,7 +334,7 @@ const { user, loading } = useAuth();
                 <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Tamamlanan</p>
-                  <p className="text-base sm:text-lg md:text-xl font-bold">{dashboardStats.completedAppointments}</p>
+                  <p className="text-base sm:text-lg md:text-xl font-bold">{displayStats.completedAppointments}</p>
                 </div>
               </div>
             </CardContent>
@@ -327,7 +346,7 @@ const { user, loading } = useAuth();
                 <Clock className="w-4 h-4 text-yellow-500 flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Bekleyen</p>
-                  <p className="text-base sm:text-lg md:text-xl font-bold">{dashboardStats.pendingAppointments}</p>
+                  <p className="text-base sm:text-lg md:text-xl font-bold">{displayStats.pendingAppointments}</p>
                 </div>
               </div>
             </CardContent>
@@ -339,7 +358,7 @@ const { user, loading } = useAuth();
                 <CreditCard className="w-4 h-4 text-primary flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Kazanç</p>
-                  <p className="text-sm sm:text-lg md:text-xl font-bold truncate">{dashboardStats.monthlyEarnings.toLocaleString('tr-TR')}₺</p>
+                  <p className="text-sm sm:text-lg md:text-xl font-bold truncate">{displayStats.monthlyEarnings.toLocaleString('tr-TR')}₺</p>
                 </div>
               </div>
             </CardContent>
@@ -428,13 +447,13 @@ const { user, loading } = useAuth();
                 <CardContent className="p-3 sm:p-4 md:p-6 pt-0">
                   <div className="mb-3 md:mb-6 text-center md:text-left">
                     <p className="text-[10px] sm:text-xs text-muted-foreground mb-1">Brüt Gelir</p>
-                    <p className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground">{dashboardStats.monthlyEarnings.toLocaleString('tr-TR')} ₺</p>
-                    {dashboardStats.lastMonthEarnings > 0 ? (
+                    <p className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground">{displayStats.monthlyEarnings.toLocaleString('tr-TR')} ₺</p>
+                    {displayStats.lastMonthEarnings > 0 ? (
                       <p className={`text-[10px] sm:text-xs flex items-center justify-center md:justify-start mt-1 ${
-                        dashboardStats.monthlyEarnings >= dashboardStats.lastMonthEarnings ? 'text-green-600' : 'text-red-600'
+                        displayStats.monthlyEarnings >= displayStats.lastMonthEarnings ? 'text-green-600' : 'text-red-600'
                       }`}>
-                        <span className="mr-1">{dashboardStats.monthlyEarnings >= dashboardStats.lastMonthEarnings ? '↗' : '↘'}</span>
-                        %{Math.abs(((dashboardStats.monthlyEarnings - dashboardStats.lastMonthEarnings) / dashboardStats.lastMonthEarnings) * 100).toFixed(0)} {dashboardStats.monthlyEarnings >= dashboardStats.lastMonthEarnings ? 'artış' : 'azalış'}
+                        <span className="mr-1">{displayStats.monthlyEarnings >= displayStats.lastMonthEarnings ? '↗' : '↘'}</span>
+                        %{Math.abs(((displayStats.monthlyEarnings - displayStats.lastMonthEarnings) / displayStats.lastMonthEarnings) * 100).toFixed(0)} {displayStats.monthlyEarnings >= displayStats.lastMonthEarnings ? 'artış' : 'azalış'}
                       </p>
                     ) : (
                       <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">
@@ -449,7 +468,7 @@ const { user, loading } = useAuth();
                         <Briefcase className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 text-white" />
                       </div>
                       <p className="text-[8px] sm:text-[10px] md:text-xs text-muted-foreground">Tamamlanan</p>
-                      <p className="text-sm sm:text-base md:text-xl font-bold">{dashboardStats.completedAppointments}</p>
+                      <p className="text-sm sm:text-base md:text-xl font-bold">{displayStats.completedAppointments}</p>
                     </div>
                     
                     <div className="text-center p-1.5 sm:p-2 md:p-4 bg-red-50 dark:bg-red-950/20 rounded-lg">
@@ -457,7 +476,7 @@ const { user, loading } = useAuth();
                         <CreditCard className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 text-white" />
                       </div>
                       <p className="text-[8px] sm:text-[10px] md:text-xs text-muted-foreground">Kesinti</p>
-                      <p className="text-xs sm:text-sm md:text-xl font-bold">{dashboardStats.platformFee.toLocaleString('tr-TR')}₺</p>
+                      <p className="text-xs sm:text-sm md:text-xl font-bold">{displayStats.platformFee.toLocaleString('tr-TR')}₺</p>
                     </div>
                     
                     <div className="text-center p-1.5 sm:p-2 md:p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
@@ -465,7 +484,7 @@ const { user, loading } = useAuth();
                         <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 text-white" />
                       </div>
                       <p className="text-[8px] sm:text-[10px] md:text-xs text-muted-foreground">Net</p>
-                      <p className="text-xs sm:text-sm md:text-xl font-bold">{dashboardStats.netEarnings.toLocaleString('tr-TR')}₺</p>
+                      <p className="text-xs sm:text-sm md:text-xl font-bold">{displayStats.netEarnings.toLocaleString('tr-TR')}₺</p>
                     </div>
                   </div>
                 </CardContent>
@@ -630,5 +649,11 @@ const { user, loading } = useAuth();
     </MeshGradientBackground>
   );
 };
+
+const LawyerDashboard = () => (
+  <TestModeProvider>
+    <LawyerDashboardInner />
+  </TestModeProvider>
+);
 
 export default LawyerDashboard;
