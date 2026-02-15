@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -80,6 +81,14 @@ const ClientBalancePanel = () => {
       setLoading(false);
     }
   };
+
+  // Realtime: balance and transaction changes
+  useCaseRealtime({
+    table: "client_balances",
+    filter: clientId ? `client_id=eq.${clientId}` : undefined,
+    onChange: fetchClientData,
+    enabled: !!clientId,
+  });
 
   const getTransactionTypeLabel = (type: string) => {
     switch (type) {
