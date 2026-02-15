@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { MeshGradientBackground } from "@/components/ui/mesh-gradient-background";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -84,8 +84,6 @@ const MyCaseListings = () => {
   const fetchMyListings = async () => {
     try {
       setLoading(true);
-      
-      // Get client ID
       const { data: client } = await supabase
         .from('clients')
         .select('id')
@@ -97,7 +95,6 @@ const MyCaseListings = () => {
         return;
       }
 
-      // Fetch listings
       const { data: listingsData, error } = await supabase
         .from('case_listings')
         .select('*')
@@ -106,7 +103,6 @@ const MyCaseListings = () => {
 
       if (error) throw error;
 
-      // Cast metadata properly
       const typedListings = (listingsData || []).map(listing => ({
         ...listing,
         metadata: listing.metadata as CaseMetadata | undefined
@@ -114,7 +110,6 @@ const MyCaseListings = () => {
 
       setListings(typedListings);
 
-      // Fetch applications for each listing
       const appsByListing: Record<string, CaseApplication[]> = {};
       for (const listing of listingsData || []) {
         const { data: apps } = await supabase
@@ -128,7 +123,6 @@ const MyCaseListings = () => {
         appsByListing[listing.id] = (apps as any) || [];
       }
       setApplications(appsByListing);
-
     } catch (error) {
       console.error('Error fetching listings:', error);
       toast({
@@ -162,28 +156,27 @@ const MyCaseListings = () => {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-background">
+      <MeshGradientBackground>
         <Header />
-        <main className="container mx-auto px-4 pt-6 pb-8 text-center">
+        <main className="container mx-auto px-4 pt-20 pb-8 text-center">
           <p className="text-muted-foreground">Lütfen giriş yapın</p>
           <Button onClick={() => navigate('/auth')} className="mt-4">
             Giriş Yap
           </Button>
         </main>
         <Footer />
-      </div>
+      </MeshGradientBackground>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      <MeshGradientBackground className="fixed inset-0" />
+    <MeshGradientBackground>
       <Header />
       
-      <main className="container mx-auto px-4 pt-16 pb-8 relative z-10">
+      <main className="container mx-auto px-4 pt-14 pb-20 lg:pb-8">
         <div className="max-w-5xl mx-auto">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+          {/* Page Header */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div>
               <h1 className="text-3xl font-bold text-foreground">Dava İlanlarım</h1>
               <p className="text-muted-foreground mt-1">
@@ -197,8 +190,8 @@ const MyCaseListings = () => {
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-            <Card className="bg-card/80 backdrop-blur-sm">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                   <FileText className="w-5 h-5 text-primary" />
@@ -209,10 +202,10 @@ const MyCaseListings = () => {
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-card/80 backdrop-blur-sm">
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <CheckCircle className="w-5 h-5 text-primary" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{activeListings.length}</p>
@@ -220,10 +213,10 @@ const MyCaseListings = () => {
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-card/80 backdrop-blur-sm">
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                  <Users className="w-5 h-5 text-blue-500" />
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Users className="w-5 h-5 text-primary" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">
@@ -233,10 +226,10 @@ const MyCaseListings = () => {
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-card/80 backdrop-blur-sm">
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                  <Clock className="w-5 h-5 text-amber-500" />
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Clock className="w-5 h-5 text-primary" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">
@@ -250,7 +243,7 @@ const MyCaseListings = () => {
 
           {/* Tabs */}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="mb-6">
+            <TabsList className="mb-4">
               <TabsTrigger value="active" className="gap-2">
                 <CheckCircle className="w-4 h-4" />
                 Aktif İlanlar ({activeListings.length})
@@ -268,7 +261,7 @@ const MyCaseListings = () => {
                   <p className="text-muted-foreground">Yükleniyor...</p>
                 </div>
               ) : activeListings.length === 0 ? (
-                <Card className="bg-card/80 backdrop-blur-sm">
+                <Card className="bg-card/80 backdrop-blur-sm border-border/50">
                   <CardContent className="p-12 text-center">
                     <FileText className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
                     <h3 className="text-lg font-semibold mb-2">Henüz aktif ilanınız yok</h3>
@@ -284,7 +277,7 @@ const MyCaseListings = () => {
               ) : (
                 <div className="space-y-4">
                   {activeListings.map((listing) => (
-                    <Card key={listing.id} className="bg-card/80 backdrop-blur-sm hover:bg-card/90 transition-colors">
+                    <Card key={listing.id} className="bg-card/80 backdrop-blur-sm border-border/50 hover:bg-card/90 transition-colors">
                       <CardContent className="p-6">
                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                           <div className="flex-1">
@@ -355,7 +348,7 @@ const MyCaseListings = () => {
 
             <TabsContent value="closed">
               {closedListings.length === 0 ? (
-                <Card className="bg-card/80 backdrop-blur-sm">
+                <Card className="bg-card/80 backdrop-blur-sm border-border/50">
                   <CardContent className="p-12 text-center">
                     <XCircle className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
                     <h3 className="text-lg font-semibold mb-2">Kapatılan ilan yok</h3>
@@ -367,7 +360,7 @@ const MyCaseListings = () => {
               ) : (
                 <div className="space-y-4">
                   {closedListings.map((listing) => (
-                    <Card key={listing.id} className="bg-card/80 backdrop-blur-sm opacity-75">
+                    <Card key={listing.id} className="bg-card/80 backdrop-blur-sm border-border/50 opacity-75">
                       <CardContent className="p-6">
                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                           <div className="flex-1">
@@ -418,7 +411,6 @@ const MyCaseListings = () => {
           {selectedListing && (
             <ScrollArea className="flex-1 pr-4">
               <div className="space-y-4 py-4">
-                {/* Status & Specialization */}
                 <div className="flex flex-wrap gap-2">
                   {getStatusBadge(selectedListing.status)}
                   <Badge variant="outline">{selectedListing.specialization}</Badge>
@@ -429,7 +421,6 @@ const MyCaseListings = () => {
                   )}
                 </div>
 
-                {/* Description */}
                 <div className="p-4 bg-muted rounded-lg">
                   <h4 className="font-medium mb-2">Açıklama</h4>
                   <p className="text-sm text-muted-foreground whitespace-pre-wrap">
@@ -437,7 +428,6 @@ const MyCaseListings = () => {
                   </p>
                 </div>
 
-                {/* Budget & AAÜT */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 bg-primary/10 rounded-lg">
                     <h4 className="font-medium mb-1">Bütçe</h4>
@@ -446,16 +436,15 @@ const MyCaseListings = () => {
                     </p>
                   </div>
                   {selectedListing.metadata?.estimatedPriceRange && (
-                    <div className="p-4 bg-amber-500/10 rounded-lg">
+                    <div className="p-4 bg-muted rounded-lg">
                       <h4 className="font-medium mb-1">AAÜT Tahmini</h4>
-                      <p className="text-lg font-bold text-amber-600">
+                      <p className="text-lg font-bold text-muted-foreground">
                         {selectedListing.metadata.estimatedPriceRange.min.toLocaleString('tr-TR')} - {selectedListing.metadata.estimatedPriceRange.max.toLocaleString('tr-TR')} TL
                       </p>
                     </div>
                   )}
                 </div>
 
-                {/* Languages */}
                 {selectedListing.metadata?.languages && selectedListing.metadata.languages.length > 0 && (
                   <div className="p-3 bg-muted rounded-lg">
                     <div className="flex items-center gap-2 mb-2">
@@ -472,20 +461,18 @@ const MyCaseListings = () => {
                   </div>
                 )}
 
-                {/* Nispi Amount */}
                 {selectedListing.metadata?.nispiAmount && selectedListing.metadata.nispiAmount > 0 && (
-                  <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg">
+                  <div className="p-3 bg-muted rounded-lg">
                     <div className="flex items-center gap-2 mb-1">
-                      <Calculator className="h-4 w-4 text-amber-600" />
+                      <Calculator className="h-4 w-4 text-primary" />
                       <span className="font-medium text-sm">Dava Değeri / Talep Tutarı</span>
                     </div>
-                    <span className="text-lg font-bold text-amber-700 dark:text-amber-300">
+                    <span className="text-lg font-bold text-foreground">
                       {selectedListing.metadata.nispiAmount.toLocaleString('tr-TR')} TL
                     </span>
                   </div>
                 )}
 
-                {/* Factors */}
                 {selectedListing.metadata?.factors && selectedListing.metadata.factors.length > 0 && (
                   <div className="p-3 bg-muted rounded-lg">
                     <div className="flex items-center gap-2 mb-2">
@@ -506,13 +493,12 @@ const MyCaseListings = () => {
                   </div>
                 )}
 
-                {/* Questions */}
                 {selectedListing.metadata?.questions && selectedListing.metadata.questions.length > 0 && (
                   <div className="p-3 bg-muted rounded-lg">
                     <h4 className="font-medium text-sm mb-3">Cevaplanan Sorular</h4>
                     <div className="space-y-2">
                       {selectedListing.metadata.questions.map((q, idx) => (
-                        <div key={idx} className="p-2 bg-background rounded border">
+                        <div key={idx} className="p-2 bg-background rounded border border-border/50">
                           <p className="text-xs text-muted-foreground mb-1">{q.questionText}</p>
                           <p className="text-sm font-medium">
                             {typeof q.answer === 'boolean' 
@@ -526,7 +512,6 @@ const MyCaseListings = () => {
                   </div>
                 )}
 
-                {/* Dates */}
                 <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-4 h-4" />
@@ -544,7 +529,7 @@ const MyCaseListings = () => {
       </Dialog>
 
       <Footer />
-    </div>
+    </MeshGradientBackground>
   );
 };
 
