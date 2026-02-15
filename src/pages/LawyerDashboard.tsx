@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -163,6 +164,22 @@ const { user, loading } = useAuth();
       fetchLawyerData();
     }
   }, [user]);
+
+  // Realtime: appointments changes for this lawyer
+  useCaseRealtime({
+    table: "appointments",
+    filter: lawyerData?.id ? `lawyer_id=eq.${lawyerData.id}` : undefined,
+    onChange: fetchLawyerData,
+    enabled: !!lawyerData?.id,
+  });
+
+  // Realtime: lawyer_services changes
+  useCaseRealtime({
+    table: "lawyer_services",
+    filter: lawyerData?.id ? `lawyer_id=eq.${lawyerData.id}` : undefined,
+    onChange: fetchLawyerData,
+    enabled: !!lawyerData?.id,
+  });
 
   // Redirect to auth if not logged in - AFTER all hooks
   if (!loading && !user) {
