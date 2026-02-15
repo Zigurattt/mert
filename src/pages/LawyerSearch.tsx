@@ -19,6 +19,7 @@ import { AppointmentScheduler, type LawyerProfile, DEPOSIT_AMOUNT } from '@/comp
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useCaseRealtime } from '@/hooks/useCaseRealtime';
 import { PROVINCE_LIST } from '@/constants/turkishLocations';
 import { generateRoomName, generateMeetingUrl } from '@/utils/generateMeetingLink';
 import { PRICE_MODIFIERS, STAGE_FEES, CASE_STAGES, LEGAL_DISCLAIMER, RANDOM_ORDER_DISCLAIMER, ADVISORY_TEXT, CASE_STAGE_DESCRIPTIONS, MODIFIER_PERCENTAGE_OPTIONS, calculateNispiFee, calculateFinalPrice, generatePriceExplanation } from '@/constants/feeRules';
@@ -321,6 +322,55 @@ const LawyerSearch: React.FC = () => {
       fetchClientData();
     }
   }, [user]);
+
+  // Real-time subscription for lawyers and services
+  useCaseRealtime({
+    table: 'lawyers' as any,
+    onChange: () => fetchLawyers(),
+    enabled: true,
+  });
+
+  useCaseRealtime({
+    table: 'lawyer_services' as any,
+    onChange: () => {
+      // Re-fetch services data
+      const fetchAllServices = async () => {
+        try {
+          const { data, error } = await supabase.from('lawyer_services').select('id, lawyer_id, service_name, price, description').eq('is_active', true);
+          if (error) throw error;
+          const parsedServices: LawyerServiceItem[] = (data || []).map(s => {
+            const parts = s.service_name.split(' - ');
+            const specName = parts[0] || '';
+            const subName = parts[1] || s.service_name;
+            let feeType = 'MAKTU';
+            let modifiers: string[] = [];
+            let baseFee = s.price;
+            try {
+              if (s.description) {
+                const descData = JSON.parse(s.description);
+                feeType = descData.feeType || 'MAKTU';
+                modifiers = descData.modifiers || [];
+              }
+            } catch (e) {}
+            const legalServices = getServicesBySpecialization(specName);
+            const legalService = legalServices.find(ls => ls.name === subName);
+            if (legalService) {
+              baseFee = legalService.baseFee;
+              feeType = legalService.feeType;
+            }
+            return { id: s.id, lawyerId: s.lawyer_id, specialization: specName, subService: subName, price: s.price, feeType, baseFee, modifiers, description: s.description || undefined };
+          });
+          setAllServicesData(parsedServices);
+          const uniqueSpecs = [...new Set(parsedServices.map(s => s.specialization))].filter(Boolean).sort();
+          setAvailableSpecializations(uniqueSpecs);
+        } catch (error) {
+          console.error('Error fetching all services:', error);
+        }
+      };
+      fetchAllServices();
+    },
+    enabled: true,
+  });
   useEffect(() => {
     filterLawyers();
   }, [searchTerm, selectedSpecialization, selectedLocation, selectedSubService, minPrice, maxPrice, lawyers, allServicesData, isMonetary, monetaryAmount, selectedCaseStage, selectedModifierPercentages, extraPartyCount]);
@@ -470,53 +520,10 @@ const LawyerSearch: React.FC = () => {
         error
       } = await supabase.from('lawyers').select('id, name, specialization, experience, location, bar_association, university, completed_cases, price, consultation_type, profile_image, bio, status, work_mode, address_city, address_district, address_street, address_road, building_no, apartment_no, address_full, office_lat, office_lng').eq('status', 'available').eq('approval_status', 'approved').eq('is_active', true);
       if (error) throw error;
-      const mockLawyers: Lawyer[] = [{
-        id: 'mock-1',
-        name: 'Av. Ayşe Yılmaz',
-        specialization: 'Aile Hukuku',
-        experience: 12,
-        location: 'İstanbul',
-        bar_association: 'İstanbul Barosu',
-        university: 'İstanbul Üniversitesi Hukuk Fakültesi',
-        completed_cases: 152,
-        price: 45000,
-        consultation_type: 'Online Görüşme',
-        status: 'available',
-        profile_image: '',
-        bio: 'Aile hukuku alanında 12 yıllık deneyime sahip, başarılı dava geçmişi olan avukat.'
-      }, {
-        id: 'mock-2',
-        name: 'Av. Mehmet Kaya',
-        specialization: 'Ceza Hukuku',
-        experience: 8,
-        location: 'Ankara',
-        bar_association: 'Ankara Barosu',
-        university: 'Ankara Üniversitesi Hukuk Fakültesi',
-        completed_cases: 89,
-        price: 45000,
-        consultation_type: 'Yalnızca Ofiste',
-        status: 'busy',
-        profile_image: '',
-        bio: 'Ceza hukuku ve bilişim suçları alanında uzman, 8 yıllık tecrübe.'
-      }, {
-        id: 'mock-3',
-        name: 'Av. Fatma Demir',
-        specialization: 'Ticaret Hukuku',
-        experience: 15,
-        location: 'İzmir',
-        bar_association: 'İzmir Barosu',
-        university: 'Dokuz Eylül Üniversitesi Hukuk Fakültesi',
-        completed_cases: 210,
-        price: 55000,
-        consultation_type: 'Her İkisi',
-        status: 'available',
-        profile_image: '',
-        bio: 'Şirketler hukuku ve ticaret hukuku alanında 15 yıllık deneyim.'
-      }];
-      setLawyers(data && data.length > 0 ? data.map(lawyer => ({
+      setLawyers((data || []).map(lawyer => ({
         ...lawyer,
         work_mode: lawyer.work_mode as 'office' | 'online' | 'hybrid' | undefined
-      })) : mockLawyers);
+      })));
     } catch (error) {
       console.error('Error fetching lawyers:', error);
       toast({

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 
-type TableName = "case_listings" | "case_applications";
+type TableName = "case_listings" | "case_applications" | "lawyers" | "lawyer_services";
 
 interface UseRealtimeOptions {
   table: TableName;
