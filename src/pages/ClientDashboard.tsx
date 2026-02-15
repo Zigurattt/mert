@@ -37,10 +37,14 @@ import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
 import { DashboardTour } from "@/components/DashboardTour";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
+import { TestModeProvider, useTestMode, MOCK_CLIENT_APPOINTMENTS, MOCK_BALANCE } from "@/contexts/TestModeContext";
+import { TestModeBanner } from "@/components/TestModeBanner";
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import("@/components/LocationMapModal"));
-const ClientDashboard = () => {
+
+const ClientDashboardInner = () => {
+  const { isTestMode } = useTestMode();
   const {
     user,
     loading: authLoading
@@ -175,6 +179,11 @@ const ClientDashboard = () => {
     enabled: !!clientId,
   });
 
+  // Test mode: override data with mock data
+  const displayAppointments = isTestMode ? MOCK_CLIENT_APPOINTMENTS : appointments;
+  const displayBalance = isTestMode ? MOCK_BALANCE : clientBalance;
+  const displayClientName = isTestMode ? "Test Müvekkil" : clientName;
+
   // Redirect to auth if not logged in
   if (!authLoading && !user) {
     return <Navigate to="/giris-yap" replace />;
@@ -234,11 +243,16 @@ const ClientDashboard = () => {
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
+        {/* Test Mode Banner */}
+        <div className="mb-4">
+          <TestModeBanner />
+        </div>
+
         {/* Dashboard Header */}
         <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="client-welcome">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">Müvekkil Paneli</h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Hoş geldiniz, {mockData.profile.name}
+            Hoş geldiniz, {isTestMode ? displayClientName : mockData.profile.name}
           </p>
         </div>
 
@@ -250,7 +264,7 @@ const ClientDashboard = () => {
                 <Calendar className="w-4 h-4 text-primary flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Randevu</p>
-                  <p className="text-base sm:text-lg md:text-xl font-bold">{appointments.length}</p>
+                  <p className="text-base sm:text-lg md:text-xl font-bold">{displayAppointments.length}</p>
                 </div>
               </div>
             </CardContent>
@@ -263,7 +277,7 @@ const ClientDashboard = () => {
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Tamamlanan</p>
                   <p className="text-base sm:text-lg md:text-xl font-bold">
-                    {appointments.filter(a => a.status === "completed").length}
+                    {displayAppointments.filter(a => a.status === "completed").length}
                   </p>
                 </div>
               </div>
@@ -277,7 +291,7 @@ const ClientDashboard = () => {
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Yaklaşan</p>
                   <p className="text-base sm:text-lg md:text-xl font-bold">
-                    {appointments.filter(a => a.status === "confirmed").length}
+                    {displayAppointments.filter(a => a.status === "confirmed").length}
                   </p>
                 </div>
               </div>
@@ -291,7 +305,7 @@ const ClientDashboard = () => {
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Bakiyem</p>
                   <p className="text-sm sm:text-lg md:text-xl font-bold text-primary truncate">
-                    {clientBalance.toLocaleString('tr-TR')} ₺
+                    {displayBalance.toLocaleString('tr-TR')} ₺
                   </p>
                 </div>
               </div>
@@ -328,11 +342,11 @@ const ClientDashboard = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 sm:p-4 md:p-6 pt-0">
-                {appointments.length === 0 ? <div className="text-center py-6 text-sm text-muted-foreground">
+                {displayAppointments.length === 0 ? <div className="text-center py-6 text-sm text-muted-foreground">
                     Henüz dava iş akışı bulunmamaktadır
-                  </div> : <CaseWorkflowList appointments={appointments.map(apt => ({
+                  </div> : <CaseWorkflowList appointments={displayAppointments.map(apt => ({
                       ...apt,
-                      lawyers: apt.lawyers
+                      lawyers: (apt as any).lawyers
                     }))} userType="client" />}
               </CardContent>
             </Card>
@@ -420,9 +434,9 @@ const ClientDashboard = () => {
                       <AppointmentCardSkeleton />
                       <AppointmentCardSkeleton />
                       <AppointmentCardSkeleton />
-                    </> : appointments.length === 0 ? <div className="text-center py-8 text-muted-foreground">
+                    </> : displayAppointments.length === 0 ? <div className="text-center py-8 text-muted-foreground">
                       Henüz randevunuz bulunmamaktadır.
-                    </div> : appointments.map(appointment => <div key={appointment.id} className="p-4 border rounded-lg hover:shadow-md transition-shadow duration-200 group">
+                    </div> : displayAppointments.map(appointment => <div key={appointment.id} className="p-4 border rounded-lg hover:shadow-md transition-shadow duration-200 group">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <Avatar className="w-12 h-12 ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all">
@@ -604,7 +618,7 @@ const ClientDashboard = () => {
       {/* Modals */}
       {showCancellation && <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           {(() => {
-        const appointment = appointments.find(a => a.id === showCancellation);
+        const appointment = displayAppointments.find(a => a.id === showCancellation);
         return appointment ? <AppointmentCancellation appointmentId={String(showCancellation)} lawyerName={appointment.lawyers?.name || ""} lawyerId={appointment.lawyer_id} clientName={clientName} clientEmail={user?.email || ""} appointmentDate={format(parseISO(appointment.appointment_date), 'dd MMMM yyyy', {
           locale: tr
         })} appointmentTime={`${appointment.start_time.slice(0, 5)} - ${appointment.end_time.slice(0, 5)}`} onCancel={() => {
@@ -614,7 +628,7 @@ const ClientDashboard = () => {
         </div>}
 
       {showRating && <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <AppointmentRating appointmentId={showRating} lawyerName={appointments.find(a => a.id === showRating)?.lawyers?.name || ""} onSubmit={(rating, comment) => {
+          <AppointmentRating appointmentId={showRating} lawyerName={displayAppointments.find(a => a.id === showRating)?.lawyers?.name || ""} onSubmit={(rating, comment) => {
         // Handle rating submission
         console.log("Rating submitted:", {
           rating,
@@ -624,9 +638,9 @@ const ClientDashboard = () => {
         </div>}
 
       {showDateChange && <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <DateChangeRequest appointmentId={showDateChange} currentDate={appointments.find(a => a.id === showDateChange) ? format(parseISO(appointments.find(a => a.id === showDateChange)!.appointment_date), 'dd MMMM yyyy', {
+          <DateChangeRequest appointmentId={showDateChange} currentDate={displayAppointments.find(a => a.id === showDateChange) ? format(parseISO(displayAppointments.find(a => a.id === showDateChange)!.appointment_date), 'dd MMMM yyyy', {
         locale: tr
-      }) : ""} currentTime={appointments.find(a => a.id === showDateChange)?.start_time.slice(0, 5) || ""} lawyerName={appointments.find(a => a.id === showDateChange)?.lawyers?.name || ""} onSubmit={(newDate, newTime) => {
+      }) : ""} currentTime={displayAppointments.find(a => a.id === showDateChange)?.start_time.slice(0, 5) || ""} lawyerName={displayAppointments.find(a => a.id === showDateChange)?.lawyers?.name || ""} onSubmit={(newDate, newTime) => {
         // Handle date change request
         console.log("Date change requested:", {
           newDate,
@@ -661,4 +675,11 @@ const ClientDashboard = () => {
       )}
     </MeshGradientBackground>;
 };
+
+const ClientDashboard = () => (
+  <TestModeProvider>
+    <ClientDashboardInner />
+  </TestModeProvider>
+);
+
 export default ClientDashboard;
