@@ -994,16 +994,17 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
             {isRecording ? <Square className="h-4 w-4 mr-1" /> : <Video className="h-4 w-4 mr-1" />}
             {isRecording ? "Kaydı Durdur" : "Kaydet"}
           </Button>
-          {/* Speech-to-Text Toggle */}
-          <Button
-            variant={isTranscribing ? "default" : "outline"}
-            size="sm"
-            onClick={handleTranscriptToggle}
-            className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : "animate-pulse"}
-          >
-            {isTranscribing ? <Mic className="h-4 w-4 mr-1 animate-pulse" /> : <MicOff className="h-4 w-4 mr-1" />}
-            {isTranscribing ? "Transkript Aktif" : "Transkripti Başlat"}
-          </Button>
+          <div className={`relative ${!isTranscribing ? "transcript-orbit" : ""}`}>
+            <Button
+              variant={isTranscribing ? "default" : "outline"}
+              size="sm"
+              onClick={handleTranscriptToggle}
+              className={isTranscribing ? "bg-green-600 hover:bg-green-700 text-white" : "animate-[pulse_3s_ease-in-out_infinite]"}
+            >
+              {isTranscribing ? <Mic className="h-4 w-4 mr-1 animate-pulse" /> : <MicOff className="h-4 w-4 mr-1" />}
+              {isTranscribing ? "Transkript Aktif" : "Transkripti Başlat"}
+            </Button>
+          </div>
           <Button variant={showTranscript ? "default" : "outline"} size="sm" onClick={() => setShowTranscript(!showTranscript)}>
             <FileText className="h-4 w-4 mr-1" /> Metin
           </Button>
