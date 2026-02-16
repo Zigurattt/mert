@@ -444,7 +444,7 @@ const ClientDashboardInner = () => {
                               <AvatarFallback>{appointment.lawyers?.name?.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div>
-                              <h3 className="font-medium">{appointment.lawyers?.name || 'Avukat'}</h3>
+                              <h3 className="font-medium">{appointment.lawyers?.name || 'Avukat'} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h3>
                               <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
                               {/* Location - Clickable if available */}
                               {appointment.lawyers?.work_mode !== 'online' && appointment.lawyers?.office_lat && appointment.lawyers?.office_lng && (

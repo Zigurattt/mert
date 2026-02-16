@@ -38,6 +38,7 @@ import { tr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import CasePartyInfoForm from "./CasePartyInfoForm";
 import CasePartyInfoReview from "./CasePartyInfoReview";
+import { useTestMode } from "@/contexts/TestModeContext";
 
 interface CaseWorkflowTimelineProps {
   appointmentId: string;
@@ -785,6 +786,7 @@ export function CaseWorkflowList({
   }>;
   userType?: "client" | "lawyer";
 }) {
+  const { isTestMode } = useTestMode();
   // Sort: active first, then by date descending
   const sortedAppointments = [...appointments]
     .filter(apt => apt.workflow_status)
@@ -823,10 +825,10 @@ export function CaseWorkflowList({
           <div key={apt.id} className="space-y-2">
             <div className="text-sm text-muted-foreground flex items-center gap-2 px-1">
               {userType === "client" && apt.lawyers && (
-                <span className="font-medium text-foreground">Av. {apt.lawyers.name}</span>
+                <span className="font-medium text-foreground">Av. {apt.lawyers.name} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</span>
               )}
               {userType === "lawyer" && apt.clients && (
-                <span className="font-medium text-foreground">{apt.clients.name}</span>
+                <span className="font-medium text-foreground">{apt.clients.name} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</span>
               )}
               <span>•</span>
               <span>{format(new Date(apt.appointment_date), "dd MMM yyyy", { locale: tr })}</span>

@@ -12,6 +12,7 @@ import { ClientPaymentPlanView, PaymentPlanNegotiation } from "@/components/paym
 import { useToast } from "@/hooks/use-toast";
 import { clientPaysRemaining } from "@/utils/workflowActions";
 import { supabase } from "@/integrations/supabase/client";
+import { useTestMode } from "@/contexts/TestModeContext";
 
 interface Appointment {
   id: string;
@@ -72,6 +73,7 @@ const ClientAppointmentWorkflow = ({
   onRefresh 
 }: ClientAppointmentWorkflowProps) => {
   const { toast } = useToast();
+  const { isTestMode } = useTestMode();
   const [showRemainingPayment, setShowRemainingPayment] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   
@@ -230,7 +232,7 @@ const ClientAppointmentWorkflow = ({
                       <AvatarFallback>{appointment.lawyers?.name?.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="font-medium">{appointment.lawyers?.name || 'Avukat'}</h4>
+                      <h4 className="font-medium">{appointment.lawyers?.name || 'Avukat'} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h4>
                       <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
                     </div>
                   </div>
