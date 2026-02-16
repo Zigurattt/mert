@@ -310,7 +310,7 @@ const { user, loading } = useAuth();
             Avukat Paneli
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Hoş geldin, {userName}!
+            Hoş geldin, {userName} <span className="text-xs font-normal text-amber-500">(Demo)</span>
           </p>
         </div>
 
@@ -651,9 +651,7 @@ const { user, loading } = useAuth();
 };
 
 const LawyerDashboard = () => (
-  <TestModeProvider>
-    <LawyerDashboardInner />
-  </TestModeProvider>
+  <LawyerDashboardInner />
 );
 
 export default LawyerDashboard;
