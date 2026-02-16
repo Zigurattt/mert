@@ -306,7 +306,7 @@ const TestModeContext = createContext<TestModeContextType>({
 export const useTestMode = () => useContext(TestModeContext);
 
 export const TestModeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isTestMode, setIsTestMode] = useState(false);
+  const [isTestMode, setIsTestMode] = useState(true);
   const toggleTestMode = useCallback(() => setIsTestMode((prev) => !prev), []);
 
   return (

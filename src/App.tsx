@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { TestModeProvider } from "@/contexts/TestModeContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "next-themes";
 import SessionExpiryWarning from "@/components/SessionExpiryWarning";
@@ -50,6 +51,7 @@ const App = () => (
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <LanguageProvider>
           <AuthProvider>
+            <TestModeProvider>
             <TooltipProvider>
               <Toaster />
               <Sonner />
@@ -92,6 +94,7 @@ const App = () => (
                 </Routes>
               </BrowserRouter>
             </TooltipProvider>
+            </TestModeProvider>
           </AuthProvider>
         </LanguageProvider>
       </ThemeProvider>

@@ -1161,7 +1161,7 @@ const LawyerSearch: React.FC = () => {
                           <div className="flex items-start gap-4">
                             <VerifiedAvatar src={lawyer.profile_image} alt={lawyer.name} fallback={lawyer.name.split(' ').map(n => n[0]).join('')} isVerified={!lawyer.id.startsWith('mock')} size="md" name={lawyer.name} className="border-2 border-primary/20 group-hover:border-primary/40 transition-colors" />
                             <div className="flex-1">
-                              <h3 className="font-bold text-lg">{lawyer.name}</h3>
+                              <h3 className="font-bold text-lg">{lawyer.name} <span className="text-xs font-normal text-amber-500">(Demo)</span></h3>
                               <div className="flex items-center gap-2 mb-2">
                                 <Clock className="h-4 w-4 text-muted-foreground" />
                                 <span className="text-sm text-muted-foreground">{lawyer.experience} Yıl Deneyim</span>

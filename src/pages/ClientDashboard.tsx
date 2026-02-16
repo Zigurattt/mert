@@ -252,7 +252,7 @@ const ClientDashboardInner = () => {
         <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="client-welcome">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">Müvekkil Paneli</h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Hoş geldiniz, {isTestMode ? displayClientName : mockData.profile.name}
+            Hoş geldiniz, {isTestMode ? displayClientName : mockData.profile.name} <span className="text-xs font-normal text-amber-500">(Demo)</span>
           </p>
         </div>
 
@@ -677,9 +677,7 @@ const ClientDashboardInner = () => {
 };
 
 const ClientDashboard = () => (
-  <TestModeProvider>
-    <ClientDashboardInner />
-  </TestModeProvider>
+  <ClientDashboardInner />
 );
 
 export default ClientDashboard;
