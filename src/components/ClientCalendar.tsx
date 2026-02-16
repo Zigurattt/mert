@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { EventManager, Event } from '@/components/ui/event-manager';
+import { useTestMode } from "@/contexts/TestModeContext";
 
 interface Appointment {
   id: string;
@@ -40,6 +41,7 @@ const ClientCalendar: React.FC = () => {
   
   const { user } = useAuth();
   const { toast } = useToast();
+  const { isTestMode } = useTestMode();
 
   const getCurrentClient = async () => {
     if (!user) return null;
@@ -181,7 +183,7 @@ const ClientCalendar: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Randevu Takvimim</h1>
+        <h1 className="text-2xl font-bold">Randevu Takvimim {isTestMode && <span className="text-sm font-normal text-amber-500">(Demo)</span>}</h1>
         <p className="text-muted-foreground">
           Tüm randevularınızı ve hatırlatmalarınızı görüntüleyin
         </p>

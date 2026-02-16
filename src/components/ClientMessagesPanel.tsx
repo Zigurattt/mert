@@ -15,6 +15,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTestMode } from "@/contexts/TestModeContext";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
 import { SecureMessaging } from "./SecureMessaging";
@@ -47,6 +48,7 @@ interface ClientMessagesPanelProps {
 
 export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPanelProps) => {
   const { user } = useAuth();
+  const { isTestMode } = useTestMode();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(true);
@@ -136,7 +138,7 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h3 className="font-semibold">{selectedAppointment.lawyers?.name}</h3>
+                <h3 className="font-semibold">{selectedAppointment.lawyers?.name} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h3>
                 <p className="text-sm text-muted-foreground">
                   {format(parseISO(selectedAppointment.appointment_date), "dd MMMM yyyy", { locale: tr })}
                 </p>
@@ -213,7 +215,7 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold truncate">{apt.lawyers?.name}</h3>
+                      <h3 className="font-semibold truncate">{apt.lawyers?.name} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h3>
                       <Badge className={`${getStatusColor(apt.status)} text-white`}>
                         {getStatusText(apt.status)}
                       </Badge>
