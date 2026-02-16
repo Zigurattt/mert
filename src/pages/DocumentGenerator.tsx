@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, FileText, FileSignature } from "lucide-react";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
+import { PageTour } from "@/components/PageTour";
 
 // Sub-components
 import PetitionModule from "@/components/legal-tools/PetitionModule";
@@ -33,8 +34,9 @@ const DocumentGenerator = () => {
       <Header />
       
       <main className="container mx-auto px-4 py-8 pt-24 relative z-10">
+        <PageTour pageKey="documentGenerator" />
         {/* Centered Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-8" data-tour="doc-gen-welcome">
           <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
             Dilekçe & Sözleşme Oluşturucu
           </h1>
@@ -54,7 +56,7 @@ const DocumentGenerator = () => {
 
         {/* Module Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="flex flex-wrap justify-center gap-1 h-auto p-1.5 bg-card/80 backdrop-blur-sm border border-border rounded-xl max-w-3xl mx-auto">
+          <TabsList className="flex flex-wrap justify-center gap-1 h-auto p-1.5 bg-card/80 backdrop-blur-sm border border-border rounded-xl max-w-3xl mx-auto" data-tour="doc-gen-tabs">
             {modules.map((module) => (
               <TabsTrigger 
                 key={module.id} 
@@ -68,7 +70,7 @@ const DocumentGenerator = () => {
           </TabsList>
 
           {/* Module Content */}
-          <div className="bg-card/60 backdrop-blur-sm border border-border rounded-xl p-6">
+          <div className="bg-card/60 backdrop-blur-sm border border-border rounded-xl p-6" data-tour="doc-gen-content">
             <TabsContent value="petition" className="mt-0">
               <PetitionModule />
             </TabsContent>
