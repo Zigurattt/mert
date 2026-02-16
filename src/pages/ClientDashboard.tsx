@@ -184,6 +184,9 @@ const ClientDashboardInner = () => {
   const displayBalance = isTestMode ? MOCK_BALANCE : clientBalance;
   const displayClientName = isTestMode ? "Test Müvekkil" : clientName;
 
+  // Real-time in-app notifications
+  useRealtimeNotifications(clientId, "client");
+
   // Redirect to auth if not logged in
   if (!authLoading && !user) {
     return <Navigate to="/giris-yap" replace />;
@@ -230,8 +233,7 @@ const ClientDashboardInner = () => {
         return "Bilinmiyor";
     }
   };
-  // Real-time in-app notifications
-  useRealtimeNotifications(clientId, "client");
+  // Real-time in-app notifications (moved to hook section above)
 
   return <MeshGradientBackground className="min-h-screen">
       <DashboardTour userType="client" />
