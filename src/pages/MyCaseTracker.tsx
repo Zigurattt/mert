@@ -1,0 +1,181 @@
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
+import { CaseAnalytics } from "@/components/CaseAnalytics";
+import { CaseTimeline } from "@/components/CaseTimeline";
+import { CalendarView } from "@/components/CalendarView";
+import { CaseDocumentManager } from "@/components/CaseDocumentManager";
+import { CaseReportExport } from "@/components/CaseReportExport";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useState, useEffect } from "react";
+import { Check, Clock, DollarSign, FileText, User } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { tr } from "date-fns/locale";
+import { useTestMode, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
+
+interface CaseTrackerItem {
+  id: string;
+  title: string;
+  client_name: string;
+  lawyer_name: string;
+  status: 'assigned' | 'in_progress' | 'completed' | 'cancelled';
+  budget: number;
+  specialization: string;
+  created_at: string;
+  updated_at: string;
+  progress_notes: string[];
+}
+
+const MyCaseTracker = () => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const { isTestMode } = useTestMode();
+  const [cases, setCases] = useState<CaseTrackerItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (user) fetchClientId();
+  }, [user]);
+
+  useEffect(() => {
+    if (clientId) fetchCases();
+    else if (user) setLoading(false);
+  }, [clientId, user]);
+
+  const fetchClientId = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('clients').select('id').eq('user_id', user?.id).maybeSingle();
+      if (error) throw error;
+      if (data) setClientId(data.id);
+      else setLoading(false);
+    } catch { setLoading(false); }
+  };
+
+  const fetchCases = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('case_listings')
+        .select('*, clients!case_listings_client_id_fkey (name), lawyers!case_listings_lawyer_id_fkey (name)')
+        .eq('client_id', clientId)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      setCases((data || []).map((item: any) => ({
+        id: item.id, title: item.title,
+        client_name: item.clients?.name || 'Müvekkil',
+        lawyer_name: item.lawyers?.name || 'Avukat atanmadı',
+        status: item.lawyer_id ? 'in_progress' : 'assigned',
+        budget: Number(item.budget), specialization: item.specialization,
+        created_at: item.created_at, updated_at: item.updated_at, progress_notes: []
+      })));
+    } catch { toast({ title: "Hata", description: "Davalar yüklenemedi.", variant: "destructive" }); }
+    finally { setLoading(false); }
+  };
+
+  const getStatusColor = (s: string) => {
+    const map: Record<string, string> = { assigned: 'bg-blue-500', in_progress: 'bg-yellow-500', completed: 'bg-green-500', cancelled: 'bg-red-500' };
+    return map[s] || 'bg-gray-500';
+  };
+  const getStatusText = (s: string) => {
+    const map: Record<string, string> = { assigned: 'Atandı', in_progress: 'Devam Ediyor', completed: 'Tamamlandı', cancelled: 'İptal Edildi' };
+    return map[s] || 'Bilinmeyen';
+  };
+
+  const displayCases = isTestMode ? MOCK_CASE_TRACKER : cases;
+  const filteredCases = displayCases.filter(c => {
+    const matchesStatus = filterStatus === 'all' || c.status === filterStatus;
+    const matchesSearch = c.title.toLowerCase().includes(searchQuery.toLowerCase()) || c.specialization.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesStatus && matchesSearch;
+  });
+
+  return (
+    <MeshGradientBackground>
+      <Header />
+      <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
+        <div className="max-w-5xl mx-auto space-y-6">
+          <div className="mb-6 text-center">
+            <h1 className="text-3xl font-bold text-foreground mb-2">
+              Dava Takip {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}
+            </h1>
+            <p className="text-muted-foreground">Davalarınızın durumunu ve ilerlemesini takip edin.</p>
+          </div>
+
+          <CaseAnalytics />
+          <CalendarView />
+          <CaseTimeline showAll={true} />
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex flex-col md:flex-row gap-3">
+                <input type="text" placeholder="Dava ara..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="flex-1 px-3 py-2 border rounded-md bg-background" />
+                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-3 py-2 border rounded-md bg-background">
+                  <option value="all">Tüm Durumlar</option>
+                  <option value="assigned">Atandı</option>
+                  <option value="in_progress">Devam Ediyor</option>
+                  <option value="completed">Tamamlandı</option>
+                  <option value="cancelled">İptal Edildi</option>
+                </select>
+              </div>
+            </CardContent>
+          </Card>
+
+          {loading ? (
+            <div className="space-y-4">{[1,2].map(i => <Card key={i} className="animate-pulse"><CardContent className="p-6"><div className="h-4 bg-muted rounded w-3/4 mb-2" /><div className="h-3 bg-muted rounded w-1/2 mb-4" /><div className="h-20 bg-muted rounded" /></CardContent></Card>)}</div>
+          ) : filteredCases.length === 0 ? (
+            <Card><CardContent className="p-6 text-center"><FileText className="w-12 h-12 mx-auto text-muted-foreground mb-4" /><p className="text-muted-foreground">{searchQuery || filterStatus !== 'all' ? 'Arama kriterlerine uygun dava bulunamadı' : 'Henüz dava yok'}</p></CardContent></Card>
+          ) : (
+            <div className="space-y-4">
+              {filteredCases.map(caseItem => (
+                <Card key={caseItem.id} className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <CardTitle className="text-lg mb-2">{caseItem.title} {isTestMode && <span className="text-xs font-normal text-amber-500 ml-2">(Demo)</span>}</CardTitle>
+                        <CardDescription className="flex flex-wrap gap-3">
+                          <span className="flex items-center gap-1"><User className="w-4 h-4" /> Avukat: {caseItem.lawyer_name}</span>
+                          <span className="flex items-center gap-1"><DollarSign className="w-4 h-4" /> {caseItem.budget.toLocaleString('tr-TR')} TL</span>
+                        </CardDescription>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary">{caseItem.specialization}</Badge>
+                        <div className={`px-3 py-1 rounded-full text-xs text-white ${getStatusColor(caseItem.status)}`}>{getStatusText(caseItem.status)}</div>
+                        <CaseReportExport caseId={caseItem.id} caseTitle={caseItem.title} />
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <CaseDocumentManager caseId={caseItem.id} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mt-4">
+                      <div><p className="text-muted-foreground mb-1">Oluşturulma</p><p className="font-medium">{formatDistanceToNow(new Date(caseItem.created_at), { addSuffix: true, locale: tr })}</p></div>
+                      <div><p className="text-muted-foreground mb-1">Son Güncelleme</p><p className="font-medium">{formatDistanceToNow(new Date(caseItem.updated_at), { addSuffix: true, locale: tr })}</p></div>
+                    </div>
+                    {caseItem.progress_notes.length > 0 && (
+                      <div className="mt-4"><h4 className="font-medium mb-2 flex items-center gap-2"><FileText className="w-4 h-4" /> İlerleme Notları</h4>
+                        <div className="space-y-2 bg-muted/50 p-3 rounded-md">{caseItem.progress_notes.map((note, i) => <div key={i} className="flex items-start gap-2 text-sm"><Check className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>{note}</span></div>)}</div>
+                      </div>
+                    )}
+                    <div className="flex gap-2 pt-4">
+                      <Button variant="outline" size="sm" className="flex-1"><FileText className="w-4 h-4 mr-2" /> Detayları Gör</Button>
+                      {caseItem.lawyer_name !== 'Avukat atanmadı' && <Button variant="outline" size="sm" className="flex-1"><User className="w-4 h-4 mr-2" /> Avukatla İletişim</Button>}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </MeshGradientBackground>
+  );
+};
+
+export default MyCaseTracker;

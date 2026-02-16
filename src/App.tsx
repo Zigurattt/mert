@@ -42,6 +42,9 @@ import VideoMeeting from "./pages/VideoMeeting";
 import Mediation from "./pages/Mediation";
 import MyMeetings from "./pages/MyMeetings";
 import TranscriptVerification from "./pages/TranscriptVerification";
+import MyApplications from "./pages/MyApplications";
+import MyCaseTracker from "./pages/MyCaseTracker";
+import MyAppointments from "./pages/MyAppointments";
 
 const queryClient = new QueryClient();
 
@@ -89,6 +92,9 @@ const App = () => (
                   <Route path="/gorusmelerim" element={<MyMeetings />} />
                   <Route path="/arabuluculuk" element={<Mediation />} />
                   <Route path="/transkript-dogrula" element={<TranscriptVerification />} />
+                  <Route path="/basvurularim" element={<MyApplications />} />
+                  <Route path="/dava-takip" element={<MyCaseTracker />} />
+                  <Route path="/randevularim" element={<MyAppointments />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
