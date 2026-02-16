@@ -13,6 +13,7 @@ import { CaseTimeline } from "./CaseTimeline";
 import { CaseReportExport } from "./CaseReportExport";
 import { CalendarView } from "./CalendarView";
 import { CaseDocumentManager } from "./CaseDocumentManager";
+import { useTestMode, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
 
 interface Notification {
   id: string;
@@ -138,6 +139,7 @@ const NotificationSystem = () => {
 const CaseTracker = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { isTestMode } = useTestMode();
   const [cases, setCases] = useState<CaseTracker[]>([]);
   const [loading, setLoading] = useState(true);
   const [clientId, setClientId] = useState<string | null>(null);
@@ -254,7 +256,9 @@ const CaseTracker = () => {
     );
   }
 
-  const filteredCases = cases.filter(caseItem => {
+  const displayCases = isTestMode ? MOCK_CASE_TRACKER : cases;
+  
+  const filteredCases = displayCases.filter(caseItem => {
     const matchesStatus = filterStatus === 'all' || caseItem.status === filterStatus;
     const matchesSearch = caseItem.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          caseItem.specialization.toLowerCase().includes(searchQuery.toLowerCase());
@@ -276,7 +280,8 @@ const CaseTracker = () => {
         <div className="flex items-center gap-2">
           <FileText className="w-5 h-5" />
           <h3 className="text-lg font-semibold">Dava Takip</h3>
-          <Badge variant="secondary">{cases.length} dava</Badge>
+          {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}
+          <Badge variant="secondary">{displayCases.length} dava</Badge>
         </div>
         <Button onClick={fetchCases} variant="outline" size="sm">
           <Clock className="w-4 h-4 mr-2" />
@@ -327,7 +332,10 @@ const CaseTracker = () => {
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
-                    <CardTitle className="text-lg mb-2">{caseItem.title}</CardTitle>
+                    <CardTitle className="text-lg mb-2">
+                      {caseItem.title}
+                      {isTestMode && <span className="text-xs font-normal text-amber-500 ml-2">(Demo)</span>}
+                    </CardTitle>
                     <CardDescription className="flex flex-wrap gap-3">
                       <span className="flex items-center gap-1">
                         <User className="w-4 h-4" />

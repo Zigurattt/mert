@@ -291,6 +291,117 @@ export const MOCK_AVAILABILITY = [
 
 export const MOCK_BALANCE = 4500;
 
+export const MOCK_CASE_APPLICATIONS = [
+  {
+    id: "test-app-1",
+    message: "Bu dava için 8 yıllık deneyimimle en iyi sonucu alacağımdan eminim. Benzer davaları başarıyla sonuçlandırdım. (Demo)",
+    status: "pending",
+    created_at: new Date(now.getTime() - 3600000).toISOString(),
+    case_listing_id: "test-cl-1",
+    lawyer_id: "test-lawyer-app-1",
+    lawyers: {
+      id: "test-lawyer-app-1",
+      name: "Av. Elif Demir (Demo)",
+      specialization: "Aile Hukuku",
+      experience: 8,
+      location: "İstanbul, Beşiktaş",
+      price: 3500,
+      profile_image: "",
+    },
+    case_listings: {
+      title: "Anlaşmalı Boşanma Davası (Demo)",
+      budget: 15000,
+      specialization: "Aile Hukuku",
+      client_id: "test-client-1",
+    },
+  },
+  {
+    id: "test-app-2",
+    message: "İş hukuku alanında uzmanlaşmış bir avukat olarak, işe iade davalarında yüksek başarı oranım bulunmaktadır. (Demo)",
+    status: "pending",
+    created_at: new Date(now.getTime() - 7200000).toISOString(),
+    case_listing_id: "test-cl-2",
+    lawyer_id: "test-lawyer-app-2",
+    lawyers: {
+      id: "test-lawyer-app-2",
+      name: "Av. Burak Yıldız (Demo)",
+      specialization: "İş Hukuku",
+      experience: 12,
+      location: "Ankara, Çankaya",
+      price: 4200,
+      profile_image: "",
+    },
+    case_listings: {
+      title: "İşe İade Davası (Demo)",
+      budget: 20000,
+      specialization: "İş Hukuku",
+      client_id: "test-client-1",
+    },
+  },
+  {
+    id: "test-app-3",
+    message: "Ticaret hukuku ve şirketler hukuku alanında 15 yıllık tecrübemle davanızı titizlikle takip edeceğim. (Demo)",
+    status: "pending",
+    created_at: new Date(now.getTime() - 14400000).toISOString(),
+    case_listing_id: "test-cl-1",
+    lawyer_id: "test-lawyer-app-3",
+    lawyers: {
+      id: "test-lawyer-app-3",
+      name: "Av. Selin Arslan (Demo)",
+      specialization: "Ticaret Hukuku",
+      experience: 15,
+      location: "İzmir, Konak",
+      price: 5000,
+      profile_image: "",
+    },
+    case_listings: {
+      title: "Anlaşmalı Boşanma Davası (Demo)",
+      budget: 15000,
+      specialization: "Aile Hukuku",
+      client_id: "test-client-1",
+    },
+  },
+];
+
+export const MOCK_CASE_TRACKER = [
+  {
+    id: "test-ct-1",
+    title: "Anlaşmalı Boşanma Davası (Demo)",
+    client_name: "Test Müvekkil (Demo)",
+    lawyer_name: "Av. Elif Demir (Demo)",
+    status: "in_progress" as const,
+    budget: 15000,
+    specialization: "Aile Hukuku",
+    created_at: new Date(now.getTime() - 604800000).toISOString(),
+    updated_at: now.toISOString(),
+    progress_notes: ["Dava dilekçesi hazırlandı (Demo)", "Mahkemeye başvuruldu (Demo)"],
+  },
+  {
+    id: "test-ct-2",
+    title: "İşe İade Davası (Demo)",
+    client_name: "Test Müvekkil (Demo)",
+    lawyer_name: "Av. Burak Yıldız (Demo)",
+    status: "assigned" as const,
+    budget: 20000,
+    specialization: "İş Hukuku",
+    created_at: new Date(now.getTime() - 259200000).toISOString(),
+    updated_at: new Date(now.getTime() - 86400000).toISOString(),
+    progress_notes: [],
+  },
+  {
+    id: "test-ct-3",
+    title: "Tazminat Davası (Demo)",
+    client_name: "Test Müvekkil (Demo)",
+    lawyer_name: "Av. Selin Arslan (Demo)",
+    status: "completed" as const,
+    budget: 25000,
+    specialization: "Borçlar Hukuku",
+    created_at: new Date(now.getTime() - 2592000000).toISOString(),
+    updated_at: new Date(now.getTime() - 172800000).toISOString(),
+    progress_notes: ["Dava sonuçlandı (Demo)", "Tazminat tahsil edildi (Demo)"],
+  },
+];
+
 // ─── Context ─────────────────────────────────────────────────────
 
 interface TestModeContextType {

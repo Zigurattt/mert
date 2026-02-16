@@ -9,6 +9,7 @@ import { User, Star, MapPin, Check, X, Clock, FileText } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import ServiceContractModal from "./ServiceContractModal";
+import { useTestMode, MOCK_CASE_APPLICATIONS } from "@/contexts/TestModeContext";
 
 interface CaseApplication {
   id: string;
@@ -37,6 +38,7 @@ interface CaseApplication {
 const CaseApplications = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { isTestMode } = useTestMode();
   
   const [applications, setApplications] = useState<CaseApplication[]>([]);
   const [loading, setLoading] = useState(true);
@@ -242,7 +244,11 @@ const CaseApplications = () => {
     return `HİZMET SÖZLEŞMESİ - ${caseTitle} - Müvekkil: ${clientName} - Avukat: ${lawyerName} - Bütçe: ${budget} TL`;
   };
 
-  if (loading) {
+  // Remove loading early return to avoid hooks order issue
+
+  const displayApplications = isTestMode ? MOCK_CASE_APPLICATIONS as any[] : applications;
+
+  if (!isTestMode && loading) {
     return (
       <Card>
         <CardContent className="p-6">
@@ -255,7 +261,7 @@ const CaseApplications = () => {
     );
   }
 
-  if (applications.length === 0) {
+  if (displayApplications.length === 0) {
     return (
       <Card>
         <CardContent className="p-6 text-center">
@@ -271,7 +277,7 @@ const CaseApplications = () => {
 
   return (
     <div className="space-y-4">
-      {applications.map((application) => (
+      {displayApplications.map((application) => (
         <Card key={application.id} className="hover:shadow-md transition-shadow">
           <CardHeader>
             <div className="flex justify-between items-start">
@@ -312,10 +318,7 @@ const CaseApplications = () => {
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <h4 className="font-semibold">{application.lawyers?.name || 'Bilinmeyen Avukat'}</h4>
-                  <div className="flex items-center gap-1">
-                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                    <span className="text-sm">4.8</span>
-                  </div>
+                  {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}
                 </div>
                 <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
                   <span>{application.lawyers?.experience || 0} yıl deneyim</span>
