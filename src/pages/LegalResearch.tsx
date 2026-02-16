@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { PageTour } from "@/components/PageTour";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -187,6 +188,7 @@ const LegalResearch = () => {
       <Header />
       
       <main className="container mx-auto px-4 py-8 pt-24">
+        <PageTour pageKey="legalResearch" />
         {/* Disclaimer */}
         <Alert className="mb-6 border-amber-500/50 bg-amber-500/10">
           <AlertTriangle className="h-4 w-4 text-amber-500" />
@@ -198,7 +200,7 @@ const LegalResearch = () => {
         </Alert>
 
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-8" data-tour="legal-research-welcome">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-3 rounded-xl bg-primary/10">
               <Scale className="h-8 w-8 text-primary" />
@@ -210,7 +212,7 @@ const LegalResearch = () => {
           </div>
           
           {/* Quick Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6" data-tour="legal-research-stats">
             <Card className="bg-card/50">
               <CardContent className="p-4 flex items-center gap-3">
                 <Library className="h-8 w-8 text-primary/60" />
@@ -252,7 +254,7 @@ const LegalResearch = () => {
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Search Panel */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2" data-tour="legal-research-search">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
