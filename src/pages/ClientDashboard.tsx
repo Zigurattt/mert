@@ -39,6 +39,7 @@ import { DashboardTour } from "@/components/DashboardTour";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { TestModeProvider, useTestMode, MOCK_CLIENT_APPOINTMENTS, MOCK_BALANCE } from "@/contexts/TestModeContext";
 import { TestModeBanner } from "@/components/TestModeBanner";
+import { DemoNotice } from "@/components/DemoNotice";
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import("@/components/LocationMapModal"));
@@ -249,6 +250,7 @@ const ClientDashboardInner = () => {
         <div className="mb-4">
           <TestModeBanner />
         </div>
+        <DemoNotice />
 
         {/* Dashboard Header */}
         <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="client-welcome">
