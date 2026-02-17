@@ -47,6 +47,7 @@ import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { TestModeProvider, useTestMode, MOCK_LAWYER_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import LawyerDemoPreview from "@/components/LawyerDemoPreview";
+import { DemoNotice } from "@/components/DemoNotice";
 
 const LawyerDashboardInner = () => {
 const { user, loading } = useAuth();
@@ -304,6 +305,7 @@ const { user, loading } = useAuth();
         <div className="mb-4">
           <TestModeBanner />
         </div>
+        <DemoNotice />
 
         {/* Dashboard Header */}
         <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="lawyer-welcome">
