@@ -17,6 +17,7 @@ import { Check, Clock, DollarSign, FileText, User } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { useTestMode, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
+import { DemoNotice } from "@/components/DemoNotice";
 
 interface CaseTrackerItem {
   id: string;
@@ -108,6 +109,7 @@ const MyCaseTracker = () => {
             <p className="text-muted-foreground">Davalarınızın durumunu ve ilerlemesini takip edin.</p>
           </div>
 
+          <DemoNotice />
           <CaseAnalytics />
           <CalendarView />
           <CaseTimeline showAll={true} />

@@ -133,6 +133,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
       action: () => setActiveTab("academic-notes")
     },
     {
+      label: "Demo Önizleme",
+      href: "#",
+      icon: <Scale className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("demo-preview")
+    },
+    {
       label: t('lawyer.requiredDocs'),
       href: "#",
       icon: <FileText className="text-white h-5 w-5 flex-shrink-0" />,

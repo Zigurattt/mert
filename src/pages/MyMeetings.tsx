@@ -9,9 +9,12 @@ import { MeetingsPanel } from "@/components/MeetingsPanel";
 import { Loader2, Video } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { PageTour } from "@/components/PageTour";
+import { useTestMode } from "@/contexts/TestModeContext";
+import { DemoNotice } from "@/components/DemoNotice";
 
 const MyMeetings = () => {
   const { user, loading: authLoading } = useAuth();
+  const { isTestMode } = useTestMode();
   const [role, setRole] = useState<"lawyer" | "client" | null>(null);
   const [entityId, setEntityId] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState("");
@@ -21,29 +24,16 @@ const MyMeetings = () => {
     if (!user) return;
     const init = async () => {
       setIsLoading(true);
-      // Check if lawyer
       const { data: lawyer } = await supabase
-        .from("lawyers")
-        .select("id, name")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .from("lawyers").select("id, name").eq("user_id", user.id).maybeSingle();
       if (lawyer) {
-        setRole("lawyer");
-        setEntityId(lawyer.id);
-        setDisplayName(lawyer.name || "Avukat");
-        setIsLoading(false);
-        return;
+        setRole("lawyer"); setEntityId(lawyer.id); setDisplayName(lawyer.name || "Avukat");
+        setIsLoading(false); return;
       }
-      // Check if client
       const { data: client } = await supabase
-        .from("clients")
-        .select("id, name")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .from("clients").select("id, name").eq("user_id", user.id).maybeSingle();
       if (client) {
-        setRole("client");
-        setEntityId(client.id);
-        setDisplayName(client.name || "Müvekkil");
+        setRole("client"); setEntityId(client.id); setDisplayName(client.name || "Müvekkil");
       }
       setIsLoading(false);
     };
@@ -68,7 +58,6 @@ const MyMeetings = () => {
       <PageTour pageKey="myMeetings" />
       <Header />
       <main data-tour="meetings-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-5xl">
-        {/* Page Hero Header */}
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-2">
             <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">
@@ -77,6 +66,7 @@ const MyMeetings = () => {
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
                 Görüşmelerim & Randevularım
+                {isTestMode && <span className="text-xs font-normal text-amber-500 ml-2">(Demo)</span>}
               </h1>
               <p className="text-muted-foreground text-sm mt-0.5">
                 {role === "lawyer"
@@ -87,6 +77,8 @@ const MyMeetings = () => {
           </div>
           <Separator className="mt-4" />
         </div>
+
+        <DemoNotice />
 
         {entityId && role ? (
           <div data-tour="meetings-panel">

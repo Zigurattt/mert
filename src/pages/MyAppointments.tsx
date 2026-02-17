@@ -7,9 +7,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar } from "lucide-react";
+import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
+import { DemoNotice } from "@/components/DemoNotice";
 
 const MyAppointments = () => {
   const { user } = useAuth();
+  const { isTestMode } = useTestMode();
   const [appointments, setAppointments] = useState<any[]>([]);
   const [clientId, setClientId] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -38,21 +41,26 @@ const MyAppointments = () => {
 
   useEffect(() => { fetchData(); }, [user]);
 
+  const displayAppointments = isTestMode ? MOCK_CLIENT_APPOINTMENTS : appointments;
+
   return (
     <MeshGradientBackground>
       <Header />
       <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-6 text-center">
-            <h1 className="text-3xl font-bold text-foreground mb-2">Randevularım</h1>
+            <h1 className="text-3xl font-bold text-foreground mb-2">
+              Randevularım {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}
+            </h1>
             <p className="text-muted-foreground">Randevularınızı görüntüleyin ve yönetin.</p>
           </div>
-          {loading ? (
+          <DemoNotice />
+          {loading && !isTestMode ? (
             <Card><CardContent className="p-6 text-center"><div className="animate-pulse"><div className="w-12 h-12 bg-muted rounded-full mx-auto mb-4" /><div className="h-4 bg-muted rounded w-48 mx-auto" /></div></CardContent></Card>
-          ) : appointments.length === 0 ? (
+          ) : displayAppointments.length === 0 ? (
             <Card><CardContent className="p-6 text-center"><Calendar className="w-12 h-12 mx-auto text-muted-foreground mb-4" /><h3 className="text-lg font-semibold mb-2">Henüz Randevunuz Yok</h3><p className="text-muted-foreground">Avukat arayarak randevu oluşturabilirsiniz.</p></CardContent></Card>
           ) : (
-            <ClientAppointmentWorkflow appointments={appointments} clientId={clientId} onRefresh={fetchData} />
+            <ClientAppointmentWorkflow appointments={displayAppointments} clientId={isTestMode ? "test-client-1" : clientId} onRefresh={fetchData} />
           )}
         </div>
       </main>
