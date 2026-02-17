@@ -46,6 +46,7 @@ import { DashboardTour } from "@/components/DashboardTour";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { TestModeProvider, useTestMode, MOCK_LAWYER_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { TestModeBanner } from "@/components/TestModeBanner";
+import LawyerDemoPreview from "@/components/LawyerDemoPreview";
 
 const LawyerDashboardInner = () => {
 const { user, loading } = useAuth();
@@ -619,6 +620,12 @@ const { user, loading } = useAuth();
           {activeTab === "contract-analysis" && (
             <div className="mt-3 md:mt-6">
               <ContractModule />
+            </div>
+          )}
+
+          {activeTab === "demo-preview" && (
+            <div className="mt-3 md:mt-6">
+              <LawyerDemoPreview />
             </div>
           )}
 
