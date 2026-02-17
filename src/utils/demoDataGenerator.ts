@@ -1,0 +1,416 @@
+// ─── Randomized Demo Data Generator ──────────────────────────────
+// Generates realistic Turkish lawyer profiles, fees, and mock items
+// for all dashboard modules. Data is re-generated on each app load.
+
+const FIRST_NAMES_MALE = ["Mehmet", "Ahmet", "Burak", "Can", "Emre", "Oğuz", "Serkan", "Tarık", "Uğur", "Volkan", "Kerem", "Barış", "Deniz", "Hakan", "İlker"];
+const FIRST_NAMES_FEMALE = ["Ayşe", "Elif", "Fatma", "Selin", "Zeynep", "Derya", "Gülşen", "Nihan", "Pınar", "Rana", "Başak", "Ceren", "Damla", "İrem", "Merve"];
+const LAST_NAMES = ["Yılmaz", "Kaya", "Demir", "Arslan", "Çelik", "Şahin", "Öztürk", "Aydın", "Koç", "Kurt", "Erdoğan", "Polat", "Aksoy", "Korkmaz", "Yıldırım"];
+
+const SPECIALIZATIONS = [
+  "Aile Hukuku", "İş Hukuku", "Ceza Hukuku", "Ticaret Hukuku",
+  "Gayrimenkul Hukuku", "Borçlar Hukuku", "İdare Hukuku", "Miras Hukuku",
+  "Tüketici Hukuku", "Fikri Mülkiyet Hukuku", "İcra ve İflas Hukuku",
+];
+
+const CITIES = [
+  { city: "İstanbul", districts: ["Beşiktaş", "Kadıköy", "Şişli", "Bakırköy", "Üsküdar", "Ataşehir", "Levent"] },
+  { city: "Ankara", districts: ["Çankaya", "Kızılay", "Bahçelievler", "Ümitköy", "Kavakdere"] },
+  { city: "İzmir", districts: ["Konak", "Karşıyaka", "Bornova", "Alsancak", "Bayraklı"] },
+  { city: "Bursa", districts: ["Osmangazi", "Nilüfer", "Yıldırım"] },
+  { city: "Antalya", districts: ["Muratpaşa", "Konyaaltı", "Lara"] },
+];
+
+const UNIVERSITIES = [
+  "İstanbul Üniversitesi", "Ankara Üniversitesi", "Galatasaray Üniversitesi",
+  "Marmara Üniversitesi", "Hacettepe Üniversitesi", "Dokuz Eylül Üniversitesi",
+  "Bilkent Üniversitesi", "Koç Üniversitesi", "Yeditepe Üniversitesi",
+  "Bahçeşehir Üniversitesi", "İstanbul Bilgi Üniversitesi",
+];
+
+const BAR_ASSOCIATIONS = [
+  "İstanbul Barosu", "Ankara Barosu", "İzmir Barosu", "Bursa Barosu",
+  "Antalya Barosu", "Gaziantep Barosu", "Konya Barosu",
+];
+
+const CASE_NOTES = [
+  "Boşanma davası ön görüşme", "İş hukuku danışmanlık", "Ceza davası savunma",
+  "Ticari uyuşmazlık arabuluculuğu", "Gayrimenkul tapu işlemleri",
+  "Miras paylaşımı danışmanlığı", "Tüketici hakem heyeti başvurusu",
+  "İcra takibi başlatma", "Kira uyuşmazlığı çözüm", "Şirket kuruluş danışmanlığı",
+];
+
+const CASE_TITLES = [
+  "Anlaşmalı Boşanma Davası", "İşe İade Davası", "Tazminat Davası",
+  "Kira Alacağı Davası", "İtirazın İptali Davası", "Tapu İptal Davası",
+  "Miras Taksim Davası", "Ticari Alacak Davası", "İş Kazası Tazminat Davası",
+  "Haksız Fesih Davası",
+];
+
+// ─── Helpers ─────────────────────────────────────────────────────
+
+function pick<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function pickN<T>(arr: T[], n: number): T[] {
+  const shuffled = [...arr].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, n);
+}
+
+function randInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randPrice(min: number, max: number, step = 500): number {
+  const steps = Math.floor((max - min) / step);
+  return min + Math.floor(Math.random() * (steps + 1)) * step;
+}
+
+function generateLawyerName(): { name: string; gender: "m" | "f" } {
+  const gender = Math.random() > 0.5 ? "m" : "f";
+  const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+  const last = pick(LAST_NAMES);
+  return { name: `Av. ${first} ${last}`, gender };
+}
+
+function generateLocation() {
+  const cityData = pick(CITIES);
+  const district = pick(cityData.districts);
+  return { city: cityData.city, district, full: `${district}, ${cityData.city}` };
+}
+
+function generateClientName(): string {
+  const gender = Math.random() > 0.5 ? "m" : "f";
+  const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+  return `${first} (Demo)`;
+}
+
+// ─── Profile Generator ──────────────────────────────────────────
+
+export interface DemoLawyerProfile {
+  id: string;
+  name: string;
+  specialization: string;
+  experience: number;
+  location: string;
+  city: string;
+  district: string;
+  price: number;
+  university: string;
+  barAssociation: string;
+  barRegistryNumber: string;
+  consultationType: string;
+  avatar_url: null;
+  office_lat: null;
+  office_lng: null;
+  address_full: string;
+}
+
+export function generateDemoLawyerProfile(id: string): DemoLawyerProfile {
+  const { name } = generateLawyerName();
+  const loc = generateLocation();
+  const experience = randInt(3, 25);
+  const basePrice = randPrice(3500, 12000);
+
+  return {
+    id,
+    name: `${name} (Demo)`,
+    specialization: pick(SPECIALIZATIONS),
+    experience,
+    location: loc.full,
+    city: loc.city,
+    district: loc.district,
+    price: basePrice,
+    university: pick(UNIVERSITIES),
+    barAssociation: pick(BAR_ASSOCIATIONS),
+    barRegistryNumber: `${randInt(10000, 99999)}`,
+    consultationType: pick(["online", "office", "hybrid"]),
+    avatar_url: null,
+    office_lat: null,
+    office_lng: null,
+    address_full: loc.full,
+  };
+}
+
+// ─── Mock Data Generators ────────────────────────────────────────
+
+const now = new Date();
+const todayStr = now.toISOString().split("T")[0];
+const tomorrowStr = new Date(now.getTime() + 86400000).toISOString().split("T")[0];
+const yesterdayStr = new Date(now.getTime() - 86400000).toISOString().split("T")[0];
+const twoDaysAgo = new Date(now.getTime() - 172800000).toISOString().split("T")[0];
+
+export function generateClientAppointments() {
+  const lawyers = Array.from({ length: 4 }, (_, i) => generateDemoLawyerProfile(`test-lawyer-${i + 1}`));
+  const statuses = ["confirmed", "pending", "completed", "cancelled"] as const;
+  const workflowStatuses = ["deposit_paid", "pending_lawyer_response", "completed", "cancelled"] as const;
+  const paymentStatuses = ["deposit_paid", "pending", "completed", "refunded"] as const;
+  const dates = [tomorrowStr, todayStr, yesterdayStr, twoDaysAgo];
+  const times = [["10:00", "11:00"], ["14:00", "15:00"], ["09:00", "10:00"], ["16:00", "17:00"]];
+
+  return lawyers.map((lawyer, i) => ({
+    id: `test-apt-${i + 1}`,
+    client_id: "test-client-1",
+    lawyer_id: lawyer.id,
+    appointment_date: dates[i],
+    start_time: times[i][0],
+    end_time: times[i][1],
+    status: statuses[i],
+    workflow_status: workflowStatuses[i],
+    consultation_type: lawyer.consultationType === "hybrid" ? "online" : lawyer.consultationType,
+    price: lawyer.price,
+    notes: `${pick(CASE_NOTES)} (Demo)`,
+    meet_link: statuses[i] === "completed" ? "https://meet.test.example/completed" : null,
+    payment_status: paymentStatuses[i],
+    created_at: now.toISOString(),
+    updated_at: now.toISOString(),
+    lawyers: {
+      name: lawyer.name,
+      specialization: lawyer.specialization,
+      city: lawyer.city,
+      avatar_url: null,
+      office_lat: null,
+      office_lng: null,
+      address_full: lawyer.address_full,
+    },
+  }));
+}
+
+export function generateLawyerAppointments() {
+  const clients = [
+    { name: generateClientName(), email: "test1@example.com", phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}` },
+    { name: generateClientName(), email: "test2@example.com", phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}` },
+    { name: generateClientName(), email: "test3@example.com", phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}` },
+  ];
+  const statuses = ["pending", "confirmed", "completed"] as const;
+  const workflows = ["pending_lawyer_response", "documents_uploaded", "completed"] as const;
+  const dates = [tomorrowStr, todayStr, yesterdayStr];
+  const times = [["10:00", "11:00"], ["14:00", "15:00"], ["11:00", "12:00"]];
+
+  return clients.map((client, i) => ({
+    id: `test-lapt-${i + 1}`,
+    client_id: `test-client-${i + 1}`,
+    lawyer_id: "test-lawyer-1",
+    appointment_date: dates[i],
+    start_time: times[i][0],
+    end_time: times[i][1],
+    status: statuses[i],
+    workflow_status: workflows[i],
+    consultation_type: pick(["online", "office"]),
+    price: randPrice(2000, 5000),
+    notes: `${pick(CASE_NOTES)} (Demo)`,
+    meet_link: statuses[i] === "completed" ? "https://meet.test.example/done" : null,
+    payment_status: statuses[i] === "completed" ? "completed" : "deposit_paid",
+    created_at: now.toISOString(),
+    updated_at: now.toISOString(),
+    clients: client,
+  }));
+}
+
+export function generateTransactions() {
+  return [
+    {
+      id: "test-tx-1",
+      amount: randPrice(500, 5000),
+      transaction_type: "deposit" as const,
+      status: "completed" as const,
+      description: "Bakiye yükleme (Demo)",
+      created_at: now.toISOString(),
+      metadata: null,
+    },
+    {
+      id: "test-tx-2",
+      amount: -randPrice(2000, 4000),
+      transaction_type: "session_payment" as const,
+      status: "completed" as const,
+      description: `Danışmanlık ücreti - ${generateLawyerName().name} (Demo)`,
+      created_at: new Date(now.getTime() - 3600000).toISOString(),
+      metadata: { appointment_id: "test-apt-3" },
+    },
+    {
+      id: "test-tx-3",
+      amount: randPrice(1000, 3000),
+      transaction_type: "refund" as const,
+      status: "completed" as const,
+      description: `İptal iadesi - ${generateLawyerName().name} (Demo)`,
+      created_at: new Date(now.getTime() - 7200000).toISOString(),
+      metadata: { appointment_id: "test-apt-4" },
+    },
+    {
+      id: "test-tx-4",
+      amount: randPrice(2000, 8000),
+      transaction_type: "deposit" as const,
+      status: "pending" as const,
+      description: "Bekleyen bakiye yükleme (Demo)",
+      created_at: new Date(now.getTime() - 10800000).toISOString(),
+      metadata: null,
+    },
+  ];
+}
+
+export function generateMeetings() {
+  const lawyerName = `${generateLawyerName().name} (Demo)`;
+  return [
+    {
+      id: "test-meet-1",
+      appointment_id: "test-apt-1",
+      lawyer_id: "test-lawyer-1",
+      client_id: "test-client-1",
+      meeting_type: "consultation",
+      room_id: "test-room-1",
+      join_url: "#test-disabled",
+      start_at: new Date(now.getTime() + 86400000).toISOString(),
+      open_at: new Date(now.getTime() + 85800000).toISOString(),
+      status: "scheduled",
+      started_at: null,
+      ended_at: null,
+      created_at: now.toISOString(),
+      other_name: lawyerName,
+    },
+    {
+      id: "test-meet-2",
+      appointment_id: "test-apt-3",
+      lawyer_id: "test-lawyer-1",
+      client_id: "test-client-1",
+      meeting_type: "consultation",
+      room_id: "test-room-2",
+      join_url: "#test-disabled",
+      start_at: new Date(now.getTime() - 86400000).toISOString(),
+      open_at: new Date(now.getTime() - 86400000).toISOString(),
+      status: "ended",
+      started_at: new Date(now.getTime() - 86400000).toISOString(),
+      ended_at: new Date(now.getTime() - 82800000).toISOString(),
+      created_at: now.toISOString(),
+      other_name: lawyerName,
+    },
+  ];
+}
+
+export function generateCaseFiles() {
+  const clientNames = [generateClientName(), generateClientName()];
+  return [
+    {
+      id: "test-cf-1",
+      lawyer_id: "test-lawyer-1",
+      client_id: "test-client-1",
+      title: `${pick(CASE_TITLES)} (Demo)`,
+      case_type: pick(SPECIALIZATIONS),
+      case_subtype: "Anlaşmalı Boşanma",
+      status: "active",
+      progress_percentage: randInt(40, 80),
+      file_number: `TEST-2026/${String(randInt(1, 999)).padStart(3, "0")}`,
+      lawyer_role: "davacı_vekili",
+      description: "Demo dava dosyası örneği",
+      general_notes: "Bu bir demo dava dosyasıdır",
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+      closed_at: null,
+      clients: { name: clientNames[0] },
+    },
+    {
+      id: "test-cf-2",
+      lawyer_id: "test-lawyer-1",
+      client_id: "test-client-2",
+      title: `${pick(CASE_TITLES)} (Demo)`,
+      case_type: pick(SPECIALIZATIONS),
+      case_subtype: "İşe İade",
+      status: "active",
+      progress_percentage: randInt(15, 50),
+      file_number: `TEST-2026/${String(randInt(1, 999)).padStart(3, "0")}`,
+      lawyer_role: "davacı_vekili",
+      description: "Demo iş hukuku dosyası",
+      general_notes: null,
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+      closed_at: null,
+      clients: { name: clientNames[1] },
+    },
+  ];
+}
+
+export function generateAvailability() {
+  return [
+    { id: "test-avl-1", lawyer_id: "test-lawyer-1", date: tomorrowStr, start_time: "09:00", end_time: "12:00", is_available: true, created_at: now.toISOString(), updated_at: now.toISOString() },
+    { id: "test-avl-2", lawyer_id: "test-lawyer-1", date: tomorrowStr, start_time: "14:00", end_time: "18:00", is_available: true, created_at: now.toISOString(), updated_at: now.toISOString() },
+  ];
+}
+
+export function generateCaseApplications() {
+  const lawyers = Array.from({ length: 3 }, (_, i) => generateDemoLawyerProfile(`test-lawyer-app-${i + 1}`));
+  const titles = pickN(CASE_TITLES, 2);
+  const messages = [
+    "Bu dava için uzun yıllık deneyimimle en iyi sonucu alacağımdan eminim. Benzer davaları başarıyla sonuçlandırdım.",
+    "Alanında uzmanlaşmış bir avukat olarak, yüksek başarı oranım bulunmaktadır.",
+    "Titizlikle takip edeceğim. Geniş tecrübemle davanızı en iyi şekilde yürüteceğim.",
+  ];
+
+  return lawyers.map((lawyer, i) => ({
+    id: `test-app-${i + 1}`,
+    message: `${messages[i]} (Demo)`,
+    status: "pending",
+    created_at: new Date(now.getTime() - (i + 1) * 3600000).toISOString(),
+    case_listing_id: `test-cl-${i < 2 ? 1 : 2}`,
+    lawyer_id: lawyer.id,
+    lawyers: {
+      id: lawyer.id,
+      name: lawyer.name,
+      specialization: lawyer.specialization,
+      experience: lawyer.experience,
+      location: lawyer.location,
+      price: lawyer.price,
+      profile_image: "",
+    },
+    case_listings: {
+      title: `${titles[i < 2 ? 0 : 1]} (Demo)`,
+      budget: randPrice(10000, 30000, 5000),
+      specialization: lawyer.specialization,
+      client_id: "test-client-1",
+    },
+  }));
+}
+
+export function generateCaseTracker() {
+  const lawyers = Array.from({ length: 3 }, () => generateLawyerName().name);
+  const statuses = ["in_progress", "assigned", "completed"] as const;
+
+  return [
+    {
+      id: "test-ct-1",
+      title: `${pick(CASE_TITLES)} (Demo)`,
+      client_name: "Test Müvekkil (Demo)",
+      lawyer_name: `${lawyers[0]} (Demo)`,
+      status: statuses[0],
+      budget: randPrice(10000, 25000, 5000),
+      specialization: pick(SPECIALIZATIONS),
+      created_at: new Date(now.getTime() - 604800000).toISOString(),
+      updated_at: now.toISOString(),
+      progress_notes: ["Dava dilekçesi hazırlandı (Demo)", "Mahkemeye başvuruldu (Demo)"],
+    },
+    {
+      id: "test-ct-2",
+      title: `${pick(CASE_TITLES)} (Demo)`,
+      client_name: "Test Müvekkil (Demo)",
+      lawyer_name: `${lawyers[1]} (Demo)`,
+      status: statuses[1],
+      budget: randPrice(15000, 30000, 5000),
+      specialization: pick(SPECIALIZATIONS),
+      created_at: new Date(now.getTime() - 259200000).toISOString(),
+      updated_at: new Date(now.getTime() - 86400000).toISOString(),
+      progress_notes: [],
+    },
+    {
+      id: "test-ct-3",
+      title: `${pick(CASE_TITLES)} (Demo)`,
+      client_name: "Test Müvekkil (Demo)",
+      lawyer_name: `${lawyers[2]} (Demo)`,
+      status: statuses[2],
+      budget: randPrice(20000, 40000, 5000),
+      specialization: pick(SPECIALIZATIONS),
+      created_at: new Date(now.getTime() - 2592000000).toISOString(),
+      updated_at: new Date(now.getTime() - 172800000).toISOString(),
+      progress_notes: ["Dava sonuçlandı (Demo)", "Tazminat tahsil edildi (Demo)"],
+    },
+  ];
+}
+
+export const GENERATED_BALANCE = randPrice(2000, 15000, 500);
