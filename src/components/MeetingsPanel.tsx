@@ -280,11 +280,11 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar className="h-10 w-10 flex-shrink-0">
                         <AvatarFallback className={`text-xs font-semibold ${isMyAction ? "bg-primary/15 text-primary" : "bg-muted"}`}>
-                          {apt.other_name?.split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
+                          {apt.other_name?.replace(/\s*\(Demo\)/g, "").split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">{apt.other_name} <span className="text-xs font-normal text-amber-500">(Demo)</span></p>
+                        <p className="text-sm font-semibold truncate">{apt.other_name?.replace(/\s*\(Demo\)/g, "")} <span className="text-xs font-normal text-amber-500">(Demo)</span></p>
                         <div className="flex items-center gap-2 flex-wrap mt-0.5">
                           <span className="text-xs text-muted-foreground">
                             {format(parseISO(apt.appointment_date), "dd MMM", { locale: tr })} · {apt.start_time?.slice(0, 5)}
@@ -342,11 +342,11 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
                       <div className="flex items-center gap-3">
                         <Avatar className="h-11 w-11 ring-2 ring-primary/10">
                           <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">
-                            {meeting.other_name?.split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
+                            {meeting.other_name?.replace(/\s*\(Demo\)/g, "").split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-semibold text-sm">{meeting.other_name} <span className="text-xs font-normal text-amber-500">(Demo)</span></p>
+                          <p className="font-semibold text-sm">{meeting.other_name?.replace(/\s*\(Demo\)/g, "")} <span className="text-xs font-normal text-amber-500">(Demo)</span></p>
                           <p className="text-xs text-muted-foreground">{meetingTypeLabel(meeting.meeting_type)}</p>
                         </div>
                       </div>
