@@ -423,10 +423,10 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
   const name2 = generateClientName();
   const name3 = generateClientName();
 
-  // --- Meeting 1: Aktif bugün (şu andan 5 dk önce açılmış, hâlâ aktif) ---
+  // --- Meeting 1: Aktif bugün (zaten açılmış, katılıma hazır) ---
   const todayMeetingStart = new Date(now);
-  todayMeetingStart.setMinutes(now.getMinutes() + randInt(5, 30));
-  const todayMeetingOpen = new Date(todayMeetingStart.getTime() - 3 * 60000); // 3 dk önce açılır
+  todayMeetingStart.setMinutes(now.getMinutes() + randInt(15, 45));
+  const todayMeetingOpen = new Date(now.getTime() - 5 * 60000); // 5 dk önce açılmış
 
   // --- Meeting 2: Planlı (ileri tarih, 2-5 gün sonra) ---
   const futureDayOffset = randInt(2, 5);
@@ -469,27 +469,32 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
     },
   ];
 
+  // İş akışı durumu randevuları - görüntülü görüşme tarihleriyle senkronize
+  const appointmentDates = [
+    todayMeetingStart, // Bugünkü aktif görüşmeyle eşleşsin
+    futureMeetingDate,  // Planlı görüşmeyle eşleşsin
+  ];
+
   const workflowStatuses = userRole === "lawyer"
     ? ["awaiting_lawyer_response", "awaiting_documents"] as const
     : ["deposit_pending", "awaiting_payment_plan_acceptance"] as const;
 
   const appointments = workflowStatuses.map((ws, i) => {
     const clientFirst = pick([...FIRST_NAMES_MALE, ...FIRST_NAMES_FEMALE]);
-    const dayOffset = randInt(1, 7);
-    const dateObj = new Date(now.getTime() + dayOffset * 86400000);
+    const dateObj = appointmentDates[i];
     return {
-      id: `demo-wf-apt-${i + 1}`,
+      id: meetings[i]?.appointment_id || `demo-wf-apt-${i + 1}`,
       lawyer_id: "demo-lawyer-1",
       client_id: `demo-client-${i + 1}`,
       appointment_date: dateObj.toISOString().split("T")[0],
-      start_time: `${String(randInt(9, 16)).padStart(2, "0")}:00`,
-      end_time: `${String(randInt(10, 17)).padStart(2, "0")}:00`,
+      start_time: `${String(dateObj.getHours()).padStart(2, "0")}:${String(dateObj.getMinutes()).padStart(2, "0")}`,
+      end_time: `${String(dateObj.getHours() + 1).padStart(2, "0")}:${String(dateObj.getMinutes()).padStart(2, "0")}`,
       status: ws === "deposit_pending" ? "pending" : "confirmed",
       workflow_status: ws,
       consultation_type: pick(["online", "office"]),
       price: randPrice(2000, 8000),
-      other_name: `${clientFirst} ${pick(LAST_NAMES)} (Demo)`,
-      hasMeeting: false,
+      other_name: meetings[i]?.other_name || `${clientFirst} ${pick(LAST_NAMES)} (Demo)`,
+      hasMeeting: true,
     };
   });
 
