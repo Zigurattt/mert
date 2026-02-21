@@ -47,6 +47,9 @@ interface MeetingsPanelProps {
   userRole: "lawyer" | "client";
   userId: string;
   displayName: string;
+  demoMeetings?: Meeting[];
+  demoAppointments?: Appointment[];
+  isDemo?: boolean;
 }
 
 const WORKFLOW_LABELS: Record<string, { label: string; color: string; icon: React.ReactNode; action: string }> = {
@@ -61,11 +64,11 @@ const WORKFLOW_LABELS: Record<string, { label: string; color: string; icon: Reac
   cancelled: { label: "İptal Edildi", color: "bg-red-500/10 text-red-700 border-red-300", icon: <XCircle className="h-3.5 w-3.5" />, action: "" },
 };
 
-export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelProps) => {
+export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, demoAppointments, isDemo }: MeetingsPanelProps) => {
   const navigate = useNavigate();
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!isDemo);
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -136,8 +139,14 @@ export const MeetingsPanel = ({ userRole, userId, displayName }: MeetingsPanelPr
   }, [userId, userRole]);
 
   useEffect(() => {
+    if (isDemo && demoMeetings && demoAppointments) {
+      setMeetings(demoMeetings);
+      setAppointments(demoAppointments);
+      setIsLoading(false);
+      return;
+    }
     if (userId) fetchData();
-  }, [userId, fetchData]);
+  }, [userId, fetchData, isDemo, demoMeetings, demoAppointments]);
 
   // Realtime: appointments changes
   useCaseRealtime({
