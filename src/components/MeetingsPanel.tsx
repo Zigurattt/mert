@@ -145,6 +145,13 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
       setIsLoading(false);
       return;
     }
+    if (isDemo) {
+      // Demo mode but no data provided - show empty
+      setMeetings([]);
+      setAppointments([]);
+      setIsLoading(false);
+      return;
+    }
     if (userId) fetchData();
   }, [userId, fetchData, isDemo, demoMeetings, demoAppointments]);
 

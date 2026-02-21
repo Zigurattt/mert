@@ -421,8 +421,18 @@ export const GENERATED_BALANCE = randPrice(2000, 15000, 500);
 export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
   const name1 = generateClientName();
   const name2 = generateClientName();
-  const tomorrow = new Date(now.getTime() + 86400000);
-  const yesterday = new Date(now.getTime() - 86400000);
+  const name3 = generateClientName();
+
+  // --- Meeting 1: Aktif bugün (şu andan 5 dk önce açılmış, hâlâ aktif) ---
+  const todayMeetingStart = new Date(now);
+  todayMeetingStart.setMinutes(now.getMinutes() + randInt(5, 30));
+  const todayMeetingOpen = new Date(todayMeetingStart.getTime() - 3 * 60000); // 3 dk önce açılır
+
+  // --- Meeting 2: Planlı (ileri tarih, 2-5 gün sonra) ---
+  const futureDayOffset = randInt(2, 5);
+  const futureMeetingDate = new Date(now.getTime() + futureDayOffset * 86400000);
+  futureMeetingDate.setHours(randInt(10, 16), 0, 0, 0);
+  const futureMeetingOpen = new Date(futureMeetingDate.getTime() - 3 * 60000);
 
   const meetings = [
     {
@@ -431,11 +441,11 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
       lawyer_id: "demo-lawyer-1",
       client_id: "demo-client-1",
       meeting_type: "danismanlik",
-      room_id: "demo-room-1",
+      room_id: "demo-room-active",
       join_url: "#demo-disabled",
-      start_at: new Date(tomorrow.getTime() + 36000000).toISOString(),
-      open_at: new Date(tomorrow.getTime() + 35820000).toISOString(),
-      status: "scheduled",
+      start_at: todayMeetingStart.toISOString(),
+      open_at: todayMeetingOpen.toISOString(),
+      status: "active",
       started_at: null,
       ended_at: null,
       created_at: now.toISOString(),
@@ -447,13 +457,13 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
       lawyer_id: "demo-lawyer-1",
       client_id: "demo-client-2",
       meeting_type: "dava",
-      room_id: "demo-room-2",
+      room_id: "demo-room-planned",
       join_url: "#demo-disabled",
-      start_at: yesterday.toISOString(),
-      open_at: yesterday.toISOString(),
-      status: "ended",
-      started_at: yesterday.toISOString(),
-      ended_at: new Date(yesterday.getTime() + 3600000).toISOString(),
+      start_at: futureMeetingDate.toISOString(),
+      open_at: futureMeetingOpen.toISOString(),
+      status: "scheduled",
+      started_at: null,
+      ended_at: null,
       created_at: now.toISOString(),
       other_name: `${name2}`,
     },

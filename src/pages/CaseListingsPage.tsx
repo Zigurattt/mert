@@ -111,6 +111,10 @@ const CaseListingsPage = () => {
       return;
     }
 
+    // Demo kapalı - temiz sayfa
+    setListings([]);
+    setAppliedCases(new Set());
+
     if (user) {
       checkUserRole();
     } else {
