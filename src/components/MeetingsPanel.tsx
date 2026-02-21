@@ -286,7 +286,7 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">
                           {apt.other_name?.replace(/\s*\(Demo\)/g, "")}
-                          {isDemo && <span className="ml-1.5 text-[10px] font-medium text-amber-500">Demo</span>}
+                          {isDemo && <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>}
                         </p>
                         <div className="flex items-center gap-2 flex-wrap mt-0.5">
                           <span className="text-xs text-muted-foreground">
@@ -351,7 +351,7 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
                         <div>
                           <p className="font-semibold text-sm">
                             {meeting.other_name?.replace(/\s*\(Demo\)/g, "")}
-                            {isDemo && <span className="ml-1.5 text-[10px] font-medium text-amber-500">Demo</span>}
+                            {isDemo && <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>}
                           </p>
                           <p className="text-xs text-muted-foreground">{meetingTypeLabel(meeting.meeting_type)}</p>
                         </div>
