@@ -28,6 +28,9 @@ const MyMeetings = () => {
       setIsLoading(false);
       return;
     }
+    // Demo kapalı - sıfırla
+    setRole(null);
+    setEntityId(null);
     if (!user) return;
     const init = async () => {
       setIsLoading(true);

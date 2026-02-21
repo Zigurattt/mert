@@ -150,6 +150,10 @@ const LawyerMyCases = () => {
       return;
     }
 
+    // Demo kapalı - temiz sayfa
+    setAppointments([]);
+    setCaseApplications([]);
+
     if (!authLoading && !user) {
       navigate("/auth");
       return;
