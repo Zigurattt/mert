@@ -480,10 +480,14 @@ const CaseListingsPage = () => {
                       {/* Header */}
                       <div className="flex items-start justify-between gap-2 mb-3">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-lg line-clamp-1">{listing.title}</h3>
+                          <h3 className="font-semibold text-lg line-clamp-1">
+                            {listing.title}
+                            {isTestMode && <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>}
+                          </h3>
                           <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                             <User className="w-3 h-3" />
                             {listing.clients?.name || "Anonim Müvekkil"}
+                            {isTestMode && <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>}
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1">
