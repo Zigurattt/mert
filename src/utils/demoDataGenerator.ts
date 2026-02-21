@@ -552,6 +552,7 @@ export function generateLawyerMyCasesAppointments() {
     const consultType = pick(["online", "office"]);
 
     return {
+      __isDemo: true,
       id: `demo-lmc-${i + 1}`,
       appointment_date: dateStr,
       start_time: `${String(startHour).padStart(2, "0")}:00`,
@@ -645,6 +646,7 @@ export function generateLawyerMyCasesCaseApplications() {
   return APP_STATUSES.map((status, i) => {
     const clientName = generateClientName();
     return {
+      __isDemo: true,
       id: `demo-lmc-app-${i + 1}`,
       case_listing_id: `demo-cl-${i + 1}`,
       message: pick([
