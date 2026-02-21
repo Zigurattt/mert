@@ -415,6 +415,77 @@ export function generateCaseTracker() {
 
 export const GENERATED_BALANCE = randPrice(2000, 15000, 500);
 
+// ─── MeetingsPanel Demo Data ─────────────────────────────────────
+// 2 video meetings (1 upcoming, 1 past) + 2 workflow appointments
+
+export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
+  const name1 = generateClientName();
+  const name2 = generateClientName();
+  const tomorrow = new Date(now.getTime() + 86400000);
+  const yesterday = new Date(now.getTime() - 86400000);
+
+  const meetings = [
+    {
+      id: "demo-meet-p-1",
+      appointment_id: "demo-apt-p-1",
+      lawyer_id: "demo-lawyer-1",
+      client_id: "demo-client-1",
+      meeting_type: "danismanlik",
+      room_id: "demo-room-1",
+      join_url: "#demo-disabled",
+      start_at: new Date(tomorrow.getTime() + 36000000).toISOString(),
+      open_at: new Date(tomorrow.getTime() + 35820000).toISOString(),
+      status: "scheduled",
+      started_at: null,
+      ended_at: null,
+      created_at: now.toISOString(),
+      other_name: `${name1}`,
+    },
+    {
+      id: "demo-meet-p-2",
+      appointment_id: "demo-apt-p-2",
+      lawyer_id: "demo-lawyer-1",
+      client_id: "demo-client-2",
+      meeting_type: "dava",
+      room_id: "demo-room-2",
+      join_url: "#demo-disabled",
+      start_at: yesterday.toISOString(),
+      open_at: yesterday.toISOString(),
+      status: "ended",
+      started_at: yesterday.toISOString(),
+      ended_at: new Date(yesterday.getTime() + 3600000).toISOString(),
+      created_at: now.toISOString(),
+      other_name: `${name2}`,
+    },
+  ];
+
+  const workflowStatuses = userRole === "lawyer"
+    ? ["awaiting_lawyer_response", "awaiting_documents"] as const
+    : ["deposit_pending", "awaiting_payment_plan_acceptance"] as const;
+
+  const appointments = workflowStatuses.map((ws, i) => {
+    const clientFirst = pick([...FIRST_NAMES_MALE, ...FIRST_NAMES_FEMALE]);
+    const dayOffset = randInt(1, 7);
+    const dateObj = new Date(now.getTime() + dayOffset * 86400000);
+    return {
+      id: `demo-wf-apt-${i + 1}`,
+      lawyer_id: "demo-lawyer-1",
+      client_id: `demo-client-${i + 1}`,
+      appointment_date: dateObj.toISOString().split("T")[0],
+      start_time: `${String(randInt(9, 16)).padStart(2, "0")}:00`,
+      end_time: `${String(randInt(10, 17)).padStart(2, "0")}:00`,
+      status: ws === "deposit_pending" ? "pending" : "confirmed",
+      workflow_status: ws,
+      consultation_type: pick(["online", "office"]),
+      price: randPrice(2000, 8000),
+      other_name: `${clientFirst} ${pick(LAST_NAMES)} (Demo)`,
+      hasMeeting: false,
+    };
+  });
+
+  return { meetings, appointments };
+}
+
 // ─── Lawyer "Davalarım" Demo Data ────────────────────────────────
 // One appointment per workflow_status + one case application per status
 

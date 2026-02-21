@@ -28,8 +28,6 @@ import LawyerRequiredDocuments from "@/components/LawyerRequiredDocuments";
 import { PageTour } from "@/components/PageTour";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { generateLawyerMyCasesAppointments, generateLawyerMyCasesCaseApplications } from "@/utils/demoDataGenerator";
-import { DemoNotice } from "@/components/DemoNotice";
-import { TestModeBanner } from "@/components/TestModeBanner";
 
 interface Appointment {
   id: string;
@@ -104,7 +102,7 @@ const LawyerMyCases = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   
-  const { isTestMode } = useTestMode();
+  const { isTestMode, toggleTestMode } = useTestMode();
   
   const [lawyerId, setLawyerId] = useState<string | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -471,20 +469,23 @@ const LawyerMyCases = () => {
       <LegalNavbar showUserProfile={!!user} />
       
       <main data-tour="lawyer-cases-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10">
-        {/* Demo Mode Banners */}
-        {isTestMode && (
-          <div className="mb-4 space-y-2">
-            <TestModeBanner />
-            <DemoNotice />
-          </div>
-        )}
-
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-foreground mb-2">Davalarım</h1>
           <p className="text-muted-foreground">
             Tüm randevularınızı, dava başvurularınızı ve iş akışlarınızı buradan takip edebilirsiniz.
           </p>
+          <button
+            onClick={toggleTestMode}
+            className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+              isTestMode
+                ? "bg-primary/10 text-primary border-primary/30"
+                : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+            {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+          </button>
         </div>
 
         {/* Summary Cards */}

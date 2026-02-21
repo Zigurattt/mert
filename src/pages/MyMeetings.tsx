@@ -10,17 +10,24 @@ import { Loader2, Video } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { PageTour } from "@/components/PageTour";
 import { useTestMode } from "@/contexts/TestModeContext";
-import { DemoNotice } from "@/components/DemoNotice";
+import { generateDemoMeetingsForPanel } from "@/utils/demoDataGenerator";
 
 const MyMeetings = () => {
   const { user, loading: authLoading } = useAuth();
-  const { isTestMode } = useTestMode();
+  const { isTestMode, toggleTestMode } = useTestMode();
   const [role, setRole] = useState<"lawyer" | "client" | null>(null);
   const [entityId, setEntityId] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    if (isTestMode) {
+      setRole("lawyer");
+      setEntityId("demo-lawyer-1");
+      setDisplayName("Demo Avukat");
+      setIsLoading(false);
+      return;
+    }
     if (!user) return;
     const init = async () => {
       setIsLoading(true);
@@ -38,7 +45,7 @@ const MyMeetings = () => {
       setIsLoading(false);
     };
     init();
-  }, [user]);
+  }, [user, isTestMode]);
 
   if (authLoading || isLoading) {
     return (
@@ -51,7 +58,9 @@ const MyMeetings = () => {
     );
   }
 
-  if (!user) return <Navigate to="/auth" replace />;
+  if (!user && !isTestMode) return <Navigate to="/auth" replace />;
+
+  const demoData = isTestMode && role ? generateDemoMeetingsForPanel(role) : null;
 
   return (
     <MeshGradientBackground className="min-h-screen">
@@ -66,23 +75,38 @@ const MyMeetings = () => {
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
                 Görüşmelerim & Randevularım
-                {isTestMode && <span className="text-xs font-normal text-amber-500 ml-2">(Demo)</span>}
               </h1>
               <p className="text-muted-foreground text-sm mt-0.5">
                 {role === "lawyer"
                   ? "Müvekkillerinizle olan tüm randevu ve görüntülü görüşmelerinizi buradan yönetin."
                   : "Avukatlarınızla olan tüm randevu ve görüntülü görüşmelerinizi buradan takip edin."}
               </p>
+              <button
+                onClick={toggleTestMode}
+                className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+                  isTestMode
+                    ? "bg-primary/10 text-primary border-primary/30"
+                    : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+                {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+              </button>
             </div>
           </div>
           <Separator className="mt-4" />
         </div>
 
-        <DemoNotice />
-
         {entityId && role ? (
           <div data-tour="meetings-panel">
-            <MeetingsPanel userRole={role} userId={entityId} displayName={displayName} />
+            <MeetingsPanel
+              userRole={role}
+              userId={entityId}
+              displayName={displayName}
+              isDemo={isTestMode}
+              demoMeetings={demoData?.meetings}
+              demoAppointments={demoData?.appointments}
+            />
           </div>
         ) : (
           <div className="text-center py-12 text-muted-foreground">
