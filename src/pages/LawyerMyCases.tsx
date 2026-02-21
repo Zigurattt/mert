@@ -593,10 +593,10 @@ const LawyerMyCases = () => {
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between">
                       <div>
-                        <CardTitle className="text-lg">{app.case_listing?.title} <span className="text-xs font-normal text-amber-500">(Demo)</span></CardTitle>
+                        <CardTitle className="text-lg">{app.case_listing?.title}</CardTitle>
                         <CardDescription className="flex items-center gap-2 mt-1">
                           <User className="w-4 h-4" />
-                          {app.case_listing?.client?.name} <span className="text-amber-500">(Demo)</span>
+                          {app.case_listing?.client?.name}
                         </CardDescription>
                       </div>
                       <Badge variant={app.status === "accepted" ? "default" : app.status === "rejected" ? "destructive" : "secondary"}>
@@ -736,7 +736,7 @@ const LawyerMyCases = () => {
                   <User className="w-8 h-8 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg">{detailAppointment.client?.name} <span className="text-xs font-normal text-amber-500">(Demo)</span></h3>
+                  <h3 className="font-semibold text-lg">{detailAppointment.client?.name}</h3>
                   <p className="text-sm text-muted-foreground">{detailAppointment.client?.email}</p>
                   {detailAppointment.client?.phone && (
                     <p className="text-sm text-muted-foreground">{detailAppointment.client?.phone}</p>
@@ -893,7 +893,7 @@ const AppointmentsList = ({
                     <User className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">{apt.client?.name} <span className="text-xs font-normal text-amber-500">(Demo)</span></h3>
+                    <h3 className="font-semibold text-foreground">{apt.client?.name}</h3>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />

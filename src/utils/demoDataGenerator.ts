@@ -82,7 +82,7 @@ function generateLocation() {
 function generateClientName(): string {
   const gender = Math.random() > 0.5 ? "m" : "f";
   const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
-  return `${first} (Demo)`;
+  return `${first} ${pick(LAST_NAMES)}`;
 }
 
 // ─── Profile Generator ──────────────────────────────────────────
@@ -114,7 +114,7 @@ export function generateDemoLawyerProfile(id: string): DemoLawyerProfile {
 
   return {
     id,
-    name: `${name} (Demo)`,
+    name,
     specialization: pick(SPECIALIZATIONS),
     experience,
     location: loc.full,
@@ -159,7 +159,7 @@ export function generateClientAppointments() {
     workflow_status: workflowStatuses[i],
     consultation_type: lawyer.consultationType === "hybrid" ? "online" : lawyer.consultationType,
     price: lawyer.price,
-    notes: `${pick(CASE_NOTES)} (Demo)`,
+    notes: pick(CASE_NOTES),
     meet_link: statuses[i] === "completed" ? "https://meet.test.example/completed" : null,
     payment_status: paymentStatuses[i],
     created_at: now.toISOString(),
@@ -198,7 +198,7 @@ export function generateLawyerAppointments() {
     workflow_status: workflows[i],
     consultation_type: pick(["online", "office"]),
     price: randPrice(2000, 5000),
-    notes: `${pick(CASE_NOTES)} (Demo)`,
+    notes: pick(CASE_NOTES),
     meet_link: statuses[i] === "completed" ? "https://meet.test.example/done" : null,
     payment_status: statuses[i] === "completed" ? "completed" : "deposit_paid",
     created_at: now.toISOString(),
@@ -214,7 +214,7 @@ export function generateTransactions() {
       amount: randPrice(500, 5000),
       transaction_type: "deposit" as const,
       status: "completed" as const,
-      description: "Bakiye yükleme (Demo)",
+      description: "Bakiye yükleme",
       created_at: now.toISOString(),
       metadata: null,
     },
@@ -223,7 +223,7 @@ export function generateTransactions() {
       amount: -randPrice(2000, 4000),
       transaction_type: "session_payment" as const,
       status: "completed" as const,
-      description: `Danışmanlık ücreti - ${generateLawyerName().name} (Demo)`,
+      description: `Danışmanlık ücreti - ${generateLawyerName().name}`,
       created_at: new Date(now.getTime() - 3600000).toISOString(),
       metadata: { appointment_id: "test-apt-3" },
     },
@@ -232,7 +232,7 @@ export function generateTransactions() {
       amount: randPrice(1000, 3000),
       transaction_type: "refund" as const,
       status: "completed" as const,
-      description: `İptal iadesi - ${generateLawyerName().name} (Demo)`,
+      description: `İptal iadesi - ${generateLawyerName().name}`,
       created_at: new Date(now.getTime() - 7200000).toISOString(),
       metadata: { appointment_id: "test-apt-4" },
     },
@@ -241,7 +241,7 @@ export function generateTransactions() {
       amount: randPrice(2000, 8000),
       transaction_type: "deposit" as const,
       status: "pending" as const,
-      description: "Bekleyen bakiye yükleme (Demo)",
+      description: "Bekleyen bakiye yükleme",
       created_at: new Date(now.getTime() - 10800000).toISOString(),
       metadata: null,
     },
@@ -249,7 +249,7 @@ export function generateTransactions() {
 }
 
 export function generateMeetings() {
-  const lawyerName = `${generateLawyerName().name} (Demo)`;
+  const lawyerName = generateLawyerName().name;
   return [
     {
       id: "test-meet-1",
@@ -293,7 +293,7 @@ export function generateCaseFiles() {
       id: "test-cf-1",
       lawyer_id: "test-lawyer-1",
       client_id: "test-client-1",
-      title: `${pick(CASE_TITLES)} (Demo)`,
+      title: pick(CASE_TITLES),
       case_type: pick(SPECIALIZATIONS),
       case_subtype: "Anlaşmalı Boşanma",
       status: "active",
@@ -311,7 +311,7 @@ export function generateCaseFiles() {
       id: "test-cf-2",
       lawyer_id: "test-lawyer-1",
       client_id: "test-client-2",
-      title: `${pick(CASE_TITLES)} (Demo)`,
+      title: pick(CASE_TITLES),
       case_type: pick(SPECIALIZATIONS),
       case_subtype: "İşe İade",
       status: "active",
@@ -346,7 +346,7 @@ export function generateCaseApplications() {
 
   return lawyers.map((lawyer, i) => ({
     id: `test-app-${i + 1}`,
-    message: `${messages[i]} (Demo)`,
+    message: messages[i],
     status: "pending",
     created_at: new Date(now.getTime() - (i + 1) * 3600000).toISOString(),
     case_listing_id: `test-cl-${i < 2 ? 1 : 2}`,
@@ -361,7 +361,7 @@ export function generateCaseApplications() {
       profile_image: "",
     },
     case_listings: {
-      title: `${titles[i < 2 ? 0 : 1]} (Demo)`,
+      title: titles[i < 2 ? 0 : 1],
       budget: randPrice(10000, 30000, 5000),
       specialization: lawyer.specialization,
       client_id: "test-client-1",
@@ -376,21 +376,21 @@ export function generateCaseTracker() {
   return [
     {
       id: "test-ct-1",
-      title: `${pick(CASE_TITLES)} (Demo)`,
-      client_name: "Test Müvekkil (Demo)",
-      lawyer_name: `${lawyers[0]} (Demo)`,
+      title: pick(CASE_TITLES),
+      client_name: generateClientName(),
+      lawyer_name: lawyers[0],
       status: statuses[0],
       budget: randPrice(10000, 25000, 5000),
       specialization: pick(SPECIALIZATIONS),
       created_at: new Date(now.getTime() - 604800000).toISOString(),
       updated_at: now.toISOString(),
-      progress_notes: ["Dava dilekçesi hazırlandı (Demo)", "Mahkemeye başvuruldu (Demo)"],
+      progress_notes: ["Dava dilekçesi hazırlandı", "Mahkemeye başvuruldu"],
     },
     {
       id: "test-ct-2",
-      title: `${pick(CASE_TITLES)} (Demo)`,
-      client_name: "Test Müvekkil (Demo)",
-      lawyer_name: `${lawyers[1]} (Demo)`,
+      title: pick(CASE_TITLES),
+      client_name: generateClientName(),
+      lawyer_name: lawyers[1],
       status: statuses[1],
       budget: randPrice(15000, 30000, 5000),
       specialization: pick(SPECIALIZATIONS),
@@ -400,15 +400,15 @@ export function generateCaseTracker() {
     },
     {
       id: "test-ct-3",
-      title: `${pick(CASE_TITLES)} (Demo)`,
-      client_name: "Test Müvekkil (Demo)",
-      lawyer_name: `${lawyers[2]} (Demo)`,
+      title: pick(CASE_TITLES),
+      client_name: generateClientName(),
+      lawyer_name: lawyers[2],
       status: statuses[2],
       budget: randPrice(20000, 40000, 5000),
       specialization: pick(SPECIALIZATIONS),
       created_at: new Date(now.getTime() - 2592000000).toISOString(),
       updated_at: new Date(now.getTime() - 172800000).toISOString(),
-      progress_notes: ["Dava sonuçlandı (Demo)", "Tazminat tahsil edildi (Demo)"],
+      progress_notes: ["Dava sonuçlandı", "Tazminat tahsil edildi"],
     },
   ];
 }
@@ -493,7 +493,7 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
       workflow_status: ws,
       consultation_type: pick(["online", "office"]),
       price: randPrice(2000, 8000),
-      other_name: meetings[i]?.other_name || `${clientFirst} ${pick(LAST_NAMES)} (Demo)`,
+      other_name: meetings[i]?.other_name || `${clientFirst} ${pick(LAST_NAMES)}`,
       hasMeeting: true,
     };
   });
@@ -562,10 +562,10 @@ export function generateLawyerMyCasesAppointments() {
       workflow_status: ws,
       payment_status: PAYMENT_FOR_WORKFLOW[ws] || "pending",
       meet_link: ws === "completed" ? "https://meet.test.example/done" : null,
-      notes: `${pick(CASE_NOTES)} (Demo)`,
+      notes: pick(CASE_NOTES),
       client: {
         id: `demo-client-lmc-${i + 1}`,
-        name: `${clientFirst} ${clientLast} (Demo)`,
+        name: `${clientFirst} ${clientLast}`,
         email: `${clientFirst.toLowerCase()}@example.com`,
         phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
       },
@@ -616,7 +616,7 @@ export function generateDemoCaseListings() {
 
     return {
       id: `demo-cl-page-${i + 1}`,
-      title: `${title} (Demo)`,
+      title: `${title}`,
       description: CASE_LISTING_DESCRIPTIONS[CASE_LISTING_TITLES.indexOf(title)] || pick(CASE_LISTING_DESCRIPTIONS),
       specialization: spec,
       budget: randPrice(5000, 50000, 2500),
@@ -647,16 +647,16 @@ export function generateLawyerMyCasesCaseApplications() {
     return {
       id: `demo-lmc-app-${i + 1}`,
       case_listing_id: `demo-cl-${i + 1}`,
-      message: `${pick([
+      message: pick([
         "Bu dava için deneyimimle en iyi sonucu alacağımdan eminim.",
         "Alanında uzmanlaşmış bir avukat olarak başarı oranım yüksektir.",
         "Titizlikle takip edeceğim ve davanızı en iyi şekilde yürüteceğim.",
-      ])} (Demo)`,
+      ]),
       status,
       created_at: new Date(now.getTime() - (i + 1) * 86400000).toISOString(),
       case_listing: {
         id: `demo-cl-${i + 1}`,
-        title: `${pick(CASE_TITLES)} (Demo)`,
+        title: pick(CASE_TITLES),
         description: `Bu bir demo dava ilanıdır. ${pick(CASE_NOTES)}.`,
         specialization: pick(SPECIALIZATIONS),
         budget: randPrice(10000, 30000, 5000),
