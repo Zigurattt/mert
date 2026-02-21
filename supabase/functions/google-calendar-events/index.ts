@@ -32,15 +32,29 @@ serve(async (req) => {
       throw new Error('Invalid authentication');
     }
 
+    // Create a user-context client to call RPC with auth.uid()
+    const userSupabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? '',
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
     // Get stored Google tokens for this user using secure function
-    const { data: tokenData, error: tokenError } = await supabase
+    const { data: tokenData, error: tokenError } = await userSupabase
       .rpc('get_user_google_token');
 
     if (tokenError || !tokenData || tokenData.length === 0) {
-      throw new Error('Google Calendar not connected');
+      return new Response(JSON.stringify({ 
+        connected: false, 
+        error: 'Google Calendar not connected',
+        items: [] 
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    const userToken = tokenData[0]; // Function returns array
+    const userToken = tokenData[0];
 
     let accessToken = userToken.access_token;
 
