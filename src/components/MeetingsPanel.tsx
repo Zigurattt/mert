@@ -284,7 +284,7 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">{apt.other_name?.replace(/\s*\(Demo\)/g, "")} <span className="text-xs font-normal text-amber-500">(Demo)</span></p>
+                        <p className="text-sm font-semibold truncate">{apt.other_name?.replace(/\s*\(Demo\)/g, "")}</p>
                         <div className="flex items-center gap-2 flex-wrap mt-0.5">
                           <span className="text-xs text-muted-foreground">
                             {format(parseISO(apt.appointment_date), "dd MMM", { locale: tr })} · {apt.start_time?.slice(0, 5)}
@@ -346,7 +346,7 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-semibold text-sm">{meeting.other_name?.replace(/\s*\(Demo\)/g, "")} <span className="text-xs font-normal text-amber-500">(Demo)</span></p>
+                          <p className="font-semibold text-sm">{meeting.other_name?.replace(/\s*\(Demo\)/g, "")}</p>
                           <p className="text-xs text-muted-foreground">{meetingTypeLabel(meeting.meeting_type)}</p>
                         </div>
                       </div>
