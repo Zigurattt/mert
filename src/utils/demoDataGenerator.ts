@@ -414,3 +414,103 @@ export function generateCaseTracker() {
 }
 
 export const GENERATED_BALANCE = randPrice(2000, 15000, 500);
+
+// ─── Lawyer "Davalarım" Demo Data ────────────────────────────────
+// One appointment per workflow_status + one case application per status
+
+const LAWYER_MY_CASES_WORKFLOW_STATUSES = [
+  "awaiting_lawyer_response",
+  "awaiting_payment_plan",
+  "awaiting_payment_plan_acceptance",
+  "awaiting_remaining_payment",
+  "awaiting_documents",
+  "awaiting_admin_approval",
+  "awaiting_document_correction",
+  "completed",
+  "cancelled",
+] as const;
+
+const STATUS_FOR_WORKFLOW: Record<string, string> = {
+  awaiting_lawyer_response: "pending",
+  awaiting_payment_plan: "confirmed",
+  awaiting_payment_plan_acceptance: "confirmed",
+  awaiting_remaining_payment: "confirmed",
+  awaiting_documents: "confirmed",
+  awaiting_admin_approval: "confirmed",
+  awaiting_document_correction: "confirmed",
+  completed: "completed",
+  cancelled: "cancelled",
+};
+
+const PAYMENT_FOR_WORKFLOW: Record<string, string> = {
+  awaiting_lawyer_response: "deposit_paid",
+  awaiting_payment_plan: "deposit_paid",
+  awaiting_payment_plan_acceptance: "deposit_paid",
+  awaiting_remaining_payment: "deposit_paid",
+  awaiting_documents: "completed",
+  awaiting_admin_approval: "completed",
+  awaiting_document_correction: "completed",
+  completed: "completed",
+  cancelled: "refunded",
+};
+
+export function generateLawyerMyCasesAppointments() {
+  return LAWYER_MY_CASES_WORKFLOW_STATUSES.map((ws, i) => {
+    const clientGender = Math.random() > 0.5 ? "m" : "f";
+    const clientFirst = clientGender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+    const clientLast = pick(LAST_NAMES);
+    const dayOffset = randInt(-10, 10);
+    const dateObj = new Date(now.getTime() + dayOffset * 86400000);
+    const dateStr = dateObj.toISOString().split("T")[0];
+    const startHour = randInt(9, 16);
+    const consultType = pick(["online", "office"]);
+
+    return {
+      id: `demo-lmc-${i + 1}`,
+      appointment_date: dateStr,
+      start_time: `${String(startHour).padStart(2, "0")}:00`,
+      end_time: `${String(startHour + 1).padStart(2, "0")}:00`,
+      consultation_type: consultType,
+      price: randPrice(2000, 8000),
+      status: STATUS_FOR_WORKFLOW[ws] || "pending",
+      workflow_status: ws,
+      payment_status: PAYMENT_FOR_WORKFLOW[ws] || "pending",
+      meet_link: ws === "completed" ? "https://meet.test.example/done" : null,
+      notes: `${pick(CASE_NOTES)} (Demo)`,
+      client: {
+        id: `demo-client-lmc-${i + 1}`,
+        name: `${clientFirst} ${clientLast} (Demo)`,
+        email: `${clientFirst.toLowerCase()}@example.com`,
+        phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
+      },
+    };
+  });
+}
+
+const APP_STATUSES = ["pending", "accepted", "rejected"] as const;
+
+export function generateLawyerMyCasesCaseApplications() {
+  return APP_STATUSES.map((status, i) => {
+    const clientName = generateClientName();
+    return {
+      id: `demo-lmc-app-${i + 1}`,
+      case_listing_id: `demo-cl-${i + 1}`,
+      message: `${pick([
+        "Bu dava için deneyimimle en iyi sonucu alacağımdan eminim.",
+        "Alanında uzmanlaşmış bir avukat olarak başarı oranım yüksektir.",
+        "Titizlikle takip edeceğim ve davanızı en iyi şekilde yürüteceğim.",
+      ])} (Demo)`,
+      status,
+      created_at: new Date(now.getTime() - (i + 1) * 86400000).toISOString(),
+      case_listing: {
+        id: `demo-cl-${i + 1}`,
+        title: `${pick(CASE_TITLES)} (Demo)`,
+        description: `Bu bir demo dava ilanıdır. ${pick(CASE_NOTES)}.`,
+        specialization: pick(SPECIALIZATIONS),
+        budget: randPrice(10000, 30000, 5000),
+        status: "active",
+        client: { name: `${clientName}` },
+      },
+    };
+  });
+}

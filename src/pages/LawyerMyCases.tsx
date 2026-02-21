@@ -26,6 +26,10 @@ import LawyerPaymentPlanForm from "@/components/payment/LawyerPaymentPlanForm";
 import { PaymentPlanNegotiation } from "@/components/payment";
 import LawyerRequiredDocuments from "@/components/LawyerRequiredDocuments";
 import { PageTour } from "@/components/PageTour";
+import { useTestMode } from "@/contexts/TestModeContext";
+import { generateLawyerMyCasesAppointments, generateLawyerMyCasesCaseApplications } from "@/utils/demoDataGenerator";
+import { DemoNotice } from "@/components/DemoNotice";
+import { TestModeBanner } from "@/components/TestModeBanner";
 
 interface Appointment {
   id: string;
@@ -100,6 +104,8 @@ const LawyerMyCases = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   
+  const { isTestMode } = useTestMode();
+  
   const [lawyerId, setLawyerId] = useState<string | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [caseApplications, setCaseApplications] = useState<CaseApplication[]>([]);
@@ -138,6 +144,14 @@ const LawyerMyCases = () => {
   } | null>(null);
 
   useEffect(() => {
+    if (isTestMode) {
+      setAppointments(generateLawyerMyCasesAppointments() as any);
+      setCaseApplications(generateLawyerMyCasesCaseApplications() as any);
+      setLawyerId("demo-lawyer-1");
+      setLoading(false);
+      return;
+    }
+
     if (!authLoading && !user) {
       navigate("/auth");
       return;
@@ -151,7 +165,7 @@ const LawyerMyCases = () => {
     if (user) {
       fetchLawyerData();
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, isTestMode]);
 
   const fetchLawyerData = async () => {
     try {
@@ -457,6 +471,14 @@ const LawyerMyCases = () => {
       <LegalNavbar showUserProfile={!!user} />
       
       <main data-tour="lawyer-cases-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10">
+        {/* Demo Mode Banners */}
+        {isTestMode && (
+          <div className="mb-4 space-y-2">
+            <TestModeBanner />
+            <DemoNotice />
+          </div>
+        )}
+
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-foreground mb-2">Davalarım</h1>
