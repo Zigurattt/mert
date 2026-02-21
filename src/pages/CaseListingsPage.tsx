@@ -38,6 +38,8 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import CaseApplicationModal from "@/components/CaseApplicationModal";
 import { PageTour } from "@/components/PageTour";
+import { useTestMode } from "@/contexts/TestModeContext";
+import { generateDemoCaseListings, generateDemoCaseListingAppliedIds } from "@/utils/demoDataGenerator";
 
 interface CaseListing {
   id: string;
@@ -58,6 +60,7 @@ const CaseListingsPage = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { isTestMode, toggleTestMode } = useTestMode();
 
   const [listings, setListings] = useState<CaseListing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,12 +102,21 @@ const CaseListingsPage = () => {
   });
 
   useEffect(() => {
+    if (isTestMode) {
+      setListings(generateDemoCaseListings() as any);
+      setAppliedCases(generateDemoCaseListingAppliedIds());
+      setIsLawyer(true);
+      setLawyerId("demo-lawyer-1");
+      setLoading(false);
+      return;
+    }
+
     if (user) {
       checkUserRole();
     } else {
       navigate("/auth");
     }
-  }, [user]);
+  }, [user, isTestMode]);
 
   const checkUserRole = async () => {
     try {
@@ -282,6 +294,17 @@ const CaseListingsPage = () => {
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Müvekkillerin oluşturduğu dava ilanlarını inceleyin ve uzmanlık alanınıza uygun davalara başvurun
             </p>
+            <button
+              onClick={toggleTestMode}
+              className={`mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+                isTestMode
+                  ? "bg-primary/10 text-primary border-primary/30"
+                  : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+              {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+            </button>
           </div>
 
           {/* Stats Cards */}
@@ -453,10 +476,10 @@ const CaseListingsPage = () => {
                       {/* Header */}
                       <div className="flex items-start justify-between gap-2 mb-3">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-lg line-clamp-1">{listing.title} <span className="text-xs font-normal text-amber-500">(Demo)</span></h3>
+                          <h3 className="font-semibold text-lg line-clamp-1">{listing.title}</h3>
                           <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                             <User className="w-3 h-3" />
-                            {listing.clients?.name || "Anonim Müvekkil"} <span className="text-amber-500">(Demo)</span>
+                            {listing.clients?.name || "Anonim Müvekkil"}
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1">
