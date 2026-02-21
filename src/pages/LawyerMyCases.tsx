@@ -597,6 +597,9 @@ const LawyerMyCases = () => {
                         <CardDescription className="flex items-center gap-2 mt-1">
                           <User className="w-4 h-4" />
                           {app.case_listing?.client?.name}
+                          {(app as any).__isDemo && (
+                            <span className="ml-1.5 text-[10px] font-medium text-amber-500">Demo</span>
+                          )}
                         </CardDescription>
                       </div>
                       <Badge variant={app.status === "accepted" ? "default" : app.status === "rejected" ? "destructive" : "secondary"}>
@@ -893,7 +896,12 @@ const AppointmentsList = ({
                     <User className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">{apt.client?.name}</h3>
+                    <h3 className="font-semibold text-foreground">
+                      {apt.client?.name}
+                      {apt.client?.name && (apt as any).__isDemo && (
+                        <span className="ml-1.5 text-[10px] font-medium text-amber-500">Demo</span>
+                      )}
+                    </h3>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
