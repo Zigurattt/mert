@@ -558,6 +558,72 @@ export function generateLawyerMyCasesAppointments() {
   });
 }
 
+// ─── Case Listings Page Demo Data ────────────────────────────────
+
+const CASE_LISTING_TITLES = [
+  "Aile Hukuku - Boşanma Davası",
+  "İş Hukuku - İşe İade Davası",
+  "Ceza Hukuku - Dolandırıcılık Suçlaması",
+  "Ticaret Hukuku - Ortaklık Uyuşmazlığı",
+  "Gayrimenkul Hukuku - Tapu İptal Davası",
+  "Borçlar Hukuku - Alacak Davası",
+  "İdare Hukuku - İdari İşlem İptali",
+  "Miras Hukuku - Miras Taksim Davası",
+  "Tüketici Hukuku - Ayıplı Mal İadesi",
+  "İcra ve İflas Hukuku - İtirazın İptali",
+];
+
+const CASE_LISTING_DESCRIPTIONS = [
+  "Anlaşmalı boşanma sürecinde velayet ve nafaka konularında hukuki destek aranmaktadır.",
+  "Haksız fesih sonrası işe iade talebi için tecrübeli bir avukat aranmaktadır.",
+  "Online alışveriş sitesinden kaynaklanan dolandırıcılık iddiası için savunma avukatı gereklidir.",
+  "Şirket ortakları arasındaki hisse devri ve kâr paylaşımı uyuşmazlığı için arabuluculuk ve dava süreci yönetimi.",
+  "Tapu kayıtlarındaki hatalı tescil nedeniyle tapu iptal ve tescil davası açılması gerekmektedir.",
+  "Ticari ilişkiden doğan alacağın tahsili için icra takibi ve dava süreci yönetimi.",
+  "Belediye kararına karşı idari yargıda iptal davası açılması gerekmektedir.",
+  "Miras paylaşımı konusunda anlaşmazlık yaşanmakta olup sulh veya dava yoluyla çözüm aranmaktadır.",
+  "Satın alınan üründe ortaya çıkan ayıp nedeniyle tüketici hakem heyeti ve mahkeme süreci.",
+  "Borçlunun itirazının iptali ve icra takibinin devamı için avukat aranmaktadır.",
+];
+
+export function generateDemoCaseListings() {
+  const count = randInt(5, 8);
+  const titles = pickN(CASE_LISTING_TITLES, count);
+
+  return titles.map((title, i) => {
+    const spec = title.split(" - ")[0] || pick(SPECIALIZATIONS);
+    const dayOffset = randInt(0, 14);
+    const createdDate = new Date(now.getTime() - dayOffset * 86400000);
+    const expiresDate = new Date(createdDate.getTime() + randInt(14, 30) * 86400000);
+    const clientGender = Math.random() > 0.5 ? "m" : "f";
+    const clientFirst = clientGender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+    const clientLast = pick(LAST_NAMES);
+
+    return {
+      id: `demo-cl-page-${i + 1}`,
+      title: `${title} (Demo)`,
+      description: CASE_LISTING_DESCRIPTIONS[CASE_LISTING_TITLES.indexOf(title)] || pick(CASE_LISTING_DESCRIPTIONS),
+      specialization: spec,
+      budget: randPrice(5000, 50000, 2500),
+      status: "active",
+      created_at: createdDate.toISOString(),
+      expires_at: expiresDate.toISOString(),
+      client_id: `demo-client-cl-${i + 1}`,
+      clients: { name: `${clientFirst} ${clientLast}` },
+    };
+  });
+}
+
+export function generateDemoCaseListingAppliedIds(): Set<string> {
+  // Randomly mark 1-2 as applied
+  const appliedCount = randInt(1, 2);
+  const ids = new Set<string>();
+  for (let i = 0; i < appliedCount; i++) {
+    ids.add(`demo-cl-page-${randInt(1, 8)}`);
+  }
+  return ids;
+}
+
 const APP_STATUSES = ["pending", "accepted", "rejected"] as const;
 
 export function generateLawyerMyCasesCaseApplications() {
