@@ -10,6 +10,7 @@ import { Loader2, Video } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { PageTour } from "@/components/PageTour";
 import { useTestMode } from "@/contexts/TestModeContext";
+import { TestModeBanner } from "@/components/TestModeBanner";
 import { generateDemoMeetingsForPanel } from "@/utils/demoDataGenerator";
 
 const MyMeetings = () => {
@@ -75,7 +76,7 @@ const MyMeetings = () => {
             <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">
               <Video className="h-7 w-7 text-primary" />
             </div>
-            <div>
+            <div className="flex-1">
               <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
                 Görüşmelerim & Randevularım
               </h1>
@@ -84,18 +85,8 @@ const MyMeetings = () => {
                   ? "Müvekkillerinizle olan tüm randevu ve görüntülü görüşmelerinizi buradan yönetin."
                   : "Avukatlarınızla olan tüm randevu ve görüntülü görüşmelerinizi buradan takip edin."}
               </p>
-              <button
-                onClick={toggleTestMode}
-                className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-                  isTestMode
-                    ? "bg-primary/10 text-primary border-primary/30"
-                    : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-                {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
-              </button>
             </div>
+            <TestModeBanner />
           </div>
           <Separator className="mt-4" />
         </div>
