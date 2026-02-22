@@ -2287,6 +2287,27 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_lawyers: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          lawyer_id: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          lawyer_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          lawyer_id?: string
+        }
+        Relationships: []
+      }
       security_events: {
         Row: {
           created_at: string

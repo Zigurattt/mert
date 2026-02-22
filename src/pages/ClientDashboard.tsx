@@ -35,6 +35,7 @@ import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 import { HelpCenter } from "@/components/HelpCenter";
 import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
+import SavedLawyersPanel from "@/components/SavedLawyersPanel";
 import { DashboardTour } from "@/components/DashboardTour";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { TestModeProvider, useTestMode, MOCK_CLIENT_APPOINTMENTS, MOCK_BALANCE } from "@/contexts/TestModeContext";
@@ -331,7 +332,7 @@ const ClientDashboardInner = () => {
 
         {/* Main Dashboard Tabs - Hidden on mobile, using sidebar instead */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
-          <TabsList className="grid w-full grid-cols-10 h-auto flex-wrap" data-tour="client-tabs">
+          <TabsList className="grid w-full grid-cols-11 h-auto flex-wrap" data-tour="client-tabs">
             <TabsTrigger value="workflow" className="text-xs">Dava İlerleyişi</TabsTrigger>
             <TabsTrigger value="applications" className="text-xs">Başvurular</TabsTrigger>
             <TabsTrigger value="calendar" className="text-xs">Takvim</TabsTrigger>
@@ -341,6 +342,7 @@ const ClientDashboardInner = () => {
             <TabsTrigger value="payments" className="text-xs">Bakiye & Ödemeler</TabsTrigger>
             <TabsTrigger value="search" className="text-xs">Avukat Ara</TabsTrigger>
             <TabsTrigger value="appointments" className="text-xs">Randevularım</TabsTrigger>
+            <TabsTrigger value="saved-lawyers" className="text-xs">Kaydedilenler</TabsTrigger>
             <TabsTrigger value="help" className="text-xs">Yardım</TabsTrigger>
           </TabsList>
 
@@ -428,6 +430,10 @@ const ClientDashboardInner = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="saved-lawyers" className="mt-4 md:mt-6">
+            <SavedLawyersPanel />
           </TabsContent>
 
           <TabsContent value="help" className="mt-4 md:mt-6">

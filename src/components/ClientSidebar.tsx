@@ -15,7 +15,8 @@ import {
   MessageSquare,
   Scale,
   HelpCircle,
-  ShieldCheck
+  ShieldCheck,
+  Heart
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -151,6 +152,12 @@ export function ClientSidebar({ activeTab, setActiveTab }: ClientSidebarProps) {
       href: "#",
       icon: <HelpCircle className="text-white h-5 w-5 flex-shrink-0" />,
       action: () => setActiveTab("help")
+    },
+    {
+      label: "Kaydedilen Avukatlar",
+      href: "#",
+      icon: <Heart className="text-white h-5 w-5 flex-shrink-0" />,
+      action: () => setActiveTab("saved-lawyers")
     },
     {
       label: t('client.profile'),
