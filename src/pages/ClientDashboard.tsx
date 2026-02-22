@@ -38,14 +38,14 @@ import { MeetingsPanel } from "@/components/MeetingsPanel";
 import { DashboardTour } from "@/components/DashboardTour";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { TestModeProvider, useTestMode, MOCK_CLIENT_APPOINTMENTS, MOCK_BALANCE } from "@/contexts/TestModeContext";
-import { TestModeBanner } from "@/components/TestModeBanner";
+
 import { DemoNotice } from "@/components/DemoNotice";
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import("@/components/LocationMapModal"));
 
 const ClientDashboardInner = () => {
-  const { isTestMode } = useTestMode();
+  const { isTestMode, toggleTestMode } = useTestMode();
   const {
     user,
     loading: authLoading
@@ -246,9 +246,19 @@ const ClientDashboardInner = () => {
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
-        {/* Test Mode Banner */}
+        {/* Test Mode Toggle */}
         <div className="mb-4">
-          <TestModeBanner />
+          <button
+            onClick={toggleTestMode}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+              isTestMode
+                ? "bg-primary/10 text-primary border-primary/30"
+                : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+            {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+          </button>
         </div>
         <DemoNotice />
 

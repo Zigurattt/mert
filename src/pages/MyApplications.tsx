@@ -2,9 +2,10 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CaseApplications from "@/components/CaseApplications";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
-import { TestModeBanner } from "@/components/TestModeBanner";
+import { useTestMode } from "@/contexts/TestModeContext";
 
 const MyApplications = () => {
+  const { isTestMode, toggleTestMode } = useTestMode();
   return (
     <MeshGradientBackground>
       <Header />
@@ -17,7 +18,17 @@ const MyApplications = () => {
                 Dava ilanlarınıza gelen avukat başvurularını inceleyin ve yönetin.
               </p>
             </div>
-            <TestModeBanner />
+            <button
+              onClick={toggleTestMode}
+              className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+                isTestMode
+                  ? "bg-primary/10 text-primary border-primary/30"
+                  : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+              {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+            </button>
           </div>
           <CaseApplications />
         </div>
