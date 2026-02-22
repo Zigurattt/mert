@@ -8,6 +8,7 @@ import {
   generateAvailability,
   generateCaseApplications,
   generateCaseTracker,
+  generateClientDemoCaseListings,
   GENERATED_BALANCE,
 } from "@/utils/demoDataGenerator";
 
@@ -22,6 +23,7 @@ export const MOCK_AVAILABILITY = generateAvailability();
 export const MOCK_BALANCE = GENERATED_BALANCE;
 export const MOCK_CASE_APPLICATIONS = generateCaseApplications();
 export const MOCK_CASE_TRACKER = generateCaseTracker();
+export const MOCK_CASE_LISTINGS = generateClientDemoCaseListings();
 
 // ─── Context ─────────────────────────────────────────────────────
 
