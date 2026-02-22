@@ -246,10 +246,15 @@ const ClientDashboardInner = () => {
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
-        {/* Dashboard Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 md:mb-8" data-tour="client-welcome">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">Müvekkil Paneli</h1>
+        {/* Test Mode Banner */}
+        <div className="mb-4">
           <TestModeBanner />
+        </div>
+        <DemoNotice />
+
+        {/* Dashboard Header */}
+        <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="client-welcome">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">Müvekkil Paneli</h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
             Hoş geldiniz, {isTestMode ? displayClientName : mockData.profile.name} <span className="text-xs font-normal text-amber-500">(Demo)</span>
           </p>
