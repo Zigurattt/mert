@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +10,7 @@ import { User, Star, MapPin, Check, X, Clock, FileText } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import ServiceContractModal from "./ServiceContractModal";
+import LawyerProfilePopup, { LawyerProfileData } from "./LawyerProfilePopup";
 import { useTestMode, MOCK_CASE_APPLICATIONS } from "@/contexts/TestModeContext";
 
 interface CaseApplication {
@@ -26,6 +28,10 @@ interface CaseApplication {
     location: string;
     price: number;
     profile_image: string;
+    university?: string;
+    barAssociation?: string;
+    barRegistryNumber?: string;
+    consultationType?: string;
   } | null;
   case_listings?: {
     title: string;
@@ -47,6 +53,8 @@ const CaseApplications = () => {
   const [showContractModal, setShowContractModal] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<CaseApplication | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [showLawyerProfile, setShowLawyerProfile] = useState(false);
+  const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -106,11 +114,15 @@ const CaseApplications = () => {
           const lawyerIds = [...new Set(clientApplications.map(app => app.lawyer_id))];
           const { data: lawyersData } = await supabase
             .from('lawyer_public_profiles')
-            .select('id, name, specialization, experience, location, price, profile_image')
+            .select('id, name, specialization, experience, location, price, profile_image, university, bar_association, consultation_type')
             .in('id', lawyerIds);
 
           const caseListingsMap = new Map(caseListings?.map(cl => [cl.id, cl]) || []);
-          const lawyersMap = new Map(lawyersData?.map(lawyer => [lawyer.id, lawyer]) || []);
+          const lawyersMap = new Map((lawyersData || []).map(lawyer => [lawyer.id, {
+            ...lawyer,
+            barAssociation: lawyer.bar_association,
+            consultationType: lawyer.consultation_type,
+          }]));
 
           const enrichedApplications = clientApplications.map(app => ({
             ...app,
@@ -137,6 +149,24 @@ const CaseApplications = () => {
     }
   };
 
+  const handleLawyerClick = (application: CaseApplication) => {
+    if (!application.lawyers) return;
+    const l = application.lawyers;
+    setSelectedLawyer({
+      id: l.id,
+      name: l.name,
+      specialization: l.specialization,
+      experience: l.experience,
+      location: l.location,
+      price: l.price,
+      university: l.university,
+      barAssociation: l.barAssociation,
+      barRegistryNumber: l.barRegistryNumber,
+      consultationType: l.consultationType,
+    });
+    setShowLawyerProfile(true);
+  };
+
   const handleAcceptClick = (application: CaseApplication) => {
     setSelectedApplication(application);
     setShowContractModal(true);
@@ -148,7 +178,6 @@ const CaseApplications = () => {
     setIsProcessing(true);
 
     try {
-      // Create service contract record
       const contractText = generateContractText(
         clientName,
         selectedApplication.lawyers?.name || "",
@@ -169,7 +198,6 @@ const CaseApplications = () => {
 
       if (contractError) throw contractError;
 
-      // Update application status
       const { error: appError } = await supabase
         .from('case_applications')
         .update({ status: 'accepted' })
@@ -177,7 +205,6 @@ const CaseApplications = () => {
 
       if (appError) throw appError;
 
-      // Update case listing
       const { error: caseError } = await supabase
         .from('case_listings')
         .update({ 
@@ -188,7 +215,6 @@ const CaseApplications = () => {
 
       if (caseError) throw caseError;
 
-      // Reject other applications
       await supabase
         .from('case_applications')
         .update({ status: 'rejected' })
@@ -243,8 +269,6 @@ const CaseApplications = () => {
   const generateContractText = (clientName: string, lawyerName: string, caseTitle: string, budget: number) => {
     return `HİZMET SÖZLEŞMESİ - ${caseTitle} - Müvekkil: ${clientName} - Avukat: ${lawyerName} - Bütçe: ${budget} TL`;
   };
-
-  // Remove loading early return to avoid hooks order issue
 
   const displayApplications = isTestMode ? MOCK_CASE_APPLICATIONS as any[] : applications;
 
@@ -302,36 +326,36 @@ const CaseApplications = () => {
           </CardHeader>
           <CardContent>
             <div className="flex items-start gap-4 mb-4">
-              <div className="flex-shrink-0">
-                {application.lawyers?.profile_image ? (
-                  <img
-                    src={application.lawyers.profile_image}
-                    alt={application.lawyers.name}
-                    className="w-12 h-12 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <User className="w-6 h-6 text-primary" />
+              <button
+                type="button"
+                onClick={() => handleLawyerClick(application)}
+                className="flex items-start gap-4 text-left hover:opacity-80 transition-opacity cursor-pointer flex-1"
+              >
+                <div className="flex-shrink-0">
+                  <Avatar className="h-12 w-12 bg-foreground">
+                    <AvatarFallback className="bg-foreground text-background">
+                      <User className="w-6 h-6" />
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h4 className="font-semibold">{application.lawyers?.name || 'Bilinmeyen Avukat'}</h4>
+                    {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}
                   </div>
-                )}
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <h4 className="font-semibold">{application.lawyers?.name || 'Bilinmeyen Avukat'}</h4>
-                  {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
+                    <span>{application.lawyers?.experience || 0} yıl deneyim</span>
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      {application.lawyers?.location || 'Bilinmeyen'}
+                    </span>
+                    <span>{application.lawyers?.price || 0} TL/saat</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {application.message}
+                  </p>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
-                  <span>{application.lawyers?.experience || 0} yıl deneyim</span>
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    {application.lawyers?.location || 'Bilinmeyen'}
-                  </span>
-                  <span>{application.lawyers?.price || 0} TL/saat</span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {application.message}
-                </p>
-              </div>
+              </button>
             </div>
 
             <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-4">
@@ -365,6 +389,19 @@ const CaseApplications = () => {
           </CardContent>
         </Card>
       ))}
+
+      {/* Lawyer Profile Popup */}
+      {selectedLawyer && (
+        <LawyerProfilePopup
+          isOpen={showLawyerProfile}
+          onClose={() => {
+            setShowLawyerProfile(false);
+            setSelectedLawyer(null);
+          }}
+          lawyer={selectedLawyer}
+          isDemo={isTestMode}
+        />
+      )}
 
       {/* Service Contract Modal */}
       <ServiceContractModal

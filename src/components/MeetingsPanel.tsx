@@ -10,6 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { Loader2, Video, Clock, Calendar, ArrowRight, VideoOff, AlertCircle, FileText, CreditCard, CheckCircle, XCircle, User } from "lucide-react";
 import { format, parseISO, differenceInMinutes, isAfter, isBefore, addDays } from "date-fns";
 import { tr } from "date-fns/locale";
+import LawyerProfilePopup, { LawyerProfileData } from "./LawyerProfilePopup";
 
 interface Meeting {
   id: string;
@@ -26,6 +27,7 @@ interface Meeting {
   ended_at: string | null;
   created_at: string;
   other_name?: string;
+  lawyerProfile?: any;
 }
 
 interface Appointment {
@@ -41,6 +43,7 @@ interface Appointment {
   price: number;
   other_name?: string;
   hasMeeting?: boolean;
+  lawyerProfile?: any;
 }
 
 interface MeetingsPanelProps {
@@ -69,6 +72,9 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [isLoading, setIsLoading] = useState(!isDemo);
+  const [showLawyerProfile, setShowLawyerProfile] = useState(false);
+  const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
+  const [loadingLawyer, setLoadingLawyer] = useState(false);
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -76,7 +82,6 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
       const column = userRole === "lawyer" ? "lawyer_id" : "client_id";
       const otherColumn = userRole === "lawyer" ? "client_id" : "lawyer_id";
 
-      // Fetch meetings and appointments in parallel
       const [meetingsRes, appointmentsRes] = await Promise.all([
         supabase
           .from("meetings")
@@ -99,7 +104,6 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
       const allMeetings = meetingsRes.data || [];
       const allAppointments = appointmentsRes.data || [];
 
-      // Collect all other-party IDs
       const meetingOtherIds = allMeetings.map((m: any) => m[otherColumn]);
       const appointmentOtherIds = allAppointments.map((a: any) => a[otherColumn]);
       const allOtherIds = [...new Set([...meetingOtherIds, ...appointmentOtherIds])];
@@ -115,13 +119,11 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
         }
       }
 
-      // Enrich meetings
       const enrichedMeetings = allMeetings.map((m: any) => ({
         ...m,
         other_name: namesMap[m[otherColumn]] || "Bilinmiyor",
       }));
 
-      // Enrich appointments & mark which ones have meetings
       const meetingAppointmentIds = new Set(allMeetings.map((m: any) => m.appointment_id).filter(Boolean));
       const enrichedAppointments = allAppointments.map((a: any) => ({
         ...a,
@@ -146,7 +148,6 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
       return;
     }
     if (isDemo) {
-      // Demo mode but no data provided - show empty
       setMeetings([]);
       setAppointments([]);
       setIsLoading(false);
@@ -155,13 +156,62 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
     if (userId) fetchData();
   }, [userId, fetchData, isDemo, demoMeetings, demoAppointments]);
 
-  // Realtime: appointments changes
   useCaseRealtime({
     table: "appointments",
     filter: userRole === "lawyer" ? `lawyer_id=eq.${userId}` : `client_id=eq.${userId}`,
     onChange: fetchData,
     enabled: !!userId,
   });
+
+  const handleLawyerClick = async (lawyerId: string, lawyerProfile?: any) => {
+    if (userRole !== "client") return;
+    
+    if (lawyerProfile) {
+      setSelectedLawyer({
+        id: lawyerProfile.id,
+        name: lawyerProfile.name,
+        specialization: lawyerProfile.specialization,
+        experience: lawyerProfile.experience,
+        location: lawyerProfile.location,
+        price: lawyerProfile.price,
+        university: lawyerProfile.university,
+        barAssociation: lawyerProfile.barAssociation,
+        barRegistryNumber: lawyerProfile.barRegistryNumber,
+        consultationType: lawyerProfile.consultationType,
+      });
+      setShowLawyerProfile(true);
+      return;
+    }
+
+    // Fetch from DB for real mode
+    setLoadingLawyer(true);
+    try {
+      const { data } = await supabase
+        .from("lawyer_public_profiles")
+        .select("id, name, specialization, experience, location, price, university, bar_association, consultation_type")
+        .eq("id", lawyerId)
+        .maybeSingle();
+      
+      if (data) {
+        setSelectedLawyer({
+          id: data.id,
+          name: data.name,
+          specialization: data.specialization,
+          experience: data.experience,
+          location: data.location,
+          price: data.price,
+          university: data.university,
+          barAssociation: data.bar_association,
+          consultationType: data.consultation_type,
+        });
+        setShowLawyerProfile(true);
+      }
+    } catch (e) {
+      console.error("Failed to fetch lawyer profile:", e);
+    } finally {
+      setLoadingLawyer(false);
+    }
+  };
 
   const handleJoinMeeting = (meeting: Meeting) => {
     const params = new URLSearchParams({
@@ -195,12 +245,10 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
     return map[type] || type;
   };
 
-  // Upcoming appointments needing attention (not cancelled, not completed)
   const activeAppointments = appointments.filter(a => a.status !== "completed" && a.workflow_status !== "cancelled" && a.workflow_status !== "completed");
   const upcomingMeetings = meetings.filter(m => m.status !== "ended");
   const pastMeetings = meetings.filter(m => m.status === "ended");
 
-  // Calendar data: next 30 days
   const calendarDates: { date: Date; appointments: Appointment[]; meetings: Meeting[] }[] = [];
   const today = new Date();
   for (let i = 0; i < 14; i++) {
@@ -220,6 +268,29 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
       </div>
     );
   }
+
+  const renderClickableName = (name: string | undefined, lawyerId: string, lawyerProfile?: any) => {
+    const cleanName = name?.replace(/\s*\(Demo\)/g, "") || "?";
+    if (userRole === "client") {
+      return (
+        <button
+          type="button"
+          onClick={() => handleLawyerClick(lawyerId, lawyerProfile)}
+          className="text-sm font-semibold truncate text-left hover:text-primary transition-colors cursor-pointer"
+          disabled={loadingLawyer}
+        >
+          {cleanName}
+          {isDemo && <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>}
+        </button>
+      );
+    }
+    return (
+      <p className="text-sm font-semibold truncate">
+        {cleanName}
+        {isDemo && <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>}
+      </p>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -278,16 +349,13 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
                 return (
                   <div key={apt.id} className={`flex items-center justify-between p-3.5 rounded-xl border-2 transition-all ${isMyAction ? "border-primary/40 bg-primary/5 shadow-sm" : "border-border/50"}`}>
                     <div className="flex items-center gap-3 min-w-0">
-                      <Avatar className="h-10 w-10 flex-shrink-0">
-                        <AvatarFallback className={`text-xs font-semibold ${isMyAction ? "bg-primary/15 text-primary" : "bg-muted"}`}>
-                          {apt.other_name?.replace(/\s*\(Demo\)/g, "").split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
+                      <Avatar className="h-10 w-10 flex-shrink-0 bg-foreground">
+                        <AvatarFallback className="bg-foreground text-background text-xs font-semibold">
+                          <User className="h-5 w-5" />
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">
-                          {apt.other_name?.replace(/\s*\(Demo\)/g, "")}
-                          {isDemo && <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>}
-                        </p>
+                        {renderClickableName(apt.other_name, apt.lawyer_id, apt.lawyerProfile)}
                         <div className="flex items-center gap-2 flex-wrap mt-0.5">
                           <span className="text-xs text-muted-foreground">
                             {format(parseISO(apt.appointment_date), "dd MMM", { locale: tr })} · {apt.start_time?.slice(0, 5)}
@@ -343,16 +411,13 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
                   <CardContent className="p-5">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-11 w-11 ring-2 ring-primary/10">
-                          <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">
-                            {meeting.other_name?.replace(/\s*\(Demo\)/g, "").split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
+                        <Avatar className="h-11 w-11 ring-2 ring-border bg-foreground">
+                          <AvatarFallback className="bg-foreground text-background text-sm font-bold">
+                            <User className="h-5 w-5" />
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-semibold text-sm">
-                            {meeting.other_name?.replace(/\s*\(Demo\)/g, "")}
-                            {isDemo && <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>}
-                          </p>
+                          {renderClickableName(meeting.other_name, meeting.lawyer_id, meeting.lawyerProfile)}
                           <p className="text-xs text-muted-foreground">{meetingTypeLabel(meeting.meeting_type)}</p>
                         </div>
                       </div>
@@ -398,13 +463,24 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
               {pastMeetings.slice(0, 10).map(meeting => (
                 <div key={meeting.id} className="flex items-center justify-between py-3 px-3 rounded-lg hover:bg-muted/30 transition-colors">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-9 w-9">
-                      <AvatarFallback className="text-xs bg-muted">
-                        {meeting.other_name?.split(" ").map(n => n[0]).join("").slice(0, 2) || "?"}
+                    <Avatar className="h-9 w-9 bg-foreground">
+                      <AvatarFallback className="bg-foreground text-background text-xs">
+                        <User className="h-4 w-4" />
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <p className="text-sm font-medium">{meeting.other_name}</p>
+                      {userRole === "client" ? (
+                        <button
+                          type="button"
+                          onClick={() => handleLawyerClick(meeting.lawyer_id, meeting.lawyerProfile)}
+                          className="text-sm font-medium hover:text-primary transition-colors cursor-pointer text-left"
+                          disabled={loadingLawyer}
+                        >
+                          {meeting.other_name}
+                        </button>
+                      ) : (
+                        <p className="text-sm font-medium">{meeting.other_name}</p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         {format(parseISO(meeting.start_at), "dd MMM yyyy HH:mm", { locale: tr })}
                         {" · "}{meetingTypeLabel(meeting.meeting_type)}
@@ -420,6 +496,19 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Lawyer Profile Popup */}
+      {selectedLawyer && (
+        <LawyerProfilePopup
+          isOpen={showLawyerProfile}
+          onClose={() => {
+            setShowLawyerProfile(false);
+            setSelectedLawyer(null);
+          }}
+          lawyer={selectedLawyer}
+          isDemo={isDemo}
+        />
       )}
     </div>
   );
