@@ -17,6 +17,7 @@ import { Check, Clock, DollarSign, FileText, User } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { useTestMode, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
+import LawyerProfilePopup, { LawyerProfileData } from "@/components/LawyerProfilePopup";
 
 
 
@@ -25,6 +26,7 @@ interface CaseTrackerItem {
   title: string;
   client_name: string;
   lawyer_name: string;
+  lawyer?: any;
   status: 'assigned' | 'in_progress' | 'completed' | 'cancelled';
   budget: number;
   specialization: string;
@@ -42,6 +44,9 @@ const MyCaseTracker = () => {
   const [clientId, setClientId] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showLawyerProfile, setShowLawyerProfile] = useState(false);
+  const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
+  const [loadingLawyer, setLoadingLawyer] = useState(false);
 
   useEffect(() => {
     if (user) fetchClientId();
@@ -66,7 +71,7 @@ const MyCaseTracker = () => {
     try {
       const { data, error } = await supabase
         .from('case_listings')
-        .select('*, clients!case_listings_client_id_fkey (name), lawyers!case_listings_lawyer_id_fkey (name)')
+        .select('*, clients!case_listings_client_id_fkey (name), lawyers!case_listings_lawyer_id_fkey (id, name, specialization, experience, location, price, university, bar_association, consultation_type)')
         .eq('client_id', clientId)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -74,12 +79,33 @@ const MyCaseTracker = () => {
         id: item.id, title: item.title,
         client_name: item.clients?.name || 'Müvekkil',
         lawyer_name: item.lawyers?.name || 'Avukat atanmadı',
+        lawyer: item.lawyers ? {
+          id: item.lawyers.id,
+          name: item.lawyers.name,
+          specialization: item.lawyers.specialization,
+          experience: item.lawyers.experience,
+          location: item.lawyers.location,
+          price: item.lawyers.price,
+          university: item.lawyers.university,
+          barAssociation: item.lawyers.bar_association,
+          consultationType: item.lawyers.consultation_type,
+        } : null,
         status: item.lawyer_id ? 'in_progress' : 'assigned',
         budget: Number(item.budget), specialization: item.specialization,
         created_at: item.created_at, updated_at: item.updated_at, progress_notes: []
       })));
     } catch { toast({ title: "Hata", description: "Davalar yüklenemedi.", variant: "destructive" }); }
     finally { setLoading(false); }
+  };
+
+  const handleLawyerClick = async (caseItem: CaseTrackerItem) => {
+    if (caseItem.lawyer) {
+      setSelectedLawyer(caseItem.lawyer);
+      setShowLawyerProfile(true);
+      return;
+    }
+    // No lawyer data available
+    if (caseItem.lawyer_name === 'Avukat atanmadı') return;
   };
 
   const getStatusColor = (s: string) => {
@@ -153,7 +179,14 @@ const MyCaseTracker = () => {
                       <div className="flex-1">
                         <CardTitle className="text-lg mb-2">{caseItem.title} {isTestMode && <span className="text-xs font-normal text-amber-500 ml-2">(Demo)</span>}</CardTitle>
                         <CardDescription className="flex flex-wrap gap-3">
-                          <span className="flex items-center gap-1"><User className="w-4 h-4" /> Avukat: {caseItem.lawyer_name}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleLawyerClick(caseItem)}
+                            className={`flex items-center gap-1 ${caseItem.lawyer_name !== 'Avukat atanmadı' ? 'text-primary hover:underline cursor-pointer' : ''}`}
+                            disabled={caseItem.lawyer_name === 'Avukat atanmadı'}
+                          >
+                            <User className="w-4 h-4" /> Avukat: {caseItem.lawyer_name}
+                          </button>
                           <span className="flex items-center gap-1"><DollarSign className="w-4 h-4" /> {caseItem.budget.toLocaleString('tr-TR')} TL</span>
                         </CardDescription>
                       </div>
@@ -186,6 +219,20 @@ const MyCaseTracker = () => {
           )}
         </div>
       </main>
+
+      {/* Lawyer Profile Popup */}
+      {selectedLawyer && (
+        <LawyerProfilePopup
+          isOpen={showLawyerProfile}
+          onClose={() => {
+            setShowLawyerProfile(false);
+            setSelectedLawyer(null);
+          }}
+          lawyer={selectedLawyer}
+          isDemo={isTestMode}
+        />
+      )}
+
       <Footer />
     </MeshGradientBackground>
   );

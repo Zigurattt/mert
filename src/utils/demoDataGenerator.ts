@@ -385,6 +385,10 @@ export function generateCaseApplications() {
       location: lawyer.location,
       price: lawyer.price,
       profile_image: "",
+      university: lawyer.university,
+      barAssociation: lawyer.barAssociation,
+      barRegistryNumber: lawyer.barRegistryNumber,
+      consultationType: lawyer.consultationType,
     },
     case_listings: {
       title: titles[i < 2 ? 0 : 1],
@@ -396,47 +400,22 @@ export function generateCaseApplications() {
 }
 
 export function generateCaseTracker() {
-  const lawyers = Array.from({ length: 3 }, () => generateLawyerName().name);
+  const lawyerProfiles = Array.from({ length: 3 }, (_, i) => generateDemoLawyerProfile(`test-ct-lawyer-${i + 1}`));
   const statuses = ["in_progress", "assigned", "completed"] as const;
 
-  return [
-    {
-      id: "test-ct-1",
-      title: pick(CASE_TITLES),
-      client_name: generateClientName(),
-      lawyer_name: lawyers[0],
-      status: statuses[0],
-      budget: randPrice(10000, 25000, 5000),
-      specialization: pick(SPECIALIZATIONS),
-      created_at: new Date(now.getTime() - 604800000).toISOString(),
-      updated_at: now.toISOString(),
-      progress_notes: ["Dava dilekçesi hazırlandı", "Mahkemeye başvuruldu"],
-    },
-    {
-      id: "test-ct-2",
-      title: pick(CASE_TITLES),
-      client_name: generateClientName(),
-      lawyer_name: lawyers[1],
-      status: statuses[1],
-      budget: randPrice(15000, 30000, 5000),
-      specialization: pick(SPECIALIZATIONS),
-      created_at: new Date(now.getTime() - 259200000).toISOString(),
-      updated_at: new Date(now.getTime() - 86400000).toISOString(),
-      progress_notes: [],
-    },
-    {
-      id: "test-ct-3",
-      title: pick(CASE_TITLES),
-      client_name: generateClientName(),
-      lawyer_name: lawyers[2],
-      status: statuses[2],
-      budget: randPrice(20000, 40000, 5000),
-      specialization: pick(SPECIALIZATIONS),
-      created_at: new Date(now.getTime() - 2592000000).toISOString(),
-      updated_at: new Date(now.getTime() - 172800000).toISOString(),
-      progress_notes: ["Dava sonuçlandı", "Tazminat tahsil edildi"],
-    },
-  ];
+  return lawyerProfiles.map((lawyer, i) => ({
+    id: `test-ct-${i + 1}`,
+    title: pick(CASE_TITLES),
+    client_name: generateClientName(),
+    lawyer_name: lawyer.name,
+    lawyer,
+    status: statuses[i],
+    budget: randPrice(10000, 25000, 5000),
+    specialization: pick(SPECIALIZATIONS),
+    created_at: new Date(now.getTime() - (i + 1) * 604800000).toISOString(),
+    updated_at: new Date(now.getTime() - i * 86400000).toISOString(),
+    progress_notes: i === 0 ? ["Dava dilekçesi hazırlandı", "Mahkemeye başvuruldu"] : i === 2 ? ["Dava sonuçlandı", "Tazminat tahsil edildi"] : [],
+  }));
 }
 
 export const GENERATED_BALANCE = randPrice(2000, 15000, 500);
@@ -447,7 +426,13 @@ export const GENERATED_BALANCE = randPrice(2000, 15000, 500);
 export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
   const name1 = generateClientName();
   const name2 = generateClientName();
-  const name3 = generateClientName();
+
+  // Generate lawyer profiles for client view
+  const lawyerProfile1 = userRole === "client" ? generateDemoLawyerProfile("demo-lawyer-mp-1") : null;
+  const lawyerProfile2 = userRole === "client" ? generateDemoLawyerProfile("demo-lawyer-mp-2") : null;
+
+  const otherName1 = userRole === "client" ? (lawyerProfile1?.name || name1) : name1;
+  const otherName2 = userRole === "client" ? (lawyerProfile2?.name || name2) : name2;
 
   // --- Meeting 1: Aktif bugün (zaten açılmış, katılıma hazır) ---
   const todayMeetingStart = new Date(now);
@@ -464,7 +449,7 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
     {
       id: "demo-meet-p-1",
       appointment_id: "demo-apt-p-1",
-      lawyer_id: "demo-lawyer-1",
+      lawyer_id: userRole === "client" ? (lawyerProfile1?.id || "demo-lawyer-1") : "demo-lawyer-1",
       client_id: "demo-client-1",
       meeting_type: "danismanlik",
       room_id: "demo-room-active",
@@ -475,12 +460,13 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
       started_at: null,
       ended_at: null,
       created_at: now.toISOString(),
-      other_name: `${name1}`,
+      other_name: otherName1,
+      lawyerProfile: lawyerProfile1,
     },
     {
       id: "demo-meet-p-2",
       appointment_id: "demo-apt-p-2",
-      lawyer_id: "demo-lawyer-1",
+      lawyer_id: userRole === "client" ? (lawyerProfile2?.id || "demo-lawyer-1") : "demo-lawyer-1",
       client_id: "demo-client-2",
       meeting_type: "dava",
       room_id: "demo-room-planned",
@@ -491,7 +477,8 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
       started_at: null,
       ended_at: null,
       created_at: now.toISOString(),
-      other_name: `${name2}`,
+      other_name: otherName2,
+      lawyerProfile: lawyerProfile2,
     },
   ];
 
@@ -508,9 +495,10 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
   const appointments = workflowStatuses.map((ws, i) => {
     const clientFirst = pick([...FIRST_NAMES_MALE, ...FIRST_NAMES_FEMALE]);
     const dateObj = appointmentDates[i];
+    const lp = i === 0 ? lawyerProfile1 : lawyerProfile2;
     return {
       id: meetings[i]?.appointment_id || `demo-wf-apt-${i + 1}`,
-      lawyer_id: "demo-lawyer-1",
+      lawyer_id: userRole === "client" ? (lp?.id || "demo-lawyer-1") : "demo-lawyer-1",
       client_id: `demo-client-${i + 1}`,
       appointment_date: dateObj.toISOString().split("T")[0],
       start_time: `${String(dateObj.getHours()).padStart(2, "0")}:${String(dateObj.getMinutes()).padStart(2, "0")}`,
@@ -519,8 +507,9 @@ export function generateDemoMeetingsForPanel(userRole: "lawyer" | "client") {
       workflow_status: ws,
       consultation_type: pick(["online", "office"]),
       price: randPrice(2000, 8000),
-      other_name: meetings[i]?.other_name || `${clientFirst} ${pick(LAST_NAMES)}`,
+      other_name: userRole === "client" ? (lp?.name || `${clientFirst} ${pick(LAST_NAMES)}`) : `${clientFirst} ${pick(LAST_NAMES)}`,
       hasMeeting: true,
+      lawyerProfile: lp,
     };
   });
 
