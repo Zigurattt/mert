@@ -1,18 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText, MessageCircle, CheckCircle } from "lucide-react";
-import AppointmentWorkflowStatus from "./AppointmentWorkflowStatus";
+import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText } from "lucide-react";
 import RemainingPaymentModal from "./RemainingPaymentModal";
-import { ClientPaymentPlanView, PaymentPlanNegotiation } from "@/components/payment";
+import { PaymentPlanNegotiation } from "@/components/payment";
 import { useToast } from "@/hooks/use-toast";
 import { clientPaysRemaining } from "@/utils/workflowActions";
 import { supabase } from "@/integrations/supabase/client";
 import { useTestMode } from "@/contexts/TestModeContext";
+import LawyerProfilePopup, { type LawyerProfileData } from "./LawyerProfilePopup";
 
 interface Appointment {
   id: string;
@@ -27,6 +27,13 @@ interface Appointment {
     id?: string;
     name: string;
     specialization: string;
+    experience?: number;
+    location?: string;
+    university?: string;
+    barAssociation?: string;
+    barRegistryNumber?: string;
+    consultationType?: string;
+    price?: number;
   };
 }
 
@@ -77,13 +84,6 @@ const ClientAppointmentWorkflow = ({
   const [showRemainingPayment, setShowRemainingPayment] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   
-  // Payment Plan View Modal
-  const [showPaymentPlanView, setShowPaymentPlanView] = useState(false);
-  const [paymentPlanAppointment, setPaymentPlanAppointment] = useState<{
-    id: string;
-    lawyerName: string;
-  } | null>(null);
-  
   // Negotiation Modal
   const [showNegotiation, setShowNegotiation] = useState(false);
   const [negotiationData, setNegotiationData] = useState<{
@@ -92,6 +92,11 @@ const ClientAppointmentWorkflow = ({
     lawyerName: string;
   } | null>(null);
 
+  // Lawyer Profile Popup
+  const [showLawyerProfile, setShowLawyerProfile] = useState(false);
+  const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
+  const [loadingLawyer, setLoadingLawyer] = useState(false);
+
   // Filter appointments that need workflow attention
   const activeWorkflowAppointments = appointments.filter(
     (apt) => apt.workflow_status && 
@@ -99,6 +104,59 @@ const ClientAppointmentWorkflow = ({
     apt.workflow_status !== "cancelled" &&
     apt.workflow_status !== "deposit_pending"
   );
+
+  const handleLawyerClick = async (appointment: Appointment) => {
+    if (isTestMode) {
+      // Use the enriched demo data directly
+      setSelectedLawyer({
+        id: appointment.lawyers?.id,
+        name: appointment.lawyers?.name || "Avukat",
+        specialization: appointment.lawyers?.specialization || "",
+        experience: appointment.lawyers?.experience,
+        location: appointment.lawyers?.location,
+        university: appointment.lawyers?.university,
+        barAssociation: appointment.lawyers?.barAssociation,
+        barRegistryNumber: appointment.lawyers?.barRegistryNumber,
+        consultationType: appointment.lawyers?.consultationType,
+        price: appointment.lawyers?.price,
+      });
+      setShowLawyerProfile(true);
+      return;
+    }
+
+    // Fetch real lawyer data from database
+    const lawyerId = appointment.lawyers?.id;
+    if (!lawyerId) return;
+
+    setLoadingLawyer(true);
+    try {
+      const { data } = await supabase
+        .from("lawyers")
+        .select("id, name, specialization, experience, location, university, bar_association, bar_registry_number, consultation_type, price")
+        .eq("id", lawyerId)
+        .single();
+
+      if (data) {
+        setSelectedLawyer({
+          id: data.id,
+          name: data.name,
+          specialization: data.specialization,
+          experience: data.experience,
+          location: data.location,
+          university: data.university,
+          barAssociation: data.bar_association,
+          barRegistryNumber: data.bar_registry_number || undefined,
+          consultationType: data.consultation_type,
+          price: data.price,
+        });
+        setShowLawyerProfile(true);
+      }
+    } catch (e) {
+      console.error("Failed to fetch lawyer profile:", e);
+    } finally {
+      setLoadingLawyer(false);
+    }
+  };
 
   const handleWorkflowAction = async (appointmentId: string, action: string) => {
     const appointment = appointments.find(a => a.id === appointmentId);
@@ -118,7 +176,6 @@ const ClientAppointmentWorkflow = ({
         toast({ title: "Demo Modu", description: "Bu demo modunda örnek bir ödeme planı ekranıdır. Gerçek işlem yapılmaz." });
         return;
       }
-      // Fetch payment plan for this appointment
       const { data: paymentPlan } = await supabase
         .from("lawyer_payment_plans")
         .select("id")
@@ -234,17 +291,25 @@ const ClientAppointmentWorkflow = ({
               <div key={appointment.id} className="p-4 border rounded-lg space-y-4">
                 {/* Appointment Info */}
                 <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleLawyerClick(appointment)}
+                    className="flex items-center gap-3 text-left hover:opacity-80 transition-opacity cursor-pointer"
+                    disabled={loadingLawyer}
+                  >
                     <Avatar className="h-10 w-10 bg-foreground">
                       <AvatarFallback className="bg-foreground text-background">
                         <User className="h-5 w-5" />
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="font-medium">{appointment.lawyers?.name || 'Avukat'} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h4>
+                      <h4 className="font-medium hover:underline">
+                        {appointment.lawyers?.name || 'Avukat'}
+                        {isTestMode && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
+                      </h4>
                       <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
                     </div>
-                  </div>
+                  </button>
                   <div className="text-right">
                     <p className="font-bold text-primary">{appointment.price.toLocaleString('tr-TR')} TL</p>
                     <Badge variant="outline" className="text-xs">
@@ -286,6 +351,19 @@ const ClientAppointmentWorkflow = ({
           })}
         </CardContent>
       </Card>
+
+      {/* Lawyer Profile Popup */}
+      {showLawyerProfile && selectedLawyer && (
+        <LawyerProfilePopup
+          isOpen={showLawyerProfile}
+          onClose={() => {
+            setShowLawyerProfile(false);
+            setSelectedLawyer(null);
+          }}
+          lawyer={selectedLawyer}
+          isDemo={isTestMode}
+        />
+      )}
 
       {/* Remaining Payment Modal */}
       {showRemainingPayment && selectedAppointment && (

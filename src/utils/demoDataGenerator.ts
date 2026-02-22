@@ -190,6 +190,13 @@ export function generateClientAppointments() {
         id: lawyer.id,
         name: lawyer.name,
         specialization: lawyer.specialization,
+        experience: lawyer.experience,
+        location: lawyer.location,
+        university: lawyer.university,
+        barAssociation: lawyer.barAssociation,
+        barRegistryNumber: lawyer.barRegistryNumber,
+        consultationType: lawyer.consultationType,
+        price: lawyer.price,
       },
     };
   });
