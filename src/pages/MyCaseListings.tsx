@@ -14,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
+import { TestModeBanner } from "@/components/TestModeBanner";
 import { 
   FileText, PlusCircle, Calendar, Clock, Users, CheckCircle, 
   XCircle, Eye, ArrowRight, Briefcase, Globe, Scale, Calculator 
@@ -208,10 +209,13 @@ const MyCaseListings = () => {
                 Oluşturduğunuz dava ilanlarını ve başvuruları yönetin
               </p>
             </div>
-            <Button data-tour="my-cases-new-btn" onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
-              <PlusCircle className="w-4 h-4" />
-              Yeni İlan Oluştur
-            </Button>
+            <div className="flex items-center gap-3">
+              <TestModeBanner />
+              <Button data-tour="my-cases-new-btn" onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
+                <PlusCircle className="w-4 h-4" />
+                Yeni İlan Oluştur
+              </Button>
+            </div>
           </div>
 
           {/* Stats */}

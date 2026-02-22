@@ -332,6 +332,11 @@ const LegalNavbar = ({
         icon: <FileText className="size-5 shrink-0" />,
       },
       {
+        title: "Dava Takip",
+        url: "/dava-takip",
+        icon: <Gavel className="size-5 shrink-0" />,
+      },
+      {
         title: "Başvurularım",
         url: "/basvurularim",
         icon: <Briefcase className="size-5 shrink-0" />,
@@ -345,11 +350,6 @@ const LegalNavbar = ({
         title: "Görüşmelerim",
         url: "/gorusmelerim",
         icon: <Video className="size-5 shrink-0" />,
-      },
-      {
-        title: "Dava Takip",
-        url: "/dava-takip",
-        icon: <Gavel className="size-5 shrink-0" />,
       },
       {
         title: "Hakkımızda",

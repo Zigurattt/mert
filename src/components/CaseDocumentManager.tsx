@@ -43,7 +43,7 @@ export const CaseDocumentManager = ({ caseId }: CaseDocumentManagerProps) => {
       setDocuments(data || []);
     } catch (error: any) {
       console.error("Error fetching documents:", error);
-      toast.error("Belgeler yüklenirken hata oluştu");
+      // Silently fail - no toast for expected empty states
     } finally {
       setLoading(false);
     }

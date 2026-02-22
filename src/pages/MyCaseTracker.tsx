@@ -17,7 +17,7 @@ import { Check, Clock, DollarSign, FileText, User } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { useTestMode, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
-import { DemoNotice } from "@/components/DemoNotice";
+import { TestModeBanner } from "@/components/TestModeBanner";
 
 interface CaseTrackerItem {
   id: string;
@@ -102,14 +102,14 @@ const MyCaseTracker = () => {
       <Header />
       <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
         <div className="max-w-5xl mx-auto space-y-6">
-          <div className="mb-6 text-center">
-            <h1 className="text-3xl font-bold text-foreground mb-2">
-              Dava Takip {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}
-            </h1>
-            <p className="text-muted-foreground">Davalarınızın durumunu ve ilerlemesini takip edin.</p>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground mb-1">Dava Takip</h1>
+              <p className="text-muted-foreground text-sm">Davalarınızın durumunu ve ilerlemesini takip edin.</p>
+            </div>
+            <TestModeBanner />
           </div>
 
-          <DemoNotice />
           <CaseAnalytics />
           <CalendarView />
           <CaseTimeline showAll={true} />
