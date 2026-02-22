@@ -1,8 +1,13 @@
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { MapPin, GraduationCap, Building, Briefcase, User, MessageSquare, Phone } from "lucide-react";
+import { MapPin, GraduationCap, Building, Briefcase, User, MessageSquare, Phone, Navigation, Heart, Clock } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+
+const LocationMapModal = lazy(() => import("./LocationMapModal"));
 
 export interface LawyerProfileData {
   id?: string;
@@ -15,6 +20,11 @@ export interface LawyerProfileData {
   barRegistryNumber?: string;
   consultationType?: string;
   price?: number;
+  officeLat?: number | null;
+  officeLng?: number | null;
+  addressFull?: string;
+  workMode?: string;
+  workingHours?: Record<string, { start: string; end: string }> | null;
 }
 
 interface LawyerProfilePopupProps {
@@ -22,128 +32,243 @@ interface LawyerProfilePopupProps {
   onClose: () => void;
   lawyer: LawyerProfileData;
   isDemo?: boolean;
+  clientId?: string | null;
 }
 
-const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo }: LawyerProfilePopupProps) => {
+const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId }: LawyerProfilePopupProps) => {
+  const { toast } = useToast();
+  const [isSaved, setIsSaved] = useState(false);
+  const [savingLoading, setSavingLoading] = useState(false);
+  const [isMapOpen, setIsMapOpen] = useState(false);
+
   const consultationLabel =
     lawyer.consultationType === "online" ? "Online" :
     lawyer.consultationType === "office" ? "Ofis" :
     lawyer.consultationType === "hybrid" ? "Hibrit" : lawyer.consultationType;
 
   const specializations = lawyer.specialization ? lawyer.specialization.split(',').map(s => s.trim()) : [];
+  const hasMapLocation = lawyer.officeLat && lawyer.officeLng;
+  const showLocation = lawyer.workMode !== 'online' && lawyer.location;
+
+  // Check if lawyer is saved
+  useEffect(() => {
+    if (!isOpen || !clientId || !lawyer.id || isDemo) return;
+    const checkSaved = async () => {
+      const { data } = await supabase
+        .from('saved_lawyers')
+        .select('id')
+        .eq('client_id', clientId)
+        .eq('lawyer_id', lawyer.id!)
+        .maybeSingle();
+      setIsSaved(!!data);
+    };
+    checkSaved();
+  }, [isOpen, clientId, lawyer.id, isDemo]);
+
+  const toggleSave = async () => {
+    if (!clientId || !lawyer.id) {
+      if (isDemo) {
+        setIsSaved(!isSaved);
+        toast({ title: isSaved ? "Kaydedilenlerden çıkarıldı" : "Avukat kaydedildi", description: "(Demo)" });
+        return;
+      }
+      return;
+    }
+    setSavingLoading(true);
+    try {
+      if (isSaved) {
+        await supabase.from('saved_lawyers').delete().eq('client_id', clientId).eq('lawyer_id', lawyer.id);
+        setIsSaved(false);
+        toast({ title: "Kaydedilenlerden çıkarıldı" });
+      } else {
+        await supabase.from('saved_lawyers').insert({ client_id: clientId, lawyer_id: lawyer.id });
+        setIsSaved(true);
+        toast({ title: "Avukat kaydedildi" });
+      }
+    } catch {
+      toast({ title: "Hata", variant: "destructive" });
+    } finally {
+      setSavingLoading(false);
+    }
+  };
+
+  // Demo working hours
+  const demoWorkingHours = {
+    "Pazartesi": { start: "09:00", end: "18:00" },
+    "Salı": { start: "09:00", end: "18:00" },
+    "Çarşamba": { start: "09:00", end: "17:00" },
+    "Perşembe": { start: "09:00", end: "18:00" },
+    "Cuma": { start: "09:00", end: "16:00" },
+  };
+
+  const workingHours = lawyer.workingHours || (isDemo ? demoWorkingHours : null);
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="sr-only">Avukat Profili</DialogTitle>
-        </DialogHeader>
+    <>
+      <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="sr-only">Avukat Profili</DialogTitle>
+          </DialogHeader>
 
-        <div className="space-y-4">
-          {/* Header - matches LawyerCard top section */}
-          <div className="flex items-start gap-4">
-            <Avatar className="h-14 w-14 ring-2 ring-primary/10 bg-foreground">
-              <AvatarFallback className="bg-foreground text-background text-lg">
-                <User className="h-7 w-7" />
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg font-semibold text-foreground">
-                  {lawyer.name}
-                  {isDemo && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
-                </h3>
+          <div className="space-y-4">
+            {/* Header */}
+            <div className="flex items-start gap-4 relative">
+              <Avatar className="h-14 w-14 ring-2 ring-primary/10 bg-foreground">
+                <AvatarFallback className="bg-foreground text-background text-lg">
+                  <User className="h-7 w-7" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-lg font-semibold text-foreground">
+                    {lawyer.name}
+                    {isDemo && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
+                  </h3>
+                </div>
+                {lawyer.experience != null && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                    <Building className="w-4 h-4" />
+                    <span>{lawyer.experience} yıl deneyim</span>
+                  </div>
+                )}
+                {showLocation && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                    <MapPin className="w-4 h-4" />
+                    {hasMapLocation ? (
+                      <button
+                        onClick={() => setIsMapOpen(true)}
+                        className="text-primary hover:underline cursor-pointer flex items-center gap-1 transition-colors"
+                      >
+                        <span>{lawyer.location}</span>
+                        <Navigation className="w-3 h-3" />
+                      </button>
+                    ) : (
+                      <span>{lawyer.location}</span>
+                    )}
+                  </div>
+                )}
+                <Badge
+                  variant="secondary"
+                  className="mt-2 bg-foreground text-background hover:bg-foreground/90"
+                >
+                  Müsait
+                </Badge>
               </div>
-              {lawyer.experience != null && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                  <Building className="w-4 h-4" />
-                  <span>{lawyer.experience} yıl deneyim</span>
-                </div>
-              )}
-              {lawyer.location && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                  <MapPin className="w-4 h-4" />
-                  <span>{lawyer.location}</span>
-                </div>
-              )}
-              <Badge
-                variant="secondary"
-                className="mt-2 bg-foreground text-background hover:bg-foreground/90"
+              {/* Save button */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-0 right-0"
+                onClick={toggleSave}
+                disabled={savingLoading}
               >
-                Müsait
-              </Badge>
+                <Heart className={`w-5 h-5 transition-colors ${isSaved ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
+              </Button>
             </div>
-          </div>
 
-          {/* Details - matches LawyerCard detail section */}
-          <div className="space-y-3 text-sm">
-            {lawyer.barAssociation && (
-              <>
-                <div className="flex items-center gap-2">
-                  <Building className="w-4 h-4 text-primary" />
-                  <span className="font-medium">Kayıtlı Olduğu Baro</span>
-                </div>
-                <p className="text-muted-foreground ml-6">{lawyer.barAssociation}</p>
-              </>
-            )}
+            {/* Details */}
+            <div className="space-y-3 text-sm">
+              {lawyer.barAssociation && (
+                <>
+                  <div className="flex items-center gap-2">
+                    <Building className="w-4 h-4 text-primary" />
+                    <span className="font-medium">Kayıtlı Olduğu Baro</span>
+                  </div>
+                  <p className="text-muted-foreground ml-6">{lawyer.barAssociation}</p>
+                </>
+              )}
 
-            {lawyer.university && (
-              <>
-                <div className="flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4 text-primary" />
-                  <span className="font-medium">Mezun Olduğu Üniversite</span>
-                </div>
-                <p className="text-muted-foreground ml-6">{lawyer.university}</p>
-              </>
-            )}
+              {lawyer.university && (
+                <>
+                  <div className="flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-primary" />
+                    <span className="font-medium">Mezun Olduğu Üniversite</span>
+                  </div>
+                  <p className="text-muted-foreground ml-6">{lawyer.university}</p>
+                </>
+              )}
 
-            {specializations.length > 0 && (
-              <>
-                <div className="flex items-center gap-2">
-                  <Building className="w-4 h-4 text-primary" />
-                  <span className="font-medium">Uzmanlık Alanları</span>
+              {specializations.length > 0 && (
+                <>
+                  <div className="flex items-center gap-2">
+                    <Briefcase className="w-4 h-4 text-primary" />
+                    <span className="font-medium">Uzmanlık Alanları</span>
+                  </div>
+                  <div className="ml-6 flex flex-wrap gap-2">
+                    {specializations.map((spec) => (
+                      <Badge key={spec} variant="outline" className="text-xs">
+                        {spec}
+                      </Badge>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Price & Consultation Type */}
+            <div className="p-4 bg-muted/50 rounded-lg">
+              <div className="text-sm font-medium mb-2">Ücret & Çalışma Modeli</div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-sm">Danışmanlık: </span>
+                  <span className="font-semibold">
+                    {lawyer.price ? `${lawyer.price.toLocaleString('tr-TR')} TL` : '—'}
+                  </span>
                 </div>
-                <div className="ml-6 flex flex-wrap gap-2">
-                  {specializations.map((spec) => (
-                    <Badge key={spec} variant="outline" className="text-xs">
-                      {spec}
-                    </Badge>
+                {consultationLabel && (
+                  <Badge variant="outline">{consultationLabel}</Badge>
+                )}
+              </div>
+            </div>
+
+            {/* Working Hours */}
+            {workingHours && Object.keys(workingHours).length > 0 && (
+              <div className="p-4 bg-muted/50 rounded-lg">
+                <div className="flex items-center gap-2 text-sm font-medium mb-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  Çalışma Saatleri
+                </div>
+                <div className="grid grid-cols-2 gap-1 text-xs">
+                  {Object.entries(workingHours).map(([day, hours]) => (
+                    <div key={day} className="flex justify-between px-2 py-1 rounded bg-background/50">
+                      <span className="font-medium text-muted-foreground">{day}</span>
+                      <span>{(hours as any).start} - {(hours as any).end}</span>
+                    </div>
                   ))}
                 </div>
-              </>
-            )}
-          </div>
-
-          {/* Price & Consultation Type - matches LawyerCard */}
-          <div className="p-4 bg-muted/50 rounded-lg">
-            <div className="text-sm font-medium mb-2">Ücret & Çalışma Modeli</div>
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-sm">Danışmanlık: </span>
-                <span className="font-semibold">
-                  {lawyer.price ? `${lawyer.price.toLocaleString('tr-TR')} TL` : '—'}
-                </span>
               </div>
-              {consultationLabel && (
-                <Badge variant="outline">{consultationLabel}</Badge>
-              )}
+            )}
+
+            {/* Action buttons */}
+            <div className="flex gap-2">
+              <Button className="flex-1" size="sm">
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Mesaj Gönder
+              </Button>
+              <Button variant="outline" size="sm">
+                <Phone className="w-4 h-4 mr-2" />
+                Randevu Al
+              </Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
 
-          {/* Action buttons - matches LawyerCard */}
-          <div className="flex gap-2">
-            <Button className="flex-1" size="sm">
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Mesaj Gönder
-            </Button>
-            <Button variant="outline" size="sm">
-              <Phone className="w-4 h-4 mr-2" />
-              Randevu Al
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+      {/* Location Map Modal */}
+      {hasMapLocation && (
+        <Suspense fallback={null}>
+          <LocationMapModal
+            isOpen={isMapOpen}
+            onClose={() => setIsMapOpen(false)}
+            lawyerName={lawyer.name}
+            officeLat={lawyer.officeLat!}
+            officeLng={lawyer.officeLng!}
+            addressText={lawyer.addressFull || lawyer.location || 'Ofis Konumu'}
+          />
+        </Suspense>
+      )}
+    </>
   );
 };
 

@@ -1,0 +1,215 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Heart, User, Building, MapPin, GraduationCap, MessageSquare, Phone, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTestMode } from "@/contexts/TestModeContext";
+import { useToast } from "@/hooks/use-toast";
+import LawyerProfilePopup, { LawyerProfileData } from "@/components/LawyerProfilePopup";
+
+const SavedLawyersPanel = () => {
+  const { user } = useAuth();
+  const { isTestMode } = useTestMode();
+  const { toast } = useToast();
+  const [savedLawyers, setSavedLawyers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
+  const [showPopup, setShowPopup] = useState(false);
+
+  // Demo data
+  const demoSavedLawyers = [
+    { id: "demo-1", name: "Av. Mehmet Yılmaz", specialization: "Ceza Hukuku, Ticaret Hukuku", experience: 15, location: "İstanbul", university: "İstanbul Üniversitesi", barAssociation: "İstanbul Barosu", consultationType: "hybrid", price: 2500 },
+    { id: "demo-2", name: "Av. Ayşe Kaya", specialization: "Aile Hukuku, Miras Hukuku", experience: 10, location: "Ankara", university: "Ankara Üniversitesi", barAssociation: "Ankara Barosu", consultationType: "online", price: 1800 },
+    { id: "demo-3", name: "Av. Ali Demir", specialization: "İş Hukuku", experience: 8, location: "İzmir", university: "Ege Üniversitesi", barAssociation: "İzmir Barosu", consultationType: "office", price: 2000 },
+  ];
+
+  useEffect(() => {
+    if (!user) return;
+    const fetchClientId = async () => {
+      const { data } = await supabase.from('clients').select('id').eq('user_id', user.id).maybeSingle();
+      if (data) setClientId(data.id);
+    };
+    fetchClientId();
+  }, [user]);
+
+  useEffect(() => {
+    if (isTestMode) {
+      setSavedLawyers(demoSavedLawyers);
+      setLoading(false);
+      return;
+    }
+    if (!clientId) return;
+    fetchSavedLawyers();
+  }, [clientId, isTestMode]);
+
+  const fetchSavedLawyers = async () => {
+    if (!clientId) return;
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('saved_lawyers')
+        .select('id, lawyer_id, created_at')
+        .eq('client_id', clientId)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      // Fetch lawyer details for each saved lawyer
+      if (data && data.length > 0) {
+        const lawyerIds = data.map(d => d.lawyer_id);
+        const { data: lawyers } = await supabase
+          .from('lawyer_public_profiles')
+          .select('id, name, specialization, experience, location, university, bar_association, consultation_type, price')
+          .in('id', lawyerIds);
+
+        const merged = data.map(saved => {
+          const lawyer = lawyers?.find(l => l.id === saved.lawyer_id);
+          return {
+            ...saved,
+            ...(lawyer || {}),
+            barAssociation: lawyer?.bar_association,
+            consultationType: lawyer?.consultation_type,
+          };
+        }).filter(l => l.name);
+
+        setSavedLawyers(merged);
+      } else {
+        setSavedLawyers([]);
+      }
+    } catch (error) {
+      console.error('Error fetching saved lawyers:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRemove = async (lawyerId: string) => {
+    if (isTestMode) {
+      setSavedLawyers(prev => prev.filter(l => l.id !== lawyerId));
+      toast({ title: "Kaydedilenlerden çıkarıldı (Demo)" });
+      return;
+    }
+    if (!clientId) return;
+    try {
+      await supabase.from('saved_lawyers').delete().eq('client_id', clientId).eq('lawyer_id', lawyerId);
+      setSavedLawyers(prev => prev.filter(l => l.lawyer_id !== lawyerId && l.id !== lawyerId));
+      toast({ title: "Kaydedilenlerden çıkarıldı" });
+    } catch {
+      toast({ title: "Hata", variant: "destructive" });
+    }
+  };
+
+  const handleLawyerClick = (lawyer: any) => {
+    setSelectedLawyer({
+      id: lawyer.lawyer_id || lawyer.id,
+      name: lawyer.name,
+      specialization: lawyer.specialization || '',
+      experience: lawyer.experience,
+      location: lawyer.location || lawyer.address_city,
+      university: lawyer.university,
+      barAssociation: lawyer.barAssociation || lawyer.bar_association,
+      consultationType: lawyer.consultationType || lawyer.consultation_type,
+      price: lawyer.price,
+    });
+    setShowPopup(true);
+  };
+
+  const consultationLabel = (type?: string) =>
+    type === "online" ? "Online" :
+    type === "office" ? "Ofis" :
+    type === "hybrid" ? "Hibrit" : type || '';
+
+  return (
+    <>
+      <Card>
+        <CardHeader className="p-3 sm:p-4 md:p-6">
+          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <Heart className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
+            Kaydedilen Avukatlar
+          </CardTitle>
+          <CardDescription className="text-xs sm:text-sm">
+            Kaydettiğiniz avukatları buradan görüntüleyin
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-3 sm:p-4 md:p-6 pt-0">
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : savedLawyers.length === 0 ? (
+            <div className="text-center py-8 text-sm text-muted-foreground">
+              Henüz kaydedilmiş avukat bulunmamaktadır.
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {savedLawyers.map((lawyer) => (
+                <Card key={lawyer.id || lawyer.lawyer_id} className="group hover:shadow-lg transition-all cursor-pointer relative">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute top-2 right-2 z-10"
+                    onClick={(e) => { e.stopPropagation(); handleRemove(isTestMode ? lawyer.id : lawyer.lawyer_id); }}
+                  >
+                    <Heart className="w-4 h-4 fill-red-500 text-red-500" />
+                  </Button>
+                  <CardContent className="p-4" onClick={() => handleLawyerClick(lawyer)}>
+                    <div className="flex items-start gap-3">
+                      <Avatar className="h-10 w-10 ring-2 ring-primary/10 bg-foreground">
+                        <AvatarFallback className="bg-foreground text-background text-sm">
+                          <User className="h-5 w-5" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-sm truncate">{lawyer.name}</h4>
+                        {lawyer.experience && (
+                          <p className="text-xs text-muted-foreground">{lawyer.experience} yıl deneyim</p>
+                        )}
+                        {(lawyer.location || lawyer.address_city) && (
+                          <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
+                            <MapPin className="w-3 h-3" />
+                            <span>{lawyer.location || lawyer.address_city}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    {lawyer.specialization && (
+                      <div className="flex flex-wrap gap-1 mt-2">
+                        {lawyer.specialization.split(',').slice(0, 2).map((s: string) => (
+                          <Badge key={s.trim()} variant="outline" className="text-[10px]">{s.trim()}</Badge>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between mt-2 text-xs">
+                      <span className="font-medium">
+                        {lawyer.price ? `${Number(lawyer.price).toLocaleString('tr-TR')} TL` : '—'}
+                      </span>
+                      <Badge variant="secondary" className="text-[10px]">
+                        {consultationLabel(lawyer.consultationType || lawyer.consultation_type)}
+                      </Badge>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {selectedLawyer && (
+        <LawyerProfilePopup
+          isOpen={showPopup}
+          onClose={() => { setShowPopup(false); setSelectedLawyer(null); }}
+          lawyer={selectedLawyer}
+          isDemo={isTestMode}
+          clientId={clientId}
+        />
+      )}
+    </>
+  );
+};
+
+export default SavedLawyersPanel;
