@@ -15,6 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { TestModeBanner } from "@/components/TestModeBanner";
+import { useTestMode } from "@/contexts/TestModeContext";
+import { MOCK_CASE_LISTINGS } from "@/contexts/TestModeContext";
 import { 
   FileText, PlusCircle, Calendar, Clock, Users, CheckCircle, 
   XCircle, Eye, ArrowRight, Briefcase, Globe, Scale, Calculator 
@@ -71,6 +73,7 @@ const MyCaseListings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { isTestMode } = useTestMode();
   const [loading, setLoading] = useState(true);
   const [listings, setListings] = useState<CaseListing[]>([]);
   const [applications, setApplications] = useState<Record<string, CaseApplication[]>>({});
@@ -171,8 +174,15 @@ const MyCaseListings = () => {
     return <Badge variant={config.variant}>{config.label}</Badge>;
   };
 
-  const activeListings = listings.filter(l => l.status === 'open');
-  const closedListings = listings.filter(l => l.status !== 'open');
+  const allListings = isTestMode 
+    ? [...MOCK_CASE_LISTINGS.activeListings, ...MOCK_CASE_LISTINGS.closedListings, ...listings]
+    : listings;
+  const allApplications = isTestMode
+    ? { ...MOCK_CASE_LISTINGS.demoApplications, ...applications }
+    : applications;
+
+  const activeListings = allListings.filter(l => l.status === 'open');
+  const closedListings = allListings.filter(l => l.status !== 'open');
 
   const handleViewDetails = (listing: CaseListing) => {
     setSelectedListing(listing);
@@ -226,7 +236,7 @@ const MyCaseListings = () => {
                   <FileText className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{listings.length}</p>
+                  <p className="text-2xl font-bold">{allListings.length}</p>
                   <p className="text-xs text-muted-foreground">Toplam İlan</p>
                 </div>
               </CardContent>
@@ -249,7 +259,7 @@ const MyCaseListings = () => {
                 </div>
                 <div>
                   <p className="text-2xl font-bold">
-                    {Object.values(applications).flat().length}
+                    {Object.values(allApplications).flat().length}
                   </p>
                   <p className="text-xs text-muted-foreground">Toplam Başvuru</p>
                 </div>
@@ -262,7 +272,7 @@ const MyCaseListings = () => {
                 </div>
                 <div>
                   <p className="text-2xl font-bold">
-                    {Object.values(applications).flat().filter(a => a.status === 'pending').length}
+                    {Object.values(allApplications).flat().filter(a => a.status === 'pending').length}
                   </p>
                   <p className="text-xs text-muted-foreground">Bekleyen Başvuru</p>
                 </div>
@@ -340,7 +350,7 @@ const MyCaseListings = () => {
                               )}
                               <span className="flex items-center gap-1">
                                 <Users className="w-3 h-3" />
-                                {applications[listing.id]?.length || 0} başvuru
+                                {allApplications[listing.id]?.length || 0} başvuru
                               </span>
                             </div>
                           </div>
@@ -354,7 +364,7 @@ const MyCaseListings = () => {
                               <Eye className="w-4 h-4" />
                               Detaylar
                             </Button>
-                            {(applications[listing.id]?.length || 0) > 0 && (
+                            {(allApplications[listing.id]?.length || 0) > 0 && (
                               <Button 
                                 variant="default" 
                                 size="sm"

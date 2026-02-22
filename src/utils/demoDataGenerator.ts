@@ -668,3 +668,79 @@ export function generateLawyerMyCasesCaseApplications() {
     };
   });
 }
+
+// ─── Demo Client Case Listings (for MyCaseListings page) ─────────
+
+const CLIENT_CASE_DESCRIPTIONS = [
+  "Kiracımız 6 aydır kira ödemesi yapmamaktadır. Tahliye davası ve alacak takibi için avukat arıyorum.",
+  "İş yerinde haksız nedenle fesih yapıldı. Kıdem ve ihbar tazminatı talep ediyorum.",
+  "Miras paylaşımında anlaşmazlık yaşıyoruz. Sulh yoluyla çözüm veya dava yoluna gidilmesi gerekiyor.",
+  "Boşanma sürecinde velayet ve nafaka konularında hukuki destek almak istiyorum.",
+  "Ticari ortağım sözleşmeye aykırı davranmaktadır. Tazminat davası açılması gerekmektedir.",
+  "Satın aldığım gayrimenkulün tapu kaydında sorun tespit edildi. Tapu iptal ve tescil davası açmak istiyorum.",
+];
+
+export function generateClientDemoCaseListings() {
+  const activeListings = Array.from({ length: 3 }, (_, i) => ({
+    id: `demo-listing-active-${i + 1}`,
+    title: pick(CASE_TITLES),
+    description: pick(CLIENT_CASE_DESCRIPTIONS),
+    specialization: pick(SPECIALIZATIONS),
+    budget: randPrice(8000, 50000, 5000),
+    status: "open",
+    created_at: new Date(now.getTime() - (i + 1) * 2 * 86400000).toISOString(),
+    expires_at: new Date(now.getTime() + (30 - i * 5) * 86400000).toISOString(),
+    metadata: {
+      languages: ["tr"],
+      estimatedPriceRange: {
+        min: randPrice(5000, 15000, 1000),
+        max: randPrice(20000, 60000, 5000),
+      },
+    } as any,
+  }));
+
+  const closedListings = Array.from({ length: 3 }, (_, i) => ({
+    id: `demo-listing-closed-${i + 1}`,
+    title: pick(CASE_TITLES),
+    description: pick(CLIENT_CASE_DESCRIPTIONS),
+    specialization: pick(SPECIALIZATIONS),
+    budget: randPrice(10000, 40000, 5000),
+    status: i === 0 ? "assigned" : i === 1 ? "closed" : "expired",
+    created_at: new Date(now.getTime() - (i + 4) * 7 * 86400000).toISOString(),
+    expires_at: new Date(now.getTime() - (i + 1) * 86400000).toISOString(),
+    metadata: {
+      languages: ["tr"],
+    } as any,
+  }));
+
+  const demoApplications: Record<string, Array<{
+    id: string;
+    status: string;
+    message: string | null;
+    created_at: string;
+    lawyers?: { id: string; name: string; specialization: string; profile_image: string | null } | null;
+  }>> = {};
+
+  activeListings.forEach((listing, li) => {
+    const appCount = li + 1;
+    demoApplications[listing.id] = Array.from({ length: appCount }, (_, ai) => {
+      const isMale = Math.random() > 0.5;
+      const fn = pick(isMale ? FIRST_NAMES_MALE : FIRST_NAMES_FEMALE);
+      const ln = pick(LAST_NAMES);
+      return {
+        id: `demo-app-${li}-${ai}`,
+        status: pick(["pending", "pending", "accepted"]),
+        message: "Bu davayı kabul etmek istiyorum. Deneyimli bir avukat olarak en iyi sonucu alacağımdan eminim.",
+        created_at: new Date(now.getTime() - ai * 86400000).toISOString(),
+        lawyers: {
+          id: `demo-lawyer-${li}-${ai}`,
+          name: `Av. ${fn} ${ln}`,
+          specialization: listing.specialization,
+          profile_image: null,
+        },
+      };
+    });
+  });
+
+  return { activeListings, closedListings, demoApplications };
+}
