@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar } from "lucide-react";
-import { useTestMode } from "@/contexts/TestModeContext";
+import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
 
 const MyAppointments = () => {
   const { user } = useAuth();
@@ -40,7 +40,7 @@ const MyAppointments = () => {
 
   useEffect(() => {
     if (isTestMode) {
-      setAppointments([]);
+      setAppointments(MOCK_CLIENT_APPOINTMENTS);
       setLoading(false);
       return;
     }

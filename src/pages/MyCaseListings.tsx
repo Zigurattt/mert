@@ -339,7 +339,10 @@ const MyCaseListings = () => {
                                 </Badge>
                               )}
                             </div>
-                            <h3 className="text-lg font-semibold mb-2">{listing.title}</h3>
+                            <h3 className="text-lg font-semibold mb-2">
+                              {listing.title}
+                              {isTestMode && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
+                            </h3>
                             <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
                               {listing.description}
                             </p>
@@ -417,7 +420,10 @@ const MyCaseListings = () => {
                               {getStatusBadge(listing.status)}
                               <Badge variant="outline">{listing.specialization}</Badge>
                             </div>
-                            <h3 className="text-lg font-semibold mb-2">{listing.title}</h3>
+                            <h3 className="text-lg font-semibold mb-2">
+                              {listing.title}
+                              {isTestMode && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
+                            </h3>
                             <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                               <span className="flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />

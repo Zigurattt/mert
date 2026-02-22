@@ -143,7 +143,7 @@ const twoDaysAgo = new Date(now.getTime() - 172800000).toISOString().split("T")[
 export function generateClientAppointments() {
   const lawyers = Array.from({ length: 4 }, (_, i) => generateDemoLawyerProfile(`test-lawyer-${i + 1}`));
   const statuses = ["confirmed", "pending", "completed", "cancelled"] as const;
-  const workflowStatuses = ["deposit_paid", "pending_lawyer_response", "completed", "cancelled"] as const;
+  const workflowStatuses = ["awaiting_lawyer_response", "awaiting_remaining_payment", "completed", "awaiting_payment_plan_acceptance"] as const;
   const paymentStatuses = ["deposit_paid", "pending", "completed", "refunded"] as const;
   const dates = [tomorrowStr, todayStr, yesterdayStr, twoDaysAgo];
   const times = [["10:00", "11:00"], ["14:00", "15:00"], ["09:00", "10:00"], ["16:00", "17:00"]];
