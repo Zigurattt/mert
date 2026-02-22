@@ -141,39 +141,58 @@ const yesterdayStr = new Date(now.getTime() - 86400000).toISOString().split("T")
 const twoDaysAgo = new Date(now.getTime() - 172800000).toISOString().split("T")[0];
 
 export function generateClientAppointments() {
-  const lawyers = Array.from({ length: 4 }, (_, i) => generateDemoLawyerProfile(`test-lawyer-${i + 1}`));
-  const statuses = ["confirmed", "pending", "completed", "cancelled"] as const;
-  const workflowStatuses = ["awaiting_lawyer_response", "awaiting_remaining_payment", "completed", "awaiting_payment_plan_acceptance"] as const;
-  const paymentStatuses = ["deposit_paid", "pending", "completed", "refunded"] as const;
-  const dates = [tomorrowStr, todayStr, yesterdayStr, twoDaysAgo];
-  const times = [["10:00", "11:00"], ["14:00", "15:00"], ["09:00", "10:00"], ["16:00", "17:00"]];
+  const workflowExamples = [
+    { status: "confirmed", workflow: "awaiting_lawyer_response", payment: "deposit_paid" },
+    { status: "confirmed", workflow: "awaiting_payment_plan", payment: "deposit_paid" },
+    { status: "confirmed", workflow: "awaiting_payment_plan_acceptance", payment: "deposit_paid" },
+    { status: "confirmed", workflow: "awaiting_payment_plan_revision", payment: "deposit_paid" },
+    { status: "confirmed", workflow: "awaiting_remaining_payment", payment: "deposit_paid" },
+    { status: "confirmed", workflow: "awaiting_documents", payment: "completed" },
+    { status: "confirmed", workflow: "awaiting_admin_approval", payment: "completed" },
+    { status: "confirmed", workflow: "awaiting_document_correction", payment: "completed" },
+    { status: "completed", workflow: "completed", payment: "completed" },
+    { status: "cancelled", workflow: "cancelled", payment: "refunded" },
+  ] as const;
 
-  return lawyers.map((lawyer, i) => ({
-    id: `test-apt-${i + 1}`,
-    client_id: "test-client-1",
-    lawyer_id: lawyer.id,
-    appointment_date: dates[i],
-    start_time: times[i][0],
-    end_time: times[i][1],
-    status: statuses[i],
-    workflow_status: workflowStatuses[i],
-    consultation_type: lawyer.consultationType === "hybrid" ? "online" : lawyer.consultationType,
-    price: lawyer.price,
-    notes: pick(CASE_NOTES),
-    meet_link: statuses[i] === "completed" ? "https://meet.test.example/completed" : null,
-    payment_status: paymentStatuses[i],
-    created_at: now.toISOString(),
-    updated_at: now.toISOString(),
-    lawyers: {
-      name: lawyer.name,
-      specialization: lawyer.specialization,
-      city: lawyer.city,
-      avatar_url: null,
-      office_lat: null,
-      office_lng: null,
-      address_full: lawyer.address_full,
-    },
-  }));
+  const lawyers = Array.from({ length: workflowExamples.length }, (_, i) =>
+    generateDemoLawyerProfile(`test-lawyer-${i + 1}`)
+  );
+
+  const baseDate = new Date();
+  const times = [
+    ["09:00", "10:00"], ["10:00", "11:00"], ["11:00", "12:00"],
+    ["13:00", "14:00"], ["14:00", "15:00"], ["15:00", "16:00"],
+    ["16:00", "17:00"], ["09:30", "10:30"], ["10:30", "11:30"],
+    ["14:30", "15:30"],
+  ];
+
+  return workflowExamples.map((ex, i) => {
+    const dateOffset = i < 5 ? i + 1 : -(i - 4);
+    const date = new Date(baseDate.getTime() + dateOffset * 86400000);
+    const lawyer = lawyers[i];
+    return {
+      id: `test-apt-${i + 1}`,
+      client_id: "test-client-1",
+      lawyer_id: lawyer.id,
+      appointment_date: date.toISOString().split("T")[0],
+      start_time: times[i][0],
+      end_time: times[i][1],
+      status: ex.status,
+      workflow_status: ex.workflow,
+      consultation_type: lawyer.consultationType === "hybrid" ? "online" : lawyer.consultationType,
+      price: lawyer.price,
+      notes: pick(CASE_NOTES),
+      meet_link: ex.status === "completed" ? "https://meet.test.example/completed" : null,
+      payment_status: ex.payment,
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+      lawyers: {
+        id: lawyer.id,
+        name: lawyer.name,
+        specialization: lawyer.specialization,
+      },
+    };
+  });
 }
 
 export function generateLawyerAppointments() {

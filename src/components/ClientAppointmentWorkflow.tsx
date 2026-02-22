@@ -105,11 +105,19 @@ const ClientAppointmentWorkflow = ({
     if (!appointment) return;
 
     if (action === "pay_remaining") {
+      if (isTestMode) {
+        toast({ title: "Demo Modu", description: "Bu demo modunda örnek bir ödeme ekranıdır. Gerçek işlem yapılmaz." });
+        return;
+      }
       setSelectedAppointment(appointment);
       setShowRemainingPayment(true);
     }
     
     if (action === "view_payment_plan" || action === "approve_payment_plan") {
+      if (isTestMode) {
+        toast({ title: "Demo Modu", description: "Bu demo modunda örnek bir ödeme planı ekranıdır. Gerçek işlem yapılmaz." });
+        return;
+      }
       // Fetch payment plan for this appointment
       const { data: paymentPlan } = await supabase
         .from("lawyer_payment_plans")
@@ -227,9 +235,10 @@ const ClientAppointmentWorkflow = ({
                 {/* Appointment Info */}
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${appointment.lawyers?.name}`} />
-                      <AvatarFallback>{appointment.lawyers?.name?.charAt(0)}</AvatarFallback>
+                    <Avatar className="h-10 w-10 bg-foreground">
+                      <AvatarFallback className="bg-foreground text-background">
+                        <User className="h-5 w-5" />
+                      </AvatarFallback>
                     </Avatar>
                     <div>
                       <h4 className="font-medium">{appointment.lawyers?.name || 'Avukat'} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h4>
