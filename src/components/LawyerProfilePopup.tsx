@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { MapPin, GraduationCap, Building, Briefcase, User, MessageSquare, Phone, Navigation, Heart, Clock } from "lucide-react";
+import { MapPin, GraduationCap, Building, Briefcase, User, MessageSquare, Phone, Navigation, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -155,16 +155,18 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId }: Lawye
                   Müsait
                 </Badge>
               </div>
-              {/* Save button */}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute top-0 right-0"
-                onClick={toggleSave}
-                disabled={savingLoading}
+              {/* Save bookmark button */}
+              <label
+                className="ui-bookmark absolute top-0 right-0"
+                onClick={(e) => { e.preventDefault(); if (!savingLoading) toggleSave(); }}
               >
-                <Heart className={`w-5 h-5 transition-colors ${isSaved ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
-              </Button>
+                <input type="checkbox" checked={isSaved} readOnly />
+                <div className="bookmark">
+                  <svg viewBox="0 0 32 32">
+                    <path d="M27 4v27a1 1 0 0 1-1.625.781L16 24.281l-9.375 7.5A1 1 0 0 1 5 31V4a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4z" />
+                  </svg>
+                </div>
+              </label>
             </div>
 
             {/* Details */}
