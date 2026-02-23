@@ -334,7 +334,7 @@ const ClientDashboardInner = () => {
         {/* Main Dashboard Navigation Cards */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           {/* Navigation Cards Grid - visible on all screens */}
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 mb-4 sm:mb-6" data-tour="client-tabs">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3 mb-4 sm:mb-6" data-tour="client-tabs">
             {[
               // Header page links first
               { value: "link:/avukat-ara", label: "Avukat Ara", icon: Search, color: "text-orange-500", bg: "bg-orange-500/10", desc: "Avukat bul" },
@@ -367,6 +367,11 @@ const ClientDashboardInner = () => {
                       navigate(item.value.replace("link:", ""));
                     } else {
                       setActiveTab(item.value);
+                      // Scroll to content section
+                      setTimeout(() => {
+                        const contentEl = document.getElementById('dashboard-tab-content');
+                        contentEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 100);
                     }
                   }}
                   className={`group relative flex flex-col items-start gap-1.5 sm:gap-2 p-2.5 sm:p-3 md:p-4 rounded-xl border transition-all duration-200 text-left
@@ -395,6 +400,7 @@ const ClientDashboardInner = () => {
             })}
           </div>
 
+          <div id="dashboard-tab-content">
           <TabsContent value="workflow" className="mt-4 md:mt-6">
             <Card>
               <CardHeader className="p-3 sm:p-4 md:p-6">
@@ -677,6 +683,7 @@ const ClientDashboardInner = () => {
               </CardContent>
             </Card>
           </TabsContent>
+          </div>
         </Tabs>
             </div>
           </div>

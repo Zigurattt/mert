@@ -95,16 +95,26 @@ const lawyerDashboardItems: { title: string; action?: string; url?: string; icon
   { title: "Profil", action: "profile", icon: <User className="size-5 shrink-0" /> },
 ];
 
-// Client dashboard navigation items - Dava ilanları panelden kaldırıldı, ayrı sayfalara taşındı
-const clientDashboardItems = [
+// Client dashboard navigation items - Header links first, then sidebar items
+const clientDashboardItems: { title: string; action?: string; url?: string; icon: JSX.Element }[] = [
+  // Header page links first
+  { title: "Avukat Ara", url: "/avukat-ara", icon: <Search className="size-5 shrink-0" /> },
+  { title: "Dava İlanı Oluştur", url: "/dava-ilani-olustur", icon: <PlusCircle className="size-5 shrink-0" /> },
+  { title: "Dava İlanlarım", url: "/dava-ilanlarim", icon: <FileText className="size-5 shrink-0" /> },
+  { title: "Dava Takip", url: "/dava-takip", icon: <Gavel className="size-5 shrink-0" /> },
+  { title: "Başvurularım", url: "/basvurularim", icon: <Briefcase className="size-5 shrink-0" /> },
+  { title: "Randevularım", url: "/randevularim", icon: <Calendar className="size-5 shrink-0" /> },
+  { title: "Görüşmelerim", url: "/gorusmelerim", icon: <Video className="size-5 shrink-0" /> },
+  // Sidebar tab items
+  { title: "Dava İlerleyişi", action: "workflow", icon: <Scale className="size-5 shrink-0" /> },
   { title: "Başvurular", action: "applications", icon: <Briefcase className="size-5 shrink-0" /> },
   { title: "Takvim", action: "calendar", icon: <CalendarDays className="size-5 shrink-0" /> },
-  { title: "Randevularım", action: "appointments", icon: <Calendar className="size-5 shrink-0" /> },
   { title: "Mesajlar & Belgeler", action: "messages", icon: <MessageSquare className="size-5 shrink-0" /> },
   { title: "Bildirimler", action: "notifications", icon: <Bell className="size-5 shrink-0" /> },
-  { title: "Dava Takip", action: "case-tracker", icon: <Search className="size-5 shrink-0" /> },
-  { title: "Ödemeler", action: "payments", icon: <CreditCard className="size-5 shrink-0" /> },
-  { title: "Avukat Ara", action: "search", icon: <Search className="size-5 shrink-0" /> },
+  { title: "Bakiye & Ödemeler", action: "payments", icon: <CreditCard className="size-5 shrink-0" /> },
+  { title: "Randevular", action: "appointments", icon: <Calendar className="size-5 shrink-0" /> },
+  { title: "Kaydedilenler", action: "saved-lawyers", icon: <Search className="size-5 shrink-0" /> },
+  { title: "Yardım", action: "help", icon: <Search className="size-5 shrink-0" /> },
   { title: "Profil", action: "profile", icon: <User className="size-5 shrink-0" /> },
 ];
 
