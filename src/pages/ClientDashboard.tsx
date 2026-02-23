@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, Calendar, User, Star, Clock, CheckCircle, XCircle, Video, CreditCard, Upload, Edit, Wallet, MessageSquare, Scale, MapPin, Navigation } from "lucide-react";
+import { Search, Calendar, User, Star, Clock, CheckCircle, XCircle, Video, CreditCard, Upload, Edit, Wallet, MessageSquare, Scale, MapPin, Navigation, PlusCircle, FileText, Gavel, Briefcase, Heart, HelpCircle, Bell } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -55,6 +55,7 @@ const ClientDashboardInner = () => {
     toast
   } = useToast();
   const [activeTab, setActiveTab] = useState("workflow");
+  const navigate = useNavigate();
   const [showCancellation, setShowCancellation] = useState<number | null>(null);
   const [showRating, setShowRating] = useState<number | null>(null);
   const [showDateChange, setShowDateChange] = useState<number | null>(null);
@@ -331,42 +332,63 @@ const ClientDashboardInner = () => {
         {/* Workflow Status removed - using Dava İlerleyişi tab instead */}
 
         {/* Main Dashboard Navigation Cards */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
-          {/* Navigation Cards Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6" data-tour="client-tabs">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          {/* Navigation Cards Grid - visible on all screens */}
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 mb-4 sm:mb-6" data-tour="client-tabs">
             {[
-              { value: "workflow", label: "Dava İlerleyişi", icon: Scale, color: "text-indigo-500", bg: "bg-indigo-500/10", desc: `${displayAppointments.length} aktif dava` },
-              { value: "applications", label: "Başvurular", icon: User, color: "text-emerald-500", bg: "bg-emerald-500/10", desc: "Avukat başvuruları" },
-              { value: "calendar", label: "Takvim", icon: Calendar, color: "text-blue-500", bg: "bg-blue-500/10", desc: "Etkinlik takvimi" },
-              { value: "messages", label: "Mesajlar", icon: MessageSquare, color: "text-violet-500", bg: "bg-violet-500/10", desc: "Mesaj & belgeler" },
-              { value: "notifications", label: "Bildirimler", icon: Clock, color: "text-amber-500", bg: "bg-amber-500/10", desc: "Son bildirimler" },
-              { value: "case-tracker", label: "Dava Takip", icon: Search, color: "text-cyan-500", bg: "bg-cyan-500/10", desc: "UYAP sorgu" },
+              // Header page links first
+              { value: "link:/avukat-ara", label: "Avukat Ara", icon: Search, color: "text-orange-500", bg: "bg-orange-500/10", desc: "Avukat bul" },
+              { value: "link:/dava-ilani-olustur", label: "Dava İlanı Oluştur", icon: PlusCircle, color: "text-emerald-500", bg: "bg-emerald-500/10", desc: "Yeni ilan" },
+              { value: "link:/dava-ilanlarim", label: "Dava İlanlarım", icon: FileText, color: "text-cyan-500", bg: "bg-cyan-500/10", desc: "İlanlarım" },
+              { value: "link:/dava-takip", label: "Dava Takip", icon: Gavel, color: "text-indigo-500", bg: "bg-indigo-500/10", desc: "UYAP sorgu" },
+              { value: "link:/basvurularim", label: "Başvurularım", icon: Briefcase, color: "text-violet-500", bg: "bg-violet-500/10", desc: "Avukat başvuruları" },
+              { value: "link:/randevularim", label: "Randevularım", icon: Calendar, color: "text-rose-500", bg: "bg-rose-500/10", desc: `${displayAppointments.filter(a => a.status === 'confirmed').length} yaklaşan` },
+              { value: "link:/gorusmelerim", label: "Görüşmelerim", icon: Video, color: "text-blue-500", bg: "bg-blue-500/10", desc: "Video görüşme" },
+              // Sidebar tab items
+              { value: "workflow", label: "Dava İlerleyişi", icon: Scale, color: "text-purple-500", bg: "bg-purple-500/10", desc: `${displayAppointments.length} aktif dava` },
+              { value: "applications", label: "Başvurular", icon: User, color: "text-teal-500", bg: "bg-teal-500/10", desc: "Gelen başvurular" },
+              { value: "calendar", label: "Takvim", icon: Calendar, color: "text-sky-500", bg: "bg-sky-500/10", desc: "Etkinlik takvimi" },
+              { value: "messages", label: "Mesajlar", icon: MessageSquare, color: "text-fuchsia-500", bg: "bg-fuchsia-500/10", desc: "Mesaj & belgeler" },
+              { value: "notifications", label: "Bildirimler", icon: Bell, color: "text-amber-500", bg: "bg-amber-500/10", desc: "Son bildirimler" },
+              { value: "case-tracker", label: "Dava Takip", icon: Search, color: "text-lime-600", bg: "bg-lime-500/10", desc: "Panel sorgu" },
               { value: "payments", label: "Bakiye & Ödemeler", icon: CreditCard, color: "text-green-500", bg: "bg-green-500/10", desc: `${displayBalance.toLocaleString('tr-TR')} ₺` },
-              { value: "search", label: "Avukat Ara", icon: Search, color: "text-orange-500", bg: "bg-orange-500/10", desc: "Avukat bul" },
-              { value: "appointments", label: "Randevularım", icon: Calendar, color: "text-rose-500", bg: "bg-rose-500/10", desc: `${displayAppointments.filter(a => a.status === 'confirmed').length} yaklaşan` },
-              { value: "saved-lawyers", label: "Kaydedilenler", icon: Star, color: "text-pink-500", bg: "bg-pink-500/10", desc: "Kayıtlı avukatlar" },
-              { value: "help", label: "Yardım", icon: CheckCircle, color: "text-teal-500", bg: "bg-teal-500/10", desc: "Destek merkezi" },
+              { value: "appointments", label: "Randevular", icon: Clock, color: "text-pink-500", bg: "bg-pink-500/10", desc: "Randevu geçmişi" },
+              { value: "saved-lawyers", label: "Kaydedilenler", icon: Heart, color: "text-red-400", bg: "bg-red-400/10", desc: "Kayıtlı avukatlar" },
+              { value: "help", label: "Yardım", icon: HelpCircle, color: "text-teal-500", bg: "bg-teal-500/10", desc: "Destek merkezi" },
             ].map((item) => {
               const Icon = item.icon;
+              const isLink = item.value.startsWith("link:");
+              const isActive = !isLink && activeTab === item.value;
               return (
                 <button
                   key={item.value}
-                  onClick={() => setActiveTab(item.value)}
-                  className={`group relative flex flex-col items-start gap-2 p-4 rounded-xl border transition-all duration-200 text-left
-                    ${activeTab === item.value
+                  onClick={() => {
+                    if (isLink) {
+                      navigate(item.value.replace("link:", ""));
+                    } else {
+                      setActiveTab(item.value);
+                    }
+                  }}
+                  className={`group relative flex flex-col items-start gap-1.5 sm:gap-2 p-2.5 sm:p-3 md:p-4 rounded-xl border transition-all duration-200 text-left
+                    ${isActive
                       ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary/20"
-                      : "border-border bg-card hover:border-primary/30 hover:shadow-sm"
+                      : isLink
+                        ? "border-border bg-card/80 hover:border-primary/30 hover:shadow-sm"
+                        : "border-border bg-card hover:border-primary/30 hover:shadow-sm"
                     }`}
                 >
-                  <div className={`p-2 rounded-lg ${item.bg}`}>
-                    <Icon className={`w-5 h-5 ${item.color}`} />
+                  <div className={`p-1.5 sm:p-2 rounded-lg ${item.bg}`}>
+                    <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${item.color}`} />
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground leading-tight">{item.label}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</p>
+                  <div className="min-w-0 w-full">
+                    <p className="text-[11px] sm:text-sm font-semibold text-foreground leading-tight truncate">{item.label}</p>
+                    <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate">{item.desc}</p>
                   </div>
-                  {activeTab === item.value && (
-                    <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />
+                  {isActive && (
+                    <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary" />
+                  )}
+                  {isLink && (
+                    <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-muted-foreground/30" />
                   )}
                 </button>
               );
