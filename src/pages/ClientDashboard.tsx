@@ -9,7 +9,7 @@ import { tr } from 'date-fns/locale';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search, Calendar, User, Star, Clock, CheckCircle, XCircle, Video, CreditCard, Upload, Edit, Wallet, MessageSquare, Scale, MapPin, Navigation } from "lucide-react";
@@ -330,21 +330,48 @@ const ClientDashboardInner = () => {
 
         {/* Workflow Status removed - using Dava İlerleyişi tab instead */}
 
-        {/* Main Dashboard Tabs - Hidden on mobile, using sidebar instead */}
+        {/* Main Dashboard Navigation Cards */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="hidden lg:block">
-          <TabsList className="grid w-full grid-cols-11 h-auto flex-wrap" data-tour="client-tabs">
-            <TabsTrigger value="workflow" className="text-xs">Dava İlerleyişi</TabsTrigger>
-            <TabsTrigger value="applications" className="text-xs">Başvurular</TabsTrigger>
-            <TabsTrigger value="calendar" className="text-xs">Takvim</TabsTrigger>
-            <TabsTrigger value="messages" className="text-xs">Mesajlar</TabsTrigger>
-            <TabsTrigger value="notifications" className="text-xs">Bildirimler</TabsTrigger>
-            <TabsTrigger value="case-tracker" className="text-xs">Dava Takip</TabsTrigger>
-            <TabsTrigger value="payments" className="text-xs">Bakiye & Ödemeler</TabsTrigger>
-            <TabsTrigger value="search" className="text-xs">Avukat Ara</TabsTrigger>
-            <TabsTrigger value="appointments" className="text-xs">Randevularım</TabsTrigger>
-            <TabsTrigger value="saved-lawyers" className="text-xs">Kaydedilenler</TabsTrigger>
-            <TabsTrigger value="help" className="text-xs">Yardım</TabsTrigger>
-          </TabsList>
+          {/* Navigation Cards Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6" data-tour="client-tabs">
+            {[
+              { value: "workflow", label: "Dava İlerleyişi", icon: Scale, color: "text-indigo-500", bg: "bg-indigo-500/10", desc: `${displayAppointments.length} aktif dava` },
+              { value: "applications", label: "Başvurular", icon: User, color: "text-emerald-500", bg: "bg-emerald-500/10", desc: "Avukat başvuruları" },
+              { value: "calendar", label: "Takvim", icon: Calendar, color: "text-blue-500", bg: "bg-blue-500/10", desc: "Etkinlik takvimi" },
+              { value: "messages", label: "Mesajlar", icon: MessageSquare, color: "text-violet-500", bg: "bg-violet-500/10", desc: "Mesaj & belgeler" },
+              { value: "notifications", label: "Bildirimler", icon: Clock, color: "text-amber-500", bg: "bg-amber-500/10", desc: "Son bildirimler" },
+              { value: "case-tracker", label: "Dava Takip", icon: Search, color: "text-cyan-500", bg: "bg-cyan-500/10", desc: "UYAP sorgu" },
+              { value: "payments", label: "Bakiye & Ödemeler", icon: CreditCard, color: "text-green-500", bg: "bg-green-500/10", desc: `${displayBalance.toLocaleString('tr-TR')} ₺` },
+              { value: "search", label: "Avukat Ara", icon: Search, color: "text-orange-500", bg: "bg-orange-500/10", desc: "Avukat bul" },
+              { value: "appointments", label: "Randevularım", icon: Calendar, color: "text-rose-500", bg: "bg-rose-500/10", desc: `${displayAppointments.filter(a => a.status === 'confirmed').length} yaklaşan` },
+              { value: "saved-lawyers", label: "Kaydedilenler", icon: Star, color: "text-pink-500", bg: "bg-pink-500/10", desc: "Kayıtlı avukatlar" },
+              { value: "help", label: "Yardım", icon: CheckCircle, color: "text-teal-500", bg: "bg-teal-500/10", desc: "Destek merkezi" },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.value}
+                  onClick={() => setActiveTab(item.value)}
+                  className={`group relative flex flex-col items-start gap-2 p-4 rounded-xl border transition-all duration-200 text-left
+                    ${activeTab === item.value
+                      ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary/20"
+                      : "border-border bg-card hover:border-primary/30 hover:shadow-sm"
+                    }`}
+                >
+                  <div className={`p-2 rounded-lg ${item.bg}`}>
+                    <Icon className={`w-5 h-5 ${item.color}`} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground leading-tight">{item.label}</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</p>
+                  </div>
+                  {activeTab === item.value && (
+                    <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
           <TabsContent value="workflow" className="mt-4 md:mt-6">
             <Card>
