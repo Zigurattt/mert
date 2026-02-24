@@ -27,7 +27,7 @@ interface VerificationResult {
   };
 }
 
-const TranscriptVerification = () => {
+const TranscriptVerification = ({ embedded = false }: { embedded?: boolean }) => {
   const [token, setToken] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [result, setResult] = useState<VerificationResult | null>(null);
@@ -86,10 +86,10 @@ const TranscriptVerification = () => {
     in_person: "Yüz Yüze",
   };
 
-  return (
-    <MeshGradientBackground className="min-h-screen">
-      <Header />
-      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-2xl">
+  const content = (
+    <div className={embedded ? "" : "min-h-screen"}>
+      {!embedded && <Header />}
+      <main className={`container mx-auto px-4 relative z-10 max-w-2xl ${embedded ? "py-2" : "pt-20 pb-8"}`}>
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-2">
             <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">
@@ -221,9 +221,11 @@ const TranscriptVerification = () => {
           </CardContent>
         </Card>
       </main>
-      <Footer />
-    </MeshGradientBackground>
+      {!embedded && <Footer />}
+    </div>
   );
+
+  return embedded ? content : <MeshGradientBackground className="min-h-screen">{content}</MeshGradientBackground>;
 };
 
 export default TranscriptVerification;
