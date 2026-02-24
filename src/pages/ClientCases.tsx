@@ -6,7 +6,7 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { IconTabs, IconTabsList, IconTabsTrigger, IconTabsContent } from "@/components/ui/icon-tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Scale, PlusCircle, FileText, Gavel } from "lucide-react";
@@ -58,23 +58,15 @@ const ClientCases = () => {
             </button>
           </section>
 
-          <Tabs defaultValue="aktif" className="w-full">
-            <TabsList className="w-full grid grid-cols-4 h-auto mb-4">
-              <TabsTrigger value="aktif" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <Scale className="w-4 h-4" /> Aktif Davalar
-              </TabsTrigger>
-              <TabsTrigger value="yeni-ilan" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <PlusCircle className="w-4 h-4" /> Yeni İlan
-              </TabsTrigger>
-              <TabsTrigger value="ilanlarim" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <FileText className="w-4 h-4" /> İlanlarım
-              </TabsTrigger>
-              <TabsTrigger value="takip" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <Gavel className="w-4 h-4" /> Takip
-              </TabsTrigger>
-            </TabsList>
+          <IconTabs defaultValue="aktif" className="w-full">
+            <IconTabsList className="flex-wrap justify-center gap-2 mb-4">
+              <IconTabsTrigger value="aktif" icon={<Scale />}>Aktif Davalar</IconTabsTrigger>
+              <IconTabsTrigger value="yeni-ilan" icon={<PlusCircle />}>Yeni İlan</IconTabsTrigger>
+              <IconTabsTrigger value="ilanlarim" icon={<FileText />}>İlanlarım</IconTabsTrigger>
+              <IconTabsTrigger value="takip" icon={<Gavel />}>Takip</IconTabsTrigger>
+            </IconTabsList>
 
-            <TabsContent value="aktif">
+            <IconTabsContent value="aktif">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2"><Scale className="h-5 w-5 text-purple-500" /> Dava İlerleyişi</CardTitle>
@@ -90,9 +82,9 @@ const ClientCases = () => {
                   )}
                 </CardContent>
               </Card>
-            </TabsContent>
+            </IconTabsContent>
 
-            <TabsContent value="yeni-ilan">
+            <IconTabsContent value="yeni-ilan">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2"><PlusCircle className="h-5 w-5 text-emerald-500" /> Yeni Dava İlanı Oluştur</CardTitle>
@@ -104,9 +96,9 @@ const ClientCases = () => {
                   </Button>
                 </CardContent>
               </Card>
-            </TabsContent>
+            </IconTabsContent>
 
-            <TabsContent value="ilanlarim">
+            <IconTabsContent value="ilanlarim">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5 text-cyan-500" /> Dava İlanlarım</CardTitle>
@@ -118,12 +110,12 @@ const ClientCases = () => {
                   </Button>
                 </CardContent>
               </Card>
-            </TabsContent>
+            </IconTabsContent>
 
-            <TabsContent value="takip">
+            <IconTabsContent value="takip">
               <CaseTracker />
-            </TabsContent>
-          </Tabs>
+            </IconTabsContent>
+          </IconTabs>
         </div>
       </main>
       <Footer />
