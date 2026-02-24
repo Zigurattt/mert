@@ -3,12 +3,16 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
-import { Search, Heart } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Search, Heart, ChevronUp } from "lucide-react";
+import SearchForm from "@/components/SearchForm";
 import SavedLawyersPanel from "@/components/SavedLawyersPanel";
 import LawyerSearch from "@/pages/LawyerSearch";
 
 const ClientLawyerSearch = () => {
   const [searchTab, setSearchTab] = useState("arama");
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const searchTabItems: TabItem[] = [
     { value: "arama", label: "Arama", icon: <Search className="h-4 w-4" /> },
@@ -36,7 +40,32 @@ const ClientLawyerSearch = () => {
             />
 
             <IconTabsContent value="arama">
-              <LawyerSearch embedded />
+              {!showAdvanced ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Avukat Ara</CardTitle>
+                    <CardDescription>İhtiyacınıza uygun avukatı bulun</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <SearchForm />
+                    <div className="mt-4">
+                      <Button onClick={() => setShowAdvanced(true)} className="w-full" size="lg">
+                        Gelişmiş Arama
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex justify-end">
+                    <Button variant="outline" size="sm" onClick={() => setShowAdvanced(false)}>
+                      <ChevronUp className="h-4 w-4 mr-2" />
+                      Basit Arama
+                    </Button>
+                  </div>
+                  <LawyerSearch embedded />
+                </div>
+              )}
             </IconTabsContent>
 
             <IconTabsContent value="kaydedilenler">
