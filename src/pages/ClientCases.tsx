@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Scale, PlusCircle, FileText, Gavel } from "lucide-react";
 import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
 import { CaseTracker } from "@/components/DashboardExtensions";
+import CaseListingForm from "@/components/CaseListingForm";
+import CaseListings from "@/components/CaseListings";
 
 const ClientCases = () => {
   const { user } = useAuth();
@@ -92,31 +94,11 @@ const ClientCases = () => {
             </IconTabsContent>
 
             <IconTabsContent value="yeni-ilan">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2"><PlusCircle className="h-5 w-5 text-emerald-500" /> Yeni Dava İlanı Oluştur</CardTitle>
-                  <CardDescription>Yeni bir dava ilanı oluşturmak için aşağıdaki butona tıklayın</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button onClick={() => navigate("/dava-ilani-olustur")} className="w-full" size="lg">
-                    <PlusCircle className="w-5 h-5 mr-2" /> Dava İlanı Oluştur
-                  </Button>
-                </CardContent>
-              </Card>
+              <CaseListingForm />
             </IconTabsContent>
 
             <IconTabsContent value="ilanlarim">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5 text-cyan-500" /> Dava İlanlarım</CardTitle>
-                  <CardDescription>Oluşturduğunuz dava ilanlarını yönetin</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button onClick={() => navigate("/dava-ilanlarim")} variant="outline" className="w-full" size="lg">
-                    <FileText className="w-5 h-5 mr-2" /> Dava İlanlarıma Git
-                  </Button>
-                </CardContent>
-              </Card>
+              <CaseListings userType="client" />
             </IconTabsContent>
 
             <IconTabsContent value="takip">
