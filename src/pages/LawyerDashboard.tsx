@@ -36,6 +36,7 @@ import { HelpCenter } from "@/components/HelpCenter";
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
+import MediationModule from "@/components/legal-tools/MediationModule";
 import ContractModule from "@/components/legal-tools/ContractModule";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -518,6 +519,10 @@ const { user, loading } = useAuth();
 
           {activeTab === "contract-analysis" && (
             <div className="mt-3 md:mt-6"><ContractModule /></div>
+          )}
+
+          {activeTab === "mediation" && (
+            <div className="mt-3 md:mt-6"><MediationModule /></div>
           )}
 
           {activeTab === "demo-preview" && (
