@@ -6,7 +6,7 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { supabase } from "@/integrations/supabase/client";
-import { IconTabs, IconTabsList, IconTabsTrigger, IconTabsContent } from "@/components/ui/icon-tabs";
+import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Scale, PlusCircle, FileText, Gavel } from "lucide-react";
@@ -20,6 +20,14 @@ const ClientCases = () => {
   const [appointments, setAppointments] = useState<any[]>([]);
   const [clientId, setClientId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [casesTab, setCasesTab] = useState("aktif");
+
+  const casesTabItems: TabItem[] = [
+    { value: "aktif", label: "Aktif Davalar", icon: <Scale className="h-4 w-4" /> },
+    { value: "yeni-ilan", label: "Yeni İlan", icon: <PlusCircle className="h-4 w-4" /> },
+    { value: "ilanlarim", label: "İlanlarım", icon: <FileText className="h-4 w-4" /> },
+    { value: "takip", label: "Takip", icon: <Gavel className="h-4 w-4" /> },
+  ];
 
   useEffect(() => {
     if (isTestMode) {
@@ -58,13 +66,12 @@ const ClientCases = () => {
             </button>
           </section>
 
-          <IconTabs defaultValue="aktif" className="w-full">
-            <IconTabsList className="flex-wrap justify-center gap-2 mb-4">
-              <IconTabsTrigger value="aktif" icon={<Scale />}>Aktif Davalar</IconTabsTrigger>
-              <IconTabsTrigger value="yeni-ilan" icon={<PlusCircle />}>Yeni İlan</IconTabsTrigger>
-              <IconTabsTrigger value="ilanlarim" icon={<FileText />}>İlanlarım</IconTabsTrigger>
-              <IconTabsTrigger value="takip" icon={<Gavel />}>Takip</IconTabsTrigger>
-            </IconTabsList>
+          <IconTabs value={casesTab} onValueChange={setCasesTab}>
+            <IconTabsList
+              items={casesTabItems}
+              selectedValue={casesTab}
+              onValueChange={setCasesTab}
+            />
 
             <IconTabsContent value="aktif">
               <Card>

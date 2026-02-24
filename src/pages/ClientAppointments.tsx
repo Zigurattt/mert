@@ -5,7 +5,7 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { supabase } from "@/integrations/supabase/client";
-import { IconTabs, IconTabsList, IconTabsTrigger, IconTabsContent } from "@/components/ui/icon-tabs";
+import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, Clock, Video } from "lucide-react";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
@@ -18,6 +18,13 @@ const ClientAppointments = () => {
   const [clientId, setClientId] = useState<string>("");
   const [clientName, setClientName] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [appointTab, setAppointTab] = useState("yaklasan");
+
+  const appointTabItems: TabItem[] = [
+    { value: "yaklasan", label: "Yaklaşan", icon: <Clock className="h-4 w-4" /> },
+    { value: "gecmis", label: "Geçmiş", icon: <Calendar className="h-4 w-4" /> },
+    { value: "gorusmeler", label: "Video Görüşmeler", icon: <Video className="h-4 w-4" /> },
+  ];
 
   const fetchData = async () => {
     if (!user) return;
@@ -56,12 +63,12 @@ const ClientAppointments = () => {
             </button>
           </section>
 
-          <IconTabs defaultValue="yaklasan" className="w-full">
-            <IconTabsList className="flex-wrap justify-center gap-2 mb-4">
-              <IconTabsTrigger value="yaklasan" icon={<Clock />}>Yaklaşan</IconTabsTrigger>
-              <IconTabsTrigger value="gecmis" icon={<Calendar />}>Geçmiş</IconTabsTrigger>
-              <IconTabsTrigger value="gorusmeler" icon={<Video />}>Video Görüşmeler</IconTabsTrigger>
-            </IconTabsList>
+          <IconTabs value={appointTab} onValueChange={setAppointTab}>
+            <IconTabsList
+              items={appointTabItems}
+              selectedValue={appointTab}
+              onValueChange={setAppointTab}
+            />
 
             <IconTabsContent value="yaklasan">
               {loading ? (
