@@ -1,55 +1,23 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
-import { useAuth } from "@/contexts/AuthContext";
-import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
-import { supabase } from "@/integrations/supabase/client";
+import { useTestMode } from "@/contexts/TestModeContext";
 import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Scale, PlusCircle, FileText, Gavel } from "lucide-react";
-import { CaseWorkflowList } from "@/components/CaseWorkflowTimeline";
+import { Scale, PlusCircle, FileText } from "lucide-react";
 import { CaseTracker } from "@/components/DashboardExtensions";
 import CaseListingForm from "@/components/CaseListingForm";
 import CaseListings from "@/components/CaseListings";
 
 const ClientCases = () => {
-  const { user } = useAuth();
   const { isTestMode, toggleTestMode } = useTestMode();
-  const navigate = useNavigate();
-  const [appointments, setAppointments] = useState<any[]>([]);
-  const [clientId, setClientId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [casesTab, setCasesTab] = useState("aktif");
 
   const casesTabItems: TabItem[] = [
     { value: "aktif", label: "Aktif Davalar", icon: <Scale className="h-4 w-4" /> },
     { value: "yeni-ilan", label: "Yeni İlan", icon: <PlusCircle className="h-4 w-4" /> },
     { value: "ilanlarim", label: "İlanlarım", icon: <FileText className="h-4 w-4" /> },
-    { value: "takip", label: "Takip", icon: <Gavel className="h-4 w-4" /> },
   ];
-
-  useEffect(() => {
-    if (isTestMode) {
-      setAppointments(MOCK_CLIENT_APPOINTMENTS);
-      setLoading(false);
-      return;
-    }
-    if (!user) return;
-    const fetch = async () => {
-      const { data: client } = await supabase.from("clients").select("id").eq("user_id", user.id).maybeSingle();
-      if (!client) { setLoading(false); return; }
-      setClientId(client.id);
-      const { data } = await supabase.from("appointments").select("*, lawyers(name, specialization)").eq("client_id", client.id).order("appointment_date", { ascending: false });
-      setAppointments(data || []);
-      setLoading(false);
-    };
-    fetch();
-  }, [user, isTestMode]);
-
-  const displayAppointments = appointments;
 
   return (
     <MeshGradientBackground>
@@ -58,7 +26,7 @@ const ClientCases = () => {
         <div className="max-w-5xl mx-auto">
           <section className="mb-6 text-center">
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
-              <Scale className="w-6 h-6 text-purple-500" />
+              <Scale className="w-6 h-6 text-primary" />
               Davalarım
             </h1>
             <p className="text-muted-foreground text-sm">Dava ilanlarınızı, ilerleyişinizi ve takip süreçlerinizi yönetin.</p>
@@ -76,21 +44,7 @@ const ClientCases = () => {
             />
 
             <IconTabsContent value="aktif">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2"><Scale className="h-5 w-5 text-purple-500" /> Dava İlerleyişi</CardTitle>
-                  <CardDescription>Davalarınızın iş akışını takip edin</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {loading ? (
-                    <div className="text-center py-8 text-muted-foreground animate-pulse">Yükleniyor...</div>
-                  ) : displayAppointments.length === 0 ? (
-                    <div className="text-center py-8 text-sm text-muted-foreground">Henüz dava iş akışı bulunmamaktadır</div>
-                  ) : (
-                    <CaseWorkflowList appointments={displayAppointments.map(apt => ({ ...apt, lawyers: (apt as any).lawyers }))} userType="client" />
-                  )}
-                </CardContent>
-              </Card>
+              <CaseTracker />
             </IconTabsContent>
 
             <IconTabsContent value="yeni-ilan">
@@ -99,10 +53,6 @@ const ClientCases = () => {
 
             <IconTabsContent value="ilanlarim">
               <CaseListings userType="client" />
-            </IconTabsContent>
-
-            <IconTabsContent value="takip">
-              <CaseTracker />
             </IconTabsContent>
           </IconTabs>
         </div>
