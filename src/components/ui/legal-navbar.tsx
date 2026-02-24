@@ -95,17 +95,17 @@ const lawyerDashboardItems: { title: string; action?: string; url?: string; icon
   { title: "Profil", action: "profile", icon: <User className="size-5 shrink-0" /> },
 ];
 
-// Client dashboard navigation items - Consolidated structure
+// Client dashboard navigation items - All routes
 const clientDashboardItems: { title: string; action?: string; url?: string; icon: JSX.Element }[] = [
-  { title: "Davalarım", action: "davalarim", icon: <Scale className="size-5 shrink-0" /> },
-  { title: "Randevular", action: "randevular", icon: <Calendar className="size-5 shrink-0" /> },
-  { title: "Mesajlar", action: "mesajlar", icon: <MessageSquare className="size-5 shrink-0" /> },
-  { title: "Avukat Ara", action: "avukat-ara", icon: <Search className="size-5 shrink-0" /> },
-  { title: "Finans", action: "finans", icon: <CreditCard className="size-5 shrink-0" /> },
-  { title: "Başvurular", action: "basvurular", icon: <Briefcase className="size-5 shrink-0" /> },
-  { title: "Takvim", action: "takvim", icon: <CalendarDays className="size-5 shrink-0" /> },
-  { title: "Yardım", action: "yardim", icon: <Search className="size-5 shrink-0" /> },
-  { title: "Profil", action: "profil", icon: <User className="size-5 shrink-0" /> },
+  { title: "Davalarım", url: "/musvekkil-davalarim", icon: <Scale className="size-5 shrink-0" /> },
+  { title: "Randevular", url: "/musvekkil-randevular", icon: <Calendar className="size-5 shrink-0" /> },
+  { title: "Mesajlar", url: "/musvekkil-mesajlar", icon: <MessageSquare className="size-5 shrink-0" /> },
+  { title: "Avukat Ara", url: "/musvekkil-avukat-ara", icon: <Search className="size-5 shrink-0" /> },
+  { title: "Finans", url: "/musvekkil-finans", icon: <CreditCard className="size-5 shrink-0" /> },
+  { title: "Başvurular", url: "/basvurularim", icon: <Briefcase className="size-5 shrink-0" /> },
+  { title: "Takvim", url: "/musvekkil-takvim", icon: <CalendarDays className="size-5 shrink-0" /> },
+  { title: "Yardım", url: "/musvekkil-yardim", icon: <Search className="size-5 shrink-0" /> },
+  { title: "Profil", url: "/profil", icon: <User className="size-5 shrink-0" /> },
 ];
 
 const LegalNavbar = ({
