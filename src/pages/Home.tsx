@@ -1,8 +1,6 @@
 import SearchForm from "@/components/SearchForm";
 import { AnimatedHero } from "@/components/ui/animated-hero";
-import PlatformTabs from "@/components/PlatformTabs";
 import PricingSection from "@/components/PricingSection";
-import AboutSection from "@/components/AboutSection";
 import BlogSection from "@/components/BlogSection";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -10,7 +8,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import AnimatedText from "@/components/ui/animated-text";
-import { HowItWorks } from "@/components/ui/how-it-works";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PageTour } from "@/components/PageTour";
 
@@ -89,24 +86,9 @@ const Home = () => {
           </div>
         </section>
 
-        {/* How It Works Section */}
-        <section data-tour="homepage-how-it-works" className="relative">
-          <HowItWorks />
-        </section>
-
-        {/* Platform Tabs */}
-        <section className="relative">
-          <PlatformTabs />
-        </section>
-
         {/* Pricing Section */}
         <section id="pricing" className="relative">
           <PricingSection />
-        </section>
-
-        {/* About Section */}
-        <section className="relative">
-          <AboutSection />
         </section>
 
         {/* Blog Section */}
