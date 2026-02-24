@@ -41,11 +41,11 @@ const IconTabsList = React.forwardRef<
 
   return (
     <div className="mb-4">
-      {/* Desktop: pill tabs */}
+      {/* Desktop: underline tabs with icons */}
       <TabsPrimitive.List
         ref={ref}
         className={cn(
-          "hidden sm:flex items-center gap-x-3 overflow-x-auto pb-1",
+          "hidden sm:flex w-full border-b border-border items-center gap-x-3 overflow-x-auto text-sm",
           className
         )}
         {...props}
@@ -55,16 +55,17 @@ const IconTabsList = React.forwardRef<
             key={item.value}
             value={item.value}
             className={cn(
-              "group flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 outline-none",
-              "border-border bg-card/80 text-muted-foreground hover:text-foreground",
-              "data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg",
-              "focus-visible:ring-2 focus-visible:ring-ring"
+              "group outline-none py-1.5 border-b-2 border-transparent",
+              "text-muted-foreground",
+              "data-[state=active]:border-primary data-[state=active]:text-primary"
             )}
           >
-            {item.icon && (
-              <span className="shrink-0 [&>svg]:h-4 [&>svg]:w-4">{item.icon}</span>
-            )}
-            {item.label}
+            <div className="flex items-center gap-x-2 py-1.5 px-3 rounded-lg duration-150 group-hover:text-primary group-hover:bg-muted/50 group-active:bg-muted font-medium">
+              {item.icon && (
+                <span className="shrink-0 [&>svg]:h-5 [&>svg]:w-5">{item.icon}</span>
+              )}
+              {item.label}
+            </div>
           </TabsPrimitive.Trigger>
         ))}
       </TabsPrimitive.List>
