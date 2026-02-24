@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
-import { IconTabs, IconTabsList, IconTabsTrigger, IconTabsContent } from "@/components/ui/icon-tabs";
+import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Search, Heart } from "lucide-react";
@@ -12,6 +12,12 @@ import SavedLawyersPanel from "@/components/SavedLawyersPanel";
 
 const ClientLawyerSearch = () => {
   const navigate = useNavigate();
+  const [searchTab, setSearchTab] = useState("arama");
+
+  const searchTabItems: TabItem[] = [
+    { value: "arama", label: "Arama", icon: <Search className="h-4 w-4" /> },
+    { value: "kaydedilenler", label: "Kaydedilenler", icon: <Heart className="h-4 w-4" /> },
+  ];
 
   return (
     <MeshGradientBackground>
@@ -26,11 +32,12 @@ const ClientLawyerSearch = () => {
             <p className="text-muted-foreground text-sm">İhtiyacınıza uygun avukatı bulun veya kaydedilenlerinize göz atın.</p>
           </section>
 
-          <IconTabs defaultValue="arama" className="w-full">
-            <IconTabsList className="flex-wrap justify-center gap-2 mb-4">
-              <IconTabsTrigger value="arama" icon={<Search />}>Arama</IconTabsTrigger>
-              <IconTabsTrigger value="kaydedilenler" icon={<Heart />}>Kaydedilenler</IconTabsTrigger>
-            </IconTabsList>
+          <IconTabs value={searchTab} onValueChange={setSearchTab}>
+            <IconTabsList
+              items={searchTabItems}
+              selectedValue={searchTab}
+              onValueChange={setSearchTab}
+            />
 
             <IconTabsContent value="arama">
               <Card>
