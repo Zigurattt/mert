@@ -283,29 +283,6 @@ const LegalNavbar = ({
           url: "/gorusmelerim",
           icon: <Video className="size-5 shrink-0" />,
         },
-        {
-          title: "Emsal Karar Arama",
-          url: "/emsal-karar-arama",
-          icon: <BookOpen className="size-5 shrink-0" />,
-        },
-        {
-          title: "Dilekçe & Sözleşme",
-          url: "/belge-olusturucu",
-          icon: <FileSignature className="size-5 shrink-0" />,
-        },
-        {
-          title: "Arabuluculuk",
-          url: "/arabuluculuk",
-          icon: <Scale className="size-5 shrink-0" />,
-        },
-        {
-          title: "Fiyatlar",
-          url: "/#pricing",
-        },
-        {
-          title: "Hakkımızda",
-          url: "/about",
-        },
       ];
     }
     

@@ -194,6 +194,8 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
                 { label: "Dilekçe & Sözleşme", icon: <FileSignature className={subIconClass} />, action: () => setActiveTab("document-generator") },
                 { label: "Emsal Karar Arama", icon: <BookOpen className={subIconClass} />, action: () => setActiveTab("legal-research") },
                 { label: "Akademik Bilgi Notu", icon: <Scale className={subIconClass} />, action: () => setActiveTab("academic-notes") },
+                { label: "Arabuluculuk", icon: <Scale className={subIconClass} />, action: () => setActiveTab("mediation") },
+                { label: "Sözleşme Analizi", icon: <FileText className={subIconClass} />, action: () => setActiveTab("contract-analysis") },
                 { label: "Transkript Doğrula", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("transcript-verify") },
               ]}
             />
