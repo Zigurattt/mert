@@ -145,7 +145,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut({ scope: 'local' });
+    } catch (error) {
+      // Force clear local state even if signOut API fails
+      console.error('Sign out error, clearing local state');
+    }
+    // Always clear local state
+    setUser(null);
+    setSession(null);
   };
 
   const value = {
