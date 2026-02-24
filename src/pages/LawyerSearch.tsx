@@ -34,6 +34,7 @@ import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button
 // Lazy load LocationMapModal
 const LocationMapModal = lazy(() => import('@/components/LocationMapModal'));
 import LawyerServiceDetailsModal from '@/components/LawyerServiceDetailsModal';
+import SaveLawyerButton from '@/components/SaveLawyerButton';
 import { PageTour } from '@/components/PageTour';
 import ConsultationFeePopup from '@/components/ConsultationFeePopup';
 import { format as formatDate } from 'date-fns';
@@ -1155,10 +1156,11 @@ const LawyerSearch: React.FC = () => {
                   </CardContent>
                 </Card> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredLawyers.map(lawyer => {
-                return <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
+                return <Card key={lawyer.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group relative">
+                        <SaveLawyerButton lawyerId={lawyer.id} className="absolute top-4 right-4 z-10" />
                         <CardContent className="p-6 space-y-4">
                           {/* Lawyer Header */}
-                          <div className="flex items-start gap-4">
+                          <div className="flex items-start gap-4 pr-8">
                             <VerifiedAvatar src={lawyer.profile_image} alt={lawyer.name} fallback={lawyer.name.split(' ').map(n => n[0]).join('')} isVerified={!lawyer.id.startsWith('mock')} size="md" name={lawyer.name} className="border-2 border-primary/20 group-hover:border-primary/40 transition-colors" />
                             <div className="flex-1">
                               <h3 className="font-bold text-lg">{lawyer.name} <span className="text-xs font-normal text-amber-500">(Demo)</span></h3>

@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
+import SaveLawyerButton from './SaveLawyerButton';
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import('./LocationMapModal'));
@@ -367,7 +368,10 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </Tooltip>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold text-sm md:text-lg truncate">{lawyerInfo.name}</h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-sm md:text-lg truncate">{lawyerInfo.name}</h3>
+                        <SaveLawyerButton lawyerId={lawyerId} size="sm" />
+                      </div>
                       <p className="text-[10px] md:text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
                     </div>
                   </div>
