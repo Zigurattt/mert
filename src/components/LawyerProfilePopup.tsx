@@ -34,9 +34,10 @@ interface LawyerProfilePopupProps {
   lawyer: LawyerProfileData;
   isDemo?: boolean;
   clientId?: string | null;
+  onOpenServiceModal?: () => void;
 }
 
-const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId }: LawyerProfilePopupProps) => {
+const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenServiceModal }: LawyerProfilePopupProps) => {
   const { toast } = useToast();
   const [isSaved, setIsSaved] = useState(false);
   const [savingLoading, setSavingLoading] = useState(false);
@@ -245,7 +246,14 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId }: Lawye
             )}
 
             {/* Action button */}
-            <Button className="w-full" size="sm" onClick={() => { onClose(); setIsServiceModalOpen(true); }}>
+            <Button className="w-full" size="sm" onClick={() => {
+              if (onOpenServiceModal) {
+                onOpenServiceModal();
+              } else {
+                onClose();
+                setIsServiceModalOpen(true);
+              }
+            }}>
               <Eye className="w-4 h-4 mr-2" />
               Hizmet Detaylarını Gör
             </Button>

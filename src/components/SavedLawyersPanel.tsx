@@ -1,14 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Heart, User, Building, MapPin, GraduationCap, MessageSquare, Phone, Loader2 } from "lucide-react";
+import { Heart, User, MapPin, Loader2, Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { useToast } from "@/hooks/use-toast";
 import LawyerProfilePopup, { LawyerProfileData } from "@/components/LawyerProfilePopup";
+import LawyerServiceDetailsModal from "@/components/LawyerServiceDetailsModal";
+import { generateDemoLawyerProfile } from "@/utils/demoDataGenerator";
 
 const SavedLawyersPanel = () => {
   const { user } = useAuth();
@@ -19,13 +21,13 @@ const SavedLawyersPanel = () => {
   const [clientId, setClientId] = useState<string | null>(null);
   const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
   const [showPopup, setShowPopup] = useState(false);
+  // Service modal state - lifted out of LawyerProfilePopup to prevent unmount issues
+  const [serviceModalLawyer, setServiceModalLawyer] = useState<{ id: string; name: string; consultationType: string } | null>(null);
 
-  // Demo data
-  const demoSavedLawyers = [
-    { id: "demo-1", name: "Av. Mehmet Yılmaz", specialization: "Ceza Hukuku, Ticaret Hukuku", experience: 15, location: "İstanbul", university: "İstanbul Üniversitesi", barAssociation: "İstanbul Barosu", consultationType: "hybrid", price: 2500 },
-    { id: "demo-2", name: "Av. Ayşe Kaya", specialization: "Aile Hukuku, Miras Hukuku", experience: 10, location: "Ankara", university: "Ankara Üniversitesi", barAssociation: "Ankara Barosu", consultationType: "online", price: 1800 },
-    { id: "demo-3", name: "Av. Ali Demir", specialization: "İş Hukuku", experience: 8, location: "İzmir", university: "Ege Üniversitesi", barAssociation: "İzmir Barosu", consultationType: "office", price: 2000 },
-  ];
+  // Generate demo saved lawyers using randomized generator
+  const [demoSavedLawyers] = useState(() => 
+    Array.from({ length: 3 }, (_, i) => generateDemoLawyerProfile(`demo-${i + 1}`))
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -36,17 +38,7 @@ const SavedLawyersPanel = () => {
     fetchClientId();
   }, [user]);
 
-  useEffect(() => {
-    if (isTestMode) {
-      setSavedLawyers(demoSavedLawyers);
-      setLoading(false);
-      return;
-    }
-    if (!clientId) return;
-    fetchSavedLawyers();
-  }, [clientId, isTestMode]);
-
-  const fetchSavedLawyers = async () => {
+  const fetchSavedLawyers = useCallback(async () => {
     if (!clientId) return;
     setLoading(true);
     try {
@@ -58,7 +50,6 @@ const SavedLawyersPanel = () => {
 
       if (error) throw error;
 
-      // Fetch lawyer details for each saved lawyer
       if (data && data.length > 0) {
         const lawyerIds = data.map(d => d.lawyer_id);
         const { data: lawyers } = await supabase
@@ -85,7 +76,35 @@ const SavedLawyersPanel = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [clientId]);
+
+  useEffect(() => {
+    if (isTestMode) {
+      setSavedLawyers(demoSavedLawyers);
+      setLoading(false);
+      return;
+    }
+    if (!clientId) return;
+    fetchSavedLawyers();
+  }, [clientId, isTestMode, fetchSavedLawyers, demoSavedLawyers]);
+
+  // Listen for saved_lawyers changes to refresh the list
+  useEffect(() => {
+    if (!clientId || isTestMode) return;
+    const channel = supabase
+      .channel('saved-lawyers-changes')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'saved_lawyers',
+        filter: `client_id=eq.${clientId}`,
+      }, () => {
+        fetchSavedLawyers();
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [clientId, isTestMode, fetchSavedLawyers]);
 
   const handleRemove = async (lawyerId: string) => {
     if (isTestMode) {
@@ -112,10 +131,16 @@ const SavedLawyersPanel = () => {
       location: lawyer.location || lawyer.address_city,
       university: lawyer.university,
       barAssociation: lawyer.barAssociation || lawyer.bar_association,
-      consultationType: lawyer.consultationType || lawyer.consultation_type,
+      consultationType: lawyer.consultationType || lawyer.consultation_type || lawyer.consultationType,
       price: lawyer.price,
     });
     setShowPopup(true);
+  };
+
+  const handleOpenServiceModal = (lawyer: any) => {
+    const lawyerId = lawyer.lawyer_id || lawyer.id;
+    const consultationType = lawyer.consultationType || lawyer.consultation_type || 'hybrid';
+    setServiceModalLawyer({ id: lawyerId, name: lawyer.name, consultationType });
   };
 
   const consultationLabel = (type?: string) =>
@@ -191,6 +216,16 @@ const SavedLawyersPanel = () => {
                         {consultationLabel(lawyer.consultationType || lawyer.consultation_type)}
                       </Badge>
                     </div>
+                    {/* Hizmet Detaylarını Gör button */}
+                    <Button
+                      className="w-full mt-3"
+                      size="sm"
+                      variant="default"
+                      onClick={(e) => { e.stopPropagation(); handleOpenServiceModal(lawyer); }}
+                    >
+                      <Eye className="w-4 h-4 mr-2" />
+                      Hizmet Detaylarını Gör
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
@@ -206,6 +241,36 @@ const SavedLawyersPanel = () => {
           lawyer={selectedLawyer}
           isDemo={isTestMode}
           clientId={clientId}
+          onOpenServiceModal={() => {
+            setShowPopup(false);
+            if (selectedLawyer) {
+              setServiceModalLawyer({
+                id: selectedLawyer.id!,
+                name: selectedLawyer.name,
+                consultationType: selectedLawyer.consultationType || 'hybrid',
+              });
+            }
+            setSelectedLawyer(null);
+          }}
+        />
+      )}
+
+      {/* Service Details Modal - lifted out to prevent unmount */}
+      {serviceModalLawyer && (
+        <LawyerServiceDetailsModal
+          isOpen={!!serviceModalLawyer}
+          onClose={() => setServiceModalLawyer(null)}
+          lawyerName={serviceModalLawyer.name}
+          lawyerId={serviceModalLawyer.id}
+          consultationType={serviceModalLawyer.consultationType}
+          isMonetary={null}
+          monetaryAmount={0}
+          selectedModifierPercentages={{}}
+          extraPartyCount={0}
+          clientImpactPercent={0}
+          onRequestAppointment={() => {
+            setServiceModalLawyer(null);
+          }}
         />
       )}
     </>
