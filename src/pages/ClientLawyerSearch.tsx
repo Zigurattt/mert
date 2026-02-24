@@ -1,17 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Search, Heart } from "lucide-react";
-import SearchForm from "@/components/SearchForm";
 import SavedLawyersPanel from "@/components/SavedLawyersPanel";
+import LawyerSearch from "@/pages/LawyerSearch";
 
 const ClientLawyerSearch = () => {
-  const navigate = useNavigate();
   const [searchTab, setSearchTab] = useState("arama");
 
   const searchTabItems: TabItem[] = [
@@ -40,18 +36,7 @@ const ClientLawyerSearch = () => {
             />
 
             <IconTabsContent value="arama">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Avukat Ara</CardTitle>
-                  <CardDescription>İhtiyacınıza uygun avukatı bulun</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <SearchForm />
-                  <div className="mt-4">
-                    <Button onClick={() => navigate("/avukat-ara")} className="w-full" size="lg">Gelişmiş Arama</Button>
-                  </div>
-                </CardContent>
-              </Card>
+              <LawyerSearch embedded />
             </IconTabsContent>
 
             <IconTabsContent value="kaydedilenler">
