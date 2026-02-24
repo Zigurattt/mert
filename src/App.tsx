@@ -42,9 +42,16 @@ import VideoMeeting from "./pages/VideoMeeting";
 import Mediation from "./pages/Mediation";
 import MyMeetings from "./pages/MyMeetings";
 import TranscriptVerification from "./pages/TranscriptVerification";
+import MyAppointments from "./pages/MyAppointments";
 import MyApplications from "./pages/MyApplications";
 import MyCaseTracker from "./pages/MyCaseTracker";
-import MyAppointments from "./pages/MyAppointments";
+import ClientCases from "./pages/ClientCases";
+import ClientAppointments from "./pages/ClientAppointments";
+import ClientMessages from "./pages/ClientMessages";
+import ClientFinance from "./pages/ClientFinance";
+import ClientCalendarPage from "./pages/ClientCalendarPage";
+import ClientHelp from "./pages/ClientHelp";
+import ClientLawyerSearch from "./pages/ClientLawyerSearch";
 
 const queryClient = new QueryClient();
 
@@ -95,6 +102,13 @@ const App = () => (
                   <Route path="/basvurularim" element={<MyApplications />} />
                   <Route path="/dava-takip" element={<MyCaseTracker />} />
                   <Route path="/randevularim" element={<MyAppointments />} />
+                  <Route path="/musvekkil-davalarim" element={<ClientCases />} />
+                  <Route path="/musvekkil-randevular" element={<ClientAppointments />} />
+                  <Route path="/musvekkil-mesajlar" element={<ClientMessages />} />
+                  <Route path="/musvekkil-finans" element={<ClientFinance />} />
+                  <Route path="/musvekkil-takvim" element={<ClientCalendarPage />} />
+                  <Route path="/musvekkil-yardim" element={<ClientHelp />} />
+                  <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
