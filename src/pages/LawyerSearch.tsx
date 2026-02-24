@@ -206,7 +206,7 @@ const PriceExplanationDialog: React.FC<{
       </DialogContent>
     </Dialog>;
 };
-const LawyerSearch: React.FC = () => {
+const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [filteredLawyers, setFilteredLawyers] = useState<Lawyer[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -874,41 +874,39 @@ const LawyerSearch: React.FC = () => {
     return null;
   }, [isMonetary, monetaryAmount]);
   if (loading) {
+    const loadingContent = (
+      <div className={embedded ? "" : "max-w-4xl mx-auto"}>
+        {!embedded && (
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-foreground mb-4">Avukat Ara</h1>
+            <p className="text-lg text-muted-foreground">İhtiyacınıza uygun avukatı bulun ve randevu alın</p>
+          </div>
+        )}
+        <SearchForm />
+      </div>
+    );
+
+    if (embedded) return loadingContent;
+
     return <MeshGradientBackground className="min-h-screen">
         <div className="min-h-screen bg-transparent flex flex-col">
           <Header />
           <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-8">
-                <h1 className="text-4xl font-bold text-foreground mb-4">
-                  Avukat Ara
-                </h1>
-                <p className="text-lg text-muted-foreground">
-                  İhtiyacınıza uygun avukatı bulun ve randevu alın
-                </p>
-              </div>
-              <SearchForm />
-            </div>
+            {loadingContent}
           </div>
           <Footer />
         </div>
       </MeshGradientBackground>;
   }
-  return <TooltipProvider>
-      <MeshGradientBackground className="min-h-screen">
-        <PageTour pageKey="lawyerSearch" />
-        <div data-tour="search-welcome" className="min-h-screen bg-transparent flex flex-col pb-20 lg:pb-0">
-          <Header />
-          <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
-            {/* Page Header */}
-            <div className="text-center mb-8">
-              <h1 className="text-4xl font-bold text-foreground mb-4">
-                Avukat Arama Sonuçları
-              </h1>
-              <p className="text-muted-foreground text-lg">
-                Kriterlerinize uygun hukuk profesyonellerini keşfedin.
-              </p>
-            </div>
+
+  const mainContent = (
+    <>
+      {!embedded && (
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-foreground mb-4">Avukat Arama Sonuçları</h1>
+          <p className="text-muted-foreground text-lg">Kriterlerinize uygun hukuk profesyonellerini keşfedin.</p>
+        </div>
+      )}
 
             {/* Search Filters */}
             <Card data-tour="search-filters" className="mb-8">
@@ -1331,6 +1329,20 @@ const LawyerSearch: React.FC = () => {
                 isLoading={consultationFeeLoading}
               />
             )}
+    </>
+  );
+
+  if (embedded) {
+    return <TooltipProvider>{mainContent}</TooltipProvider>;
+  }
+
+  return <TooltipProvider>
+      <MeshGradientBackground className="min-h-screen">
+        <PageTour pageKey="lawyerSearch" />
+        <div data-tour="search-welcome" className="min-h-screen bg-transparent flex flex-col pb-20 lg:pb-0">
+          <Header />
+          <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
+            {mainContent}
           </div>
           <Footer />
         </div>
