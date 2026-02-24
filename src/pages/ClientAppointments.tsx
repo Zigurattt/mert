@@ -5,8 +5,8 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconTabs, IconTabsList, IconTabsTrigger, IconTabsContent } from "@/components/ui/icon-tabs";
+import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, Clock, Video } from "lucide-react";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
@@ -56,20 +56,14 @@ const ClientAppointments = () => {
             </button>
           </section>
 
-          <Tabs defaultValue="yaklasan" className="w-full">
-            <TabsList className="w-full grid grid-cols-3 h-auto mb-4">
-              <TabsTrigger value="yaklasan" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <Clock className="w-4 h-4" /> Yaklaşan
-              </TabsTrigger>
-              <TabsTrigger value="gecmis" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <Calendar className="w-4 h-4" /> Geçmiş
-              </TabsTrigger>
-              <TabsTrigger value="gorusmeler" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <Video className="w-4 h-4" /> Video Görüşmeler
-              </TabsTrigger>
-            </TabsList>
+          <IconTabs defaultValue="yaklasan" className="w-full">
+            <IconTabsList className="flex-wrap justify-center gap-2 mb-4">
+              <IconTabsTrigger value="yaklasan" icon={<Clock />}>Yaklaşan</IconTabsTrigger>
+              <IconTabsTrigger value="gecmis" icon={<Calendar />}>Geçmiş</IconTabsTrigger>
+              <IconTabsTrigger value="gorusmeler" icon={<Video />}>Video Görüşmeler</IconTabsTrigger>
+            </IconTabsList>
 
-            <TabsContent value="yaklasan">
+            <IconTabsContent value="yaklasan">
               {loading ? (
                 <Card><CardContent className="p-6 text-center animate-pulse">Yükleniyor...</CardContent></Card>
               ) : upcoming.length === 0 ? (
@@ -77,24 +71,24 @@ const ClientAppointments = () => {
               ) : (
                 <ClientAppointmentWorkflow appointments={upcoming} clientId={clientId} onRefresh={fetchData} />
               )}
-            </TabsContent>
+            </IconTabsContent>
 
-            <TabsContent value="gecmis">
+            <IconTabsContent value="gecmis">
               {past.length === 0 ? (
                 <Card><CardContent className="p-8 text-center text-muted-foreground">Geçmiş randevu bulunmamaktadır.</CardContent></Card>
               ) : (
                 <ClientAppointmentWorkflow appointments={past} clientId={clientId} onRefresh={fetchData} />
               )}
-            </TabsContent>
+            </IconTabsContent>
 
-            <TabsContent value="gorusmeler">
+            <IconTabsContent value="gorusmeler">
               {clientId ? (
                 <MeetingsPanel userRole="client" userId={clientId} displayName={clientName} />
               ) : (
                 <Card><CardContent className="p-8 text-center text-muted-foreground">Yükleniyor...</CardContent></Card>
               )}
-            </TabsContent>
-          </Tabs>
+            </IconTabsContent>
+          </IconTabs>
         </div>
       </main>
       <Footer />

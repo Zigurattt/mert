@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { IconTabs, IconTabsList, IconTabsTrigger, IconTabsContent } from "@/components/ui/icon-tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Search, Heart } from "lucide-react";
@@ -26,17 +26,13 @@ const ClientLawyerSearch = () => {
             <p className="text-muted-foreground text-sm">İhtiyacınıza uygun avukatı bulun veya kaydedilenlerinize göz atın.</p>
           </section>
 
-          <Tabs defaultValue="arama" className="w-full">
-            <TabsList className="w-full grid grid-cols-2 h-auto mb-4">
-              <TabsTrigger value="arama" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <Search className="w-4 h-4" /> Arama
-              </TabsTrigger>
-              <TabsTrigger value="kaydedilenler" className="text-xs sm:text-sm py-2.5 gap-1.5">
-                <Heart className="w-4 h-4" /> Kaydedilenler
-              </TabsTrigger>
-            </TabsList>
+          <IconTabs defaultValue="arama" className="w-full">
+            <IconTabsList className="flex-wrap justify-center gap-2 mb-4">
+              <IconTabsTrigger value="arama" icon={<Search />}>Arama</IconTabsTrigger>
+              <IconTabsTrigger value="kaydedilenler" icon={<Heart />}>Kaydedilenler</IconTabsTrigger>
+            </IconTabsList>
 
-            <TabsContent value="arama">
+            <IconTabsContent value="arama">
               <Card>
                 <CardHeader>
                   <CardTitle>Avukat Ara</CardTitle>
@@ -49,12 +45,12 @@ const ClientLawyerSearch = () => {
                   </div>
                 </CardContent>
               </Card>
-            </TabsContent>
+            </IconTabsContent>
 
-            <TabsContent value="kaydedilenler">
+            <IconTabsContent value="kaydedilenler">
               <SavedLawyersPanel />
-            </TabsContent>
-          </Tabs>
+            </IconTabsContent>
+          </IconTabs>
         </div>
       </main>
       <Footer />
