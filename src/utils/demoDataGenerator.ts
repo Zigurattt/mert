@@ -759,3 +759,61 @@ export function generateClientDemoCaseListings() {
 
   return { activeListings, closedListings, demoApplications };
 }
+
+// ─── Demo Lawyer Services Generator ─────────────────────────────
+// Generates random services for demo lawyers in saved lawyers panel
+
+const SERVICE_TEMPLATES: { name: string; descriptionTemplate: string }[] = [
+  { name: "Hukuki Danışmanlık", descriptionTemplate: "Genel hukuki konularda profesyonel danışmanlık hizmeti" },
+  { name: "Dava Takibi", descriptionTemplate: "Dava sürecinin başından sonuna kadar profesyonel takibi" },
+  { name: "Sözleşme Hazırlama", descriptionTemplate: "Her türlü sözleşmenin hazırlanması ve incelenmesi" },
+  { name: "Arabuluculuk", descriptionTemplate: "Taraflar arası uzlaşma ve arabuluculuk hizmeti" },
+  { name: "İcra Takibi", descriptionTemplate: "Alacak tahsilatı ve icra takip işlemleri" },
+  { name: "Boşanma Davası", descriptionTemplate: "Anlaşmalı ve çekişmeli boşanma davaları" },
+  { name: "İş Davası", descriptionTemplate: "İşçi-işveren uyuşmazlıkları ve iş davaları" },
+  { name: "Ceza Davası Savunma", descriptionTemplate: "Ceza davalarında savunma ve müdafilik" },
+  { name: "Miras Hukuku Danışmanlık", descriptionTemplate: "Miras paylaşımı ve veraset işlemleri" },
+  { name: "Gayrimenkul Hukuku", descriptionTemplate: "Tapu, kira ve gayrimenkul uyuşmazlıkları" },
+  { name: "Tüketici Hakları", descriptionTemplate: "Tüketici şikayetleri ve hakem heyeti başvuruları" },
+  { name: "Ticari Dava", descriptionTemplate: "Ticari uyuşmazlıklar ve şirket davaları" },
+  { name: "İdari Dava", descriptionTemplate: "İdari işlemlere karşı iptal ve tam yargı davaları" },
+  { name: "Yazılı Hukuki Görüş", descriptionTemplate: "Detaylı yazılı hukuki görüş ve rapor hazırlama" },
+];
+
+export function generateDemoLawyerServices(lawyerId: string): LawyerService[] {
+  const count = randInt(3, 7);
+  const selected = pickN(SERVICE_TEMPLATES, count);
+  
+  return selected.map((template, i) => ({
+    id: `demo-service-${lawyerId}-${i + 1}`,
+    service_name: template.name,
+    description: template.descriptionTemplate,
+    price: randPrice(2000, 15000, 500),
+    duration: pick([30, 45, 60, 90, 120]),
+    is_active: true,
+  }));
+}
+
+export interface LawyerService {
+  id: string;
+  service_name: string;
+  description: string | null;
+  price: number;
+  duration: number | null;
+  is_active: boolean;
+}
+
+export function generateDemoAvailability(lawyerId: string): { date: string; start_time: string; end_time: string; is_available: boolean }[] {
+  const slots: { date: string; start_time: string; end_time: string; is_available: boolean }[] = [];
+  const baseDate = new Date();
+  for (let d = 1; d <= 60; d++) {
+    const date = new Date(baseDate.getTime() + d * 86400000);
+    const dayOfWeek = date.getDay();
+    if (dayOfWeek === 0 || dayOfWeek === 6) continue;
+    if (Math.random() > 0.7) continue; // skip some days randomly
+    const dateStr = date.toISOString().split("T")[0];
+    slots.push({ date: dateStr, start_time: "09:00", end_time: "12:00", is_available: true });
+    slots.push({ date: dateStr, start_time: "14:00", end_time: "18:00", is_available: true });
+  }
+  return slots;
+}

@@ -16,6 +16,8 @@ import { useNavigate } from 'react-router-dom';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import SaveLawyerButton from './SaveLawyerButton';
+import { useTestMode } from '@/contexts/TestModeContext';
+import { generateDemoLawyerServices, generateDemoAvailability, generateDemoLawyerProfile } from '@/utils/demoDataGenerator';
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import('./LocationMapModal'));
@@ -106,6 +108,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   onRequestAppointment,
 }) => {
   const { user } = useAuth();
+  const { isTestMode } = useTestMode();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [services, setServices] = useState<LawyerService[]>([]);
@@ -144,6 +147,44 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
       setStep('services');
       setSelectedService(null);
       setSelectedDate(null);
+
+      const isDemo = isTestMode && lawyerId.startsWith('demo-');
+
+      if (isDemo) {
+        // Generate demo data
+        const demoServices = generateDemoLawyerServices(lawyerId);
+        const demoProfile = generateDemoLawyerProfile(lawyerId);
+        const demoAvail = generateDemoAvailability(lawyerId);
+
+        setServices(demoServices);
+        setLawyerInfo({
+          id: demoProfile.id,
+          name: demoProfile.name,
+          location: demoProfile.location,
+          bar_association: demoProfile.barAssociation,
+          university: demoProfile.university,
+          specialization: demoProfile.specialization,
+          consultation_type: demoProfile.consultationType,
+          profile_image: null,
+          experience: demoProfile.experience,
+          office_lat: null,
+          office_lng: null,
+        });
+        setAvailability(demoAvail);
+
+        const specs = new Set<string>();
+        demoProfile.specialization.split(',').forEach((s: string) => specs.add(s.trim()));
+        demoServices.forEach(service => {
+          const name = service.service_name.toLowerCase();
+          if (name.includes('ceza')) specs.add('Ceza Hukuku');
+          if (name.includes('medeni') || name.includes('aile') || name.includes('boşanma')) specs.add('Medeni Hukuk');
+          if (name.includes('iş') || name.includes('işçi')) specs.add('İş Hukuku');
+          if (name.includes('danışmanlık')) specs.add('Hukuki Danışmanlık');
+        });
+        setLawyerSpecializations(Array.from(specs));
+        setLoading(false);
+        return;
+      }
       
       // Fetch services
       const { data: servicesData } = await supabase
@@ -203,7 +244,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
     };
 
     fetchData();
-  }, [isOpen, lawyerId, user]);
+  }, [isOpen, lawyerId, user, isTestMode]);
 
   // Filter services
   const filteredServices = selectedSpecialization === 'all' 
