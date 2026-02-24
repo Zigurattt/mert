@@ -3,9 +3,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { MapPin, GraduationCap, Building, Briefcase, User, MessageSquare, Phone, Navigation, Clock } from "lucide-react";
+import { MapPin, GraduationCap, Building, Briefcase, User, Navigation, Clock, Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import LawyerServiceDetailsModal from "./LawyerServiceDetailsModal";
 
 const LocationMapModal = lazy(() => import("./LocationMapModal"));
 
@@ -40,6 +41,7 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId }: Lawye
   const [isSaved, setIsSaved] = useState(false);
   const [savingLoading, setSavingLoading] = useState(false);
   const [isMapOpen, setIsMapOpen] = useState(false);
+  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
   const consultationLabel =
     lawyer.consultationType === "online" ? "Online" :
@@ -242,17 +244,11 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId }: Lawye
               </div>
             )}
 
-            {/* Action buttons */}
-            <div className="flex gap-2">
-              <Button className="flex-1" size="sm">
-                <MessageSquare className="w-4 h-4 mr-2" />
-                Mesaj Gönder
-              </Button>
-              <Button variant="outline" size="sm">
-                <Phone className="w-4 h-4 mr-2" />
-                Randevu Al
-              </Button>
-            </div>
+            {/* Action button */}
+            <Button className="w-full" size="sm" onClick={() => { onClose(); setIsServiceModalOpen(true); }}>
+              <Eye className="w-4 h-4 mr-2" />
+              Hizmet Detaylarını Gör
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -269,6 +265,25 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId }: Lawye
             addressText={lawyer.addressFull || lawyer.location || 'Ofis Konumu'}
           />
         </Suspense>
+      )}
+
+      {/* Service Details Modal */}
+      {lawyer.id && (
+        <LawyerServiceDetailsModal
+          isOpen={isServiceModalOpen}
+          onClose={() => setIsServiceModalOpen(false)}
+          lawyerName={lawyer.name}
+          lawyerId={lawyer.id}
+          consultationType={lawyer.consultationType || 'hybrid'}
+          isMonetary={null}
+          monetaryAmount={0}
+          selectedModifierPercentages={{}}
+          extraPartyCount={0}
+          clientImpactPercent={0}
+          onRequestAppointment={(service, estimatedPrice, selectedDate, servicePriceMin, servicePriceMax, consultationFee) => {
+            setIsServiceModalOpen(false);
+          }}
+        />
       )}
     </>
   );
