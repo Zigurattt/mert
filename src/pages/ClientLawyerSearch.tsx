@@ -56,10 +56,14 @@ const ClientLawyerSearch = () => {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4">
-                  <div className="flex justify-end">
-                    <Button variant="outline" size="sm" onClick={() => setShowAdvanced(false)}>
-                      <ChevronUp className="h-4 w-4 mr-2" />
+              <div className="space-y-4">
+                  <div className="flex items-center justify-between bg-muted/50 rounded-lg px-4 py-3 border border-border/50">
+                    <div>
+                      <p className="text-sm font-medium text-foreground">Gelişmiş Arama Aktif</p>
+                      <p className="text-xs text-muted-foreground">Detaylı filtreler ve AAÜT bazlı fiyatlandırma ile arama yapıyorsunuz</p>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => setShowAdvanced(false)} className="shrink-0 gap-1.5 border-border hover:bg-background">
+                      <ChevronUp className="h-3.5 w-3.5" />
                       Basit Arama
                     </Button>
                   </div>
