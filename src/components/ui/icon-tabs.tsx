@@ -45,7 +45,7 @@ const IconTabsList = React.forwardRef<
       <TabsPrimitive.List
         ref={ref}
         className={cn(
-          "hidden sm:flex w-full border-b border-border items-center gap-x-3 overflow-x-auto text-sm",
+          "hidden sm:flex w-full border-b border-border items-center justify-center gap-x-3 overflow-x-auto text-sm",
           className
         )}
         {...props}
