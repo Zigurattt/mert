@@ -96,7 +96,7 @@ const SAMPLE_DECISIONS = [
   },
 ];
 
-const LegalResearch = () => {
+const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("manual");
   const [searchQuery, setSearchQuery] = useState("");
@@ -183,11 +183,11 @@ const LegalResearch = () => {
     toast({ title: "Karar metni kopyalandı" });
   };
 
-  return (
-    <div className="min-h-screen bg-background">
-      <Header />
+  const content = (
+    <div className={embedded ? "" : "min-h-screen bg-background"}>
+      {!embedded && <Header />}
       
-      <main className="container mx-auto px-4 py-8 pt-24">
+      <main className={`container mx-auto px-4 ${embedded ? "py-2" : "py-8 pt-24"}`}>
         <PageTour pageKey="legalResearch" />
         {/* Disclaimer */}
         <Alert className="mb-6 border-amber-500/50 bg-amber-500/10">
@@ -584,9 +584,11 @@ const LegalResearch = () => {
         </div>
       </main>
       
-      <Footer />
+      {!embedded && <Footer />}
     </div>
   );
+
+  return embedded ? content : content;
 };
 
 export default LegalResearch;

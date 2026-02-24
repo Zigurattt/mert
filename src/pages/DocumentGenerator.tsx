@@ -11,7 +11,7 @@ import { PageTour } from "@/components/PageTour";
 import PetitionModule from "@/components/legal-tools/PetitionModule";
 import ContractModule from "@/components/legal-tools/ContractModule";
 
-const DocumentGenerator = () => {
+const DocumentGenerator = ({ embedded = false }: { embedded?: boolean }) => {
   const [activeTab, setActiveTab] = useState("petition");
 
   const modules = [
@@ -29,11 +29,11 @@ const DocumentGenerator = () => {
     }
   ];
 
-  return (
-    <MeshGradientBackground>
-      <Header />
+  const content = (
+    <div>
+      {!embedded && <Header />}
       
-      <main className="container mx-auto px-4 py-8 pt-24 relative z-10">
+      <main className={`container mx-auto px-4 relative z-10 ${embedded ? "py-2" : "py-8 pt-24"}`}>
         <PageTour pageKey="documentGenerator" />
         {/* Centered Header */}
         <div className="text-center mb-8" data-tour="doc-gen-welcome">
@@ -82,9 +82,11 @@ const DocumentGenerator = () => {
         </Tabs>
       </main>
       
-      <Footer />
-    </MeshGradientBackground>
+      {!embedded && <Footer />}
+    </div>
   );
+
+  return embedded ? content : <MeshGradientBackground>{content}</MeshGradientBackground>;
 };
 
 export default DocumentGenerator;

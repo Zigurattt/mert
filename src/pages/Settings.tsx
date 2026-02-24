@@ -69,7 +69,7 @@ interface SettingsData {
   };
 }
 
-const Settings = () => {
+const Settings = ({ embedded = false }: { embedded?: boolean }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { theme: currentTheme, setTheme } = useTheme();
@@ -272,11 +272,11 @@ const Settings = () => {
     toast.success("Ayarlar varsayılan değerlere sıfırlandı");
   };
 
-  return (
-    <MeshGradientBackground className="min-h-screen">
-      <PageTour pageKey="settings" />
-      <Header />
-      <div data-tour="settings-welcome" className="container mx-auto px-4 py-8">
+  const content = (
+    <div className={embedded ? "" : "min-h-screen"}>
+      {!embedded && <PageTour pageKey="settings" />}
+      {!embedded && <Header />}
+      <div data-tour="settings-welcome" className={`container mx-auto px-4 ${embedded ? "py-2" : "py-8"}`}>
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
@@ -730,9 +730,11 @@ const Settings = () => {
           </div>
         </div>
       </div>
-      <Footer />
-    </MeshGradientBackground>
+      {!embedded && <Footer />}
+    </div>
   );
+
+  return embedded ? content : <MeshGradientBackground className="min-h-screen">{content}</MeshGradientBackground>;
 };
 
 export default Settings;

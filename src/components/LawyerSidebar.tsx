@@ -42,7 +42,7 @@ interface LawyerSidebarProps {
 interface SidebarGroupProps {
   label: string;
   icon: React.ReactNode;
-  children: { label: string; icon: React.ReactNode; action: () => void; href?: string }[];
+  children: { label: string; icon: React.ReactNode; action: () => void }[];
   isOpen: boolean;
   onToggle: () => void;
 }
@@ -68,10 +68,7 @@ function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupP
           {label}
         </motion.span>
         {open && (
-          <motion.span
-            animate={{ opacity: open ? 1 : 0 }}
-            className="text-white/60"
-          >
+          <motion.span animate={{ opacity: open ? 1 : 0 }} className="text-white/60">
             {isOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
           </motion.span>
         )}
@@ -94,9 +91,7 @@ function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupP
                   className="flex items-center gap-2.5 py-2 w-full text-left hover:bg-legal-gold/15 rounded-md px-2.5 transition-colors cursor-pointer"
                 >
                   {child.icon}
-                  <span className="text-white/80 text-xs whitespace-pre">
-                    {child.label}
-                  </span>
+                  <span className="text-white/80 text-xs whitespace-pre">{child.label}</span>
                 </button>
               ))}
             </div>
@@ -133,125 +128,6 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
   const iconClass = "text-white h-5 w-5 flex-shrink-0";
   const subIconClass = "text-white/70 h-4 w-4 flex-shrink-0";
 
-  // 1. Dashboard
-  const dashboardLink = {
-    label: "Dashboard",
-    href: "#",
-    icon: <LayoutDashboard className={iconClass} />,
-    action: () => setActiveTab("overview"),
-  };
-
-  // 5. Mesajlar
-  const messagesLink = {
-    label: "Mesajlar",
-    href: "#",
-    icon: (
-      <div className="relative">
-        <MessageSquare className={iconClass} />
-        {unreadCount > 0 && (
-          <Badge variant="destructive" className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[10px] font-bold">
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </Badge>
-        )}
-      </div>
-    ),
-    action: () => setActiveTab("clients"),
-  };
-
-  // 7. Finans
-  const financeLink = {
-    label: "Finans",
-    href: "#",
-    icon: <CreditCard className={iconClass} />,
-    action: () => setActiveTab("finance"),
-  };
-
-  // 8. Hizmetler
-  const servicesLink = {
-    label: "Hizmetler",
-    href: "#",
-    icon: <Briefcase className={iconClass} />,
-    action: () => setActiveTab("services"),
-  };
-
-  // 9. Zorunlu Belgeler
-  const requiredDocsLink = {
-    label: "Zorunlu Belgeler",
-    href: "#",
-    icon: <FileText className={iconClass} />,
-    action: () => setActiveTab("documents"),
-  };
-
-  // 10. Yardım
-  const helpLink = {
-    label: "Yardım",
-    href: "#",
-    icon: <HelpCircle className={iconClass} />,
-    action: () => setActiveTab("help"),
-  };
-
-  // Bottom links
-  const profileLink = {
-    label: "Profil",
-    href: "#",
-    icon: <User className={iconClass} />,
-    action: () => setActiveTab("profile"),
-  };
-
-  const settingsLink = {
-    label: "Hesap Ayarları",
-    href: "/ayarlar",
-    icon: <Settings className={iconClass} />,
-    action: () => navigate("/ayarlar"),
-  };
-
-  const logoutLink = {
-    label: t('nav.logout'),
-    href: "#",
-    icon: <LogOut className={iconClass} />,
-    action: handleSignOut,
-    isLogout: true,
-  };
-
-  // Groups
-  const casesGroup = {
-    label: "Davalar",
-    icon: <Scale className={iconClass} />,
-    children: [
-      { label: "Tüm Dosyalarım", icon: <FolderOpen className={subIconClass} />, action: () => setActiveTab("all-files") },
-      { label: "Dava İlanları", icon: <Gavel className={subIconClass} />, action: () => navigate("/dava-ilanlari") },
-      { label: "Müvekkillerim", icon: <Users className={subIconClass} />, action: () => setActiveTab("clients") },
-    ],
-  };
-
-  const offersGroup = {
-    label: "Teklifler",
-    icon: <Send className={iconClass} />,
-    action: () => setActiveTab("appointments"), // placeholder - will show offers/applications
-  };
-
-  const appointmentsGroup = {
-    label: "Randevular",
-    icon: <Calendar className={iconClass} />,
-    children: [
-      { label: "Görüşmelerim", icon: <Video className={subIconClass} />, action: () => navigate("/gorusmelerim") },
-      { label: "Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("calendar") },
-      { label: "Google Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("google-cal") },
-      { label: "Müsaitlik", icon: <Clock className={subIconClass} />, action: () => setActiveTab("availability") },
-    ],
-  };
-
-  const toolsGroup = {
-    label: "Doküman & Araçlar",
-    icon: <FileSignature className={iconClass} />,
-    children: [
-      { label: "Dilekçe & Sözleşme", icon: <FileSignature className={subIconClass} />, action: () => navigate("/belge-olusturucu") },
-      { label: "Emsal Karar Arama", icon: <BookOpen className={subIconClass} />, action: () => navigate("/emsal-karar-arama") },
-      { label: "Akademik Bilgi Notu", icon: <Scale className={subIconClass} />, action: () => setActiveTab("academic-notes") },
-      { label: "Transkript Doğrula", icon: <ShieldCheck className={subIconClass} />, action: () => navigate("/transkript-dogrula") },
-    ],
-  };
-
   return (
     <Sidebar open={open} setOpen={setOpen}>
       <SidebarBody className="justify-between gap-6">
@@ -259,60 +135,88 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
           {open ? <Logo /> : <LogoIcon />}
           <div className="mt-8 flex flex-col gap-0.5">
             {/* 1. Dashboard */}
-            <SidebarLink link={dashboardLink} />
+            <SidebarLink link={{ label: "Dashboard", href: "#", icon: <LayoutDashboard className={iconClass} />, action: () => setActiveTab("overview") }} />
 
-            {/* 2. Davalar (group) */}
+            {/* 2. Davalar */}
             <SidebarGroup
-              label={casesGroup.label}
-              icon={casesGroup.icon}
-              children={casesGroup.children}
+              label="Davalar"
+              icon={<Scale className={iconClass} />}
               isOpen={!!openGroups["cases"]}
               onToggle={() => toggleGroup("cases")}
+              children={[
+                { label: "Tüm Dosyalarım", icon: <FolderOpen className={subIconClass} />, action: () => setActiveTab("all-files") },
+                { label: "Dava İlanları", icon: <Gavel className={subIconClass} />, action: () => setActiveTab("case-listings") },
+                { label: "Müvekkillerim", icon: <Users className={subIconClass} />, action: () => setActiveTab("clients") },
+              ]}
             />
 
             {/* 3. Teklifler */}
-            <SidebarLink link={{ ...offersGroup, href: "#" }} />
+            <SidebarLink link={{ label: "Teklifler", href: "#", icon: <Send className={iconClass} />, action: () => setActiveTab("offers") }} />
 
-            {/* 4. Randevular (group) */}
+            {/* 4. Randevular */}
             <SidebarGroup
-              label={appointmentsGroup.label}
-              icon={appointmentsGroup.icon}
-              children={appointmentsGroup.children}
+              label="Randevular"
+              icon={<Calendar className={iconClass} />}
               isOpen={!!openGroups["appointments"]}
               onToggle={() => toggleGroup("appointments")}
+              children={[
+                { label: "Görüşmelerim", icon: <Video className={subIconClass} />, action: () => setActiveTab("meetings") },
+                { label: "Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("calendar") },
+                { label: "Google Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("google-cal") },
+                { label: "Müsaitlik", icon: <Clock className={subIconClass} />, action: () => setActiveTab("availability") },
+              ]}
             />
 
             {/* 5. Mesajlar */}
-            <SidebarLink link={messagesLink} />
+            <SidebarLink link={{
+              label: "Mesajlar",
+              href: "#",
+              icon: (
+                <div className="relative">
+                  <MessageSquare className={iconClass} />
+                  {unreadCount > 0 && (
+                    <Badge variant="destructive" className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[10px] font-bold">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </Badge>
+                  )}
+                </div>
+              ),
+              action: () => setActiveTab("clients"),
+            }} />
 
-            {/* 6. Doküman & Araçlar (group) */}
+            {/* 6. Doküman & Araçlar */}
             <SidebarGroup
-              label={toolsGroup.label}
-              icon={toolsGroup.icon}
-              children={toolsGroup.children}
+              label="Doküman & Araçlar"
+              icon={<FileSignature className={iconClass} />}
               isOpen={!!openGroups["tools"]}
               onToggle={() => toggleGroup("tools")}
+              children={[
+                { label: "Dilekçe & Sözleşme", icon: <FileSignature className={subIconClass} />, action: () => setActiveTab("document-generator") },
+                { label: "Emsal Karar Arama", icon: <BookOpen className={subIconClass} />, action: () => setActiveTab("legal-research") },
+                { label: "Akademik Bilgi Notu", icon: <Scale className={subIconClass} />, action: () => setActiveTab("academic-notes") },
+                { label: "Transkript Doğrula", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("transcript-verify") },
+              ]}
             />
 
             {/* 7. Finans */}
-            <SidebarLink link={financeLink} />
+            <SidebarLink link={{ label: "Finans", href: "#", icon: <CreditCard className={iconClass} />, action: () => setActiveTab("finance") }} />
 
             {/* 8. Hizmetler */}
-            <SidebarLink link={servicesLink} />
+            <SidebarLink link={{ label: "Hizmetler", href: "#", icon: <Briefcase className={iconClass} />, action: () => setActiveTab("services") }} />
 
             {/* 9. Zorunlu Belgeler */}
-            <SidebarLink link={requiredDocsLink} />
+            <SidebarLink link={{ label: "Zorunlu Belgeler", href: "#", icon: <FileText className={iconClass} />, action: () => setActiveTab("documents") }} />
 
             {/* 10. Yardım */}
-            <SidebarLink link={helpLink} />
+            <SidebarLink link={{ label: "Yardım", href: "#", icon: <HelpCircle className={iconClass} />, action: () => setActiveTab("help") }} />
 
             {/* Separator */}
             <div className="my-3 border-t border-white/10" />
 
-            {/* Bottom section */}
-            <SidebarLink link={profileLink} />
-            <SidebarLink link={settingsLink} />
-            <SidebarLink link={logoutLink} />
+            {/* Bottom */}
+            <SidebarLink link={{ label: "Profil", href: "#", icon: <User className={iconClass} />, action: () => setActiveTab("profile") }} />
+            <SidebarLink link={{ label: "Hesap Ayarları", href: "#", icon: <Settings className={iconClass} />, action: () => setActiveTab("settings") }} />
+            <SidebarLink link={{ label: t('nav.logout'), href: "#", icon: <LogOut className={iconClass} />, action: handleSignOut, isLogout: true }} />
           </div>
         </div>
       </SidebarBody>

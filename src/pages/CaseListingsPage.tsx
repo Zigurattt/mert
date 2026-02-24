@@ -56,7 +56,7 @@ interface CaseListing {
   } | null;
 }
 
-const CaseListingsPage = () => {
+const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -266,32 +266,30 @@ const CaseListingsPage = () => {
   ].filter(Boolean).length;
 
   if (loading) {
-    return (
-      <MeshGradientBackground>
-        <div className="min-h-screen">
-          <Header />
-          {/* pt-14'ten pt-6'ya düşürüldü */}
-          <div className="container mx-auto px-4 pt-20 pb-8">
-            <div className="flex items-center justify-center min-h-[60vh]">
-              <div className="animate-pulse flex flex-col items-center">
-                <Scale className="w-16 h-16 text-primary mb-4 animate-bounce" />
-                <p className="text-muted-foreground">Dava ilanları yükleniyor...</p>
-              </div>
+    const loadingContent = (
+      <div className={embedded ? "" : "min-h-screen"}>
+        {!embedded && <Header />}
+        <div className={`container mx-auto px-4 ${embedded ? "py-4" : "pt-20 pb-8"}`}>
+          <div className="flex items-center justify-center min-h-[40vh]">
+            <div className="animate-pulse flex flex-col items-center">
+              <Scale className="w-16 h-16 text-primary mb-4 animate-bounce" />
+              <p className="text-muted-foreground">Dava ilanları yükleniyor...</p>
             </div>
           </div>
-          <Footer />
         </div>
-      </MeshGradientBackground>
+        {!embedded && <Footer />}
+      </div>
     );
+    return embedded ? loadingContent : <MeshGradientBackground>{loadingContent}</MeshGradientBackground>;
   }
 
-  return (
-    <MeshGradientBackground>
-      <PageTour pageKey="caseListings" />
-      <div data-tour="case-listings-welcome" className="min-h-screen flex flex-col">
-        <Header />
+  const mainContent = (
+    <>
+      {!embedded && <PageTour pageKey="caseListings" />}
+      <div data-tour="case-listings-welcome" className={embedded ? "flex flex-col" : "min-h-screen flex flex-col"}>
+        {!embedded && <Header />}
 
-        <main className="flex-1 container mx-auto px-4 pt-20 pb-8">
+        <main className={`flex-1 container mx-auto px-4 ${embedded ? "py-2" : "pt-20 pb-8"}`}>
           {/* Page Header */}
           <div className="mb-8 text-center">
             <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
@@ -555,7 +553,7 @@ const CaseListingsPage = () => {
           )}
         </main>
 
-        <Footer />
+        {!embedded && <Footer />}
 
         {/* Application Modal */}
         {selectedCase && (
@@ -571,8 +569,10 @@ const CaseListingsPage = () => {
           />
         )}
       </div>
-    </MeshGradientBackground>
+    </>
   );
+
+  return embedded ? mainContent : <MeshGradientBackground>{mainContent}</MeshGradientBackground>;
 };
 
 export default CaseListingsPage;
