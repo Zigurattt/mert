@@ -290,24 +290,26 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
         {!embedded && <Header />}
 
         <main className={`flex-1 container mx-auto px-4 ${embedded ? "py-2" : "pt-20 pb-8"}`}>
-          {/* Page Header */}
-          <div className="mb-8 text-center">
-            <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Müvekkillerin oluşturduğu dava ilanlarını inceleyin ve uzmanlık alanınıza uygun davalara başvurun
-            </p>
-            <button
-              onClick={toggleTestMode}
-              className={`mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-                isTestMode
-                  ? "bg-primary/10 text-primary border-primary/30"
-                  : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
-              }`}
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-              {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
-            </button>
-          </div>
+          {/* Page Header - sadece standalone modda göster */}
+          {!embedded && (
+            <div className="mb-8 text-center">
+              <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Müvekkillerin oluşturduğu dava ilanlarını inceleyin ve uzmanlık alanınıza uygun davalara başvurun
+              </p>
+              <button
+                onClick={toggleTestMode}
+                className={`mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+                  isTestMode
+                    ? "bg-primary/10 text-primary border-primary/30"
+                    : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+                {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+              </button>
+            </div>
+          )}
 
           {/* Stats Cards */}
           <div data-tour="case-listings-stats" className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
