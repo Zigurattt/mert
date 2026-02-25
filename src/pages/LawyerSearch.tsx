@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from '@/components/ui/icon-tabs';
+import SavedLawyersPanel from '@/components/SavedLawyersPanel';
 import { VerifiedAvatar } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
@@ -1336,17 +1338,71 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
     return <TooltipProvider>{mainContent}</TooltipProvider>;
   }
 
-  return <TooltipProvider>
+  return <LawyerSearchPage mainContent={mainContent} />;
+};
+
+// Wrapper page with IconTabs (same structure as ClientLawyerSearch)
+const LawyerSearchPage: React.FC<{ mainContent: React.ReactNode }> = ({ mainContent }) => {
+  const [searchTab, setSearchTab] = useState("arama");
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  const searchTabItems: import("@/components/ui/icon-tabs").TabItem[] = [
+    { value: "arama", label: "Arama", icon: <Filter className="h-4 w-4" /> },
+    { value: "kaydedilenler", label: "Kaydedilenler", icon: <Star className="h-4 w-4" /> },
+  ];
+
+  return (
+    <TooltipProvider>
       <MeshGradientBackground className="min-h-screen">
         <PageTour pageKey="lawyerSearch" />
-        <div data-tour="search-welcome" className="min-h-screen bg-transparent flex flex-col pb-20 lg:pb-0">
-          <Header />
-          <div className="container mx-auto px-4 pt-20 pb-8 flex-1">
-            {mainContent}
+        <Header />
+        <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
+          <div className={showAdvanced ? "max-w-7xl mx-auto" : "max-w-5xl mx-auto"}>
+            <section className="mb-6 text-center">
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
+                <User className="w-6 h-6 text-primary" />
+                Avukat Ara
+              </h1>
+              <p className="text-muted-foreground text-sm">İhtiyacınıza uygun avukatı bulun veya kaydedilenlerinize göz atın.</p>
+            </section>
+
+            <IconTabs value={searchTab} onValueChange={(v) => { setSearchTab(v); if (v === 'kaydedilenler') setShowAdvanced(false); }}>
+              <IconTabsList
+                items={searchTabItems}
+                selectedValue={searchTab}
+                onValueChange={(v) => { setSearchTab(v); if (v === 'kaydedilenler') setShowAdvanced(false); }}
+              />
+
+              <IconTabsContent value="arama">
+                {!showAdvanced ? (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Avukat Ara</CardTitle>
+                      <CardDescription>İhtiyacınıza uygun avukatı bulun</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <SearchForm />
+                      <div className="mt-4">
+                        <Button onClick={() => setShowAdvanced(true)} className="w-full" size="lg">
+                          Gelişmiş Arama
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  mainContent
+                )}
+              </IconTabsContent>
+
+              <IconTabsContent value="kaydedilenler">
+                <SavedLawyersPanel />
+              </IconTabsContent>
+            </IconTabs>
           </div>
-          <Footer />
-        </div>
+        </main>
+        <Footer />
       </MeshGradientBackground>
-    </TooltipProvider>;
+    </TooltipProvider>
+  );
 };
 export default LawyerSearch;
