@@ -235,8 +235,11 @@ const LegalNavbar = ({
   };
 
   const handleDashboardAction = (action: string) => {
-    // Dispatch custom event for tab switching
-    window.dispatchEvent(new CustomEvent('switchTab', { detail: action }));
+    const dashboardUrl = isLawyer ? '/avukat-dashboard' : '/musvekkil-dashboard';
+    navigate(dashboardUrl);
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('switchTab', { detail: action }));
+    }, 100);
     setSheetOpen(false);
   };
 
@@ -341,7 +344,7 @@ const LegalNavbar = ({
               <div className="flex items-center">
                 <NavigationMenu>
                   <NavigationMenuList>
-                    {getFilteredMenu().filter(item => !item.requiresAuth || user).map((item) => renderMenuItem(item, { getDashboardUrl, user, navigate, toast }))}
+                    {getFilteredMenu().filter(item => !item.requiresAuth || user).map((item) => renderMenuItem(item, { getDashboardUrl, user, navigate, toast, isLawyer }))}
                   </NavigationMenuList>
                 </NavigationMenu>
               </div>
@@ -515,10 +518,11 @@ type RenderMenuItemCtx = {
   navigate: any;
   toast: any;
   getDashboardUrl?: () => string;
+  isLawyer?: boolean;
 };
 
 const renderMenuItem = (item: MenuItem, ctx: RenderMenuItemCtx) => {
-  const { user, navigate, toast, getDashboardUrl } = ctx;
+  const { user, navigate, toast, getDashboardUrl, isLawyer } = ctx;
 
   if (item.items) {
     return (
@@ -577,6 +581,17 @@ const renderMenuItem = (item: MenuItem, ctx: RenderMenuItemCtx) => {
   }
 
   const handleClick = (e: React.MouseEvent) => {
+    // Handle action-based navigation (switchTab for dashboard)
+    if (item.action) {
+      e.preventDefault();
+      const dashboardUrl = isLawyer ? '/avukat-dashboard' : '/musvekkil-dashboard';
+      navigate(dashboardUrl);
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('switchTab', { detail: item.action }));
+      }, 100);
+      return;
+    }
+
     // Panel button auth check
     if (item.requiresAuth) {
       if (!user) {
