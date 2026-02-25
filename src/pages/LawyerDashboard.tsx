@@ -23,7 +23,9 @@ import {
   Send,
   BookOpen,
   FileSignature,
-  ShieldCheck
+  ShieldCheck,
+  Video,
+  CalendarCheck
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -477,6 +479,43 @@ const { user, loading } = useAuth();
             </div>
           )}
 
+          {/* ===== RANDEVULAR HUB ===== */}
+          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (
+            <div className="mt-3 md:mt-6">
+              <SectionTabs
+                title="Randevular"
+                description="Görüşmelerinizi, takviminizi ve müsaitliğinizi yönetin."
+                items={[
+                  { value: "appointments-hub", label: "Görüşmelerim", icon: <Video className="w-4 h-4" /> },
+                  { value: "appointments-hub-calendar", label: "Takvim", icon: <Calendar className="w-4 h-4" /> },
+                  { value: "appointments-hub-gcal", label: "Google Takvim", icon: <CalendarCheck className="w-4 h-4" /> },
+                  { value: "appointments-hub-availability", label: "Müsaitlik", icon: <Clock className="w-4 h-4" /> },
+                ]}
+                value={activeTab}
+                onValueChange={(val) => setActiveTab(val)}
+              >
+                <SectionTabPanel value="appointments-hub">
+                  {lawyerData?.id && (
+                    <MeetingsPanel
+                      userRole="lawyer"
+                      userId={lawyerData.id}
+                      displayName={lawyerData?.name || "Avukat"}
+                    />
+                  )}
+                </SectionTabPanel>
+                <SectionTabPanel value="appointments-hub-calendar">
+                  <LawyerCalendar />
+                </SectionTabPanel>
+                <SectionTabPanel value="appointments-hub-gcal">
+                  <GoogleCalendarIntegration />
+                </SectionTabPanel>
+                <SectionTabPanel value="appointments-hub-availability">
+                  <LawyerAvailabilityManager />
+                </SectionTabPanel>
+              </SectionTabs>
+            </div>
+          )}
+
           {activeTab === "availability" && (
             <div className="mt-3 md:mt-6"><LawyerAvailabilityManager /></div>
           )}
@@ -509,15 +548,8 @@ const { user, loading } = useAuth();
             <div className="mt-3 md:mt-6"><LawyerDemoPreview /></div>
           )}
 
-          {activeTab === "meetings" && lawyerData?.id && (
-            <div className="mt-3 md:mt-6">
-              <MeetingsPanel
-                userRole="lawyer"
-                userId={lawyerData.id}
-                displayName={lawyerData?.name || "Avukat"}
-              />
-            </div>
-          )}
+
+
 
           {activeTab === "settings" && (
             <div className="mt-3 md:mt-6">

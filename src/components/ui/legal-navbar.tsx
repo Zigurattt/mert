@@ -289,9 +289,10 @@ const LegalNavbar = ({
           action: "services",
         },
         {
-          title: "Görüşmelerim",
-          url: "/gorusmelerim",
-          icon: <Video className="size-5 shrink-0" />,
+          title: "Randevular",
+          url: "#",
+          icon: <Calendar className="size-5 shrink-0" />,
+          action: "appointments-hub",
         },
       ];
     }
