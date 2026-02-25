@@ -78,7 +78,7 @@ const lawyerDashboardItems: { title: string; action?: string; url?: string; icon
   { title: "Hizmetlerim", action: "services", icon: <Briefcase className="size-5 shrink-0" /> },
   { title: "Avukat Ara", url: "/avukat-ara", icon: <Search className="size-5 shrink-0" /> },
   { title: "Davalarım", url: "/davalarim", icon: <Gavel className="size-5 shrink-0" /> },
-  { title: "Dava İlanları", url: "/dava-ilanlari", icon: <FileText className="size-5 shrink-0" /> },
+  { title: "Dava İlanları & Tekliflerim", action: "listings-hub", icon: <FileText className="size-5 shrink-0" /> },
   { title: "Görüşmelerim", url: "/gorusmelerim", icon: <Video className="size-5 shrink-0" /> },
   { title: "Emsal Karar Arama", url: "/emsal-karar-arama", icon: <BookOpen className="size-5 shrink-0" /> },
   { title: "Dilekçe Oluşturucu", url: "/belge-olusturucu", icon: <FileSignature className="size-5 shrink-0" /> },
@@ -274,9 +274,10 @@ const LegalNavbar = ({
           icon: <Briefcase className="size-5 shrink-0" />,
         },
         {
-          title: "İlanlar & Teklifler",
-          url: "/dava-ilanlari",
+          title: "Dava İlanları & Tekliflerim",
+          url: "#",
           icon: <Gavel className="size-5 shrink-0" />,
+          action: "listings-hub",
         },
         {
           title: "Hizmetlerim",
