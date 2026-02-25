@@ -1,6 +1,7 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { FluidDropdown } from "@/components/ui/fluid-dropdown";
 
 interface SectionTabItem {
   value: string;
@@ -52,21 +53,17 @@ export function SectionTabs({ items, defaultValue, value, onValueChange, childre
         </Tabs.List>
       </div>
 
-      {/* Mobile select */}
+      {/* Mobile fluid dropdown */}
       <div className="block sm:hidden mb-3">
-        <label htmlFor="section-tab-select" className="sr-only">Sekme Seçin</label>
-        <select
-          id="section-tab-select"
-          value={currentValue}
-          onChange={(e) => handleChange(e.target.value)}
-          className="w-full rounded-lg border border-border bg-card py-2.5 px-3 text-sm text-foreground shadow-sm focus:border-primary focus:ring-1 focus:ring-primary"
-        >
-          {items.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+        <FluidDropdown
+          label={items.find((i) => i.value === currentValue)?.label ?? items[0]?.label ?? ""}
+          icon={items.find((i) => i.value === currentValue)?.icon ?? null}
+          items={items.map((item) => ({
+            label: item.label,
+            icon: item.icon ?? null,
+            action: () => handleChange(item.value),
+          }))}
+        />
       </div>
 
       {children}

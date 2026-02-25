@@ -41,6 +41,7 @@ export interface FluidDropdownItem {
   label: string
   icon: React.ReactNode
   action: () => void
+  active?: boolean
 }
 
 interface FluidDropdownProps {
