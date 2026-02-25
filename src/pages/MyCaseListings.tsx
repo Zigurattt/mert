@@ -213,7 +213,12 @@ const MyCaseListings = () => {
         <div className="max-w-5xl mx-auto">
           {/* Page Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-            <h1 className="text-3xl font-bold text-foreground">Dava İlanlarım</h1>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">Dava İlanlarım</h1>
+              <p className="text-muted-foreground mt-1">
+                Oluşturduğunuz dava ilanlarını ve başvuruları yönetin
+              </p>
+            </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={toggleTestMode}

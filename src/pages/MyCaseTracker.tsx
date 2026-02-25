@@ -130,7 +130,10 @@ const MyCaseTracker = () => {
       <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
-            <h1 className="text-3xl font-bold text-foreground">Dava Takip</h1>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground mb-1">Dava Takip</h1>
+              <p className="text-muted-foreground text-sm">Davalarınızın durumunu ve ilerlemesini takip edin.</p>
+            </div>
             <button
               onClick={toggleTestMode}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${

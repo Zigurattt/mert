@@ -291,11 +291,14 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
 
         <main className={`flex-1 container mx-auto px-4 ${embedded ? "py-2" : "pt-20 pb-8"}`}>
           {/* Page Header */}
-          <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <h1 className="text-4xl font-bold text-foreground">Dava İlanları</h1>
+          <div className="mb-8 text-center">
+            <h1 className="text-4xl font-bold text-foreground mb-3">Dava İlanları</h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Müvekkillerin oluşturduğu dava ilanlarını inceleyin ve uzmanlık alanınıza uygun davalara başvurun
+            </p>
             <button
               onClick={toggleTestMode}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+              className={`mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
                 isTestMode
                   ? "bg-primary/10 text-primary border-primary/30"
                   : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
