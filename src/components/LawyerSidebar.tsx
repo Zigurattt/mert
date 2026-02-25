@@ -169,10 +169,10 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               isOpen={!!openGroups["appointments"]}
               onToggle={() => toggleGroup("appointments")}
               children={[
-                { label: "Görüşmelerim", icon: <Video className={subIconClass} />, action: () => setActiveTab("meetings") },
-                { label: "Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("calendar") },
-                { label: "Google Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("google-cal") },
-                { label: "Müsaitlik", icon: <Clock className={subIconClass} />, action: () => setActiveTab("availability") },
+                { label: "Görüşmelerim", icon: <Video className={subIconClass} />, action: () => setActiveTab("appointments-hub") },
+                { label: "Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("appointments-hub-calendar") },
+                { label: "Google Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("appointments-hub-gcal") },
+                { label: "Müsaitlik", icon: <Clock className={subIconClass} />, action: () => setActiveTab("appointments-hub-availability") },
               ]}
             />
 
