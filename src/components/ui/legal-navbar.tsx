@@ -2,8 +2,10 @@ import { useState } from "react";
 import { 
   Scale, Menu, Users, LayoutDashboard, Search, PlusCircle, Video, CreditCard, 
   Gavel, Shield, MapPin, Calendar, Clock, Briefcase, FileText, FolderOpen,
-  User, LogOut, Bell, CalendarCheck, CalendarDays, MessageSquare, BookOpen, FileSignature
+  User, LogOut, Bell, CalendarCheck, CalendarDays, MessageSquare, BookOpen, FileSignature,
+  Send, Settings, HelpCircle
 } from "lucide-react";
+import { FluidDropdown } from "@/components/ui/fluid-dropdown";
 import { Link, useNavigate } from "react-router-dom";
 import UserProfileMenu from "@/components/UserProfileMenu";
 import { useAuth } from "@/contexts/AuthContext";
@@ -434,37 +436,124 @@ const LegalNavbar = ({
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-2 mb-2">
                   Panel Menüsü
                 </p>
-                {dashboardItems.map((item) => {
-                  // If item has url, render as Link
-                  if (item.url) {
-                    return (
-                      <Link
-                        key={item.url}
-                        to={item.url}
-                        onClick={() => setSheetOpen(false)}
-                        className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
-                      >
-                        <div className="text-muted-foreground group-hover:text-primary transition-colors">
-                          {item.icon}
-                        </div>
-                        <span className="text-sm font-medium text-foreground">{item.title}</span>
-                      </Link>
-                    );
-                  }
-                  // Otherwise render as button with action
-                  return (
+
+                {isLawyer ? (
+                  <>
+                    {/* Genel Bakış */}
                     <button
-                      key={item.action}
-                      onClick={() => handleDashboardAction(item.action!)}
+                      onClick={() => handleDashboardAction("overview")}
                       className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
                     >
-                      <div className="text-muted-foreground group-hover:text-primary transition-colors">
-                        {item.icon}
-                      </div>
-                      <span className="text-sm font-medium text-foreground">{item.title}</span>
+                      <LayoutDashboard className="size-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <span className="text-sm font-medium text-foreground">Genel Bakış</span>
                     </button>
-                  );
-                })}
+
+                    {/* Davalar dropdown */}
+                    <FluidDropdown
+                      label="Davalar"
+                      icon={<Scale className="size-5" />}
+                      items={[
+                        { label: "Davalarım", icon: <Gavel className="h-4 w-4" />, action: () => handleDashboardAction("cases-hub") },
+                        { label: "Müvekkillerim", icon: <Users className="h-4 w-4" />, action: () => handleDashboardAction("cases-hub-clients") },
+                        { label: "Tüm Dosyalarım", icon: <FolderOpen className="h-4 w-4" />, action: () => handleDashboardAction("cases-hub-files") },
+                      ]}
+                    />
+
+                    {/* İlanlar dropdown */}
+                    <FluidDropdown
+                      label="İlanlar"
+                      icon={<FileText className="size-5" />}
+                      items={[
+                        { label: "Dava İlanları", icon: <Gavel className="h-4 w-4" />, action: () => handleDashboardAction("listings-hub") },
+                        { label: "Tekliflerim", icon: <Send className="h-4 w-4" />, action: () => handleDashboardAction("listings-hub-offers") },
+                      ]}
+                    />
+
+                    {/* Randevular dropdown */}
+                    <FluidDropdown
+                      label="Randevular"
+                      icon={<Calendar className="size-5" />}
+                      items={[
+                        { label: "Görüşmelerim", icon: <Video className="h-4 w-4" />, action: () => handleDashboardAction("appointments-hub") },
+                        { label: "Takvim", icon: <CalendarCheck className="h-4 w-4" />, action: () => handleDashboardAction("appointments-hub-calendar") },
+                        { label: "Google Takvim", icon: <CalendarCheck className="h-4 w-4" />, action: () => handleDashboardAction("appointments-hub-gcal") },
+                        { label: "Müsaitlik", icon: <Clock className="h-4 w-4" />, action: () => handleDashboardAction("appointments-hub-availability") },
+                      ]}
+                    />
+
+                    {/* Doküman & Araçlar dropdown */}
+                    <FluidDropdown
+                      label="Doküman & Araçlar"
+                      icon={<FileSignature className="size-5" />}
+                      items={[
+                        { label: "Dilekçe & Sözleşme", icon: <FileSignature className="h-4 w-4" />, action: () => handleDashboardAction("tools-hub") },
+                        { label: "Emsal Karar Arama", icon: <BookOpen className="h-4 w-4" />, action: () => handleDashboardAction("tools-hub-research") },
+                        { label: "Akademik Bilgi Notu", icon: <Scale className="h-4 w-4" />, action: () => handleDashboardAction("tools-hub-academic") },
+                        { label: "Arabuluculuk", icon: <Scale className="h-4 w-4" />, action: () => handleDashboardAction("tools-hub-mediation") },
+                        { label: "Sözleşme Analizi", icon: <FileText className="h-4 w-4" />, action: () => handleDashboardAction("tools-hub-contract") },
+                        { label: "Transkript Doğrula", icon: <FileText className="h-4 w-4" />, action: () => handleDashboardAction("tools-hub-transcript") },
+                      ]}
+                    />
+
+                    {/* Tekil linkler */}
+                    {[
+                      { label: "Mesajlar", icon: <MessageSquare className="size-5" />, action: "clients" },
+                      { label: "Finans", icon: <CreditCard className="size-5" />, action: "finance" },
+                      { label: "Hizmetler", icon: <Briefcase className="size-5" />, action: "services" },
+                      { label: "Zorunlu Belgeler", icon: <FileText className="size-5" />, action: "documents" },
+                      { label: "Profil", icon: <User className="size-5" />, action: "profile" },
+                      { label: "Hesap Ayarları", icon: <Settings className="size-5" />, action: "settings" },
+                    ].map((item) => (
+                      <button
+                        key={item.action}
+                        onClick={() => handleDashboardAction(item.action)}
+                        className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
+                      >
+                        <div className="text-muted-foreground group-hover:text-primary transition-colors">{item.icon}</div>
+                        <span className="text-sm font-medium text-foreground">{item.label}</span>
+                      </button>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    {/* Müvekkil: Davalarım dropdown */}
+                    <FluidDropdown
+                      label="Davalarım"
+                      icon={<Scale className="size-5" />}
+                      items={[
+                        { label: "Aktif Davalar", icon: <Scale className="h-4 w-4" />, action: () => { setSheetOpen(false); } },
+                        { label: "Başvurularım", icon: <Briefcase className="h-4 w-4" />, action: () => { setSheetOpen(false); window.location.href = "/basvurularim"; } },
+                      ]}
+                    />
+
+                    {/* Müvekkil: Randevular dropdown */}
+                    <FluidDropdown
+                      label="Randevular"
+                      icon={<Calendar className="size-5" />}
+                      items={[
+                        { label: "Randevularım", icon: <Calendar className="h-4 w-4" />, action: () => { setSheetOpen(false); window.location.href = "/musvekkil-randevular"; } },
+                        { label: "Takvim", icon: <CalendarDays className="h-4 w-4" />, action: () => { setSheetOpen(false); window.location.href = "/musvekkil-takvim"; } },
+                      ]}
+                    />
+
+                    {/* Müvekkil tekil linkler */}
+                    {clientDashboardItems.filter(i => !["Davalarım","Randevular","Başvurular","Takvim"].includes(i.title)).map((item) => {
+                      if (item.url) {
+                        return (
+                          <button
+                            key={item.title}
+                            onClick={() => { setSheetOpen(false); window.location.href = item.url!; }}
+                            className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary transition-colors group"
+                          >
+                            <div className="text-muted-foreground group-hover:text-primary transition-colors">{item.icon}</div>
+                            <span className="text-sm font-medium text-foreground">{item.title}</span>
+                          </button>
+                        );
+                      }
+                      return null;
+                    })}
+                  </>
+                )}
 
                 {/* Sign Out Button */}
                 <button
