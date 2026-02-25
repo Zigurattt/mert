@@ -275,8 +275,9 @@ const LegalNavbar = ({
         },
         {
           title: "Davalarım",
-          url: "/davalarim",
+          url: "#",
           icon: <Briefcase className="size-5 shrink-0" />,
+          action: "cases-hub",
         },
         {
           title: "Dava İlanları & Tekliflerim",

@@ -553,7 +553,7 @@ const LawyerMyCases = () => {
 
         {/* Tabs */}
         <Tabs data-tour="lawyer-cases-tabs" value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="bg-card/50 backdrop-blur-sm border border-border/50">
+          <TabsList>
             <TabsTrigger value="all">Tümü ({appointments.length})</TabsTrigger>
             <TabsTrigger value="pending">Beklemede ({pendingCount})</TabsTrigger>
             <TabsTrigger value="active">Aktif ({activeCount})</TabsTrigger>
