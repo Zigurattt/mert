@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SectionTabs, SectionTabPanel } from "@/components/ui/section-tabs";
 import { 
   User, 
   Briefcase, 
@@ -14,7 +15,15 @@ import {
   Clock,
   CheckCircle,
   XCircle,
-  FileText
+  FileText,
+  Scale,
+  FolderOpen,
+  Users,
+  Gavel,
+  Send,
+  BookOpen,
+  FileSignature,
+  ShieldCheck
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -462,23 +471,6 @@ const { user, loading } = useAuth();
             </div>
           )}
 
-          {activeTab === "clients" && (
-            <div className="mt-3 md:mt-6">
-              {selectedClientId ? (
-                <ClientDetailPanel
-                  clientId={selectedClientId}
-                  lawyerId={lawyerData?.id}
-                  onBack={() => setSelectedClientId(null)}
-                />
-              ) : (
-                <LawyerClientsGrid
-                  lawyerId={lawyerData?.id}
-                  onSelectClient={(clientId) => setSelectedClientId(clientId)}
-                />
-              )}
-            </div>
-          )}
-
           {activeTab === "availability" && (
             <div className="mt-3 md:mt-6"><LawyerAvailabilityManager /></div>
           )}
@@ -503,26 +495,8 @@ const { user, loading } = useAuth();
             <div className="mt-3 md:mt-6"><LawyerPendingDocuments /></div>
           )}
 
-          {activeTab === "all-files" && lawyerData?.id && (
-            <div className="mt-3 md:mt-6">
-              <AllCaseFilesList lawyerId={lawyerData.id} />
-            </div>
-          )}
-
           {activeTab === "help" && (
             <div className="mt-3 md:mt-6"><HelpCenter /></div>
-          )}
-
-          {activeTab === "academic-notes" && (
-            <div className="mt-3 md:mt-6"><AcademicNoteModule /></div>
-          )}
-
-          {activeTab === "contract-analysis" && (
-            <div className="mt-3 md:mt-6"><ContractModule /></div>
-          )}
-
-          {activeTab === "mediation" && (
-            <div className="mt-3 md:mt-6"><MediationModule /></div>
           )}
 
           {activeTab === "demo-preview" && (
@@ -539,39 +513,6 @@ const { user, loading } = useAuth();
             </div>
           )}
 
-          {/* Embedded pages - rendered inline */}
-          {activeTab === "case-listings" && (
-            <div className="mt-3 md:mt-6">
-              <Suspense fallback={<EmbeddedLoader />}>
-                <CaseListingsPage embedded />
-              </Suspense>
-            </div>
-          )}
-
-          {activeTab === "legal-research" && (
-            <div className="mt-3 md:mt-6">
-              <Suspense fallback={<EmbeddedLoader />}>
-                <LegalResearch embedded />
-              </Suspense>
-            </div>
-          )}
-
-          {activeTab === "document-generator" && (
-            <div className="mt-3 md:mt-6">
-              <Suspense fallback={<EmbeddedLoader />}>
-                <DocumentGenerator embedded />
-              </Suspense>
-            </div>
-          )}
-
-          {activeTab === "transcript-verify" && (
-            <div className="mt-3 md:mt-6">
-              <Suspense fallback={<EmbeddedLoader />}>
-                <TranscriptVerification embedded />
-              </Suspense>
-            </div>
-          )}
-
           {activeTab === "settings" && (
             <div className="mt-3 md:mt-6">
               <Suspense fallback={<EmbeddedLoader />}>
@@ -580,9 +521,111 @@ const { user, loading } = useAuth();
             </div>
           )}
 
-          {activeTab === "offers" && (
+          {/* ===== DAVALAR HUB ===== */}
+          {(activeTab === "cases-hub" || activeTab === "cases-hub-clients" || activeTab === "cases-hub-files") && (
             <div className="mt-3 md:mt-6">
-              <LawyerAppointmentsManager />
+              <SectionTabs
+                title="Davalarım"
+                description="Dava dosyalarınızı, müvekkillerinizi ve dosya arşivinizi yönetin."
+                items={[
+                  { value: "cases-hub", label: "Davalarım", icon: <Gavel className="w-4 h-4" /> },
+                  { value: "cases-hub-clients", label: "Müvekkillerim", icon: <Users className="w-4 h-4" /> },
+                  { value: "cases-hub-files", label: "Tüm Dosyalarım", icon: <FolderOpen className="w-4 h-4" /> },
+                ]}
+                value={activeTab}
+                onValueChange={(val) => setActiveTab(val)}
+              >
+                <SectionTabPanel value="cases-hub">
+                  <LawyerAppointmentsManager />
+                </SectionTabPanel>
+                <SectionTabPanel value="cases-hub-clients">
+                  {selectedClientId ? (
+                    <ClientDetailPanel
+                      clientId={selectedClientId}
+                      lawyerId={lawyerData?.id}
+                      onBack={() => setSelectedClientId(null)}
+                    />
+                  ) : (
+                    <LawyerClientsGrid
+                      lawyerId={lawyerData?.id}
+                      onSelectClient={(clientId) => setSelectedClientId(clientId)}
+                    />
+                  )}
+                </SectionTabPanel>
+                <SectionTabPanel value="cases-hub-files">
+                  {lawyerData?.id && <AllCaseFilesList lawyerId={lawyerData.id} />}
+                </SectionTabPanel>
+              </SectionTabs>
+            </div>
+          )}
+
+          {/* ===== İLANLAR & TEKLİFLER HUB ===== */}
+          {(activeTab === "listings-hub" || activeTab === "listings-hub-offers") && (
+            <div className="mt-3 md:mt-6">
+              <SectionTabs
+                title="Dava İlanları & Tekliflerim"
+                description="Dava ilanlarını inceleyin ve tekliflerinizi takip edin."
+                items={[
+                  { value: "listings-hub", label: "Dava İlanları", icon: <Gavel className="w-4 h-4" /> },
+                  { value: "listings-hub-offers", label: "Tekliflerim", icon: <Send className="w-4 h-4" /> },
+                ]}
+                value={activeTab}
+                onValueChange={(val) => setActiveTab(val)}
+              >
+                <SectionTabPanel value="listings-hub">
+                  <Suspense fallback={<EmbeddedLoader />}>
+                    <CaseListingsPage embedded />
+                  </Suspense>
+                </SectionTabPanel>
+                <SectionTabPanel value="listings-hub-offers">
+                  <LawyerAppointmentsManager />
+                </SectionTabPanel>
+              </SectionTabs>
+            </div>
+          )}
+
+          {/* ===== DOKÜMAN & ARAÇLAR HUB ===== */}
+          {(activeTab.startsWith("tools-hub")) && (
+            <div className="mt-3 md:mt-6">
+              <SectionTabs
+                title="Doküman & Araçlar"
+                description="Hukuki araçlarınızı ve belge şablonlarınızı kullanın."
+                items={[
+                  { value: "tools-hub", label: "Dilekçe & Sözleşme", icon: <FileSignature className="w-4 h-4" /> },
+                  { value: "tools-hub-research", label: "Emsal Karar", icon: <BookOpen className="w-4 h-4" /> },
+                  { value: "tools-hub-academic", label: "Bilgi Notu", icon: <Scale className="w-4 h-4" /> },
+                  { value: "tools-hub-mediation", label: "Arabuluculuk", icon: <Scale className="w-4 h-4" /> },
+                  { value: "tools-hub-contract", label: "Sözleşme Analizi", icon: <FileText className="w-4 h-4" /> },
+                  { value: "tools-hub-transcript", label: "Transkript", icon: <ShieldCheck className="w-4 h-4" /> },
+                ]}
+                value={activeTab === "tools-hub-docs" ? "tools-hub" : activeTab}
+                onValueChange={(val) => setActiveTab(val)}
+              >
+                <SectionTabPanel value="tools-hub">
+                  <Suspense fallback={<EmbeddedLoader />}>
+                    <DocumentGenerator embedded />
+                  </Suspense>
+                </SectionTabPanel>
+                <SectionTabPanel value="tools-hub-research">
+                  <Suspense fallback={<EmbeddedLoader />}>
+                    <LegalResearch embedded />
+                  </Suspense>
+                </SectionTabPanel>
+                <SectionTabPanel value="tools-hub-academic">
+                  <AcademicNoteModule />
+                </SectionTabPanel>
+                <SectionTabPanel value="tools-hub-mediation">
+                  <MediationModule />
+                </SectionTabPanel>
+                <SectionTabPanel value="tools-hub-contract">
+                  <ContractModule />
+                </SectionTabPanel>
+                <SectionTabPanel value="tools-hub-transcript">
+                  <Suspense fallback={<EmbeddedLoader />}>
+                    <TranscriptVerification embedded />
+                  </Suspense>
+                </SectionTabPanel>
+              </SectionTabs>
             </div>
           )}
 

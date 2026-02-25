@@ -144,14 +144,23 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               isOpen={!!openGroups["cases"]}
               onToggle={() => toggleGroup("cases")}
               children={[
-                { label: "Tüm Dosyalarım", icon: <FolderOpen className={subIconClass} />, action: () => setActiveTab("all-files") },
-                { label: "Dava İlanları", icon: <Gavel className={subIconClass} />, action: () => setActiveTab("case-listings") },
-                { label: "Müvekkillerim", icon: <Users className={subIconClass} />, action: () => setActiveTab("clients") },
+                { label: "Davalarım", icon: <Gavel className={subIconClass} />, action: () => setActiveTab("cases-hub") },
+                { label: "Müvekkillerim", icon: <Users className={subIconClass} />, action: () => setActiveTab("cases-hub-clients") },
+                { label: "Tüm Dosyalarım", icon: <FolderOpen className={subIconClass} />, action: () => setActiveTab("cases-hub-files") },
               ]}
             />
 
-            {/* 3. Teklifler */}
-            <SidebarLink link={{ label: "Teklifler", href: "#", icon: <Send className={iconClass} />, action: () => setActiveTab("offers") }} />
+            {/* 3. İlanlar */}
+            <SidebarGroup
+              label="İlanlar"
+              icon={<FileText className={iconClass} />}
+              isOpen={!!openGroups["listings"]}
+              onToggle={() => toggleGroup("listings")}
+              children={[
+                { label: "Dava İlanları", icon: <Gavel className={subIconClass} />, action: () => setActiveTab("listings-hub") },
+                { label: "Tekliflerim", icon: <Send className={subIconClass} />, action: () => setActiveTab("listings-hub-offers") },
+              ]}
+            />
 
             {/* 4. Randevular */}
             <SidebarGroup
@@ -191,12 +200,13 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               isOpen={!!openGroups["tools"]}
               onToggle={() => toggleGroup("tools")}
               children={[
-                { label: "Dilekçe & Sözleşme", icon: <FileSignature className={subIconClass} />, action: () => setActiveTab("document-generator") },
-                { label: "Emsal Karar Arama", icon: <BookOpen className={subIconClass} />, action: () => setActiveTab("legal-research") },
-                { label: "Akademik Bilgi Notu", icon: <Scale className={subIconClass} />, action: () => setActiveTab("academic-notes") },
-                { label: "Arabuluculuk", icon: <Scale className={subIconClass} />, action: () => setActiveTab("mediation") },
-                { label: "Sözleşme Analizi", icon: <FileText className={subIconClass} />, action: () => setActiveTab("contract-analysis") },
-                { label: "Transkript Doğrula", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("transcript-verify") },
+                { label: "Tüm Araçlar", icon: <FileSignature className={subIconClass} />, action: () => setActiveTab("tools-hub") },
+                { label: "Dilekçe & Sözleşme", icon: <FileSignature className={subIconClass} />, action: () => setActiveTab("tools-hub-docs") },
+                { label: "Emsal Karar Arama", icon: <BookOpen className={subIconClass} />, action: () => setActiveTab("tools-hub-research") },
+                { label: "Akademik Bilgi Notu", icon: <Scale className={subIconClass} />, action: () => setActiveTab("tools-hub-academic") },
+                { label: "Arabuluculuk", icon: <Scale className={subIconClass} />, action: () => setActiveTab("tools-hub-mediation") },
+                { label: "Sözleşme Analizi", icon: <FileText className={subIconClass} />, action: () => setActiveTab("tools-hub-contract") },
+                { label: "Transkript Doğrula", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("tools-hub-transcript") },
               ]}
             />
 
