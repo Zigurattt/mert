@@ -292,26 +292,61 @@ const { user, loading } = useAuth();
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
-        {/* Dashboard Header */}
-        <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="lawyer-welcome">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">
-            Avukat Paneli
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Hoş geldin, {userName}
-          </p>
-          <button
-            onClick={toggleTestMode}
-            className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-              isTestMode
-                ? "bg-primary/10 text-primary border-primary/30"
-                : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
-            }`}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-            {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
-          </button>
-        </div>
+        {/* Dashboard Header — per-tab title */}
+        {(() => {
+          const tabMeta: Record<string, { title: string; description: string }> = {
+            overview: { title: `Hoş geldin, ${userName}`, description: "Avukat panelinize genel bir bakış" },
+            appointments: { title: "Randevular", description: "Danışmanlık randevularınızı takip edin ve yönetin" },
+            "appointments-hub": { title: "Görüşmelerim", description: "Aktif ve geçmiş görüşmelerinizi buradan yönetin" },
+            "appointments-hub-calendar": { title: "Takvim", description: "Randevu takviminizi görüntüleyin ve düzenleyin" },
+            "appointments-hub-gcal": { title: "Google Takvim", description: "Google Takvim entegrasyonunuzu yönetin" },
+            "appointments-hub-availability": { title: "Müsaitlik Ayarları", description: "Çalışma saatlerinizi ve müsaitliğinizi düzenleyin" },
+            "cases-hub": { title: "Davalarım", description: "Aktif ve geçmiş dava dosyalarınızı takip edin" },
+            "cases-hub-clients": { title: "Müvekkillerim", description: "Müvekkil listenizdeki kişileri görüntüleyin ve yönetin" },
+            "cases-hub-files": { title: "Tüm Dosyalarım", description: "Tüm dava dosyalarınıza buradan erişin" },
+            "listings-hub": { title: "Dava İlanları", description: "Yeni dava ilanlarını inceleyin ve teklifinizi gönderin" },
+            "listings-hub-offers": { title: "Tekliflerim", description: "Gönderdiğiniz tekliflerin durumunu takip edin" },
+            "tools-hub": { title: "Dilekçe & Sözleşme", description: "UYAP uyumlu dilekçe ve sözleşme taslakları oluşturun" },
+            "tools-hub-docs": { title: "Dilekçe & Sözleşme", description: "UYAP uyumlu dilekçe ve sözleşme taslakları oluşturun" },
+            "tools-hub-research": { title: "Emsal Karar Arama", description: "Mahkeme kararlarını ve içtihatları arayın" },
+            "tools-hub-academic": { title: "Akademik Bilgi Notu", description: "Hukuki konularda akademik notlar oluşturun" },
+            "tools-hub-mediation": { title: "Arabuluculuk", description: "Arabuluculuk süreçlerinizi yönetin" },
+            "tools-hub-contract": { title: "Sözleşme Analizi", description: "Sözleşmeleri AI destekli analiz edin ve risk değerlendirmesi yapın" },
+            "tools-hub-transcript": { title: "Transkript Doğrulama", description: "Görüşme transkriptlerini doğrulayın ve arşivleyin" },
+            clients: { title: "Mesajlar", description: "Müvekkillerinizle güvenli mesajlaşın" },
+            finance: { title: "Finans", description: "Kazanç, kesinti ve ödeme geçmişinizi görüntüleyin" },
+            services: { title: "Hizmetlerim", description: "Sunduğunuz hukuki hizmetleri düzenleyin ve fiyatlandırın" },
+            documents: { title: "Zorunlu Belgeler", description: "Platform tarafından istenen belgeleri yükleyin ve yönetin" },
+            profile: { title: "Profilim", description: "Avukatlık bilgilerinizi ve profil fotoğrafınızı güncelleyin" },
+            settings: { title: "Hesap Ayarları", description: "Güvenlik, bildirim ve hesap tercihlerinizi yönetin" },
+            help: { title: "Yardım Merkezi", description: "Sıkça sorulan sorular ve destek rehberine ulaşın" },
+            calendar: { title: "Takvim", description: "Randevu takviminizi görüntüleyin ve düzenleyin" },
+            "google-cal": { title: "Google Takvim", description: "Google Takvim entegrasyonunuzu yönetin" },
+            availability: { title: "Müsaitlik", description: "Çalışma saatlerinizi ve müsaitliğinizi düzenleyin" },
+          };
+          const meta = tabMeta[activeTab] ?? { title: "Avukat Paneli", description: "Panelinizdeki içerikleri yönetin" };
+          return (
+            <div className="mb-4 md:mb-6 text-center md:text-left" data-tour="lawyer-welcome">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">
+                {meta.title}
+              </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                {meta.description}
+              </p>
+              <button
+                onClick={toggleTestMode}
+                className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+                  isTestMode
+                    ? "bg-primary/10 text-primary border-primary/30"
+                    : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+                {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+              </button>
+            </div>
+          );
+        })()}
 
         {/* Quick Stats - only on overview */}
         {activeTab === "overview" && (
@@ -483,8 +518,6 @@ const { user, loading } = useAuth();
           {(activeTab === "appointments-hub" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (
             <div className="mt-3 md:mt-6">
               <SectionTabs
-                title="Randevular"
-                description="Görüşmelerinizi, takviminizi ve müsaitliğinizi yönetin."
                 items={[
                   { value: "appointments-hub", label: "Görüşmelerim", icon: <Video className="w-4 h-4" /> },
                   { value: "appointments-hub-calendar", label: "Takvim", icon: <Calendar className="w-4 h-4" /> },
@@ -563,8 +596,6 @@ const { user, loading } = useAuth();
           {(activeTab === "cases-hub" || activeTab === "cases-hub-clients" || activeTab === "cases-hub-files") && (
             <div className="mt-3 md:mt-6">
               <SectionTabs
-                title="Davalarım"
-                description="Dava dosyalarınızı, müvekkillerinizi ve dosya arşivinizi yönetin."
                 items={[
                   { value: "cases-hub", label: "Davalarım", icon: <Gavel className="w-4 h-4" /> },
                   { value: "cases-hub-clients", label: "Müvekkillerim", icon: <Users className="w-4 h-4" /> },
@@ -601,8 +632,6 @@ const { user, loading } = useAuth();
           {(activeTab === "listings-hub" || activeTab === "listings-hub-offers") && (
             <div className="mt-3 md:mt-6">
               <SectionTabs
-                title="Dava İlanları & Tekliflerim"
-                description="Dava ilanlarını inceleyin ve tekliflerinizi takip edin."
                 items={[
                   { value: "listings-hub", label: "Dava İlanları", icon: <Gavel className="w-4 h-4" /> },
                   { value: "listings-hub-offers", label: "Tekliflerim", icon: <Send className="w-4 h-4" /> },
@@ -626,8 +655,6 @@ const { user, loading } = useAuth();
           {(activeTab.startsWith("tools-hub")) && (
             <div className="mt-3 md:mt-6">
               <SectionTabs
-                title="Doküman & Araçlar"
-                description="Hukuki araçlarınızı ve belge şablonlarınızı kullanın."
                 items={[
                   { value: "tools-hub", label: "Dilekçe & Sözleşme", icon: <FileSignature className="w-4 h-4" /> },
                   { value: "tools-hub-research", label: "Emsal Karar", icon: <BookOpen className="w-4 h-4" /> },
