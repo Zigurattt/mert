@@ -12,12 +12,7 @@ const MyApplications = () => {
       <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground mb-1">Başvurularım</h1>
-              <p className="text-muted-foreground text-sm">
-                Dava ilanlarınıza gelen avukat başvurularını inceleyin ve yönetin.
-              </p>
-            </div>
+            <h1 className="text-3xl font-bold text-foreground">Başvurularım</h1>
             <button
               onClick={toggleTestMode}
               className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${

@@ -54,12 +54,11 @@ const MyAppointments = () => {
       <Header />
       <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
         <div className="max-w-4xl mx-auto">
-          <div className="mb-6 text-center">
-            <h1 className="text-3xl font-bold text-foreground mb-2">Randevularım</h1>
-            <p className="text-muted-foreground">Randevularınızı görüntüleyin ve yönetin.</p>
+          <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <h1 className="text-3xl font-bold text-foreground">Randevularım</h1>
             <button
               onClick={toggleTestMode}
-              className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
                 isTestMode
                   ? "bg-primary/10 text-primary border-primary/30"
                   : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"

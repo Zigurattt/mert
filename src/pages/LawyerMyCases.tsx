@@ -474,11 +474,8 @@ const LawyerMyCases = () => {
       
       <main data-tour="lawyer-cases-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10">
         {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Davalarım</h1>
-          <p className="text-muted-foreground">
-            Tüm randevularınızı, dava başvurularınızı ve iş akışlarınızı buradan takip edebilirsiniz.
-          </p>
+        <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold text-foreground">Davalarım</h1>
           <button
             onClick={toggleTestMode}
             className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${

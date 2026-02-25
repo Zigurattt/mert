@@ -71,31 +71,26 @@ const MyMeetings = () => {
       <Header />
       <main data-tour="meetings-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-5xl">
         <div className="mb-8">
-          <div className="flex items-center gap-4 mb-2">
-            <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">
-              <Video className="h-7 w-7 text-primary" />
-            </div>
-            <div>
+          <div className="flex items-center justify-between gap-4 mb-2">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">
+                <Video className="h-7 w-7 text-primary" />
+              </div>
               <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
                 Görüşmelerim & Randevularım
               </h1>
-              <p className="text-muted-foreground text-sm mt-0.5">
-                {role === "lawyer"
-                  ? "Müvekkillerinizle olan tüm randevu ve görüntülü görüşmelerinizi buradan yönetin."
-                  : "Avukatlarınızla olan tüm randevu ve görüntülü görüşmelerinizi buradan takip edin."}
-              </p>
-              <button
-                onClick={toggleTestMode}
-                className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-                  isTestMode
-                    ? "bg-primary/10 text-primary border-primary/30"
-                    : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-                {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
-              </button>
             </div>
+            <button
+              onClick={toggleTestMode}
+              className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+                isTestMode
+                  ? "bg-primary/10 text-primary border-primary/30"
+                  : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+              {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+            </button>
           </div>
           <Separator className="mt-4" />
         </div>
