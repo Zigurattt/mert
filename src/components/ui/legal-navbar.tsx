@@ -274,9 +274,15 @@ const LegalNavbar = ({
           icon: <Briefcase className="size-5 shrink-0" />,
         },
         {
-          title: "Dava İlanları",
+          title: "İlanlar & Teklifler",
           url: "/dava-ilanlari",
           icon: <Gavel className="size-5 shrink-0" />,
+        },
+        {
+          title: "Hizmetlerim",
+          url: "#",
+          icon: <Briefcase className="size-5 shrink-0" />,
+          action: "services",
         },
         {
           title: "Görüşmelerim",
