@@ -73,7 +73,7 @@ const EmbeddedLoader = () => (
 
 const LawyerDashboardInner = () => {
 const { user, loading } = useAuth();
-  const { isTestMode } = useTestMode();
+  const { isTestMode, toggleTestMode } = useTestMode();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
@@ -290,19 +290,25 @@ const { user, loading } = useAuth();
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
-        <div className="mb-4">
-          <TestModeBanner />
-        </div>
-        <DemoNotice />
-
         {/* Dashboard Header */}
         <div className="mb-4 md:mb-8 text-center md:text-left" data-tour="lawyer-welcome">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">
             Avukat Paneli
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Hoş geldin, {userName} <span className="text-xs font-normal text-amber-500">(Demo)</span>
+            Hoş geldin, {userName}
           </p>
+          <button
+            onClick={toggleTestMode}
+            className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+              isTestMode
+                ? "bg-primary/10 text-primary border-primary/30"
+                : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+            {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+          </button>
         </div>
 
         {/* Quick Stats - only on overview */}
