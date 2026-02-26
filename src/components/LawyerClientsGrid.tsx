@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTestMode } from "@/contexts/TestModeContext";
+import { generateDemoLawyerClients } from "@/utils/demoDataGenerator";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -33,9 +35,17 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
   const [searchTerm, setSearchTerm] = useState("");
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
 
+  const { isTestMode } = useTestMode();
+
   useEffect(() => {
+    if (isTestMode) {
+      const demoClients = generateDemoLawyerClients();
+      setClients(demoClients as any);
+      setLoading(false);
+      return;
+    }
     fetchClients();
-  }, [lawyerId]);
+  }, [lawyerId, isTestMode]);
 
   useEffect(() => {
     if (clients.length > 0 && user) {
