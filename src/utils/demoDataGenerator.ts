@@ -817,3 +817,55 @@ export function generateDemoAvailability(lawyerId: string): { date: string; star
   }
   return slots;
 }
+
+// ─── Demo Clients for LawyerClientsGrid ──────────────────────────
+export function generateDemoLawyerClients() {
+  return Array.from({ length: 8 }, (_, i) => {
+    const gender = Math.random() > 0.5 ? "m" : "f";
+    const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+    const last = pick(LAST_NAMES);
+    return {
+      id: `demo-client-grid-${i + 1}`,
+      name: `${first} ${last}`,
+      email: `${first.toLowerCase()}${i + 1}@ornek.com`,
+      phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
+      appointmentCount: randInt(1, 6),
+      lastAppointment: new Date(Date.now() - randInt(1, 30) * 86400000).toISOString().split("T")[0],
+      totalPaid: randPrice(2000, 25000, 1000),
+      unreadMessageCount: Math.random() > 0.7 ? randInt(1, 4) : 0,
+      __isDemo: true,
+    };
+  });
+}
+
+// ─── Demo Case Files for AllCaseFilesList ────────────────────────
+const _ALL_FILE_STATUSES = ["active", "active", "active", "closed", "archived"] as const;
+const _LAWYER_ROLES = ["davacı_vekili", "davalı_vekili", "mediator", "reconciler"];
+const _CASE_TYPES_FILES = ["civil", "criminal", "family", "commercial", "administrative", "labor"];
+
+export function generateDemoAllCaseFiles() {
+  return Array.from({ length: 8 }, (_, i) => {
+    const gender = Math.random() > 0.5 ? "m" : "f";
+    const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+    const last = pick(LAST_NAMES);
+    const status = _ALL_FILE_STATUSES[i % _ALL_FILE_STATUSES.length];
+    const progress = status === "closed" ? 100 : randInt(10, 90);
+    const createdDaysAgo = randInt(5, 120);
+    return {
+      id: `demo-all-cf-${i + 1}`,
+      title: pick(CASE_TITLES),
+      file_number: `${2025}/${String(randInt(1, 999)).padStart(3, "0")}`,
+      lawyer_role: pick(_LAWYER_ROLES),
+      case_type: pick(_CASE_TYPES_FILES),
+      case_subtype: null,
+      status,
+      progress_percentage: progress,
+      created_at: new Date(Date.now() - createdDaysAgo * 86400000).toISOString(),
+      updated_at: new Date(Date.now() - randInt(0, createdDaysAgo) * 86400000).toISOString(),
+      closed_at: status === "closed" ? new Date(Date.now() - randInt(1, 30) * 86400000).toISOString() : null,
+      client_id: `demo-client-grid-${(i % 8) + 1}`,
+      clients: { id: `demo-client-grid-${(i % 8) + 1}`, name: `${first} ${last}` },
+      __isDemo: true,
+    };
+  });
+}

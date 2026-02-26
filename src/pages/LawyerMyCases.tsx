@@ -97,7 +97,12 @@ const WORKFLOW_STATUS_MAP: Record<string, { label: string; color: string; icon: 
   cancelled: { label: "İptal Edildi", color: "bg-gray-500/20 text-gray-400 border-gray-500/30", icon: XCircle },
 };
 
-const LawyerMyCases = () => {
+interface LawyerMyCasesProps {
+  embedded?: boolean;
+  embeddedLawyerId?: string;
+}
+
+const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProps = {}) => {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -154,12 +159,22 @@ const LawyerMyCases = () => {
     setAppointments([]);
     setCaseApplications([]);
 
+    // Embedded modda dışarıdan lawyerId geliyorsa direkt kullan
+    if (embedded && embeddedLawyerId) {
+      setLawyerId(embeddedLawyerId);
+      Promise.all([
+        fetchAppointments(embeddedLawyerId),
+        fetchCaseApplications(embeddedLawyerId),
+      ]).finally(() => setLoading(false));
+      return;
+    }
+
     if (!authLoading && !user) {
-      navigate("/auth");
+      if (!embedded) navigate("/auth");
       return;
     }
     
-    if (user?.user_metadata?.user_type !== 'lawyer') {
+    if (!embedded && user?.user_metadata?.user_type !== 'lawyer') {
       navigate("/");
       return;
     }
@@ -167,7 +182,7 @@ const LawyerMyCases = () => {
     if (user) {
       fetchLawyerData();
     }
-  }, [user, authLoading, navigate, isTestMode]);
+  }, [user, authLoading, navigate, isTestMode, embedded, embeddedLawyerId]);
 
   const fetchLawyerData = async () => {
     try {
@@ -467,173 +482,8 @@ const LawyerMyCases = () => {
     a.workflow_status === "awaiting_lawyer_response" || a.workflow_status === "awaiting_document_correction"
   ).length;
 
-  return (
-    <MeshGradientBackground>
-      <PageTour pageKey="lawyerMyCases" />
-      <LegalNavbar showUserProfile={!!user} />
-      
-      <main data-tour="lawyer-cases-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10">
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Davalarım</h1>
-          <p className="text-muted-foreground">
-            Tüm randevularınızı, dava başvurularınızı ve iş akışlarınızı buradan takip edebilirsiniz.
-          </p>
-          <button
-            onClick={toggleTestMode}
-            className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-              isTestMode
-                ? "bg-primary/10 text-primary border-primary/30"
-                : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
-            }`}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-            {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
-          </button>
-        </div>
-
-        {/* Summary Cards */}
-        <div data-tour="lawyer-cases-stats" className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-blue-500/20">
-                  <Briefcase className="w-5 h-5 text-blue-400" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{appointments.length}</p>
-                  <p className="text-xs text-muted-foreground">Toplam Randevu</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-amber-500/20">
-                  <Clock className="w-5 h-5 text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{pendingCount}</p>
-                  <p className="text-xs text-muted-foreground">Beklemede</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-green-500/20">
-                  <CheckCircle className="w-5 h-5 text-green-400" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{activeCount}</p>
-                  <p className="text-xs text-muted-foreground">Aktif Dava</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-red-500/20">
-                  <AlertTriangle className="w-5 h-5 text-red-400" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{urgentCount}</p>
-                  <p className="text-xs text-muted-foreground">Aksiyon Gerekli</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Tabs */}
-        <Tabs data-tour="lawyer-cases-tabs" value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="all">Tümü ({appointments.length})</TabsTrigger>
-            <TabsTrigger value="pending">Beklemede ({pendingCount})</TabsTrigger>
-            <TabsTrigger value="active">Aktif ({activeCount})</TabsTrigger>
-            <TabsTrigger value="completed">Tamamlanan</TabsTrigger>
-            <TabsTrigger value="applications">Başvurular ({caseApplications.length})</TabsTrigger>
-          </TabsList>
-
-          {/* Appointments List */}
-          {["all", "pending", "active", "completed", "cancelled"].map(tab => (
-            <TabsContent key={tab} value={tab} className="space-y-3">
-              <AppointmentsList 
-                appointments={getFilteredAppointments()} 
-                onAction={handleAction}
-                getDateLabel={getDateLabel}
-              />
-            </TabsContent>
-          ))}
-
-          {/* Case Applications */}
-          <TabsContent value="applications" className="space-y-3">
-            {caseApplications.length === 0 ? (
-              <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-                <CardContent className="p-8 text-center">
-                  <Briefcase className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Henüz başvuru yok</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Dava ilanlarına göz atarak yeni müvekkiller bulabilirsiniz.
-                  </p>
-                  <Button onClick={() => navigate("/dava-ilanlari")}>
-                    Dava İlanlarına Git
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : (
-              caseApplications.map((app) => (
-                <Card key={app.id} className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-all">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <CardTitle className="text-lg">{app.case_listing?.title}</CardTitle>
-                        <CardDescription className="flex items-center gap-2 mt-1">
-                          <User className="w-4 h-4" />
-                          {app.case_listing?.client?.name}
-                          {(app as any).__isDemo && (
-                            <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>
-                          )}
-                        </CardDescription>
-                      </div>
-                      <Badge variant={app.status === "accepted" ? "default" : app.status === "rejected" ? "destructive" : "secondary"}>
-                        {app.status === "accepted" ? "Kabul Edildi" : app.status === "rejected" ? "Reddedildi" : "Beklemede"}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                      {app.case_listing?.description}
-                    </p>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Briefcase className="w-4 h-4" />
-                        {app.case_listing?.specialization}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
-                        {formatDistanceToNow(new Date(app.created_at), { addSuffix: true, locale: tr })}
-                      </span>
-                      <span className="font-medium text-primary">
-                        {app.case_listing?.budget?.toLocaleString("tr-TR")} TL
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </TabsContent>
-        </Tabs>
-      </main>
-
-      <Footer />
-
+  const modals = (
+    <>
       {/* Action Confirmation Modal */}
       <Dialog open={showActionModal} onOpenChange={setShowActionModal}>
         <DialogContent>
@@ -648,7 +498,6 @@ const LawyerMyCases = () => {
               }
             </DialogDescription>
           </DialogHeader>
-          
           <div className="py-4">
             <Textarea
               placeholder={currentAction?.action === "accept" ? "Not ekleyin (opsiyonel)" : "Ret sebebini belirtin"}
@@ -657,11 +506,8 @@ const LawyerMyCases = () => {
               rows={3}
             />
           </div>
-          
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowActionModal(false)} disabled={actionLoading}>
-              İptal
-            </Button>
+            <Button variant="outline" onClick={() => setShowActionModal(false)} disabled={actionLoading}>İptal</Button>
             <Button 
               variant={currentAction?.action === "accept" ? "default" : "destructive"}
               onClick={confirmAction}
@@ -677,10 +523,7 @@ const LawyerMyCases = () => {
       {paymentPlanAppointment && lawyerId && (
         <LawyerPaymentPlanForm
           isOpen={showPaymentPlanModal}
-          onClose={() => {
-            setShowPaymentPlanModal(false);
-            setPaymentPlanAppointment(null);
-          }}
+          onClose={() => { setShowPaymentPlanModal(false); setPaymentPlanAppointment(null); }}
           appointment={paymentPlanAppointment}
           lawyerId={lawyerId}
           onPlanCreated={() => {
@@ -699,9 +542,7 @@ const LawyerMyCases = () => {
               <FileText className="h-5 w-5 text-primary" />
               Zorunlu Belge Yükleme
             </DialogTitle>
-            <DialogDescription>
-              Randevu için gerekli UYAP belgelerini yükleyin
-            </DialogDescription>
+            <DialogDescription>Randevu için gerekli UYAP belgelerini yükleyin</DialogDescription>
           </DialogHeader>
           <ScrollArea className="max-h-[65vh]">
             {documentAppointmentId && lawyerId && (
@@ -728,9 +569,7 @@ const LawyerMyCases = () => {
               <Eye className="h-5 w-5 text-primary" />
               Randevu Detayları
             </DialogTitle>
-            <DialogDescription>
-              Randevu ve müvekkil bilgilerini görüntüleyin
-            </DialogDescription>
+            <DialogDescription>Randevu ve müvekkil bilgilerini görüntüleyin</DialogDescription>
           </DialogHeader>
           {detailAppointment && (
             <div className="space-y-4 py-4">
@@ -746,7 +585,6 @@ const LawyerMyCases = () => {
                   )}
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-3 rounded-lg bg-muted/50">
                   <p className="text-xs text-muted-foreground mb-1">Tarih</p>
@@ -779,51 +617,33 @@ const LawyerMyCases = () => {
                   </p>
                 </div>
               </div>
-
               {detailAppointment.meet_link && (
-                <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
                   <p className="text-xs text-muted-foreground mb-2">Görüşme Linki</p>
                   <div className="flex items-center gap-2">
-                    <input 
-                      type="text" 
-                      value={detailAppointment.meet_link} 
-                      readOnly 
-                      className="flex-1 bg-transparent text-sm truncate"
-                    />
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        navigator.clipboard.writeText(detailAppointment.meet_link || "");
-                        toast({ title: "Kopyalandı", description: "Link panoya kopyalandı" });
-                      }}
-                    >
+                    <input type="text" value={detailAppointment.meet_link} readOnly className="flex-1 bg-transparent text-sm truncate" />
+                    <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(detailAppointment.meet_link || ""); toast({ title: "Kopyalandı", description: "Link panoya kopyalandı" }); }}>
                       <Copy className="w-4 h-4" />
                     </Button>
                     <Button size="sm" asChild>
                       <a href={detailAppointment.meet_link} target="_blank" rel="noopener noreferrer">
-                        <Video className="w-4 h-4 mr-1" />
-                        Katıl
+                        <Video className="w-4 h-4 mr-1" />Katıl
                       </a>
                     </Button>
                   </div>
                 </div>
               )}
-
               {detailAppointment.notes && (
                 <div className="p-3 rounded-lg bg-muted/50">
                   <p className="text-xs text-muted-foreground mb-1">Notlar</p>
                   <p className="text-sm">{detailAppointment.notes}</p>
                 </div>
               )}
-
               <div className="flex items-center justify-between pt-2">
-                <Badge className={WORKFLOW_STATUS_MAP[detailAppointment.workflow_status || ""]?.color || "bg-gray-500/20 text-gray-400"}>
+                <Badge className={WORKFLOW_STATUS_MAP[detailAppointment.workflow_status || ""]?.color || "bg-muted/20 text-muted-foreground"}>
                   {WORKFLOW_STATUS_MAP[detailAppointment.workflow_status || ""]?.label || detailAppointment.workflow_status}
                 </Badge>
-                <Button variant="outline" onClick={() => setShowDetailModal(false)}>
-                  Kapat
-                </Button>
+                <Button variant="outline" onClick={() => setShowDetailModal(false)}>Kapat</Button>
               </div>
             </div>
           )}
@@ -834,19 +654,194 @@ const LawyerMyCases = () => {
       {negotiationData && lawyerId && (
         <PaymentPlanNegotiation
           isOpen={showNegotiationModal}
-          onClose={() => {
-            setShowNegotiationModal(false);
-            setNegotiationData(null);
-          }}
+          onClose={() => { setShowNegotiationModal(false); setNegotiationData(null); }}
           appointmentId={negotiationData.appointmentId}
           paymentPlanId={negotiationData.paymentPlanId}
           userType="lawyer"
           otherPartyName={negotiationData.clientName}
-          onStatusChange={() => {
-            fetchAppointments(lawyerId);
-          }}
+          onStatusChange={() => { fetchAppointments(lawyerId); }}
         />
       )}
+    </>
+  );
+
+  const coreContent = (
+    <div data-tour="lawyer-cases-welcome" className="space-y-6">
+      {/* Header — only in standalone mode */}
+      {!embedded && (
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-foreground mb-2">Davalarım</h1>
+          <p className="text-muted-foreground">
+            Tüm randevularınızı, dava başvurularınızı ve iş akışlarınızı buradan takip edebilirsiniz.
+          </p>
+          <button
+            onClick={toggleTestMode}
+            className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+              isTestMode
+                ? "bg-primary/10 text-primary border-primary/30"
+                : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+            {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+          </button>
+        </div>
+      )}
+
+      {/* Summary Cards */}
+      <div data-tour="lawyer-cases-stats" className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary/20">
+                <Briefcase className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{appointments.length}</p>
+                <p className="text-xs text-muted-foreground">Toplam Randevu</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-amber-500/20">
+                <Clock className="w-5 h-5 text-amber-500" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{pendingCount}</p>
+                <p className="text-xs text-muted-foreground">Beklemede</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-green-500/20">
+                <CheckCircle className="w-5 h-5 text-green-500" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{activeCount}</p>
+                <p className="text-xs text-muted-foreground">Aktif Dava</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-destructive/20">
+                <AlertTriangle className="w-5 h-5 text-destructive" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{urgentCount}</p>
+                <p className="text-xs text-muted-foreground">Aksiyon Gerekli</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabs */}
+      <Tabs data-tour="lawyer-cases-tabs" value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="all">Tümü ({appointments.length})</TabsTrigger>
+          <TabsTrigger value="pending">Beklemede ({pendingCount})</TabsTrigger>
+          <TabsTrigger value="active">Aktif ({activeCount})</TabsTrigger>
+          <TabsTrigger value="completed">Tamamlanan</TabsTrigger>
+          <TabsTrigger value="applications">Başvurular ({caseApplications.length})</TabsTrigger>
+        </TabsList>
+
+        {["all", "pending", "active", "completed", "cancelled"].map(tab => (
+          <TabsContent key={tab} value={tab} className="space-y-3">
+            <AppointmentsList 
+              appointments={getFilteredAppointments()} 
+              onAction={handleAction}
+              getDateLabel={getDateLabel}
+            />
+          </TabsContent>
+        ))}
+
+        <TabsContent value="applications" className="space-y-3">
+          {caseApplications.length === 0 ? (
+            <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+              <CardContent className="p-8 text-center">
+                <Briefcase className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold mb-2">Henüz başvuru yok</h3>
+                <p className="text-muted-foreground mb-4">
+                  Dava ilanlarına göz atarak yeni müvekkiller bulabilirsiniz.
+                </p>
+                <Button onClick={() => navigate("/dava-ilanlari")}>
+                  Dava İlanlarına Git
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            caseApplications.map((app) => (
+              <Card key={app.id} className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-all">
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <CardTitle className="text-lg">{app.case_listing?.title}</CardTitle>
+                      <CardDescription className="flex items-center gap-2 mt-1">
+                        <User className="w-4 h-4" />
+                        {app.case_listing?.client?.name}
+                        {(app as any).__isDemo && (
+                          <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>
+                        )}
+                      </CardDescription>
+                    </div>
+                    <Badge variant={app.status === "accepted" ? "default" : app.status === "rejected" ? "destructive" : "secondary"}>
+                      {app.status === "accepted" ? "Kabul Edildi" : app.status === "rejected" ? "Reddedildi" : "Beklemede"}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                    {app.case_listing?.description}
+                  </p>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <Briefcase className="w-4 h-4" />
+                      {app.case_listing?.specialization}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-4 h-4" />
+                      {formatDistanceToNow(new Date(app.created_at), { addSuffix: true, locale: tr })}
+                    </span>
+                    <span className="font-medium text-primary">
+                      {app.case_listing?.budget?.toLocaleString("tr-TR")} TL
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <>
+        {coreContent}
+        {modals}
+      </>
+    );
+  }
+
+  return (
+    <MeshGradientBackground>
+      <PageTour pageKey="lawyerMyCases" />
+      <LegalNavbar showUserProfile={!!user} />
+      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
+        {coreContent}
+      </main>
+      <Footer />
+      {modals}
     </MeshGradientBackground>
   );
 };

@@ -62,6 +62,7 @@ import { DemoNotice } from "@/components/DemoNotice";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
+const LawyerMyCasesEmbedded = lazy(() => import("@/pages/LawyerMyCases"));
 const LegalResearch = lazy(() => import("@/pages/LegalResearch"));
 const DocumentGenerator = lazy(() => import("@/pages/DocumentGenerator"));
 const TranscriptVerification = lazy(() => import("@/pages/TranscriptVerification"));
@@ -605,7 +606,9 @@ const { user, loading } = useAuth();
                 onValueChange={(val) => setActiveTab(val)}
               >
                 <SectionTabPanel value="cases-hub">
-                  <LawyerAppointmentsManager />
+                  <Suspense fallback={<EmbeddedLoader />}>
+                    <LawyerMyCasesEmbedded embedded embeddedLawyerId={lawyerData?.id} />
+                  </Suspense>
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-clients">
                   {selectedClientId ? (

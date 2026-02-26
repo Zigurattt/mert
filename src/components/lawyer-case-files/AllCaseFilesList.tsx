@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
+import { useTestMode } from "@/contexts/TestModeContext";
+import { generateDemoAllCaseFiles } from "@/utils/demoDataGenerator";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -75,9 +77,16 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [caseTypeFilter, setCaseTypeFilter] = useState<string>("all");
 
+  const { isTestMode } = useTestMode();
+
   useEffect(() => {
+    if (isTestMode) {
+      setCaseFiles(generateDemoAllCaseFiles() as any);
+      setLoading(false);
+      return;
+    }
     fetchAllCaseFiles();
-  }, [lawyerId]);
+  }, [lawyerId, isTestMode]);
 
   const fetchAllCaseFiles = async () => {
     setLoading(true);
