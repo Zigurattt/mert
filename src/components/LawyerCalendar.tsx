@@ -6,6 +6,12 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { EventManager, Event } from '@/components/ui/event-manager';
+import { useTestMode } from '@/contexts/TestModeContext';
+import { generateDemoMeetingsForPanel } from '@/utils/demoDataGenerator';
+
+interface LawyerCalendarProps {
+  isDemo?: boolean;
+}
 
 interface Appointment {
   id: string;
@@ -44,7 +50,7 @@ const eventColors = [
 const eventCategories = ["Randevu", "Müsaitlik", "Duruşma", "Toplantı", "Danışmanlık", "Mahkeme", "Belge", "Diğer"];
 const eventTags = ["Önemli", "Acil", "İş", "Kişisel", "Müvekkil", "Mahkeme"];
 
-const LawyerCalendar: React.FC = () => {
+const LawyerCalendar: React.FC<LawyerCalendarProps> = ({ isDemo }) => {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(false);
   
@@ -70,6 +76,65 @@ const LawyerCalendar: React.FC = () => {
   };
 
   const fetchCalendarData = useCallback(async () => {
+    // Demo mode: generate fake calendar events from meetings/appointments
+    if (isDemo) {
+      const demoData = generateDemoMeetingsForPanel("lawyer");
+      const demoEvents: Event[] = [];
+      demoData.meetings.forEach((m: any, i: number) => {
+        const start = new Date(m.start_at);
+        const end = new Date(start.getTime() + 60 * 60000);
+        demoEvents.push({
+          id: m.id,
+          title: `Görüşme - ${m.other_name || 'Müvekkil'} (Demo)`,
+          description: m.meeting_type === 'danismanlik' ? 'Danışmanlık Görüşmesi' : 'Dava Görüşmesi',
+          startTime: start,
+          endTime: end,
+          color: m.status === 'active' ? 'blue' : 'purple',
+          category: 'Randevu',
+          tags: ['Görüntülü', m.status === 'active' ? 'Aktif' : 'Planlı'],
+        });
+      });
+      demoData.appointments.forEach((a: any, i: number) => {
+        const [h, min] = a.start_time.split(':').map(Number);
+        const start = new Date(a.appointment_date);
+        start.setHours(h, min, 0, 0);
+        const end = new Date(start.getTime() + 60 * 60000);
+        demoEvents.push({
+          id: `wf-${a.id}`,
+          title: `Randevu - ${a.other_name || 'Müvekkil'} (Demo)`,
+          description: a.consultation_type === 'online' ? 'Online Danışmanlık' : 'Ofis Danışmanlığı',
+          startTime: start,
+          endTime: end,
+          color: 'orange',
+          category: 'Randevu',
+          tags: ['Bekliyor'],
+        });
+      });
+      // Add some availability slots
+      for (let d = 1; d <= 5; d++) {
+        const slotDate = new Date(Date.now() + d * 86400000);
+        if (slotDate.getDay() === 0 || slotDate.getDay() === 6) continue;
+        [{ h: 9, label: '09:00-12:00' }, { h: 14, label: '14:00-18:00' }].forEach((slot, si) => {
+          const s = new Date(slotDate);
+          s.setHours(slot.h, 0, 0, 0);
+          const e = new Date(slotDate);
+          e.setHours(slot.h + 3, 0, 0, 0);
+          demoEvents.push({
+            id: `avail-demo-${d}-${si}`,
+            title: `Müsait (Demo)`,
+            description: slot.label,
+            startTime: s,
+            endTime: e,
+            color: 'green',
+            category: 'Müsaitlik',
+            tags: ['Müsait'],
+          });
+        });
+      }
+      setEvents(demoEvents);
+      return;
+    }
+
     const lawyerId = await getCurrentLawyer();
     if (!lawyerId) return;
 
@@ -168,7 +233,7 @@ const LawyerCalendar: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [user, toast]);
+  }, [user, toast, isDemo]);
 
   const handleEventCreate = async (event: Omit<Event, "id">) => {
     // For custom events, just add to local state
@@ -206,17 +271,17 @@ const LawyerCalendar: React.FC = () => {
     fetchCalendarData();
   }, [fetchCalendarData]);
 
-  // Realtime: appointments and availability changes
+  // Realtime: appointments and availability changes (disabled in demo)
   useCaseRealtime({
     table: "appointments",
     onChange: fetchCalendarData,
-    enabled: !!user,
+    enabled: !!user && !isDemo,
   });
 
   useCaseRealtime({
     table: "lawyer_availability",
     onChange: fetchCalendarData,
-    enabled: !!user,
+    enabled: !!user && !isDemo,
   });
 
   if (loading) {

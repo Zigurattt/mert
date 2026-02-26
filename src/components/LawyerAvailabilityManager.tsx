@@ -29,7 +29,7 @@ interface LawyerStatus {
   status: string;
 }
 
-export const LawyerAvailabilityManager = () => {
+export const LawyerAvailabilityManager = ({ isDemo }: { isDemo?: boolean } = {}) => {
   const { user } = useAuth();
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [availabilityData, setAvailabilityData] = useState<{ [key: string]: TimeSlot[] }>({});
@@ -56,11 +56,22 @@ export const LawyerAvailabilityManager = () => {
   const dayLabels = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
 
   useEffect(() => {
+    if (isDemo) {
+      const dateStr = selectedDate ? format(selectedDate, "yyyy-MM-dd") : format(new Date(), "yyyy-MM-dd");
+      setAvailabilityData({
+        [dateStr]: [
+          { id: "demo-slot-1", start_time: "09:00", end_time: "12:00", is_available: true },
+          { id: "demo-slot-2", start_time: "14:00", end_time: "18:00", is_available: true },
+        ],
+      });
+      setLawyerStatus({ is_active: true, status: "available" });
+      return;
+    }
     getCurrentLawyer();
-  }, [user]);
+  }, [user, isDemo, selectedDate]);
 
   useEffect(() => {
-    if (selectedDate && lawyerId) {
+    if (!isDemo && selectedDate && lawyerId) {
       fetchAvailability();
     }
   }, [selectedDate, lawyerId]);

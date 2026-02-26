@@ -56,6 +56,7 @@ import { Navigate } from "react-router-dom";
 import { DashboardTour } from "@/components/DashboardTour";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { TestModeProvider, useTestMode, MOCK_LAWYER_APPOINTMENTS } from "@/contexts/TestModeContext";
+import { generateDemoMeetingsForPanel } from "@/utils/demoDataGenerator";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import LawyerDemoPreview from "@/components/LawyerDemoPreview";
 import { DemoNotice } from "@/components/DemoNotice";
@@ -516,7 +517,9 @@ const { user, loading } = useAuth();
           )}
 
           {/* ===== RANDEVULAR HUB ===== */}
-          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (
+          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (() => {
+            const demoMeetData = isTestMode ? generateDemoMeetingsForPanel("lawyer") : null;
+            return (
             <div className="mt-3 md:mt-6">
               <SectionTabs
                 items={[
@@ -529,26 +532,28 @@ const { user, loading } = useAuth();
                 onValueChange={(val) => setActiveTab(val)}
               >
                 <SectionTabPanel value="appointments-hub">
-                  {lawyerData?.id && (
-                    <MeetingsPanel
-                      userRole="lawyer"
-                      userId={lawyerData.id}
-                      displayName={lawyerData?.name || "Avukat"}
-                    />
-                  )}
+                  <MeetingsPanel
+                    userRole="lawyer"
+                    userId={isTestMode ? "demo-lawyer-1" : (lawyerData?.id || "")}
+                    displayName={isTestMode ? "Demo Avukat" : (lawyerData?.name || "Avukat")}
+                    isDemo={isTestMode}
+                    demoMeetings={demoMeetData?.meetings}
+                    demoAppointments={demoMeetData?.appointments}
+                  />
                 </SectionTabPanel>
                 <SectionTabPanel value="appointments-hub-calendar">
-                  <LawyerCalendar />
+                  <LawyerCalendar isDemo={isTestMode} />
                 </SectionTabPanel>
                 <SectionTabPanel value="appointments-hub-gcal">
                   <GoogleCalendarIntegration />
                 </SectionTabPanel>
                 <SectionTabPanel value="appointments-hub-availability">
-                  <LawyerAvailabilityManager />
+                  <LawyerAvailabilityManager isDemo={isTestMode} />
                 </SectionTabPanel>
               </SectionTabs>
             </div>
-          )}
+            );
+          })()}
 
           {activeTab === "availability" && (
             <div className="mt-3 md:mt-6"><LawyerAvailabilityManager /></div>
