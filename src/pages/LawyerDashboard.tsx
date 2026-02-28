@@ -13,8 +13,6 @@ import {
   Settings,
   Plus,
   Clock,
-  CheckCircle,
-  XCircle,
   FileText,
   Scale,
   FolderOpen,
@@ -45,6 +43,7 @@ import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { HelpCenter } from "@/components/HelpCenter";
 
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
+import { LawyerDashboardOverview } from "@/components/LawyerDashboardOverview";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
 import MediationModule from "@/components/legal-tools/MediationModule";
@@ -350,163 +349,16 @@ const { user, loading } = useAuth();
           );
         })()}
 
-        {/* Quick Stats - only on overview */}
-        {activeTab === "overview" && (
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 md:gap-4 mb-4 md:mb-8" data-tour="lawyer-stats">
-          <Card>
-            <CardContent className="p-2 sm:p-3 md:p-4">
-              <div className="flex items-center gap-2 text-left">
-                <Calendar className="w-4 h-4 text-primary flex-shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Randevu</p>
-                  <p className="text-base sm:text-lg md:text-xl font-bold">{displayStats.totalAppointments}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-2 sm:p-3 md:p-4">
-              <div className="flex items-center gap-2 text-left">
-                <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Tamamlanan</p>
-                  <p className="text-base sm:text-lg md:text-xl font-bold">{displayStats.completedAppointments}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-2 sm:p-3 md:p-4">
-              <div className="flex items-center gap-2 text-left">
-                <Clock className="w-4 h-4 text-yellow-500 flex-shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Bekleyen</p>
-                  <p className="text-base sm:text-lg md:text-xl font-bold">{displayStats.pendingAppointments}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-2 sm:p-3 md:p-4">
-              <div className="flex items-center gap-2 text-left">
-                <CreditCard className="w-4 h-4 text-primary flex-shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Kazanç</p>
-                  <p className="text-sm sm:text-lg md:text-xl font-bold truncate">{displayStats.monthlyEarnings.toLocaleString('tr-TR')}₺</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        )}
-
         {/* Tab Content */}
         <div>
           {activeTab === "overview" && (
-            <div className="mt-3 md:mt-6 space-y-3 md:space-y-6">
-            <div data-tour="lawyer-profile-completion">
-              <LawyerProfileCompletion lawyerData={lawyerData} servicesCount={servicesCount} />
-            </div>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-6">
-              <Card>
-                <CardHeader className="p-3 sm:p-4 md:p-6">
-                  <CardTitle className="text-base sm:text-lg font-semibold">Yeni Talepler</CardTitle>
-                  <CardDescription className="text-xs sm:text-sm">En son 3 danışmanlık talebi</CardDescription>
-                </CardHeader>
-                <CardContent className="p-3 sm:p-4 md:p-6 pt-0 space-y-2 md:space-y-3">
-                  {["Ticaret Hukuku|İzmir", "İş Hukuku|Ankara", "Ceza Hukuku|İstanbul"].map((item, i) => {
-                    const [title, city] = item.split("|");
-                    return (
-                      <div key={i} className="flex items-center justify-between p-2 sm:p-3 border rounded-lg">
-                        <div className="min-w-0 flex-1 mr-2">
-                          <p className="font-medium text-foreground text-xs sm:text-sm truncate">{title}</p>
-                          <p className="text-[10px] sm:text-xs text-muted-foreground">{city}</p>
-                        </div>
-                        <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white text-[10px] sm:text-xs px-2 sm:px-3 h-7 sm:h-8 shrink-0">
-                          Görüntüle
-                        </Button>
-                      </div>
-                    );
-                  })}
-                  <div className="pt-2 border-t">
-                    <Button variant="ghost" className="w-full text-primary hover:text-primary/90 text-xs sm:text-sm h-8">
-                      Tüm Talepleri Gör →
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="p-3 sm:p-4 md:p-6">
-                  <CardTitle className="text-base sm:text-lg font-semibold">Aylık Performans</CardTitle>
-                  <CardDescription className="text-xs sm:text-sm">Finansal performansınız</CardDescription>
-                </CardHeader>
-                <CardContent className="p-3 sm:p-4 md:p-6 pt-0">
-                  <div className="mb-3 md:mb-6 text-center md:text-left">
-                    <p className="text-[10px] sm:text-xs text-muted-foreground mb-1">Brüt Gelir</p>
-                    <p className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground">{displayStats.monthlyEarnings.toLocaleString('tr-TR')} ₺</p>
-                    {displayStats.lastMonthEarnings > 0 ? (
-                      <p className={`text-[10px] sm:text-xs flex items-center justify-center md:justify-start mt-1 ${
-                        displayStats.monthlyEarnings >= displayStats.lastMonthEarnings ? 'text-green-600' : 'text-red-600'
-                      }`}>
-                        <span className="mr-1">{displayStats.monthlyEarnings >= displayStats.lastMonthEarnings ? '↗' : '↘'}</span>
-                        %{Math.abs(((displayStats.monthlyEarnings - displayStats.lastMonthEarnings) / displayStats.lastMonthEarnings) * 100).toFixed(0)} {displayStats.monthlyEarnings >= displayStats.lastMonthEarnings ? 'artış' : 'azalış'}
-                      </p>
-                    ) : (
-                      <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">Geçen ay verisi yok</p>
-                    )}
-                  </div>
-                  
-                  <div className="grid grid-cols-3 gap-1 sm:gap-2 md:gap-4">
-                    <div className="text-center p-1.5 sm:p-2 md:p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
-                      <div className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 bg-blue-500 rounded-lg mx-auto mb-1 flex items-center justify-center">
-                        <Briefcase className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 text-white" />
-                      </div>
-                      <p className="text-[8px] sm:text-[10px] md:text-xs text-muted-foreground">Tamamlanan</p>
-                      <p className="text-sm sm:text-base md:text-xl font-bold">{displayStats.completedAppointments}</p>
-                    </div>
-                    <div className="text-center p-1.5 sm:p-2 md:p-4 bg-red-50 dark:bg-red-950/20 rounded-lg">
-                      <div className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 bg-red-500 rounded-lg mx-auto mb-1 flex items-center justify-center">
-                        <CreditCard className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 text-white" />
-                      </div>
-                      <p className="text-[8px] sm:text-[10px] md:text-xs text-muted-foreground">Kesinti</p>
-                      <p className="text-xs sm:text-sm md:text-xl font-bold">{displayStats.platformFee.toLocaleString('tr-TR')}₺</p>
-                    </div>
-                    <div className="text-center p-1.5 sm:p-2 md:p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
-                      <div className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 bg-green-500 rounded-lg mx-auto mb-1 flex items-center justify-center">
-                        <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 text-white" />
-                      </div>
-                      <p className="text-[8px] sm:text-[10px] md:text-xs text-muted-foreground">Net</p>
-                      <p className="text-xs sm:text-sm md:text-xl font-bold">{displayStats.netEarnings.toLocaleString('tr-TR')}₺</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-6 mt-3 md:mt-6">
-              <QuickActions onTabChange={setActiveTab} activeTab={activeTab} />
-              <Card>
-                <CardHeader className="p-3 sm:p-4 md:p-6">
-                  <CardTitle className="text-base sm:text-lg font-semibold">Talep İstatistikleri</CardTitle>
-                  <CardDescription className="text-xs sm:text-sm">Bu ay gelen taleplerin dağılımı</CardDescription>
-                </CardHeader>
-                <CardContent className="p-3 sm:p-4 md:p-6 pt-0">
-                  <div className="space-y-3">
-                    <div className="flex items-end justify-around h-24 sm:h-32 md:h-40 px-1">
-                      {[{l:"Aile",h:30,n:7},{l:"Ticaret",h:50,n:14},{l:"Ceza",h:25,n:7},{l:"İş",h:65,n:21},{l:"Miras",h:18,n:5}].map((b,i)=>(
-                        <div key={i} className="flex flex-col items-center">
-                          <div className="bg-foreground/80 rounded-t-md mb-1" style={{height:`${b.h}px`,width:'16px'}}></div>
-                          <span className="text-[8px] sm:text-[10px] text-muted-foreground">{b.l}</span>
-                          <span className="text-[8px] sm:text-[10px] font-medium">{b.n}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            <div className="mt-3 md:mt-6" data-tour="lawyer-stats">
+              <LawyerDashboardOverview
+                lawyerData={lawyerData}
+                displayStats={displayStats}
+                servicesCount={servicesCount}
+                onTabChange={setActiveTab}
+              />
             </div>
           )}
 
