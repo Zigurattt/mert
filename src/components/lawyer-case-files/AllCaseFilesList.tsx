@@ -199,14 +199,16 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
   const hasActiveFilters = searchQuery || statusFilter !== "all" || caseTypeFilter !== "all";
 
   if (selectedFileId) {
+    const demoCF = isTestMode ? caseFiles.find((f) => f.id === selectedFileId) : undefined;
     return (
       <CaseFileDetail
         caseFileId={selectedFileId}
         clientName={selectedClientName}
+        demoCaseFile={demoCF as any}
         onBack={() => {
           setSelectedFileId(null);
           setSelectedClientName("");
-          fetchAllCaseFiles();
+          if (!isTestMode) fetchAllCaseFiles();
         }}
       />
     );

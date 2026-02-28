@@ -838,6 +838,85 @@ export function generateDemoLawyerClients() {
   });
 }
 
+// ─── Demo Case File Detail (steps + documents) ───────────────────
+
+const DEMO_STEP_SETS = [
+  [
+    { title: "Dava Dilekçesi Hazırlanması", description: "Dava dilekçesinin hazırlanması ve kontrol edilmesi", required_documents: ["Nüfus cüzdanı fotokopisi", "Vekaletname"] },
+    { title: "Delil Toplama ve Dosyalama", description: "Davayla ilgili belge ve delillerin toplanması", required_documents: ["Banka dekontları", "Yazışma kayıtları"] },
+    { title: "Mahkemeye Başvuru", description: "Dilekçenin mahkemeye sunulması", required_documents: ["Harç makbuzu", "Dava dilekçesi"] },
+    { title: "Duruşma Hazırlığı", description: "İlk duruşma için hazırlık yapılması", required_documents: ["Tanık listesi", "Belge listesi"] },
+    { title: "Duruşma", description: "Mahkeme duruşmasına katılım", required_documents: [] },
+    { title: "Karar Bekleme", description: "Mahkeme kararının beklenmesi", required_documents: [] },
+  ],
+  [
+    { title: "Müvekkil Görüşmesi", description: "Davanın detaylarının müvekkille konuşulması", required_documents: ["Kimlik fotokopisi"] },
+    { title: "Arabuluculuk Başvurusu", description: "Zorunlu arabuluculuk sürecinin başlatılması", required_documents: ["Arabuluculuk başvuru formu"] },
+    { title: "Arabuluculuk Görüşmeleri", description: "Taraflar arasında uzlaşı sağlanması", required_documents: [] },
+    { title: "Anlaşma Tutanağı", description: "Uzlaşı sağlanırsa tutanak hazırlanması", required_documents: ["İmzalı tutanak"] },
+    { title: "Dava Dosyasının Kapatılması", description: "Tüm belgelerin arşivlenmesi", required_documents: [] },
+  ],
+  [
+    { title: "Belge Temini", description: "Gerekli tüm resmi belgelerin alınması", required_documents: ["Tapu senedi", "İmar durumu belgesi"] },
+    { title: "Hukuki İnceleme", description: "Belgelerin hukuki açıdan incelenmesi", required_documents: [] },
+    { title: "İtiraz Dilekçesi", description: "Gerekiyorsa itiraz dilekçesinin hazırlanması", required_documents: ["İtiraz gerekçeleri"] },
+    { title: "Mahkeme Süreci", description: "Yargılama sürecinin takibi", required_documents: [] },
+    { title: "Karar Tebligatı", description: "Kararın alınması ve tebligatın yapılması", required_documents: [] },
+    { title: "İnfaz Aşaması", description: "Kararın uygulanması", required_documents: [] },
+    { title: "Dosya Kapanışı", description: "Dosyanın kapatılması ve arşivlenmesi", required_documents: [] },
+  ],
+];
+
+const DEMO_DOCS = [
+  "Vekaletname.pdf", "Nüfus_Cüzdanı_Fotokopisi.pdf", "Tapu_Senedi.pdf",
+  "Banka_Dekontu.pdf", "Tanık_Beyanı.docx", "İtiraz_Dilekçesi.pdf",
+  "Mahkeme_Celbi.pdf", "Bilirkişi_Raporu.pdf", "Harç_Makbuzu.pdf",
+];
+
+export function generateDemoCaseFileDetail(caseFileId: string, caseFile: {
+  title: string; case_type: string; lawyer_role: string; progress_percentage: number;
+  status: string; file_number: string | null; general_notes?: string;
+}) {
+  const stepSet = DEMO_STEP_SETS[parseInt(caseFileId.replace("demo-all-cf-", ""), 10) % DEMO_STEP_SETS.length] || DEMO_STEP_SETS[0];
+  const completedCount = Math.round((caseFile.progress_percentage / 100) * stepSet.length);
+
+  const steps = stepSet.map((s, idx) => ({
+    id: `${caseFileId}-step-${idx + 1}`,
+    case_file_id: caseFileId,
+    step_order: idx + 1,
+    title: s.title,
+    description: s.description,
+    required_documents: s.required_documents,
+    is_completed: idx < completedCount,
+    completed_at: idx < completedCount ? new Date(Date.now() - (completedCount - idx) * 5 * 86400000).toISOString() : null,
+    is_manual: false,
+    is_optional: false,
+    lawyer_notes: idx < completedCount ? (Math.random() > 0.6 ? "Tamamlandı, belgeler dosyaya eklendi." : null) : null,
+    created_at: new Date(Date.now() - 60 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  }));
+
+  const documents = steps
+    .filter((s) => s.is_completed)
+    .flatMap((s, sIdx) =>
+      s.required_documents && s.required_documents.length > 0
+        ? s.required_documents.slice(0, 1).map((_, dIdx) => ({
+            id: `${caseFileId}-doc-${sIdx}-${dIdx}`,
+            case_file_id: caseFileId,
+            step_id: s.id,
+            file_name: pick(DEMO_DOCS),
+            file_path: `demo/${caseFileId}/${pick(DEMO_DOCS)}`,
+            file_size: randInt(50000, 2000000),
+            document_label: s.title,
+            uploaded_at: s.completed_at || new Date().toISOString(),
+            mime_type: "application/pdf",
+          }))
+        : []
+    );
+
+  return { steps, documents };
+}
+
 // ─── Demo Case Files for AllCaseFilesList ────────────────────────
 const _ALL_FILE_STATUSES = ["active", "active", "active", "closed", "archived"] as const;
 const _LAWYER_ROLES = ["davacı_vekili", "davalı_vekili", "mediator", "reconciler"];
