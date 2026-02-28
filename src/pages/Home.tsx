@@ -2,6 +2,9 @@ import SearchForm from "@/components/SearchForm";
 import { AnimatedHero } from "@/components/ui/animated-hero";
 import PricingSection from "@/components/PricingSection";
 import BlogSection from "@/components/BlogSection";
+import AboutSection from "@/components/AboutSection";
+import CaseListingHero from "@/components/CaseListingHero";
+import { HowItWorks } from "@/components/ui/how-it-works";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -84,6 +87,21 @@ const Home = () => {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* About Section */}
+        <section className="relative">
+          <AboutSection />
+        </section>
+
+        {/* How It Works Section */}
+        <section className="relative">
+          <HowItWorks />
+        </section>
+
+        {/* Case Listing Hero */}
+        <section className="relative">
+          <CaseListingHero />
         </section>
 
         {/* Pricing Section */}
