@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useTestMode } from "@/contexts/TestModeContext";
+import { generateDemoCaseFileDetail } from "@/utils/demoDataGenerator";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -72,13 +74,18 @@ interface CaseFileDetailProps {
   caseFileId: string;
   clientName: string;
   onBack: () => void;
+  demoCaseFile?: CaseFile | null;
 }
 
 export const CaseFileDetail = ({
   caseFileId,
   clientName,
   onBack,
+  demoCaseFile,
 }: CaseFileDetailProps) => {
+  const { isTestMode } = useTestMode();
+  const isDemo = isTestMode || caseFileId.startsWith("demo-");
+
   const [caseFile, setCaseFile] = useState<CaseFile | null>(null);
   const [steps, setSteps] = useState<Step[]>([]);
   const [documents, setDocuments] = useState<StepDocument[]>([]);
@@ -88,13 +95,50 @@ export const CaseFileDetail = ({
   const [showAddStep, setShowAddStep] = useState(false);
 
   useEffect(() => {
-    fetchData();
-  }, [caseFileId]);
+    if (isDemo) {
+      loadDemoData();
+    } else {
+      fetchData();
+    }
+  }, [caseFileId, isDemo]);
+
+  const loadDemoData = () => {
+    setLoading(true);
+    // Use passed demoCaseFile or create a placeholder
+    const demoFileMeta: CaseFile = demoCaseFile || {
+      id: caseFileId,
+      title: "Demo Dava Dosyası",
+      file_number: `2025/001`,
+      description: "Bu bir demo dosyasıdır.",
+      lawyer_role: "davacı_vekili",
+      case_type: "civil",
+      case_subtype: null,
+      status: "active",
+      progress_percentage: 60,
+      general_notes: "Demo modu notları burada görünür.",
+      created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    setCaseFile(demoFileMeta);
+    setGeneralNotes(demoFileMeta.general_notes || "");
+
+    const { steps: demoSteps, documents: demoDocs } = generateDemoCaseFileDetail(caseFileId, {
+      title: demoFileMeta.title,
+      case_type: demoFileMeta.case_type,
+      lawyer_role: demoFileMeta.lawyer_role,
+      progress_percentage: demoFileMeta.progress_percentage,
+      status: demoFileMeta.status,
+      file_number: demoFileMeta.file_number,
+      general_notes: demoFileMeta.general_notes || undefined,
+    });
+    setSteps(demoSteps as any);
+    setDocuments(demoDocs as any);
+    setLoading(false);
+  };
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Dosya bilgisi
       const { data: fileData, error: fileError } = await supabase
         .from("lawyer_case_files")
         .select("*")
@@ -105,7 +149,6 @@ export const CaseFileDetail = ({
       setCaseFile(fileData);
       setGeneralNotes(fileData.general_notes || "");
 
-      // Adımlar
       const { data: stepsData, error: stepsError } = await supabase
         .from("case_file_steps")
         .select("*")
@@ -115,7 +158,6 @@ export const CaseFileDetail = ({
       if (stepsError) throw stepsError;
       setSteps(stepsData || []);
 
-      // Belgeler
       const { data: docsData, error: docsError } = await supabase
         .from("case_file_documents")
         .select("*")
@@ -134,6 +176,10 @@ export const CaseFileDetail = ({
   };
 
   const handleSaveGeneralNotes = async () => {
+    if (isDemo) {
+      toast.success("Demo modunda notlar kaydedildi (simülasyon)");
+      return;
+    }
     setSavingNotes(true);
     try {
       const { error } = await supabase
