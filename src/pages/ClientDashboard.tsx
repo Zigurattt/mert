@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -6,9 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Search, Calendar, Clock, MessageSquare, Briefcase, AlertTriangle,
-  CheckCircle, ArrowRight, Plus, CreditCard, FileText, Bell, User,
-  ChevronRight, Wallet, Scale, Star, CalendarDays, TrendingUp,
+  Search, Calendar, Clock, MessageSquare, AlertTriangle,
+  CheckCircle, ArrowRight, Plus, CreditCard, FileText,
+  ChevronRight, Wallet, Scale, Star, CalendarDays, User,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -22,40 +22,41 @@ import { DemoNotice } from "@/components/DemoNotice";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
 
-// ─── Demo messages ────────────────────────────────────────────────
-const DEMO_MESSAGES = [
-  { id: "1", sender: "Av. Selin Yılmaz", preview: "Duruşma tarihinizi 15 Nisan olarak belirledik.", time: "2 saat önce", unread: true },
-  { id: "2", sender: "Av. Burak Demir", preview: "Vekâletname imzaladıktan sonra bana iletiniz.", time: "Dün", unread: false },
-  { id: "3", sender: "Sistem", preview: "Randevunuz için ödeme bekleniyor.", time: "3 gün önce", unread: true },
-];
-
-// ─── Case timeline steps ──────────────────────────────────────────
-const CASE_STEPS = [
-  { label: "Başvuru Yapıldı", done: true },
-  { label: "Avukat Atandı", done: true },
-  { label: "Dava Açıldı", done: true },
-  { label: "Duruşma Tarihi Bekleniyor", done: false, active: true },
-  { label: "Karar Aşaması", done: false },
-];
-
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
   const map: Record<string, { text: string; color: string }> = {
-    pending: { text: "İnceleniyor", color: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400" },
-    confirmed: { text: "Onaylandı", color: "bg-green-500/15 text-green-700 dark:text-green-400" },
-    completed: { text: "Tamamlandı", color: "bg-primary/10 text-primary" },
-    cancelled: { text: "İptal", color: "bg-destructive/10 text-destructive" },
-    in_progress: { text: "Devam Ediyor", color: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
-    assigned: { text: "Avukat Atandı", color: "bg-green-500/15 text-green-700 dark:text-green-400" },
+    pending:    { text: "İnceleniyor",   color: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400" },
+    confirmed:  { text: "Onaylandı",     color: "bg-green-500/15 text-green-700 dark:text-green-400" },
+    completed:  { text: "Tamamlandı",    color: "bg-primary/10 text-primary" },
+    cancelled:  { text: "İptal",         color: "bg-destructive/10 text-destructive" },
+    in_progress:{ text: "Devam Ediyor",  color: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
+    assigned:   { text: "Avukat Atandı", color: "bg-green-500/15 text-green-700 dark:text-green-400" },
+    active:     { text: "Aktif",         color: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
   };
   return map[s] || { text: s, color: "bg-muted text-muted-foreground" };
 }
 
 function apptDateLabel(dateStr: string) {
   const d = new Date(dateStr);
-  if (isToday(d)) return "Bugün";
+  if (isToday(d))    return "Bugün";
   if (isTomorrow(d)) return "Yarın";
   return format(d, "d MMM", { locale: tr });
+}
+
+// ─── Case timeline steps ──────────────────────────────────────────
+const CASE_STEPS = [
+  { label: "Başvuru Yapıldı",              key: "created" },
+  { label: "Avukat Atandı",               key: "assigned" },
+  { label: "Dava Açıldı",                 key: "in_progress" },
+  { label: "Duruşma Tarihi Bekleniyor",   key: "pending_hearing" },
+  { label: "Karar Aşaması",              key: "decision" },
+];
+
+function getCaseStepIndex(status: string) {
+  if (status === "active" || status === "in_progress") return 2;
+  if (status === "assigned") return 1;
+  if (status === "completed") return 5;
+  return 0;
 }
 
 // ─── Sub-components ───────────────────────────────────────────────
@@ -73,6 +74,8 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
   );
   const main = active[0];
   const st = statusLabel(main.status);
+  const stepIdx = getCaseStepIndex(main.status);
+
   return (
     <Card className="border-primary/20 bg-card shadow-sm">
       <CardHeader className="pb-2 pt-4 px-5">
@@ -88,21 +91,37 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
       <CardContent className="px-5 pb-5">
         <h3 className="text-base font-bold text-foreground mb-1 leading-tight">{main.title || "İsimsiz Dava"}</h3>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mb-4">
-          <span className="flex items-center gap-1"><User className="w-3.5 h-3.5" />{main.lawyer_name || main.lawyers?.name || "Avukat atanmadı"}</span>
-          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatDistanceToNow(new Date(main.updated_at || main.created_at), { addSuffix: true, locale: tr })}</span>
+          <span className="flex items-center gap-1">
+            <User className="w-3.5 h-3.5" />
+            {main.lawyers?.name || main.lawyer_name || "Avukat atanmadı"}
+          </span>
+          <span className="flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5" />
+            {formatDistanceToNow(new Date(main.updated_at || main.created_at), { addSuffix: true, locale: tr })}
+          </span>
         </div>
-        {/* Case Timeline */}
+        {/* Timeline bar */}
         <div className="flex items-center gap-1 mb-4 overflow-x-auto pb-1">
-          {CASE_STEPS.map((step, i) => (
-            <div key={i} className="flex items-center gap-1 flex-shrink-0">
-              <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium whitespace-nowrap
-                ${step.done ? "bg-primary/10 text-primary" : step.active ? "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 ring-1 ring-yellow-400/50" : "bg-muted text-muted-foreground"}`}>
-                {step.done ? <CheckCircle className="w-3 h-3" /> : step.active ? <Clock className="w-3 h-3" /> : <div className="w-3 h-3 rounded-full border border-current" />}
-                <span className="hidden sm:inline">{step.label}</span>
+          {CASE_STEPS.map((step, i) => {
+            const done   = i < stepIdx;
+            const active = i === stepIdx;
+            return (
+              <div key={i} className="flex items-center gap-1 flex-shrink-0">
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium whitespace-nowrap
+                  ${done   ? "bg-primary/10 text-primary"
+                  : active ? "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 ring-1 ring-yellow-400/50"
+                           : "bg-muted text-muted-foreground"}`}>
+                  {done   ? <CheckCircle className="w-3 h-3" />
+                  : active ? <Clock className="w-3 h-3" />
+                           : <div className="w-3 h-3 rounded-full border border-current" />}
+                  <span className="hidden sm:inline">{step.label}</span>
+                </div>
+                {i < CASE_STEPS.length - 1 && (
+                  <div className={`w-3 h-px flex-shrink-0 ${done ? "bg-primary/40" : "bg-border"}`} />
+                )}
               </div>
-              {i < CASE_STEPS.length - 1 && <div className={`w-3 h-px flex-shrink-0 ${step.done ? "bg-primary/40" : "bg-border"}`} />}
-            </div>
-          ))}
+            );
+          })}
         </div>
         <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={() => navigate("/musvekkil-davalarim")}>
           Detaya Git <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -112,10 +131,16 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
   );
 };
 
-const AlertsSection = ({ appointments, navigate }: { appointments: any[]; navigate: (p: string) => void }) => {
-  const upcoming = appointments.filter(a => a.status === "confirmed" || a.status === "pending");
-  const pendingPayment = appointments.filter(a => a.payment_status === "pending");
-  const unread = DEMO_MESSAGES.filter(m => m.unread).length;
+interface AlertsSectionProps {
+  appointments: any[];
+  unreadMessages: number;
+  pendingPayments: number;
+  hasDocumentRequest: boolean;
+  navigate: (p: string) => void;
+}
+
+const AlertsSection = ({ appointments, unreadMessages, pendingPayments, hasDocumentRequest, navigate }: AlertsSectionProps) => {
+  const upcoming = appointments.filter(a => (a.status === "confirmed" || a.status === "pending") && new Date(a.appointment_date) >= new Date());
 
   const alerts = [
     upcoming[0] && {
@@ -124,19 +149,19 @@ const AlertsSection = ({ appointments, navigate }: { appointments: any[]; naviga
       value: `${apptDateLabel(upcoming[0].appointment_date)} • ${upcoming[0].start_time?.slice(0,5) || ""}`,
       action: () => navigate("/musvekkil-randevular"),
     },
-    {
-      icon: Bell, color: "text-orange-600 dark:text-orange-400", bg: "bg-orange-500/10",
+    unreadMessages > 0 && {
+      icon: MessageSquare, color: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10",
       label: "Okunmamış Mesaj",
-      value: `${unread} yeni mesaj`,
+      value: `${unreadMessages} yeni mesaj`,
       action: () => navigate("/musvekkil-mesajlar"),
     },
-    pendingPayment[0] && {
+    pendingPayments > 0 && {
       icon: Wallet, color: "text-red-600 dark:text-red-400", bg: "bg-red-500/10",
       label: "Ödeme Bekleniyor",
-      value: `${pendingPayment[0].price?.toLocaleString("tr-TR") || "—"} ₺`,
+      value: `${pendingPayments} ödeme bekliyor`,
       action: () => navigate("/musvekkil-finans"),
     },
-    {
+    hasDocumentRequest && {
       icon: FileText, color: "text-yellow-600 dark:text-yellow-400", bg: "bg-yellow-500/10",
       label: "Belge Bekleniyor",
       value: "Avukatınız belge talep etti",
@@ -169,12 +194,18 @@ const AlertsSection = ({ appointments, navigate }: { appointments: any[]; naviga
 };
 
 const UpcomingCalendarCard = ({ appointments, navigate }: { appointments: any[]; navigate: (p: string) => void }) => {
-  const upcoming = appointments.filter(a => new Date(a.appointment_date) >= new Date()).slice(0, 3);
+  const upcoming = appointments
+    .filter(a => new Date(a.appointment_date) >= new Date())
+    .sort((a, b) => new Date(a.appointment_date).getTime() - new Date(b.appointment_date).getTime())
+    .slice(0, 3);
+
   return (
     <Card>
       <CardHeader className="pb-2 pt-4 px-5">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2"><CalendarDays className="w-4 h-4 text-primary" />Yaklaşan Randevular</CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <CalendarDays className="w-4 h-4 text-primary" />Yaklaşan Randevular
+          </CardTitle>
           <button onClick={() => navigate("/musvekkil-takvim")} className="text-[11px] text-primary hover:underline">Takvime Git →</button>
         </div>
       </CardHeader>
@@ -182,16 +213,19 @@ const UpcomingCalendarCard = ({ appointments, navigate }: { appointments: any[];
         {upcoming.length === 0 ? (
           <p className="text-xs text-muted-foreground py-3 text-center">Yaklaşan randevu yok.</p>
         ) : upcoming.map((a, i) => (
-          <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-muted/40 hover:bg-muted/70 transition-colors cursor-pointer" onClick={() => navigate("/musvekkil-randevular")}>
+          <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-muted/40 hover:bg-muted/70 transition-colors cursor-pointer"
+            onClick={() => navigate("/musvekkil-randevular")}>
             <div className="text-center min-w-[36px]">
               <div className="text-xs font-bold text-primary leading-none">{format(new Date(a.appointment_date), "d", { locale: tr })}</div>
               <div className="text-[10px] text-muted-foreground">{format(new Date(a.appointment_date), "MMM", { locale: tr })}</div>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-foreground truncate">{a.lawyers?.name || a.lawyer_name || "Avukat"}</p>
+              <p className="text-xs font-medium text-foreground truncate">{a.lawyers?.name || "Avukat"}</p>
               <p className="text-[10px] text-muted-foreground">{a.start_time?.slice(0,5)} • {a.consultation_type === "online" ? "Online" : "Yüz Yüze"}</p>
             </div>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${statusLabel(a.status).color}`}>{statusLabel(a.status).text}</span>
+            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${statusLabel(a.status).color}`}>
+              {statusLabel(a.status).text}
+            </span>
           </div>
         ))}
         <Button size="sm" variant="outline" className="w-full mt-1 text-xs" onClick={() => navigate("/musvekkil-randevular")}>
@@ -202,17 +236,30 @@ const UpcomingCalendarCard = ({ appointments, navigate }: { appointments: any[];
   );
 };
 
-const MessagesCard = ({ navigate }: { navigate: (p: string) => void }) => (
+interface RecentMessage {
+  id: string;
+  sender: string;
+  preview: string;
+  time: string;
+  unread: boolean;
+}
+
+const MessagesCard = ({ messages, navigate }: { messages: RecentMessage[]; navigate: (p: string) => void }) => (
   <Card>
     <CardHeader className="pb-2 pt-4 px-5">
       <div className="flex items-center justify-between">
-        <CardTitle className="text-sm font-semibold flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" />Son Mesajlar</CardTitle>
+        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <MessageSquare className="w-4 h-4 text-primary" />Son Mesajlar
+        </CardTitle>
         <button onClick={() => navigate("/musvekkil-mesajlar")} className="text-[11px] text-primary hover:underline">Tümünü Gör →</button>
       </div>
     </CardHeader>
-    <CardContent className="px-5 pb-5 space-y-2">
-      {DEMO_MESSAGES.map(msg => (
-        <div key={msg.id} className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => navigate("/musvekkil-mesajlar")}>
+    <CardContent className="px-5 pb-5 space-y-1">
+      {messages.length === 0 ? (
+        <p className="text-xs text-muted-foreground py-4 text-center">Henüz mesaj yok.</p>
+      ) : messages.map(msg => (
+        <div key={msg.id} className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
+          onClick={() => navigate("/musvekkil-mesajlar")}>
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
             <User className="w-4 h-4 text-primary" />
           </div>
@@ -230,53 +277,66 @@ const MessagesCard = ({ navigate }: { navigate: (p: string) => void }) => (
   </Card>
 );
 
-const FinanceCard = ({ balance, appointments, navigate }: { balance: number; appointments: any[]; navigate: (p: string) => void }) => {
-  const paid = appointments.filter(a => a.payment_status === "paid").reduce((s: number, a: any) => s + (Number(a.price) || 0), 0);
-  const pending = appointments.filter(a => a.payment_status === "pending").reduce((s: number, a: any) => s + (Number(a.price) || 0), 0);
-  return (
-    <Card>
-      <CardHeader className="pb-2 pt-4 px-5">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2"><CreditCard className="w-4 h-4 text-primary" />Finans Özeti</CardTitle>
-          <button onClick={() => navigate("/musvekkil-finans")} className="text-[11px] text-primary hover:underline">Detay →</button>
-        </div>
-      </CardHeader>
-      <CardContent className="px-5 pb-5 space-y-3">
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            { label: "Bakiye", value: `${balance.toLocaleString("tr-TR")} ₺`, color: "text-primary" },
-            { label: "Ödenen", value: `${paid.toLocaleString("tr-TR")} ₺`, color: "text-green-600 dark:text-green-400" },
-            { label: "Bekleyen", value: `${pending.toLocaleString("tr-TR")} ₺`, color: "text-yellow-600 dark:text-yellow-400" },
-          ].map((item, i) => (
-            <div key={i} className="text-center p-2 rounded-lg bg-muted/40">
-              <p className="text-[10px] text-muted-foreground mb-0.5">{item.label}</p>
-              <p className={`text-xs font-bold ${item.color}`}>{item.value}</p>
-            </div>
-          ))}
-        </div>
-        {pending > 0 && (
-          <button onClick={() => navigate("/musvekkil-finans")} className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-400/20 text-xs text-yellow-700 dark:text-yellow-400 hover:bg-yellow-500/15 transition-colors">
-            <span className="flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" />Bekleyen ödemeniz var</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </CardContent>
-    </Card>
-  );
-};
+interface FinanceCardProps {
+  balance: number;
+  totalPaid: number;
+  pendingAmount: number;
+  lastTx: { amount: number; type: string; date: string } | null;
+  navigate: (p: string) => void;
+}
 
-const TrustScore = ({ appointments }: { appointments: any[] }) => {
-  const checks = [
-    { label: "Avukatınız 24 saat içinde yanıt verdi", done: true },
-    { label: "Dosyanız aktif olarak ilerliyor", done: appointments.some(a => a.status === "confirmed" || a.status === "in_progress") },
-    { label: "Belgeleriniz tamamlandı", done: appointments.some(a => a.documents_verified) },
-    { label: "Ödeme bilgileriniz güncel", done: appointments.some(a => a.payment_status === "paid") },
-  ];
+const FinanceCard = ({ balance, totalPaid, pendingAmount, lastTx, navigate }: FinanceCardProps) => (
+  <Card>
+    <CardHeader className="pb-2 pt-4 px-5">
+      <div className="flex items-center justify-between">
+        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <CreditCard className="w-4 h-4 text-primary" />Finans Özeti
+        </CardTitle>
+        <button onClick={() => navigate("/musvekkil-finans")} className="text-[11px] text-primary hover:underline">Detay →</button>
+      </div>
+    </CardHeader>
+    <CardContent className="px-5 pb-5 space-y-3">
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { label: "Bakiye",  value: `${balance.toLocaleString("tr-TR")} ₺`,      color: "text-primary" },
+          { label: "Ödenen",  value: `${totalPaid.toLocaleString("tr-TR")} ₺`,    color: "text-green-600 dark:text-green-400" },
+          { label: "Bekleyen",value: `${pendingAmount.toLocaleString("tr-TR")} ₺`,color: "text-yellow-600 dark:text-yellow-400" },
+        ].map((item, i) => (
+          <div key={i} className="text-center p-2 rounded-lg bg-muted/40">
+            <p className="text-[10px] text-muted-foreground mb-0.5">{item.label}</p>
+            <p className={`text-xs font-bold ${item.color}`}>{item.value}</p>
+          </div>
+        ))}
+      </div>
+      {lastTx && (
+        <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-muted/40 text-xs text-muted-foreground">
+          <span>Son işlem:</span>
+          <span className="font-medium text-foreground">
+            {lastTx.amount.toLocaleString("tr-TR")} ₺ • {formatDistanceToNow(new Date(lastTx.date), { addSuffix: true, locale: tr })}
+          </span>
+        </div>
+      )}
+      {pendingAmount > 0 && (
+        <button onClick={() => navigate("/musvekkil-finans")}
+          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-400/20 text-xs text-yellow-700 dark:text-yellow-400 hover:bg-yellow-500/15 transition-colors">
+          <span className="flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" />Bekleyen ödemeniz var</span>
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </CardContent>
+  </Card>
+);
+
+interface TrustItem { label: string; done: boolean }
+
+const TrustScore = ({ checks }: { checks: TrustItem[] }) => {
   const score = Math.round((checks.filter(c => c.done).length / checks.length) * 100);
   return (
     <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
       <CardHeader className="pb-2 pt-4 px-5">
-        <CardTitle className="text-sm font-semibold flex items-center gap-2"><Star className="w-4 h-4 text-primary" />Güven Skoru</CardTitle>
+        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <Star className="w-4 h-4 text-primary" />Güven Skoru
+        </CardTitle>
       </CardHeader>
       <CardContent className="px-5 pb-5">
         <div className="flex items-center gap-3 mb-3">
@@ -308,10 +368,10 @@ const TrustScore = ({ appointments }: { appointments: any[] }) => {
 
 const QuickActions = ({ navigate }: { navigate: (p: string) => void }) => {
   const actions = [
-    { icon: Plus, label: "Yeni Başvuru", path: "/davalarim-olustur", color: "bg-primary text-primary-foreground hover:bg-primary/90" },
-    { icon: Search, label: "Avukat Ara", path: "/musvekkil-avukat-ara", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
-    { icon: CalendarDays, label: "Randevu Al", path: "/musvekkil-randevular", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
-    { icon: MessageSquare, label: "Mesaj Gönder", path: "/musvekkil-mesajlar", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: Plus,         label: "Yeni Başvuru",  path: "/davalarim-olustur",    color: "bg-primary text-primary-foreground hover:bg-primary/90" },
+    { icon: Search,       label: "Avukat Ara",    path: "/musvekkil-avukat-ara", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: CalendarDays, label: "Randevu Al",    path: "/musvekkil-randevular", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: MessageSquare,label: "Mesaj Gönder",  path: "/musvekkil-mesajlar",   color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
   ];
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -334,69 +394,174 @@ const ClientDashboardInner = () => {
   const { isTestMode, toggleTestMode } = useTestMode();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [appointments, setAppointments] = useState<any[]>([]);
-  const [cases, setCases] = useState<any[]>([]);
-  const [clientId, setClientId] = useState<string | null>(null);
-  const [clientName, setClientName] = useState<string>("");
-  const [clientBalance, setClientBalance] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
 
-  const fetchClientProfile = async () => {
+  // ── DB state ──
+  const [appointments, setAppointments] = useState<any[]>([]);
+  const [cases, setCases]               = useState<any[]>([]);
+  const [clientId, setClientId]         = useState<string | null>(null);
+  const [clientName, setClientName]     = useState<string>("");
+  const [clientBalance, setClientBalance] = useState(0);
+  const [recentMessages, setRecentMessages] = useState<RecentMessage[]>([]);
+  const [unreadCount, setUnreadCount]   = useState(0);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [isLoading, setIsLoading]       = useState(true);
+
+  // ── Fetch helpers ──
+  const fetchClientProfile = useCallback(async () => {
+    if (!user) return;
     setIsLoading(true);
     try {
-      let { data } = await supabase.from("clients").select("id, name").eq("user_id", user?.id).maybeSingle();
-      if (!data && user) {
+      let { data } = await supabase.from("clients").select("id, name").eq("user_id", user.id).maybeSingle();
+      if (!data) {
         const userName = user.user_metadata?.name || user.email?.split("@")[0] || "Müvekkil";
-        const { data: newClient } = await supabase.from("clients").insert({ user_id: user.id, name: userName, email: user.email || "", phone: user.user_metadata?.phone || null }).select("id, name").single();
+        const { data: newClient } = await supabase.from("clients")
+          .insert({ user_id: user.id, name: userName, email: user.email || "", phone: user.user_metadata?.phone || null })
+          .select("id, name").single();
         if (newClient) data = newClient;
       }
       if (data) {
         setClientId(data.id);
         setClientName(data.name);
-        const { data: balanceData } = await supabase.from("client_balances").select("balance").eq("client_id", data.id).single();
-        if (balanceData) setClientBalance(Number(balanceData.balance) || 0);
+        const { data: bal } = await supabase.from("client_balances").select("balance").eq("client_id", data.id).single();
+        if (bal) setClientBalance(Number(bal.balance) || 0);
       }
     } catch (e) { console.error(e); } finally { setIsLoading(false); }
-  };
+  }, [user]);
 
-  const fetchAppointments = async () => {
+  const fetchAppointments = useCallback(async () => {
+    if (!clientId) return;
     try {
-      const { data } = await supabase.from("appointments").select("*, lawyers(name, specialization)").eq("client_id", clientId).order("appointment_date", { ascending: true });
+      const { data } = await supabase.from("appointments")
+        .select("*, lawyers(name, specialization)")
+        .eq("client_id", clientId)
+        .order("appointment_date", { ascending: true });
       setAppointments(data || []);
     } catch (e) { console.error(e); }
-  };
+  }, [clientId]);
 
-  const fetchCases = async () => {
+  const fetchCases = useCallback(async () => {
     if (!clientId) return;
     try {
       const { data } = await supabase.from("case_listings")
-        .select("*, lawyers!case_listings_lawyer_id_fkey(name)")
+        .select("id, title, status, specialization, updated_at, created_at, lawyers!case_listings_lawyer_id_fkey(name)")
         .eq("client_id", clientId)
         .order("updated_at", { ascending: false });
       setCases(data || []);
     } catch (e) { console.error(e); }
-  };
+  }, [clientId]);
 
-  useEffect(() => { if (user) fetchClientProfile(); }, [user]);
-  useEffect(() => { if (clientId) { fetchAppointments(); fetchCases(); } }, [clientId]);
+  const fetchMessages = useCallback(async () => {
+    if (!clientId || !user) return;
+    try {
+      // Get appointment IDs for this client
+      const { data: apptData } = await supabase.from("appointments")
+        .select("id, lawyers(name)")
+        .eq("client_id", clientId)
+        .in("status", ["confirmed", "pending"]);
 
-  useCaseRealtime({ table: "appointments", filter: clientId ? `client_id=eq.${clientId}` : undefined, onChange: () => { if (clientId) fetchAppointments(); }, enabled: !!clientId });
-  useCaseRealtime({ table: "client_balances", filter: clientId ? `client_id=eq.${clientId}` : undefined, onChange: () => { if (clientId) fetchClientProfile(); }, enabled: !!clientId });
+      if (!apptData?.length) return;
+
+      const apptIds = apptData.map(a => a.id);
+      const lawyerMap: Record<string, string> = {};
+      apptData.forEach(a => { lawyerMap[a.id] = (a.lawyers as any)?.name || "Avukat"; });
+
+      // Last 5 messages not sent by this user
+      const { data: msgs } = await supabase.from("messages")
+        .select("id, appointment_id, content, is_read, created_at, sender_id")
+        .in("appointment_id", apptIds)
+        .eq("is_deleted", false)
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      const { count } = await supabase.from("messages")
+        .select("*", { count: "exact", head: true })
+        .in("appointment_id", apptIds)
+        .eq("is_read", false)
+        .neq("sender_id", user.id);
+
+      setUnreadCount(count || 0);
+      setRecentMessages((msgs || []).map(m => ({
+        id: m.id,
+        sender: lawyerMap[m.appointment_id] || "Avukat",
+        preview: m.content.slice(0, 80),
+        time: formatDistanceToNow(new Date(m.created_at!), { addSuffix: true, locale: tr }),
+        unread: !m.is_read && m.sender_id !== user.id,
+      })));
+    } catch (e) { console.error(e); }
+  }, [clientId, user]);
+
+  const fetchTransactions = useCallback(async () => {
+    if (!clientId) return;
+    try {
+      const { data } = await supabase.from("payment_transactions")
+        .select("id, amount, transaction_type, status, created_at")
+        .eq("client_id", clientId)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      setTransactions(data || []);
+    } catch (e) { console.error(e); }
+  }, [clientId]);
+
+  useEffect(() => { fetchClientProfile(); }, [fetchClientProfile]);
+  useEffect(() => {
+    if (clientId) {
+      fetchAppointments();
+      fetchCases();
+      fetchMessages();
+      fetchTransactions();
+    }
+  }, [clientId, fetchAppointments, fetchCases, fetchMessages, fetchTransactions]);
+
+  // Realtime subscriptions
+  useCaseRealtime({ table: "appointments",    filter: clientId ? `client_id=eq.${clientId}` : undefined, onChange: fetchAppointments,   enabled: !!clientId });
+  useCaseRealtime({ table: "client_balances", filter: clientId ? `client_id=eq.${clientId}` : undefined, onChange: fetchClientProfile,  enabled: !!clientId });
+  useCaseRealtime({ table: "case_listings",   filter: clientId ? `client_id=eq.${clientId}` : undefined, onChange: fetchCases,          enabled: !!clientId });
+  useCaseRealtime({ table: "messages",        onChange: fetchMessages, enabled: !!clientId });
 
   useRealtimeNotifications(clientId, "client");
 
+  // ── Display data (demo vs real) ──
   const displayAppointments = isTestMode ? MOCK_CLIENT_APPOINTMENTS : appointments;
-  const displayBalance = isTestMode ? MOCK_BALANCE : clientBalance;
-  const displayClientName = isTestMode ? "Test Müvekkil" : clientName;
+  const displayBalance      = isTestMode ? MOCK_BALANCE : clientBalance;
+  const displayClientName   = isTestMode ? "Test Müvekkil" : clientName;
 
-  // Build cases display for active case card
   const displayCases = isTestMode
-    ? MOCK_CASE_TRACKER.map((c: any) => ({ ...c, updated_at: new Date().toISOString(), created_at: new Date().toISOString() }))
-    : cases.map((c: any) => ({
-        id: c.id, title: c.title, status: c.status,
-        lawyer_name: c.lawyers?.name || "Avukat atanmadı",
-        updated_at: c.updated_at, created_at: c.created_at,
-      }));
+    ? MOCK_CASE_TRACKER.map((c: any) => ({ ...c, updated_at: new Date().toISOString(), created_at: new Date().toISOString(), lawyers: null }))
+    : cases;
+
+  const displayMessages: RecentMessage[] = isTestMode
+    ? [
+        { id: "1", sender: "Av. Selin Yılmaz", preview: "Duruşma tarihinizi 15 Nisan olarak belirledik.", time: "2 saat önce", unread: true },
+        { id: "2", sender: "Av. Burak Demir",  preview: "Vekâletname imzaladıktan sonra bana iletiniz.",  time: "Dün",       unread: false },
+        { id: "3", sender: "Sistem",            preview: "Randevunuz için ödeme bekleniyor.",              time: "3 gün önce", unread: true },
+      ]
+    : recentMessages;
+
+  const displayUnread = isTestMode ? 2 : unreadCount;
+
+  // Finance computed
+  const completedTxs  = isTestMode ? [] : transactions.filter(t => t.status === "completed");
+  const totalPaid     = isTestMode ? 4200 : completedTxs.filter(t => ["session_payment"].includes(t.transaction_type)).reduce((s: number, t: any) => s + Number(t.amount), 0);
+  const pendingAppts  = displayAppointments.filter((a: any) => a.payment_status === "pending");
+  const pendingAmount = isTestMode ? 1500 : pendingAppts.reduce((s: number, a: any) => s + Number(a.price || 0), 0);
+  const lastTx        = isTestMode ? { amount: 1500, type: "deposit", date: new Date(Date.now() - 2 * 86400000).toISOString() }
+                                   : completedTxs[0] ? { amount: Number(completedTxs[0].amount), type: completedTxs[0].transaction_type, date: completedTxs[0].created_at } : null;
+
+  // Trust checks (real data)
+  const hasConfirmedAppt = displayAppointments.some((a: any) => a.status === "confirmed");
+  const hasActiveCase    = displayCases.some((c: any) => c.status !== "completed" && c.status !== "cancelled");
+  const hasDocDone       = displayAppointments.some((a: any) => a.documents_verified);
+  const hasPaidAppt      = displayAppointments.some((a: any) => a.payment_status === "paid");
+
+  const trustChecks: TrustItem[] = [
+    { label: "Avukatınız 24 saat içinde yanıt verdi", done: hasConfirmedAppt },
+    { label: "Dosyanız aktif olarak ilerliyor",        done: hasActiveCase },
+    { label: "Belgeleriniz tamamlandı",                done: hasDocDone },
+    { label: "Ödeme bilgileriniz güncel",              done: hasPaidAppt },
+  ];
+
+  const pendingPaymentsCount = pendingAppts.length;
+  const hasDocumentRequest   = displayAppointments.some((a: any) => a.workflow_status === "document_upload_pending");
 
   if (!authLoading && !user) return <Navigate to="/giris-yap" replace />;
   if (!authLoading && user && user.user_metadata?.user_type === "lawyer") return <Navigate to="/avukat-dashboard" replace />;
@@ -410,11 +575,10 @@ const ClientDashboardInner = () => {
       <div className="min-h-screen bg-transparent flex flex-col pt-16 sm:pt-20">
         <Header />
         <div className="flex min-h-screen w-full">
-          <div data-tour="client-sidebar">
-            <ClientSidebar />
-          </div>
+          <div data-tour="client-sidebar"><ClientSidebar /></div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-3 sm:px-5 md:px-7 py-4 sm:py-6 flex-1 max-w-6xl pb-24 lg:pb-10">
+
               {/* Top bar */}
               <div className="flex items-center justify-between mb-5 gap-3">
                 <div>
@@ -423,7 +587,9 @@ const ClientDashboardInner = () => {
                   </h1>
                   <p className="text-xs text-muted-foreground mt-0.5">Bugün ne yapmam gerekiyor?</p>
                 </div>
-                <button onClick={toggleTestMode} className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all flex-shrink-0 ${isTestMode ? "bg-primary/10 text-primary border-primary/30" : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"}`}>
+                <button onClick={toggleTestMode}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all flex-shrink-0
+                    ${isTestMode ? "bg-primary/10 text-primary border-primary/30" : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
                   {isTestMode ? "Demo" : "Demo Modu"}
                 </button>
@@ -434,10 +600,10 @@ const ClientDashboardInner = () => {
               {/* KPI row */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-5" data-tour="client-stats">
                 {[
-                  { icon: Scale, label: "Aktif Dava", value: displayCases.filter((c: any) => c.status !== "completed" && c.status !== "cancelled").length, color: "text-primary", bg: "bg-primary/10", path: "/musvekkil-davalarim" },
-                  { icon: Calendar, label: "Randevu", value: displayAppointments.length, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-500/10", path: "/musvekkil-randevular" },
-                  { icon: MessageSquare, label: "Okunmamış", value: DEMO_MESSAGES.filter(m => m.unread).length, color: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10", path: "/musvekkil-mesajlar" },
-                  { icon: Wallet, label: "Bakiye", value: `${displayBalance.toLocaleString("tr-TR")} ₺`, color: "text-green-600 dark:text-green-400", bg: "bg-green-500/10", path: "/musvekkil-finans" },
+                  { icon: Scale,         label: "Aktif Dava",   value: displayCases.filter((c: any) => c.status !== "completed" && c.status !== "cancelled").length, color: "text-primary",                           bg: "bg-primary/10",      path: "/musvekkil-davalarim" },
+                  { icon: Calendar,      label: "Randevu",      value: displayAppointments.length,                                                                                                                        color: "text-blue-600 dark:text-blue-400",  bg: "bg-blue-500/10",  path: "/musvekkil-randevular" },
+                  { icon: MessageSquare, label: "Okunmamış",    value: displayUnread,                                                                                                                                     color: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10", path: "/musvekkil-mesajlar" },
+                  { icon: Wallet,        label: "Bakiye",        value: `${displayBalance.toLocaleString("tr-TR")} ₺`,                                                                                                   color: "text-green-600 dark:text-green-400", bg: "bg-green-500/10",  path: "/musvekkil-finans" },
                 ].map((kpi, i) => {
                   const Icon = kpi.icon;
                   return (
@@ -463,23 +629,36 @@ const ClientDashboardInner = () => {
 
               {/* Alerts */}
               <div className="mb-5">
-                <AlertsSection appointments={displayAppointments} navigate={navigate} />
+                <AlertsSection
+                  appointments={displayAppointments}
+                  unreadMessages={displayUnread}
+                  pendingPayments={pendingPaymentsCount}
+                  hasDocumentRequest={hasDocumentRequest}
+                  navigate={navigate}
+                />
               </div>
 
-              {/* Middle grid: calendar + messages */}
+              {/* Calendar + Messages */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
                 <UpcomingCalendarCard appointments={displayAppointments} navigate={navigate} />
-                <MessagesCard navigate={navigate} />
+                <MessagesCard messages={displayMessages} navigate={navigate} />
               </div>
 
-              {/* Bottom grid: finance + trust score */}
+              {/* Finance + Trust */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
-                <FinanceCard balance={displayBalance} appointments={displayAppointments} navigate={navigate} />
-                <TrustScore appointments={displayAppointments} />
+                <FinanceCard
+                  balance={displayBalance}
+                  totalPaid={totalPaid}
+                  pendingAmount={pendingAmount}
+                  lastTx={lastTx}
+                  navigate={navigate}
+                />
+                <TrustScore checks={trustChecks} />
               </div>
 
               {/* Quick actions */}
               <QuickActions navigate={navigate} />
+
             </div>
           </div>
         </div>
