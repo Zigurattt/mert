@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { supabase } from "@/integrations/supabase/client";
+import { generateDemoMeetingsForPanel } from "@/utils/demoDataGenerator";
 import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, Clock, Video } from "lucide-react";
@@ -19,6 +20,7 @@ const ClientAppointments = () => {
   const [clientName, setClientName] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [appointTab, setAppointTab] = useState("yaklasan");
+  const demoMeetings = useRef(generateDemoMeetingsForPanel("client"));
 
   const appointTabItems: TabItem[] = [
     { value: "yaklasan", label: "Yaklaşan", icon: <Clock className="h-4 w-4" /> },
@@ -39,7 +41,13 @@ const ClientAppointments = () => {
   };
 
   useEffect(() => {
-    if (isTestMode) { setAppointments(MOCK_CLIENT_APPOINTMENTS); setClientId("test-client-1"); setClientName("Test Müvekkil"); setLoading(false); return; }
+    if (isTestMode) {
+      setAppointments(MOCK_CLIENT_APPOINTMENTS);
+      setClientId("test-client-1");
+      setClientName("Test Müvekkil");
+      setLoading(false);
+      return;
+    }
     fetchData();
   }, [user, isTestMode]);
 
@@ -89,8 +97,15 @@ const ClientAppointments = () => {
             </IconTabsContent>
 
             <IconTabsContent value="gorusmeler">
-              {clientId ? (
-                <MeetingsPanel userRole="client" userId={clientId} displayName={clientName} />
+              {(clientId || isTestMode) ? (
+                <MeetingsPanel
+                  userRole="client"
+                  userId={isTestMode ? "test-client-1" : clientId}
+                  displayName={isTestMode ? "Test Müvekkil" : clientName}
+                  demoMeetings={demoMeetings.current.meetings as any}
+                  demoAppointments={demoMeetings.current.appointments as any}
+                  isDemo={isTestMode}
+                />
               ) : (
                 <Card><CardContent className="p-8 text-center text-muted-foreground">Yükleniyor...</CardContent></Card>
               )}

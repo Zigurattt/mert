@@ -404,15 +404,15 @@ const CaseListingForm = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Başlık */}
           <div className="space-y-2">
-            <Label htmlFor="title">İlan Başlığı *</Label>
+            <Label htmlFor="title">İlan Başlığı</Label>
             <Input
               id="title"
-              placeholder="Örn: Boşanma davası için avukat arıyorum"
+              placeholder="Uzmanlık ve hizmet alanı seçince otomatik oluşturulur"
               value={formData.title}
-              onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-              maxLength={200}
+              readOnly
+              className="bg-muted cursor-not-allowed select-none"
             />
-            <p className="text-xs text-muted-foreground">{formData.title.length}/200 karakter</p>
+            <p className="text-xs text-muted-foreground">Başlık uzmanlık ve hizmet alanınıza göre otomatik oluşturulur.</p>
           </div>
 
           {/* Dil Seçimi */}
