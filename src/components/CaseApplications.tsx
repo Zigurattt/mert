@@ -349,7 +349,7 @@ const CaseApplications = () => {
                       <MapPin className="w-3 h-3" />
                       {application.lawyers?.location || 'Bilinmeyen'}
                     </span>
-                    <span>{application.lawyers?.price || 0} TL/saat</span>
+                    <span>{application.lawyers?.specialization || 'Hukuk'}</span>
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {application.message}

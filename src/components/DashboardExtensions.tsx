@@ -147,18 +147,20 @@ const CaseTracker = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
+    if (isTestMode) { setLoading(false); return; }
     if (user) {
       fetchClientId();
     }
-  }, [user]);
+  }, [user, isTestMode]);
 
   useEffect(() => {
+    if (isTestMode) return;
     if (clientId) {
       fetchCases();
     } else if (user) {
       setLoading(false);
     }
-  }, [clientId, user]);
+  }, [clientId, user, isTestMode]);
 
   const fetchClientId = async () => {
     try {
@@ -210,11 +212,13 @@ const CaseTracker = () => {
       setCases(formattedCases);
     } catch (error) {
       console.error('Error fetching cases:', error);
-      toast({
-        title: "Hata",
-        description: "Davalar yüklenirken bir hata oluştu.",
-        variant: "destructive"
-      });
+      if (!isTestMode) {
+        toast({
+          title: "Hata",
+          description: "Davalar yüklenirken bir hata oluştu.",
+          variant: "destructive"
+        });
+      }
     } finally {
       setLoading(false);
     }

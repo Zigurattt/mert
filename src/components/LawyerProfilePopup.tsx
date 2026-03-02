@@ -52,6 +52,12 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
   const specializations = lawyer.specialization ? lawyer.specialization.split(',').map(s => s.trim()) : [];
   const hasMapLocation = lawyer.officeLat && lawyer.officeLng;
   const showLocation = lawyer.workMode !== 'online' && lawyer.location;
+  // In demo mode, generate fake coordinates for Istanbul if no real ones
+  const demoLat = 41.0082 + (Math.random() - 0.5) * 0.1;
+  const demoLng = 28.9784 + (Math.random() - 0.5) * 0.1;
+  const effectiveLat = lawyer.officeLat || (isDemo && showLocation ? demoLat : null);
+  const effectiveLng = lawyer.officeLng || (isDemo && showLocation ? demoLng : null);
+  const hasEffectiveMap = !!(effectiveLat && effectiveLng && showLocation);
 
   // Check if lawyer is saved
   useEffect(() => {
@@ -138,7 +144,7 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
                 {showLocation && (
                   <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                     <MapPin className="w-4 h-4" />
-                    {hasMapLocation ? (
+                    {hasEffectiveMap ? (
                       <button
                         onClick={() => setIsMapOpen(true)}
                         className="text-primary hover:underline cursor-pointer flex items-center gap-1 transition-colors"
@@ -262,14 +268,14 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
       </Dialog>
 
       {/* Location Map Modal */}
-      {hasMapLocation && (
+      {hasEffectiveMap && (
         <Suspense fallback={null}>
           <LocationMapModal
             isOpen={isMapOpen}
             onClose={() => setIsMapOpen(false)}
             lawyerName={lawyer.name}
-            officeLat={lawyer.officeLat!}
-            officeLng={lawyer.officeLng!}
+            officeLat={effectiveLat!}
+            officeLng={effectiveLng!}
             addressText={lawyer.addressFull || lawyer.location || 'Ofis Konumu'}
           />
         </Suspense>
