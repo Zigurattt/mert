@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_otp_verifications: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          otp_code: string
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          otp_code: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          otp_code?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       appointment_reminders: {
         Row: {
           appointment_id: string
@@ -1455,6 +1485,105 @@ export type Database = {
           },
         ]
       }
+      lawyer_graduation_docs: {
+        Row: {
+          admin_notes: string | null
+          ban_reason: string | null
+          banned_at: string | null
+          banned_by: string | null
+          bar_doc_name: string | null
+          bar_doc_path: string | null
+          bar_doc_status: string
+          bar_rejection_reason: string | null
+          created_at: string
+          graduation_doc_name: string | null
+          graduation_doc_path: string | null
+          graduation_doc_status: string
+          graduation_rejection_reason: string | null
+          id: string
+          lawyer_id: string
+          overall_status: string
+          qr_extracted_code: string | null
+          qr_raw_data: string | null
+          qr_verified_at: string | null
+          qr_verified_by: string | null
+          rejection_category: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          ban_reason?: string | null
+          banned_at?: string | null
+          banned_by?: string | null
+          bar_doc_name?: string | null
+          bar_doc_path?: string | null
+          bar_doc_status?: string
+          bar_rejection_reason?: string | null
+          created_at?: string
+          graduation_doc_name?: string | null
+          graduation_doc_path?: string | null
+          graduation_doc_status?: string
+          graduation_rejection_reason?: string | null
+          id?: string
+          lawyer_id: string
+          overall_status?: string
+          qr_extracted_code?: string | null
+          qr_raw_data?: string | null
+          qr_verified_at?: string | null
+          qr_verified_by?: string | null
+          rejection_category?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          ban_reason?: string | null
+          banned_at?: string | null
+          banned_by?: string | null
+          bar_doc_name?: string | null
+          bar_doc_path?: string | null
+          bar_doc_status?: string
+          bar_rejection_reason?: string | null
+          created_at?: string
+          graduation_doc_name?: string | null
+          graduation_doc_path?: string | null
+          graduation_doc_status?: string
+          graduation_rejection_reason?: string | null
+          id?: string
+          lawyer_id?: string
+          overall_status?: string
+          qr_extracted_code?: string | null
+          qr_raw_data?: string | null
+          qr_verified_at?: string | null
+          qr_verified_by?: string | null
+          rejection_category?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_graduation_docs_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_graduation_docs_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lawyer_payment_plans: {
         Row: {
           appointment_id: string
@@ -1668,6 +1797,8 @@ export type Database = {
           approval_status: string | null
           approved_at: string | null
           approved_by: string | null
+          ban_reason: string | null
+          banned_at: string | null
           bar_association: string
           bar_registry_number: string | null
           bio: string | null
@@ -1679,6 +1810,7 @@ export type Database = {
           experience: number
           id: string
           is_active: boolean | null
+          is_banned: boolean
           location: string
           name: string
           office_lat: number | null
@@ -1706,6 +1838,8 @@ export type Database = {
           approval_status?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          ban_reason?: string | null
+          banned_at?: string | null
           bar_association: string
           bar_registry_number?: string | null
           bio?: string | null
@@ -1717,6 +1851,7 @@ export type Database = {
           experience: number
           id?: string
           is_active?: boolean | null
+          is_banned?: boolean
           location: string
           name: string
           office_lat?: number | null
@@ -1744,6 +1879,8 @@ export type Database = {
           approval_status?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          ban_reason?: string | null
+          banned_at?: string | null
           bar_association?: string
           bar_registry_number?: string | null
           bio?: string | null
@@ -1755,6 +1892,7 @@ export type Database = {
           experience?: number
           id?: string
           is_active?: boolean | null
+          is_banned?: boolean
           location?: string
           name?: string
           office_lat?: number | null
@@ -2253,6 +2391,50 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      qr_scan_logs: {
+        Row: {
+          created_at: string
+          extracted_code: string | null
+          id: string
+          is_manual_entry: boolean
+          is_valid: boolean
+          lawyer_graduation_doc_id: string | null
+          notes: string | null
+          raw_qr_data: string
+          scanned_by: string
+        }
+        Insert: {
+          created_at?: string
+          extracted_code?: string | null
+          id?: string
+          is_manual_entry?: boolean
+          is_valid?: boolean
+          lawyer_graduation_doc_id?: string | null
+          notes?: string | null
+          raw_qr_data: string
+          scanned_by: string
+        }
+        Update: {
+          created_at?: string
+          extracted_code?: string | null
+          id?: string
+          is_manual_entry?: boolean
+          is_valid?: boolean
+          lawyer_graduation_doc_id?: string | null
+          notes?: string | null
+          raw_qr_data?: string
+          scanned_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_scan_logs_lawyer_graduation_doc_id_fkey"
+            columns: ["lawyer_graduation_doc_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_graduation_docs"
             referencedColumns: ["id"]
           },
         ]
@@ -2823,6 +3005,10 @@ export type Database = {
       cleanup_rate_limits: { Args: never; Returns: undefined }
       decrypt_token: { Args: { encrypted_token: string }; Returns: string }
       encrypt_token: { Args: { token: string }; Returns: string }
+      generate_admin_otp: {
+        Args: { p_email: string; p_user_id: string }
+        Returns: string
+      }
       get_lawyer_contact_info: {
         Args: { lawyer_id: string }
         Returns: {
@@ -2904,6 +3090,10 @@ export type Database = {
           p_user_id: string
         }
         Returns: undefined
+      }
+      verify_admin_otp: {
+        Args: { p_otp: string; p_user_id: string }
+        Returns: boolean
       }
     }
     Enums: {
