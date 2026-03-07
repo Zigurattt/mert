@@ -658,8 +658,8 @@ const AdminLawyerVerificationPanel = () => {
         <DocumentPreviewModal
           isOpen={showPreview}
           onClose={() => { setShowPreview(false); setPreviewUrl(null); }}
-          documentUrl={previewUrl}
-          documentName="Belge"
+          directUrl={previewUrl}
+          document={null}
         />
       )}
     </div>
