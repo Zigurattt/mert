@@ -429,7 +429,12 @@ const { user, loading } = useAuth();
           )}
 
           {activeTab === "documents" && (
-            <div className="mt-3 md:mt-6"><LawyerPendingDocuments /></div>
+            <div className="mt-3 md:mt-6 space-y-6">
+              <LawyerPendingDocuments />
+              {lawyerData?.id && (
+                <LawyerGraduationDocUpload lawyerId={lawyerData.id} />
+              )}
+            </div>
           )}
 
           {activeTab === "help" && (
