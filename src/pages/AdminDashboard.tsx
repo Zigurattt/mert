@@ -332,7 +332,7 @@ const AdminDashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 pt-24 pb-8">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
             <Shield className="h-8 w-8 text-primary" />
