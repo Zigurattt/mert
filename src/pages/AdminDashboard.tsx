@@ -40,20 +40,23 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
   const sendOTP = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc("generate_admin_otp", {
-        p_user_id: userId,
-        p_email: userEmail,
+      const { data, error } = await supabase.functions.invoke("send-admin-otp", {
+        body: { userId, email: userEmail },
       });
+
       if (error) throw error;
 
-      // Send OTP via Supabase email (OTP is stored in DB; in production use Resend)
-      await supabase.auth.signInWithOtp({ email: userEmail, options: { shouldCreateUser: false } });
-
-      // For dev: show OTP in toast (remove in production)
-      if (data) {
+      // Show dev OTP in toast if email failed (fallback)
+      if (data?.devOtp) {
         toast({
-          title: "📧 Doğrulama Kodu Gönderildi",
-          description: `${userEmail} adresine 6 haneli kod gönderildi. (Test: ${data})`,
+          title: "📧 Doğrulama Kodu",
+          description: `E-posta gönderilemedi. Test kodu: ${data.devOtp}`,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "📧 Kod Gönderildi",
+          description: `${userEmail} adresine doğrulama kodu gönderildi`,
         });
       }
 
