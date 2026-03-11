@@ -63,6 +63,7 @@ const UserProfileMenu: React.FC = () => {
   };
 
   const getRoleLabel = (role: string) => {
+    if (isAdmin) return { label: 'Admin', color: 'bg-yellow-500' };
     switch (role) {
       case 'lawyer':
         return { label: 'Avukat', color: 'bg-blue-500' };
