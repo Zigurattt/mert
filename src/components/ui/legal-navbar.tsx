@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { 
   Scale, Menu, Users, LayoutDashboard, Search, PlusCircle, Video, CreditCard, 
   Gavel, Shield, MapPin, Calendar, Clock, Briefcase, FileText, FolderOpen,
@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MobileDock } from "@/components/ui/mobile-dock";
 import { HeaderClock } from "@/components/ui/header-clock";
+import { supabase } from "@/integrations/supabase/client";
 
 import {
   Accordion,
