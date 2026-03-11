@@ -203,6 +203,12 @@ const AddLawyerPanel = ({ onSuccess }: { onSuccess: () => void }) => {
         approved_at: new Date().toISOString(),
         approved_by: "admin_manual",
         user_id: crypto.randomUUID(),
+        // Required fields with defaults
+        location: form.address_city || "Belirtilmedi",
+        bar_association: form.bar_registry_number ? `Baro No: ${form.bar_registry_number}` : "Belirtilmedi",
+        university: "Belirtilmedi",
+        price: 0,
+        consultation_type: "online",
       }]);
       if (error) throw error;
       toast({ title: "✅ Avukat Eklendi", description: `${form.name} başarıyla sisteme eklendi ve onaylandı.` });
