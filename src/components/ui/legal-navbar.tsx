@@ -275,8 +275,19 @@ const LegalNavbar = ({
   // Filter menu for logged in users based on role
   const getFilteredMenu = () => {
     if (!user) return menu;
+
+    // For admin: only show "Panelim"
+    if (isAdminUser) {
+      return [
+        {
+          title: "Panelim",
+          url: "/admin-dashboard",
+          icon: <LayoutDashboard className="size-5 shrink-0" />,
+        },
+      ];
+    }
     
-    // For lawyers: Panelim, Avukat Ara, Davalarım, Dava İlanları, Emsal Karar Arama, Dilekçe/Sözleşme, Fiyatlar, Hakkımızda
+    // For lawyers: Panelim, Avukat Ara, Davalarım, Dava İlanları, Hizmetlerim, Randevular
     if (isLawyer) {
       return [
         {
