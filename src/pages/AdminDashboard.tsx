@@ -179,8 +179,8 @@ const AddLawyerPanel = ({ onSuccess }: { onSuccess: () => void }) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState<AddLawyerForm>({
-    name: "", email: "", phone: "", specialization: "", experience: "",
-    city: "", bar_number: "", bio: ""
+    name: "", phone: "", specialization: "", experience: "",
+    address_city: "", bar_registry_number: "", bio: ""
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -191,23 +191,22 @@ const AddLawyerPanel = ({ onSuccess }: { onSuccess: () => void }) => {
     }
     setLoading(true);
     try {
-      const { error } = await supabase.from("lawyers").insert({
+      const { error } = await supabase.from("lawyers").insert([{
         name: form.name,
-        email: form.email || null,
         phone: form.phone,
         specialization: form.specialization,
         experience: parseInt(form.experience) || 0,
-        city: form.city || null,
-        bar_number: form.bar_number || null,
+        address_city: form.address_city || null,
+        bar_registry_number: form.bar_registry_number || null,
         bio: form.bio || null,
         approval_status: "approved",
         approved_at: new Date().toISOString(),
         approved_by: "admin_manual",
         user_id: crypto.randomUUID(),
-      });
+      }]);
       if (error) throw error;
       toast({ title: "✅ Avukat Eklendi", description: `${form.name} başarıyla sisteme eklendi ve onaylandı.` });
-      setForm({ name: "", email: "", phone: "", specialization: "", experience: "", city: "", bar_number: "", bio: "" });
+      setForm({ name: "", phone: "", specialization: "", experience: "", address_city: "", bar_registry_number: "", bio: "" });
       onSuccess();
     } catch (err: any) {
       toast({ title: "Hata", description: err.message, variant: "destructive" });
@@ -222,10 +221,6 @@ const AddLawyerPanel = ({ onSuccess }: { onSuccess: () => void }) => {
         <div className="space-y-1.5">
           <Label>Ad Soyad <span className="text-destructive">*</span></Label>
           <Input placeholder="Av. Ahmet Yılmaz" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
-        </div>
-        <div className="space-y-1.5">
-          <Label>E-posta</Label>
-          <Input type="email" placeholder="avukat@example.com" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
         </div>
         <div className="space-y-1.5">
           <Label>Telefon <span className="text-destructive">*</span></Label>
@@ -246,11 +241,11 @@ const AddLawyerPanel = ({ onSuccess }: { onSuccess: () => void }) => {
         </div>
         <div className="space-y-1.5">
           <Label>Şehir</Label>
-          <Input placeholder="İstanbul" value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} />
+          <Input placeholder="İstanbul" value={form.address_city} onChange={e => setForm(f => ({ ...f, address_city: e.target.value }))} />
         </div>
         <div className="space-y-1.5">
           <Label>Baro Sicil No</Label>
-          <Input placeholder="12345" value={form.bar_number} onChange={e => setForm(f => ({ ...f, bar_number: e.target.value }))} />
+          <Input placeholder="12345" value={form.bar_registry_number} onChange={e => setForm(f => ({ ...f, bar_registry_number: e.target.value }))} />
         </div>
       </div>
       <div className="space-y-1.5">
