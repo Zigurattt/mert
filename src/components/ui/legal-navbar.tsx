@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { 
   Scale, Menu, Users, LayoutDashboard, Search, PlusCircle, Video, CreditCard, 
   Gavel, Shield, MapPin, Calendar, Clock, Briefcase, FileText, FolderOpen,
@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MobileDock } from "@/components/ui/mobile-dock";
 import { HeaderClock } from "@/components/ui/header-clock";
+import { supabase } from "@/integrations/supabase/client";
 
 import {
   Accordion,
@@ -212,10 +213,25 @@ const LegalNavbar = ({
   const navigate = useNavigate();
   const { toast } = useToast();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [isAdminUser, setIsAdminUser] = useState(false);
 
   const userType = user?.user_metadata?.user_type;
   const isLawyer = userType === 'lawyer';
   const isClient = userType === 'client';
+
+  useEffect(() => {
+    const checkAdmin = async () => {
+      if (!user) return;
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .single();
+      setIsAdminUser(!!data);
+    };
+    checkAdmin();
+  }, [user]);
 
   const handleSignOut = async () => {
     try {
@@ -247,6 +263,7 @@ const LegalNavbar = ({
 
   const getDashboardUrl = () => {
     if (!user) return "/auth";
+    if (isAdminUser) return "/admin-dashboard";
     if (isLawyer) return "/avukat-dashboard";
     return "/musvekkil-dashboard";
   };
@@ -259,8 +276,19 @@ const LegalNavbar = ({
   // Filter menu for logged in users based on role
   const getFilteredMenu = () => {
     if (!user) return menu;
+
+    // For admin: only show "Panelim"
+    if (isAdminUser) {
+      return [
+        {
+          title: "Panelim",
+          url: "/admin-dashboard",
+          icon: <LayoutDashboard className="size-5 shrink-0" />,
+        },
+      ];
+    }
     
-    // For lawyers: Panelim, Avukat Ara, Davalarım, Dava İlanları, Emsal Karar Arama, Dilekçe/Sözleşme, Fiyatlar, Hakkımızda
+    // For lawyers: Panelim, Avukat Ara, Davalarım, Dava İlanları, Hizmetlerim, Randevular
     if (isLawyer) {
       return [
         {
