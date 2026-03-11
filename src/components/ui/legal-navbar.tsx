@@ -219,7 +219,7 @@ const LegalNavbar = ({
   const isLawyer = userType === 'lawyer';
   const isClient = userType === 'client';
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkAdmin = async () => {
       if (!user) return;
       const { data } = await supabase
