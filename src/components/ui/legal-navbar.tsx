@@ -263,6 +263,7 @@ const LegalNavbar = ({
 
   const getDashboardUrl = () => {
     if (!user) return "/auth";
+    if (isAdminUser) return "/admin-dashboard";
     if (isLawyer) return "/avukat-dashboard";
     return "/musvekkil-dashboard";
   };
