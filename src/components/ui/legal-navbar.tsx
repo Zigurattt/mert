@@ -212,10 +212,25 @@ const LegalNavbar = ({
   const navigate = useNavigate();
   const { toast } = useToast();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [isAdminUser, setIsAdminUser] = useState(false);
 
   const userType = user?.user_metadata?.user_type;
   const isLawyer = userType === 'lawyer';
   const isClient = userType === 'client';
+
+  React.useEffect(() => {
+    const checkAdmin = async () => {
+      if (!user) return;
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .single();
+      setIsAdminUser(!!data);
+    };
+    checkAdmin();
+  }, [user]);
 
   const handleSignOut = async () => {
     try {
