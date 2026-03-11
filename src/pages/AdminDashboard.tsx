@@ -472,7 +472,7 @@ const AdminDashboard = () => {
             <div>
               <h1 className="text-2xl font-bold text-foreground">Admin Paneli</h1>
               <div className="flex items-center gap-2 mt-0.5">
-                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 <p className="text-xs text-muted-foreground">
                   2FA aktif — {user.email} — Son güncelleme: {lastRefreshed.toLocaleTimeString("tr-TR")}
                 </p>
