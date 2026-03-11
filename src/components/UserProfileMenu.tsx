@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -30,6 +30,22 @@ const UserProfileMenu: React.FC = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+
+  useEffect(() => {
+    const checkAdminRole = async () => {
+      if (!user) return;
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .single();
+      setIsAdmin(!!data);
+    };
+    checkAdminRole();
+  }, [user]);
 
   const handleSignOut = async () => {
     try {
@@ -39,7 +55,6 @@ const UserProfileMenu: React.FC = () => {
         title: "Başarıyla çıkış yapıldı",
         description: "Tekrar görüşmek üzere!",
       });
-      // Force a full page reload to reset all state cleanly
       window.location.href = '/';
     } catch (error) {
       toast({
@@ -69,33 +84,10 @@ const UserProfileMenu: React.FC = () => {
         return { label: 'Avukat', color: 'bg-blue-500' };
       case 'client':
         return { label: 'Müvekkil', color: 'bg-green-500' };
-      case 'admin':
-        return { label: 'Admin', color: 'bg-yellow-500' };
       default:
         return { label: 'Kullanıcı', color: 'bg-gray-500' };
     }
   };
-
-  const [isAdmin, setIsAdmin] = React.useState(false);
-  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
-  
-
-  React.useEffect(() => {
-    const checkAdminRole = async () => {
-      if (!user) return;
-      
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .single();
-      
-      setIsAdmin(!!data);
-    };
-    
-    checkAdminRole();
-  }, [user]);
 
   if (!user) return null;
 
@@ -138,8 +130,16 @@ const UserProfileMenu: React.FC = () => {
         <DropdownMenuSeparator />
         
         {/* Navigation based on user role */}
-        
-        {userRole === 'lawyer' && (
+        {isAdmin && (
+          <DropdownMenuItem asChild>
+            <Link to="/admin-dashboard" className="flex items-center w-full">
+              <ShieldCheck className="mr-2 h-4 w-4 text-yellow-600" />
+              <span className="font-semibold text-yellow-600">Admin Paneli</span>
+            </Link>
+          </DropdownMenuItem>
+        )}
+
+        {!isAdmin && userRole === 'lawyer' && (
           <>
             <DropdownMenuItem asChild>
               <Link to="/avukat-dashboard" className="flex items-center w-full">
@@ -156,7 +156,7 @@ const UserProfileMenu: React.FC = () => {
           </>
         )}
         
-        {userRole === 'client' && (
+        {!isAdmin && userRole === 'client' && (
           <>
             <DropdownMenuItem asChild>
               <Link to="/musvekkil-dashboard" className="flex items-center w-full">
@@ -182,15 +182,6 @@ const UserProfileMenu: React.FC = () => {
           </Link>
         </DropdownMenuItem>
         
-        {isAdmin && (
-          <DropdownMenuItem asChild>
-            <Link to="/admin-dashboard" className="flex items-center w-full">
-              <ShieldCheck className="mr-2 h-4 w-4 text-yellow-600" />
-              <span className="font-semibold text-yellow-600">Admin Paneli</span>
-            </Link>
-          </DropdownMenuItem>
-        )}
-        
         <DropdownMenuItem asChild>
           <Link to="/ayarlar" className="flex items-center w-full">
             <Settings className="mr-2 h-4 w-4" />
@@ -201,7 +192,7 @@ const UserProfileMenu: React.FC = () => {
         <DropdownMenuSeparator />
         
         <DropdownMenuItem 
-          className="text-red-600 focus:text-red-600 cursor-pointer"
+          className="text-destructive focus:text-destructive cursor-pointer"
           onClick={() => setShowLogoutDialog(true)}
         >
           <LogOut className="mr-2 h-4 w-4" />
