@@ -161,12 +161,11 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
 // ---- Add Lawyer Form ----
 interface AddLawyerForm {
   name: string;
-  email: string;
   phone: string;
   specialization: string;
   experience: string;
-  city: string;
-  bar_number: string;
+  address_city: string;
+  bar_registry_number: string;
   bio: string;
 }
 
