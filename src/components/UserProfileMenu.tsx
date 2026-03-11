@@ -78,6 +78,7 @@ const UserProfileMenu: React.FC = () => {
 
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [mobileRoleLabel, setMobileRoleLabel] = React.useState("");
 
   React.useEffect(() => {
     const checkAdminRole = async () => {
