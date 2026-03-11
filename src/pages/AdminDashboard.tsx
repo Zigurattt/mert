@@ -8,10 +8,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Users, Briefcase, FileText, Calendar, Activity, Shield, FileCheck,
-  Mail, Search, RefreshCw, AlertCircle, Eye, EyeOff, Check, GraduationCap
+  Mail, Search, RefreshCw, AlertCircle, Check, GraduationCap,
+  UserPlus, Lock, Eye, EyeOff, TrendingUp, ServerCrash, LogOut,
+  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock
 } from "lucide-react";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
@@ -43,10 +48,7 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
       const { data, error } = await supabase.functions.invoke("send-admin-otp", {
         body: { userId, email: userEmail },
       });
-
       if (error) throw error;
-
-      // Show dev OTP in toast if email failed (fallback)
       if (data?.devOtp) {
         toast({
           title: "📧 Doğrulama Kodu",
@@ -54,12 +56,8 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
           variant: "destructive",
         });
       } else {
-        toast({
-          title: "📧 Kod Gönderildi",
-          description: `${userEmail} adresine doğrulama kodu gönderildi`,
-        });
+        toast({ title: "📧 Kod Gönderildi", description: `${userEmail} adresine doğrulama kodu gönderildi` });
       }
-
       setSent(true);
       setCooldown(60);
     } catch (err: any) {
@@ -73,12 +71,8 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
     if (otpCode.length !== 6) return;
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc("verify_admin_otp", {
-        p_user_id: userId,
-        p_otp: otpCode,
-      });
+      const { data, error } = await supabase.rpc("verify_admin_otp", { p_user_id: userId, p_otp: otpCode });
       if (error) throw error;
-
       if (data) {
         sessionStorage.setItem(ADMIN_2FA_SESSION_KEY, "true");
         toast({ title: "✅ Doğrulama Başarılı", description: "Admin paneline hoş geldiniz" });
@@ -95,13 +89,18 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <Card className="w-full max-w-md shadow-2xl border-2 border-primary/20">
-        <CardHeader className="text-center space-y-2">
-          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
+    <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden">
+      {/* Decorative background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-secondary/10 pointer-events-none" />
+      <div className="absolute top-20 left-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
+
+      <Card className="w-full max-w-md shadow-2xl border border-border/60 bg-card/90 backdrop-blur-sm relative z-10">
+        <CardHeader className="text-center space-y-3 pb-4">
+          <div className="w-16 h-16 bg-primary/10 border border-primary/20 rounded-2xl flex items-center justify-center mx-auto">
             <Shield className="h-8 w-8 text-primary" />
           </div>
-          <CardTitle className="text-2xl">Admin Güvenlik Doğrulama</CardTitle>
+          <CardTitle className="text-2xl font-bold">Admin Güvenlik Doğrulama</CardTitle>
           <CardDescription>
             {sent
               ? `${userEmail} adresine gönderilen 6 haneli kodu girin`
@@ -111,11 +110,11 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
         <CardContent className="space-y-5">
           {!sent ? (
             <div className="space-y-4">
-              <div className="p-4 bg-muted/50 rounded-lg text-sm text-muted-foreground flex items-start gap-2">
+              <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl text-sm text-muted-foreground flex items-start gap-3">
                 <AlertCircle className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
                 <span>
-                  Admin paneline erişim için e-posta ile iki faktörlü doğrulama zorunludur.
-                  <strong className="block mt-1">{userEmail}</strong>
+                  Admin paneline erişim için iki faktörlü e-posta doğrulaması zorunludur.
+                  <strong className="block mt-1 text-foreground">{userEmail}</strong>
                 </span>
               </div>
               <Button className="w-full" onClick={sendOTP} disabled={loading}>
@@ -126,42 +125,25 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
           ) : (
             <div className="space-y-5">
               <div className="flex flex-col items-center gap-4">
-                <p className="text-sm text-muted-foreground text-center">
-                  <Mail className="h-4 w-4 inline mr-1" />
+                <p className="text-sm text-muted-foreground text-center flex items-center gap-1">
+                  <Mail className="h-4 w-4" />
                   E-postanıza gönderilen 6 haneli kodu girin
                 </p>
-                <InputOTP
-                  maxLength={6}
-                  value={otpCode}
-                  onChange={setOtpCode}
-                >
+                <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
                   <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                    <InputOTPSlot index={4} />
-                    <InputOTPSlot index={5} />
+                    {[0,1,2,3,4,5].map(i => <InputOTPSlot key={i} index={i} />)}
                   </InputOTPGroup>
                 </InputOTP>
               </div>
-
-              <Button
-                className="w-full"
-                onClick={verifyOTP}
-                disabled={loading || otpCode.length !== 6}
-              >
-                {loading ? (
-                  <Activity className="h-4 w-4 mr-2 animate-spin" />
-                ) : (
-                  <Check className="h-4 w-4 mr-2" />
-                )}
+              <Button className="w-full" onClick={verifyOTP} disabled={loading || otpCode.length !== 6}>
+                {loading ? <Activity className="h-4 w-4 mr-2 animate-spin" /> : <Check className="h-4 w-4 mr-2" />}
                 Doğrula & Giriş Yap
               </Button>
-
               <div className="text-center">
                 {cooldown > 0 ? (
-                  <p className="text-xs text-muted-foreground">{cooldown}s sonra tekrar gönderebilirsiniz</p>
+                  <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+                    <Clock className="h-3 w-3" /> {cooldown}s sonra tekrar gönderebilirsiniz
+                  </p>
                 ) : (
                   <Button variant="link" size="sm" onClick={sendOTP} disabled={loading} className="text-xs">
                     Kodu Yeniden Gönder
@@ -176,6 +158,114 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
   );
 };
 
+// ---- Add Lawyer Form ----
+interface AddLawyerForm {
+  name: string;
+  email: string;
+  phone: string;
+  specialization: string;
+  experience: string;
+  city: string;
+  bar_number: string;
+  bio: string;
+}
+
+const SPECIALIZATIONS = [
+  "Aile Hukuku", "Ceza Hukuku", "İş Hukuku", "Gayrimenkul Hukuku",
+  "Ticaret Hukuku", "İdare Hukuku", "Miras Hukuku", "İcra Hukuku",
+  "Sigorta Hukuku", "Vergi Hukuku", "Sözleşme Hukuku", "Diğer"
+];
+
+const AddLawyerPanel = ({ onSuccess }: { onSuccess: () => void }) => {
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [form, setForm] = useState<AddLawyerForm>({
+    name: "", email: "", phone: "", specialization: "", experience: "",
+    city: "", bar_number: "", bio: ""
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name || !form.phone || !form.specialization) {
+      toast({ title: "Eksik Alan", description: "Ad, telefon ve uzmanlık alanı zorunludur.", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.from("lawyers").insert({
+        name: form.name,
+        email: form.email || null,
+        phone: form.phone,
+        specialization: form.specialization,
+        experience: parseInt(form.experience) || 0,
+        city: form.city || null,
+        bar_number: form.bar_number || null,
+        bio: form.bio || null,
+        approval_status: "approved",
+        approved_at: new Date().toISOString(),
+        approved_by: "admin_manual",
+        user_id: crypto.randomUUID(),
+      });
+      if (error) throw error;
+      toast({ title: "✅ Avukat Eklendi", description: `${form.name} başarıyla sisteme eklendi ve onaylandı.` });
+      setForm({ name: "", email: "", phone: "", specialization: "", experience: "", city: "", bar_number: "", bio: "" });
+      onSuccess();
+    } catch (err: any) {
+      toast({ title: "Hata", description: err.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <Label>Ad Soyad <span className="text-destructive">*</span></Label>
+          <Input placeholder="Av. Ahmet Yılmaz" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>E-posta</Label>
+          <Input type="email" placeholder="avukat@example.com" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Telefon <span className="text-destructive">*</span></Label>
+          <Input placeholder="+90 555 000 0000" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Uzmanlık Alanı <span className="text-destructive">*</span></Label>
+          <Select value={form.specialization} onValueChange={v => setForm(f => ({ ...f, specialization: v }))}>
+            <SelectTrigger><SelectValue placeholder="Seçin..." /></SelectTrigger>
+            <SelectContent>
+              {SPECIALIZATIONS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label>Deneyim (yıl)</Label>
+          <Input type="number" placeholder="5" min="0" value={form.experience} onChange={e => setForm(f => ({ ...f, experience: e.target.value }))} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Şehir</Label>
+          <Input placeholder="İstanbul" value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Baro Sicil No</Label>
+          <Input placeholder="12345" value={form.bar_number} onChange={e => setForm(f => ({ ...f, bar_number: e.target.value }))} />
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <Label>Biyografi</Label>
+        <Textarea placeholder="Avukat hakkında kısa bilgi..." rows={3} value={form.bio} onChange={e => setForm(f => ({ ...f, bio: e.target.value }))} />
+      </div>
+      <Button type="submit" disabled={loading} className="w-full md:w-auto">
+        <UserPlus className="h-4 w-4 mr-2" />
+        {loading ? "Ekleniyor..." : "Avukatı Sisteme Ekle"}
+      </Button>
+    </form>
+  );
+};
+
 // ---- Main Admin Dashboard ----
 interface Stats {
   totalLawyers: number;
@@ -183,16 +273,19 @@ interface Stats {
   totalAppointments: number;
   totalCaseListings: number;
   pendingLawyers: number;
+  approvedLawyers: number;
+  activeAppointments: number;
 }
 
 const AdminDashboard = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { toast } = useToast();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [twoFAVerified, setTwoFAVerified] = useState(false);
   const [stats, setStats] = useState<Stats>({
-    totalLawyers: 0, totalClients: 0, totalAppointments: 0, totalCaseListings: 0, pendingLawyers: 0,
+    totalLawyers: 0, totalClients: 0, totalAppointments: 0,
+    totalCaseListings: 0, pendingLawyers: 0, approvedLawyers: 0, activeAppointments: 0
   });
   const [lawyers, setLawyers] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
@@ -200,9 +293,11 @@ const AdminDashboard = () => {
   const [caseListings, setCaseListings] = useState<any[]>([]);
   const [allUsers, setAllUsers] = useState<any[]>([]);
   const [searchUsers, setSearchUsers] = useState("");
+  const [searchLawyers, setSearchLawyers] = useState("");
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [selectedLawyerId, setSelectedLawyerId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
 
   useEffect(() => {
     const checkAdminRole = async () => {
@@ -211,7 +306,6 @@ const AdminDashboard = () => {
         .from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").single();
       if (roleData) {
         setIsAdmin(true);
-        // Check session storage for 2FA
         const verified = sessionStorage.getItem(ADMIN_2FA_SESSION_KEY);
         if (verified === "true") setTwoFAVerified(true);
       }
@@ -222,13 +316,15 @@ const AdminDashboard = () => {
 
   const loadDashboardData = useCallback(async () => {
     try {
-      const [lawyersRes, clientsRes, appointmentsRes, caseListingsRes, pendingLawyersRes] =
+      const [lawyersRes, clientsRes, appointmentsRes, caseListingsRes, pendingRes, approvedRes, activeAptRes] =
         await Promise.all([
           supabase.from("lawyers").select("*", { count: "exact" }),
           supabase.from("clients").select("*", { count: "exact" }),
           supabase.from("appointments").select("*", { count: "exact" }),
           supabase.from("case_listings").select("*", { count: "exact" }),
           supabase.from("lawyers").select("*", { count: "exact" }).eq("approval_status", "pending"),
+          supabase.from("lawyers").select("*", { count: "exact" }).eq("approval_status", "approved"),
+          supabase.from("appointments").select("*", { count: "exact" }).in("status", ["confirmed", "pending"]),
         ]);
 
       setStats({
@@ -236,14 +332,15 @@ const AdminDashboard = () => {
         totalClients: clientsRes.count || 0,
         totalAppointments: appointmentsRes.count || 0,
         totalCaseListings: caseListingsRes.count || 0,
-        pendingLawyers: pendingLawyersRes.count || 0,
+        pendingLawyers: pendingRes.count || 0,
+        approvedLawyers: approvedRes.count || 0,
+        activeAppointments: activeAptRes.count || 0,
       });
       setLawyers(lawyersRes.data || []);
       setClients(clientsRes.data || []);
       setAppointments(appointmentsRes.data || []);
       setCaseListings(caseListingsRes.data || []);
 
-      // All users: merge lawyers and clients with roles
       const lawyerUsers = (lawyersRes.data || []).map((l: any) => ({
         id: l.id, name: l.name, email: l.email || l.phone, role: "Avukat",
         status: l.approval_status, is_banned: l.is_banned, created_at: l.created_at,
@@ -251,10 +348,10 @@ const AdminDashboard = () => {
       }));
       const clientUsers = (clientsRes.data || []).map((c: any) => ({
         id: c.id, name: c.name, email: c.email, role: "Müvekkil",
-        status: "active", is_banned: false, created_at: c.created_at,
-        specialization: null,
+        status: "active", is_banned: false, created_at: c.created_at, specialization: null,
       }));
       setAllUsers([...lawyerUsers, ...clientUsers]);
+      setLastRefreshed(new Date());
     } catch (error) {
       toast({ title: "Hata", description: "Veriler yüklenirken bir hata oluştu", variant: "destructive" });
     }
@@ -263,8 +360,6 @@ const AdminDashboard = () => {
   useEffect(() => {
     if (twoFAVerified && isAdmin) {
       loadDashboardData();
-
-      // Real-time subscriptions
       const channel = supabase.channel("admin-realtime")
         .on("postgres_changes", { event: "*", schema: "public", table: "lawyers" }, loadDashboardData)
         .on("postgres_changes", { event: "*", schema: "public", table: "clients" }, loadDashboardData)
@@ -280,9 +375,8 @@ const AdminDashboard = () => {
       approved_at: new Date().toISOString(),
       approved_by: user?.email,
     }).eq("id", lawyerId);
-
     if (!error) {
-      toast({ title: "✅ Başarılı", description: "Avukat onaylandı" });
+      toast({ title: "✅ Onaylandı", description: "Avukat başarıyla onaylandı" });
       loadDashboardData();
     } else {
       toast({ title: "Hata", description: "Onaylama başarısız", variant: "destructive" });
@@ -294,7 +388,6 @@ const AdminDashboard = () => {
     const { error } = await supabase.from("lawyers").update({
       approval_status: "rejected", rejection_reason: rejectReason,
     }).eq("id", selectedLawyerId);
-
     if (!error) {
       toast({ title: "Reddedildi", description: "Avukat reddedildi" });
       setRejectDialogOpen(false);
@@ -304,15 +397,41 @@ const AdminDashboard = () => {
     }
   };
 
+  const banLawyer = async (lawyerId: string) => {
+    const { error } = await supabase.from("lawyers").update({
+      is_banned: true, banned_at: new Date().toISOString(),
+    }).eq("id", lawyerId);
+    if (!error) {
+      toast({ title: "🚫 Banlı", description: "Avukat hesabı banlandı" });
+      loadDashboardData();
+    }
+  };
+
   const filteredUsers = allUsers.filter(u =>
-    !searchUsers || u.name?.toLowerCase().includes(searchUsers.toLowerCase()) ||
+    !searchUsers ||
+    u.name?.toLowerCase().includes(searchUsers.toLowerCase()) ||
     u.email?.toLowerCase().includes(searchUsers.toLowerCase())
   );
 
+  const filteredLawyers = lawyers.filter(l =>
+    !searchLawyers ||
+    l.name?.toLowerCase().includes(searchLawyers.toLowerCase()) ||
+    l.specialization?.toLowerCase().includes(searchLawyers.toLowerCase())
+  );
+
+  const handleSignOut = async () => {
+    sessionStorage.removeItem(ADMIN_2FA_SESSION_KEY);
+    await signOut();
+    window.location.href = "/";
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Activity className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <Activity className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Yükleniyor...</p>
+        </div>
       </div>
     );
   }
@@ -329,42 +448,60 @@ const AdminDashboard = () => {
     );
   }
 
+  const statCards = [
+    { label: "Toplam Avukat", value: stats.totalLawyers, icon: Briefcase, sub: `${stats.approvedLawyers} onaylı`, color: "text-primary" },
+    { label: "Toplam Müvekkil", value: stats.totalClients, icon: Users, sub: "kayıtlı kullanıcı", color: "text-primary" },
+    { label: "Aktif Randevular", value: stats.activeAppointments, icon: Calendar, sub: "devam eden", color: "text-primary" },
+    { label: "Vakalar", value: stats.totalCaseListings, icon: FileText, sub: "toplam ilan", color: "text-primary" },
+    { label: "Onay Bekleyen", value: stats.pendingLawyers, icon: Clock, sub: "avukat", color: "text-destructive", highlight: true },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
+      {/* Admin header bar */}
+      <div className="fixed top-0 left-0 right-0 z-40 h-1 bg-gradient-to-r from-primary via-primary/70 to-primary/30" />
+
       <div className="container mx-auto px-4 pt-24 pb-8">
+        {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-3">
-            <Shield className="h-8 w-8 text-primary" />
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-primary/10 border border-primary/20 rounded-xl flex items-center justify-center">
+              <ShieldCheck className="h-6 w-6 text-primary" />
+            </div>
             <div>
-              <h1 className="text-3xl font-bold">Admin Paneli</h1>
-              <p className="text-sm text-muted-foreground">
-                ✅ 2FA Doğrulandı — {user.email}
-              </p>
+              <h1 className="text-2xl font-bold text-foreground">Admin Paneli</h1>
+              <div className="flex items-center gap-2 mt-0.5">
+                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                <p className="text-xs text-muted-foreground">
+                  2FA aktif — {user.email} — Son güncelleme: {lastRefreshed.toLocaleTimeString("tr-TR")}
+                </p>
+              </div>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={loadDashboardData}>
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Yenile
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={loadDashboardData}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Yenile
+            </Button>
+            <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-destructive hover:text-destructive">
+              <LogOut className="h-4 w-4 mr-2" />
+              Çıkış
+            </Button>
+          </div>
         </div>
 
-        {/* Stats */}
+        {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-          {[
-            { label: "Toplam Avukat", value: stats.totalLawyers, icon: Briefcase, color: "text-primary" },
-            { label: "Toplam Müvekkil", value: stats.totalClients, icon: Users, color: "text-primary" },
-            { label: "Randevular", value: stats.totalAppointments, icon: Calendar, color: "text-primary" },
-            { label: "Vakalar", value: stats.totalCaseListings, icon: FileText, color: "text-primary" },
-            { label: "Bekleyen Onay", value: stats.pendingLawyers, icon: Activity, color: "text-destructive", highlight: true },
-          ].map(s => (
-            <Card key={s.label} className={s.highlight ? "border-destructive/50" : ""}>
+          {statCards.map(s => (
+            <Card key={s.label} className={`${s.highlight ? "border-destructive/40 bg-destructive/5" : "border-border/60"} transition-all hover:shadow-md`}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{s.label}</CardTitle>
+                <CardTitle className="text-xs font-medium text-muted-foreground">{s.label}</CardTitle>
                 <s.icon className={`h-4 w-4 ${s.color}`} />
               </CardHeader>
               <CardContent>
-                <div className={`text-2xl font-bold ${s.highlight ? "text-destructive" : ""}`}>{s.value}</div>
+                <div className={`text-2xl font-bold ${s.highlight ? "text-destructive" : "text-foreground"}`}>{s.value}</div>
+                <p className="text-xs text-muted-foreground mt-1">{s.sub}</p>
               </CardContent>
             </Card>
           ))}
@@ -372,184 +509,238 @@ const AdminDashboard = () => {
 
         {/* Main Tabs */}
         <Tabs defaultValue="users" className="space-y-4">
-          <TabsList className="flex flex-wrap gap-1 h-auto">
-            <TabsTrigger value="users">
-              <Users className="h-4 w-4 mr-1" /> Tüm Kullanıcılar
-            </TabsTrigger>
-            <TabsTrigger value="lawyers">
-              <Briefcase className="h-4 w-4 mr-1" /> Avukatlar
-            </TabsTrigger>
-            <TabsTrigger value="verification">
-              <GraduationCap className="h-4 w-4 mr-1" /> Belge Doğrulama
-              {stats.pendingLawyers > 0 && (
-                <Badge variant="destructive" className="ml-1 text-xs h-4 px-1">{stats.pendingLawyers}</Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="clients">
-              <Users className="h-4 w-4 mr-1" /> Müvekkiller
-            </TabsTrigger>
-            <TabsTrigger value="appointments">
-              <Calendar className="h-4 w-4 mr-1" /> Randevular
-            </TabsTrigger>
-            <TabsTrigger value="cases">
-              <FileText className="h-4 w-4 mr-1" /> Vakalar
-            </TabsTrigger>
-            <TabsTrigger value="documents">
-              <FileCheck className="h-4 w-4 mr-1" /> UYAP Belgeler
-            </TabsTrigger>
-            <TabsTrigger value="audit">
-              <Shield className="h-4 w-4 mr-1" /> Audit Log
-            </TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto">
+            <TabsList className="flex gap-1 h-auto bg-muted/50 p-1 rounded-xl w-max min-w-full md:w-auto">
+              <TabsTrigger value="users" className="rounded-lg text-xs md:text-sm">
+                <Users className="h-4 w-4 mr-1.5" /> Kullanıcılar
+              </TabsTrigger>
+              <TabsTrigger value="lawyers" className="rounded-lg text-xs md:text-sm">
+                <Briefcase className="h-4 w-4 mr-1.5" /> Avukatlar
+                {stats.pendingLawyers > 0 && (
+                  <Badge variant="destructive" className="ml-1.5 text-xs h-4 px-1">{stats.pendingLawyers}</Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="add-lawyer" className="rounded-lg text-xs md:text-sm">
+                <UserPlus className="h-4 w-4 mr-1.5" /> Avukat Ekle
+              </TabsTrigger>
+              <TabsTrigger value="verification" className="rounded-lg text-xs md:text-sm">
+                <GraduationCap className="h-4 w-4 mr-1.5" /> Belge Doğrulama
+              </TabsTrigger>
+              <TabsTrigger value="clients" className="rounded-lg text-xs md:text-sm">
+                <Users className="h-4 w-4 mr-1.5" /> Müvekkiller
+              </TabsTrigger>
+              <TabsTrigger value="appointments" className="rounded-lg text-xs md:text-sm">
+                <Calendar className="h-4 w-4 mr-1.5" /> Randevular
+              </TabsTrigger>
+              <TabsTrigger value="cases" className="rounded-lg text-xs md:text-sm">
+                <FileText className="h-4 w-4 mr-1.5" /> Vakalar
+              </TabsTrigger>
+              <TabsTrigger value="documents" className="rounded-lg text-xs md:text-sm">
+                <FileCheck className="h-4 w-4 mr-1.5" /> UYAP Belgeler
+              </TabsTrigger>
+              <TabsTrigger value="audit" className="rounded-lg text-xs md:text-sm">
+                <Shield className="h-4 w-4 mr-1.5" /> Audit Log
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* ALL USERS */}
           <TabsContent value="users">
-            <Card>
+            <Card className="border-border/60">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5" /> Tüm Kullanıcılar
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Users className="h-5 w-5 text-primary" /> Tüm Kullanıcılar
                 </CardTitle>
-                <CardDescription>Sisteme kayıtlı tüm avukat ve müvekkillerin e-posta ve durum bilgileri</CardDescription>
-                <div className="flex gap-2 mt-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Ad veya e-posta ile ara..."
-                      value={searchUsers}
-                      onChange={(e) => setSearchUsers(e.target.value)}
-                      className="pl-9"
-                    />
-                  </div>
+                <CardDescription>Sisteme kayıtlı tüm avukat ve müvekkiller — {allUsers.length} kayıt</CardDescription>
+                <div className="relative mt-2">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Ad veya e-posta ile ara..."
+                    value={searchUsers}
+                    onChange={(e) => setSearchUsers(e.target.value)}
+                    className="pl-9"
+                  />
                 </div>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Ad Soyad</TableHead>
-                      <TableHead>E-posta</TableHead>
-                      <TableHead>Rol</TableHead>
-                      <TableHead>Uzmanlık</TableHead>
-                      <TableHead>Durum</TableHead>
-                      <TableHead>Kayıt Tarihi</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredUsers.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                          Kullanıcı bulunamadı
-                        </TableCell>
+                <div className="rounded-lg border border-border/40 overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/30">
+                        <TableHead>Ad Soyad</TableHead>
+                        <TableHead>E-posta</TableHead>
+                        <TableHead>Rol</TableHead>
+                        <TableHead>Uzmanlık</TableHead>
+                        <TableHead>Durum</TableHead>
+                        <TableHead>Kayıt</TableHead>
                       </TableRow>
-                    ) : filteredUsers.map((u) => (
-                      <TableRow key={`${u.role}-${u.id}`}>
-                        <TableCell className="font-medium">{u.name}</TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1">
-                            <Mail className="h-3 w-3 text-muted-foreground" />
-                            <span className="text-sm">{u.email || "—"}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={u.role === "Avukat" ? "default" : "secondary"}>
-                            {u.role}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{u.specialization || "—"}</TableCell>
-                        <TableCell>
-                          {u.is_banned ? (
-                            <Badge variant="destructive">Banlı</Badge>
-                          ) : u.status === "approved" ? (
-                            <Badge className="bg-green-600">Aktif</Badge>
-                          ) : u.status === "pending" ? (
-                            <Badge variant="secondary">Bekliyor</Badge>
-                          ) : u.status === "rejected" ? (
-                            <Badge variant="destructive">Reddedildi</Badge>
-                          ) : (
-                            <Badge className="bg-green-600">Aktif</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {new Date(u.created_at).toLocaleDateString("tr-TR")}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredUsers.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+                            <Users className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                            Kullanıcı bulunamadı
+                          </TableCell>
+                        </TableRow>
+                      ) : filteredUsers.map((u) => (
+                        <TableRow key={`${u.role}-${u.id}`} className="hover:bg-muted/20">
+                          <TableCell className="font-medium">{u.name}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                              <Mail className="h-3 w-3" />
+                              {u.email || "—"}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={u.role === "Avukat" ? "default" : "secondary"} className="text-xs">
+                              {u.role}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{u.specialization || "—"}</TableCell>
+                          <TableCell>
+                            {u.is_banned ? (
+                              <Badge variant="destructive" className="text-xs">Banlı</Badge>
+                            ) : u.status === "approved" || u.status === "active" ? (
+                              <Badge className="bg-green-600 text-white text-xs">Aktif</Badge>
+                            ) : u.status === "pending" ? (
+                              <Badge variant="secondary" className="text-xs">Bekliyor</Badge>
+                            ) : (
+                              <Badge variant="destructive" className="text-xs">Reddedildi</Badge>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">
+                            {new Date(u.created_at).toLocaleDateString("tr-TR")}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* LAWYERS */}
           <TabsContent value="lawyers">
-            <Card>
+            <Card className="border-border/60">
               <CardHeader>
-                <CardTitle>Avukat Listesi</CardTitle>
-                <CardDescription>Tüm avukatları görüntüleyin, onaylayın veya reddedin</CardDescription>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Briefcase className="h-5 w-5 text-primary" /> Avukat Listesi
+                </CardTitle>
+                <CardDescription>Tüm avukatları görüntüleyin, onaylayın, reddedin veya banlayin — {lawyers.length} kayıt</CardDescription>
+                <div className="relative mt-2">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Ad veya uzmanlık ile ara..."
+                    value={searchLawyers}
+                    onChange={(e) => setSearchLawyers(e.target.value)}
+                    className="pl-9"
+                  />
+                </div>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Ad</TableHead>
-                      <TableHead>Telefon</TableHead>
-                      <TableHead>Uzmanlık</TableHead>
-                      <TableHead>Deneyim</TableHead>
-                      <TableHead>Durum</TableHead>
-                      <TableHead>İşlemler</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {lawyers.map((lawyer) => (
-                      <TableRow key={lawyer.id} className={lawyer.is_banned ? "opacity-50" : ""}>
-                        <TableCell className="font-medium">
-                          {lawyer.name}
-                          {lawyer.is_banned && <Badge variant="destructive" className="ml-2 text-xs">Banlı</Badge>}
-                        </TableCell>
-                        <TableCell>{lawyer.phone}</TableCell>
-                        <TableCell>{lawyer.specialization}</TableCell>
-                        <TableCell>{lawyer.experience} yıl</TableCell>
-                        <TableCell>
-                          <Badge variant={
-                            lawyer.approval_status === "approved" ? "default" :
-                            lawyer.approval_status === "pending" ? "secondary" : "destructive"
-                          }>
-                            {lawyer.approval_status === "approved" ? "Onaylı" :
-                             lawyer.approval_status === "pending" ? "Bekliyor" : "Reddedildi"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {lawyer.approval_status === "pending" && (
-                            <div className="flex gap-2">
-                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white h-7 text-xs"
-                                onClick={() => approveLawyer(lawyer.id)}>
-                                Onayla
-                              </Button>
-                              <Button size="sm" variant="destructive" className="h-7 text-xs"
-                                onClick={() => { setSelectedLawyerId(lawyer.id); setRejectDialogOpen(true); }}>
-                                Reddet
-                              </Button>
-                            </div>
-                          )}
-                        </TableCell>
+                <div className="rounded-lg border border-border/40 overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/30">
+                        <TableHead>Ad</TableHead>
+                        <TableHead>Telefon</TableHead>
+                        <TableHead>Uzmanlık</TableHead>
+                        <TableHead>Deneyim</TableHead>
+                        <TableHead>Durum</TableHead>
+                        <TableHead>İşlemler</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredLawyers.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+                            <Briefcase className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                            Avukat bulunamadı
+                          </TableCell>
+                        </TableRow>
+                      ) : filteredLawyers.map((lawyer) => (
+                        <TableRow key={lawyer.id} className={`hover:bg-muted/20 ${lawyer.is_banned ? "opacity-50" : ""}`}>
+                          <TableCell className="font-medium">
+                            <div>
+                              {lawyer.name}
+                              {lawyer.is_banned && <Badge variant="destructive" className="ml-2 text-xs">Banlı</Badge>}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{lawyer.phone}</TableCell>
+                          <TableCell className="text-sm">{lawyer.specialization}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{lawyer.experience} yıl</TableCell>
+                          <TableCell>
+                            <Badge variant={
+                              lawyer.approval_status === "approved" ? "default" :
+                              lawyer.approval_status === "pending" ? "secondary" : "destructive"
+                            } className="text-xs">
+                              {lawyer.approval_status === "approved" ? "Onaylı" :
+                               lawyer.approval_status === "pending" ? "Bekliyor" : "Reddedildi"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-1.5 flex-wrap">
+                              {lawyer.approval_status === "pending" && (
+                                <>
+                                  <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white h-7 text-xs"
+                                    onClick={() => approveLawyer(lawyer.id)}>
+                                    <CheckCircle2 className="h-3 w-3 mr-1" /> Onayla
+                                  </Button>
+                                  <Button size="sm" variant="destructive" className="h-7 text-xs"
+                                    onClick={() => { setSelectedLawyerId(lawyer.id); setRejectDialogOpen(true); }}>
+                                    <XCircle className="h-3 w-3 mr-1" /> Reddet
+                                  </Button>
+                                </>
+                              )}
+                              {!lawyer.is_banned && lawyer.approval_status === "approved" && (
+                                <Button size="sm" variant="outline" className="h-7 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
+                                  onClick={() => banLawyer(lawyer.id)}>
+                                  🚫 Banla
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* ADD LAWYER */}
+          <TabsContent value="add-lawyer">
+            <Card className="border-border/60">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <UserPlus className="h-5 w-5 text-primary" /> Manuel Avukat Ekleme
+                </CardTitle>
+                <CardDescription>
+                  Sisteme doğrudan onaylı avukat ekleyin. Bu işlem audit loguna kaydedilir.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-4 p-3 bg-primary/5 border border-primary/10 rounded-xl text-sm text-muted-foreground flex items-start gap-2">
+                  <ShieldCheck className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                  <span>Manuel eklenen avukatlar otomatik olarak <strong>onaylı</strong> statüsünde oluşturulur. Baro sicil ve belge doğrulaması sonradan tamamlanabilir.</span>
+                </div>
+                <AddLawyerPanel onSuccess={loadDashboardData} />
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* VERIFICATION */}
           <TabsContent value="verification">
-            <Card>
+            <Card className="border-border/60">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <GraduationCap className="h-5 w-5" />
-                  Avukat Belge Doğrulama
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <GraduationCap className="h-5 w-5 text-primary" /> Avukat Belge Doğrulama
                 </CardTitle>
                 <CardDescription>
-                  Baro sicil kayıtları, QR kodlu mezuniyet belgeleri inceleme, onay/red/banlama
+                  Baro sicil kayıtları, QR kodlu mezuniyet belgeleri — onay/red/banlama
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -560,116 +751,155 @@ const AdminDashboard = () => {
 
           {/* CLIENTS */}
           <TabsContent value="clients">
-            <Card>
+            <Card className="border-border/60">
               <CardHeader>
-                <CardTitle>Müvekkil Listesi</CardTitle>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Users className="h-5 w-5 text-primary" /> Müvekkil Listesi
+                </CardTitle>
+                <CardDescription>{clients.length} kayıtlı müvekkil</CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Ad</TableHead>
-                      <TableHead>E-posta</TableHead>
-                      <TableHead>Telefon</TableHead>
-                      <TableHead>Kayıt Tarihi</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {clients.map((client) => (
-                      <TableRow key={client.id}>
-                        <TableCell className="font-medium">{client.name}</TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1">
-                            <Mail className="h-3 w-3 text-muted-foreground" />
-                            {client.email}
-                          </div>
-                        </TableCell>
-                        <TableCell>{client.phone || "—"}</TableCell>
-                        <TableCell>{new Date(client.created_at).toLocaleDateString("tr-TR")}</TableCell>
+                <div className="rounded-lg border border-border/40 overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/30">
+                        <TableHead>Ad</TableHead>
+                        <TableHead>E-posta</TableHead>
+                        <TableHead>Telefon</TableHead>
+                        <TableHead>Kayıt</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {clients.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={4} className="text-center text-muted-foreground py-12">
+                            <Users className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                            Müvekkil bulunamadı
+                          </TableCell>
+                        </TableRow>
+                      ) : clients.map((client) => (
+                        <TableRow key={client.id} className="hover:bg-muted/20">
+                          <TableCell className="font-medium">{client.name}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                              <Mail className="h-3 w-3" /> {client.email}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{client.phone || "—"}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">
+                            {new Date(client.created_at).toLocaleDateString("tr-TR")}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* APPOINTMENTS */}
           <TabsContent value="appointments">
-            <Card>
+            <Card className="border-border/60">
               <CardHeader>
-                <CardTitle>Randevu Listesi</CardTitle>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Calendar className="h-5 w-5 text-primary" /> Randevu Listesi
+                </CardTitle>
+                <CardDescription>{appointments.length} toplam randevu</CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Tarih</TableHead>
-                      <TableHead>Saat</TableHead>
-                      <TableHead>Tür</TableHead>
-                      <TableHead>Durum</TableHead>
-                      <TableHead>Fiyat</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {appointments.map((a) => (
-                      <TableRow key={a.id}>
-                        <TableCell>{new Date(a.appointment_date).toLocaleDateString("tr-TR")}</TableCell>
-                        <TableCell>{a.start_time}</TableCell>
-                        <TableCell>{a.consultation_type}</TableCell>
-                        <TableCell>
-                          <Badge variant={a.status === "confirmed" ? "default" : a.status === "pending" ? "secondary" : "destructive"}>
-                            {a.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{a.price} ₺</TableCell>
+                <div className="rounded-lg border border-border/40 overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/30">
+                        <TableHead>Tarih</TableHead>
+                        <TableHead>Saat</TableHead>
+                        <TableHead>Tür</TableHead>
+                        <TableHead>Durum</TableHead>
+                        <TableHead>Fiyat</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {appointments.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center text-muted-foreground py-12">
+                            <Calendar className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                            Randevu bulunamadı
+                          </TableCell>
+                        </TableRow>
+                      ) : appointments.map((a) => (
+                        <TableRow key={a.id} className="hover:bg-muted/20">
+                          <TableCell className="text-sm">{new Date(a.appointment_date).toLocaleDateString("tr-TR")}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{a.start_time}</TableCell>
+                          <TableCell className="text-sm">{a.consultation_type}</TableCell>
+                          <TableCell>
+                            <Badge variant={a.status === "confirmed" ? "default" : a.status === "pending" ? "secondary" : "destructive"} className="text-xs">
+                              {a.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-sm font-medium">{a.price} ₺</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* CASES */}
           <TabsContent value="cases">
-            <Card>
-              <CardHeader><CardTitle>Vaka Listesi</CardTitle></CardHeader>
+            <Card className="border-border/60">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <FileText className="h-5 w-5 text-primary" /> Vaka Listesi
+                </CardTitle>
+                <CardDescription>{caseListings.length} toplam vaka ilanı</CardDescription>
+              </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Başlık</TableHead>
-                      <TableHead>Uzmanlık</TableHead>
-                      <TableHead>Bütçe</TableHead>
-                      <TableHead>Durum</TableHead>
-                      <TableHead>Tarih</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {caseListings.map((c) => (
-                      <TableRow key={c.id}>
-                        <TableCell className="font-medium">{c.title}</TableCell>
-                        <TableCell>{c.specialization}</TableCell>
-                        <TableCell>{c.budget} ₺</TableCell>
-                        <TableCell>
-                          <Badge variant={c.status === "active" ? "default" : "secondary"}>{c.status}</Badge>
-                        </TableCell>
-                        <TableCell>{new Date(c.created_at).toLocaleDateString("tr-TR")}</TableCell>
+                <div className="rounded-lg border border-border/40 overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/30">
+                        <TableHead>Başlık</TableHead>
+                        <TableHead>Uzmanlık</TableHead>
+                        <TableHead>Bütçe</TableHead>
+                        <TableHead>Durum</TableHead>
+                        <TableHead>Tarih</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {caseListings.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center text-muted-foreground py-12">
+                            <FileText className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                            Vaka bulunamadı
+                          </TableCell>
+                        </TableRow>
+                      ) : caseListings.map((c) => (
+                        <TableRow key={c.id} className="hover:bg-muted/20">
+                          <TableCell className="font-medium text-sm">{c.title}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{c.specialization}</TableCell>
+                          <TableCell className="text-sm font-medium">{c.budget} ₺</TableCell>
+                          <TableCell>
+                            <Badge variant={c.status === "active" ? "default" : "secondary"} className="text-xs">{c.status}</Badge>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{new Date(c.created_at).toLocaleDateString("tr-TR")}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* UYAP DOCUMENTS */}
           <TabsContent value="documents">
-            <Card>
+            <Card className="border-border/60">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <FileCheck className="h-5 w-5" /> UYAP Belge Doğrulama
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <FileCheck className="h-5 w-5 text-primary" /> UYAP Belge Doğrulama
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -680,10 +910,12 @@ const AdminDashboard = () => {
 
           {/* AUDIT */}
           <TabsContent value="audit">
-            <Card>
+            <Card className="border-border/60">
               <CardHeader>
-                <CardTitle>Audit Log Yönetimi</CardTitle>
-                <CardDescription>Sistem aktiviteleri ve kullanıcı işlemleri</CardDescription>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Shield className="h-5 w-5 text-primary" /> Audit Log Yönetimi
+                </CardTitle>
+                <CardDescription>Sistem aktiviteleri ve kullanıcı işlemleri güvenlik kaydı</CardDescription>
               </CardHeader>
               <CardContent>
                 <AuditLogViewer />
@@ -698,17 +930,20 @@ const AdminDashboard = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Avukat Reddetme</DialogTitle>
-            <DialogDescription>Red nedenini belirtin</DialogDescription>
+            <DialogDescription>Avukatın red nedeni kayıt altına alınacaktır.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <Input
-              placeholder="Red nedeni..."
+            <Textarea
+              placeholder="Red nedenini detaylı açıklayın..."
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
+              rows={3}
             />
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setRejectDialogOpen(false)} className="flex-1">İptal</Button>
-              <Button variant="destructive" onClick={rejectLawyer} disabled={!rejectReason} className="flex-1">Reddet</Button>
+              <Button variant="destructive" onClick={rejectLawyer} disabled={!rejectReason} className="flex-1">
+                <XCircle className="h-4 w-4 mr-2" /> Reddet
+              </Button>
             </div>
           </div>
         </DialogContent>
