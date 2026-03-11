@@ -602,7 +602,7 @@ const AdminDashboard = () => {
                             {u.is_banned ? (
                               <Badge variant="destructive" className="text-xs">Banlı</Badge>
                             ) : u.status === "approved" || u.status === "active" ? (
-                              <Badge className="bg-green-600 text-white text-xs">Aktif</Badge>
+                              <Badge className="bg-primary text-primary-foreground text-xs">Aktif</Badge>
                             ) : u.status === "pending" ? (
                               <Badge variant="secondary" className="text-xs">Bekliyor</Badge>
                             ) : (
