@@ -954,6 +954,69 @@ export type Database = {
         }
         Relationships: []
       }
+      encrypted_sensitive_data: {
+        Row: {
+          created_at: string
+          encrypted_value: string | null
+          field_name: string
+          id: string
+          record_id: string
+          record_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          encrypted_value?: string | null
+          field_name: string
+          id?: string
+          record_id: string
+          record_type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          encrypted_value?: string | null
+          field_name?: string
+          id?: string
+          record_id?: string
+          record_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      encryption_audit_log: {
+        Row: {
+          created_at: string
+          field_name: string | null
+          id: string
+          ip_address: unknown
+          operation: string
+          record_id: string | null
+          record_type: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          field_name?: string | null
+          id?: string
+          ip_address?: unknown
+          operation: string
+          record_id?: string | null
+          record_type: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          field_name?: string | null
+          id?: string
+          ip_address?: unknown
+          operation?: string
+          record_id?: string | null
+          record_type?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       failed_login_attempts: {
         Row: {
           attempt_count: number | null
@@ -3003,7 +3066,9 @@ export type Database = {
         Returns: boolean
       }
       cleanup_rate_limits: { Args: never; Returns: undefined }
+      decrypt_field: { Args: { encrypted_text: string }; Returns: string }
       decrypt_token: { Args: { encrypted_token: string }; Returns: string }
+      encrypt_field: { Args: { plain_text: string }; Returns: string }
       encrypt_token: { Args: { token: string }; Returns: string }
       generate_admin_otp: {
         Args: { p_email: string; p_user_id: string }
@@ -3107,6 +3172,14 @@ export type Database = {
         Returns: string
       }
       owns_storage_path: { Args: { _path: string }; Returns: boolean }
+      read_encrypted_field: {
+        Args: {
+          p_field_name: string
+          p_record_id: string
+          p_record_type: string
+        }
+        Returns: string
+      }
       record_lawyer_rejection: {
         Args: { p_lawyer_id: string }
         Returns: number
@@ -3119,6 +3192,15 @@ export type Database = {
           p_google_user_id: string
           p_refresh_token: string
           p_user_id: string
+        }
+        Returns: undefined
+      }
+      upsert_encrypted_field: {
+        Args: {
+          p_field_name: string
+          p_plain_value: string
+          p_record_id: string
+          p_record_type: string
         }
         Returns: undefined
       }

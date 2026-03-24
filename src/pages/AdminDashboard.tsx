@@ -528,7 +528,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
           {statCards.map(s => (
             <Card key={s.label} className={`${s.highlight ? "border-destructive/40 bg-destructive/5" : "border-border/60"} transition-all hover:shadow-md`}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -541,6 +541,46 @@ const AdminDashboard = () => {
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        {/* Security Status Bar */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
+          <Card className="border-border/60 bg-muted/20">
+            <CardContent className="py-3 px-4 flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Lock className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-foreground">AES-256 Şifreleme</p>
+                <p className="text-xs text-muted-foreground">TCKN ve hassas veriler şifrelenmiş</p>
+              </div>
+              <Badge variant="outline" className="ml-auto text-xs">Aktif</Badge>
+            </CardContent>
+          </Card>
+          <Card className="border-border/60 bg-muted/20">
+            <CardContent className="py-3 px-4 flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-foreground">2FA + OTP Doğrulama</p>
+                <p className="text-xs text-muted-foreground">Admin girişi çift faktörlü</p>
+              </div>
+              <Badge variant="outline" className="ml-auto text-xs">Aktif</Badge>
+            </CardContent>
+          </Card>
+          <Card className="border-border/60 bg-muted/20">
+            <CardContent className="py-3 px-4 flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Activity className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-foreground">RLS + IDOR Koruması</p>
+                <p className="text-xs text-muted-foreground">Tüm tablolar satır güvenliğinde</p>
+              </div>
+              <Badge variant="outline" className="ml-auto text-xs">Aktif</Badge>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Main Tabs */}
