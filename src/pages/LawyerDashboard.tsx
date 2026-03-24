@@ -249,6 +249,32 @@ const LawyerDashboardInner = () => {
     );
   }
 
+  // ---- MFA Gate for Lawyers (MANDATORY) ----
+  // Show MFA setup if not enrolled yet (and not in test mode)
+  if (!isTestMode && user && mfaStatus.state === "not_enrolled") {
+    return (
+      <MFASetupModal
+        open={true}
+        mandatory={true}
+        userType="lawyer"
+        onSuccess={() => mfaStatus.refresh()}
+      />
+    );
+  }
+
+  // Show MFA verification challenge if factor exists but AAL < 2
+  if (!isTestMode && user && mfaStatus.state === "needs_challenge" && mfaStatus.factorId) {
+    return (
+      <MFAVerificationGate
+        factorId={mfaStatus.factorId}
+        userEmail={user.email}
+        userType="lawyer"
+        onSuccess={() => mfaStatus.refresh()}
+        onSignOut={signOut}
+      />
+    );
+  }
+
   if (!lawyerData) {
     return (
       <MeshGradientBackground className="min-h-screen">
