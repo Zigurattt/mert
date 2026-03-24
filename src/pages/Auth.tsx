@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Navigate } from "react-router-dom";
-import { Eye, EyeOff, UserPlus, LogIn, X, Mail, Loader2, ArrowLeft, Check } from "lucide-react";
+import { Eye, EyeOff, UserPlus, LogIn, X, Mail, Loader2, ArrowLeft, Check, ShieldAlert, Clock } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -18,6 +18,10 @@ import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import type { ZodError } from "zod";
 import { PROVINCE_LIST, TURKISH_PROVINCES } from "@/constants/turkishLocations";
 import { supabase } from "@/integrations/supabase/client";
+import { checkBruteForceProtection, recordFailedLogin, clearFailedLogins } from "@/lib/security/twoFactorAuth";
+
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MINUTES = 15;
 
 const Auth = () => {
   const { user, signIn, signUp, signInWithGoogle } = useAuth();
@@ -32,7 +36,13 @@ const Auth = () => {
   const [resetEmail, setResetEmail] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  
+
+  // Brute-force state
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState<Date | null>(null);
+  const [lockCountdown, setLockCountdown] = useState(0);
+  const lockTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const [signInData, setSignInData] = useState({
     email: "",
     password: ""
@@ -43,13 +53,32 @@ const Auth = () => {
     password: "",
     confirmPassword: "",
     name: "",
-    userType: "client", // client or lawyer
+    userType: "client",
     phone: "",
     province: "",
     district: ""
   });
 
   const availableDistricts = signUpData.province ? TURKISH_PROVINCES[signUpData.province] || [] : [];
+
+  // Countdown timer when account is locked
+  useEffect(() => {
+    if (!lockedUntil) return;
+    const update = () => {
+      const remaining = Math.ceil((lockedUntil.getTime() - Date.now()) / 1000);
+      if (remaining <= 0) {
+        setLockedUntil(null);
+        setFailedAttempts(0);
+        setLockCountdown(0);
+        if (lockTimerRef.current) clearInterval(lockTimerRef.current);
+      } else {
+        setLockCountdown(remaining);
+      }
+    };
+    update();
+    lockTimerRef.current = setInterval(update, 1000);
+    return () => { if (lockTimerRef.current) clearInterval(lockTimerRef.current); };
+  }, [lockedUntil]);
 
 
   const [checkingRole, setCheckingRole] = useState(false);
@@ -155,6 +184,32 @@ const Auth = () => {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // ── Brute-force check ────────────────────────────────────────────
+    if (lockedUntil && lockedUntil > new Date()) {
+      toast({
+        title: "Hesap Kilitli",
+        description: `Çok fazla başarısız deneme. ${Math.ceil(lockCountdown / 60)} dakika ${lockCountdown % 60} saniye sonra tekrar deneyin.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (signInData.email) {
+      const bruteCheck = await checkBruteForceProtection(signInData.email);
+      if (!bruteCheck.allowed) {
+        const blockedUntil = bruteCheck.blockedUntil || new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000);
+        setLockedUntil(blockedUntil);
+        toast({
+          title: "🔒 Hesap Geçici Olarak Kilitlendi",
+          description: `${MAX_ATTEMPTS} başarısız deneme sonrası hesabınız ${LOCKOUT_MINUTES} dakika kilitlendi.`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    // ─────────────────────────────────────────────────────────────────
+
     setLoading(true);
 
     try {
@@ -164,23 +219,40 @@ const Auth = () => {
       const { error } = await signIn(validatedData.email, validatedData.password);
       
       if (error) {
-        let errorMessage = "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.";
-        
-        if (error.message === "Invalid login credentials") {
-          errorMessage = "E-posta veya şifre hatalı";
-        } else if (error.message?.includes("Email not confirmed")) {
-          errorMessage = "E-posta adresiniz henüz onaylanmamış. Lütfen e-postanızı kontrol edin ve onay linkine tıklayın.";
+        // Record failed attempt
+        await recordFailedLogin(validatedData.email);
+        const newAttempts = failedAttempts + 1;
+        setFailedAttempts(newAttempts);
+
+        if (newAttempts >= MAX_ATTEMPTS) {
+          const lockUntil = new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000);
+          setLockedUntil(lockUntil);
+          toast({
+            title: "🔒 Hesap Kilitlendi",
+            description: `${MAX_ATTEMPTS} başarısız deneme sonrası hesabınız ${LOCKOUT_MINUTES} dakika kilitlendi.`,
+            variant: "destructive",
+          });
+        } else {
+          let errorMessage = "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.";
+          if (error.message === "Invalid login credentials") {
+            errorMessage = `E-posta veya şifre hatalı. (${newAttempts}/${MAX_ATTEMPTS} deneme)`;
+          } else if (error.message?.includes("Email not confirmed")) {
+            errorMessage = "E-posta adresiniz henüz onaylanmamış.";
+          }
+          toast({
+            title: "Giriş Hatası",
+            description: errorMessage,
+            variant: "destructive",
+          });
         }
-        
-        toast({
-          title: "Giriş Hatası",
-          description: errorMessage,
-          variant: "destructive"
-        });
       } else {
+        // Clear failed attempts on success
+        await clearFailedLogins(validatedData.email);
+        setFailedAttempts(0);
+        setLockedUntil(null);
         toast({
           title: "Başarılı",
-          description: "Giriş yapıldı"
+          description: "Giriş yapıldı",
         });
       }
     } catch (error) {
@@ -190,7 +262,7 @@ const Auth = () => {
         toast({
           title: "Doğrulama Hatası",
           description: zodError.issues[0]?.message || "Lütfen bilgilerinizi kontrol edin",
-          variant: "destructive"
+          variant: "destructive",
         });
       } else {
         toast({
@@ -397,9 +469,35 @@ const Auth = () => {
                       </Button>
                     </div>
 
-                    <Button type="submit" className="w-full" disabled={loading}>
+                    {/* Brute-force lockout banner */}
+                    {lockedUntil && lockedUntil > new Date() && (
+                      <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
+                        <ShieldAlert className="h-5 w-5 text-destructive mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-sm font-semibold text-destructive">Hesap Geçici Olarak Kilitlendi</p>
+                          <p className="text-xs text-destructive/80 mt-0.5 flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {Math.floor(lockCountdown / 60)}:{String(lockCountdown % 60).padStart(2, '0')} sonra tekrar deneyebilirsiniz
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Remaining attempts warning */}
+                    {failedAttempts > 0 && failedAttempts < MAX_ATTEMPTS && !lockedUntil && (
+                      <div className="flex items-start gap-3 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-3">
+                        <ShieldAlert className="h-5 w-5 text-yellow-600 dark:text-yellow-400 mt-0.5 shrink-0" />
+                        <p className="text-xs text-yellow-700 dark:text-yellow-300">
+                          <strong>{MAX_ATTEMPTS - failedAttempts} deneme hakkınız</strong> kaldı. {MAX_ATTEMPTS} yanlış denemede hesabınız {LOCKOUT_MINUTES} dakika kilitlenecek.
+                        </p>
+                      </div>
+                    )}
+
+                    <Button type="submit" className="w-full" disabled={loading || (!!lockedUntil && lockedUntil > new Date())}>
                       {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
                     </Button>
+
+
                     
                     <div className="relative">
                       <div className="absolute inset-0 flex items-center">
@@ -653,9 +751,10 @@ const Auth = () => {
           
           {resetSent ? (
             <div className="text-center py-4">
-              <div className="w-16 h-16 bg-green-100 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <Check className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 bg-primary/10 rounded-full mx-auto mb-4 flex items-center justify-center">
+                <Check className="w-8 h-8 text-primary" />
               </div>
+
               <h3 className="font-semibold text-lg mb-2">E-posta Gönderildi!</h3>
               <p className="text-muted-foreground text-sm">
                 Şifre sıfırlama bağlantısı <strong>{resetEmail}</strong> adresine gönderildi.
