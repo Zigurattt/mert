@@ -184,6 +184,32 @@ const Auth = () => {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // ── Brute-force check ────────────────────────────────────────────
+    if (lockedUntil && lockedUntil > new Date()) {
+      toast({
+        title: "Hesap Kilitli",
+        description: `Çok fazla başarısız deneme. ${Math.ceil(lockCountdown / 60)} dakika ${lockCountdown % 60} saniye sonra tekrar deneyin.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (signInData.email) {
+      const bruteCheck = await checkBruteForceProtection(signInData.email);
+      if (!bruteCheck.allowed) {
+        const blockedUntil = bruteCheck.blockedUntil || new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000);
+        setLockedUntil(blockedUntil);
+        toast({
+          title: "🔒 Hesap Geçici Olarak Kilitlendi",
+          description: `${MAX_ATTEMPTS} başarısız deneme sonrası hesabınız ${LOCKOUT_MINUTES} dakika kilitlendi.`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    // ─────────────────────────────────────────────────────────────────
+
     setLoading(true);
 
     try {
@@ -193,23 +219,40 @@ const Auth = () => {
       const { error } = await signIn(validatedData.email, validatedData.password);
       
       if (error) {
-        let errorMessage = "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.";
-        
-        if (error.message === "Invalid login credentials") {
-          errorMessage = "E-posta veya şifre hatalı";
-        } else if (error.message?.includes("Email not confirmed")) {
-          errorMessage = "E-posta adresiniz henüz onaylanmamış. Lütfen e-postanızı kontrol edin ve onay linkine tıklayın.";
+        // Record failed attempt
+        await recordFailedLogin(validatedData.email);
+        const newAttempts = failedAttempts + 1;
+        setFailedAttempts(newAttempts);
+
+        if (newAttempts >= MAX_ATTEMPTS) {
+          const lockUntil = new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000);
+          setLockedUntil(lockUntil);
+          toast({
+            title: "🔒 Hesap Kilitlendi",
+            description: `${MAX_ATTEMPTS} başarısız deneme sonrası hesabınız ${LOCKOUT_MINUTES} dakika kilitlendi.`,
+            variant: "destructive",
+          });
+        } else {
+          let errorMessage = "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.";
+          if (error.message === "Invalid login credentials") {
+            errorMessage = `E-posta veya şifre hatalı. (${newAttempts}/${MAX_ATTEMPTS} deneme)`;
+          } else if (error.message?.includes("Email not confirmed")) {
+            errorMessage = "E-posta adresiniz henüz onaylanmamış.";
+          }
+          toast({
+            title: "Giriş Hatası",
+            description: errorMessage,
+            variant: "destructive",
+          });
         }
-        
-        toast({
-          title: "Giriş Hatası",
-          description: errorMessage,
-          variant: "destructive"
-        });
       } else {
+        // Clear failed attempts on success
+        await clearFailedLogins(validatedData.email);
+        setFailedAttempts(0);
+        setLockedUntil(null);
         toast({
           title: "Başarılı",
-          description: "Giriş yapıldı"
+          description: "Giriş yapıldı",
         });
       }
     } catch (error) {
@@ -219,7 +262,7 @@ const Auth = () => {
         toast({
           title: "Doğrulama Hatası",
           description: zodError.issues[0]?.message || "Lütfen bilgilerinizi kontrol edin",
-          variant: "destructive"
+          variant: "destructive",
         });
       } else {
         toast({
