@@ -79,11 +79,12 @@ const EmbeddedLoader = () => (
 );
 
 const LawyerDashboardInner = () => {
-const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const { isTestMode, toggleTestMode } = useTestMode();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [mfaSetupDone, setMfaSetupDone] = useState(false);
   const [dashboardStats, setDashboardStats] = useState({
     totalAppointments: 0,
     completedAppointments: 0,
@@ -96,6 +97,9 @@ const { user, loading } = useAuth();
   const [servicesCount, setServicesCount] = useState(0);
   const [isLoadingData, setIsLoadingData] = useState(true);
   const PLATFORM_FEE_RATE = 0.15;
+
+  // MFA status for lawyer (mandatory)
+  const mfaStatus = useMFAStatus(user);
 
   // Listen for tab switch events from profile completion component
   useEffect(() => {
