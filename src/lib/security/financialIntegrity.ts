@@ -140,11 +140,85 @@ export const createSafePaymentTransaction = async (
     appointment_id: string;
     amount: number;
     transaction_type: string;
-    payment_method?: string;
     description?: string;
     metadata?: Record<string, unknown>;
   }
 ): Promise<{ success: boolean; transactionId?: string; error?: string; isDuplicate?: boolean }> => {
+  try {
+    const idempotencyKey = generateIdempotencyKey({
+      clientId: transactionData.client_id,
+      amount: transactionData.amount,
+      appointmentId: transactionData.appointment_id,
+      transactionType: transactionData.transaction_type,
+    });
+
+    // Bütünlük kontrolü
+    const integrity = await checkPaymentIntegrity({
+      clientId: transactionData.client_id,
+      amount: transactionData.amount,
+      appointmentId: transactionData.appointment_id,
+      transactionType: transactionData.transaction_type,
+      idempotencyKey,
+    });
+
+    if (!integrity.allowed) {
+      if (integrity.isDuplicate) {
+        toast.warning("Bu işlem daha önce gerçekleştirildi.");
+        return {
+          success: false,
+          isDuplicate: true,
+          error: integrity.message,
+          transactionId: integrity.duplicateId,
+        };
+      }
+      toast.error(integrity.message ?? "İşlem güvenlik kontrolünden geçemedi");
+      return { success: false, error: integrity.message };
+    }
+
+    // İşlemi kaydet
+    const { data, error } = await supabase
+      .from("payment_transactions")
+      .insert({
+        client_id: transactionData.client_id,
+        appointment_id: transactionData.appointment_id,
+        amount: transactionData.amount,
+        transaction_type: transactionData.transaction_type,
+        description: transactionData.description,
+        metadata: (transactionData.metadata as any) ?? null,
+        idempotency_key: idempotencyKey,
+        status: "pending",
+      })
+      .select("id")
+      .single();
+
+    if (error) {
+      if (error.code === "23505") {
+        return { success: false, isDuplicate: true, error: "Yinelenen işlem" };
+      }
+      throw error;
+    }
+
+    // Risk verilerini audit log'a kaydet
+    if (integrity.riskScore && integrity.riskScore > 0) {
+      await supabase.from("audit_logs").insert({
+        user_id: transactionData.client_id,
+        action: "payment_risk_assessment",
+        resource_type: "payment_transaction",
+        resource_id: data.id,
+        metadata: {
+          idempotency_key: idempotencyKey,
+          risk_score: integrity.riskScore,
+          risk_flags: integrity.riskFlags,
+        },
+      });
+    }
+
+    return { success: true, transactionId: data.id };
+  } catch (err) {
+    console.error("createSafePaymentTransaction error:", err);
+    return { success: false, error: "Ödeme işlemi oluşturulamadı" };
+  }
+};
   try {
     const idempotencyKey = generateIdempotencyKey({
       clientId: transactionData.client_id,
