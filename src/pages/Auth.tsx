@@ -751,9 +751,10 @@ const Auth = () => {
           
           {resetSent ? (
             <div className="text-center py-4">
-              <div className="w-16 h-16 bg-green-100 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <Check className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 bg-primary/10 rounded-full mx-auto mb-4 flex items-center justify-center">
+                <Check className="w-8 h-8 text-primary" />
               </div>
+
               <h3 className="font-semibold text-lg mb-2">E-posta Gönderildi!</h3>
               <p className="text-muted-foreground text-sm">
                 Şifre sıfırlama bağlantısı <strong>{resetEmail}</strong> adresine gönderildi.
