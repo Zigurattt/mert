@@ -67,7 +67,8 @@ export const checkPaymentIntegrity = async (
     );
 
     const riskScore = riskData?.[0]?.risk_score ?? 0;
-    const riskFlags: string[] = riskData?.[0]?.risk_flags ?? [];
+    const riskFlagsRaw = riskData?.[0]?.risk_flags;
+    const riskFlags: string[] = Array.isArray(riskFlagsRaw) ? riskFlagsRaw as string[] : [];
 
     if (riskError) {
       console.warn("Risk assessment error:", riskError);
