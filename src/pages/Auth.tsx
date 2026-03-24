@@ -485,9 +485,9 @@ const Auth = () => {
 
                     {/* Remaining attempts warning */}
                     {failedAttempts > 0 && failedAttempts < MAX_ATTEMPTS && !lockedUntil && (
-                      <div className="flex items-start gap-3 rounded-lg border border-orange-500/40 bg-orange-500/10 p-3">
-                        <ShieldAlert className="h-5 w-5 text-orange-600 mt-0.5 shrink-0" />
-                        <p className="text-xs text-orange-700">
+                      <div className="flex items-start gap-3 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-3">
+                        <ShieldAlert className="h-5 w-5 text-yellow-600 dark:text-yellow-400 mt-0.5 shrink-0" />
+                        <p className="text-xs text-yellow-700 dark:text-yellow-300">
                           <strong>{MAX_ATTEMPTS - failedAttempts} deneme hakkınız</strong> kaldı. {MAX_ATTEMPTS} yanlış denemede hesabınız {LOCKOUT_MINUTES} dakika kilitlenecek.
                         </p>
                       </div>
@@ -496,6 +496,7 @@ const Auth = () => {
                     <Button type="submit" className="w-full" disabled={loading || (!!lockedUntil && lockedUntil > new Date())}>
                       {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
                     </Button>
+
 
                     
                     <div className="relative">
