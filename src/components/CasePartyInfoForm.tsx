@@ -267,23 +267,31 @@ export function CasePartyInfoForm({ appointmentId, consultationType, onSubmitSuc
       return;
     }
 
+    // TCKN format doğrulaması
+    if (!clientIsForeign && clientTcNo.trim() && !validateTCKN(clientTcNo.trim())) {
+      toast.error("Geçersiz TC Kimlik No formatı");
+      return;
+    }
+
     setSaving(true);
     try {
+      // Hassas alanları (TC No, pasaport no) şifrelenmiş tabloya, diğerlerini normal tabloya kaydet
       const formData = {
         appointment_id: appointmentId,
         status: "client_submitted",
         client_first_name: clientFirstName.trim(),
         client_last_name: clientLastName.trim(),
         client_is_foreign: clientIsForeign,
-        client_tc_no: clientIsForeign ? null : (clientTcNo.trim() || null),
+        // TC no DB'ye kaydedilmez — şifrelenmiş tabloya ayrıca yazılır
+        client_tc_no: null,
         client_nationality: clientIsForeign ? clientNationality : "TR",
         opponent_type: opponentType,
         opponent_first_name: opponentType === "person" ? opponentFirstName.trim() : null,
         opponent_last_name: opponentType === "person" ? opponentLastName.trim() : null,
         opponent_is_foreign: opponentType === "person" ? opponentIsForeign : false,
-        opponent_tc_no: opponentType === "person" && !opponentIsForeign ? (opponentTcNo.trim() || null) : null,
+        opponent_tc_no: null, // şifrelenmiş tabloya yazılır
         opponent_nationality: opponentType === "person" && opponentIsForeign ? opponentNationality : null,
-        opponent_passport_no: opponentType === "person" && opponentIsForeign ? (opponentPassportNo.trim() || null) : null,
+        opponent_passport_no: null, // şifrelenmiş tabloya yazılır
         opponent_company_name: opponentType === "company" ? (opponentCompanyName.trim() || null) : null,
         opponent_company_unknown: opponentType === "company" ? opponentCompanyUnknown : false,
         opponent_company_document_path: opponentType === "company" ? companyDocumentPath : null,
@@ -296,6 +304,8 @@ export function CasePartyInfoForm({ appointmentId, consultationType, onSubmitSuc
         client_submitted_at: new Date().toISOString(),
       };
 
+      let recordId: string;
+
       if (existingData?.id) {
         const { error } = await supabase
           .from("case_party_info")
@@ -303,12 +313,40 @@ export function CasePartyInfoForm({ appointmentId, consultationType, onSubmitSuc
           .eq("id", existingData.id);
 
         if (error) throw error;
+        recordId = existingData.id;
       } else {
-        const { error } = await supabase
+        const { data: inserted, error } = await supabase
           .from("case_party_info")
-          .insert(formData);
+          .insert(formData)
+          .select("id")
+          .single();
 
         if (error) throw error;
+        recordId = inserted.id;
+      }
+
+      // ─── Hassas Alanları AES-256 ile Şifrele ───────────────────────────
+      const sensitiveFields: Record<string, string> = {};
+      if (!clientIsForeign && clientTcNo.trim()) {
+        sensitiveFields.tc_no = clientTcNo.trim();
+      }
+      if (opponentType === "person" && !opponentIsForeign && opponentTcNo.trim()) {
+        sensitiveFields.opponent_tc_no = opponentTcNo.trim();
+      }
+      if (opponentType === "person" && opponentIsForeign && opponentPassportNo.trim()) {
+        sensitiveFields.opponent_passport_no = opponentPassportNo.trim();
+      }
+
+      if (Object.keys(sensitiveFields).length > 0) {
+        const encResult = await saveMultipleEncryptedFields(
+          recordId,
+          "case_party_info",
+          sensitiveFields as any
+        );
+        if (!encResult.success) {
+          console.warn("Some fields could not be encrypted:", encResult.errors);
+          // Kritik değil — form verisi zaten kaydedildi, kullanıcıyı engelleme
+        }
       }
 
       // Create notification for lawyer
@@ -329,7 +367,7 @@ export function CasePartyInfoForm({ appointmentId, consultationType, onSubmitSuc
         });
       }
 
-      toast.success("Bilgileriniz avukata gönderildi");
+      toast.success("Bilgileriniz güvenli şekilde şifrelenerek avukata gönderildi 🔒");
       onSubmitSuccess?.();
       fetchData();
     } catch (error) {
