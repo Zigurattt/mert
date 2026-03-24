@@ -36,7 +36,13 @@ const Auth = () => {
   const [resetEmail, setResetEmail] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  
+
+  // Brute-force state
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState<Date | null>(null);
+  const [lockCountdown, setLockCountdown] = useState(0);
+  const lockTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const [signInData, setSignInData] = useState({
     email: "",
     password: ""
@@ -47,13 +53,32 @@ const Auth = () => {
     password: "",
     confirmPassword: "",
     name: "",
-    userType: "client", // client or lawyer
+    userType: "client",
     phone: "",
     province: "",
     district: ""
   });
 
   const availableDistricts = signUpData.province ? TURKISH_PROVINCES[signUpData.province] || [] : [];
+
+  // Countdown timer when account is locked
+  useEffect(() => {
+    if (!lockedUntil) return;
+    const update = () => {
+      const remaining = Math.ceil((lockedUntil.getTime() - Date.now()) / 1000);
+      if (remaining <= 0) {
+        setLockedUntil(null);
+        setFailedAttempts(0);
+        setLockCountdown(0);
+        if (lockTimerRef.current) clearInterval(lockTimerRef.current);
+      } else {
+        setLockCountdown(remaining);
+      }
+    };
+    update();
+    lockTimerRef.current = setInterval(update, 1000);
+    return () => { if (lockTimerRef.current) clearInterval(lockTimerRef.current); };
+  }, [lockedUntil]);
 
 
   const [checkingRole, setCheckingRole] = useState(false);
