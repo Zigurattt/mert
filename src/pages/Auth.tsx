@@ -469,9 +469,34 @@ const Auth = () => {
                       </Button>
                     </div>
 
-                    <Button type="submit" className="w-full" disabled={loading}>
+                    {/* Brute-force lockout banner */}
+                    {lockedUntil && lockedUntil > new Date() && (
+                      <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
+                        <ShieldAlert className="h-5 w-5 text-destructive mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-sm font-semibold text-destructive">Hesap Geçici Olarak Kilitlendi</p>
+                          <p className="text-xs text-destructive/80 mt-0.5 flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {Math.floor(lockCountdown / 60)}:{String(lockCountdown % 60).padStart(2, '0')} sonra tekrar deneyebilirsiniz
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Remaining attempts warning */}
+                    {failedAttempts > 0 && failedAttempts < MAX_ATTEMPTS && !lockedUntil && (
+                      <div className="flex items-start gap-3 rounded-lg border border-orange-500/40 bg-orange-500/10 p-3">
+                        <ShieldAlert className="h-5 w-5 text-orange-600 mt-0.5 shrink-0" />
+                        <p className="text-xs text-orange-700">
+                          <strong>{MAX_ATTEMPTS - failedAttempts} deneme hakkınız</strong> kaldı. {MAX_ATTEMPTS} yanlış denemede hesabınız {LOCKOUT_MINUTES} dakika kilitlenecek.
+                        </p>
+                      </div>
+                    )}
+
+                    <Button type="submit" className="w-full" disabled={loading || (!!lockedUntil && lockedUntil > new Date())}>
                       {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
                     </Button>
+
                     
                     <div className="relative">
                       <div className="absolute inset-0 flex items-center">
