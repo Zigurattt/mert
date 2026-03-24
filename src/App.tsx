@@ -68,6 +68,8 @@ const App = () => (
               <Toaster />
               <Sonner />
               <SessionExpiryWarning />
+              <InactivityGuard />
+
               <BrowserRouter>
                 <Routes>
                   <Route path="/" element={<Index />} />
