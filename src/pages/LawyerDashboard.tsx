@@ -60,6 +60,9 @@ import { generateDemoMeetingsForPanel } from "@/utils/demoDataGenerator";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import LawyerDemoPreview from "@/components/LawyerDemoPreview";
 import { DemoNotice } from "@/components/DemoNotice";
+import { MFASetupModal } from "@/components/MFASetupModal";
+import { MFAVerificationGate } from "@/components/MFAVerificationGate";
+import { useMFAStatus } from "@/hooks/useMFAStatus";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
