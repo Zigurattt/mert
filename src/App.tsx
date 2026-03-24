@@ -10,6 +10,8 @@ import { TestModeProvider } from "@/contexts/TestModeContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider } from "next-themes";
 import SessionExpiryWarning from "@/components/SessionExpiryWarning";
+import InactivityGuard from "@/components/InactivityGuard";
+
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import LawyerDashboard from "./pages/LawyerDashboard";
