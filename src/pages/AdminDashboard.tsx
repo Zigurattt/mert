@@ -445,12 +445,41 @@ const AdminDashboard = () => {
 
   if (!user || !isAdmin) return <Navigate to="/auth" replace />;
 
+  // Layer 1: Email OTP verification
   if (!twoFAVerified) {
     return (
       <Admin2FAGate
         userEmail={user.email || ""}
         userId={user.id}
         onVerified={() => setTwoFAVerified(true)}
+      />
+    );
+  }
+
+  // Layer 2: TOTP MFA (Authenticator App) – mandatory for admins
+  if (mfaStatus.state === "not_enrolled") {
+    return (
+      <MFASetupModal
+        open={true}
+        mandatory={true}
+        userType="admin"
+        onSuccess={() => { mfaStatus.refresh(); setTotpVerified(true); }}
+      />
+    );
+  }
+
+  if (mfaStatus.state === "needs_challenge" && mfaStatus.factorId) {
+    return (
+      <MFAVerificationGate
+        factorId={mfaStatus.factorId}
+        userEmail={user.email}
+        userType="admin"
+        onSuccess={() => { mfaStatus.refresh(); setTotpVerified(true); }}
+        onSignOut={async () => {
+          sessionStorage.removeItem(ADMIN_2FA_SESSION_KEY);
+          await signOut();
+          window.location.href = "/";
+        }}
       />
     );
   }
