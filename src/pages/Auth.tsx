@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Navigate } from "react-router-dom";
-import { Eye, EyeOff, UserPlus, LogIn, X, Mail, Loader2, ArrowLeft, Check } from "lucide-react";
+import { Eye, EyeOff, UserPlus, LogIn, X, Mail, Loader2, ArrowLeft, Check, ShieldAlert, Clock } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -18,6 +18,10 @@ import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import type { ZodError } from "zod";
 import { PROVINCE_LIST, TURKISH_PROVINCES } from "@/constants/turkishLocations";
 import { supabase } from "@/integrations/supabase/client";
+import { checkBruteForceProtection, recordFailedLogin, clearFailedLogins } from "@/lib/security/twoFactorAuth";
+
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MINUTES = 15;
 
 const Auth = () => {
   const { user, signIn, signUp, signInWithGoogle } = useAuth();
