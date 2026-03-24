@@ -65,6 +65,21 @@ export {
 
 export type { KVKKConsent, DataRetentionPolicy } from './kvkkCompliance';
 
+// IDOR Protection & RBAC Guards
+export {
+  canAccessCaseFile,
+  canAccessAppointment,
+  canAccessCaseListing,
+  canAccessCaseDocument,
+  getCurrentUserRole,
+  isCurrentUserAdmin,
+  isCurrentUserLawyer,
+  logIDORAttempt,
+  withIDORGuard,
+} from './idor';
+
+export type { UserRole } from './idor';
+
 // Escrow Payment
 export {
   initiateEscrowPayment,

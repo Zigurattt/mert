@@ -3050,9 +3050,39 @@ export type Database = {
         Returns: string
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_assigned_lawyer_for_case_listing: {
+        Args: { _case_listing_id: string }
+        Returns: boolean
+      }
+      is_client_for_appointment: {
+        Args: { _appointment_id: string }
+        Returns: boolean
+      }
+      is_client_for_case_listing: {
+        Args: { _case_listing_id: string }
+        Returns: boolean
+      }
       is_client_of_current_lawyer: {
         Args: { p_client_id: string }
         Returns: boolean
+      }
+      is_lawyer_for_appointment: {
+        Args: { _appointment_id: string }
+        Returns: boolean
+      }
+      is_lawyer_for_case_file: {
+        Args: { _case_file_id: string }
+        Returns: boolean
+      }
+      log_access_attempt: {
+        Args: {
+          p_action: string
+          p_metadata?: Json
+          p_resource_id: string
+          p_resource_type: string
+          p_success: boolean
+        }
+        Returns: undefined
       }
       log_security_event: {
         Args: {
@@ -3076,6 +3106,7 @@ export type Database = {
         }
         Returns: string
       }
+      owns_storage_path: { Args: { _path: string }; Returns: boolean }
       record_lawyer_rejection: {
         Args: { p_lawyer_id: string }
         Returns: number
