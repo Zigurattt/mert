@@ -110,3 +110,12 @@ export {
 } from './escrowPayment';
 
 export type { EscrowStatus, EscrowPayment, EscrowAuditLog } from './escrowPayment';
+
+// Financial Transaction Integrity
+export {
+  checkPaymentIntegrity,
+  generateIdempotencyKey,
+  createSafePaymentTransaction,
+} from './financialIntegrity';
+
+export type { PaymentIntegrityResult, SafePaymentOptions } from './financialIntegrity';
