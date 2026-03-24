@@ -176,14 +176,11 @@ export const createSafePaymentTransaction = async (
       return { success: false, error: integrity.message };
     }
 
-    // İşlemi kaydet
+    // İşlemi kaydet — risk alanları ayrı audit log'a yazılır (tip uyumsuzluğu önlenir)
     const { data, error } = await supabase
       .from("payment_transactions")
       .insert({
         ...transactionData,
-        idempotency_key: idempotencyKey,
-        risk_score: integrity.riskScore ?? 0,
-        risk_flags: integrity.riskFlags ?? [],
         status: "pending",
       })
       .select("id")
@@ -195,6 +192,21 @@ export const createSafePaymentTransaction = async (
         return { success: false, isDuplicate: true, error: "Yinelenen işlem" };
       }
       throw error;
+    }
+
+    // Risk verilerini audit log'a kaydet
+    if (integrity.riskScore && integrity.riskScore > 0) {
+      await supabase.from("audit_logs").insert({
+        user_id: transactionData.client_id,
+        action: "payment_risk_assessment",
+        resource_type: "payment_transaction",
+        resource_id: data.id,
+        metadata: {
+          idempotency_key: idempotencyKey,
+          risk_score: integrity.riskScore,
+          risk_flags: integrity.riskFlags,
+        },
+      });
     }
 
     return { success: true, transactionId: data.id };
