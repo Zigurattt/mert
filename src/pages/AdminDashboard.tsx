@@ -24,6 +24,9 @@ import { AuditLogViewer } from "@/components/AuditLogViewer";
 import AdminDocumentVerification from "@/components/AdminDocumentVerification";
 import AdminLawyerVerificationPanel from "@/components/AdminLawyerVerificationPanel";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { MFASetupModal } from "@/components/MFASetupModal";
+import { MFAVerificationGate } from "@/components/MFAVerificationGate";
+import { useMFAStatus } from "@/hooks/useMFAStatus";
 
 // ---- Admin 2FA Gate ----
 const ADMIN_2FA_SESSION_KEY = "admin_2fa_verified";
@@ -283,6 +286,7 @@ const AdminDashboard = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [twoFAVerified, setTwoFAVerified] = useState(false);
+  const [totpVerified, setTotpVerified] = useState(false);
   const [stats, setStats] = useState<Stats>({
     totalLawyers: 0, totalClients: 0, totalAppointments: 0,
     totalCaseListings: 0, pendingLawyers: 0, approvedLawyers: 0, activeAppointments: 0
@@ -298,6 +302,9 @@ const AdminDashboard = () => {
   const [selectedLawyerId, setSelectedLawyerId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
+
+  // TOTP MFA status for admin (second factor on top of email OTP)
+  const mfaStatus = useMFAStatus(twoFAVerified ? user : null);
 
   useEffect(() => {
     const checkAdminRole = async () => {
@@ -438,12 +445,41 @@ const AdminDashboard = () => {
 
   if (!user || !isAdmin) return <Navigate to="/auth" replace />;
 
+  // Layer 1: Email OTP verification
   if (!twoFAVerified) {
     return (
       <Admin2FAGate
         userEmail={user.email || ""}
         userId={user.id}
         onVerified={() => setTwoFAVerified(true)}
+      />
+    );
+  }
+
+  // Layer 2: TOTP MFA (Authenticator App) – mandatory for admins
+  if (mfaStatus.state === "not_enrolled") {
+    return (
+      <MFASetupModal
+        open={true}
+        mandatory={true}
+        userType="admin"
+        onSuccess={() => { mfaStatus.refresh(); setTotpVerified(true); }}
+      />
+    );
+  }
+
+  if (mfaStatus.state === "needs_challenge" && mfaStatus.factorId) {
+    return (
+      <MFAVerificationGate
+        factorId={mfaStatus.factorId}
+        userEmail={user.email}
+        userType="admin"
+        onSuccess={() => { mfaStatus.refresh(); setTotpVerified(true); }}
+        onSignOut={async () => {
+          sessionStorage.removeItem(ADMIN_2FA_SESSION_KEY);
+          await signOut();
+          window.location.href = "/";
+        }}
       />
     );
   }

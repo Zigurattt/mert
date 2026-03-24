@@ -60,6 +60,9 @@ import { generateDemoMeetingsForPanel } from "@/utils/demoDataGenerator";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import LawyerDemoPreview from "@/components/LawyerDemoPreview";
 import { DemoNotice } from "@/components/DemoNotice";
+import { MFASetupModal } from "@/components/MFASetupModal";
+import { MFAVerificationGate } from "@/components/MFAVerificationGate";
+import { useMFAStatus } from "@/hooks/useMFAStatus";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
@@ -76,11 +79,12 @@ const EmbeddedLoader = () => (
 );
 
 const LawyerDashboardInner = () => {
-const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const { isTestMode, toggleTestMode } = useTestMode();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [mfaSetupDone, setMfaSetupDone] = useState(false);
   const [dashboardStats, setDashboardStats] = useState({
     totalAppointments: 0,
     completedAppointments: 0,
@@ -93,6 +97,9 @@ const { user, loading } = useAuth();
   const [servicesCount, setServicesCount] = useState(0);
   const [isLoadingData, setIsLoadingData] = useState(true);
   const PLATFORM_FEE_RATE = 0.15;
+
+  // MFA status for lawyer (mandatory)
+  const mfaStatus = useMFAStatus(user);
 
   // Listen for tab switch events from profile completion component
   useEffect(() => {
@@ -239,6 +246,32 @@ const { user, loading } = useAuth();
           </div>
         </div>
       </MeshGradientBackground>
+    );
+  }
+
+  // ---- MFA Gate for Lawyers (MANDATORY) ----
+  // Show MFA setup if not enrolled yet (and not in test mode)
+  if (!isTestMode && user && mfaStatus.state === "not_enrolled") {
+    return (
+      <MFASetupModal
+        open={true}
+        mandatory={true}
+        userType="lawyer"
+        onSuccess={() => mfaStatus.refresh()}
+      />
+    );
+  }
+
+  // Show MFA verification challenge if factor exists but AAL < 2
+  if (!isTestMode && user && mfaStatus.state === "needs_challenge" && mfaStatus.factorId) {
+    return (
+      <MFAVerificationGate
+        factorId={mfaStatus.factorId}
+        userEmail={user.email}
+        userType="lawyer"
+        onSuccess={() => mfaStatus.refresh()}
+        onSignOut={signOut}
+      />
     );
   }
 
