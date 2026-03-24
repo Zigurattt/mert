@@ -24,6 +24,9 @@ import { AuditLogViewer } from "@/components/AuditLogViewer";
 import AdminDocumentVerification from "@/components/AdminDocumentVerification";
 import AdminLawyerVerificationPanel from "@/components/AdminLawyerVerificationPanel";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { MFASetupModal } from "@/components/MFASetupModal";
+import { MFAVerificationGate } from "@/components/MFAVerificationGate";
+import { useMFAStatus } from "@/hooks/useMFAStatus";
 
 // ---- Admin 2FA Gate ----
 const ADMIN_2FA_SESSION_KEY = "admin_2fa_verified";
