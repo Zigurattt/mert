@@ -80,6 +80,26 @@ export {
 
 export type { UserRole } from './idor';
 
+// Field-Level Encryption (AES-256-GCM)
+export {
+  encryptAES256,
+  decryptAES256,
+  saveEncryptedField,
+  readEncryptedField,
+  saveMultipleEncryptedFields,
+  readMultipleEncryptedFields,
+  maskTCKN,
+  maskPhone,
+  validateTCKN,
+} from './encryption';
+
+export type {
+  SensitiveFieldType,
+  RecordType,
+  EncryptedFieldResult,
+  DecryptedFieldResult,
+} from './encryption';
+
 // Escrow Payment
 export {
   initiateEscrowPayment,
