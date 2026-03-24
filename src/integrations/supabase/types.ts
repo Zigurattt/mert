@@ -1047,12 +1047,69 @@ export type Database = {
         }
         Relationships: []
       }
-      file_scan_logs: {
+      file_access_logs: {
         Row: {
+          access_type: string
+          bucket_name: string
           created_at: string
           file_path: string
           file_upload_id: string | null
           id: string
+          ip_address: unknown
+          signed_url_expires_at: string | null
+          success: boolean | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          access_type?: string
+          bucket_name: string
+          created_at?: string
+          file_path: string
+          file_upload_id?: string | null
+          id?: string
+          ip_address?: unknown
+          signed_url_expires_at?: string | null
+          success?: boolean | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          access_type?: string
+          bucket_name?: string
+          created_at?: string
+          file_path?: string
+          file_upload_id?: string | null
+          id?: string
+          ip_address?: unknown
+          signed_url_expires_at?: string | null
+          success?: boolean | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "file_access_logs_file_upload_id_fkey"
+            columns: ["file_upload_id"]
+            isOneToOne: false
+            referencedRelation: "file_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      file_scan_logs: {
+        Row: {
+          created_at: string
+          extension_blocked: boolean | null
+          file_path: string
+          file_size: number | null
+          file_upload_id: string | null
+          id: string
+          magic_bytes_match: boolean | null
+          mime_type: string | null
+          provider: string | null
+          raw_response: Json | null
+          scan_duration_ms: number | null
           scan_engine: string | null
           scan_status: string
           scanned_at: string | null
@@ -1060,9 +1117,16 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          extension_blocked?: boolean | null
           file_path: string
+          file_size?: number | null
           file_upload_id?: string | null
           id?: string
+          magic_bytes_match?: boolean | null
+          mime_type?: string | null
+          provider?: string | null
+          raw_response?: Json | null
+          scan_duration_ms?: number | null
           scan_engine?: string | null
           scan_status?: string
           scanned_at?: string | null
@@ -1070,9 +1134,16 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          extension_blocked?: boolean | null
           file_path?: string
+          file_size?: number | null
           file_upload_id?: string | null
           id?: string
+          magic_bytes_match?: boolean | null
+          mime_type?: string | null
+          provider?: string | null
+          raw_response?: Json | null
+          scan_duration_ms?: number | null
           scan_engine?: string | null
           scan_status?: string
           scanned_at?: string | null
@@ -1090,11 +1161,23 @@ export type Database = {
       }
       file_uploads: {
         Row: {
+          av_scan_provider: string | null
+          av_scan_result: Json | null
+          bucket_name: string | null
           created_at: string
+          download_count: number | null
+          extension_valid: boolean | null
           file_name: string
           file_size: number
           id: string
+          is_deleted: boolean | null
+          last_accessed_at: string | null
+          magic_bytes_valid: boolean | null
           mime_type: string
+          original_name: string | null
+          quarantine_reason: string | null
+          quarantined: boolean | null
+          sanitized_name: string | null
           scan_result: string | null
           scanned_at: string | null
           storage_path: string
@@ -1103,11 +1186,23 @@ export type Database = {
           virus_scan_status: string | null
         }
         Insert: {
+          av_scan_provider?: string | null
+          av_scan_result?: Json | null
+          bucket_name?: string | null
           created_at?: string
+          download_count?: number | null
+          extension_valid?: boolean | null
           file_name: string
           file_size: number
           id?: string
+          is_deleted?: boolean | null
+          last_accessed_at?: string | null
+          magic_bytes_valid?: boolean | null
           mime_type: string
+          original_name?: string | null
+          quarantine_reason?: string | null
+          quarantined?: boolean | null
+          sanitized_name?: string | null
           scan_result?: string | null
           scanned_at?: string | null
           storage_path: string
@@ -1116,11 +1211,23 @@ export type Database = {
           virus_scan_status?: string | null
         }
         Update: {
+          av_scan_provider?: string | null
+          av_scan_result?: Json | null
+          bucket_name?: string | null
           created_at?: string
+          download_count?: number | null
+          extension_valid?: boolean | null
           file_name?: string
           file_size?: number
           id?: string
+          is_deleted?: boolean | null
+          last_accessed_at?: string | null
+          magic_bytes_valid?: boolean | null
           mime_type?: string
+          original_name?: string | null
+          quarantine_reason?: string | null
+          quarantined?: boolean | null
+          sanitized_name?: string | null
           scan_result?: string | null
           scanned_at?: string | null
           storage_path?: string
@@ -2404,8 +2511,13 @@ export type Database = {
           client_id: string
           created_at: string
           description: string | null
+          duplicate_of: string | null
           id: string
+          idempotency_key: string | null
+          ip_address: unknown
           metadata: Json | null
+          risk_flags: Json | null
+          risk_score: number | null
           status: string
           transaction_type: string
           updated_at: string
@@ -2416,8 +2528,13 @@ export type Database = {
           client_id: string
           created_at?: string
           description?: string | null
+          duplicate_of?: string | null
           id?: string
+          idempotency_key?: string | null
+          ip_address?: unknown
           metadata?: Json | null
+          risk_flags?: Json | null
+          risk_score?: number | null
           status?: string
           transaction_type: string
           updated_at?: string
@@ -2428,8 +2545,13 @@ export type Database = {
           client_id?: string
           created_at?: string
           description?: string | null
+          duplicate_of?: string | null
           id?: string
+          idempotency_key?: string | null
+          ip_address?: unknown
           metadata?: Json | null
+          risk_flags?: Json | null
+          risk_score?: number | null
           status?: string
           transaction_type?: string
           updated_at?: string
@@ -2454,6 +2576,13 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_transactions_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "payment_transactions"
             referencedColumns: ["id"]
           },
         ]
@@ -2498,6 +2627,62 @@ export type Database = {
             columns: ["lawyer_graduation_doc_id"]
             isOneToOne: false
             referencedRelation: "lawyer_graduation_docs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quarantined_files: {
+        Row: {
+          bucket_name: string
+          created_at: string
+          file_path: string
+          file_upload_id: string | null
+          id: string
+          quarantine_reason: string
+          reported_by: string | null
+          resolution_notes: string | null
+          resolved: boolean | null
+          resolved_at: string | null
+          resolved_by: string | null
+          threat_details: Json | null
+          updated_at: string
+        }
+        Insert: {
+          bucket_name: string
+          created_at?: string
+          file_path: string
+          file_upload_id?: string | null
+          id?: string
+          quarantine_reason: string
+          reported_by?: string | null
+          resolution_notes?: string | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          threat_details?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          bucket_name?: string
+          created_at?: string
+          file_path?: string
+          file_upload_id?: string | null
+          id?: string
+          quarantine_reason?: string
+          reported_by?: string | null
+          resolution_notes?: string | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          threat_details?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quarantined_files_file_upload_id_fkey"
+            columns: ["file_upload_id"]
+            isOneToOne: false
+            referencedRelation: "file_uploads"
             referencedColumns: ["id"]
           },
         ]
@@ -3053,9 +3238,30 @@ export type Database = {
       }
     }
     Functions: {
+      assess_payment_risk: {
+        Args: { p_amount: number; p_client_id: string }
+        Returns: {
+          risk_flags: Json
+          risk_score: number
+        }[]
+      }
       check_daily_listing_limit: {
         Args: { client_uuid: string }
         Returns: boolean
+      }
+      check_duplicate_payment: {
+        Args: {
+          p_amount: number
+          p_appointment_id: string
+          p_client_id: string
+          p_idempotency_key?: string
+          p_transaction_type: string
+        }
+        Returns: {
+          existing_id: string
+          is_duplicate: boolean
+          message: string
+        }[]
       }
       check_lawyer_rejection_limit: {
         Args: { p_lawyer_id: string }
