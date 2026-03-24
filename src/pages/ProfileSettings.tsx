@@ -898,14 +898,27 @@ const ProfileSettings = () => {
               </Card>
 
               {/* 2FA Card */}
-              <Card>
+              <Card className={!twoFactorEnabled && userType === "lawyer" ? "border-amber-300 shadow-amber-100 shadow-md" : ""}>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Smartphone className="h-5 w-5" />
-                    İki Faktörlü Kimlik Doğrulama (2FA)
-                  </CardTitle>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2">
+                      <Smartphone className="h-5 w-5" />
+                      İki Faktörlü Kimlik Doğrulama (2FA)
+                    </CardTitle>
+                    {userType === "lawyer" && (
+                      <Badge className="bg-amber-100 text-amber-800 border-amber-300">
+                        Avukatlar için Zorunlu
+                      </Badge>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {userType === "lawyer" && !twoFactorEnabled && (
+                    <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 flex items-start gap-2 text-sm text-amber-800">
+                      <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+                      <span>Avukat hesabınızda 2FA zorunludur. Dashboard'a erişmek için lütfen etkinleştirin.</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       {twoFactorEnabled ? (
@@ -919,12 +932,12 @@ const ProfileSettings = () => {
                       )}
                       <div>
                         <p className="font-medium">
-                          {twoFactorEnabled ? '2FA Etkin' : '2FA Devre Dışı'}
+                          {twoFactorEnabled ? '2FA Etkin ✓' : '2FA Devre Dışı'}
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {twoFactorEnabled 
-                            ? 'Hesabınız ek güvenlik katmanıyla korunuyor' 
-                            : 'Hesabınızı ekstra güvenlik katmanıyla koruyun'}
+                            ? 'Hesabınız Authenticator uygulamasıyla korunuyor' 
+                            : 'Google/Microsoft Authenticator ile koruma ekleyin'}
                         </p>
                       </div>
                     </div>
