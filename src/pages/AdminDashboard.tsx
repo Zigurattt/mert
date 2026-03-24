@@ -286,6 +286,7 @@ const AdminDashboard = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [twoFAVerified, setTwoFAVerified] = useState(false);
+  const [totpVerified, setTotpVerified] = useState(false);
   const [stats, setStats] = useState<Stats>({
     totalLawyers: 0, totalClients: 0, totalAppointments: 0,
     totalCaseListings: 0, pendingLawyers: 0, approvedLawyers: 0, activeAppointments: 0
@@ -301,6 +302,9 @@ const AdminDashboard = () => {
   const [selectedLawyerId, setSelectedLawyerId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
+
+  // TOTP MFA status for admin (second factor on top of email OTP)
+  const mfaStatus = useMFAStatus(twoFAVerified ? user : null);
 
   useEffect(() => {
     const checkAdminRole = async () => {
