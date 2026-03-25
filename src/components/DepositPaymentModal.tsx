@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { CreditCard, Shield, AlertTriangle, CheckCircle, Info } from "lucide-react";
+import { calculateClientTotal, PLATFORM_FEE_LABEL, formatTRY } from "@/lib/security/transactionFee";
 import {
   Dialog,
   DialogContent,
