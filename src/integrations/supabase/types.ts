@@ -1289,45 +1289,72 @@ export type Database = {
         Row: {
           amount: number
           appointment_id: string
+          bank_fee: number
           client_id: string
+          client_platform_fee: number
           created_at: string
           due_date: string
+          eft_receipt_url: string | null
+          grand_total: number
           id: string
           installment_number: number
+          lawyer_gross_amount: number
+          lawyer_net_amount: number
+          lawyer_platform_fee: number
           paid_at: string | null
           payment_method: string | null
           payment_plan_id: string
+          plan_id: string | null
           status: string
+          subtotal: number
           transaction_id: string | null
           updated_at: string
         }
         Insert: {
           amount: number
           appointment_id: string
+          bank_fee?: number
           client_id: string
+          client_platform_fee?: number
           created_at?: string
           due_date: string
+          eft_receipt_url?: string | null
+          grand_total?: number
           id?: string
           installment_number: number
+          lawyer_gross_amount?: number
+          lawyer_net_amount?: number
+          lawyer_platform_fee?: number
           paid_at?: string | null
           payment_method?: string | null
           payment_plan_id: string
+          plan_id?: string | null
           status?: string
+          subtotal?: number
           transaction_id?: string | null
           updated_at?: string
         }
         Update: {
           amount?: number
           appointment_id?: string
+          bank_fee?: number
           client_id?: string
+          client_platform_fee?: number
           created_at?: string
           due_date?: string
+          eft_receipt_url?: string | null
+          grand_total?: number
           id?: string
           installment_number?: number
+          lawyer_gross_amount?: number
+          lawyer_net_amount?: number
+          lawyer_platform_fee?: number
           paid_at?: string | null
           payment_method?: string | null
           payment_plan_id?: string
+          plan_id?: string | null
           status?: string
+          subtotal?: number
           transaction_id?: string | null
           updated_at?: string
         }
@@ -1351,6 +1378,13 @@ export type Database = {
             columns: ["payment_plan_id"]
             isOneToOne: false
             referencedRelation: "lawyer_payment_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installment_payments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "payment_plans"
             referencedColumns: ["id"]
           },
           {
@@ -2744,6 +2778,75 @@ export type Database = {
           },
         ]
       }
+      payment_plans: {
+        Row: {
+          appointment_id: string
+          client_id: string
+          created_at: string
+          id: string
+          lawyer_id: string
+          status: string
+          total_case_fee: number
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          client_id: string
+          created_at?: string
+          id?: string
+          lawyer_id: string
+          status?: string
+          total_case_fee?: number
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          lawyer_id?: string
+          status?: string
+          total_case_fee?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_plans_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_plans_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "payment_plans_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_plans_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_plans_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_transactions: {
         Row: {
           amount: number
@@ -3547,6 +3650,18 @@ export type Database = {
         Returns: {
           risk_flags: Json
           risk_score: number
+        }[]
+      }
+      calculate_installment_fees: {
+        Args: { p_lawyer_net: number; p_payment_method?: string }
+        Returns: {
+          bank_fee: number
+          client_platform_fee: number
+          grand_total: number
+          lawyer_gross_amount: number
+          lawyer_net_amount: number
+          lawyer_platform_fee: number
+          subtotal: number
         }[]
       }
       check_daily_listing_limit: {
