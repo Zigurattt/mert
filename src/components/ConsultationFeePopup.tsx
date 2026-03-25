@@ -42,6 +42,9 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
   const [currentStep, setCurrentStep] = useState<Step>('details');
   const [isAgreed, setIsAgreed] = useState(false);
 
+  // %12 Güvenli Ödeme ve Dijital Dosya Hizmet Bedeli hesaplama (component scope)
+  const fee = calculateClientTotal(consultationFee);
+
   const handlePaymentClick = () => {
     setCurrentStep('confirmation');
   };
