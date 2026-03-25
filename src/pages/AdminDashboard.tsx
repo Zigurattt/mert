@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { AuditLogViewer } from "@/components/AuditLogViewer";
 import AdminDocumentVerification from "@/components/AdminDocumentVerification";
 import AdminLawyerVerificationPanel from "@/components/AdminLawyerVerificationPanel";
+import AdminDisputeCenter from "@/components/AdminDisputeCenter";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { MFASetupModal } from "@/components/MFASetupModal";
 import { MFAVerificationGate } from "@/components/MFAVerificationGate";
