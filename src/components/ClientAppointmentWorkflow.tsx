@@ -200,7 +200,7 @@ const ClientAppointmentWorkflow = ({
     if (!selectedAppointment) return;
 
     try {
-      const remainingAmount = selectedAppointment.price - DEPOSIT_AMOUNT;
+      const remainingAmount = (selectedAppointment.grand_total ?? selectedAppointment.lawyer_net_amount) - DEPOSIT_AMOUNT;
       await clientPaysRemaining(selectedAppointment.id, clientId, remainingAmount);
       
       toast({
@@ -314,7 +314,7 @@ const ClientAppointmentWorkflow = ({
                     </div>
                   </button>
                   <div className="text-right">
-                    <p className="font-bold text-primary">{appointment.price.toLocaleString('tr-TR')} TL</p>
+                    <p className="font-bold text-primary">{(appointment.grand_total ?? appointment.lawyer_net_amount).toLocaleString('tr-TR')} TL</p>
                     <Badge variant="outline" className="text-xs">
                       {appointment.consultation_type === 'online' ? 'Online' : 'Ofis'}
                     </Badge>
@@ -380,7 +380,7 @@ const ClientAppointmentWorkflow = ({
             id: selectedAppointment.id,
             lawyerName: selectedAppointment.lawyers?.name || 'Avukat',
             serviceName: selectedAppointment.consultation_type === 'online' ? 'Online Danışmanlık' : 'Dava Hizmeti',
-            totalPrice: selectedAppointment.price,
+            totalPrice: selectedAppointment.grand_total ?? selectedAppointment.lawyer_net_amount,
             depositPaid: DEPOSIT_AMOUNT,
           }}
           clientId={clientId}
