@@ -360,7 +360,7 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
             ) : (
               <>
                 <Wallet className="h-4 w-4" />
-                Ön Görüşme Bedeli Öde ({consultationFee.toLocaleString('tr-TR')} TL)
+                Ön Görüşme Bedeli Öde ({fee.clientTotal.toLocaleString('tr-TR')} ₺)
               </>
             )}
           </Button>
