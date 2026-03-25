@@ -16,7 +16,8 @@ interface Appointment {
   end_time: string;
   status: string;
   consultation_type: string;
-  price: number;
+  grand_total: number | null;
+  lawyer_net_amount: number;
   notes?: string;
   lawyers?: {
     name: string;

@@ -131,7 +131,7 @@ const AppointmentCard = ({
               )}
               <div className="text-right">
                 <p className="font-semibold text-primary">
-                  {Number(appointment.price).toLocaleString("tr-TR")}₺
+                  {Number(appointment.grand_total ?? appointment.lawyer_net_amount).toLocaleString("tr-TR")}₺
                 </p>
                 <Badge variant={appointment.payment_status === "paid" ? "default" : "secondary"}>
                   {appointment.payment_status === "paid" ? "Ödendi" : "Bekliyor"}
@@ -494,7 +494,7 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
                           </div>
                           <div className="space-y-2">
                             <p className="text-sm font-medium text-muted-foreground">Ücret</p>
-                            <p className="font-semibold text-primary">{Number(apt.price).toLocaleString("tr-TR")}₺</p>
+                            <p className="font-semibold text-primary">{Number(apt.grand_total ?? apt.lawyer_net_amount).toLocaleString("tr-TR")}₺</p>
                           </div>
                           <div className="space-y-2">
                             <p className="text-sm font-medium text-muted-foreground">Ödeme Durumu</p>

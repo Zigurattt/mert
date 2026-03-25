@@ -183,7 +183,7 @@ const LawyerCalendar: React.FC<LawyerCalendarProps> = ({ isDemo }) => {
         allEvents.push({
           id: appointment.id,
           title: `${appointment.consultation_type === 'online' ? 'Online' : 'Ofis'} - ${appointment.clients?.name || 'Müvekkil'}`,
-          description: appointment.notes || `Ücret: ${appointment.price} TL`,
+          description: appointment.notes || `Ücret: ${appointment.grand_total ?? appointment.lawyer_net_amount} TL`,
           startTime: startTime,
           endTime: endTime,
           color: statusColor,
