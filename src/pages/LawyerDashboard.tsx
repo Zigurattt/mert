@@ -24,7 +24,8 @@ import {
   FileSignature,
   ShieldCheck,
   Video,
-  CalendarCheck
+  CalendarCheck,
+  Zap
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
