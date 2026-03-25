@@ -100,6 +100,11 @@ const ClientAppointmentWorkflow = ({
   const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
   const [loadingLawyer, setLoadingLawyer] = useState(false);
 
+  // Review & Dispute Modals
+  const [showRating, setShowRating] = useState(false);
+  const [showDispute, setShowDispute] = useState(false);
+  const [ratingAppointment, setRatingAppointment] = useState<Appointment | null>(null);
+
   // Filter appointments that need workflow attention
   const activeWorkflowAppointments = appointments.filter(
     (apt) => apt.workflow_status && 
