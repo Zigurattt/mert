@@ -152,7 +152,7 @@ const LawyerDashboardInner = () => {
               return appointmentDate.getMonth() === currentMonth && 
                      appointmentDate.getFullYear() === currentYear;
             })
-            .reduce((sum, apt) => sum + (apt.price || 0), 0);
+          .reduce((sum, apt) => sum + ((apt as any).price || (apt as any).grand_total || 0), 0);
           
           const lastMonthEarnings = appointments
             .filter(a => {
@@ -161,7 +161,7 @@ const LawyerDashboardInner = () => {
               return appointmentDate.getMonth() === lastMonth && 
                      appointmentDate.getFullYear() === lastMonthYear;
             })
-            .reduce((sum, apt) => sum + (apt.price || 0), 0);
+            .reduce((sum, apt) => sum + ((apt as any).price || (apt as any).grand_total || 0), 0);
 
           const platformFee = monthlyEarnings * PLATFORM_FEE_RATE;
           const netEarnings = monthlyEarnings - platformFee;

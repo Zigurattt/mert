@@ -129,6 +129,7 @@ export type Database = {
         Row: {
           admin_approval_deadline: string | null
           appointment_date: string
+          bank_fee: number | null
           cancellation_reason: string | null
           cancelled_by: string | null
           client_id: string
@@ -139,15 +140,18 @@ export type Database = {
           document_upload_deadline: string | null
           documents_verified: boolean | null
           end_time: string
+          grand_total: number | null
           id: string
+          lawyer_gross_amount: number | null
           lawyer_id: string
+          lawyer_net_amount: number
           lawyer_response_deadline: string | null
           meet_link: string | null
           notes: string | null
           payment_release_status: string | null
           payment_status: string | null
           penalty_amount: number | null
-          price: number
+          platform_fee: number | null
           remaining_payment_deadline: string | null
           start_time: string
           status: string | null
@@ -157,6 +161,7 @@ export type Database = {
         Insert: {
           admin_approval_deadline?: string | null
           appointment_date: string
+          bank_fee?: number | null
           cancellation_reason?: string | null
           cancelled_by?: string | null
           client_id: string
@@ -167,15 +172,18 @@ export type Database = {
           document_upload_deadline?: string | null
           documents_verified?: boolean | null
           end_time: string
+          grand_total?: number | null
           id?: string
+          lawyer_gross_amount?: number | null
           lawyer_id: string
+          lawyer_net_amount: number
           lawyer_response_deadline?: string | null
           meet_link?: string | null
           notes?: string | null
           payment_release_status?: string | null
           payment_status?: string | null
           penalty_amount?: number | null
-          price: number
+          platform_fee?: number | null
           remaining_payment_deadline?: string | null
           start_time: string
           status?: string | null
@@ -185,6 +193,7 @@ export type Database = {
         Update: {
           admin_approval_deadline?: string | null
           appointment_date?: string
+          bank_fee?: number | null
           cancellation_reason?: string | null
           cancelled_by?: string | null
           client_id?: string
@@ -195,15 +204,18 @@ export type Database = {
           document_upload_deadline?: string | null
           documents_verified?: boolean | null
           end_time?: string
+          grand_total?: number | null
           id?: string
+          lawyer_gross_amount?: number | null
           lawyer_id?: string
+          lawyer_net_amount?: number
           lawyer_response_deadline?: string | null
           meet_link?: string | null
           notes?: string | null
           payment_release_status?: string | null
           payment_status?: string | null
           penalty_amount?: number | null
-          price?: number
+          platform_fee?: number | null
           remaining_payment_deadline?: string | null
           start_time?: string
           status?: string | null
@@ -1655,6 +1667,60 @@ export type Database = {
           },
         ]
       }
+      lawyer_financial_profiles: {
+        Row: {
+          company_type: string
+          created_at: string
+          iban: string | null
+          id: string
+          is_verified: boolean | null
+          iyzico_sub_merchant_key: string | null
+          lawyer_id: string
+          tax_number: string | null
+          tax_office: string | null
+          updated_at: string
+        }
+        Insert: {
+          company_type: string
+          created_at?: string
+          iban?: string | null
+          id?: string
+          is_verified?: boolean | null
+          iyzico_sub_merchant_key?: string | null
+          lawyer_id: string
+          tax_number?: string | null
+          tax_office?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_type?: string
+          created_at?: string
+          iban?: string | null
+          id?: string
+          is_verified?: boolean | null
+          iyzico_sub_merchant_key?: string | null
+          lawyer_id?: string
+          tax_number?: string | null
+          tax_office?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_financial_profiles_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: true
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_financial_profiles_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: true
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lawyer_graduation_docs: {
         Row: {
           admin_notes: string | null
@@ -1865,6 +1931,75 @@ export type Database = {
           },
         ]
       }
+      lawyer_reviews: {
+        Row: {
+          appointment_id: string
+          client_id: string
+          comment: string | null
+          created_at: string
+          id: string
+          is_published: boolean | null
+          lawyer_id: string
+          rating: number
+        }
+        Insert: {
+          appointment_id: string
+          client_id: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          is_published?: boolean | null
+          lawyer_id: string
+          rating: number
+        }
+        Update: {
+          appointment_id?: string
+          client_id?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          is_published?: boolean | null
+          lawyer_id?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_reviews_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: true
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_reviews_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: true
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "lawyer_reviews_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_reviews_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_reviews_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lawyer_schedule_settings: {
         Row: {
           auto_accept_appointments: boolean
@@ -1950,6 +2085,57 @@ export type Database = {
             foreignKeyName: "lawyer_services_lawyer_id_fkey"
             columns: ["lawyer_id"]
             isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyer_subscriptions: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          lawyer_id: string
+          plan_type: string
+          status: string
+          stripe_subscription_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          lawyer_id: string
+          plan_type?: string
+          status?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          lawyer_id?: string
+          plan_type?: string
+          status?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_subscriptions_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: true
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_subscriptions_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: true
             referencedRelation: "lawyers"
             referencedColumns: ["id"]
           },
@@ -2448,6 +2634,57 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      payment_disputes: {
+        Row: {
+          admin_notes: string | null
+          appointment_id: string
+          client_id: string
+          created_at: string
+          id: string
+          lawyer_id: string
+          reason: string
+          resolved_at: string | null
+          status: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          appointment_id: string
+          client_id: string
+          created_at?: string
+          id?: string
+          lawyer_id: string
+          reason: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          appointment_id?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          lawyer_id?: string
+          reason?: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_disputes_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_disputes_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+        ]
       }
       payment_plan_negotiations: {
         Row: {
