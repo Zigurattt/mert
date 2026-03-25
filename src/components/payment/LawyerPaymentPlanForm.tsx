@@ -116,12 +116,14 @@ const LawyerPaymentPlanForm = ({
       const today = new Date();
       const installments = installmentBreakdowns.map((b, i) => ({
         plan_id: plan.id,
+        payment_plan_id: legacyPlan?.id ?? null,
         appointment_id: appointment.id,
         client_id: apt.client_id,
         installment_number: i + 1,
         payment_method: paymentMethod,
         lawyer_net_amount: b.lawyerNetAmount,
-        // DB trigger fills the rest automatically
+        // DB trigger auto-fills: lawyer_gross_amount, fees, grand_total
+        amount: b.grandTotal,
         due_date: addDays(today, 30 * (i + 1)).toISOString(),
         status: "pending",
       }));
