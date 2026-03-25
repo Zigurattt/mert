@@ -23,7 +23,8 @@ import {
   ChevronDown,
   ChevronRight,
   Settings,
-  Send
+  Send,
+  Zap
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -210,8 +211,18 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               ]}
             />
 
-            {/* 7. Finans */}
-            <SidebarLink link={{ label: "Finans", href: "#", icon: <CreditCard className={iconClass} />, action: () => setActiveTab("finance") }} />
+            {/* 7. Finans & Abonelik */}
+            <SidebarGroup
+              label="Finans"
+              icon={<CreditCard className={iconClass} />}
+              isOpen={!!openGroups["finance"]}
+              onToggle={() => toggleGroup("finance")}
+              children={[
+                { label: "Gelir & Kazanç", icon: <CreditCard className={subIconClass} />, action: () => setActiveTab("finance") },
+                { label: "KYC / Finansal Profil", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("finance-kyc") },
+                { label: "Abonelik & Paketler", icon: <Zap className={subIconClass} />, action: () => setActiveTab("finance-subscription") },
+              ]}
+            />
 
             {/* 8. Hizmetler */}
             <SidebarLink link={{ label: "Hizmetler", href: "#", icon: <Briefcase className={iconClass} />, action: () => setActiveTab("services") }} />
