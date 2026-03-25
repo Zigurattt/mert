@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText, Star, ShieldAlert } from "lucide-react";
+import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText, Star, ShieldAlert, CheckCircle2 } from "lucide-react";
 import RemainingPaymentModal from "./RemainingPaymentModal";
 import { PaymentPlanNegotiation } from "@/components/payment";
 import { useToast } from "@/hooks/use-toast";
