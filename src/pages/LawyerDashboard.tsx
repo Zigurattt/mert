@@ -64,6 +64,9 @@ import { MFASetupModal } from "@/components/MFASetupModal";
 import { MFAVerificationGate } from "@/components/MFAVerificationGate";
 import { useMFAStatus } from "@/hooks/useMFAStatus";
 
+import LawyerFinancialProfile from "@/components/LawyerFinancialProfile";
+import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
+
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
 const LawyerMyCasesEmbedded = lazy(() => import("@/pages/LawyerMyCases"));
