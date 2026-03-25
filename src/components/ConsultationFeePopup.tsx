@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { calculateClientTotal, PLATFORM_FEE_LABEL } from "@/lib/security/transactionFee";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
