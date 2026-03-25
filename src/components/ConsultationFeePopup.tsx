@@ -184,9 +184,6 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
     );
   }
 
-  // %12 Güvenli Ödeme ve Dijital Dosya Hizmet Bedeli hesaplama
-  const fee = calculateClientTotal(consultationFee);
-
   // Main details popup
   return (
     <Dialog open={isOpen} onOpenChange={() => !isLoading && handleClose()}>
