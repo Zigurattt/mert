@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { calculateClientTotal, PLATFORM_FEE_LABEL } from "@/lib/security/transactionFee";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +41,9 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
 }) => {
   const [currentStep, setCurrentStep] = useState<Step>('details');
   const [isAgreed, setIsAgreed] = useState(false);
+
+  // %12 Güvenli Ödeme ve Dijital Dosya Hizmet Bedeli hesaplama (component scope)
+  const fee = calculateClientTotal(consultationFee);
 
   const handlePaymentClick = () => {
     setCurrentStep('confirmation');
@@ -90,7 +94,8 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
           <div className="space-y-4 py-3">
             {/* Fee Amount - Dynamic */}
             <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg text-center">
-              <p className="text-4xl font-bold text-primary">{consultationFee.toLocaleString('tr-TR')} TL</p>
+              <p className="text-4xl font-bold text-primary">{fee.clientTotal.toLocaleString('tr-TR')} ₺</p>
+              <p className="text-xs text-muted-foreground mt-1">(%12 hizmet bedeli dahil)</p>
               <p className="text-sm text-muted-foreground mt-2 flex items-center justify-center gap-1">
                 <User className="h-4 w-4" />
                 Bu bedel avukat tarafından belirlenmiştir!
@@ -228,7 +233,7 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
                 <div>
                   <p className="text-sm text-muted-foreground">Hizmet Bedeli Aralığı (AAÜT Bazlı)</p>
                   <p className="font-medium text-lg">
-                    {servicePriceMin.toLocaleString('tr-TR')} TL - {servicePriceMax.toLocaleString('tr-TR')} TL
+                    {servicePriceMin.toLocaleString('tr-TR')} ₺ — {servicePriceMax.toLocaleString('tr-TR')} ₺
                   </p>
                 </div>
               </div>
@@ -238,27 +243,43 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
             <div className="flex items-center justify-between p-3 border rounded-lg">
               <div>
                 <p className="text-sm text-muted-foreground">Tahmini Hizmet Bedeli</p>
-                <p className="font-medium text-lg">{servicePrice.toLocaleString('tr-TR')} TL</p>
+                <p className="font-medium text-lg">{servicePrice.toLocaleString('tr-TR')} ₺</p>
               </div>
               <Badge variant="outline">Görüşme sonrası netleşir</Badge>
             </div>
 
-            {/* Ön Görüşme Katılım Bedeli */}
-            <div className="flex items-center justify-between p-4 bg-primary/10 border border-primary/30 rounded-lg">
-              <div className="flex items-center gap-3">
+            {/* Ödeme Detayı — %12 hizmet bedeli satırı */}
+            <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg space-y-2">
+              <div className="flex items-center gap-3 mb-3">
                 <div className="p-2 bg-primary/20 rounded-full">
                   <CreditCard className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Ön Görüşme Katılım Bedeli</p>
-                  <p className="font-bold text-xl text-primary">{consultationFee.toLocaleString('tr-TR')} TL</p>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <User className="h-3 w-3" />
                     Bu bedel avukat tarafından belirlenmiştir
                   </p>
                 </div>
               </div>
-              <Badge className="bg-primary text-primary-foreground">Şimdi Ödenecek</Badge>
+              <div className="space-y-1.5 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Avukata giden tutar</span>
+                  <span>{consultationFee.toLocaleString('tr-TR')} ₺</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    <Shield className="h-3 w-3 text-primary" />
+                    {PLATFORM_FEE_LABEL} (%12)
+                  </span>
+                  <span className="text-primary">+{fee.platformFee.toLocaleString('tr-TR')} ₺</span>
+                </div>
+                <hr className="border-primary/20" />
+                <div className="flex justify-between font-bold text-base">
+                  <span>Şimdi Ödenecek</span>
+                  <span className="text-primary">{fee.clientTotal.toLocaleString('tr-TR')} ₺</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -339,7 +360,7 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
             ) : (
               <>
                 <Wallet className="h-4 w-4" />
-                Ön Görüşme Bedeli Öde ({consultationFee.toLocaleString('tr-TR')} TL)
+                Ön Görüşme Bedeli Öde ({fee.clientTotal.toLocaleString('tr-TR')} ₺)
               </>
             )}
           </Button>

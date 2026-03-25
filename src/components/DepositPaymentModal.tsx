@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { CreditCard, Shield, AlertTriangle, CheckCircle, Info } from "lucide-react";
+import { calculateClientTotal, PLATFORM_FEE_LABEL } from "@/lib/security/transactionFee";
 import {
   Dialog,
   DialogContent,
@@ -20,7 +21,7 @@ interface DepositPaymentModalProps {
     lawyerName: string;
     lawyerId: string;
     serviceName: string;
-    serviceType: "consultation" | "case"; // danışmanlık vs dava
+    serviceType: "consultation" | "case";
     totalPrice: number;
     appointmentDate?: string;
     appointmentTime?: string;
@@ -37,27 +38,29 @@ const DepositPaymentModal = ({
   onClose,
   serviceDetails,
   clientId,
-  onPaymentComplete
+  onPaymentComplete,
 }: DepositPaymentModalProps) => {
   const { toast } = useToast();
   const [processing, setProcessing] = useState(false);
 
   const isConsultation = serviceDetails.serviceType === "consultation";
-  const depositAmount = isConsultation ? serviceDetails.totalPrice : DEPOSIT_AMOUNT;
+  const lawyerAmount = isConsultation ? serviceDetails.totalPrice : DEPOSIT_AMOUNT;
   const remainingAmount = isConsultation ? 0 : Math.max(0, serviceDetails.totalPrice - DEPOSIT_AMOUNT);
+
+  // %12 Güvenli Ödeme ve Dijital Dosya Hizmet Bedeli
+  const fee = calculateClientTotal(lawyerAmount);
 
   const handlePayment = async () => {
     setProcessing(true);
     try {
-      // Create deposit transaction
       const { error: paymentError } = await supabase
         .from("payment_transactions")
         .insert({
           client_id: clientId,
-          amount: depositAmount,
+          amount: fee.clientTotal,
           transaction_type: "deposit",
           status: "completed",
-          description: isConsultation 
+          description: isConsultation
             ? `${serviceDetails.lawyerName} - Danışmanlık ücreti`
             : `${serviceDetails.lawyerName} - Dava hizmeti depozitosu`,
           metadata: {
@@ -65,21 +68,24 @@ const DepositPaymentModal = ({
             lawyer_name: serviceDetails.lawyerName,
             service_name: serviceDetails.serviceName,
             service_type: serviceDetails.serviceType,
+            lawyer_amount: lawyerAmount,
+            platform_fee: fee.platformFee,
+            client_total: fee.clientTotal,
             total_price: serviceDetails.totalPrice,
-            case_listing_id: serviceDetails.caseListingId
-          }
+            case_listing_id: serviceDetails.caseListingId,
+          },
         });
 
       if (paymentError) throw paymentError;
 
       toast({
         title: "Ödeme Başarılı",
-        description: isConsultation 
+        description: isConsultation
           ? "Danışmanlık ücreti ödendi. Avukat onayı bekleniyor."
           : "Depozito ödendi. Avukat onayı bekleniyor.",
       });
 
-      onPaymentComplete(depositAmount);
+      onPaymentComplete(lawyerAmount);
       onClose();
     } catch (error) {
       console.error("Payment error:", error);
@@ -102,7 +108,7 @@ const DepositPaymentModal = ({
             {isConsultation ? "Danışmanlık Ödemesi" : "Depozito Ödemesi"}
           </DialogTitle>
           <DialogDescription>
-            {isConsultation 
+            {isConsultation
               ? "Danışmanlık hizmeti için ödeme yapın."
               : "Dava hizmeti için güvence depozitosu ödeyin."}
           </DialogDescription>
@@ -139,50 +145,49 @@ const DepositPaymentModal = ({
             )}
           </div>
 
-          {/* Ödeme Detayları */}
+          {/* Ödeme Detayları — %12 hizmet bedeli dahil */}
           <div className="space-y-2 p-4 border rounded-lg">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Toplam Hizmet Ücreti</span>
-              <span>{serviceDetails.totalPrice.toLocaleString("tr-TR")} TL</span>
+              <span className="text-muted-foreground">Hizmet Ücreti (Avukata giden)</span>
+              <span>{lawyerAmount.toLocaleString("tr-TR")} ₺</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground flex items-center gap-1">
+                <Shield className="h-3 w-3 text-primary" />
+                {PLATFORM_FEE_LABEL}
+                <span className="text-xs opacity-60">(%12)</span>
+              </span>
+              <span className="text-primary">+{fee.platformFee.toLocaleString("tr-TR")} ₺</span>
             </div>
             {!isConsultation && (
-              <>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Depozito (Şimdi)</span>
-                  <span className="text-primary font-medium">
-                    {depositAmount.toLocaleString("tr-TR")} TL
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Kalan (Sonra)</span>
-                  <span>{remainingAmount.toLocaleString("tr-TR")} TL</span>
-                </div>
-              </>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Kalan Ödeme (Sonra)</span>
+                <span>{remainingAmount.toLocaleString("tr-TR")} ₺</span>
+              </div>
             )}
             <hr className="my-2" />
             <div className="flex justify-between font-bold">
               <span>Şimdi Ödenecek</span>
-              <span className="text-primary">{depositAmount.toLocaleString("tr-TR")} TL</span>
+              <span className="text-primary text-lg">{fee.clientTotal.toLocaleString("tr-TR")} ₺</span>
             </div>
           </div>
 
-          {/* Emanet Koruması Bilgisi */}
-          <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+          {/* Emanet Koruması */}
+          <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
             <div className="flex items-start gap-2">
-              <Shield className="h-4 w-4 text-blue-500 mt-0.5" />
+              <Shield className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
               <div className="text-xs">
-                <p className="font-medium text-blue-600 dark:text-blue-400">Emanet Koruması</p>
+                <p className="font-medium text-primary">Emanet Koruması</p>
                 <p className="text-muted-foreground mt-1">
-                  {isConsultation 
+                  {isConsultation
                     ? "Ödemeniz avukat randevuyu onaylayıncaya kadar güvende tutulur. Avukat reddeterse ödemeniz iade edilir."
-                    : "Depozitonuz avukat zorunlu belgeleri (Vekalet Kaydı, Tensip Tutanağı, Taraf Bilgileri) yükleyip onaylatana kadar güvende tutulur."
-                  }
+                    : "Depozitonuz avukat zorunlu belgeleri yükleyip onaylatana kadar güvende tutulur."}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Dava Hizmeti İçin Ek Bilgi */}
+          {/* Dava Hizmeti Ek Bilgi */}
           {!isConsultation && (
             <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
               <div className="flex items-start gap-2">
@@ -190,7 +195,7 @@ const DepositPaymentModal = ({
                 <div className="text-xs">
                   <p className="font-medium text-amber-600 dark:text-amber-400">Dava Hizmeti Süreci</p>
                   <ul className="text-muted-foreground mt-1 space-y-1 list-disc list-inside">
-                    <li>Avukat kabul ederse kalan ücreti ({remainingAmount.toLocaleString("tr-TR")} TL) ödemeniz gerekir</li>
+                    <li>Avukat kabul ederse kalan ücreti ödemeniz gerekir</li>
                     <li>Avukat 5 gün içinde UYAP belgelerini yüklemek zorundadır</li>
                     <li>Belgeler onaylanmazsa tam iade yapılır</li>
                     <li>Avukat reddeterse depozito iade edilir</li>
@@ -200,7 +205,7 @@ const DepositPaymentModal = ({
             </div>
           )}
 
-          {/* İptal/İade Bilgisi */}
+          {/* İptal / İade */}
           <div className="p-3 rounded-lg bg-muted/50 border">
             <div className="flex items-start gap-2">
               <Info className="h-4 w-4 text-muted-foreground mt-0.5" />
@@ -229,7 +234,7 @@ const DepositPaymentModal = ({
             ) : (
               <>
                 <CheckCircle className="h-4 w-4 mr-2" />
-                {depositAmount.toLocaleString("tr-TR")} TL Öde
+                {fee.clientTotal.toLocaleString("tr-TR")} ₺ Öde
               </>
             )}
           </Button>
