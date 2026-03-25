@@ -13,7 +13,8 @@ interface DisputeReportModalProps {
   appointment: {
     id: string;
     lawyer_id: string;
-    price: number;
+    grand_total: number | null;
+    lawyer_net_amount: number;
     lawyers?: { name?: string };
   };
   clientId: string;
@@ -54,7 +55,7 @@ const DisputeReportModal = ({ isOpen, onClose, appointment, clientId, onSuccess 
         lawyer_id: appointment.lawyer_id,
         reason,
         description: description.trim(),
-        amount_disputed: appointment.price,
+        amount_disputed: appointment.grand_total ?? appointment.lawyer_net_amount,
         status: "open",
       });
 
@@ -92,7 +93,7 @@ const DisputeReportModal = ({ isOpen, onClose, appointment, clientId, onSuccess 
           {/* Amount info */}
           <div className="p-3 bg-muted/50 rounded-lg flex items-center justify-between text-sm">
             <span className="text-muted-foreground">İtiraz Edilen Tutar</span>
-            <span className="font-bold text-foreground">{appointment.price.toLocaleString("tr-TR")} ₺</span>
+            <span className="font-bold text-foreground">{(appointment.grand_total ?? appointment.lawyer_net_amount).toLocaleString("tr-TR")} ₺</span>
           </div>
 
           {/* Reason */}

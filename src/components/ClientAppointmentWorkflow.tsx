@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText } from "lucide-react";
+import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText, Star, ShieldAlert } from "lucide-react";
 import RemainingPaymentModal from "./RemainingPaymentModal";
 import { PaymentPlanNegotiation } from "@/components/payment";
 import { useToast } from "@/hooks/use-toast";
@@ -13,6 +13,8 @@ import { clientPaysRemaining } from "@/utils/workflowActions";
 import { supabase } from "@/integrations/supabase/client";
 import { useTestMode } from "@/contexts/TestModeContext";
 import LawyerProfilePopup, { type LawyerProfileData } from "./LawyerProfilePopup";
+import AppointmentRatingModal from "./AppointmentRatingModal";
+import DisputeReportModal from "./DisputeReportModal";
 
 interface Appointment {
   id: string;
@@ -21,7 +23,8 @@ interface Appointment {
   end_time: string;
   status: string;
   workflow_status: string;
-  price: number;
+  grand_total: number | null;
+  lawyer_net_amount: number;
   consultation_type: string;
   lawyers?: {
     id?: string;
@@ -96,6 +99,11 @@ const ClientAppointmentWorkflow = ({
   const [showLawyerProfile, setShowLawyerProfile] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
   const [loadingLawyer, setLoadingLawyer] = useState(false);
+
+  // Review & Dispute Modals
+  const [showRating, setShowRating] = useState(false);
+  const [showDispute, setShowDispute] = useState(false);
+  const [ratingAppointment, setRatingAppointment] = useState<Appointment | null>(null);
 
   // Filter appointments that need workflow attention
   const activeWorkflowAppointments = appointments.filter(
@@ -197,7 +205,7 @@ const ClientAppointmentWorkflow = ({
     if (!selectedAppointment) return;
 
     try {
-      const remainingAmount = selectedAppointment.price - DEPOSIT_AMOUNT;
+      const remainingAmount = (selectedAppointment.grand_total ?? selectedAppointment.lawyer_net_amount) - DEPOSIT_AMOUNT;
       await clientPaysRemaining(selectedAppointment.id, clientId, remainingAmount);
       
       toast({
@@ -311,7 +319,7 @@ const ClientAppointmentWorkflow = ({
                     </div>
                   </button>
                   <div className="text-right">
-                    <p className="font-bold text-primary">{appointment.price.toLocaleString('tr-TR')} TL</p>
+                    <p className="font-bold text-primary">{(appointment.grand_total ?? appointment.lawyer_net_amount).toLocaleString('tr-TR')} TL</p>
                     <Badge variant="outline" className="text-xs">
                       {appointment.consultation_type === 'online' ? 'Online' : 'Ofis'}
                     </Badge>
@@ -377,7 +385,7 @@ const ClientAppointmentWorkflow = ({
             id: selectedAppointment.id,
             lawyerName: selectedAppointment.lawyers?.name || 'Avukat',
             serviceName: selectedAppointment.consultation_type === 'online' ? 'Online Danışmanlık' : 'Dava Hizmeti',
-            totalPrice: selectedAppointment.price,
+            totalPrice: selectedAppointment.grand_total ?? selectedAppointment.lawyer_net_amount,
             depositPaid: DEPOSIT_AMOUNT,
           }}
           clientId={clientId}
@@ -393,17 +401,34 @@ const ClientAppointmentWorkflow = ({
       {showNegotiation && negotiationData && (
         <PaymentPlanNegotiation
           isOpen={showNegotiation}
-          onClose={() => {
-            setShowNegotiation(false);
-            setNegotiationData(null);
-          }}
+          onClose={() => { setShowNegotiation(false); setNegotiationData(null); }}
           appointmentId={negotiationData.appointmentId}
           paymentPlanId={negotiationData.paymentPlanId}
           userType="client"
           otherPartyName={negotiationData.lawyerName}
-          onStatusChange={() => {
-            onRefresh();
-          }}
+          onStatusChange={onRefresh}
+        />
+      )}
+
+      {/* Rating Modal */}
+      {showRating && ratingAppointment && (
+        <AppointmentRatingModal
+          isOpen={showRating}
+          onClose={() => { setShowRating(false); setRatingAppointment(null); }}
+          appointment={{ id: ratingAppointment.id, lawyer_id: ratingAppointment.lawyers?.id || "", lawyers: { name: ratingAppointment.lawyers?.name } }}
+          clientId={clientId}
+          onSuccess={onRefresh}
+        />
+      )}
+
+      {/* Dispute Modal */}
+      {showDispute && selectedAppointment && (
+        <DisputeReportModal
+          isOpen={showDispute}
+          onClose={() => { setShowDispute(false); setSelectedAppointment(null); }}
+          appointment={{ id: selectedAppointment.id, lawyer_id: selectedAppointment.lawyers?.id || "", grand_total: selectedAppointment.grand_total, lawyer_net_amount: selectedAppointment.lawyer_net_amount, lawyers: { name: selectedAppointment.lawyers?.name } }}
+          clientId={clientId}
+          onSuccess={onRefresh}
         />
       )}
     </>
