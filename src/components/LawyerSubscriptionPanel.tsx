@@ -80,7 +80,7 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
         .from("lawyer_subscriptions" as any)
         .select("*")
         .eq("lawyer_id", lawyerId)
-        .maybeSingle();
+        .maybeSingle() as { data: any };
 
       if (data) {
         setCurrentPlan(data.plan);

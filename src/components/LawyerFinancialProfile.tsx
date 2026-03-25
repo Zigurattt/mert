@@ -59,7 +59,7 @@ const LawyerFinancialProfile = ({ lawyerId }: LawyerFinancialProfileProps) => {
         .from("lawyer_financial_profiles" as any)
         .select("*")
         .eq("lawyer_id", lawyerId)
-        .maybeSingle();
+        .maybeSingle() as { data: any };
 
       if (data) {
         setProfileId(data.id);
@@ -116,7 +116,7 @@ const LawyerFinancialProfile = ({ lawyerId }: LawyerFinancialProfileProps) => {
       if (profileId) {
         await supabase.from("lawyer_financial_profiles" as any).update(payload).eq("id", profileId);
       } else {
-        const { data } = await supabase.from("lawyer_financial_profiles" as any).insert(payload).select().single();
+        const { data } = await supabase.from("lawyer_financial_profiles" as any).insert(payload).select().single() as { data: any };
         if (data) setProfileId(data.id);
       }
 
