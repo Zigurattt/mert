@@ -353,6 +353,8 @@ const LawyerDashboardInner = () => {
             "tools-hub-transcript": { title: "Transkript Doğrulama", description: "Görüşme transkriptlerini doğrulayın ve arşivleyin" },
             clients: { title: "Mesajlar", description: "Müvekkillerinizle güvenli mesajlaşın" },
             finance: { title: "Finans", description: "Kazanç, kesinti ve ödeme geçmişinizi görüntüleyin" },
+            "finance-kyc": { title: "KYC / Finansal Profil", description: "IBAN, vergi ve şirket bilgilerinizi güvenle kaydedin" },
+            "finance-subscription": { title: "Abonelik & Paketler", description: "Mevcut planınızı yönetin ve yükseltme yapın" },
             services: { title: "Hizmetlerim", description: "Sunduğunuz hukuki hizmetleri düzenleyin ve fiyatlandırın" },
             documents: { title: "Zorunlu Belgeler", description: "Platform tarafından istenen belgeleri yükleyin ve yönetin" },
             profile: { title: "Profilim", description: "Avukatlık bilgilerinizi ve profil fotoğrafınızı güncelleyin" },
