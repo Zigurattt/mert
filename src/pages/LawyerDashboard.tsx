@@ -598,30 +598,48 @@ const LawyerDashboardInner = () => {
             </div>
           )}
 
-          {activeTab === "finance" && (
+          {(activeTab === "finance" || activeTab === "finance-kyc" || activeTab === "finance-subscription") && (
             <div className="mt-3 md:mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg font-semibold">Finans</CardTitle>
-                  <CardDescription>Ödeme, kazanç ve komisyon detayları</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg text-center">
-                      <p className="text-sm text-muted-foreground">Brüt Kazanç</p>
-                      <p className="text-2xl font-bold">{displayStats.monthlyEarnings.toLocaleString('tr-TR')} ₺</p>
-                    </div>
-                    <div className="p-4 bg-red-50 dark:bg-red-950/20 rounded-lg text-center">
-                      <p className="text-sm text-muted-foreground">Platform Kesintisi (%15)</p>
-                      <p className="text-2xl font-bold">{displayStats.platformFee.toLocaleString('tr-TR')} ₺</p>
-                    </div>
-                    <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg text-center">
-                      <p className="text-sm text-muted-foreground">Net Kazanç</p>
-                      <p className="text-2xl font-bold">{displayStats.netEarnings.toLocaleString('tr-TR')} ₺</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <SectionTabs
+                items={[
+                  { value: "finance", label: "Gelir & Kazanç", icon: <CreditCard className="w-4 h-4" /> },
+                  { value: "finance-kyc", label: "KYC / Finansal Profil", icon: <ShieldCheck className="w-4 h-4" /> },
+                  { value: "finance-subscription", label: "Abonelik", icon: <Zap className="w-4 h-4" /> },
+                ]}
+                value={activeTab}
+                onValueChange={(val) => setActiveTab(val)}
+              >
+                <SectionTabPanel value="finance">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg font-semibold">Aylık Finans Özeti</CardTitle>
+                      <CardDescription>Bu ayki ödeme, kazanç ve komisyon detayları</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg text-center">
+                          <p className="text-sm text-muted-foreground">Brüt Kazanç</p>
+                          <p className="text-2xl font-bold text-foreground">{displayStats.monthlyEarnings.toLocaleString('tr-TR')} ₺</p>
+                        </div>
+                        <div className="p-4 bg-destructive/5 border border-destructive/20 rounded-lg text-center">
+                          <p className="text-sm text-muted-foreground">Platform Kesintisi (%6)</p>
+                          <p className="text-2xl font-bold text-destructive">{displayStats.platformFee.toLocaleString('tr-TR')} ₺</p>
+                        </div>
+                        <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg text-center">
+                          <p className="text-sm text-muted-foreground">Net Kazanç</p>
+                          <p className="text-2xl font-bold text-primary">{displayStats.netEarnings.toLocaleString('tr-TR')} ₺</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </SectionTabPanel>
+                <SectionTabPanel value="finance-kyc">
+                  {lawyerData?.id && <LawyerFinancialProfile lawyerId={lawyerData.id} />}
+                </SectionTabPanel>
+                <SectionTabPanel value="finance-subscription">
+                  {lawyerData?.id && <LawyerSubscriptionPanel lawyerId={lawyerData.id} />}
+                </SectionTabPanel>
+              </SectionTabs>
             </div>
           )}
         </div>
