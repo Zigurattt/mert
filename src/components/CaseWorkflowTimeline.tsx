@@ -60,7 +60,8 @@ interface Appointment {
   penalty_amount: number | null;
   appointment_date: string;
   consultation_type: string;
-  price: number;
+  grand_total: number | null;
+  lawyer_net_amount: number;
 }
 
 interface CasePartyInfoStatus {

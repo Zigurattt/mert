@@ -14,7 +14,8 @@ interface ConfirmedAppointment {
   id: string;
   appointment_date: string;
   start_time: string;
-  price: number;
+  grand_total: number | null;
+  lawyer_net_amount: number;
   documents_verified: boolean;
   payment_release_status: string;
   client?: {
