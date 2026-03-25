@@ -2,12 +2,31 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Zap, Crown, Building2, Lock, Star, ArrowUpCircle } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import {
+  CheckCircle, Zap, Crown, Building2, Lock, Star, ArrowUpCircle,
+  Receipt, AlertCircle, Clock,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
+import { tr } from "date-fns/locale";
+import { formatTRY } from "@/lib/marketplace/feeCalculator";
 
 interface LawyerSubscriptionPanelProps {
   lawyerId: string;
+}
+
+interface Invoice {
+  id: string;
+  amount: number;
+  status: string;
+  payment_method: string | null;
+  invoice_period_start: string | null;
+  invoice_period_end: string | null;
+  paid_at: string | null;
+  failure_reason: string | null;
+  created_at: string;
 }
 
 const PLANS = [
@@ -15,23 +34,21 @@ const PLANS = [
     id: "free",
     name: "Stajyer / Başlangıç",
     price: 0,
-    icon: <Star className="h-5 w-5" />,
-    color: "border-border",
+    icon: Star,
     features: [
       "3 aktif müvekkil dosyası",
       "500 MB şifreli dosya alanı",
       "Temel mesajlaşma",
       "Avukat profil sayfası",
     ],
-    locked: [],
     badge: null,
+    highlight: false,
   },
   {
     id: "pro",
     name: "Profesyonel Avukat",
     price: 1490,
-    icon: <Zap className="h-5 w-5 text-primary" />,
-    color: "border-primary border-2",
+    icon: Zap,
     features: [
       "Sınırsız müvekkil dosyası",
       "50 GB ultra güvenli şifreli alan",
@@ -41,15 +58,14 @@ const PLANS = [
       "Doküman Oluşturucu & Emsal Arama",
       "Öncelikli destek",
     ],
-    locked: [],
     badge: "En Popüler",
+    highlight: true,
   },
   {
     id: "enterprise",
     name: "Kurumsal Büro",
     price: 4990,
-    icon: <Building2 className="h-5 w-5" />,
-    color: "border-border",
+    icon: Building2,
     features: [
       "5 avukat hesabı",
       "Sekreter hesabı (kısıtlı yetki)",
@@ -58,35 +74,49 @@ const PLANS = [
       "API entegrasyonu",
       "Özel müşteri temsilcisi",
     ],
-    locked: [],
     badge: null,
+    highlight: false,
   },
 ];
+
+const INVOICE_STATUS: Record<string, { label: string; icon: typeof CheckCircle; color: string }> = {
+  paid:    { label: "Ödendi",   icon: CheckCircle, color: "text-green-600" },
+  pending: { label: "Bekliyor", icon: Clock,        color: "text-amber-600" },
+  failed:  { label: "Başarısız",icon: AlertCircle,  color: "text-destructive" },
+};
 
 const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => {
   const { toast } = useToast();
   const [currentPlan, setCurrentPlan] = useState<string>("free");
-  const [status, setStatus] = useState<string>("active");
-  const [expiresAt, setExpiresAt] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus]           = useState<string>("active");
+  const [expiresAt, setExpiresAt]     = useState<string | null>(null);
+  const [invoices, setInvoices]       = useState<Invoice[]>([]);
+  const [loading, setLoading]         = useState(true);
 
-  useEffect(() => {
-    fetchSubscription();
-  }, [lawyerId]);
+  useEffect(() => { fetchData(); }, [lawyerId]);
 
-  const fetchSubscription = async () => {
+  const fetchData = async () => {
     try {
-      const { data } = await supabase
-        .from("lawyer_subscriptions" as any)
-        .select("*")
-        .eq("lawyer_id", lawyerId)
-        .maybeSingle() as { data: any };
+      const [subRes, invRes] = await Promise.all([
+        (supabase
+          .from("lawyer_subscriptions" as any)
+          .select("plan, status, expires_at")
+          .eq("lawyer_id", lawyerId)
+          .maybeSingle() as unknown) as Promise<{ data: any; error: any }>,
+        (supabase
+          .from("subscription_invoices" as any)
+          .select("id, amount, status, payment_method, invoice_period_start, invoice_period_end, paid_at, failure_reason, created_at")
+          .eq("lawyer_id", lawyerId)
+          .order("created_at", { ascending: false })
+          .limit(10) as unknown) as Promise<{ data: any; error: any }>,
+      ]);
 
-      if (data) {
-        setCurrentPlan(data.plan);
-        setStatus(data.status);
-        setExpiresAt(data.expires_at);
+      if (subRes.data) {
+        setCurrentPlan(subRes.data.plan);
+        setStatus(subRes.data.status);
+        setExpiresAt(subRes.data.expires_at);
       }
+      if (invRes.data) setInvoices(invRes.data);
     } catch (e) {
       console.error(e);
     } finally {
@@ -94,36 +124,50 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
     }
   };
 
-  const handleUpgrade = (planId: string) => {
-    // TODO: Trigger İyzico/PayTR recurring payment
-    toast({
-      title: "Yakında Aktif!",
-      description: `${planId === "pro" ? "Pro" : "Kurumsal"} paket entegrasyonu tamamlanıyor. Ödeme altyapısı (İyzico/PayTR) bağlantısı yakında aktif olacak.`,
-    });
+  const handleUpgrade = async (planId: string) => {
+    // Record a pending invoice
+    try {
+      const plan = PLANS.find(p => p.id === planId);
+      await supabase
+        .from("subscription_invoices" as any)
+        .insert({
+          lawyer_id: lawyerId,
+          amount: plan?.price ?? 1490,
+          status: "pending",
+          payment_method: "credit_card",
+          invoice_period_start: new Date().toISOString(),
+          invoice_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        });
+
+      toast({
+        title: "Abonelik Talebi Alındı",
+        description: `${planId === "pro" ? "Pro" : "Kurumsal"} pakete geçiş için ödeme altyapısı (İyzico/PayTR) bağlantısı yakında tamamlanacak.`,
+      });
+      fetchData();
+    } catch (e) {
+      console.error(e);
+    }
   };
 
-  if (loading) {
-    return <div className="animate-pulse h-96 bg-muted rounded-xl" />;
-  }
+  if (loading) return <div className="animate-pulse h-96 bg-muted rounded-xl" />;
+
+  const currentPlanDef = PLANS.find(p => p.id === currentPlan) ?? PLANS[0];
+  const CurrentIcon = currentPlanDef.icon;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Current plan banner */}
-      <Card className="border-primary/20 bg-primary/5">
-        <CardContent className="p-4 flex items-center justify-between gap-4">
+      <Card className="border-primary/30 bg-primary/5">
+        <CardContent className="p-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-full">
-              {currentPlan === "free" ? <Star className="h-5 w-5 text-primary" /> :
-               currentPlan === "pro" ? <Zap className="h-5 w-5 text-primary" /> :
-               <Crown className="h-5 w-5 text-primary" />}
+            <div className="p-2.5 bg-primary/10 rounded-full">
+              <CurrentIcon className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="font-semibold text-foreground">
-                Mevcut Plan: {PLANS.find(p => p.id === currentPlan)?.name || "Ücretsiz"}
-              </p>
+              <p className="font-semibold">Mevcut Plan: {currentPlanDef.name}</p>
               <p className="text-xs text-muted-foreground">
                 Durum: <span className="text-primary font-medium">{status === "active" ? "Aktif" : status}</span>
-                {expiresAt && ` · ${new Date(expiresAt).toLocaleDateString("tr-TR")} tarihine kadar`}
+                {expiresAt && ` · ${format(new Date(expiresAt), "d MMMM yyyy", { locale: tr })} tarihine kadar`}
               </p>
             </div>
           </div>
@@ -136,17 +180,18 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
       {/* Plan cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {PLANS.map((plan) => {
-          const isCurrentPlan = plan.id === currentPlan;
+          const isActive = plan.id === currentPlan;
+          const PlanIcon = plan.icon;
           return (
-            <Card key={plan.id} className={`relative flex flex-col ${plan.color} ${isCurrentPlan ? "opacity-75" : ""}`}>
+            <Card key={plan.id} className={`relative flex flex-col ${plan.highlight ? "border-primary border-2" : ""} ${isActive ? "opacity-80" : ""}`}>
               {plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <Badge className="bg-primary text-primary-foreground text-xs px-3">⭐ {plan.badge}</Badge>
                 </div>
               )}
-              <CardHeader className="pt-7 pb-3 text-center">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${plan.id === "pro" ? "bg-primary/10" : "bg-muted"}`}>
-                  {plan.icon}
+              <CardHeader className="pt-8 pb-3 text-center">
+                <div className={`w-11 h-11 rounded-full flex items-center justify-center mx-auto mb-2 ${plan.highlight ? "bg-primary/10" : "bg-muted"}`}>
+                  <PlanIcon className={`h-5 w-5 ${plan.highlight ? "text-primary" : "text-muted-foreground"}`} />
                 </div>
                 <CardTitle className="text-base">{plan.name}</CardTitle>
                 <CardDescription>
@@ -169,8 +214,8 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
                     </li>
                   ))}
                 </ul>
-                <div className="mt-4">
-                  {isCurrentPlan ? (
+                <div className="mt-5">
+                  {isActive ? (
                     <Button disabled className="w-full" variant="outline">
                       <CheckCircle className="h-4 w-4 mr-2" /> Mevcut Plan
                     </Button>
@@ -178,8 +223,8 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
                     <Button disabled className="w-full" variant="ghost">Başlangıç Planı</Button>
                   ) : (
                     <Button
-                      className={`w-full gap-2 ${plan.id === "pro" ? "bg-primary hover:bg-primary/90 text-primary-foreground" : ""}`}
-                      variant={plan.id === "pro" ? "default" : "outline"}
+                      className="w-full gap-2"
+                      variant={plan.highlight ? "default" : "outline"}
                       onClick={() => handleUpgrade(plan.id)}
                     >
                       <ArrowUpCircle className="h-4 w-4" />
@@ -192,6 +237,58 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
           );
         })}
       </div>
+
+      {/* Invoice history */}
+      {invoices.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Receipt className="h-4 w-4 text-primary" />
+              Abonelik Fatura Geçmişi
+            </CardTitle>
+            <CardDescription>Son 10 fatura kaydı</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {invoices.map((inv, i) => {
+              const si = INVOICE_STATUS[inv.status] ?? INVOICE_STATUS.pending;
+              const InvIcon = si.icon;
+              return (
+                <div key={inv.id}>
+                  <div className="flex items-center justify-between py-2">
+                    <div className="flex items-center gap-3">
+                      <InvIcon className={`h-4 w-4 ${si.color}`} />
+                      <div>
+                        <p className="text-sm font-medium">
+                          {formatTRY(inv.amount)}
+                          <span className="text-xs text-muted-foreground ml-2">
+                            {inv.payment_method === "credit_card" ? "Kredi Kartı" : "EFT/Havale"}
+                          </span>
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {inv.invoice_period_start && inv.invoice_period_end
+                            ? `${format(new Date(inv.invoice_period_start), "d MMM yyyy", { locale: tr })} – ${format(new Date(inv.invoice_period_end), "d MMM yyyy", { locale: tr })}`
+                            : format(new Date(inv.created_at), "d MMMM yyyy", { locale: tr })}
+                        </p>
+                        {inv.failure_reason && (
+                          <p className="text-xs text-destructive mt-0.5">{inv.failure_reason}</p>
+                        )}
+                      </div>
+                    </div>
+                    <Badge className={`${
+                      inv.status === "paid"    ? "bg-green-500/20 text-green-700 border-0" :
+                      inv.status === "failed"  ? "bg-destructive/20 text-destructive border-0" :
+                      "bg-amber-500/20 text-amber-700 border-0"
+                    } text-xs`}>
+                      {si.label}
+                    </Badge>
+                  </div>
+                  {i < invoices.length - 1 && <Separator />}
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Security note */}
       <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg border">
