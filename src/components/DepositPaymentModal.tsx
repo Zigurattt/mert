@@ -47,18 +47,20 @@ const DepositPaymentModal = ({
   const depositAmount = isConsultation ? serviceDetails.totalPrice : DEPOSIT_AMOUNT;
   const remainingAmount = isConsultation ? 0 : Math.max(0, serviceDetails.totalPrice - DEPOSIT_AMOUNT);
 
+  // Platform hizmet bedeli hesaplama (%12)
+  const feeBreakdown = calculateClientTotal(depositAmount);
+
   const handlePayment = async () => {
     setProcessing(true);
     try {
-      // Create deposit transaction
       const { error: paymentError } = await supabase
         .from("payment_transactions")
         .insert({
           client_id: clientId,
-          amount: depositAmount,
+          amount: feeBreakdown.clientTotal,
           transaction_type: "deposit",
           status: "completed",
-          description: isConsultation 
+          description: isConsultation
             ? `${serviceDetails.lawyerName} - Danışmanlık ücreti`
             : `${serviceDetails.lawyerName} - Dava hizmeti depozitosu`,
           metadata: {
@@ -66,16 +68,19 @@ const DepositPaymentModal = ({
             lawyer_name: serviceDetails.lawyerName,
             service_name: serviceDetails.serviceName,
             service_type: serviceDetails.serviceType,
+            lawyer_amount: depositAmount,
+            platform_fee: feeBreakdown.platformFee,
+            client_total: feeBreakdown.clientTotal,
             total_price: serviceDetails.totalPrice,
-            case_listing_id: serviceDetails.caseListingId
-          }
+            case_listing_id: serviceDetails.caseListingId,
+          },
         });
 
       if (paymentError) throw paymentError;
 
       toast({
         title: "Ödeme Başarılı",
-        description: isConsultation 
+        description: isConsultation
           ? "Danışmanlık ücreti ödendi. Avukat onayı bekleniyor."
           : "Depozito ödendi. Avukat onayı bekleniyor.",
       });
@@ -93,79 +98,6 @@ const DepositPaymentModal = ({
       setProcessing(false);
     }
   };
-
-  return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-primary" />
-            {isConsultation ? "Danışmanlık Ödemesi" : "Depozito Ödemesi"}
-          </DialogTitle>
-          <DialogDescription>
-            {isConsultation 
-              ? "Danışmanlık hizmeti için ödeme yapın."
-              : "Dava hizmeti için güvence depozitosu ödeyin."}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4 py-4">
-          {/* Hizmet Bilgisi */}
-          <div className="p-4 bg-muted/50 rounded-lg space-y-2">
-            <div className="flex justify-between">
-              <span className="text-sm text-muted-foreground">Avukat</span>
-              <span className="font-medium">{serviceDetails.lawyerName}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-muted-foreground">Hizmet</span>
-              <span className="font-medium">{serviceDetails.serviceName}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-muted-foreground">Tür</span>
-              <Badge variant={isConsultation ? "secondary" : "default"}>
-                {isConsultation ? "Danışmanlık" : "Dava Hizmeti"}
-              </Badge>
-            </div>
-            {serviceDetails.appointmentDate && (
-              <div className="flex justify-between">
-                <span className="text-sm text-muted-foreground">Tarih</span>
-                <span className="font-medium">{serviceDetails.appointmentDate}</span>
-              </div>
-            )}
-            {serviceDetails.appointmentTime && (
-              <div className="flex justify-between">
-                <span className="text-sm text-muted-foreground">Saat</span>
-                <span className="font-medium">{serviceDetails.appointmentTime}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Ödeme Detayları */}
-          <div className="space-y-2 p-4 border rounded-lg">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Toplam Hizmet Ücreti</span>
-              <span>{serviceDetails.totalPrice.toLocaleString("tr-TR")} TL</span>
-            </div>
-            {!isConsultation && (
-              <>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Depozito (Şimdi)</span>
-                  <span className="text-primary font-medium">
-                    {depositAmount.toLocaleString("tr-TR")} TL
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Kalan (Sonra)</span>
-                  <span>{remainingAmount.toLocaleString("tr-TR")} TL</span>
-                </div>
-              </>
-            )}
-            <hr className="my-2" />
-            <div className="flex justify-between font-bold">
-              <span>Şimdi Ödenecek</span>
-              <span className="text-primary">{depositAmount.toLocaleString("tr-TR")} TL</span>
-            </div>
-          </div>
 
           {/* Emanet Koruması Bilgisi */}
           <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
