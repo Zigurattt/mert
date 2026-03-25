@@ -13,7 +13,8 @@ interface DisputeReportModalProps {
   appointment: {
     id: string;
     lawyer_id: string;
-    price: number;
+    grand_total: number | null;
+    lawyer_net_amount: number;
     lawyers?: { name?: string };
   };
   clientId: string;
