@@ -1939,6 +1939,7 @@ export type Database = {
           created_at: string
           id: string
           is_published: boolean | null
+          is_visible: boolean | null
           lawyer_id: string
           rating: number
         }
@@ -1949,6 +1950,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_published?: boolean | null
+          is_visible?: boolean | null
           lawyer_id: string
           rating: number
         }
@@ -1959,6 +1961,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_published?: boolean | null
+          is_visible?: boolean | null
           lawyer_id?: string
           rating?: number
         }
