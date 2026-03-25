@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText } from "lucide-react";
+import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText, Star, ShieldAlert } from "lucide-react";
 import RemainingPaymentModal from "./RemainingPaymentModal";
 import { PaymentPlanNegotiation } from "@/components/payment";
 import { useToast } from "@/hooks/use-toast";
@@ -13,6 +13,8 @@ import { clientPaysRemaining } from "@/utils/workflowActions";
 import { supabase } from "@/integrations/supabase/client";
 import { useTestMode } from "@/contexts/TestModeContext";
 import LawyerProfilePopup, { type LawyerProfileData } from "./LawyerProfilePopup";
+import AppointmentRatingModal from "./AppointmentRatingModal";
+import DisputeReportModal from "./DisputeReportModal";
 
 interface Appointment {
   id: string;
