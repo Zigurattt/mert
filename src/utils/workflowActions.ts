@@ -396,7 +396,7 @@ export const adminApprovesDocuments = async (
   // Get appointment details
   const { data: appointment } = await supabase
     .from("appointments")
-    .select("price, lawyer_id, client_id")
+    .select("grand_total, lawyer_net_amount, lawyer_id, client_id")
     .eq("id", appointmentId)
     .single();
 
@@ -417,7 +417,7 @@ export const adminApprovesDocuments = async (
   await supabase.from("payment_transactions").insert({
     client_id: appointment.client_id,
     appointment_id: appointmentId,
-    amount: appointment.price,
+    amount: appointment.grand_total ?? appointment.lawyer_net_amount,
     transaction_type: "withdrawal",
     status: "completed",
     description: "Avukata ödeme aktarıldı",
@@ -432,7 +432,7 @@ export const adminApprovesDocuments = async (
     "admin",
     adminUserId,
     "Belgeler onaylandı, ödeme aktarıldı",
-    appointment.price
+    appointment.grand_total ?? appointment.lawyer_net_amount
   );
 
   return { success: true };

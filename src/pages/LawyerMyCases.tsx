@@ -35,7 +35,8 @@ interface Appointment {
   start_time: string;
   end_time: string;
   consultation_type: string;
-  price: number;
+  grand_total: number | null;
+  lawyer_net_amount: number;
   status: string;
   workflow_status: string;
   payment_status: string;
@@ -216,7 +217,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
       .from("appointments")
       .select(`
         id, appointment_date, start_time, end_time, consultation_type,
-        price, status, workflow_status, payment_status, meet_link, notes,
+        grand_total, lawyer_net_amount, status, workflow_status, payment_status, meet_link, notes,
         clients:client_id (id, name, email, phone)
       `)
       .eq("lawyer_id", lawyerId)
@@ -332,7 +333,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
           id: appointment.id,
           clientName: appointment.client?.name || "Müvekkil",
           serviceName: appointment.consultation_type === "video" ? "Online Görüşme" : "Yüz Yüze Görüşme",
-          totalPrice: appointment.price
+          totalPrice: appointment.grand_total ?? appointment.lawyer_net_amount
         });
         setShowPaymentPlanModal(true);
       }
@@ -613,7 +614,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
                 <div className="p-3 rounded-lg bg-muted/50">
                   <p className="text-xs text-muted-foreground mb-1">Ücret</p>
                   <p className="font-bold text-primary text-lg">
-                    {detailAppointment.price?.toLocaleString("tr-TR")} TL
+                    {(detailAppointment.grand_total ?? detailAppointment.lawyer_net_amount)?.toLocaleString("tr-TR")} TL
                   </p>
                 </div>
               </div>
@@ -938,7 +939,7 @@ const AppointmentsList = ({
                   
                   <div className="flex items-center gap-2">
                     <span className="text-lg font-bold text-primary">
-                      {apt.price?.toLocaleString("tr-TR")} TL
+                      {(apt.grand_total ?? apt.lawyer_net_amount)?.toLocaleString("tr-TR")} TL
                     </span>
                   </div>
 

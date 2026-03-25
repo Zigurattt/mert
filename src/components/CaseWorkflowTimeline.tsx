@@ -60,7 +60,8 @@ interface Appointment {
   penalty_amount: number | null;
   appointment_date: string;
   consultation_type: string;
-  price: number;
+  grand_total: number | null;
+  lawyer_net_amount: number;
 }
 
 interface CasePartyInfoStatus {
@@ -210,7 +211,7 @@ export function CaseWorkflowTimeline({
       const [appointmentRes, historyRes, partyInfoRes] = await Promise.all([
         supabase
           .from("appointments")
-          .select("id, workflow_status, deposit_paid_at, lawyer_response_deadline, remaining_payment_deadline, document_upload_deadline, document_correction_deadline, admin_approval_deadline, cancellation_reason, penalty_amount, appointment_date, consultation_type, price")
+          .select("id, workflow_status, deposit_paid_at, lawyer_response_deadline, remaining_payment_deadline, document_upload_deadline, document_correction_deadline, admin_approval_deadline, cancellation_reason, penalty_amount, appointment_date, consultation_type, grand_total, lawyer_net_amount")
           .eq("id", appointmentId)
           .single(),
         supabase

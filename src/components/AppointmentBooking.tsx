@@ -250,7 +250,7 @@ export const AppointmentBooking: React.FC<AppointmentBookingProps> = ({ lawyer }
           start_time: selectedTimeSlot.start_time,
           end_time: selectedTimeSlot.end_time,
           consultation_type: consultationType,
-          price: selectedService.price,
+          lawyer_net_amount: selectedService.price,
           notes: `Hizmet: ${selectedService.service_name}${notes ? '\n\nNotlar: ' + notes : ''}`,
           status: 'pending',
           meet_link: meetLink,

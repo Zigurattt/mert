@@ -14,7 +14,8 @@ interface ConfirmedAppointment {
   id: string;
   appointment_date: string;
   start_time: string;
-  price: number;
+  grand_total: number | null;
+  lawyer_net_amount: number;
   documents_verified: boolean;
   payment_release_status: string;
   client?: {
@@ -59,7 +60,8 @@ const LawyerPendingDocuments = () => {
           id,
           appointment_date,
           start_time,
-          price,
+          grand_total,
+          lawyer_net_amount,
           documents_verified,
           payment_release_status,
           client_id
@@ -233,7 +235,7 @@ const LawyerPendingDocuments = () => {
                       Belge Bekleniyor
                     </Badge>
                     <span className="font-medium">
-                      {appointment.price?.toLocaleString("tr-TR")} ₺
+                      {(appointment.grand_total ?? appointment.lawyer_net_amount)?.toLocaleString("tr-TR")} ₺
                     </span>
                     {expandedAppointment === appointment.id ? (
                       <ChevronUp className="h-5 w-5 text-muted-foreground" />
@@ -290,7 +292,7 @@ const LawyerPendingDocuments = () => {
                         : "Belgeler Onaylı"}
                     </Badge>
                     <span className="font-medium">
-                      {appointment.price?.toLocaleString("tr-TR")} ₺
+                      {(appointment.grand_total ?? appointment.lawyer_net_amount)?.toLocaleString("tr-TR")} ₺
                     </span>
                   </div>
                 </div>
