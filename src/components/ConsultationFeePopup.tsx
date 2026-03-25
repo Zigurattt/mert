@@ -91,7 +91,8 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
           <div className="space-y-4 py-3">
             {/* Fee Amount - Dynamic */}
             <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg text-center">
-              <p className="text-4xl font-bold text-primary">{consultationFee.toLocaleString('tr-TR')} TL</p>
+              <p className="text-4xl font-bold text-primary">{fee.clientTotal.toLocaleString('tr-TR')} ₺</p>
+              <p className="text-xs text-muted-foreground mt-1">(%12 hizmet bedeli dahil)</p>
               <p className="text-sm text-muted-foreground mt-2 flex items-center justify-center gap-1">
                 <User className="h-4 w-4" />
                 Bu bedel avukat tarafından belirlenmiştir!
