@@ -55,7 +55,7 @@ const DisputeReportModal = ({ isOpen, onClose, appointment, clientId, onSuccess 
         lawyer_id: appointment.lawyer_id,
         reason,
         description: description.trim(),
-        amount_disputed: appointment.grand_total ?? appointment.lawyer_net_amount,
+        amount: appointment.grand_total ?? appointment.lawyer_net_amount,
         status: "open",
       });
 

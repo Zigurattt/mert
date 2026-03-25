@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText, Star, ShieldAlert } from "lucide-react";
+import { CreditCard, Calendar, Clock, User, AlertTriangle, FileText, Star, ShieldAlert, CheckCircle2 } from "lucide-react";
 import RemainingPaymentModal from "./RemainingPaymentModal";
 import { PaymentPlanNegotiation } from "@/components/payment";
 import { useToast } from "@/hooks/use-toast";
@@ -105,12 +105,16 @@ const ClientAppointmentWorkflow = ({
   const [showDispute, setShowDispute] = useState(false);
   const [ratingAppointment, setRatingAppointment] = useState<Appointment | null>(null);
 
-  // Filter appointments that need workflow attention
+  // All appointments — split into pending workflow vs completed/cancelled
   const activeWorkflowAppointments = appointments.filter(
-    (apt) => apt.workflow_status && 
-    apt.workflow_status !== "completed" && 
+    (apt) => apt.workflow_status &&
+    apt.workflow_status !== "completed" &&
     apt.workflow_status !== "cancelled" &&
     apt.workflow_status !== "deposit_pending"
+  );
+
+  const completedAppointments = appointments.filter(
+    (apt) => apt.status === "completed" || apt.workflow_status === "completed"
   );
 
   const handleLawyerClick = async (appointment: Appointment) => {
@@ -271,94 +275,135 @@ const ClientAppointmentWorkflow = ({
     return null;
   };
 
-  if (activeWorkflowAppointments.length === 0) {
+  if (activeWorkflowAppointments.length === 0 && completedAppointments.length === 0) {
     return null;
   }
 
+  const AppointmentRow = ({ appointment, showActions }: { appointment: Appointment; showActions: boolean }) => {
+    const statusInfo = WORKFLOW_STATUS_LABELS[appointment.workflow_status] || {
+      label: appointment.workflow_status,
+      color: "bg-gray-500/20 text-gray-600"
+    };
+    const stageInfo = WORKFLOW_STAGES[appointment.workflow_status];
+    return (
+      <div className="p-4 border rounded-lg space-y-4">
+        <div className="flex items-start justify-between">
+          <button
+            type="button"
+            onClick={() => handleLawyerClick(appointment)}
+            className="flex items-center gap-3 text-left hover:opacity-80 transition-opacity cursor-pointer"
+            disabled={loadingLawyer}
+          >
+            <Avatar className="h-10 w-10">
+              <AvatarFallback className="bg-muted text-muted-foreground">
+                <User className="h-5 w-5" />
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <h4 className="font-medium hover:underline">
+                {appointment.lawyers?.name || 'Avukat'}
+                {isTestMode && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
+              </h4>
+              <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
+            </div>
+          </button>
+          <div className="text-right">
+            <p className="font-bold text-primary">{(appointment.grand_total ?? appointment.lawyer_net_amount).toLocaleString('tr-TR')} ₺</p>
+            <Badge variant="outline" className="text-xs">
+              {appointment.consultation_type === 'online' ? 'Online' : 'Ofis'}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Calendar className="h-4 w-4" />
+            {format(parseISO(appointment.appointment_date), 'dd MMM yyyy', { locale: tr })}
+          </span>
+          <span className="flex items-center gap-1">
+            <Clock className="h-4 w-4" />
+            {appointment.start_time.slice(0, 5)} - {appointment.end_time.slice(0, 5)}
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            {appointment.workflow_status && (
+              <Badge className={`${statusInfo.color} border-0`}>
+                {statusInfo.label}
+              </Badge>
+            )}
+            {stageInfo && (
+              <span className="text-xs text-muted-foreground">{stageInfo.stageLabel}</span>
+            )}
+          </div>
+          {showActions ? (
+            getActionButton(appointment)
+          ) : (
+            /* Completed appointment actions */
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 border-amber-400/50 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                onClick={() => { setRatingAppointment(appointment); setShowRating(true); }}
+              >
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                Değerlendir
+              </Button>
+              {(appointment as any).payment_release_status === 'held' && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5 border-destructive/50 text-destructive hover:bg-destructive/10"
+                  onClick={() => { setSelectedAppointment(appointment); setShowDispute(true); }}
+                >
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  İtiraz Et
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
-            Bekleyen İşlemler
-          </CardTitle>
-          <CardDescription>
-            Aşağıdaki randevular için işlem yapmanız gerekmektedir
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {activeWorkflowAppointments.map((appointment) => {
-            const statusInfo = WORKFLOW_STATUS_LABELS[appointment.workflow_status] || {
-              label: appointment.workflow_status,
-              color: "bg-gray-500/20 text-gray-600"
-            };
-            const stageInfo = WORKFLOW_STAGES[appointment.workflow_status];
-            
-            return (
-              <div key={appointment.id} className="p-4 border rounded-lg space-y-4">
-                {/* Appointment Info */}
-                <div className="flex items-start justify-between">
-                  <button
-                    type="button"
-                    onClick={() => handleLawyerClick(appointment)}
-                    className="flex items-center gap-3 text-left hover:opacity-80 transition-opacity cursor-pointer"
-                    disabled={loadingLawyer}
-                  >
-                    <Avatar className="h-10 w-10 bg-foreground">
-                      <AvatarFallback className="bg-foreground text-background">
-                        <User className="h-5 w-5" />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <h4 className="font-medium hover:underline">
-                        {appointment.lawyers?.name || 'Avukat'}
-                        {isTestMode && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
-                      </h4>
-                      <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
-                    </div>
-                  </button>
-                  <div className="text-right">
-                    <p className="font-bold text-primary">{(appointment.grand_total ?? appointment.lawyer_net_amount).toLocaleString('tr-TR')} TL</p>
-                    <Badge variant="outline" className="text-xs">
-                      {appointment.consultation_type === 'online' ? 'Online' : 'Ofis'}
-                    </Badge>
-                  </div>
-                </div>
+      {activeWorkflowAppointments.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              Bekleyen İşlemler
+            </CardTitle>
+            <CardDescription>Aşağıdaki randevular için işlem yapmanız gerekmektedir</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {activeWorkflowAppointments.map((appointment) => (
+              <AppointmentRow key={appointment.id} appointment={appointment} showActions={true} />
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
-                {/* Date/Time Info */}
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="h-4 w-4" />
-                    {format(parseISO(appointment.appointment_date), 'dd MMM yyyy', { locale: tr })}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    {appointment.start_time.slice(0, 5)} - {appointment.end_time.slice(0, 5)}
-                  </span>
-                </div>
-
-                {/* Workflow Status Badge with Stage */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex flex-col gap-1">
-                    <Badge className={`${statusInfo.color} border-0`}>
-                      {statusInfo.label}
-                    </Badge>
-                    {stageInfo && (
-                      <span className="text-xs text-muted-foreground">
-                        {stageInfo.stageLabel}
-                      </span>
-                    )}
-                  </div>
-                  
-                  {/* Action Button */}
-                  {getActionButton(appointment)}
-                </div>
-              </div>
-            );
-          })}
-        </CardContent>
-      </Card>
+      {completedAppointments.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-500" />
+              Tamamlanan Randevular
+            </CardTitle>
+            <CardDescription>Değerlendirme yapabilir veya ödeme itirazı oluşturabilirsiniz</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {completedAppointments.map((appointment) => (
+              <AppointmentRow key={appointment.id} appointment={appointment} showActions={false} />
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Lawyer Profile Popup */}
       {showLawyerProfile && selectedLawyer && (

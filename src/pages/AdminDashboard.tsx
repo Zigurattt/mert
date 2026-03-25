@@ -917,7 +917,7 @@ const AdminDashboard = () => {
                               {a.status}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-sm font-medium">{a.price} ₺</TableCell>
+                          <TableCell className="text-sm font-medium">{((a as any).grand_total ?? (a as any).lawyer_net_amount ?? 0).toLocaleString("tr-TR")} ₺</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
