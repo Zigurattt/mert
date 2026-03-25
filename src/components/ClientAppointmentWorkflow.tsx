@@ -105,12 +105,16 @@ const ClientAppointmentWorkflow = ({
   const [showDispute, setShowDispute] = useState(false);
   const [ratingAppointment, setRatingAppointment] = useState<Appointment | null>(null);
 
-  // Filter appointments that need workflow attention
+  // All appointments — split into pending workflow vs completed/cancelled
   const activeWorkflowAppointments = appointments.filter(
-    (apt) => apt.workflow_status && 
-    apt.workflow_status !== "completed" && 
+    (apt) => apt.workflow_status &&
+    apt.workflow_status !== "completed" &&
     apt.workflow_status !== "cancelled" &&
     apt.workflow_status !== "deposit_pending"
+  );
+
+  const completedAppointments = appointments.filter(
+    (apt) => apt.status === "completed" || apt.workflow_status === "completed"
   );
 
   const handleLawyerClick = async (appointment: Appointment) => {
