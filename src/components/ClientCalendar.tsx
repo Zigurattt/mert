@@ -106,7 +106,7 @@ const ClientCalendar: React.FC = () => {
         allEvents.push({
           id: appointment.id,
           title: `${appointment.lawyers?.name || 'Avukat'} - ${appointment.lawyers?.specialization || ''}`,
-          description: `${appointment.consultation_type === 'online' ? 'Online Görüşme' : 'Ofis Görüşmesi'} | Ücret: ${appointment.price} TL`,
+          description: `${appointment.consultation_type === 'online' ? 'Online Görüşme' : 'Ofis Görüşmesi'} | Ücret: ${appointment.grand_total ?? appointment.lawyer_net_amount} TL`,
           startTime: startTime,
           endTime: endTime,
           color: statusColor,

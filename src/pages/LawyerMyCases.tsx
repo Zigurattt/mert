@@ -216,7 +216,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
       .from("appointments")
       .select(`
         id, appointment_date, start_time, end_time, consultation_type,
-        price, status, workflow_status, payment_status, meet_link, notes,
+        grand_total, lawyer_net_amount, status, workflow_status, payment_status, meet_link, notes,
         clients:client_id (id, name, email, phone)
       `)
       .eq("lawyer_id", lawyerId)

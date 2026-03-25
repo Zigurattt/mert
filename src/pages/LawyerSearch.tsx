@@ -668,7 +668,7 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
         start_time: selectedTime,
         end_time: endTime,
         consultation_type: selectedLawyer.consultation_type,
-        price: selectedService.price,
+        lawyer_net_amount: selectedService.price,
         notes: `${selectedService.name}: ${notes}`,
         status: 'pending',
         payment_status: 'deposit_pending',

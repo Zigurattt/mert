@@ -273,7 +273,7 @@ const AdminDocumentVerification = () => {
         // Create payment release transaction
         const { data: appointment } = await supabase
           .from("appointments")
-          .select("price, lawyer_id, client_id")
+          .select("grand_total, lawyer_net_amount, lawyer_id, client_id")
           .eq("id", document.appointment_id)
           .single();
 
@@ -290,7 +290,7 @@ const AdminDocumentVerification = () => {
             await supabase.from("payment_transactions").insert({
               client_id: client.id,
               appointment_id: document.appointment_id,
-              amount: appointment.price,
+              amount: appointment.grand_total ?? appointment.lawyer_net_amount,
               transaction_type: "lawyer_payment",
               status: "completed",
               description: "Belgeler onaylandı - Avukata ödeme aktarıldı",
