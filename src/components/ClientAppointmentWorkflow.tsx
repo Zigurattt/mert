@@ -401,17 +401,34 @@ const ClientAppointmentWorkflow = ({
       {showNegotiation && negotiationData && (
         <PaymentPlanNegotiation
           isOpen={showNegotiation}
-          onClose={() => {
-            setShowNegotiation(false);
-            setNegotiationData(null);
-          }}
+          onClose={() => { setShowNegotiation(false); setNegotiationData(null); }}
           appointmentId={negotiationData.appointmentId}
           paymentPlanId={negotiationData.paymentPlanId}
           userType="client"
           otherPartyName={negotiationData.lawyerName}
-          onStatusChange={() => {
-            onRefresh();
-          }}
+          onStatusChange={onRefresh}
+        />
+      )}
+
+      {/* Rating Modal */}
+      {showRating && ratingAppointment && (
+        <AppointmentRatingModal
+          isOpen={showRating}
+          onClose={() => { setShowRating(false); setRatingAppointment(null); }}
+          appointment={{ id: ratingAppointment.id, lawyer_id: ratingAppointment.lawyers?.id || "", lawyers: { name: ratingAppointment.lawyers?.name } }}
+          clientId={clientId}
+          onSuccess={onRefresh}
+        />
+      )}
+
+      {/* Dispute Modal */}
+      {showDispute && selectedAppointment && (
+        <DisputeReportModal
+          isOpen={showDispute}
+          onClose={() => { setShowDispute(false); setSelectedAppointment(null); }}
+          appointment={{ id: selectedAppointment.id, lawyer_id: selectedAppointment.lawyers?.id || "", grand_total: selectedAppointment.grand_total, lawyer_net_amount: selectedAppointment.lawyer_net_amount, lawyers: { name: selectedAppointment.lawyers?.name } }}
+          clientId={clientId}
+          onSuccess={onRefresh}
         />
       )}
     </>
