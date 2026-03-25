@@ -617,6 +617,9 @@ const AdminDashboard = () => {
               <TabsTrigger value="audit" className="rounded-lg text-xs md:text-sm">
                 <Shield className="h-4 w-4 mr-1.5" /> Audit Log
               </TabsTrigger>
+              <TabsTrigger value="disputes" className="rounded-lg text-xs md:text-sm">
+                <AlertCircle className="h-4 w-4 mr-1.5" /> Uyuşmazlıklar
+              </TabsTrigger>
             </TabsList>
           </div>
 
@@ -997,6 +1000,11 @@ const AdminDashboard = () => {
                 <AuditLogViewer />
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* DISPUTES */}
+          <TabsContent value="disputes">
+            <AdminDisputeCenter />
           </TabsContent>
         </Tabs>
       </div>
