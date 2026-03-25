@@ -98,17 +98,17 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
   const fetchData = async () => {
     try {
       const [subRes, invRes] = await Promise.all([
-        supabase
+        (supabase
           .from("lawyer_subscriptions" as any)
           .select("plan, status, expires_at")
           .eq("lawyer_id", lawyerId)
-          .maybeSingle() as Promise<{ data: any; error: any }>,
-        supabase
+          .maybeSingle() as unknown) as Promise<{ data: any; error: any }>,
+        (supabase
           .from("subscription_invoices" as any)
           .select("id, amount, status, payment_method, invoice_period_start, invoice_period_end, paid_at, failure_reason, created_at")
           .eq("lawyer_id", lawyerId)
           .order("created_at", { ascending: false })
-          .limit(10) as Promise<{ data: any; error: any }>,
+          .limit(10) as unknown) as Promise<{ data: any; error: any }>,
       ]);
 
       if (subRes.data) {
