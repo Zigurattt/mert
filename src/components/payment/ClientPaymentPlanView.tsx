@@ -1,8 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,19 +10,23 @@ import {
 } from "@/components/ui/dialog";
 import {
   CreditCard, Building2, Calendar, CheckCircle,
-  AlertCircle, FileText, Shield, Copy, Info,
+  AlertCircle, FileText, Shield, Copy, Loader2,
+  Lock, Receipt,
 } from "lucide-react";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { formatTRY, INSTALLMENT_STATUS_LABELS } from "@/lib/marketplace/feeCalculator";
 
+/* ─── Types ──────────────────────────────────────────────────────── */
 interface Installment {
   id: string;
   installment_number: number;
   grand_total: number;
   lawyer_net_amount: number;
+  lawyer_gross_amount: number;
   lawyer_platform_fee: number;
   client_platform_fee: number;
+  subtotal: number;
   bank_fee: number;
   payment_method: string;
   due_date: string;
@@ -40,11 +42,8 @@ interface BankDetails {
 interface PaymentPlan {
   id: string;
   total_amount: number;
-  upfront_amount: number;
   installment_count: number;
-  installment_amount: number;
   payment_method: string;
-  bank_transfer_enabled: boolean;
   bank_details: BankDetails | null;
   notes: string | null;
   status: string;
@@ -59,39 +58,246 @@ interface ClientPaymentPlanViewProps {
   onPaymentComplete: () => void;
 }
 
+/* ─── Helper rows ─────────────────────────────────────────────────── */
+function InvoiceRow({
+  label, value, warn, bold, muted, sub,
+}: {
+  label: string; value: string;
+  warn?: boolean; bold?: boolean; muted?: boolean; sub?: boolean;
+}) {
+  return (
+    <div className={`flex items-center justify-between ${sub ? "pl-3" : ""} ${bold ? "font-bold" : "text-sm"}`}>
+      <span className={muted || sub ? "text-muted-foreground" : ""}>{label}</span>
+      <span className={warn ? "text-amber-600 dark:text-amber-400" : bold ? "text-primary text-base" : "font-medium"}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+/* ─── CC Invoice card ────────────────────────────────────────────── */
+function CreditCardInstallmentCard({
+  inst,
+  onPay,
+  paying,
+}: {
+  inst: Installment;
+  onPay: (id: string) => void;
+  paying: boolean;
+}) {
+  const isPaid = inst.status !== "pending";
+  const statusInfo = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
+
+  return (
+    <div className={`border rounded-xl overflow-hidden ${isPaid ? "opacity-70" : "border-primary/20"}`}>
+      {/* Card header */}
+      <div className="flex items-center justify-between px-4 py-2.5 bg-muted/40">
+        <div className="flex items-center gap-2">
+          <CreditCard className="h-4 w-4 text-muted-foreground" />
+          <span className="font-semibold text-sm">
+            {inst.installment_number}. Taksit · Kredi Kartı
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">
+            {format(new Date(inst.due_date), "d MMM yyyy", { locale: tr })}
+          </span>
+          <Badge className={`${statusInfo.color} border-0 text-xs`}>{statusInfo.label}</Badge>
+        </div>
+      </div>
+
+      {/* Invoice breakdown */}
+      <div className="px-4 py-3 space-y-2">
+        <InvoiceRow
+          label="Hukuki Danışmanlık Ücreti"
+          value={formatTRY(inst.lawyer_gross_amount || inst.lawyer_net_amount)}
+        />
+        <InvoiceRow
+          label="Platform Güvenli İşlem Bedeli (%6)"
+          value={formatTRY(inst.client_platform_fee)}
+          warn
+          sub
+        />
+        <Separator className="my-1" />
+        <InvoiceRow
+          label="Ara Toplam"
+          value={formatTRY(inst.subtotal || (inst.lawyer_gross_amount + inst.client_platform_fee))}
+        />
+        <InvoiceRow
+          label="Banka / Kredi Kartı İşlem Ücreti (%2.5)"
+          value={formatTRY(inst.bank_fee)}
+          warn
+          sub
+        />
+        <Separator className="my-1" />
+        <InvoiceRow
+          label="Genel Toplam"
+          value={formatTRY(inst.grand_total)}
+          bold
+        />
+      </div>
+
+      {/* Pay button */}
+      {!isPaid && (
+        <div className="px-4 pb-4">
+          <Button
+            className="w-full gap-2"
+            onClick={() => onPay(inst.id)}
+            disabled={paying}
+          >
+            {paying ? (
+              <><Loader2 className="h-4 w-4 animate-spin" />İşleniyor...</>
+            ) : (
+              <><Lock className="h-4 w-4" />Kredi Kartı İle Güvenli Öde — {formatTRY(inst.grand_total)}</>
+            )}
+          </Button>
+          <p className="text-xs text-center text-muted-foreground mt-1.5 flex items-center justify-center gap-1">
+            <Shield className="h-3 w-3" />
+            Ödemeniz iyzico güvencesiyle şifrelenir
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── EFT card ───────────────────────────────────────────────────── */
+function EftInstallmentCard({
+  inst,
+  bankDetails,
+  onConfirm,
+  confirming,
+}: {
+  inst: Installment;
+  bankDetails: BankDetails | null;
+  onConfirm: (id: string) => void;
+  confirming: boolean;
+}) {
+  const { toast } = useToast();
+  const isPaid = inst.status !== "pending";
+  const statusInfo = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
+
+  const copy = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: "Kopyalandı", description: "IBAN panoya kopyalandı." });
+  };
+
+  return (
+    <div className={`border rounded-xl overflow-hidden ${isPaid ? "opacity-70" : "border-blue-300 dark:border-blue-700"}`}>
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30">
+        <div className="flex items-center gap-2">
+          <Building2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          <span className="font-semibold text-sm text-blue-700 dark:text-blue-300">
+            {inst.installment_number}. Taksit · EFT / Havale
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">
+            {format(new Date(inst.due_date), "d MMM yyyy", { locale: tr })}
+          </span>
+          <Badge className={`${statusInfo.color} border-0 text-xs`}>{statusInfo.label}</Badge>
+        </div>
+      </div>
+
+      {/* Amount + IBAN */}
+      <div className="px-4 py-3 space-y-3">
+        {/* Single amount line for EFT (no fees) */}
+        <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
+          <span className="text-sm text-muted-foreground">Ödenecek Tutar</span>
+          <span className="font-bold text-lg text-primary">{formatTRY(inst.grand_total)}</span>
+        </div>
+        <p className="text-xs text-muted-foreground flex items-center gap-1">
+          <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
+          EFT/Havale ödemelerinde platform veya banka komisyonu alınmaz.
+        </p>
+
+        {/* Bank details */}
+        {bankDetails ? (
+          <div className="p-3 border border-blue-200 dark:border-blue-800 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 space-y-2 text-sm">
+            <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wide">
+              Havale Yapılacak Hesap
+            </p>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Banka</span>
+              <span className="font-medium">{bankDetails.bank_name}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">IBAN</span>
+              <div className="flex items-center gap-1.5">
+                <code className="bg-background border px-2 py-0.5 rounded text-xs tracking-wider">
+                  {bankDetails.iban}
+                </code>
+                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copy(bankDetails.iban)}>
+                  <Copy className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Hesap Sahibi</span>
+              <span className="font-medium">{bankDetails.account_holder}</span>
+            </div>
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground italic">Avukat banka bilgisi girilmemiş.</p>
+        )}
+      </div>
+
+      {/* Confirm button */}
+      {!isPaid && (
+        <div className="px-4 pb-4">
+          <Button
+            variant="outline"
+            className="w-full gap-2 border-blue-400 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40"
+            onClick={() => onConfirm(inst.id)}
+            disabled={confirming}
+          >
+            {confirming ? (
+              <><Loader2 className="h-4 w-4 animate-spin" />Kaydediliyor...</>
+            ) : (
+              <><CheckCircle className="h-4 w-4" />Ödemeyi Gönderdim</>
+            )}
+          </Button>
+          <p className="text-xs text-center text-muted-foreground mt-1.5">
+            Dekontunuzu yüklemeniz gerekecek, admin onaylayacak.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── Main Component ─────────────────────────────────────────────── */
 const ClientPaymentPlanView = ({
   isOpen, onClose, appointmentId, clientId, lawyerName, onPaymentComplete,
 }: ClientPaymentPlanViewProps) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
-  const [processing, setProcessing] = useState(false);
   const [paymentPlan, setPaymentPlan] = useState<PaymentPlan | null>(null);
   const [installments, setInstallments] = useState<Installment[]>([]);
-  const [selectedMethod, setSelectedMethod] = useState<"credit_card" | "eft_havale">("credit_card");
-  const [showDetails, setShowDetails] = useState(false);
+  const [processingId, setProcessingId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isOpen) fetchPaymentPlan();
+    if (isOpen) fetchData();
   }, [isOpen, appointmentId]);
 
-  const fetchPaymentPlan = async () => {
+  const fetchData = async () => {
     setLoading(true);
     try {
-      const { data: plan, error } = await supabase
-        .from("lawyer_payment_plans")
-        .select("*")
-        .eq("appointment_id", appointmentId)
-        .single();
-      if (error) throw error;
-      setPaymentPlan({ ...plan, bank_details: plan.bank_details as unknown as BankDetails | null });
-      if (plan.payment_method === "eft_havale") setSelectedMethod("eft_havale");
+      const [{ data: plan }, { data: instData }] = await Promise.all([
+        supabase
+          .from("lawyer_payment_plans")
+          .select("id, total_amount, installment_count, payment_method, bank_details, notes, status")
+          .eq("appointment_id", appointmentId)
+          .single(),
+        supabase
+          .from("installment_payments")
+          .select("id, installment_number, grand_total, lawyer_net_amount, lawyer_gross_amount, lawyer_platform_fee, client_platform_fee, subtotal, bank_fee, payment_method, due_date, status")
+          .eq("appointment_id", appointmentId)
+          .order("installment_number", { ascending: true }),
+      ]);
 
-      // Fetch new installment_payments with split-commission columns
-      const { data: instData } = await supabase
-        .from("installment_payments")
-        .select("id, installment_number, grand_total, lawyer_net_amount, lawyer_platform_fee, client_platform_fee, bank_fee, payment_method, due_date, status")
-        .eq("appointment_id", appointmentId)
-        .order("installment_number", { ascending: true });
+      if (plan) setPaymentPlan({ ...plan, bank_details: plan.bank_details as unknown as BankDetails | null });
       setInstallments((instData || []) as Installment[]);
     } catch (e) {
       console.error(e);
@@ -101,64 +307,97 @@ const ClientPaymentPlanView = ({
     }
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast({ title: "Kopyalandı", description: "IBAN panoya kopyalandı." });
-  };
-
-  const handleAcceptAndPay = async () => {
-    if (!paymentPlan) return;
-    setProcessing(true);
+  /* ── CC secure pay: only sends installment_id to edge fn ── */
+  const handleCCPay = useCallback(async (installmentId: string) => {
+    setProcessingId(installmentId);
     try {
-      await supabase
-        .from("lawyer_payment_plans")
-        .update({ status: "accepted", client_accepted_at: new Date().toISOString() })
-        .eq("id", paymentPlan.id);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Oturum bulunamadı");
 
-      if (selectedMethod === "credit_card") {
-        await supabase.from("payment_transactions").insert({
-          client_id: clientId,
-          appointment_id: appointmentId,
-          amount: paymentPlan.upfront_amount,
-          transaction_type: "session_payment",
-          status: "completed",
-          description: `${lawyerName} - Peşinat ödemesi`,
-          metadata: { payment_plan_id: paymentPlan.id, payment_type: "upfront", method: "credit_card" },
-        });
-
+      // Accept plan first if not yet accepted
+      if (paymentPlan && paymentPlan.status === "pending") {
         await supabase
-          .from("appointments")
-          .update({
-            workflow_status: paymentPlan.installment_count > 0 ? "installment_active" : "awaiting_documents",
-            payment_status: paymentPlan.installment_count > 0 ? "partial" : "paid",
-          })
-          .eq("id", appointmentId);
-
-        toast({ title: "Ödeme Başarılı", description: "Peşinat ödemesi tamamlandı." });
-      } else {
-        await supabase
-          .from("appointments")
-          .update({ workflow_status: "awaiting_bank_transfer" })
-          .eq("id", appointmentId);
-        toast({ title: "Plan Kabul Edildi", description: "Lütfen havale yapıp dekont yükleyin." });
+          .from("lawyer_payment_plans")
+          .update({ status: "accepted", client_accepted_at: new Date().toISOString() } as any)
+          .eq("id", paymentPlan.id);
       }
 
-      onPaymentComplete();
-      onClose();
-    } catch (e) {
-      console.error(e);
-      toast({ title: "Hata", description: "İşlem sırasında bir hata oluştu.", variant: "destructive" });
-    } finally {
-      setProcessing(false);
-    }
-  };
+      // SECURITY: Only send installment_id — amounts fetched/validated on backend
+      const { data, error } = await supabase.functions.invoke("iyzico-initialize-checkout", {
+        body: { installment_id: installmentId },
+      });
 
+      if (error) throw error;
+
+      if (data?.checkout_form_content) {
+        // Iyzico checkout form: inject into page
+        const container = document.createElement("div");
+        container.innerHTML = data.checkout_form_content;
+        document.body.appendChild(container);
+        const scripts = container.querySelectorAll("script");
+        scripts.forEach((s) => {
+          const ns = document.createElement("script");
+          ns.textContent = s.textContent;
+          document.head.appendChild(ns);
+        });
+      } else if (data?.redirect_url) {
+        window.location.href = data.redirect_url;
+      } else {
+        // Demo/test mode fallback
+        toast({
+          title: "Ödeme Başlatıldı",
+          description: "iyzico entegrasyonu test modunda. Gerçek ödeme sayfası burada açılacak.",
+        });
+        await supabase.from("appointments").update({ workflow_status: "installment_active" }).eq("id", appointmentId);
+        onPaymentComplete();
+        onClose();
+      }
+    } catch (e: any) {
+      console.error(e);
+      toast({ title: "Ödeme Hatası", description: e.message ?? "İşlem başlatılamadı.", variant: "destructive" });
+    } finally {
+      setProcessingId(null);
+    }
+  }, [paymentPlan, appointmentId, onPaymentComplete, onClose, toast]);
+
+  /* ── EFT confirm ── */
+  const handleEftConfirm = useCallback(async (installmentId: string) => {
+    setProcessingId(installmentId);
+    try {
+      if (paymentPlan && paymentPlan.status === "pending") {
+        await supabase
+          .from("lawyer_payment_plans")
+          .update({ status: "accepted", client_accepted_at: new Date().toISOString() } as any)
+          .eq("id", paymentPlan.id);
+      }
+
+      await supabase
+        .from("installment_payments")
+        .update({ status: "eft_confirmed" } as any)
+        .eq("id", installmentId);
+
+      await supabase
+        .from("appointments")
+        .update({ workflow_status: "awaiting_bank_transfer" })
+        .eq("id", appointmentId);
+
+      toast({ title: "Kaydedildi", description: "Ödeme gönderildi olarak işaretlendi. Lütfen dekont yükleyin." });
+      fetchData();
+    } catch (e: any) {
+      console.error(e);
+      toast({ title: "Hata", description: e.message ?? "İşlem kaydedilemedi.", variant: "destructive" });
+    } finally {
+      setProcessingId(null);
+    }
+  }, [paymentPlan, appointmentId, toast]);
+
+  /* ─── Loading / empty states ─── */
   if (loading) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent>
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         </DialogContent>
       </Dialog>
@@ -178,133 +417,49 @@ const ClientPaymentPlanView = ({
     );
   }
 
-  // Use installment data if present, otherwise fall back to plan totals
-  const firstInst = installments[0];
-  const displayGrandTotal = firstInst?.grand_total ?? paymentPlan.upfront_amount;
+  const totalClientPayable = installments.reduce((s, i) => s + i.grand_total, 0);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-primary" />
+            <Receipt className="h-5 w-5 text-primary" />
             Ödeme Planı
           </DialogTitle>
-          <DialogDescription>Av. {lawyerName} tarafından belirlenen ödeme planı</DialogDescription>
+          <DialogDescription>
+            Av. {lawyerName} tarafından belirlendi — {installments.length} parça
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          {/* Summary card */}
-          <div className="p-4 border-2 border-primary/20 rounded-lg bg-primary/5 space-y-2 text-sm">
-            <div className="flex justify-between font-bold text-base">
-              <span>Toplam Ödeyeceğiniz</span>
-              <span className="text-primary">{formatTRY(paymentPlan.total_amount)}</span>
-            </div>
-            {paymentPlan.installment_count > 1 && (
-              <>
-                <Separator />
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Taksit Sayısı</span>
-                  <span className="font-medium">{paymentPlan.installment_count} taksit</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Her Taksit</span>
-                  <span className="font-medium">{formatTRY(firstInst?.grand_total ?? paymentPlan.installment_amount)}</span>
-                </div>
-              </>
-            )}
+          {/* Overall summary */}
+          <div className="flex items-center justify-between p-3 rounded-lg border-2 border-primary/20 bg-primary/5">
+            <span className="text-sm text-muted-foreground">Toplam Ödeyeceğiniz</span>
+            <span className="font-bold text-lg text-primary">{formatTRY(totalClientPayable)}</span>
           </div>
 
-          {/* Fee breakdown toggle */}
-          {firstInst && (
-            <button
-              type="button"
-              className="flex items-center gap-1.5 text-xs text-primary hover:underline"
-              onClick={() => setShowDetails(v => !v)}
-            >
-              <Info className="h-3.5 w-3.5" />
-              {showDetails ? "Ücret dökümünü gizle" : "Ücret dökümünü göster"}
-            </button>
-          )}
-
-          {showDetails && firstInst && (
-            <div className="p-3 border rounded-lg bg-muted/30 text-xs space-y-1.5">
-              <p className="font-semibold text-sm mb-1">Komisyon Dökümü (taksit başına)</p>
-              <FeeRow label="Avukat net tutarı" value={formatTRY(firstInst.lawyer_net_amount)} />
-              <FeeRow label="Platform payı (avukattan %6)" value={formatTRY(firstInst.lawyer_platform_fee)} warn />
-              <FeeRow label="Platform payı (sizden %6)" value={formatTRY(firstInst.client_platform_fee)} warn />
-              {firstInst.payment_method === "credit_card" && (
-                <FeeRow label="Banka/POS komisyonu (%2.5)" value={formatTRY(firstInst.bank_fee)} warn />
-              )}
-              <Separator />
-              <FeeRow label="Sizin ödemeniz" value={formatTRY(firstInst.grand_total)} bold />
-            </div>
-          )}
-
-          {/* Installment schedule */}
-          {installments.length > 1 && (
-            <div className="space-y-1.5">
-              <Label className="flex items-center gap-2 text-sm">
-                <Calendar className="h-4 w-4" /> Taksit Takvimi
-              </Label>
-              <div className="space-y-1 max-h-36 overflow-y-auto">
-                {installments.map((inst) => {
-                  const si = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
-                  return (
-                    <div key={inst.id} className="flex items-center justify-between p-2 bg-muted/50 rounded text-xs">
-                      <div className="flex items-center gap-2">
-                        <Badge className={`${si.color} border-0 text-xs`}>{inst.installment_number}. Taksit</Badge>
-                        <span className="text-muted-foreground">
-                          {format(new Date(inst.due_date), "d MMM yyyy", { locale: tr })}
-                        </span>
-                      </div>
-                      <span className="font-semibold">{formatTRY(inst.grand_total)}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Payment method (mixed plan) */}
-          {paymentPlan.payment_method === "mixed" && (
-            <div className="space-y-2">
-              <Label>Ödeme Yöntemi Seçin</Label>
-              <RadioGroup value={selectedMethod} onValueChange={(v) => setSelectedMethod(v as any)} className="grid grid-cols-2 gap-2">
-                <label className={`flex items-center gap-2 p-3 border rounded-lg cursor-pointer ${selectedMethod === "credit_card" ? "border-primary bg-primary/5" : "hover:bg-muted/50"}`}>
-                  <RadioGroupItem value="credit_card" /><CreditCard className="h-4 w-4" />
-                  <span className="text-sm">Kredi Kartı</span>
-                </label>
-                <label className={`flex items-center gap-2 p-3 border rounded-lg cursor-pointer ${selectedMethod === "eft_havale" ? "border-primary bg-primary/5" : "hover:bg-muted/50"}`}>
-                  <RadioGroupItem value="eft_havale" /><Building2 className="h-4 w-4" />
-                  <span className="text-sm">EFT / Havale</span>
-                </label>
-              </RadioGroup>
-            </div>
-          )}
-
-          {/* Bank details */}
-          {(paymentPlan.payment_method === "eft_havale" ||
-            (paymentPlan.payment_method === "mixed" && selectedMethod === "eft_havale")) &&
-            paymentPlan.bank_details && (
-              <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800 space-y-2.5 text-sm">
-                <Label className="flex items-center gap-2 text-blue-700 dark:text-blue-300">
-                  <Building2 className="h-4 w-4" /> Havale Bilgileri
-                </Label>
-                <div className="space-y-1">
-                  <div><span className="text-muted-foreground">Banka: </span><span className="font-medium">{paymentPlan.bank_details.bank_name}</span></div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">IBAN:</span>
-                    <code className="bg-white dark:bg-muted px-2 py-0.5 rounded text-xs">{paymentPlan.bank_details.iban}</code>
-                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(paymentPlan.bank_details!.iban)}>
-                      <Copy className="h-3 w-3" />
-                    </Button>
-                  </div>
-                  <div><span className="text-muted-foreground">Hesap Sahibi: </span><span className="font-medium">{paymentPlan.bank_details.account_holder}</span></div>
-                </div>
-                <p className="text-xs text-blue-600 dark:text-blue-400">⚠️ Havale sonrası dekont yüklemeniz gerekmektedir.</p>
-              </div>
+          {/* Per-installment cards */}
+          <div className="space-y-3">
+            {installments.map((inst) =>
+              inst.payment_method === "credit_card" ? (
+                <CreditCardInstallmentCard
+                  key={inst.id}
+                  inst={inst}
+                  onPay={handleCCPay}
+                  paying={processingId === inst.id}
+                />
+              ) : (
+                <EftInstallmentCard
+                  key={inst.id}
+                  inst={inst}
+                  bankDetails={paymentPlan.bank_details}
+                  onConfirm={handleEftConfirm}
+                  confirming={processingId === inst.id}
+                />
+              )
             )}
+          </div>
 
           {/* Lawyer notes */}
           {paymentPlan.notes && (
@@ -314,40 +469,24 @@ const ClientPaymentPlanView = ({
             </div>
           )}
 
-          {/* Escrow notice */}
+          {/* Escrow trust badge */}
           <div className="flex gap-2 p-3 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
-            <Shield className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+            <Shield className="h-4 w-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
             <div className="text-xs">
               <p className="font-medium text-green-700 dark:text-green-300">Emanet Koruması</p>
-              <p className="text-muted-foreground mt-0.5">Ödemeleriniz belgeler onaylanana kadar güvende tutulur.</p>
+              <p className="text-muted-foreground mt-0.5">
+                Ödemeleriniz belgeler onaylanana kadar güvende tutulur.
+              </p>
             </div>
           </div>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose} disabled={processing}>Reddet</Button>
-          <Button onClick={handleAcceptAndPay} disabled={processing}>
-            {processing ? (
-              <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />İşleniyor...</>
-            ) : selectedMethod === "eft_havale" ? (
-              <><CheckCircle className="h-4 w-4 mr-2" />Kabul Et (Havale Yapacağım)</>
-            ) : (
-              <><CreditCard className="h-4 w-4 mr-2" />{formatTRY(displayGrandTotal)} Öde</>
-            )}
-          </Button>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Kapat</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 };
-
-function FeeRow({ label, value, warn, bold }: { label: string; value: string; warn?: boolean; bold?: boolean }) {
-  return (
-    <div className={`flex justify-between ${bold ? "font-semibold text-sm" : ""}`}>
-      <span className="text-muted-foreground">{label}</span>
-      <span className={warn ? "text-amber-600" : bold ? "text-primary" : ""}>{value}</span>
-    </div>
-  );
-}
 
 export default ClientPaymentPlanView;
