@@ -102,7 +102,7 @@ function PaymentRowCard({
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-muted/40">
         <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold shrink-0">
             {index + 1}
           </span>
           <span className="font-medium text-sm">
