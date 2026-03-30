@@ -468,6 +468,52 @@ const AdminDashboard = () => {
 
   if (!user || !isAdmin) return <Navigate to="/auth" replace />;
 
+  // Layer 0: IP Whitelist verification
+  if (ipVerified === false) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden">
+        <div className="absolute top-10 left-10 w-72 h-72 bg-destructive/5 rounded-full blur-3xl pointer-events-none" />
+        <Card className="w-full max-w-md shadow-2xl border border-destructive/30 bg-card/90 backdrop-blur-sm relative z-10">
+          <CardHeader className="text-center space-y-3 pb-4">
+            <div className="w-16 h-16 bg-destructive/10 border border-destructive/20 rounded-2xl flex items-center justify-center mx-auto">
+              <ServerCrash className="h-8 w-8 text-destructive" />
+            </div>
+            <CardTitle className="text-2xl font-bold">Erişim Engellendi</CardTitle>
+            <CardDescription>
+              Bu IP adresi admin paneline erişim için yetkilendirilmemiş.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="p-4 bg-destructive/5 border border-destructive/20 rounded-xl text-sm space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">IP Adresiniz:</span>
+                <code className="font-mono text-foreground bg-muted px-2 py-0.5 rounded">{ipAddress || "Bilinmiyor"}</code>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Admin paneline yalnızca yetkili IP adreslerinden erişilebilir. 
+                Lütfen şirket VPN'inize bağlanın veya sistem yöneticisiyle iletişime geçin.
+              </p>
+            </div>
+            <Button variant="outline" className="w-full" onClick={() => window.location.href = "/"}>
+              Ana Sayfaya Dön
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (ipVerified === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <Shield className="h-8 w-8 animate-pulse text-primary" />
+          <p className="text-sm text-muted-foreground">IP doğrulaması yapılıyor...</p>
+        </div>
+      </div>
+    );
+  }
+
   // Layer 1: Email OTP verification
   if (!twoFAVerified) {
     return (
