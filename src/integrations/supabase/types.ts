@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_ip_whitelist: {
+        Row: {
+          added_by: string | null
+          created_at: string | null
+          id: string
+          ip_address: string
+          is_active: boolean | null
+          label: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          added_by?: string | null
+          created_at?: string | null
+          id?: string
+          ip_address: string
+          is_active?: boolean | null
+          label?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string | null
+          id?: string
+          ip_address?: string
+          is_active?: boolean | null
+          label?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       admin_otp_verifications: {
         Row: {
           created_at: string
