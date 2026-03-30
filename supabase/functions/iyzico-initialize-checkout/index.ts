@@ -50,14 +50,13 @@ serve(async (req) => {
       { global: { headers: { Authorization: authHeader } } }
     );
 
-    const token = authHeader.replace("Bearer ", "");
-    const { data: authData, error: authErr } = await supabase.auth.getClaims(token);
-    if (authErr || !authData?.claims) {
+    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !user) {
       return new Response(JSON.stringify({ error: "Geçersiz oturum." }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const userId = authData.claims.sub;
+    const userId = user.id;
 
     /* 2 · Parse body ─────────────────────────────────────────────── */
     const { installment_id } = await req.json();
