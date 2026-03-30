@@ -1078,6 +1078,11 @@ const AdminDashboard = () => {
           <TabsContent value="disputes">
             <AdminDisputeCenter />
           </TabsContent>
+
+          {/* IP WHITELIST */}
+          <TabsContent value="ip-whitelist">
+            <AdminIPWhitelistPanel currentIp={ipAddress} setupMode={ipSetupMode} />
+          </TabsContent>
         </Tabs>
       </div>
 
