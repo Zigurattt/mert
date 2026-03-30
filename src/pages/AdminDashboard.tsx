@@ -689,6 +689,9 @@ const AdminDashboard = () => {
               <TabsTrigger value="disputes" className="rounded-lg text-xs md:text-sm">
                 <AlertCircle className="h-4 w-4 mr-1.5" /> Uyuşmazlıklar
               </TabsTrigger>
+              <TabsTrigger value="ip-whitelist" className="rounded-lg text-xs md:text-sm">
+                <Lock className="h-4 w-4 mr-1.5" /> IP Güvenliği
+              </TabsTrigger>
             </TabsList>
           </div>
 
