@@ -281,6 +281,167 @@ interface Stats {
   activeAppointments: number;
 }
 
+// ---- Admin IP Whitelist Panel ----
+const AdminIPWhitelistPanel = ({ currentIp, setupMode }: { currentIp: string; setupMode: boolean }) => {
+  const { toast } = useToast();
+  const [whitelist, setWhitelist] = useState<any[]>([]);
+  const [loadingWl, setLoadingWl] = useState(true);
+  const [newIp, setNewIp] = useState("");
+  const [newLabel, setNewLabel] = useState("");
+  const [adding, setAdding] = useState(false);
+
+  const fetchWhitelist = useCallback(async () => {
+    setLoadingWl(true);
+    try {
+      const { data } = await supabase.functions.invoke("verify-admin-ip", {
+        body: { action: "list_whitelist" },
+      });
+      setWhitelist(data?.whitelist || []);
+    } catch { /* ignore */ }
+    setLoadingWl(false);
+  }, []);
+
+  useEffect(() => { fetchWhitelist(); }, [fetchWhitelist]);
+
+  const addIp = async () => {
+    if (!newIp.trim()) return;
+    setAdding(true);
+    try {
+      const { error } = await supabase.functions.invoke("verify-admin-ip", {
+        body: { action: "add_ip", ip_address: newIp.trim(), label: newLabel.trim() || "Manuel" },
+      });
+      if (error) throw error;
+      toast({ title: "Eklendi", description: `${newIp} whitelist'e eklendi.` });
+      setNewIp(""); setNewLabel("");
+      fetchWhitelist();
+    } catch (e: any) {
+      toast({ title: "Hata", description: e.message, variant: "destructive" });
+    }
+    setAdding(false);
+  };
+
+  const removeIp = async (id: string) => {
+    try {
+      await supabase.functions.invoke("verify-admin-ip", {
+        body: { action: "remove_ip", id },
+      });
+      toast({ title: "Kaldırıldı", description: "IP adresi devre dışı bırakıldı." });
+      fetchWhitelist();
+    } catch (e: any) {
+      toast({ title: "Hata", description: e.message, variant: "destructive" });
+    }
+  };
+
+  return (
+    <Card className="border-border/60">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Lock className="h-5 w-5 text-primary" /> IP Whitelist Yönetimi
+        </CardTitle>
+        <CardDescription>
+          Admin paneline sadece yetkili IP adreslerinden erişilebilir.
+          {setupMode && (
+            <Badge variant="outline" className="ml-2 border-amber-500 text-amber-600">
+              Kurulum Modu — Tüm IP&apos;ler izinli
+            </Badge>
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="flex items-center gap-3 p-3 bg-primary/5 border border-primary/10 rounded-xl">
+          <Shield className="h-5 w-5 text-primary" />
+          <div>
+            <p className="text-sm font-medium">Mevcut IP Adresiniz</p>
+            <code className="text-xs font-mono text-muted-foreground">{currentIp}</code>
+          </div>
+          {!whitelist.some((w: any) => w.ip_address === currentIp) && (
+            <Button size="sm" variant="outline" className="ml-auto" onClick={() => { setNewIp(currentIp); setNewLabel("Admin mevcut IP"); }}>
+              Bu IP&apos;yi Ekle
+            </Button>
+          )}
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex-1">
+            <Label className="text-xs mb-1 block">IP Adresi veya CIDR</Label>
+            <Input placeholder="192.168.1.0/24 veya 85.100.50.25" value={newIp} onChange={e => setNewIp(e.target.value)} />
+          </div>
+          <div className="flex-1">
+            <Label className="text-xs mb-1 block">Etiket</Label>
+            <Input placeholder="Ofis VPN, Ev IP vb." value={newLabel} onChange={e => setNewLabel(e.target.value)} />
+          </div>
+          <div className="flex items-end">
+            <Button onClick={addIp} disabled={adding || !newIp.trim()}>
+              {adding ? <Activity className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4 mr-1" />}
+              Ekle
+            </Button>
+          </div>
+        </div>
+
+        {loadingWl ? (
+          <div className="flex justify-center py-8">
+            <Activity className="h-6 w-6 animate-spin text-primary" />
+          </div>
+        ) : whitelist.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            <AlertCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
+            <p className="text-sm">Henüz IP adresi eklenmemiş. Tüm IP&apos;ler izinli (kurulum modu).</p>
+            <p className="text-xs mt-1">İlk IP eklendiğinde whitelist aktif olacaktır.</p>
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>IP Adresi</TableHead>
+                <TableHead>Etiket</TableHead>
+                <TableHead>Durum</TableHead>
+                <TableHead>Eklenme</TableHead>
+                <TableHead className="text-right">İşlem</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {whitelist.map((entry: any) => (
+                <TableRow key={entry.id}>
+                  <TableCell className="font-mono text-sm">{entry.ip_address}</TableCell>
+                  <TableCell>{entry.label}</TableCell>
+                  <TableCell>
+                    <Badge variant={entry.is_active ? "default" : "secondary"}>
+                      {entry.is_active ? "Aktif" : "Devre Dışı"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">
+                    {new Date(entry.created_at).toLocaleDateString("tr-TR")}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {entry.is_active && (
+                      <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => removeIp(entry.id)}>
+                        <XCircle className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+
+        <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-xl text-xs space-y-1">
+          <p className="font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1">
+            <ShieldCheck className="h-4 w-4" /> Güvenlik Notu
+          </p>
+          <ul className="list-disc list-inside text-amber-700 dark:text-amber-400 space-y-1">
+            <li>İlk IP eklendiğinde whitelist otomatik aktif olur</li>
+            <li>Whitelist boşsa tüm IP&apos;ler izin verilir (kurulum modu)</li>
+            <li>CIDR notasyonu desteklenir (ör: 192.168.1.0/24)</li>
+            <li>Tüm erişim denemeleri audit log&apos;a kaydedilir</li>
+            <li>VPN veya sabit IP kullanmanız önerilir</li>
+          </ul>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const AdminDashboard = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
