@@ -288,6 +288,9 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [twoFAVerified, setTwoFAVerified] = useState(false);
   const [totpVerified, setTotpVerified] = useState(false);
+  const [ipVerified, setIpVerified] = useState<null | boolean>(null);
+  const [ipAddress, setIpAddress] = useState<string>("");
+  const [ipSetupMode, setIpSetupMode] = useState(false);
   const [stats, setStats] = useState<Stats>({
     totalLawyers: 0, totalClients: 0, totalAppointments: 0,
     totalCaseListings: 0, pendingLawyers: 0, approvedLawyers: 0, activeAppointments: 0
@@ -316,6 +319,25 @@ const AdminDashboard = () => {
         setIsAdmin(true);
         const verified = sessionStorage.getItem(ADMIN_2FA_SESSION_KEY);
         if (verified === "true") setTwoFAVerified(true);
+
+        // IP whitelist check
+        try {
+          const { data: ipData, error: ipErr } = await supabase.functions.invoke("verify-admin-ip", {
+            body: { action: "check" },
+          });
+          if (ipErr) {
+            setIpVerified(false);
+          } else if (ipData?.allowed) {
+            setIpVerified(true);
+            setIpAddress(ipData.ip || "");
+            setIpSetupMode(!!ipData.setup_mode);
+          } else {
+            setIpVerified(false);
+            setIpAddress(ipData?.ip || "");
+          }
+        } catch {
+          setIpVerified(false);
+        }
       }
       setLoading(false);
     };
