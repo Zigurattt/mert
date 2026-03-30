@@ -44,50 +44,39 @@ const SessionPaymentModal = ({
   const handlePayment = async () => {
     setProcessing(true);
     try {
-      // Kalan ücreti öde
-      if (remainingAmount > 0) {
-        const { error: paymentError } = await supabase
-          .from('payment_transactions')
-          .insert({
-            client_id: clientId,
-            appointment_id: appointment.id,
-            amount: remainingAmount,
-            transaction_type: 'session_payment',
-            status: 'completed',
-            description: `${appointment.lawyer_name} ile seans ödemesi - Kalan tutar`,
-            metadata: {
-              total_price: appointment.price,
-              deposit_paid: depositPaid,
-              remaining_paid: remainingAmount
-            }
-          });
-
-        if (paymentError) throw paymentError;
-      }
-
-      // Randevu durumunu güncelle - payment_status = paid
-      const { error: appointmentError } = await supabase
-        .from('appointments')
-        .update({ 
-          payment_status: 'paid',
-          status: 'confirmed'
-        })
-        .eq('id', appointment.id);
-
-      if (appointmentError) throw appointmentError;
-
-      toast({
-        title: "Ödeme Başarılı",
-        description: "Seans ödemesi tamamlandı. Toplantı linkiniz aktif edildi.",
+      // SECURITY: Don't send amounts from frontend.
+      // Only send appointment_id; backend validates & processes amounts.
+      const { data, error } = await supabase.functions.invoke("iyzico-initialize-checkout", {
+        body: { appointment_id: appointment.id, payment_type: "session_remaining" },
       });
 
-      onPaymentComplete();
-      onClose();
-    } catch (error) {
+      if (error) throw error;
+
+      if (data?.checkout_form_content) {
+        // Inject iyzico checkout form
+        const container = document.createElement("div");
+        container.innerHTML = data.checkout_form_content;
+        document.body.appendChild(container);
+        const scripts = container.querySelectorAll("script");
+        scripts.forEach((s) => {
+          const ns = document.createElement("script");
+          ns.textContent = s.textContent;
+          document.head.appendChild(ns);
+        });
+      } else {
+        // Demo/test fallback
+        toast({
+          title: "Ödeme Başlatıldı",
+          description: "Ödeme entegrasyonu test modunda. Gerçek ortamda iyzico sayfası açılacak.",
+        });
+        onPaymentComplete();
+        onClose();
+      }
+    } catch (error: any) {
       console.error('Payment error:', error);
       toast({
         title: "Ödeme Hatası",
-        description: "Ödeme işlemi sırasında bir hata oluştu.",
+        description: error.message ?? "Ödeme işlemi sırasında bir hata oluştu.",
         variant: "destructive",
       });
     } finally {
