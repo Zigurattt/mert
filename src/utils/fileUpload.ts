@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { validateFile, sanitizeFileName } from '@/lib/validations/file-upload';
+import { convertToWebP } from '@/utils/imageOptimizer';
 
 interface UploadResult {
   success: boolean;
