@@ -56,8 +56,8 @@ export const uploadImage = async (
       await supabase.from('file_uploads').insert({
         user_id: user.id,
         file_name: fileName,
-        file_size: file.size,
-        mime_type: file.type,
+        file_size: optimizedFile.size,
+        mime_type: optimizedFile.type,
         storage_path: fileName,
         upload_type: 'profile_image'
       });
