@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { validateFile, sanitizeFileName } from '@/lib/validations/file-upload';
+import { convertToWebP } from '@/utils/imageOptimizer';
 
 interface UploadResult {
   success: boolean;
@@ -23,15 +24,18 @@ export const uploadImage = async (
       return { success: false, error: validation.error };
     }
 
+    // Convert to WebP for better performance
+    const optimizedFile = await convertToWebP(file);
+
     // Sanitize filename
-    const fileExt = file.name.split('.').pop()?.toLowerCase();
-    const sanitizedName = sanitizeFileName(file.name.replace(`.${fileExt}`, ''));
+    const fileExt = optimizedFile.name.split('.').pop()?.toLowerCase();
+    const sanitizedName = sanitizeFileName(optimizedFile.name.replace(`.${fileExt}`, ''));
     const fileName = `${prefix}-${Date.now()}-${sanitizedName}.${fileExt}`;
 
     // Upload to Supabase
     const { error: uploadError } = await supabase.storage
       .from(bucket)
-      .upload(fileName, file, {
+      .upload(fileName, optimizedFile, {
         cacheControl: '3600',
         upsert: false
       });
@@ -52,8 +56,8 @@ export const uploadImage = async (
       await supabase.from('file_uploads').insert({
         user_id: user.id,
         file_name: fileName,
-        file_size: file.size,
-        mime_type: file.type,
+        file_size: optimizedFile.size,
+        mime_type: optimizedFile.type,
         storage_path: fileName,
         upload_type: 'profile_image'
       });
