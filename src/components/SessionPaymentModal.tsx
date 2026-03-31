@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { trackCriticalOperation } from "@/lib/sentry";
 import { CreditCard, CheckCircle, Wallet, Video, AlertCircle } from "lucide-react";
 import {
   Dialog,
@@ -44,34 +45,36 @@ const SessionPaymentModal = ({
   const handlePayment = async () => {
     setProcessing(true);
     try {
-      // SECURITY: Don't send amounts from frontend.
-      // Only send appointment_id; backend validates & processes amounts.
-      const { data, error } = await supabase.functions.invoke("iyzico-initialize-checkout", {
-        body: { appointment_id: appointment.id, payment_type: "session_remaining" },
-      });
+      await trackCriticalOperation(
+        "session_payment",
+        { appointment_id: appointment.id, lawyer: appointment.lawyer_name },
+        async () => {
+          const { data, error } = await supabase.functions.invoke("iyzico-initialize-checkout", {
+            body: { appointment_id: appointment.id, payment_type: "session_remaining" },
+          });
 
-      if (error) throw error;
+          if (error) throw error;
 
-      if (data?.checkout_form_content) {
-        // Inject iyzico checkout form
-        const container = document.createElement("div");
-        container.innerHTML = data.checkout_form_content;
-        document.body.appendChild(container);
-        const scripts = container.querySelectorAll("script");
-        scripts.forEach((s) => {
-          const ns = document.createElement("script");
-          ns.textContent = s.textContent;
-          document.head.appendChild(ns);
-        });
-      } else {
-        // Demo/test fallback
-        toast({
-          title: "Ödeme Başlatıldı",
-          description: "Ödeme entegrasyonu test modunda. Gerçek ortamda iyzico sayfası açılacak.",
-        });
-        onPaymentComplete();
-        onClose();
-      }
+          if (data?.checkout_form_content) {
+            const container = document.createElement("div");
+            container.innerHTML = data.checkout_form_content;
+            document.body.appendChild(container);
+            const scripts = container.querySelectorAll("script");
+            scripts.forEach((s) => {
+              const ns = document.createElement("script");
+              ns.textContent = s.textContent;
+              document.head.appendChild(ns);
+            });
+          } else {
+            toast({
+              title: "Ödeme Başlatıldı",
+              description: "Ödeme entegrasyonu test modunda. Gerçek ortamda iyzico sayfası açılacak.",
+            });
+            onPaymentComplete();
+            onClose();
+          }
+        }
+      );
     } catch (error: any) {
       console.error('Payment error:', error);
       toast({

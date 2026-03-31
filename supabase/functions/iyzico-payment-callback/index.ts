@@ -10,37 +10,16 @@ const corsHeaders = {
 const IYZICO_BASE_URL =
   Deno.env.get("IYZICO_BASE_URL") ?? "https://sandbox-api.iyzipay.com";
 
-// ─── HMAC-SHA256 signature verification ─────────────────────────
-async function verifyIyzicoSignature(
-  apiKey: string,
-  secretKey: string,
-  payload: string,
-  receivedSignature: string
-): Promise<boolean> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secretKey),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(apiKey + payload));
-  const expectedSig = btoa(String.fromCharCode(...new Uint8Array(sig)));
-  // Constant-time comparison to prevent timing attacks
-  if (expectedSig.length !== receivedSignature.length) return false;
-  let mismatch = 0;
-  for (let i = 0; i < expectedSig.length; i++) {
-    mismatch |= expectedSig.charCodeAt(i) ^ receivedSignature.charCodeAt(i);
-  }
-  return mismatch === 0;
-}
-
 // ─── Main ───────────────────────────────────────────────────────
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const admin = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  );
 
   try {
     const apiKey = Deno.env.get("CLIENT_ID")!;
@@ -50,7 +29,6 @@ serve(async (req) => {
     const body = await req.text();
     let callbackData: Record<string, string>;
 
-    // iyzico sends application/x-www-form-urlencoded
     const contentType = req.headers.get("content-type") || "";
     if (contentType.includes("form")) {
       callbackData = Object.fromEntries(new URLSearchParams(body));
@@ -64,9 +42,29 @@ serve(async (req) => {
       return new Response("Missing token", { status: 400 });
     }
 
+    /* ── IDEMPOTENCY: Check if this token was already processed ── */
+    const { data: existing } = await admin
+      .from("audit_logs")
+      .select("id")
+      .eq("resource_type", "webhook_callback")
+      .eq("resource_id", token)
+      .limit(1);
+
+    if (existing && existing.length > 0) {
+      console.log("Webhook already processed for token:", token);
+      // Return 200 so iyzico stops retrying
+      return new Response("Already processed", { status: 200 });
+    }
+
+    // Mark this token as being processed (idempotency lock)
+    await admin.from("audit_logs").insert({
+      action: "webhook_received",
+      resource_type: "webhook_callback",
+      resource_id: token,
+      metadata: { source: "iyzico", received_at: new Date().toISOString() },
+    });
+
     /* 2 · Retrieve payment result from iyzico (server-to-server) ─ */
-    // SECURITY: Never trust client-sent payment status.
-    // Always verify with iyzico's retrieve API using the token.
     const randomKey = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
     const retrievePayload = JSON.stringify({
       locale: "tr",
@@ -103,13 +101,7 @@ serve(async (req) => {
 
     const result = await iyzicoRes.json();
 
-    /* 3 · Validate payment result ──────────────────────────────── */
-    const admin = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
-
-    // Find the installment that has this token stored
+    /* 3 · Find installment ─────────────────────────────────────── */
     const { data: inst, error: instErr } = await admin
       .from("installment_payments")
       .select("id, appointment_id, grand_total, status, client_id, payment_plan_id")
@@ -121,7 +113,7 @@ serve(async (req) => {
       return new Response("Installment not found", { status: 404 });
     }
 
-    // Prevent double processing
+    /* ── IDEMPOTENCY: Skip if already paid (double-safety) ────── */
     if (inst.status !== "pending") {
       console.log("Installment already processed:", inst.id, inst.status);
       return new Response("Already processed", { status: 200 });
@@ -131,14 +123,12 @@ serve(async (req) => {
       /* 4a · Verify amount matches (anti-fraud) ────────────────── */
       const paidAmount = parseFloat(result.paidPrice);
       const expectedAmount = inst.grand_total;
-      const tolerance = 0.02; // 2 kuruş tolerance for rounding
+      const tolerance = 0.02;
 
       if (Math.abs(paidAmount - expectedAmount) > tolerance) {
         console.error(
           `Amount mismatch! Expected: ${expectedAmount}, Paid: ${paidAmount}, Installment: ${inst.id}`
         );
-
-        // Log fraud attempt
         await admin.from("audit_logs").insert({
           action: "payment_amount_mismatch",
           resource_type: "installment_payment",
@@ -150,7 +140,6 @@ serve(async (req) => {
             token,
           },
         });
-
         return new Response("Amount mismatch", { status: 400 });
       }
 
@@ -171,26 +160,25 @@ serve(async (req) => {
         .eq("payment_plan_id", inst.payment_plan_id);
 
       const allPaid = allInst?.every(
-        (i: any) => i.id === inst.id || ["paid_to_pool", "transferred_to_lawyer", "eft_confirmed"].includes(i.status)
+        (i: any) =>
+          i.id === inst.id ||
+          ["paid_to_pool", "transferred_to_lawyer", "eft_confirmed"].includes(i.status)
       );
 
       if (allPaid) {
-        // Mark plan as completed
         await admin
           .from("lawyer_payment_plans")
           .update({ status: "completed" } as any)
           .eq("id", inst.payment_plan_id);
 
-        // Update appointment workflow
         await admin
           .from("appointments")
-          .update({ 
+          .update({
             workflow_status: "payment_completed",
             payment_status: "paid",
           })
           .eq("id", inst.appointment_id);
       } else {
-        // Keep installment flow active
         await admin
           .from("appointments")
           .update({ workflow_status: "installment_active" })
@@ -211,12 +199,15 @@ serve(async (req) => {
       });
 
       /* 7 · Notify client ──────────────────────────────────────── */
-      await admin.from("notifications").insert({
-        user_id: inst.client_id,
-        title: "Ödeme Başarılı",
-        message: `Taksit ödemesi (${paidAmount.toFixed(2)} TL) başarıyla alındı.`,
-        type: "payment",
-      }).catch(() => {}); // Notifications table may not exist
+      await admin
+        .from("notifications")
+        .insert({
+          user_id: inst.client_id,
+          title: "Ödeme Başarılı",
+          message: `Taksit ödemesi (${paidAmount.toFixed(2)} TL) başarıyla alındı.`,
+          type: "payment",
+        })
+        .catch(() => {});
 
       console.log("Payment processed successfully:", inst.id, paidAmount);
     } else {
@@ -235,10 +226,21 @@ serve(async (req) => {
       });
     }
 
-    // iyzico expects 200 for successful callback processing
     return new Response("OK", { status: 200 });
   } catch (err: any) {
     console.error("iyzico-payment-callback error:", err);
+
+    // Log unhandled errors for debugging
+    await admin
+      .from("audit_logs")
+      .insert({
+        action: "webhook_processing_error",
+        resource_type: "webhook_callback",
+        metadata: { error: err.message, stack: err.stack?.slice(0, 500) },
+      })
+      .catch(() => {});
+
+    // Return 500 so iyzico will RETRY the webhook later
     return new Response("Internal error", { status: 500 });
   }
 });
