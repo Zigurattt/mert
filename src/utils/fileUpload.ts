@@ -24,9 +24,12 @@ export const uploadImage = async (
       return { success: false, error: validation.error };
     }
 
+    // Convert to WebP for better performance
+    const optimizedFile = await convertToWebP(file);
+
     // Sanitize filename
-    const fileExt = file.name.split('.').pop()?.toLowerCase();
-    const sanitizedName = sanitizeFileName(file.name.replace(`.${fileExt}`, ''));
+    const fileExt = optimizedFile.name.split('.').pop()?.toLowerCase();
+    const sanitizedName = sanitizeFileName(optimizedFile.name.replace(`.${fileExt}`, ''));
     const fileName = `${prefix}-${Date.now()}-${sanitizedName}.${fileExt}`;
 
     // Upload to Supabase
