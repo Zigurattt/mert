@@ -35,7 +35,7 @@ export const uploadImage = async (
     // Upload to Supabase
     const { error: uploadError } = await supabase.storage
       .from(bucket)
-      .upload(fileName, file, {
+      .upload(fileName, optimizedFile, {
         cacheControl: '3600',
         upsert: false
       });
