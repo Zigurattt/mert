@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Upload, FileText, Download, Trash2, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { logSensitiveFileAccess } from "@/lib/security/sensitiveAccessLogger";
 
 interface CaseDocument {
   id: string;
