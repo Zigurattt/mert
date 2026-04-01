@@ -159,6 +159,7 @@ export type Database = {
         Row: {
           admin_approval_deadline: string | null
           appointment_date: string
+          auto_release_date: string | null
           bank_fee: number | null
           cancellation_reason: string | null
           cancelled_by: string | null
@@ -191,6 +192,7 @@ export type Database = {
         Insert: {
           admin_approval_deadline?: string | null
           appointment_date: string
+          auto_release_date?: string | null
           bank_fee?: number | null
           cancellation_reason?: string | null
           cancelled_by?: string | null
@@ -223,6 +225,7 @@ export type Database = {
         Update: {
           admin_approval_deadline?: string | null
           appointment_date?: string
+          auto_release_date?: string | null
           bank_fee?: number | null
           cancellation_reason?: string | null
           cancelled_by?: string | null
