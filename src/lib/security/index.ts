@@ -119,3 +119,13 @@ export {
 } from './financialIntegrity';
 
 export type { PaymentIntegrityResult, SafePaymentOptions } from './financialIntegrity';
+
+// KVKK Compliant Sensitive File Access Logging
+export {
+  logSensitiveFileAccess,
+} from './sensitiveAccessLogger';
+
+export type {
+  SensitiveAccessType,
+  SensitiveResourceType,
+} from './sensitiveAccessLogger';

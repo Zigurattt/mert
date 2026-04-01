@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Upload, FileText, Download, Trash2, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { logSensitiveFileAccess } from "@/lib/security/sensitiveAccessLogger";
 
 interface CaseDocument {
   id: string;
@@ -100,6 +101,16 @@ export const CaseDocumentManager = ({ caseId }: CaseDocumentManagerProps) => {
 
   const handleDownload = async (doc: CaseDocument) => {
     try {
+      // KVKK uyumlu erişim logu
+      logSensitiveFileAccess({
+        filePath: doc.file_path,
+        bucketName: "case-documents",
+        accessType: "download",
+        resourceType: "case_document",
+        resourceId: doc.id,
+        metadata: { file_name: doc.file_name, case_id: caseId },
+      });
+
       const { data, error } = await supabase.storage
         .from("case-documents")
         .download(doc.file_path);
