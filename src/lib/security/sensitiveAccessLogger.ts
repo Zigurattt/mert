@@ -44,7 +44,7 @@ export async function logSensitiveFileAccess(params: LogAccessParams): Promise<v
       p_resource_id: params.resourceId ?? null,
       p_user_agent: navigator.userAgent,
       p_session_id: null,
-      p_metadata: params.metadata ?? {},
+      p_metadata: (params.metadata ?? {}) as unknown as Record<string, string>,
     });
   } catch {
     // Loglama hatası asıl işlemi engellememelidir
