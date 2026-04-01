@@ -101,6 +101,16 @@ export const CaseDocumentManager = ({ caseId }: CaseDocumentManagerProps) => {
 
   const handleDownload = async (doc: CaseDocument) => {
     try {
+      // KVKK uyumlu erişim logu
+      logSensitiveFileAccess({
+        filePath: doc.file_path,
+        bucketName: "case-documents",
+        accessType: "download",
+        resourceType: "case_document",
+        resourceId: doc.id,
+        metadata: { file_name: doc.file_name, case_id: caseId },
+      });
+
       const { data, error } = await supabase.storage
         .from("case-documents")
         .download(doc.file_path);
