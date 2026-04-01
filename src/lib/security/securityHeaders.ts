@@ -6,23 +6,54 @@
 // Content Security Policy direktifleri
 export const CSP_DIRECTIVES = {
   'default-src': ["'self'"],
-  'script-src': ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
-  'style-src': ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+  'script-src': [
+    "'self'",
+    "'unsafe-inline'",
+    "https://cdn.jsdelivr.net",
+    "https://meet.jit.si",
+    "https://*.iyzipay.com",
+  ],
+  'style-src': [
+    "'self'",
+    "'unsafe-inline'",
+    "https://fonts.googleapis.com",
+    "https://meet.jit.si",
+  ],
   'font-src': ["'self'", "https://fonts.gstatic.com"],
-  'img-src': ["'self'", "data:", "https:", "blob:"],
+  'img-src': [
+    "'self'",
+    "data:",
+    "blob:",
+    "https://*.tile.openstreetmap.org",
+    "https://*.supabase.co",
+  ],
   'connect-src': [
     "'self'",
     "https://*.supabase.co",
     "wss://*.supabase.co",
     "https://api.openstreetmap.org",
-    "https://nominatim.openstreetmap.org"
+    "https://nominatim.openstreetmap.org",
+    "https://*.iyzipay.com",
+    "https://api.iyzipay.com",
+    "https://sandbox-api.iyzipay.com",
+    "https://meet.jit.si",
+    "wss://meet.jit.si",
+    "https://www.googleapis.com",
+    "https://accounts.google.com",
+    "https://sentry.io",
+    "https://*.sentry.io",
   ],
-  'frame-src': ["'self'", "https://meet.jit.si"],
+  'frame-src': [
+    "'self'",
+    "https://meet.jit.si",
+    "https://*.iyzipay.com",
+    "https://accounts.google.com",
+  ],
   'object-src': ["'none'"],
   'base-uri': ["'self'"],
-  'form-action': ["'self'"],
+  'form-action': ["'self'", "https://*.iyzipay.com"],
   'frame-ancestors': ["'self'"],
-  'upgrade-insecure-requests': []
+  'upgrade-insecure-requests': [],
 };
 
 // CSP string oluştur
