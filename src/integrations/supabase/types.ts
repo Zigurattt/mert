@@ -3159,6 +3159,51 @@ export type Database = {
         }
         Relationships: []
       }
+      sensitive_file_access_logs: {
+        Row: {
+          access_type: string
+          bucket_name: string
+          created_at: string
+          file_path: string
+          id: string
+          ip_address: unknown
+          metadata: Json | null
+          resource_id: string | null
+          resource_type: string
+          session_id: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          access_type?: string
+          bucket_name: string
+          created_at?: string
+          file_path: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type: string
+          session_id?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          access_type?: string
+          bucket_name?: string
+          created_at?: string
+          file_path?: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type?: string
+          session_id?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       service_contracts: {
         Row: {
           appointment_id: string | null
@@ -3816,6 +3861,20 @@ export type Database = {
           p_severity: string
           p_user_agent?: string
           p_user_id: string
+        }
+        Returns: string
+      }
+      log_sensitive_file_access: {
+        Args: {
+          p_access_type: string
+          p_bucket_name: string
+          p_file_path: string
+          p_ip_address?: unknown
+          p_metadata?: Json
+          p_resource_id?: string
+          p_resource_type: string
+          p_session_id?: string
+          p_user_agent?: string
         }
         Returns: string
       }
