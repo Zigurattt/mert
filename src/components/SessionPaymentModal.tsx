@@ -49,13 +49,17 @@ const SessionPaymentModal = ({
         "session_payment",
         { appointment_id: appointment.id, lawyer: appointment.lawyer_name },
         async () => {
-          const { data, error } = await supabase.functions.invoke("iyzico-initialize-checkout", {
-            body: { appointment_id: appointment.id, payment_type: "session_remaining" },
+          const { data, error } = await supabase.functions.invoke("iyzico-checkout", {
+            body: { installment_id: appointment.id },
           });
 
           if (error) throw error;
 
-          if (data?.checkout_form_content) {
+          if (data?.payment_page_url) {
+            // İyzico ödeme sayfasına yönlendir
+            window.location.href = data.payment_page_url;
+          } else if (data?.checkout_form_content) {
+            // Checkout formunu sayfaya enjekte et
             const container = document.createElement("div");
             container.innerHTML = data.checkout_form_content;
             document.body.appendChild(container);

@@ -115,6 +115,8 @@ const App = () => (
                   <Route path="/musvekkil-takvim" element={<ClientCalendarPage />} />
                   <Route path="/musvekkil-yardim" element={<ClientHelp />} />
                   <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
+                  <Route path="/payment/success" element={<PaymentSuccess />} />
+                  <Route path="/payment/failed" element={<PaymentFailed />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
