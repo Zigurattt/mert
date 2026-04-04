@@ -54,6 +54,8 @@ import ClientFinance from "./pages/ClientFinance";
 import ClientCalendarPage from "./pages/ClientCalendarPage";
 import ClientHelp from "./pages/ClientHelp";
 import ClientLawyerSearch from "./pages/ClientLawyerSearch";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentFailed from "./pages/PaymentFailed";
 
 const queryClient = new QueryClient();
 
