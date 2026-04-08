@@ -543,7 +543,7 @@ const ClientDashboardInner = () => {
   const completedTxs  = isTestMode ? [] : transactions.filter(t => t.status === "completed");
   const totalPaid     = isTestMode ? 4200 : completedTxs.filter(t => ["session_payment"].includes(t.transaction_type)).reduce((s: number, t: any) => s + Number(t.amount), 0);
   const pendingAppts  = displayAppointments.filter((a: any) => a.payment_status === "pending");
-  const pendingAmount = isTestMode ? 1500 : pendingAppts.reduce((s: number, a: any) => s + Number(a.price || 0), 0);
+  const pendingAmount = isTestMode ? 1500 : pendingAppts.reduce((s: number, a: any) => s + Number(a.grand_total || 0), 0);
   const lastTx        = isTestMode ? { amount: 1500, type: "deposit", date: new Date(Date.now() - 2 * 86400000).toISOString() }
                                    : completedTxs[0] ? { amount: Number(completedTxs[0].amount), type: completedTxs[0].transaction_type, date: completedTxs[0].created_at } : null;
 
