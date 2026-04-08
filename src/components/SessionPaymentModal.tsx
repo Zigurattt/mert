@@ -115,7 +115,7 @@ const SessionPaymentModal = ({
           <div className="space-y-2 p-4 border rounded-lg">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Hizmet Ücreti</span>
-              <span>{appointment.price.toLocaleString('tr-TR')} TL</span>
+              <span>{appointment.grand_total.toLocaleString('tr-TR')} TL</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Ödenen Depozito</span>
