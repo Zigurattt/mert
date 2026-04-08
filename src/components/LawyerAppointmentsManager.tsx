@@ -47,7 +47,8 @@ interface Appointment {
   end_time: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
   consultation_type: 'online' | 'office' | string;
-  price: number;
+  lawyer_net_amount: number;
+  grand_total: number;
   notes?: string;
   meet_link?: string;
   payment_status?: string;
@@ -280,7 +281,7 @@ const LawyerAppointmentsManager: React.FC = () => {
                     appointmentTime: appointmentTime,
                     meetLink: appointment.meet_link,
                     consultationType: appointment.consultation_type,
-                    price: appointment.price
+                    price: appointment.lawyer_net_amount
                   }
                 }
               });
@@ -671,7 +672,7 @@ const LawyerAppointmentsManager: React.FC = () => {
                       <div className="flex items-center space-x-4">
                         <div className="text-right">
                           <p className="font-bold text-primary">
-                            {appointment.price.toLocaleString('tr-TR')} TL
+                            {(appointment.lawyer_net_amount || 0).toLocaleString('tr-TR')} TL
                           </p>
                         </div>
                         
@@ -773,7 +774,7 @@ const LawyerAppointmentsManager: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Ücret:</span>
-                  <span>{selectedAppointmentForRejection?.price?.toLocaleString('tr-TR')} TL</span>
+                  <span>{(selectedAppointmentForRejection?.lawyer_net_amount || 0)?.toLocaleString('tr-TR')} TL</span>
                 </div>
               </div>
 

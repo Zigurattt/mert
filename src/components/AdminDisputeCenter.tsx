@@ -38,7 +38,7 @@ const AdminDisputeCenter = () => {
     try {
       const { data } = await supabase
         .from("payment_disputes" as any)
-        .select("*, appointments(appointment_date, price), clients(name, email), lawyers(name)")
+        .select("*, appointments(appointment_date, lawyer_net_amount, grand_total), clients(name, email), lawyers(name)")
         .order("created_at", { ascending: false });
       setDisputes(data || []);
     } catch (e) {

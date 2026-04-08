@@ -18,7 +18,7 @@ interface WorkflowAlert {
   isMyTurn: boolean;
   otherPartyName: string;
   consultationType: string;
-  price: number;
+  grand_total: number;
 }
 
 interface WorkflowDeadlineAlertProps {
@@ -129,7 +129,8 @@ export const WorkflowDeadlineAlert = ({ userType, onNavigateToTab }: WorkflowDea
           admin_approval_deadline,
           document_correction_deadline,
           consultation_type,
-          price,
+          lawyer_net_amount,
+          grand_total,
           client_id,
           lawyer_id,
           clients!inner(name, user_id),
@@ -170,7 +171,7 @@ export const WorkflowDeadlineAlert = ({ userType, onNavigateToTab }: WorkflowDea
           isMyTurn: statusInfo?.isMyTurn || false,
           otherPartyName: userType === 'client' ? apt.lawyers?.name : apt.clients?.name,
           consultationType: apt.consultation_type,
-          price: apt.price,
+          grand_total: apt.grand_total ?? apt.lawyer_net_amount ?? 0,
         };
       }).filter((alert: WorkflowAlert) => alert.deadline && !dismissedIds.includes(alert.appointmentId));
 
