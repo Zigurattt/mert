@@ -13,6 +13,7 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import AnimatedText from "@/components/ui/animated-text";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PageTour } from "@/components/PageTour";
+import UrgentConsultationCTA from "@/components/UrgentConsultationCTA";
 
 const Home = () => {
   const navigate = useNavigate();
