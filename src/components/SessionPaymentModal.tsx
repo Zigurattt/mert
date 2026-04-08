@@ -19,7 +19,7 @@ interface SessionPaymentModalProps {
   onClose: () => void;
   appointment: {
     id: string;
-    price: number;
+    grand_total: number;
     lawyer_name: string;
     service_name?: string;
     meet_link?: string;
@@ -40,7 +40,7 @@ const SessionPaymentModal = ({
   const { toast } = useToast();
   const [processing, setProcessing] = useState(false);
 
-  const remainingAmount = Math.max(0, appointment.price - depositPaid);
+  const remainingAmount = Math.max(0, appointment.grand_total - depositPaid);
 
   const handlePayment = async () => {
     setProcessing(true);
@@ -115,7 +115,7 @@ const SessionPaymentModal = ({
           <div className="space-y-2 p-4 border rounded-lg">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Hizmet Ücreti</span>
-              <span>{appointment.price.toLocaleString('tr-TR')} TL</span>
+              <span>{appointment.grand_total.toLocaleString('tr-TR')} TL</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Ödenen Depozito</span>
