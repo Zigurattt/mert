@@ -368,7 +368,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { data: awaitingLawyerResponse } = await supabase
       .from("appointments")
       .select(`
-        id, appointment_date, start_time, price, created_at, lawyer_id, client_id,
+        id, appointment_date, start_time, lawyer_net_amount, grand_total, created_at, lawyer_id, client_id,
         consultation_type, workflow_status, lawyer_response_deadline
       `)
       .eq("workflow_status", "awaiting_lawyer_response")
@@ -485,7 +485,7 @@ const handler = async (req: Request): Promise<Response> => {
                 lawyerName: lawyer.name,
                 clientName: client.name,
                 appointmentDate,
-                price: appointment.price?.toLocaleString("tr-TR"),
+                price: (appointment.grand_total || appointment.lawyer_net_amount || 0)?.toLocaleString("tr-TR"),
                 remainingHours: Math.round(hoursRemaining),
               }),
             });
@@ -506,7 +506,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { data: awaitingPayment } = await supabase
       .from("appointments")
       .select(`
-        id, appointment_date, start_time, price, created_at, lawyer_id, client_id,
+        id, appointment_date, start_time, lawyer_net_amount, grand_total, created_at, lawyer_id, client_id,
         workflow_status, remaining_payment_deadline
       `)
       .eq("workflow_status", "awaiting_remaining_payment")
@@ -628,7 +628,7 @@ const handler = async (req: Request): Promise<Response> => {
         else if (hoursRemaining <= 24 && hoursRemaining > 0) {
           console.log(`Sending client payment warning for appointment ${appointment.id}`);
 
-          const remainingAmount = (appointment.price || 0) - DEPOSIT_AMOUNT;
+          const remainingAmount = (appointment.grand_total || 0) - DEPOSIT_AMOUNT;
 
           await supabase.from("notifications").insert({
             user_id: client.user_id,
@@ -669,7 +669,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { data: awaitingDocuments } = await supabase
       .from("appointments")
       .select(`
-        id, appointment_date, start_time, price, lawyer_id, client_id,
+        id, appointment_date, start_time, lawyer_net_amount, grand_total, lawyer_id, client_id,
         workflow_status, document_upload_deadline
       `)
       .eq("workflow_status", "awaiting_documents")
@@ -715,7 +715,7 @@ const handler = async (req: Request): Promise<Response> => {
             .eq("id", appointment.id);
 
           // Full refund to client (deposit + remaining)
-          const totalPaid = appointment.price || DEPOSIT_AMOUNT;
+          const totalPaid = appointment.grand_total || DEPOSIT_AMOUNT;
           await supabase.from("payment_transactions").insert({
             client_id: client.id,
             appointment_id: appointment.id,
@@ -827,7 +827,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { data: awaitingCorrection } = await supabase
       .from("appointments")
       .select(`
-        id, appointment_date, price, lawyer_id, client_id,
+        id, appointment_date, lawyer_net_amount, grand_total, lawyer_id, client_id,
         workflow_status, document_correction_deadline
       `)
       .eq("workflow_status", "awaiting_document_correction")
@@ -870,7 +870,7 @@ const handler = async (req: Request): Promise<Response> => {
             .eq("id", appointment.id);
 
           // Full refund
-          const totalPaid = appointment.price || DEPOSIT_AMOUNT;
+          const totalPaid = appointment.grand_total || DEPOSIT_AMOUNT;
           await supabase.from("payment_transactions").insert({
             client_id: client.id,
             appointment_id: appointment.id,
