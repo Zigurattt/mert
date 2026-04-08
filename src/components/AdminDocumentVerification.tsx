@@ -42,7 +42,8 @@ interface PendingDocument {
   };
   appointment?: {
     appointment_date: string;
-    price: number;
+    lawyer_net_amount: number;
+    grand_total: number;
     client?: {
       name: string;
     };
@@ -99,7 +100,7 @@ const AdminDocumentVerification = () => {
           appointmentIds.length > 0
             ? supabase
                 .from("appointments")
-                .select("id, appointment_date, price, client_id")
+                .select("id, appointment_date, lawyer_net_amount, grand_total, client_id")
                 .in("id", appointmentIds as string[])
             : Promise.resolve({ data: [] as any[] }),
         ]);

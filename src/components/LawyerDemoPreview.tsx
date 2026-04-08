@@ -230,7 +230,7 @@ const LawyerDemoPreview = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm">{apt.price.toLocaleString("tr-TR")} ₺</span>
+                <span className="font-semibold text-sm">{(apt.lawyer_net_amount || apt.grand_total || 0).toLocaleString("tr-TR")} ₺</span>
                 <Badge variant={apt.status === "confirmed" ? "default" : "outline"} className="text-[10px]">
                   {apt.status === "confirmed" ? "Onaylı" : "Bekliyor"}
                 </Badge>

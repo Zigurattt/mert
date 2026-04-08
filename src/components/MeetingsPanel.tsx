@@ -40,7 +40,8 @@ interface Appointment {
   status: string | null;
   workflow_status: string | null;
   consultation_type: string;
-  price: number;
+  lawyer_net_amount: number;
+  grand_total: number;
   other_name?: string;
   hasMeeting?: boolean;
   lawyerProfile?: any;
@@ -91,7 +92,7 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
           .limit(50),
         supabase
           .from("appointments")
-          .select("id, lawyer_id, client_id, appointment_date, start_time, end_time, status, workflow_status, consultation_type, price")
+          .select("id, lawyer_id, client_id, appointment_date, start_time, end_time, status, workflow_status, consultation_type, lawyer_net_amount, grand_total")
           .eq(column, userId)
           .in("status", ["pending", "confirmed", "completed"])
           .order("appointment_date", { ascending: false })
