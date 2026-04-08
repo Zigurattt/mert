@@ -19,7 +19,7 @@ interface SessionPaymentModalProps {
   onClose: () => void;
   appointment: {
     id: string;
-    price: number;
+    grand_total: number;
     lawyer_name: string;
     service_name?: string;
     meet_link?: string;
