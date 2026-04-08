@@ -40,7 +40,7 @@ const SessionPaymentModal = ({
   const { toast } = useToast();
   const [processing, setProcessing] = useState(false);
 
-  const remainingAmount = Math.max(0, appointment.price - depositPaid);
+  const remainingAmount = Math.max(0, appointment.grand_total - depositPaid);
 
   const handlePayment = async () => {
     setProcessing(true);
