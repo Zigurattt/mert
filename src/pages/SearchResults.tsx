@@ -147,7 +147,7 @@ const SearchResults = () => {
                 <p className="text-muted-foreground">{mockLawyers.length} avukat bulundu</p>
                 <div className="flex items-center space-x-2">
                   <span className="text-sm">Sırala:</span>
-                  <select className="border border-border rounded px-3 py-1 text-sm bg-card text-foreground">
+                   <select className="border border-border/50 rounded-xl px-4 py-2 text-sm bg-secondary/50 text-foreground">
                     <option>En uygun</option>
                     <option>En yüksek puan</option>
                     <option>En düşük fiyat</option>
@@ -158,7 +158,7 @@ const SearchResults = () => {
 
               <div className="grid gap-6">
                 {mockLawyers.map((lawyer) => (
-                  <Card key={lawyer.id} className="p-6">
+                  <Card key={lawyer.id} className="p-6 card-hover border-border/60">
                     <div className="flex items-start gap-4">
                       <Avatar className="w-16 h-16">
                         <AvatarFallback>{lawyer.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
@@ -167,7 +167,7 @@ const SearchResults = () => {
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="text-xl font-bold">{lawyer.name}</h3>
                           {lawyer.isVerified && (
-                            <CheckCircle className="w-5 h-5 text-green-500" />
+                            <CheckCircle className="w-5 h-5 text-success" />
                           )}
                         </div>
                         <p className="text-sm text-muted-foreground mb-2">{lawyer.baroNo}</p>
@@ -186,7 +186,7 @@ const SearchResults = () => {
                             <span>{lawyer.city}, {lawyer.district}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Star className="w-4 h-4 text-neutral-400" />
+                            <Star className="w-4 h-4 text-warning" />
                             <span>{lawyer.rating} ({lawyer.reviewCount} değerlendirme)</span>
                           </div>
                           <div className="flex items-center gap-2">
@@ -196,7 +196,7 @@ const SearchResults = () => {
                         </div>
                         <div className="space-y-2 mb-4">
                           {lawyer.services.map((service, index) => (
-                            <div key={index} className="flex justify-between items-center p-3 bg-secondary rounded-lg">
+                            <div key={index} className="flex justify-between items-center p-3 bg-secondary/40 rounded-xl border border-border/40">
                               <div>
                                 <p className="font-medium">{service.name}</p>
                                 <p className="text-sm text-muted-foreground">{service.duration}</p>
