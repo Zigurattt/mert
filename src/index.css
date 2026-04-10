@@ -6,119 +6,115 @@
 
 @layer base {
   :root {
-    /* Modern Dark Theme - Black & Gray */
-    --background: 0 0% 0%;
-    --foreground: 0 0% 95%;
+    /* Modern Minimalist Dark Theme — subtle warm accent */
+    --background: 220 10% 4%;
+    --foreground: 220 10% 94%;
 
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 95%;
+    --card: 220 10% 7%;
+    --card-foreground: 220 10% 94%;
 
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 220 10% 7%;
+    --popover-foreground: 220 10% 94%;
 
-    --primary: 0 0% 95%;
-    --primary-foreground: 0 0% 0%;
+    --primary: 220 60% 60%;
+    --primary-foreground: 220 10% 98%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 95%;
+    --secondary: 220 8% 12%;
+    --secondary-foreground: 220 10% 90%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 55%;
+    --muted: 220 8% 14%;
+    --muted-foreground: 220 8% 50%;
 
-    --accent: 0 0% 40%;
-    --accent-foreground: 0 0% 95%;
+    --accent: 220 15% 18%;
+    --accent-foreground: 220 10% 94%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 95%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 20%;
-    --input: 0 0% 15%;
-    --ring: 0 0% 70%;
+    --border: 220 10% 14%;
+    --input: 220 10% 12%;
+    --ring: 220 60% 60%;
 
-    --chart-1: 0 0% 60%;
-    --chart-2: 0 0% 50%;
-    --chart-3: 0 0% 40%;
-    --chart-4: 0 0% 30%;
-    --chart-5: 0 0% 70%;
+    --chart-1: 220 60% 60%;
+    --chart-2: 260 50% 55%;
+    --chart-3: 180 50% 45%;
+    --chart-4: 340 55% 55%;
+    --chart-5: 40 60% 55%;
 
     --radius: 0.75rem;
 
-    /* Sidebar Theme Colors */
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 0 0% 75%;
-    --sidebar-primary: 0 0% 95%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 10%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 0 0% 55%;
+    /* Sidebar */
+    --sidebar-background: 220 10% 5%;
+    --sidebar-foreground: 220 8% 65%;
+    --sidebar-primary: 220 60% 60%;
+    --sidebar-primary-foreground: 220 10% 98%;
+    --sidebar-accent: 220 10% 10%;
+    --sidebar-accent-foreground: 220 10% 94%;
+    --sidebar-border: 220 10% 12%;
+    --sidebar-ring: 220 60% 60%;
 
-    /* Brand Accent Colors - Dark Gray */
-    --brand: 0 0% 45%;
-    --brand-foreground: 0 0% 95%;
-    --success: 142 76% 36%;
-    --warning: 0 0% 50%;
-    --info: 0 0% 60%;
-    
-    /* Highlight color - dark gray for formerly yellow elements */
-    --highlight: 0 0% 45%;
-    --highlight-foreground: 0 0% 95%;
-    
-    /* Hero accent - readable dark gray on black background */
-    --hero-accent: 0 0% 60%;
-    
-    /* Gauge component colors */
-    --ds-gray-1000: 0 0% 9%;
-    --ds-gray-alpha-400: 0 0% 0% / 0.08;
+    /* Brand & Semantic */
+    --brand: 220 60% 60%;
+    --brand-foreground: 220 10% 98%;
+    --success: 142 60% 45%;
+    --warning: 40 70% 50%;
+    --info: 200 70% 55%;
+
+    --highlight: 220 60% 60%;
+    --highlight-foreground: 220 10% 98%;
+
+    --hero-accent: 220 60% 65%;
+
+    /* Gauge */
+    --ds-gray-1000: 220 10% 9%;
+    --ds-gray-alpha-400: 220 10% 0% / 0.08;
   }
 
   .dark {
-    /* Same as root - default dark theme */
-    --background: 0 0% 0%;
-    --foreground: 0 0% 95%;
+    --background: 220 10% 4%;
+    --foreground: 220 10% 94%;
 
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 95%;
+    --card: 220 10% 7%;
+    --card-foreground: 220 10% 94%;
 
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 220 10% 7%;
+    --popover-foreground: 220 10% 94%;
 
-    --primary: 0 0% 95%;
-    --primary-foreground: 0 0% 0%;
+    --primary: 220 60% 60%;
+    --primary-foreground: 220 10% 98%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 95%;
+    --secondary: 220 8% 12%;
+    --secondary-foreground: 220 10% 90%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 55%;
+    --muted: 220 8% 14%;
+    --muted-foreground: 220 8% 50%;
 
-    --accent: 0 0% 40%;
-    --accent-foreground: 0 0% 95%;
+    --accent: 220 15% 18%;
+    --accent-foreground: 220 10% 94%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 95%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 20%;
-    --input: 0 0% 15%;
-    --ring: 0 0% 70%;
+    --border: 220 10% 14%;
+    --input: 220 10% 12%;
+    --ring: 220 60% 60%;
 
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 0 0% 75%;
-    --sidebar-primary: 0 0% 95%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 10%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 0 0% 55%;
-    
-    --highlight: 0 0% 45%;
-    --highlight-foreground: 0 0% 95%;
-    
-    --hero-accent: 0 0% 60%;
-    
-    /* Gauge component colors (dark mode) */
-    --ds-gray-1000: 0 0% 93%;
-    --ds-gray-alpha-400: 0 0% 100% / 0.14;
+    --sidebar-background: 220 10% 5%;
+    --sidebar-foreground: 220 8% 65%;
+    --sidebar-primary: 220 60% 60%;
+    --sidebar-primary-foreground: 220 10% 98%;
+    --sidebar-accent: 220 10% 10%;
+    --sidebar-accent-foreground: 220 10% 94%;
+    --sidebar-border: 220 10% 12%;
+    --sidebar-ring: 220 60% 60%;
+
+    --highlight: 220 60% 60%;
+    --highlight-foreground: 220 10% 98%;
+
+    --hero-accent: 220 60% 65%;
+
+    --ds-gray-1000: 220 10% 93%;
+    --ds-gray-alpha-400: 220 10% 100% / 0.14;
   }
 
   * {
@@ -132,187 +128,100 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
   }
 }
 
 /* Animations */
 @keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes pulse-subtle {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.8;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
 }
 
-.animate-fade-in {
-  animation: fade-in 0.4s ease-out forwards;
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
-.animate-slide-in {
-  animation: slide-in 0.4s ease-out forwards;
-}
+.animate-fade-in { animation: fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-slide-in { animation: slide-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-scale-in { animation: scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-float { animation: float 3s ease-in-out infinite; }
 
-.animate-scale-in {
-  animation: scale-in 0.3s ease-out forwards;
-}
-
-.animate-delay-100 {
-  animation-delay: 100ms;
-}
-
-.animate-delay-200 {
-  animation-delay: 200ms;
-}
-
-.animate-delay-300 {
-  animation-delay: 300ms;
-}
-
-.animate-delay-400 {
-  animation-delay: 400ms;
-}
-
-.animate-delay-500 {
-  animation-delay: 500ms;
-}
+.animate-delay-100 { animation-delay: 100ms; }
+.animate-delay-200 { animation-delay: 200ms; }
+.animate-delay-300 { animation-delay: 300ms; }
+.animate-delay-400 { animation-delay: 400ms; }
+.animate-delay-500 { animation-delay: 500ms; }
 
 /* Scrollbar Styling */
 .scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--muted)) transparent;
 }
+.scrollbar-thin::-webkit-scrollbar { width: 4px; height: 4px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background-color: hsl(var(--muted)); border-radius: 9999px; }
+.scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--muted-foreground)); }
 
-.scrollbar-thin::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--muted));
-  border-radius: 9999px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(var(--muted-foreground));
-}
-
-/* Glass Effect */
+/* Glass Effect — refined */
 .glass {
-  background: hsl(var(--card) / 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: hsl(var(--card) / 0.7);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
 }
 
-/* Subtle Glow Effect */
+/* Subtle Glow */
 .glow {
-  box-shadow: 0 0 40px -10px hsl(var(--primary) / 0.3);
+  box-shadow: 0 0 60px -15px hsl(var(--primary) / 0.15);
 }
 
 /* Focus Ring */
 .focus-ring {
-  @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background;
+  @apply focus:outline-none focus:ring-2 focus:ring-ring/50 focus:ring-offset-2 focus:ring-offset-background;
 }
 
-/* Animation delays for staggered effects */
-.animation-delay-100 {
-  animation-delay: 100ms;
-}
-
-.animation-delay-200 {
-  animation-delay: 200ms;
-}
-
-.animation-delay-300 {
-  animation-delay: 300ms;
-}
-
-.animation-delay-400 {
-  animation-delay: 400ms;
-}
-
-.animation-delay-500 {
-  animation-delay: 500ms;
-}
-
-.animation-delay-600 {
-  animation-delay: 600ms;
-}
+/* Animation delays */
+.animation-delay-100 { animation-delay: 100ms; }
+.animation-delay-200 { animation-delay: 200ms; }
+.animation-delay-300 { animation-delay: 300ms; }
+.animation-delay-400 { animation-delay: 400ms; }
+.animation-delay-500 { animation-delay: 500ms; }
+.animation-delay-600 { animation-delay: 600ms; }
 
 /* Mobile Dock Animation */
 @keyframes dock-bounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  20% {
-    transform: translateY(-4px);
-  }
-  40% {
-    transform: translateY(0);
-  }
-  60% {
-    transform: translateY(-2px);
-  }
-  80% {
-    transform: translateY(0);
-  }
+  0%, 100% { transform: translateY(0); }
+  20% { transform: translateY(-4px); }
+  40% { transform: translateY(0); }
+  60% { transform: translateY(-2px); }
+  80% { transform: translateY(0); }
 }
-
-.animate-dock-bounce {
-  animation: dock-bounce 0.5s ease-out;
-}
+.animate-dock-bounce { animation: dock-bounce 0.5s ease-out; }
 
 /* Impulse Animation for Map Icon */
 @keyframes pulse-scale {
-  0%, 10%, 100% {
-    transform: scale(1);
-  }
-  5% {
-    transform: scale(1.2);
-  }
+  0%, 10%, 100% { transform: scale(1); }
+  5% { transform: scale(1.2); }
 }
 
 /* Mobile dock safe area padding */
-.pb-dock {
-  padding-bottom: 80px;
-}
+.pb-dock { padding-bottom: 80px; }
 
 /* Transcript button orbiting border */
 .transcript-orbit {
@@ -320,7 +229,6 @@
   border-radius: 8px;
   overflow: hidden;
 }
-
 .transcript-orbit::before {
   content: '';
   position: absolute;
@@ -329,11 +237,10 @@
   padding: 1.5px;
   background: conic-gradient(
     from var(--orbit-angle, 0deg),
-    transparent 0deg,
-    transparent 260deg,
-    rgba(255, 255, 255, 0.7) 300deg,
-    white 320deg,
-    rgba(255, 255, 255, 0.7) 340deg,
+    transparent 0deg, transparent 260deg,
+    hsl(var(--primary) / 0.7) 300deg,
+    hsl(var(--primary)) 320deg,
+    hsl(var(--primary) / 0.7) 340deg,
     transparent 360deg
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -344,24 +251,15 @@
   z-index: 1;
 }
 
-@keyframes orbit-spin {
-  to {
-    --orbit-angle: 360deg;
-  }
-}
-
-@property --orbit-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
+@keyframes orbit-spin { to { --orbit-angle: 360deg; } }
+@property --orbit-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 
 /* Bookmark Save Button */
 .ui-bookmark {
   --icon-size: 20px;
   --icon-secondary-color: hsl(var(--muted-foreground));
   --icon-hover-color: hsl(var(--foreground) / 0.6);
-  --icon-primary-color: hsl(var(--foreground));
+  --icon-primary-color: hsl(var(--primary));
   --icon-circle-border: 1px solid var(--icon-primary-color);
   --icon-circle-size: 35px;
   --icon-anmt-duration: 0.3s;
@@ -370,88 +268,37 @@
   align-items: center;
   justify-content: center;
 }
-
-.ui-bookmark input {
-  appearance: none;
-  display: none;
-}
-
+.ui-bookmark input { appearance: none; display: none; }
 .ui-bookmark .bookmark {
-  width: var(--icon-size);
-  height: auto;
-  fill: var(--icon-secondary-color);
-  cursor: pointer;
-  transition: 0.2s;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  transform-origin: top;
+  width: var(--icon-size); height: auto; fill: var(--icon-secondary-color);
+  cursor: pointer; transition: 0.2s; display: flex; justify-content: center;
+  align-items: center; position: relative; transform-origin: top;
 }
-
-.ui-bookmark .bookmark svg {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
+.ui-bookmark .bookmark svg { width: var(--icon-size); height: var(--icon-size); }
 .bookmark::after {
-  content: "";
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  box-shadow: 0 30px 0 -4px var(--icon-primary-color),
-    30px 0 0 -4px var(--icon-primary-color),
-    0 -30px 0 -4px var(--icon-primary-color),
-    -30px 0 0 -4px var(--icon-primary-color),
-    -22px 22px 0 -4px var(--icon-primary-color),
-    -22px -22px 0 -4px var(--icon-primary-color),
-    22px -22px 0 -4px var(--icon-primary-color),
-    22px 22px 0 -4px var(--icon-primary-color);
-  border-radius: 50%;
-  transform: scale(0);
+  content: ""; position: absolute; width: 10px; height: 10px;
+  box-shadow: 0 30px 0 -4px var(--icon-primary-color), 30px 0 0 -4px var(--icon-primary-color),
+    0 -30px 0 -4px var(--icon-primary-color), -30px 0 0 -4px var(--icon-primary-color),
+    -22px 22px 0 -4px var(--icon-primary-color), -22px -22px 0 -4px var(--icon-primary-color),
+    22px -22px 0 -4px var(--icon-primary-color), 22px 22px 0 -4px var(--icon-primary-color);
+  border-radius: 50%; transform: scale(0);
 }
-
 .bookmark::before {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  border: var(--icon-circle-border);
-  opacity: 0;
+  content: ""; position: absolute; border-radius: 50%;
+  border: var(--icon-circle-border); opacity: 0;
 }
+.ui-bookmark:hover .bookmark { fill: var(--icon-hover-color); }
+.ui-bookmark input:checked + .bookmark::after { animation: bk-circles var(--icon-anmt-duration) cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; animation-delay: var(--icon-anmt-duration); }
+.ui-bookmark input:checked + .bookmark { fill: var(--icon-primary-color); animation: bk-bookmark var(--icon-anmt-duration) forwards; transition-delay: 0.3s; }
+.ui-bookmark input:checked + .bookmark::before { animation: bk-circle var(--icon-anmt-duration) cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; animation-delay: var(--icon-anmt-duration); }
 
-.ui-bookmark:hover .bookmark {
-  fill: var(--icon-hover-color);
-}
+@keyframes bk-bookmark { 50% { transform: scaleY(0.6); } 100% { transform: scaleY(1); } }
+@keyframes bk-circle { from { width: 0; height: 0; opacity: 0; } 90% { width: var(--icon-circle-size); height: var(--icon-circle-size); opacity: 1; } to { opacity: 0; } }
+@keyframes bk-circles { from { transform: scale(0); } 40% { opacity: 1; } to { transform: scale(0.8); opacity: 0; } }
 
-.ui-bookmark input:checked + .bookmark::after {
-  animation: bk-circles var(--icon-anmt-duration) cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  animation-delay: var(--icon-anmt-duration);
-}
-
-.ui-bookmark input:checked + .bookmark {
-  fill: var(--icon-primary-color);
-  animation: bk-bookmark var(--icon-anmt-duration) forwards;
-  transition-delay: 0.3s;
-}
-
-.ui-bookmark input:checked + .bookmark::before {
-  animation: bk-circle var(--icon-anmt-duration) cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  animation-delay: var(--icon-anmt-duration);
-}
-
-@keyframes bk-bookmark {
-  50% { transform: scaleY(0.6); }
-  100% { transform: scaleY(1); }
-}
-
-@keyframes bk-circle {
-  from { width: 0; height: 0; opacity: 0; }
-  90% { width: var(--icon-circle-size); height: var(--icon-circle-size); opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes bk-circles {
-  from { transform: scale(0); }
-  40% { opacity: 1; }
-  to { transform: scale(0.8); opacity: 0; }
+/* Card hover micro-interaction */
+@layer utilities {
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:border-primary/20 hover:-translate-y-0.5;
+  }
 }
