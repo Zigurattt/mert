@@ -31,7 +31,7 @@ const Home = () => {
   return (
     <MeshGradientBackground>
       <PageTour pageKey="homepage" />
-      <div data-tour="homepage-welcome" className="relative min-h-screen pt-12 sm:pt-14 md:pt-16 pb-20 lg:pb-0 space-y-0">
+      <div data-tour="homepage-welcome" className="relative min-h-screen pt-12 sm:pt-14 md:pt-16 pb-20 lg:pb-0">
         {/* Hero Section */}
         <section className="relative">
           <AnimatedHero />
@@ -77,7 +77,7 @@ const Home = () => {
         </section>
 
         {/* Stats Section */}
-        <section className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4 border-y border-border/50">
+        <section className="relative py-8 sm:py-12 md:py-16 px-3 sm:px-4 border-y border-border">
           <div className="container mx-auto">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 md:gap-8 max-w-4xl mx-auto">
               <div className="text-center">
