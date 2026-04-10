@@ -186,7 +186,7 @@ const SearchResults = () => {
                             <span>{lawyer.city}, {lawyer.district}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Star className="w-4 h-4 text-neutral-400" />
+                            <Star className="w-4 h-4 text-warning" />
                             <span>{lawyer.rating} ({lawyer.reviewCount} değerlendirme)</span>
                           </div>
                           <div className="flex items-center gap-2">
