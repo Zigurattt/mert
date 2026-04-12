@@ -14,11 +14,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { ClientSidebar } from "@/components/ClientSidebar";
-import { DashboardTour } from "@/components/DashboardTour";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS, MOCK_BALANCE, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
-import { DemoNotice } from "@/components/DemoNotice";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
 
@@ -571,18 +569,17 @@ const ClientDashboardInner = () => {
 
   return (
     <MeshGradientBackground className="min-h-screen">
-      <DashboardTour userType="client" />
       <div className="min-h-screen bg-transparent flex flex-col pt-16 sm:pt-20">
         <Header />
         <div className="flex min-h-screen w-full">
-          <div data-tour="client-sidebar"><ClientSidebar /></div>
+          <div><ClientSidebar /></div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-3 sm:px-5 md:px-7 py-4 sm:py-6 flex-1 max-w-6xl pb-24 lg:pb-10">
 
               {/* Top bar */}
               <div className="flex items-center justify-between mb-5 gap-3">
                 <div>
-                  <h1 className="text-lg sm:text-2xl font-bold text-foreground leading-tight" data-tour="client-welcome">
+                  <h1 className="text-lg sm:text-2xl font-bold text-foreground leading-tight">
                     {greeting}, {displayClientName} 👋
                   </h1>
                   <p className="text-xs text-muted-foreground mt-0.5">Bugün ne yapmam gerekiyor?</p>
@@ -595,10 +592,8 @@ const ClientDashboardInner = () => {
                 </button>
               </div>
 
-              <DemoNotice />
-
               {/* KPI row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-5" data-tour="client-stats">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-5">
                 {[
                   { icon: Scale,         label: "Aktif Dava",   value: displayCases.filter((c: any) => c.status !== "completed" && c.status !== "cancelled").length, color: "text-primary",                           bg: "bg-primary/10",      path: "/musvekkil-davalarim" },
                   { icon: Calendar,      label: "Randevu",      value: displayAppointments.length,                                                                                                                        color: "text-blue-600 dark:text-blue-400",  bg: "bg-blue-500/10",  path: "/musvekkil-randevular" },
