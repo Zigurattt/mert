@@ -325,7 +325,7 @@ const LawyerDashboardInner = () => {
       <div className="min-h-screen bg-transparent flex flex-col pt-20">
         <Header />
         <div className="flex min-h-screen w-full">
-          <div data-tour="lawyer-sidebar">
+          <div>
             <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
@@ -366,7 +366,7 @@ const LawyerDashboardInner = () => {
           };
           const meta = tabMeta[activeTab] ?? { title: "Avukat Paneli", description: "Panelinizdeki içerikleri yönetin" };
           return (
-            <div className="mb-4 md:mb-6 text-center md:text-left" data-tour="lawyer-welcome">
+            <div className="mb-4 md:mb-6 text-center md:text-left">
               <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">
                 {meta.title}
               </h1>
@@ -391,7 +391,7 @@ const LawyerDashboardInner = () => {
         {/* Tab Content */}
         <div>
           {activeTab === "overview" && (
-            <div className="mt-3 md:mt-6" data-tour="lawyer-stats">
+            <div className="mt-3 md:mt-6">
               <LawyerDashboardOverview
                 lawyerData={lawyerData}
                 displayStats={displayStats}
