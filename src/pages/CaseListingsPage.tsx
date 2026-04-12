@@ -295,17 +295,6 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Müvekkillerin oluşturduğu dava ilanlarını inceleyin ve uzmanlık alanınıza uygun davalara başvurun
               </p>
-              <button
-                onClick={toggleTestMode}
-                className={`mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-                  isTestMode
-                    ? "bg-primary/10 text-primary border-primary/30"
-                    : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-                {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
-              </button>
             </div>
           )}
 
