@@ -394,6 +394,27 @@ const ClientDashboardInner = () => {
   const { isTestMode, toggleTestMode } = useTestMode();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const mfaStatus = useMFAStatus(user);
+  const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
+
+  // Handler: intercept demo toggle-off → require MFA first
+  const handleDemoToggle = () => {
+    if (isTestMode) {
+      if (mfaStatus.state === "verified") {
+        toggleTestMode();
+      } else {
+        setShowMFAForDemoExit(true);
+      }
+    } else {
+      toggleTestMode();
+    }
+  };
+
+  const handleMFADemoExitSuccess = () => {
+    setShowMFAForDemoExit(false);
+    mfaStatus.refresh();
+    toggleTestMode();
+  };
 
   // ── DB state ──
   const [appointments, setAppointments] = useState<any[]>([]);
