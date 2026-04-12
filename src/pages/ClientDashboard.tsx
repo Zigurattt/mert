@@ -17,6 +17,8 @@ import { ClientSidebar } from "@/components/ClientSidebar";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS, MOCK_BALANCE, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
+import { MFASetupModal } from "@/components/MFASetupModal";
+import { useMFAStatus } from "@/hooks/useMFAStatus";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
 
