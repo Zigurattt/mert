@@ -602,35 +602,32 @@ const LawyerServicesManager: React.FC = () => {
                   Uzmanlık Alanı Ekle
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 gap-0">
+                <DialogHeader className="pb-3 mb-3 border-b">
+                  <DialogTitle className="flex items-center gap-2 text-lg">
                     <Calculator className="w-5 h-5" />
-                    Yeni Uzmanlık Alanı Ekle
+                    Yeni Uzmanlık Alanı
                   </DialogTitle>
-                  <DialogDescription>
-                    Uzmanlık alanı seçin ve her alt hizmet için 2026 AAÜT uyumlu fiyatınızı belirleyin.
+                  <DialogDescription className="text-xs sm:text-sm">
+                    Uzmanlık alanı seçin ve AAÜT uyumlu fiyat belirleyin.
                   </DialogDescription>
                 </DialogHeader>
                 
-                <div className="space-y-4">
-                  {/* Legal Disclaimer */}
-                  <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
-                    <div className="flex items-start gap-2">
-                      <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                      <p className="text-xs text-amber-800 dark:text-amber-200">{LEGAL_DISCLAIMER}</p>
-                    </div>
+                <div className="space-y-3">
+                  {/* Legal Disclaimer - Compact */}
+                  <div className="p-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
+                    <p className="text-[11px] sm:text-xs text-amber-800 dark:text-amber-200 leading-tight">{LEGAL_DISCLAIMER}</p>
                   </div>
 
-                  <div>
-                    <Label htmlFor="specialization">Uzmanlık Alanı</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="specialization" className="text-sm">Uzmanlık Alanı</Label>
                     <Select value={selectedSpecialization} onValueChange={handleSpecializationChange}>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-9 text-sm">
                         <SelectValue placeholder="Uzmanlık alanı seçin" />
                       </SelectTrigger>
                       <SelectContent>
                         {availableSpecializations.map((spec) => (
-                          <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                          <SelectItem key={spec} value={spec} className="text-sm">{spec}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
