@@ -621,9 +621,9 @@ const LawyerServicesManager: React.FC = () => {
                   )}
 
                   {selectedSpecialization && subServicePrices.length > 0 && (
-                    <div className="space-y-3">
-                      <Label>Alt Hizmetler ve Fiyatlar (2026 AAÜT)</Label>
-                      <div className="border rounded-lg p-4 space-y-3 max-h-[300px] overflow-y-auto">
+                    <div className="space-y-2">
+                      <Label className="text-xs">Alt Hizmetler ve Fiyatlar</Label>
+                      <div className="border rounded-lg p-2 space-y-1.5 max-h-[250px] overflow-y-auto">
                         {subServicePrices.map((subService, index) => {
                           const isConsultationService = selectedSpecialization === 'Hukuki Danışmanlık';
                           const priceLabel = isConsultationService ? 'İlk Saat:' : 'Hizmet Bedeli:';
