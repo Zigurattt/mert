@@ -37,7 +37,6 @@ import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import CaseApplicationModal from "@/components/CaseApplicationModal";
-import { PageTour } from "@/components/PageTour";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { generateDemoCaseListings, generateDemoCaseListingAppliedIds } from "@/utils/demoDataGenerator";
 
@@ -285,8 +284,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
 
   const mainContent = (
     <>
-      {!embedded && <PageTour pageKey="caseListings" />}
-      <div data-tour="case-listings-welcome" className={embedded ? "flex flex-col" : "min-h-screen flex flex-col"}>
+      <div className={embedded ? "flex flex-col" : "min-h-screen flex flex-col"}>
         {!embedded && <Header />}
 
         <main className={`flex-1 container mx-auto px-4 ${embedded ? "py-2" : "pt-20 pb-8"}`}>
