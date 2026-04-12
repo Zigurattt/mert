@@ -607,7 +607,7 @@ const ClientDashboardInner = () => {
                   </h1>
                   <p className="text-xs text-muted-foreground mt-0.5">Bugün ne yapmam gerekiyor?</p>
                 </div>
-                <button onClick={toggleTestMode}
+                <button onClick={handleDemoToggle}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all flex-shrink-0
                     ${isTestMode ? "bg-primary/10 text-primary border-primary/30" : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
