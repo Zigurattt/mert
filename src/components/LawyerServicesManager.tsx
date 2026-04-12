@@ -538,68 +538,28 @@ const LawyerServicesManager: React.FC = () => {
   return (
     <TooltipProvider>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Scale className="w-5 h-5" />
-              Hizmetlerim
-            </CardTitle>
-            <CardDescription>
-              2026 AAÜT uyumlu hizmetlerinizi yönetin. En fazla {MAX_LAWYER_SPECIALIZATIONS} uzmanlık alanı ekleyebilirsiniz.
-            </CardDescription>
-          </div>
-          
-          {!lawyerProfileComplete && (
-            <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
-              <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
-              <div className="text-sm">
-                <p className="text-destructive font-medium">Profil Eksik</p>
-                <p className="text-muted-foreground">
-                  Hizmet eklemek için önce{' '}
-                  <Link to="/profil-ayarlari" className="text-primary underline hover:no-underline">
-                    profil bilgilerinizi
-                  </Link>{' '}
-                  tamamlayın: {missingFields.join(', ')}
-                </p>
-              </div>
-            </div>
-          )}
-          
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground whitespace-nowrap">Hizmet Türü:</span>
-              <ToggleGroup 
-                type="single" 
-                value={consultationType} 
-                onValueChange={handleConsultationTypeChange}
-                disabled={savingConsultationType}
-                className="bg-muted rounded-lg p-1"
-              >
-                <ToggleGroupItem value="online" aria-label="Online" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm">
-                  <Video className="w-4 h-4 mr-1" />
-                  Online
-                </ToggleGroupItem>
-                <ToggleGroupItem value="yüz yüze" aria-label="Yüz Yüze" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm">
-                  <Building2 className="w-4 h-4 mr-1" />
-                  Yüz Yüze
-                </ToggleGroupItem>
-                <ToggleGroupItem value="her ikisi" aria-label="Her İkisi" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm">
-                  <Monitor className="w-4 h-4 mr-1" />
-                  Her İkisi
-                </ToggleGroupItem>
-              </ToggleGroup>
-              {savingConsultationType && <Loader2 className="w-4 h-4 animate-spin" />}
+        <CardHeader className="flex flex-col gap-3 p-4 sm:p-6">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Scale className="w-4 h-4" />
+                Hizmetlerim
+              </CardTitle>
+              <CardDescription className="text-xs mt-0.5">
+                AAÜT uyumlu hizmetlerinizi yönetin. Maks. {MAX_LAWYER_SPECIALIZATIONS} alan.
+              </CardDescription>
             </div>
             
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button 
                   onClick={handleAddSpecialization} 
-                  className="bg-primary hover:bg-primary/90"
+                  className="bg-primary hover:bg-primary/90 h-8 text-xs sm:text-sm"
+                  size="sm"
                   disabled={uniqueSpecializations.length >= MAX_LAWYER_SPECIALIZATIONS}
                 >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Uzmanlık Alanı Ekle
+                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  Alan Ekle
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 gap-0">
@@ -661,9 +621,9 @@ const LawyerServicesManager: React.FC = () => {
                   )}
 
                   {selectedSpecialization && subServicePrices.length > 0 && (
-                    <div className="space-y-3">
-                      <Label>Alt Hizmetler ve Fiyatlar (2026 AAÜT)</Label>
-                      <div className="border rounded-lg p-4 space-y-3 max-h-[300px] overflow-y-auto">
+                    <div className="space-y-2">
+                      <Label className="text-xs">Alt Hizmetler ve Fiyatlar</Label>
+                      <div className="border rounded-lg p-2 space-y-1.5 max-h-[250px] overflow-y-auto">
                         {subServicePrices.map((subService, index) => {
                           const isConsultationService = selectedSpecialization === 'Hukuki Danışmanlık';
                           const priceLabel = isConsultationService ? 'İlk Saat:' : 'Hizmet Bedeli:';
@@ -677,86 +637,68 @@ const LawyerServicesManager: React.FC = () => {
                           return (
                             <div 
                               key={subService.id} 
-                              className={`p-4 rounded-lg border transition-colors ${
+                              className={`p-2 rounded-lg border transition-colors ${
                                 subService.enabled 
                                   ? 'bg-primary/5 border-primary/20' 
                                   : 'bg-muted/30 border-muted opacity-60'
                               }`}
                             >
-                              <div className="flex items-start justify-between gap-4">
-                                <div className="flex items-start gap-3 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-start gap-2 flex-1 min-w-0">
                                   <Checkbox
                                     id={`sub-${index}`}
                                     checked={subService.enabled}
                                     onCheckedChange={(checked) => handleSubServiceToggle(index, checked as boolean)}
-                                    className="mt-1"
+                                    className="mt-0.5 h-4 w-4"
                                   />
-                                  <div className="flex-1">
+                                  <div className="flex-1 min-w-0">
                                     <label 
                                       htmlFor={`sub-${index}`}
-                                      className={`text-sm font-medium cursor-pointer ${!subService.enabled && 'line-through text-muted-foreground'}`}
+                                      className={`text-xs font-medium cursor-pointer block truncate ${!subService.enabled && 'line-through text-muted-foreground'}`}
                                     >
                                       {subService.name}
                                     </label>
-                                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                      <Badge variant="outline" className="text-xs">
+                                    <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                                      <Badge variant="outline" className="text-[10px] h-4 px-1">
                                         {getFeeTypeLabel(subService.feeType)}
                                       </Badge>
-                                      <span className="text-xs text-muted-foreground">
-                                        AAÜT Min: {subService.baseFee.toLocaleString('tr-TR')} TL
+                                      <span className="text-[10px] text-muted-foreground">
+                                        Min: {subService.baseFee.toLocaleString('tr-TR')}₺
                                       </span>
-                                      {subService.baseAdditionalHourFee && (
-                                        <span className="text-xs text-muted-foreground">
-                                          (Ek saat min: {subService.baseAdditionalHourFee.toLocaleString('tr-TR')} TL)
-                                        </span>
-                                      )}
                                     </div>
                                   </div>
                                 </div>
-                                <div className="flex flex-col gap-2 items-end">
-                                  {/* Hizmet bedeli */}
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-xs text-muted-foreground whitespace-nowrap">{priceLabel}</span>
+                                <div className="flex flex-col gap-1 items-end shrink-0">
+                                  <div className="flex items-center gap-1">
+                                    <span className="text-[10px] text-muted-foreground whitespace-nowrap">{priceLabel}</span>
                                     <Input
                                       type="number"
                                       value={subService.price}
                                       onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
                                       min={subService.baseFee}
-                                      className="w-28 text-right h-8"
+                                      className="w-20 text-right h-7 text-xs px-1"
                                       disabled={!subService.enabled}
                                     />
-                                    <span className="text-sm text-muted-foreground">TL</span>
+                                    <span className="text-[10px] text-muted-foreground">₺</span>
                                   </div>
-                                  {/* Ek saat ücreti - sadece danışmanlık hizmetleri için */}
                                   {subService.baseAdditionalHourFee !== null && (
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-xs text-muted-foreground whitespace-nowrap">Ek Saat:</span>
+                                    <div className="flex items-center gap-1">
+                                      <span className="text-[10px] text-muted-foreground whitespace-nowrap">Ek Saat:</span>
                                       <Input
                                         type="number"
                                         value={subService.additionalHourPrice || 0}
                                         onChange={(e) => handleAdditionalHourPriceChange(index, Number(e.target.value))}
                                         min={subService.baseAdditionalHourFee}
-                                        className="w-28 text-right h-8"
+                                        className="w-20 text-right h-7 text-xs px-1"
                                         disabled={!subService.enabled}
                                       />
-                                      <span className="text-sm text-muted-foreground">TL</span>
+                                      <span className="text-[10px] text-muted-foreground">₺</span>
                                     </div>
                                   )}
-                                  {/* Seçilen yüzdeliklerle hesaplanmış maksimum bedel - sadece Hukuki Danışmanlık dışındaki hizmetler için */}
                                   {!isConsultationService && subService.enabled && totalPercent > 0 && (
-                                    <div className="flex items-center gap-2 mt-1 pt-1 border-t border-dashed">
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <div className="flex items-center gap-1 cursor-help">
-                                            <span className="text-xs text-primary font-medium whitespace-nowrap">Maks. Bedel (+%{totalPercent}):</span>
-                                            <Info className="h-3 w-3 text-primary" />
-                                          </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent className="max-w-xs">
-                                          <p>Müvekkil tüm faktörleri ve soruları seçtiğinde uygulanacak maksimum hizmet bedelidir.</p>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                      <span className="text-sm font-bold text-primary">{calculatedMaxPrice.toLocaleString('tr-TR')} TL</span>
+                                    <div className="flex items-center gap-1 pt-0.5 border-t border-dashed">
+                                      <span className="text-[10px] text-primary font-medium">Max +%{totalPercent}:</span>
+                                      <span className="text-xs font-bold text-primary">{calculatedMaxPrice.toLocaleString('tr-TR')}₺</span>
                                     </div>
                                   )}
                                 </div>
@@ -765,8 +707,8 @@ const LawyerServicesManager: React.FC = () => {
                           );
                         })}
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        {subServicePrices.filter(s => s.enabled).length} / {subServicePrices.length} hizmet seçili
+                      <p className="text-[10px] text-muted-foreground">
+                        {subServicePrices.filter(s => s.enabled).length}/{subServicePrices.length} seçili
                       </p>
                       
                       {/* Fiyatı Etkileyen Faktörler - Sadece Hukuki Danışmanlık dışındaki alanlar için */}
@@ -946,6 +888,44 @@ const LawyerServicesManager: React.FC = () => {
               </DialogContent>
             </Dialog>
           </div>
+
+          {/* Hizmet Türü - Moved here, separate row */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">Hizmet Türü:</span>
+            <ToggleGroup 
+              type="single" 
+              value={consultationType} 
+              onValueChange={handleConsultationTypeChange}
+              disabled={savingConsultationType}
+              className="bg-muted rounded-md p-0.5"
+            >
+              <ToggleGroupItem value="online" aria-label="Online" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-2 py-1 text-xs h-7">
+                <Video className="w-3 h-3 mr-1" />
+                Online
+              </ToggleGroupItem>
+              <ToggleGroupItem value="yüz yüze" aria-label="Yüz Yüze" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-2 py-1 text-xs h-7">
+                <Building2 className="w-3 h-3 mr-1" />
+                Yüz Yüze
+              </ToggleGroupItem>
+              <ToggleGroupItem value="her ikisi" aria-label="Her İkisi" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-2 py-1 text-xs h-7">
+                <Monitor className="w-3 h-3 mr-1" />
+                Her İkisi
+              </ToggleGroupItem>
+            </ToggleGroup>
+            {savingConsultationType && <Loader2 className="w-3 h-3 animate-spin" />}
+          </div>
+
+          {!lawyerProfileComplete && (
+            <div className="flex items-center gap-2 p-2 bg-destructive/10 border border-destructive/20 rounded-lg">
+              <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
+              <div className="text-xs">
+                <p className="text-destructive font-medium">Profil Eksik</p>
+                <p className="text-muted-foreground">
+                  <Link to="/profil-ayarlari" className="text-primary underline">Profil bilgilerinizi</Link> tamamlayın: {missingFields.join(', ')}
+                </p>
+              </div>
+            </div>
+          )}
         </CardHeader>
         
         <CardContent>
