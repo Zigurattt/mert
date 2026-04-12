@@ -875,9 +875,9 @@ const LawyerServicesManager: React.FC = () => {
                                   const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
                                   
                                   return (
-                                    <div key={question.id} className="flex items-center justify-between gap-3 p-2 rounded border bg-card mb-1">
+                                    <div key={question.id} className="flex items-center justify-between gap-2 p-1.5 rounded border bg-card mb-1">
                                       <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-medium truncate">{question.question}</p>
+                                        <p className="text-[11px] font-medium truncate">{question.question}</p>
                                       </div>
                                       <Select
                                         value={currentPercent.toString()}
@@ -892,7 +892,7 @@ const LawyerServicesManager: React.FC = () => {
                                           setSubServicePrices(newPrices);
                                         }}
                                       >
-                                        <SelectTrigger className="w-20 h-7 text-xs">
+                                        <SelectTrigger className="w-[60px] h-6 text-xs px-1">
                                           <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
