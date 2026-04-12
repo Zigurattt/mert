@@ -88,6 +88,7 @@ const LawyerDashboardInner = () => {
   const [lawyerData, setLawyerData] = useState<any>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [mfaSetupDone, setMfaSetupDone] = useState(false);
+  const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
   const [dashboardStats, setDashboardStats] = useState({
     totalAppointments: 0,
     completedAppointments: 0,
@@ -227,6 +228,26 @@ const LawyerDashboardInner = () => {
     platformFee: 1275,
     netEarnings: 7225,
   } : dashboardStats;
+
+  // Handler: intercept demo toggle-off → require MFA first
+  const handleDemoToggle = () => {
+    if (isTestMode) {
+      // Trying to exit demo mode → check MFA
+      if (mfaStatus.state === "verified") {
+        toggleTestMode(); // MFA already done, allow exit
+      } else {
+        setShowMFAForDemoExit(true); // Show MFA prompt
+      }
+    } else {
+      toggleTestMode(); // Turning demo ON is always allowed
+    }
+  };
+
+  const handleMFADemoExitSuccess = () => {
+    setShowMFAForDemoExit(false);
+    mfaStatus.refresh();
+    toggleTestMode(); // Now exit demo mode
+  };
 
   if (!loading && !user) {
     return <Navigate to="/giris-yap" replace />;
@@ -374,7 +395,7 @@ const LawyerDashboardInner = () => {
                 {meta.description}
               </p>
               <button
-                onClick={toggleTestMode}
+                onClick={handleDemoToggle}
                 className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
                   isTestMode
                     ? "bg-primary/10 text-primary border-primary/30"
@@ -648,6 +669,26 @@ const LawyerDashboardInner = () => {
         </div>
         <Footer />
       </div>
+
+      {/* MFA prompt when trying to exit demo mode */}
+      {showMFAForDemoExit && mfaStatus.state === "not_enrolled" && (
+        <MFASetupModal
+          open={true}
+          mandatory={false}
+          userType="lawyer"
+          onClose={() => setShowMFAForDemoExit(false)}
+          onSuccess={handleMFADemoExitSuccess}
+        />
+      )}
+      {showMFAForDemoExit && mfaStatus.state === "needs_challenge" && mfaStatus.factorId && (
+        <MFAVerificationGate
+          factorId={mfaStatus.factorId}
+          userEmail={user?.email}
+          userType="lawyer"
+          onSuccess={handleMFADemoExitSuccess}
+          onSignOut={() => setShowMFAForDemoExit(false)}
+        />
+      )}
     </MeshGradientBackground>
   );
 };

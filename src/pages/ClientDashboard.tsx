@@ -17,6 +17,8 @@ import { ClientSidebar } from "@/components/ClientSidebar";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS, MOCK_BALANCE, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
+import { MFASetupModal } from "@/components/MFASetupModal";
+import { useMFAStatus } from "@/hooks/useMFAStatus";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
 
@@ -392,6 +394,27 @@ const ClientDashboardInner = () => {
   const { isTestMode, toggleTestMode } = useTestMode();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const mfaStatus = useMFAStatus(user);
+  const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
+
+  // Handler: intercept demo toggle-off → require MFA first
+  const handleDemoToggle = () => {
+    if (isTestMode) {
+      if (mfaStatus.state === "verified") {
+        toggleTestMode();
+      } else {
+        setShowMFAForDemoExit(true);
+      }
+    } else {
+      toggleTestMode();
+    }
+  };
+
+  const handleMFADemoExitSuccess = () => {
+    setShowMFAForDemoExit(false);
+    mfaStatus.refresh();
+    toggleTestMode();
+  };
 
   // ── DB state ──
   const [appointments, setAppointments] = useState<any[]>([]);
@@ -584,7 +607,7 @@ const ClientDashboardInner = () => {
                   </h1>
                   <p className="text-xs text-muted-foreground mt-0.5">Bugün ne yapmam gerekiyor?</p>
                 </div>
-                <button onClick={toggleTestMode}
+                <button onClick={handleDemoToggle}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all flex-shrink-0
                     ${isTestMode ? "bg-primary/10 text-primary border-primary/30" : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
@@ -661,6 +684,17 @@ const ClientDashboardInner = () => {
         </div>
         <Footer />
       </div>
+
+      {/* MFA prompt when trying to exit demo mode */}
+      {showMFAForDemoExit && mfaStatus.state === "not_enrolled" && (
+        <MFASetupModal
+          open={true}
+          mandatory={false}
+          userType="client"
+          onClose={() => setShowMFAForDemoExit(false)}
+          onSuccess={handleMFADemoExitSuccess}
+        />
+      )}
     </MeshGradientBackground>
   );
 };

@@ -218,18 +218,7 @@ const MyCaseListings = () => {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <button
-                onClick={toggleTestMode}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-                  isTestMode
-                    ? "bg-primary/10 text-primary border-primary/30"
-                    : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-                {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
-              </button>
-              <Button data-tour="my-cases-new-btn" onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
+              <Button onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
                 <PlusCircle className="w-4 h-4" />
                 Yeni İlan Oluştur
               </Button>
