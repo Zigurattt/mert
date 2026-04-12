@@ -395,7 +395,7 @@ const LawyerDashboardInner = () => {
                 {meta.description}
               </p>
               <button
-                onClick={toggleTestMode}
+                onClick={handleDemoToggle}
                 className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
                   isTestMode
                     ? "bg-primary/10 text-primary border-primary/30"
