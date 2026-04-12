@@ -238,9 +238,9 @@ const CookiePanel = () => {
             type="button"
             onClick={() => closeWithExit("reject")}
             className={cn(
-              "px-3 py-1.5 rounded-md text-xs cursor-pointer",
-              "border border-border bg-background text-foreground",
-              "hover:bg-accent transition-colors"
+              "px-3 py-1.5 rounded-md text-xs cursor-pointer font-medium",
+              "bg-secondary text-secondary-foreground",
+              "hover:bg-secondary/80 transition-colors"
             )}
           >
             Tümünü Reddet
@@ -250,8 +250,8 @@ const CookiePanel = () => {
             type="button"
             onClick={() => closeWithExit("accept")}
             className={cn(
-              "px-3 py-1.5 rounded-md text-xs cursor-pointer",
-              "border border-primary bg-primary text-primary-foreground",
+              "px-3 py-1.5 rounded-md text-xs cursor-pointer font-medium",
+              "bg-primary text-primary-foreground",
               "hover:bg-primary/90 transition-colors"
             )}
           >
