@@ -637,86 +637,68 @@ const LawyerServicesManager: React.FC = () => {
                           return (
                             <div 
                               key={subService.id} 
-                              className={`p-4 rounded-lg border transition-colors ${
+                              className={`p-2 rounded-lg border transition-colors ${
                                 subService.enabled 
                                   ? 'bg-primary/5 border-primary/20' 
                                   : 'bg-muted/30 border-muted opacity-60'
                               }`}
                             >
-                              <div className="flex items-start justify-between gap-4">
-                                <div className="flex items-start gap-3 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-start gap-2 flex-1 min-w-0">
                                   <Checkbox
                                     id={`sub-${index}`}
                                     checked={subService.enabled}
                                     onCheckedChange={(checked) => handleSubServiceToggle(index, checked as boolean)}
-                                    className="mt-1"
+                                    className="mt-0.5 h-4 w-4"
                                   />
-                                  <div className="flex-1">
+                                  <div className="flex-1 min-w-0">
                                     <label 
                                       htmlFor={`sub-${index}`}
-                                      className={`text-sm font-medium cursor-pointer ${!subService.enabled && 'line-through text-muted-foreground'}`}
+                                      className={`text-xs font-medium cursor-pointer block truncate ${!subService.enabled && 'line-through text-muted-foreground'}`}
                                     >
                                       {subService.name}
                                     </label>
-                                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                      <Badge variant="outline" className="text-xs">
+                                    <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                                      <Badge variant="outline" className="text-[10px] h-4 px-1">
                                         {getFeeTypeLabel(subService.feeType)}
                                       </Badge>
-                                      <span className="text-xs text-muted-foreground">
-                                        AAÜT Min: {subService.baseFee.toLocaleString('tr-TR')} TL
+                                      <span className="text-[10px] text-muted-foreground">
+                                        Min: {subService.baseFee.toLocaleString('tr-TR')}₺
                                       </span>
-                                      {subService.baseAdditionalHourFee && (
-                                        <span className="text-xs text-muted-foreground">
-                                          (Ek saat min: {subService.baseAdditionalHourFee.toLocaleString('tr-TR')} TL)
-                                        </span>
-                                      )}
                                     </div>
                                   </div>
                                 </div>
-                                <div className="flex flex-col gap-2 items-end">
-                                  {/* Hizmet bedeli */}
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-xs text-muted-foreground whitespace-nowrap">{priceLabel}</span>
+                                <div className="flex flex-col gap-1 items-end shrink-0">
+                                  <div className="flex items-center gap-1">
+                                    <span className="text-[10px] text-muted-foreground whitespace-nowrap">{priceLabel}</span>
                                     <Input
                                       type="number"
                                       value={subService.price}
                                       onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
                                       min={subService.baseFee}
-                                      className="w-28 text-right h-8"
+                                      className="w-20 text-right h-7 text-xs px-1"
                                       disabled={!subService.enabled}
                                     />
-                                    <span className="text-sm text-muted-foreground">TL</span>
+                                    <span className="text-[10px] text-muted-foreground">₺</span>
                                   </div>
-                                  {/* Ek saat ücreti - sadece danışmanlık hizmetleri için */}
                                   {subService.baseAdditionalHourFee !== null && (
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-xs text-muted-foreground whitespace-nowrap">Ek Saat:</span>
+                                    <div className="flex items-center gap-1">
+                                      <span className="text-[10px] text-muted-foreground whitespace-nowrap">Ek Saat:</span>
                                       <Input
                                         type="number"
                                         value={subService.additionalHourPrice || 0}
                                         onChange={(e) => handleAdditionalHourPriceChange(index, Number(e.target.value))}
                                         min={subService.baseAdditionalHourFee}
-                                        className="w-28 text-right h-8"
+                                        className="w-20 text-right h-7 text-xs px-1"
                                         disabled={!subService.enabled}
                                       />
-                                      <span className="text-sm text-muted-foreground">TL</span>
+                                      <span className="text-[10px] text-muted-foreground">₺</span>
                                     </div>
                                   )}
-                                  {/* Seçilen yüzdeliklerle hesaplanmış maksimum bedel - sadece Hukuki Danışmanlık dışındaki hizmetler için */}
                                   {!isConsultationService && subService.enabled && totalPercent > 0 && (
-                                    <div className="flex items-center gap-2 mt-1 pt-1 border-t border-dashed">
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <div className="flex items-center gap-1 cursor-help">
-                                            <span className="text-xs text-primary font-medium whitespace-nowrap">Maks. Bedel (+%{totalPercent}):</span>
-                                            <Info className="h-3 w-3 text-primary" />
-                                          </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent className="max-w-xs">
-                                          <p>Müvekkil tüm faktörleri ve soruları seçtiğinde uygulanacak maksimum hizmet bedelidir.</p>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                      <span className="text-sm font-bold text-primary">{calculatedMaxPrice.toLocaleString('tr-TR')} TL</span>
+                                    <div className="flex items-center gap-1 pt-0.5 border-t border-dashed">
+                                      <span className="text-[10px] text-primary font-medium">Max +%{totalPercent}:</span>
+                                      <span className="text-xs font-bold text-primary">{calculatedMaxPrice.toLocaleString('tr-TR')}₺</span>
                                     </div>
                                   )}
                                 </div>
@@ -725,8 +707,8 @@ const LawyerServicesManager: React.FC = () => {
                           );
                         })}
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        {subServicePrices.filter(s => s.enabled).length} / {subServicePrices.length} hizmet seçili
+                      <p className="text-[10px] text-muted-foreground">
+                        {subServicePrices.filter(s => s.enabled).length}/{subServicePrices.length} seçili
                       </p>
                       
                       {/* Fiyatı Etkileyen Faktörler - Sadece Hukuki Danışmanlık dışındaki alanlar için */}
