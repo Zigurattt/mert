@@ -193,20 +193,20 @@ export const LawyerWorkModeAddress = ({
           Müvekkillerin sizinle nasıl görüşebileceğini belirleyin
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4 p-4 sm:p-6">
         {/* Work Mode Selection */}
-        <div className="space-y-3">
-          <Label className="text-base font-medium">Çalışma Şekli <span className="text-primary">*</span></Label>
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">Hizmet Türü <span className="text-primary">*</span></Label>
           <RadioGroup
             value={data.workMode}
             onValueChange={(value) => handleChange('workMode', value as WorkMode)}
-            className="grid grid-cols-1 md:grid-cols-3 gap-4"
+            className="grid grid-cols-3 gap-2"
           >
             {WORK_MODE_OPTIONS.map((option) => (
               <label
                 key={option.value}
                 className={`
-                  relative flex flex-col items-center p-4 rounded-lg border-2 cursor-pointer
+                  relative flex flex-col items-center p-2 sm:p-3 rounded-lg border-2 cursor-pointer
                   transition-all duration-200 hover:border-primary/50
                   ${data.workMode === option.value 
                     ? 'border-primary bg-primary/5' 
@@ -214,9 +214,9 @@ export const LawyerWorkModeAddress = ({
                 `}
               >
                 <RadioGroupItem value={option.value} className="sr-only" />
-                <option.icon className={`w-8 h-8 mb-2 ${data.workMode === option.value ? 'text-primary' : 'text-muted-foreground'}`} />
-                <span className="font-medium text-sm text-center">{option.label}</span>
-                <span className="text-xs text-muted-foreground text-center mt-1">{option.description}</span>
+                <option.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-1 ${data.workMode === option.value ? 'text-primary' : 'text-muted-foreground'}`} />
+                <span className="font-medium text-xs sm:text-sm text-center">{option.label}</span>
+                <span className="text-[10px] sm:text-xs text-muted-foreground text-center mt-0.5 hidden sm:block">{option.description}</span>
               </label>
             ))}
           </RadioGroup>

@@ -602,51 +602,48 @@ const LawyerServicesManager: React.FC = () => {
                   Uzmanlık Alanı Ekle
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 gap-0">
+                <DialogHeader className="pb-3 mb-3 border-b">
+                  <DialogTitle className="flex items-center gap-2 text-lg">
                     <Calculator className="w-5 h-5" />
-                    Yeni Uzmanlık Alanı Ekle
+                    Yeni Uzmanlık Alanı
                   </DialogTitle>
-                  <DialogDescription>
-                    Uzmanlık alanı seçin ve her alt hizmet için 2026 AAÜT uyumlu fiyatınızı belirleyin.
+                  <DialogDescription className="text-xs sm:text-sm">
+                    Uzmanlık alanı seçin ve AAÜT uyumlu fiyat belirleyin.
                   </DialogDescription>
                 </DialogHeader>
                 
-                <div className="space-y-4">
-                  {/* Legal Disclaimer */}
-                  <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
-                    <div className="flex items-start gap-2">
-                      <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                      <p className="text-xs text-amber-800 dark:text-amber-200">{LEGAL_DISCLAIMER}</p>
-                    </div>
+                <div className="space-y-3">
+                  {/* Legal Disclaimer - Compact */}
+                  <div className="p-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
+                    <p className="text-[11px] sm:text-xs text-amber-800 dark:text-amber-200 leading-tight">{LEGAL_DISCLAIMER}</p>
                   </div>
 
-                  <div>
-                    <Label htmlFor="specialization">Uzmanlık Alanı</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="specialization" className="text-sm">Uzmanlık Alanı</Label>
                     <Select value={selectedSpecialization} onValueChange={handleSpecializationChange}>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-9 text-sm">
                         <SelectValue placeholder="Uzmanlık alanı seçin" />
                       </SelectTrigger>
                       <SelectContent>
                         {availableSpecializations.map((spec) => (
-                          <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                          <SelectItem key={spec} value={spec} className="text-sm">{spec}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
 
                   {selectedSpecialization === 'Hukuki Danışmanlık' && (
-                    <div className="space-y-3">
-                      <div>
-                        <Label htmlFor="duration">Danışmanlık Süresi</Label>
+                    <div className="space-y-2">
+                      <div className="space-y-1">
+                        <Label htmlFor="duration" className="text-sm">Danışmanlık Süresi</Label>
                         <Select value={consultationDuration.toString()} onValueChange={(value) => setConsultationDuration(Number(value))}>
-                          <SelectTrigger>
+                          <SelectTrigger className="h-9 text-sm">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
                             {CONSULTATION_DURATIONS.map((duration) => (
-                              <SelectItem key={duration.value} value={duration.value.toString()}>
+                              <SelectItem key={duration.value} value={duration.value.toString()} className="text-sm">
                                 {duration.label}
                               </SelectItem>
                             ))}
@@ -654,16 +651,11 @@ const LawyerServicesManager: React.FC = () => {
                         </Select>
                       </div>
                       
-                      {/* Süre bazlı minimum fiyat bilgisi */}
-                      <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-                        <div className="flex items-start gap-2">
-                          <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-                          <div className="text-xs text-blue-800 dark:text-blue-200 space-y-1">
-                            <p className="font-medium">AAÜT Minimum Ücret Bilgisi:</p>
-                            <p>• <strong>45dk / 60dk:</strong> Sözlü min. 4.000 TL, Yazılı min. 7.000 TL</p>
-                            <p>• <strong>90dk / 120dk:</strong> Sözlü min. 4.000 + 1.800 = 5.800 TL, Yazılı min. 7.000 + 3.500 = 10.500 TL</p>
-                          </div>
-                        </div>
+                      {/* Süre bazlı minimum fiyat bilgisi - Compact */}
+                      <div className="p-2 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <p className="text-[11px] text-blue-800 dark:text-blue-200 leading-tight">
+                          <strong>AAÜT Min:</strong> 45-60dk: Sözlü 4.000₺, Yazılı 7.000₺ | 90-120dk: Sözlü 5.800₺, Yazılı 10.500₺
+                        </p>
                       </div>
                     </div>
                   )}
@@ -780,20 +772,12 @@ const LawyerServicesManager: React.FC = () => {
                       {/* Fiyatı Etkileyen Faktörler - Sadece Hukuki Danışmanlık dışındaki alanlar için */}
                       {selectedSpecialization !== 'Hukuki Danışmanlık' && (
                         <>
-                          <div className="mt-4 pt-4 border-t">
-                            <div className="flex items-center gap-2 mb-3">
-                              <Settings2 className="h-4 w-4 text-primary" />
-                              <h4 className="text-sm font-medium">Fiyatı Etkileyen Faktörler</h4>
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <Info className="h-3 w-3 text-muted-foreground" />
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                  <p>Her faktör için uygulamak istediğiniz yüzde oranını seçin. Bu oranlar tüm hizmetlere uygulanır.</p>
-                                </TooltipContent>
-                              </Tooltip>
+                          <div className="mt-3 pt-3 border-t">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Settings2 className="h-3 w-3 text-primary" />
+                              <h4 className="text-xs font-medium">Faktörler</h4>
                             </div>
-                            <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
+                            <div className="grid grid-cols-2 gap-1.5 p-2 rounded-lg border bg-muted/30">
                               {Object.values(PRICE_MODIFIERS).map((modifier) => {
                                 const firstEnabledService = subServicePrices.find(s => s.enabled);
                                 const currentPercent = firstEnabledService?.modifierPercentages?.[modifier.id] || 0;
@@ -801,24 +785,16 @@ const LawyerServicesManager: React.FC = () => {
                                 return (
                                   <div 
                                     key={modifier.id} 
-                                    className="flex items-center gap-2 text-xs"
+                                    className="flex items-center gap-1.5 text-xs"
                                   >
-                                    <div className="flex items-center gap-1 flex-1">
-                                      <span className="truncate">{modifier.label}</span>
-                                      <Tooltip>
-                                        <TooltipTrigger>
-                                          <Info className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                                        </TooltipTrigger>
-                                        <TooltipContent className="max-w-xs">
-                                          <p>{modifier.description}</p>
-                                        </TooltipContent>
-                                      </Tooltip>
+                                    <div className="flex items-center gap-1 flex-1 min-w-0">
+                                      <span className="truncate text-[11px]">{modifier.label}</span>
                                     </div>
                                     <Select
                                       value={currentPercent.toString()}
                                       onValueChange={(value) => handleModifierPercentageChange(0, modifier.id, parseInt(value), true)}
                                     >
-                                      <SelectTrigger className="w-20 h-7 text-xs">
+                                      <SelectTrigger className="w-[60px] h-6 text-xs px-1">
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -859,10 +835,9 @@ const LawyerServicesManager: React.FC = () => {
                                 const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
                                 
                                 return (
-                                  <div key={question.id} className="flex items-center justify-between gap-3 p-2 rounded border bg-card">
+                                  <div key={question.id} className="flex items-center justify-between gap-2 p-1.5 rounded border bg-card">
                                     <div className="flex-1 min-w-0">
-                                      <p className="text-xs font-medium truncate">{question.question}</p>
-                                      <p className="text-xs text-muted-foreground truncate">{question.helpText}</p>
+                                      <p className="text-[11px] font-medium truncate">{question.question}</p>
                                     </div>
                                     <Select
                                       value={currentPercent.toString()}
@@ -877,7 +852,7 @@ const LawyerServicesManager: React.FC = () => {
                                         setSubServicePrices(newPrices);
                                       }}
                                     >
-                                      <SelectTrigger className="w-20 h-7 text-xs">
+                                      <SelectTrigger className="w-[60px] h-6 text-xs px-1">
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -892,17 +867,17 @@ const LawyerServicesManager: React.FC = () => {
                                 );
                               })}
                               
-                              {/* Genel faktörler */}
+                              {/* Genel faktörler - Compact */}
                               <div className="mt-2 pt-2 border-t">
-                                <p className="text-xs text-muted-foreground mb-2">Genel Faktörler:</p>
+                                <p className="text-[11px] text-muted-foreground mb-1.5">Genel:</p>
                                 {GENERAL_QUESTIONS.map((question) => {
                                   const firstEnabledService = subServicePrices.find(s => s.enabled);
                                   const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
                                   
                                   return (
-                                    <div key={question.id} className="flex items-center justify-between gap-3 p-2 rounded border bg-card mb-1">
+                                    <div key={question.id} className="flex items-center justify-between gap-2 p-1.5 rounded border bg-card mb-1">
                                       <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-medium truncate">{question.question}</p>
+                                        <p className="text-[11px] font-medium truncate">{question.question}</p>
                                       </div>
                                       <Select
                                         value={currentPercent.toString()}
@@ -917,7 +892,7 @@ const LawyerServicesManager: React.FC = () => {
                                           setSubServicePrices(newPrices);
                                         }}
                                       >
-                                        <SelectTrigger className="w-20 h-7 text-xs">
+                                        <SelectTrigger className="w-[60px] h-6 text-xs px-1">
                                           <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -940,24 +915,30 @@ const LawyerServicesManager: React.FC = () => {
                   )}
 
                   {!selectedSpecialization && (
-                    <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
-                      <AlertCircle className="w-5 h-5 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground">
-                        Uzmanlık alanı seçtiğinizde 2026 AAÜT uyumlu alt hizmetler ve minimum fiyatlar görünecektir.
+                    <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                      <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      <p className="text-xs text-muted-foreground">
+                        Uzmanlık alanı seçtiğinizde alt hizmetler ve fiyatlar görünecektir.
                       </p>
                     </div>
                   )}
 
-                  <div className="flex space-x-2 pt-4">
+                  <div className="flex space-x-2 pt-3 sticky bottom-0 bg-card pb-2">
                     <Button 
                       onClick={handleSaveServices} 
                       disabled={saving || !selectedSpecialization || subServicePrices.length === 0} 
-                      className="flex-1"
+                      className="flex-1 h-9 text-sm"
+                      size="sm"
                     >
                       {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                       Kaydet
                     </Button>
-                    <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setIsDialogOpen(false)} 
+                      className="flex-1 h-9 text-sm"
+                      size="sm"
+                    >
                       İptal
                     </Button>
                   </div>
