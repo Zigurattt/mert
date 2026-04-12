@@ -684,6 +684,17 @@ const ClientDashboardInner = () => {
         </div>
         <Footer />
       </div>
+
+      {/* MFA prompt when trying to exit demo mode */}
+      {showMFAForDemoExit && mfaStatus.state === "not_enrolled" && (
+        <MFASetupModal
+          open={true}
+          mandatory={false}
+          userType="client"
+          onClose={() => setShowMFAForDemoExit(false)}
+          onSuccess={handleMFADemoExitSuccess}
+        />
+      )}
     </MeshGradientBackground>
   );
 };
