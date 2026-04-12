@@ -538,68 +538,28 @@ const LawyerServicesManager: React.FC = () => {
   return (
     <TooltipProvider>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Scale className="w-5 h-5" />
-              Hizmetlerim
-            </CardTitle>
-            <CardDescription>
-              2026 AAÜT uyumlu hizmetlerinizi yönetin. En fazla {MAX_LAWYER_SPECIALIZATIONS} uzmanlık alanı ekleyebilirsiniz.
-            </CardDescription>
-          </div>
-          
-          {!lawyerProfileComplete && (
-            <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
-              <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
-              <div className="text-sm">
-                <p className="text-destructive font-medium">Profil Eksik</p>
-                <p className="text-muted-foreground">
-                  Hizmet eklemek için önce{' '}
-                  <Link to="/profil-ayarlari" className="text-primary underline hover:no-underline">
-                    profil bilgilerinizi
-                  </Link>{' '}
-                  tamamlayın: {missingFields.join(', ')}
-                </p>
-              </div>
-            </div>
-          )}
-          
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground whitespace-nowrap">Hizmet Türü:</span>
-              <ToggleGroup 
-                type="single" 
-                value={consultationType} 
-                onValueChange={handleConsultationTypeChange}
-                disabled={savingConsultationType}
-                className="bg-muted rounded-lg p-1"
-              >
-                <ToggleGroupItem value="online" aria-label="Online" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm">
-                  <Video className="w-4 h-4 mr-1" />
-                  Online
-                </ToggleGroupItem>
-                <ToggleGroupItem value="yüz yüze" aria-label="Yüz Yüze" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm">
-                  <Building2 className="w-4 h-4 mr-1" />
-                  Yüz Yüze
-                </ToggleGroupItem>
-                <ToggleGroupItem value="her ikisi" aria-label="Her İkisi" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-3 py-1.5 text-sm">
-                  <Monitor className="w-4 h-4 mr-1" />
-                  Her İkisi
-                </ToggleGroupItem>
-              </ToggleGroup>
-              {savingConsultationType && <Loader2 className="w-4 h-4 animate-spin" />}
+        <CardHeader className="flex flex-col gap-3 p-4 sm:p-6">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Scale className="w-4 h-4" />
+                Hizmetlerim
+              </CardTitle>
+              <CardDescription className="text-xs mt-0.5">
+                AAÜT uyumlu hizmetlerinizi yönetin. Maks. {MAX_LAWYER_SPECIALIZATIONS} alan.
+              </CardDescription>
             </div>
             
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button 
                   onClick={handleAddSpecialization} 
-                  className="bg-primary hover:bg-primary/90"
+                  className="bg-primary hover:bg-primary/90 h-8 text-xs sm:text-sm"
+                  size="sm"
                   disabled={uniqueSpecializations.length >= MAX_LAWYER_SPECIALIZATIONS}
                 >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Uzmanlık Alanı Ekle
+                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  Alan Ekle
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 gap-0">
