@@ -906,6 +906,44 @@ const LawyerServicesManager: React.FC = () => {
               </DialogContent>
             </Dialog>
           </div>
+
+          {/* Hizmet Türü - Moved here, separate row */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">Hizmet Türü:</span>
+            <ToggleGroup 
+              type="single" 
+              value={consultationType} 
+              onValueChange={handleConsultationTypeChange}
+              disabled={savingConsultationType}
+              className="bg-muted rounded-md p-0.5"
+            >
+              <ToggleGroupItem value="online" aria-label="Online" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-2 py-1 text-xs h-7">
+                <Video className="w-3 h-3 mr-1" />
+                Online
+              </ToggleGroupItem>
+              <ToggleGroupItem value="yüz yüze" aria-label="Yüz Yüze" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-2 py-1 text-xs h-7">
+                <Building2 className="w-3 h-3 mr-1" />
+                Yüz Yüze
+              </ToggleGroupItem>
+              <ToggleGroupItem value="her ikisi" aria-label="Her İkisi" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-2 py-1 text-xs h-7">
+                <Monitor className="w-3 h-3 mr-1" />
+                Her İkisi
+              </ToggleGroupItem>
+            </ToggleGroup>
+            {savingConsultationType && <Loader2 className="w-3 h-3 animate-spin" />}
+          </div>
+
+          {!lawyerProfileComplete && (
+            <div className="flex items-center gap-2 p-2 bg-destructive/10 border border-destructive/20 rounded-lg">
+              <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
+              <div className="text-xs">
+                <p className="text-destructive font-medium">Profil Eksik</p>
+                <p className="text-muted-foreground">
+                  <Link to="/profil-ayarlari" className="text-primary underline">Profil bilgilerinizi</Link> tamamlayın: {missingFields.join(', ')}
+                </p>
+              </div>
+            </div>
+          )}
         </CardHeader>
         
         <CardContent>
