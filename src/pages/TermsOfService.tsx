@@ -155,16 +155,29 @@ const TermsOfService = () => {
               </section>
 
               <section>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">9. Gizlilik ve Veri Koruma</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">9. Gizlilik, Veri Koruma ve Çerez Kullanımı</h2>
                 <p>
                   Kullanıcı verilerinin toplanması, işlenmesi ve korunması{" "}
                   <a href="/gizlilik-politikasi" className="text-primary hover:underline">Gizlilik Politikamız</a>{" "}
                   kapsamında düzenlenmiştir. Platform, 6698 sayılı Kişisel Verilerin Korunması Kanunu
-                  (KVKK) ve ilgili mevzuata tam uyum sağlamaktadır. Çerez kullanımına ilişkin detaylı
-                  bilgi için{" "}
+                  (KVKK) ve ilgili mevzuata tam uyum sağlamaktadır.
+                </p>
+                <p className="mt-3">
+                  Platform çerez kullanımında KVKK Kurulu'nun "Çerez Uygulamaları Hakkında Rehber"
+                  ilkelerine uyar. Çerez tercihleri <strong>12 ayda bir</strong> yenilenir ve kullanıcı
+                  onayı tarih, kategori ve tarayıcı bilgisi ile kayıt altına alınır. Detaylı bilgi için{" "}
                   <a href="/cerez-politikasi" className="text-primary hover:underline">Çerez Politikamızı</a>{" "}
                   inceleyebilirsiniz.
                 </p>
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">9.1. Veri Saklama Süreleri</h3>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li><strong>Çerez onayları:</strong> 12 ay (sonra yeniden sorulur)</li>
+                  <li><strong>Trafik logları:</strong> 2 yıl (5651 sayılı Kanun)</li>
+                  <li><strong>Finansal veriler:</strong> 10 yıl (VUK m.253)</li>
+                  <li><strong>Kimlik ve iletişim:</strong> Üyelik + 10 yıl (TTK m.82)</li>
+                  <li><strong>Analitik çerez verileri:</strong> 13 ay</li>
+                  <li><strong>Pazarlama çerez verileri:</strong> Maks. 12 ay</li>
+                </ul>
               </section>
 
               <section>

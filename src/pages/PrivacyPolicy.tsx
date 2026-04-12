@@ -15,7 +15,7 @@ const PrivacyPolicy = () => {
         <div className="container mx-auto px-4 pt-24 pb-12 flex-1">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-4xl font-bold text-foreground mb-2">Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
-            <p className="text-sm text-muted-foreground mb-8">Son güncelleme: 12 Nisan 2026 | 6698 sayılı KVKK uyarınca hazırlanmıştır.</p>
+            <p className="text-sm text-muted-foreground mb-8">Son güncelleme: 12 Nisan 2026 | 6698 sayılı KVKK ve Kişisel Verileri Koruma Kurulu "Çerez Uygulamaları Hakkında Rehber" uyarınca hazırlanmıştır.</p>
 
             <div className="prose prose-lg max-w-none text-muted-foreground space-y-8">
               <section>
@@ -75,6 +75,7 @@ const PrivacyPolicy = () => {
                       <tr className="border-b border-border"><td className="py-2 px-4">Avukat kimlik doğrulaması</td><td className="py-2 px-4">Meşru menfaat</td></tr>
                       <tr className="border-b border-border"><td className="py-2 px-4">Platform güvenliği (2FA, log kaydı)</td><td className="py-2 px-4">Meşru menfaat</td></tr>
                       <tr className="border-b border-border"><td className="py-2 px-4">Hata izleme ve performans (Sentry)</td><td className="py-2 px-4">Açık rıza</td></tr>
+                      <tr className="border-b border-border"><td className="py-2 px-4">Çerez kullanımı (işlevsel, analitik, pazarlama)</td><td className="py-2 px-4">Açık rıza</td></tr>
                       <tr className="border-b border-border"><td className="py-2 px-4">Bilgilendirme ve pazarlama</td><td className="py-2 px-4">Açık rıza</td></tr>
                       <tr><td className="py-2 px-4">Yasal yükümlülüklerin yerine getirilmesi</td><td className="py-2 px-4">Kanuni yükümlülük</td></tr>
                     </tbody>
@@ -105,22 +106,30 @@ const PrivacyPolicy = () => {
 
               <section>
                 <h2 className="text-2xl font-semibold text-foreground mb-4">5. Veri Saklama Süreleri</h2>
+                <p className="mb-3">
+                  KVKK'nın "amacın gerektirdiği süre kadar" (ölçülülük) ilkesi doğrultusunda,
+                  verileriniz aşağıdaki sürelerde saklanır:
+                </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border border-border rounded-lg overflow-hidden">
                     <thead>
                       <tr className="bg-card/50">
                         <th className="text-left py-3 px-4 text-foreground border-b border-border">Veri Kategorisi</th>
                         <th className="text-left py-3 px-4 text-foreground border-b border-border">Saklama Süresi</th>
-                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Dayanak</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Yasal Dayanak</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-b border-border"><td className="py-2 px-4">Kimlik ve iletişim</td><td className="py-2 px-4">Üyelik + 10 yıl</td><td className="py-2 px-4">TTK m.82, VUK</td></tr>
-                      <tr className="border-b border-border"><td className="py-2 px-4">Finansal veriler</td><td className="py-2 px-4">10 yıl</td><td className="py-2 px-4">VUK m.253</td></tr>
+                      <tr className="border-b border-border"><td className="py-2 px-4">Kimlik ve iletişim bilgileri</td><td className="py-2 px-4">Üyelik + 10 yıl</td><td className="py-2 px-4">TTK m.82, VUK</td></tr>
+                      <tr className="border-b border-border"><td className="py-2 px-4">Finansal veriler ve faturalar</td><td className="py-2 px-4">10 yıl</td><td className="py-2 px-4">VUK m.253</td></tr>
                       <tr className="border-b border-border"><td className="py-2 px-4">Mesajlaşma kayıtları</td><td className="py-2 px-4">2 yıl</td><td className="py-2 px-4">Sözleşmenin ifası</td></tr>
                       <tr className="border-b border-border"><td className="py-2 px-4">Video görüşme kayıtları</td><td className="py-2 px-4">6 ay</td><td className="py-2 px-4">Açık rıza</td></tr>
-                      <tr className="border-b border-border"><td className="py-2 px-4">Log ve teknik veriler</td><td className="py-2 px-4">2 yıl</td><td className="py-2 px-4">5651 sayılı Kanun</td></tr>
-                      <tr><td className="py-2 px-4">Çerez verileri</td><td className="py-2 px-4">12 ay</td><td className="py-2 px-4">Açık rıza</td></tr>
+                      <tr className="border-b border-border"><td className="py-2 px-4">Trafik logları ve sunucu kayıtları</td><td className="py-2 px-4">2 yıl</td><td className="py-2 px-4">5651 sayılı Kanun</td></tr>
+                      <tr className="border-b border-border"><td className="py-2 px-4">Çerez onay kayıtları (ispat)</td><td className="py-2 px-4">2 yıl</td><td className="py-2 px-4">5651 sayılı Kanun, KVKK ispat yükümlülüğü</td></tr>
+                      <tr className="border-b border-border"><td className="py-2 px-4">Çerez verileri (tarayıcı)</td><td className="py-2 px-4">Maks. 12 ay (sonra yeniden onay)</td><td className="py-2 px-4">KVKK Çerez Rehberi</td></tr>
+                      <tr className="border-b border-border"><td className="py-2 px-4">Analitik çerez verileri</td><td className="py-2 px-4">13 ay</td><td className="py-2 px-4">Açık rıza</td></tr>
+                      <tr className="border-b border-border"><td className="py-2 px-4">KVKK açık rıza kayıtları</td><td className="py-2 px-4">Üyelik + 10 yıl</td><td className="py-2 px-4">KVKK m.3, TTK m.82</td></tr>
+                      <tr><td className="py-2 px-4">Dava belgeleri ve dosyaları</td><td className="py-2 px-4">Dava süresince + 10 yıl</td><td className="py-2 px-4">Avukatlık Kanunu, TTK</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -132,11 +141,11 @@ const PrivacyPolicy = () => {
                 <h3 className="text-xl font-semibold text-foreground mb-3">6.1. Teknik Tedbirler</h3>
                 <ul className="list-disc pl-6 space-y-2">
                   <li>SSL/TLS 256-bit şifreleme ile veri iletimi</li>
-                  <li>AES-256 şifreleme ile hassas verilerin saklanması</li>
+                  <li>AES-256 şifreleme ile hassas verilerin saklanması (TCKN, telefon, IBAN)</li>
                   <li>İki faktörlü kimlik doğrulama (TOTP)</li>
                   <li>Row Level Security (RLS) ile veritabanı erişim kontrolü</li>
                   <li>CSRF ve XSS koruması</li>
-                  <li>Dosya yükleme güvenlik taraması</li>
+                  <li>Dosya yükleme güvenlik taraması ve magic-bytes doğrulaması</li>
                   <li>Oturum zaman aşımı ve inaktivite kontrolü</li>
                   <li>Düzenli güvenlik denetimleri ve penetrasyon testleri</li>
                 </ul>
@@ -152,7 +161,21 @@ const PrivacyPolicy = () => {
               </section>
 
               <section>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">7. KVKK Kapsamında Haklarınız (m.11)</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">7. Çerez Kullanımı</h2>
+                <p>
+                  Platform, çeşitli çerezler ve yerel depolama mekanizmaları kullanmaktadır. Çerez türleri,
+                  saklama süreleri ve yönetim seçenekleri hakkında detaylı bilgi için{" "}
+                  <a href="/cerez-politikasi" className="text-primary hover:underline">Çerez Politikası</a>{" "}
+                  sayfamızı inceleyebilirsiniz.
+                </p>
+                <p className="mt-2">
+                  Çerez tercihleri KVKK Rehberi uyarınca <strong>12 ayda bir</strong> yenilenir. Zorunlu çerezler
+                  hariç tüm kategoriler açık rıza ile işlenir ve istediğiniz zaman reddedilebilir.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">8. KVKK Kapsamında Haklarınız (m.11)</h2>
                 <p>KVKK'nın 11. maddesi uyarınca aşağıdaki haklara sahipsiniz:</p>
                 <ul className="list-disc pl-6 space-y-2 mt-3">
                   <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme</li>
@@ -168,7 +191,7 @@ const PrivacyPolicy = () => {
               </section>
 
               <section>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">8. Başvuru Yöntemleri</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">9. Başvuru Yöntemleri</h2>
                 <p>KVKK kapsamındaki haklarınızı kullanmak için:</p>
                 <div className="bg-card/50 backdrop-blur-sm border border-border p-4 rounded-lg mt-3 space-y-3">
                   <div>
@@ -192,7 +215,7 @@ const PrivacyPolicy = () => {
               </section>
 
               <section>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">9. Veri İhlali Bildirimi</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">10. Veri İhlali Bildirimi</h2>
                 <p>KVKK m.12 uyarınca veri ihlali tespit edilmesi halinde:</p>
                 <ul className="list-disc pl-6 space-y-2 mt-2">
                   <li><strong>72 saat</strong> içinde Kişisel Verileri Koruma Kurulu'na bildirilir</li>
@@ -203,7 +226,7 @@ const PrivacyPolicy = () => {
               </section>
 
               <section>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">10. Çocukların Gizliliği</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">11. Çocukların Gizliliği</h2>
                 <p>
                   Platform 18 yaşından küçük bireylere yönelik değildir. 18 yaşından küçüklerden bilerek
                   kişisel veri toplanmaz. Ebeveyn veya vasilerin bu durumu fark etmesi halinde derhal
@@ -212,7 +235,7 @@ const PrivacyPolicy = () => {
               </section>
 
               <section>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">11. Politika Değişiklikleri</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">12. Politika Değişiklikleri</h2>
                 <p>
                   Bu Gizlilik Politikası, yasal düzenlemeler ve hizmet değişiklikleri doğrultusunda
                   güncellenebilir. Önemli değişiklikler Platform üzerinden ve e-posta ile en az
@@ -222,7 +245,7 @@ const PrivacyPolicy = () => {
               </section>
 
               <section>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">12. İlgili Bağlantılar</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">13. İlgili Bağlantılar</h2>
                 <ul className="list-disc pl-6 space-y-2">
                   <li><a href="/cerez-politikasi" className="text-primary hover:underline">Çerez Politikası</a> — Platform'da kullanılan çerezler ve yönetimi</li>
                   <li><a href="/kullanim-sozlesmesi" className="text-primary hover:underline">Kullanım Sözleşmesi</a> — Platform kullanım koşulları</li>
@@ -231,7 +254,7 @@ const PrivacyPolicy = () => {
               </section>
 
               <section>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">13. İletişim</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">14. İletişim</h2>
                 <div className="bg-card/50 backdrop-blur-sm border border-border p-4 rounded-lg">
                   <p><strong>KVKK Sorumlusu:</strong> kvkk@avukatimdan.com</p>
                   <p><strong>Telefon:</strong> +90 (212) 123 45 67</p>
