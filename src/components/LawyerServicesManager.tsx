@@ -772,20 +772,12 @@ const LawyerServicesManager: React.FC = () => {
                       {/* Fiyatı Etkileyen Faktörler - Sadece Hukuki Danışmanlık dışındaki alanlar için */}
                       {selectedSpecialization !== 'Hukuki Danışmanlık' && (
                         <>
-                          <div className="mt-4 pt-4 border-t">
-                            <div className="flex items-center gap-2 mb-3">
-                              <Settings2 className="h-4 w-4 text-primary" />
-                              <h4 className="text-sm font-medium">Fiyatı Etkileyen Faktörler</h4>
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <Info className="h-3 w-3 text-muted-foreground" />
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                  <p>Her faktör için uygulamak istediğiniz yüzde oranını seçin. Bu oranlar tüm hizmetlere uygulanır.</p>
-                                </TooltipContent>
-                              </Tooltip>
+                          <div className="mt-3 pt-3 border-t">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Settings2 className="h-3 w-3 text-primary" />
+                              <h4 className="text-xs font-medium">Faktörler</h4>
                             </div>
-                            <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
+                            <div className="grid grid-cols-2 gap-1.5 p-2 rounded-lg border bg-muted/30">
                               {Object.values(PRICE_MODIFIERS).map((modifier) => {
                                 const firstEnabledService = subServicePrices.find(s => s.enabled);
                                 const currentPercent = firstEnabledService?.modifierPercentages?.[modifier.id] || 0;
@@ -793,24 +785,16 @@ const LawyerServicesManager: React.FC = () => {
                                 return (
                                   <div 
                                     key={modifier.id} 
-                                    className="flex items-center gap-2 text-xs"
+                                    className="flex items-center gap-1.5 text-xs"
                                   >
-                                    <div className="flex items-center gap-1 flex-1">
-                                      <span className="truncate">{modifier.label}</span>
-                                      <Tooltip>
-                                        <TooltipTrigger>
-                                          <Info className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                                        </TooltipTrigger>
-                                        <TooltipContent className="max-w-xs">
-                                          <p>{modifier.description}</p>
-                                        </TooltipContent>
-                                      </Tooltip>
+                                    <div className="flex items-center gap-1 flex-1 min-w-0">
+                                      <span className="truncate text-[11px]">{modifier.label}</span>
                                     </div>
                                     <Select
                                       value={currentPercent.toString()}
                                       onValueChange={(value) => handleModifierPercentageChange(0, modifier.id, parseInt(value), true)}
                                     >
-                                      <SelectTrigger className="w-20 h-7 text-xs">
+                                      <SelectTrigger className="w-[60px] h-6 text-xs px-1">
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
