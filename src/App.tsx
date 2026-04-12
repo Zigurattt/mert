@@ -118,6 +118,7 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
+              <CookiePanel />
             </TooltipProvider>
             </TestModeProvider>
           </AuthProvider>
