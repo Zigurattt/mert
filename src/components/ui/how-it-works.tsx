@@ -557,109 +557,92 @@ const ServiceWorkflowSection: React.FC = () => {
 
       {/* Cancellation & Penalties Info */}
       <motion.div 
-        className="mx-auto max-w-4xl mt-8"
+        className="mx-auto max-w-4xl mt-4 sm:mt-6"
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay: 0.3 }}
       >
-        <div className="text-center mb-6">
-          <h4 className="text-lg font-semibold text-foreground flex items-center justify-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
+        <div className="text-center mb-3 sm:mb-4">
+          <h4 className="text-sm sm:text-base font-semibold text-foreground flex items-center justify-center gap-1.5">
+            <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500" />
             İptal Koşulları ve Cezalar
           </h4>
-          <p className="text-sm text-muted-foreground">Her iki tarafın hakları ve sorumlulukları</p>
+          <p className="text-[10px] sm:text-xs text-muted-foreground">Her iki tarafın hakları ve sorumlulukları</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Client Cancellation */}
-          <motion.div 
-            className="rounded-xl border border-border bg-card p-6"
-            whileHover={{ scale: 1.02, borderColor: "hsl(var(--primary) / 0.5)" }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <Users className="h-5 w-5" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
+          <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
+            <div className="flex items-center gap-2 mb-2 sm:mb-3">
+              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
-              <h4 className="font-semibold text-foreground">Müvekkil İptal Koşulları</h4>
+              <h4 className="font-semibold text-foreground text-xs sm:text-sm">Müvekkil İptal</h4>
             </div>
-            <ul className="space-y-3 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                <span>Avukat atanmadan önce: <strong className="text-foreground">Tam iade</strong></span>
+            <ul className="space-y-1.5 text-[10px] sm:text-xs text-muted-foreground">
+              <li className="flex items-start gap-1.5">
+                <CheckCircle2 className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
+                <span>Atanmadan önce: <strong className="text-foreground">Tam iade</strong></span>
               </li>
-              <li className="flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                <span>Kapora ödendikten sonra: <strong className="text-foreground">%20 kapora kesintisi</strong></span>
+              <li className="flex items-start gap-1.5">
+                <AlertTriangle className="h-3 w-3 text-amber-500 mt-0.5 flex-shrink-0" />
+                <span>Kapora sonrası: <strong className="text-foreground">%20 kesinti</strong></span>
               </li>
-              <li className="flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                <span>Tam ödeme sonrası, 48+ saat önce: <strong className="text-foreground">%10 kesinti</strong></span>
+              <li className="flex items-start gap-1.5">
+                <AlertTriangle className="h-3 w-3 text-amber-500 mt-0.5 flex-shrink-0" />
+                <span>Tam ödeme, 48+ saat: <strong className="text-foreground">%10 kesinti</strong></span>
               </li>
-              <li className="flex items-start gap-2">
-                <Shield className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
-                <span>24 saatten az kala: <strong className="text-foreground">%25 kesinti</strong></span>
+              <li className="flex items-start gap-1.5">
+                <Shield className="h-3 w-3 text-red-500 mt-0.5 flex-shrink-0" />
+                <span>24 saatten az: <strong className="text-foreground">%25 kesinti</strong></span>
               </li>
             </ul>
-          </motion.div>
+          </div>
 
-          {/* Lawyer Cancellation */}
-          <motion.div 
-            className="rounded-xl border border-border bg-card p-6"
-            whileHover={{ scale: 1.02, borderColor: "hsl(var(--primary) / 0.5)" }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                <Scale className="h-5 w-5" />
+          <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
+            <div className="flex items-center gap-2 mb-2 sm:mb-3">
+              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                <Scale className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
-              <h4 className="font-semibold text-foreground">Avukat İptal Koşulları</h4>
+              <h4 className="font-semibold text-foreground text-xs sm:text-sm">Avukat İptal</h4>
             </div>
-            <ul className="space-y-3 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                <span>Başvuru kabul edilmeden: <strong className="text-foreground">Cezasız geri çekilme</strong></span>
+            <ul className="space-y-1.5 text-[10px] sm:text-xs text-muted-foreground">
+              <li className="flex items-start gap-1.5">
+                <CheckCircle2 className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
+                <span>Kabul öncesi: <strong className="text-foreground">Cezasız</strong></span>
               </li>
-              <li className="flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                <span>Kapora sonrası iptal: <strong className="text-foreground">Profil puanı düşer (-1)</strong></span>
+              <li className="flex items-start gap-1.5">
+                <AlertTriangle className="h-3 w-3 text-amber-500 mt-0.5 flex-shrink-0" />
+                <span>Kapora sonrası: <strong className="text-foreground">Puan -1</strong></span>
               </li>
-              <li className="flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                <span>Belge yüklememe: <strong className="text-foreground">Uyarı + puan düşüşü</strong></span>
+              <li className="flex items-start gap-1.5">
+                <AlertTriangle className="h-3 w-3 text-amber-500 mt-0.5 flex-shrink-0" />
+                <span>Belge yüklememe: <strong className="text-foreground">Uyarı</strong></span>
               </li>
-              <li className="flex items-start gap-2">
-                <Shield className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
-                <span>Aylık 3+ iptal: <strong className="text-foreground">Hesap geçici askıya alma</strong></span>
+              <li className="flex items-start gap-1.5">
+                <Shield className="h-3 w-3 text-red-500 mt-0.5 flex-shrink-0" />
+                <span>3+ iptal/ay: <strong className="text-foreground">Askıya alma</strong></span>
               </li>
             </ul>
-          </motion.div>
+          </div>
         </div>
 
         {/* Important Notes */}
-        <motion.div 
-          className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.5 }}
-        >
-          <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex-shrink-0">
-              <FileCheck className="h-4 w-4" />
+        <div className="mt-3 sm:mt-4 rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 sm:p-3">
+          <div className="flex items-start gap-2">
+            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 flex-shrink-0">
+              <FileCheck className="h-3 w-3" />
             </div>
             <div>
-              <h5 className="font-medium text-foreground mb-1">Önemli Bilgiler</h5>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-muted-foreground" /> Tüm ödemeler escrow sistemi ile korunur</li>
-                <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-muted-foreground" /> Anlaşmazlık durumunda platform arabuluculuk yapar</li>
-                <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-muted-foreground" /> İptal cezaları mağdur tarafa tazminat olarak aktarılır</li>
-                <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-muted-foreground" /> Süre aşımlarında sistem otomatik işlem yapar</li>
+              <h5 className="font-medium text-foreground text-xs mb-0.5">Önemli Bilgiler</h5>
+              <ul className="text-[10px] sm:text-xs text-muted-foreground space-y-0.5">
+                <li className="flex items-center gap-1.5"><span className="w-0.5 h-0.5 rounded-full bg-muted-foreground" /> Escrow ile korunan ödemeler</li>
+                <li className="flex items-center gap-1.5"><span className="w-0.5 h-0.5 rounded-full bg-muted-foreground" /> Anlaşmazlıkta platform arabuluculuk yapar</li>
+                <li className="flex items-center gap-1.5"><span className="w-0.5 h-0.5 rounded-full bg-muted-foreground" /> İptal cezaları mağdura aktarılır</li>
               </ul>
             </div>
           </div>
-        </motion.div>
+        </div>
       </motion.div>
     </motion.div>
   );
