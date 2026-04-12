@@ -13,7 +13,6 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import AnimatedText from "@/components/ui/animated-text";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PageTour } from "@/components/PageTour";
-import UrgentConsultationCTA from "@/components/UrgentConsultationCTA";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -43,9 +42,6 @@ const Home = () => {
             <SearchForm />
           </div>
         </section>
-
-        {/* Urgent/VIP Consultation CTA */}
-        <UrgentConsultationCTA />
 
         {/* Case Listing CTA */}
         <section data-tour="homepage-case-cta" className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
