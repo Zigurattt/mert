@@ -916,24 +916,30 @@ const LawyerServicesManager: React.FC = () => {
                   )}
 
                   {!selectedSpecialization && (
-                    <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
-                      <AlertCircle className="w-5 h-5 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground">
-                        Uzmanlık alanı seçtiğinizde 2026 AAÜT uyumlu alt hizmetler ve minimum fiyatlar görünecektir.
+                    <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                      <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      <p className="text-xs text-muted-foreground">
+                        Uzmanlık alanı seçtiğinizde alt hizmetler ve fiyatlar görünecektir.
                       </p>
                     </div>
                   )}
 
-                  <div className="flex space-x-2 pt-4">
+                  <div className="flex space-x-2 pt-3 sticky bottom-0 bg-card pb-2">
                     <Button 
                       onClick={handleSaveServices} 
                       disabled={saving || !selectedSpecialization || subServicePrices.length === 0} 
-                      className="flex-1"
+                      className="flex-1 h-9 text-sm"
+                      size="sm"
                     >
                       {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                       Kaydet
                     </Button>
-                    <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setIsDialogOpen(false)} 
+                      className="flex-1 h-9 text-sm"
+                      size="sm"
+                    >
                       İptal
                     </Button>
                   </div>
