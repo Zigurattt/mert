@@ -22,7 +22,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface HowItWorksProps extends React.HTMLAttributes<HTMLElement> {}
 
