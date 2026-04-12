@@ -562,7 +562,7 @@ const LawyerServicesManager: React.FC = () => {
                   Alan Ekle
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 gap-0">
+              <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden p-3 sm:p-6 gap-0">
                 <DialogHeader className="pb-3 mb-3 border-b">
                   <DialogTitle className="flex items-center gap-2 text-lg">
                     <Calculator className="w-5 h-5" />
@@ -643,7 +643,7 @@ const LawyerServicesManager: React.FC = () => {
                                   : 'bg-muted/30 border-muted opacity-60'
                               }`}
                             >
-                              <div className="flex items-start justify-between gap-2">
+                              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                 <div className="flex items-start gap-2 flex-1 min-w-0">
                                   <Checkbox
                                     id={`sub-${index}`}
@@ -654,7 +654,7 @@ const LawyerServicesManager: React.FC = () => {
                                   <div className="flex-1 min-w-0">
                                     <label 
                                       htmlFor={`sub-${index}`}
-                                      className={`text-xs font-medium cursor-pointer block truncate ${!subService.enabled && 'line-through text-muted-foreground'}`}
+                                      className={`text-xs font-medium cursor-pointer block break-words ${!subService.enabled && 'line-through text-muted-foreground'}`}
                                     >
                                       {subService.name}
                                     </label>
@@ -668,35 +668,39 @@ const LawyerServicesManager: React.FC = () => {
                                     </div>
                                   </div>
                                 </div>
-                                <div className="flex flex-col gap-1 items-end shrink-0">
-                                  <div className="flex items-center gap-1">
+                                <div className="flex flex-col gap-1 w-full sm:w-auto sm:min-w-[140px] sm:items-end">
+                                  <div className="flex items-center justify-between gap-1 w-full sm:w-auto sm:justify-end">
                                     <span className="text-[10px] text-muted-foreground whitespace-nowrap">{priceLabel}</span>
-                                    <Input
-                                      type="number"
-                                      value={subService.price}
-                                      onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
-                                      min={subService.baseFee}
-                                      className="w-20 text-right h-7 text-xs px-1"
-                                      disabled={!subService.enabled}
-                                    />
-                                    <span className="text-[10px] text-muted-foreground">₺</span>
-                                  </div>
-                                  {subService.baseAdditionalHourFee !== null && (
                                     <div className="flex items-center gap-1">
-                                      <span className="text-[10px] text-muted-foreground whitespace-nowrap">Ek Saat:</span>
                                       <Input
                                         type="number"
-                                        value={subService.additionalHourPrice || 0}
-                                        onChange={(e) => handleAdditionalHourPriceChange(index, Number(e.target.value))}
-                                        min={subService.baseAdditionalHourFee}
+                                        value={subService.price}
+                                        onChange={(e) => handleSubServicePriceChange(index, Number(e.target.value))}
+                                        min={subService.baseFee}
                                         className="w-20 text-right h-7 text-xs px-1"
                                         disabled={!subService.enabled}
                                       />
                                       <span className="text-[10px] text-muted-foreground">₺</span>
                                     </div>
+                                  </div>
+                                  {subService.baseAdditionalHourFee !== null && (
+                                    <div className="flex items-center justify-between gap-1 w-full sm:w-auto sm:justify-end">
+                                      <span className="text-[10px] text-muted-foreground whitespace-nowrap">Ek Saat:</span>
+                                      <div className="flex items-center gap-1">
+                                        <Input
+                                          type="number"
+                                          value={subService.additionalHourPrice || 0}
+                                          onChange={(e) => handleAdditionalHourPriceChange(index, Number(e.target.value))}
+                                          min={subService.baseAdditionalHourFee}
+                                          className="w-20 text-right h-7 text-xs px-1"
+                                          disabled={!subService.enabled}
+                                        />
+                                        <span className="text-[10px] text-muted-foreground">₺</span>
+                                      </div>
+                                    </div>
                                   )}
                                   {!isConsultationService && subService.enabled && totalPercent > 0 && (
-                                    <div className="flex items-center gap-1 pt-0.5 border-t border-dashed">
+                                    <div className="flex items-center justify-between gap-1 pt-0.5 border-t border-dashed w-full sm:w-auto sm:justify-end">
                                       <span className="text-[10px] text-primary font-medium">Max +%{totalPercent}:</span>
                                       <span className="text-xs font-bold text-primary">{calculatedMaxPrice.toLocaleString('tr-TR')}₺</span>
                                     </div>
@@ -719,7 +723,7 @@ const LawyerServicesManager: React.FC = () => {
                               <Settings2 className="h-3 w-3 text-primary" />
                               <h4 className="text-xs font-medium">Faktörler</h4>
                             </div>
-                            <div className="grid grid-cols-2 gap-1.5 p-2 rounded-lg border bg-muted/30">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2 rounded-lg border bg-muted/30">
                               {Object.values(PRICE_MODIFIERS).map((modifier) => {
                                 const firstEnabledService = subServicePrices.find(s => s.enabled);
                                 const currentPercent = firstEnabledService?.modifierPercentages?.[modifier.id] || 0;
@@ -755,20 +759,17 @@ const LawyerServicesManager: React.FC = () => {
                           
                           {/* Müvekkil Soru Faktörleri - Sadece Hukuki Danışmanlık dışındaki alanlar için */}
                           <div className="mt-4 pt-4 border-t">
-                            <div className="flex items-center gap-2 mb-3">
+                            <div className="flex items-center gap-2 mb-2">
                               <FileQuestion className="h-4 w-4 text-primary" />
                               <h4 className="text-sm font-medium">Müvekkil Soru Faktörleri</h4>
                             </div>
-                            <p className="text-xs text-muted-foreground mb-3">
-                              Müvekkillerin cevaplarına göre fiyata uygulanacak yüzde oranlarını belirleyin. Her soru için varsayılan değer belirlenmiş ancak özelleştirebilirsiniz.
-                            </p>
                             <div className="space-y-2">
-                              {(SPECIALIZATION_QUESTIONS[selectedSpecialization] || []).map((question, qIdx) => {
+                              {(SPECIALIZATION_QUESTIONS[selectedSpecialization] || []).map((question) => {
                                 if (question.affectedModifier === 'NISPI_HESAP') {
                                   return (
-                                    <div key={question.id} className="flex items-center justify-between p-2 rounded bg-muted/30 text-xs">
-                                      <span className="text-muted-foreground">{question.question}</span>
-                                      <Badge variant="outline">Otomatik Nispi</Badge>
+                                    <div key={question.id} className="flex flex-col gap-1 rounded bg-muted/30 p-2 text-xs sm:flex-row sm:items-center sm:justify-between">
+                                      <span className="text-muted-foreground break-words">{question.question}</span>
+                                      <Badge variant="outline" className="w-fit">Otomatik Nispi</Badge>
                                     </div>
                                   );
                                 }
@@ -777,9 +778,9 @@ const LawyerServicesManager: React.FC = () => {
                                 const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
                                 
                                 return (
-                                  <div key={question.id} className="flex items-center justify-between gap-2 p-1.5 rounded border bg-card">
+                                  <div key={question.id} className="flex flex-col gap-2 rounded border bg-card p-2 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="flex-1 min-w-0">
-                                      <p className="text-[11px] font-medium truncate">{question.question}</p>
+                                      <p className="text-[11px] font-medium break-words">{question.question}</p>
                                     </div>
                                     <Select
                                       value={currentPercent.toString()}
@@ -794,7 +795,7 @@ const LawyerServicesManager: React.FC = () => {
                                         setSubServicePrices(newPrices);
                                       }}
                                     >
-                                      <SelectTrigger className="w-[60px] h-6 text-xs px-1">
+                                      <SelectTrigger className="h-7 w-full text-xs px-1 sm:w-[60px]">
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -817,9 +818,9 @@ const LawyerServicesManager: React.FC = () => {
                                   const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
                                   
                                   return (
-                                    <div key={question.id} className="flex items-center justify-between gap-2 p-1.5 rounded border bg-card mb-1">
+                                    <div key={question.id} className="mb-1 flex flex-col gap-2 rounded border bg-card p-2 sm:flex-row sm:items-center sm:justify-between">
                                       <div className="flex-1 min-w-0">
-                                        <p className="text-[11px] font-medium truncate">{question.question}</p>
+                                        <p className="text-[11px] font-medium break-words">{question.question}</p>
                                       </div>
                                       <Select
                                         value={currentPercent.toString()}
@@ -834,7 +835,7 @@ const LawyerServicesManager: React.FC = () => {
                                           setSubServicePrices(newPrices);
                                         }}
                                       >
-                                        <SelectTrigger className="w-[60px] h-6 text-xs px-1">
+                                        <SelectTrigger className="h-7 w-full text-xs px-1 sm:w-[60px]">
                                           <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
