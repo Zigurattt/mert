@@ -634,16 +634,16 @@ const LawyerServicesManager: React.FC = () => {
                   </div>
 
                   {selectedSpecialization === 'Hukuki Danışmanlık' && (
-                    <div className="space-y-3">
-                      <div>
-                        <Label htmlFor="duration">Danışmanlık Süresi</Label>
+                    <div className="space-y-2">
+                      <div className="space-y-1">
+                        <Label htmlFor="duration" className="text-sm">Danışmanlık Süresi</Label>
                         <Select value={consultationDuration.toString()} onValueChange={(value) => setConsultationDuration(Number(value))}>
-                          <SelectTrigger>
+                          <SelectTrigger className="h-9 text-sm">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
                             {CONSULTATION_DURATIONS.map((duration) => (
-                              <SelectItem key={duration.value} value={duration.value.toString()}>
+                              <SelectItem key={duration.value} value={duration.value.toString()} className="text-sm">
                                 {duration.label}
                               </SelectItem>
                             ))}
@@ -651,16 +651,11 @@ const LawyerServicesManager: React.FC = () => {
                         </Select>
                       </div>
                       
-                      {/* Süre bazlı minimum fiyat bilgisi */}
-                      <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-                        <div className="flex items-start gap-2">
-                          <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-                          <div className="text-xs text-blue-800 dark:text-blue-200 space-y-1">
-                            <p className="font-medium">AAÜT Minimum Ücret Bilgisi:</p>
-                            <p>• <strong>45dk / 60dk:</strong> Sözlü min. 4.000 TL, Yazılı min. 7.000 TL</p>
-                            <p>• <strong>90dk / 120dk:</strong> Sözlü min. 4.000 + 1.800 = 5.800 TL, Yazılı min. 7.000 + 3.500 = 10.500 TL</p>
-                          </div>
-                        </div>
+                      {/* Süre bazlı minimum fiyat bilgisi - Compact */}
+                      <div className="p-2 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <p className="text-[11px] text-blue-800 dark:text-blue-200 leading-tight">
+                          <strong>AAÜT Min:</strong> 45-60dk: Sözlü 4.000₺, Yazılı 7.000₺ | 90-120dk: Sözlü 5.800₺, Yazılı 10.500₺
+                        </p>
                       </div>
                     </div>
                   )}
