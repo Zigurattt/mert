@@ -669,6 +669,26 @@ const LawyerDashboardInner = () => {
         </div>
         <Footer />
       </div>
+
+      {/* MFA prompt when trying to exit demo mode */}
+      {showMFAForDemoExit && mfaStatus.state === "not_enrolled" && (
+        <MFASetupModal
+          open={true}
+          mandatory={false}
+          userType="lawyer"
+          onClose={() => setShowMFAForDemoExit(false)}
+          onSuccess={handleMFADemoExitSuccess}
+        />
+      )}
+      {showMFAForDemoExit && mfaStatus.state === "needs_challenge" && mfaStatus.factorId && (
+        <MFAVerificationGate
+          factorId={mfaStatus.factorId}
+          userEmail={user?.email}
+          userType="lawyer"
+          onSuccess={handleMFADemoExitSuccess}
+          onSignOut={() => setShowMFAForDemoExit(false)}
+        />
+      )}
     </MeshGradientBackground>
   );
 };
