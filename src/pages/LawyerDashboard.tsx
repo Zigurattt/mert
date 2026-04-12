@@ -88,6 +88,7 @@ const LawyerDashboardInner = () => {
   const [lawyerData, setLawyerData] = useState<any>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [mfaSetupDone, setMfaSetupDone] = useState(false);
+  const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
   const [dashboardStats, setDashboardStats] = useState({
     totalAppointments: 0,
     completedAppointments: 0,
