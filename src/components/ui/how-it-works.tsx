@@ -41,22 +41,22 @@ const StepCard: React.FC<StepCardProps> = ({
 }) => (
   <div
     className={cn(
-      "relative rounded-2xl border border-border bg-card p-6 text-card-foreground transition-all duration-300 ease-in-out",
-      "hover:scale-105 hover:shadow-lg hover:border-primary/50 hover:bg-muted"
+      "relative rounded-xl sm:rounded-2xl border border-border bg-card p-3 sm:p-4 md:p-6 text-card-foreground transition-all duration-300 ease-in-out",
+      "hover:scale-[1.02] hover:shadow-lg hover:border-primary/50 hover:bg-muted"
     )}
   >
-    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-primary">
+    <div className="mb-3 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-lg bg-muted text-primary">
       {icon}
     </div>
-    <h3 className="mb-2 text-xl font-semibold">{title}</h3>
-    <p className="mb-6 text-muted-foreground">{description}</p>
-    <ul className="space-y-3">
+    <h3 className="mb-2 text-base sm:text-lg md:text-xl font-semibold">{title}</h3>
+    <p className="mb-4 text-xs sm:text-sm text-muted-foreground">{description}</p>
+    <ul className="space-y-2">
       {benefits.map((benefit, index) => (
-        <li key={index} className="flex items-center gap-3">
-          <div className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-primary/20">
-            <div className="h-2 w-2 rounded-full bg-primary"></div>
+        <li key={index} className="flex items-center gap-2">
+          <div className="flex h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0 items-center justify-center rounded-full bg-primary/20">
+            <div className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-primary"></div>
           </div>
-          <span className="text-muted-foreground text-sm">{benefit}</span>
+          <span className="text-muted-foreground text-xs sm:text-sm">{benefit}</span>
         </li>
       ))}
     </ul>
@@ -71,14 +71,14 @@ interface FlowSectionProps {
 }
 
 const FlowSection: React.FC<FlowSectionProps> = ({ title, subtitle, steps }) => (
-  <div className="mb-16">
-    <div className="text-center mb-10">
-      <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-2">{title}</h3>
-      <p className="text-muted-foreground">{subtitle}</p>
+  <div className="mb-8 sm:mb-12">
+    <div className="text-center mb-6 sm:mb-8">
+      <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-2">{title}</h3>
+      <p className="text-sm sm:text-base text-muted-foreground px-2">{subtitle}</p>
     </div>
     
-    {/* Step Indicators with Connecting Line */}
-    <div className="relative mx-auto mb-8 w-full max-w-5xl">
+    {/* Step Indicators with Connecting Line - Hidden on small mobile */}
+    <div className="relative mx-auto mb-6 sm:mb-8 w-full max-w-5xl hidden sm:block">
       <div
         aria-hidden="true"
         className="absolute left-[16.6667%] top-1/2 h-0.5 w-[66.6667%] -translate-y-1/2 bg-border"
@@ -87,7 +87,7 @@ const FlowSection: React.FC<FlowSectionProps> = ({ title, subtitle, steps }) => 
         {steps.map((_, index) => (
           <div
             key={index}
-            className="flex h-8 w-8 items-center justify-center justify-self-center rounded-full bg-muted font-semibold text-foreground ring-4 ring-background"
+            className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center justify-self-center rounded-full bg-muted font-semibold text-foreground text-xs sm:text-sm ring-2 sm:ring-4 ring-background"
           >
             {index + 1}
           </div>
@@ -95,8 +95,8 @@ const FlowSection: React.FC<FlowSectionProps> = ({ title, subtitle, steps }) => 
       </div>
     </div>
 
-    {/* Steps Grid */}
-    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
+    {/* Steps Grid - Mobile optimized */}
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
       {steps.map((step, index) => (
         <StepCard
           key={index}
@@ -997,16 +997,16 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({
   return (
     <section
       id="how-it-works"
-      className={cn("w-full bg-background/50 backdrop-blur-sm py-16 sm:py-24", className)}
+      className={cn("w-full bg-background/50 backdrop-blur-sm py-10 sm:py-14 md:py-20", className)}
       {...props}
     >
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-3 sm:px-4">
         {/* Section Header */}
-        <div className="mx-auto mb-16 max-w-4xl text-center">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-4">
+        <div className="mx-auto mb-8 sm:mb-12 max-w-4xl text-center">
+          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-foreground mb-2 sm:mb-3">
             Sistem Nasıl Çalışır?
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
             İster avukat arayın ister davanızı ilan edin - her iki yol da güvenli, şeffaf ve etkili
           </p>
         </div>
@@ -1029,36 +1029,36 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({
         <ServiceWorkflowSection />
 
         {/* Trust Badges */}
-        <div className="mt-16 mx-auto max-w-4xl">
-          <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-8">
-            <h3 className="text-xl font-semibold text-center text-foreground mb-6">
+        <div className="mt-10 sm:mt-16 mx-auto max-w-4xl">
+          <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-4 sm:p-6 md:p-8">
+            <h3 className="text-base sm:text-lg md:text-xl font-semibold text-center text-foreground mb-4 sm:mb-6">
               Her İki Taraf da Korunur
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-              <div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto mb-3">
-                  <Shield className="h-6 w-6" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 md:gap-6 text-center">
+              <div className="p-2 sm:p-3">
+                <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto mb-2 sm:mb-3">
+                  <Shield className="h-5 w-5 sm:h-6 sm:w-6" />
                 </div>
-                <h4 className="font-medium text-foreground mb-1">Escrow Koruması</h4>
-                <p className="text-sm text-muted-foreground">
+                <h4 className="font-medium text-foreground text-sm sm:text-base mb-1">Escrow Koruması</h4>
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   Ödemeler iş tamamlanana kadar güvende
                 </p>
               </div>
-              <div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto mb-3">
-                  <FileText className="h-6 w-6" />
+              <div className="p-2 sm:p-3">
+                <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto mb-2 sm:mb-3">
+                  <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
                 </div>
-                <h4 className="font-medium text-foreground mb-1">Güvenli Dosya Paylaşımı</h4>
-                <p className="text-sm text-muted-foreground">
+                <h4 className="font-medium text-foreground text-sm sm:text-base mb-1">Güvenli Dosya Paylaşımı</h4>
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   Şifreli ve güvenli belge aktarımı
                 </p>
               </div>
-              <div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto mb-3">
-                  <Scale className="h-6 w-6" />
+              <div className="p-2 sm:p-3">
+                <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto mb-2 sm:mb-3">
+                  <Scale className="h-5 w-5 sm:h-6 sm:w-6" />
                 </div>
-                <h4 className="font-medium text-foreground mb-1">Baro Sicil Doğrulaması</h4>
-                <p className="text-sm text-muted-foreground">
+                <h4 className="font-medium text-foreground text-sm sm:text-base mb-1">Baro Sicil Doğrulaması</h4>
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   Tüm avukatlar resmi kayıtlarla doğrulanmış
                 </p>
               </div>
