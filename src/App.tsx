@@ -54,6 +54,7 @@ import ClientHelp from "./pages/ClientHelp";
 import ClientLawyerSearch from "./pages/ClientLawyerSearch";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+import { CookiePanel } from "./components/ui/cookie-banner";
 
 const queryClient = new QueryClient();
 
@@ -117,6 +118,7 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
+              <CookiePanel />
             </TooltipProvider>
             </TestModeProvider>
           </AuthProvider>
