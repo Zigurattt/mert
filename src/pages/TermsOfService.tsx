@@ -1,137 +1,254 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Silk from "@/components/ui/silk";
 
 const TermsOfService = () => {
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <div className="container mx-auto px-4 py-12">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-bold text-foreground mb-8">Kullanım Sözleşmesi</h1>
-          
-          <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
-            <p className="text-sm text-muted-foreground mb-8">
-              Son güncelleme: 1 Ocak 2024
-            </p>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">1. Genel Hükümler</h2>
-              <p>
-                Bu kullanım sözleşmesi ("Sözleşme"), Avukatımdan platformunu ("Platform") kullanan 
-                tüm kullanıcılar ("Kullanıcı") ile Avukatımdan şirketi ("Şirket") arasında akdedilmiştir. 
-                Platform'u kullanarak bu sözleşmeyi kabul etmiş sayılırsınız.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">2. Platform Tanımı</h2>
-              <p>
-                Avukatımdan, avukatlar ile hukuki danışmanlık hizmeti arayan kişileri bir araya getiren 
-                dijital bir platformdur. Platform, aracılık hizmeti sunmakta olup, doğrudan hukuki 
-                danışmanlık hizmeti vermemektedir.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">3. Kullanıcı Yükümlülükleri</h2>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Kayıt sırasında doğru ve güncel bilgiler vermek</li>
-                <li>Hesap güvenliğini sağlamak ve şifrenizi korumak</li>
-                <li>Platform'u yasal amaçlar doğrultusunda kullanmak</li>
-                <li>Diğer kullanıcılara saygılı davranmak</li>
-                <li>Platform kurallarına uymak</li>
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">4. Avukat Üyelik Şartları</h2>
-              <p>
-                Platform'a avukat olarak üye olmak isteyen kişilerin:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Türkiye Barolar Birliği'ne kayıtlı olması</li>
-                <li>Aktif baro üyeliğinin bulunması</li>
-                <li>Kimlik doğrulamasını tamamlaması</li>
-                <li>Mesleki belgelerini sisteme yüklemesi gereklidir</li>
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">5. Hizmet Bedelleri</h2>
-              <p>
-                Platform üzerinden sunulan hizmetlerin bedelleri ilgili sayfalarda belirtilmiştir. 
-                Fiyatlar KDV dahildir ve önceden haber verilmeksizin değiştirilebilir. 
-                Ödeme işlemleri güvenli ödeme sistemleri üzerinden gerçekleştirilir.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">6. Gizlilik ve Veri Koruma</h2>
-              <p>
-                Kullanıcı verilerinin korunması ve işlenmesi Gizlilik Politikamız kapsamında 
-                düzenlenmiştir. KVKK ve diğer ilgili mevzuata uygun olarak kişisel verileriniz 
-                işlenmektedir.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">7. Sorumluluk Sınırları</h2>
-              <p>
-                Şirket, Platform üzerinden sunulan hukuki danışmanlık hizmetlerinin kalitesi, 
-                doğruluğu veya sonuçları konusunda sorumluluk kabul etmez. Avukat-müvekkil 
-                ilişkisi doğrudan taraflar arasında kurulur.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">8. Fikri Mülkiyet</h2>
-              <p>
-                Platform'da yer alan tüm içerik, tasarım, yazılım ve diğer materyaller 
-                Şirket'in fikri mülkiyetindedir. İzinsiz kullanımı yasaktır.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">9. Hesap İptali</h2>
-              <p>
-                Şirket, sözleşme ihlali durumunda kullanıcı hesaplarını askıya alabilir 
-                veya iptal edebilir. Kullanıcılar da hesaplarını istediği zaman kapatabilir.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">10. Uyuşmazlık Çözümü</h2>
-              <p>
-                Bu sözleşmeden doğan uyuşmazlıklar öncelikle dostane yollarla çözülmeye 
-                çalışılır. Çözülemediği takdirde İstanbul Mahkemeleri yetkilidir.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">11. Değişiklik Hakkı</h2>
-              <p>
-                Şirket, bu sözleşmeyi önceden bildirimde bulunarak değiştirme hakkını saklı tutar. 
-                Değişiklikler Platform üzerinden duyurulur ve yürürlüğe girer.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">12. İletişim</h2>
-              <p>
-                Bu sözleşme ile ilgili sorularınız için:
-              </p>
-              <div className="bg-muted/50 p-4 rounded-lg">
-                <p><strong>E-posta:</strong> legal@avukatimdan.com</p>
-                <p><strong>Telefon:</strong> +90 (212) 123 45 67</p>
-                <p><strong>Adres:</strong> Maslak Mahallesi, Büyükdere Cd. No:123, Sarıyer/İstanbul</p>
-              </div>
-            </section>
-          </div>
-        </div>
+    <div className="relative min-h-screen overflow-hidden">
+      <div className="fixed inset-0 w-full h-full -z-10">
+        <Silk speed={2} scale={1.5} color="#1e293b" noiseIntensity={0.5} rotation={0} />
       </div>
 
-      <Footer />
+      <div className="relative z-10 min-h-screen bg-transparent flex flex-col">
+        <Header />
+
+        <div className="container mx-auto px-4 pt-24 pb-12 flex-1">
+          <div className="max-w-4xl mx-auto">
+            <h1 className="text-4xl font-bold text-foreground mb-2">Kullanım Sözleşmesi</h1>
+            <p className="text-sm text-muted-foreground mb-8">Son güncelleme: 12 Nisan 2026 | Yürürlük tarihi: 12 Nisan 2026</p>
+
+            <div className="prose prose-lg max-w-none text-muted-foreground space-y-8">
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">1. Taraflar ve Konu</h2>
+                <p>
+                  İşbu Kullanım Sözleşmesi ("Sözleşme"), Türkiye Cumhuriyeti kanunlarına göre kurulmuş
+                  <strong> Avukatımdan Teknoloji A.Ş.</strong> ("Şirket", "Platform") ile Avukatımdan
+                  platformunu kullanan tüm gerçek ve tüzel kişiler ("Kullanıcı") arasında, 6098 sayılı
+                  Türk Borçlar Kanunu ve 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun
+                  hükümleri çerçevesinde akdedilmiştir.
+                </p>
+                <p className="mt-3">
+                  Platform'a erişim sağlayarak, hesap oluşturarak veya herhangi bir hizmeti kullanarak
+                  işbu Sözleşme'nin tüm hükümlerini okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan
+                  ve taahhüt etmiş sayılırsınız.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">2. Tanımlar</h2>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li><strong>Platform:</strong> www.avukatimdan.com alan adı üzerinden erişilebilen web uygulaması, mobil uygulamalar ve tüm alt hizmetler.</li>
+                  <li><strong>Avukat Kullanıcı:</strong> Türkiye Barolar Birliği'ne kayıtlı, aktif baro üyeliği bulunan ve Platform üzerinden hukuki hizmet sunan avukatlar.</li>
+                  <li><strong>Müvekkil Kullanıcı:</strong> Platform üzerinden hukuki danışmanlık ve/veya avukatlık hizmeti talep eden gerçek veya tüzel kişiler.</li>
+                  <li><strong>Escrow Sistemi:</strong> Hizmet bedelinin, işin tamamlanmasına kadar Platform'un güvencesinde tutulduğu güvenli ödeme mekanizması.</li>
+                  <li><strong>Hizmet Bedeli:</strong> Tamamlanan işlemler üzerinden Platform tarafından tahsil edilen %15 oranındaki komisyon.</li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">3. Platform'un Hukuki Niteliği</h2>
+                <p>
+                  Avukatımdan, 1136 sayılı Avukatlık Kanunu uyarınca avukatlık hizmeti sunmamakta olup,
+                  yalnızca avukatlar ile hukuki danışmanlık arayan kişileri bir araya getiren bir
+                  <strong> aracı platform</strong> niteliğindedir. Platform:
+                </p>
+                <ul className="list-disc pl-6 space-y-2 mt-3">
+                  <li>Doğrudan hukuki danışmanlık veya avukatlık hizmeti vermez.</li>
+                  <li>Avukat-müvekkil ilişkisinin tarafı değildir.</li>
+                  <li>Avukatların sundukları hizmetlerin kalitesi, doğruluğu veya sonuçları hakkında garanti vermez.</li>
+                  <li>Avukatların mesleki yükümlülüklerinden sorumlu tutulamaz.</li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">4. Üyelik ve Hesap Güvenliği</h2>
+                <h3 className="text-xl font-semibold text-foreground mb-3">4.1. Üyelik Koşulları</h3>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>Müvekkil üyeliği için 18 yaşını doldurmuş olmak gereklidir.</li>
+                  <li>Avukat üyeliği için Türkiye Barolar Birliği'ne kayıtlı ve aktif baro üyeliğinin bulunması zorunludur.</li>
+                  <li>Kayıt sırasında verilen tüm bilgilerin doğru, güncel ve eksiksiz olması gerekmektedir.</li>
+                  <li>Her kullanıcı yalnızca bir hesap oluşturabilir.</li>
+                </ul>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">4.2. Avukat Doğrulama Süreci</h3>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>Baro sicil belgesi ve kimlik doğrulaması zorunludur.</li>
+                  <li>Diploma ve mesleki yeterlilik belgeleri sisteme yüklenmelidir.</li>
+                  <li>Doğrulama süreci en fazla 5 iş günü içinde tamamlanır.</li>
+                  <li>Doğrulanmayan hesaplar hizmet sunamaz.</li>
+                </ul>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">4.3. Hesap Güvenliği</h3>
+                <p>
+                  Kullanıcılar hesap bilgilerinin ve şifrelerinin güvenliğinden bizzat sorumludur.
+                  İki faktörlü kimlik doğrulama (2FA) kullanılması önerilir. Yetkisiz erişim şüphesi
+                  durumunda derhal Platform'a bildirilmelidir.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">5. Kullanıcı Yükümlülükleri</h2>
+                <h3 className="text-xl font-semibold text-foreground mb-3">5.1. Genel Yükümlülükler</h3>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>Platform'u yalnızca yasal amaçlarla kullanmak.</li>
+                  <li>Diğer kullanıcıların haklarına saygı göstermek.</li>
+                  <li>Yanıltıcı, sahte veya aldatıcı bilgi paylaşmamak.</li>
+                  <li>Platform'un teknik altyapısına zarar verecek eylemlerden kaçınmak.</li>
+                  <li>Fikri mülkiyet haklarını ihlal etmemek.</li>
+                  <li>Spam, zararlı yazılım veya istenmeyen içerik paylaşmamak.</li>
+                </ul>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">5.2. Avukat Kullanıcı Özel Yükümlülükleri</h3>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>Avukatlık Kanunu ve meslek kurallarına uygun davranmak.</li>
+                  <li>Baro üyeliğindeki değişiklikleri derhal bildirmek.</li>
+                  <li>Müvekkil bilgilerinin gizliliğini korumak.</li>
+                  <li>Belirlenen randevu saatlerine uymak.</li>
+                  <li>Hizmet bedellerini dürüst ve şeffaf belirlemek.</li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">6. Ödeme Koşulları ve Escrow Sistemi</h2>
+                <h3 className="text-xl font-semibold text-foreground mb-3">6.1. Ödeme Sistemi</h3>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>Tüm ödemeler Platform'un güvenli ödeme altyapısı üzerinden gerçekleştirilir.</li>
+                  <li>Kabul edilen ödeme yöntemleri: kredi kartı, banka kartı, havale/EFT.</li>
+                  <li>Tüm fiyatlar KDV dahildir (aksi belirtilmedikçe).</li>
+                </ul>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">6.2. Escrow (Güvenli Ödeme) Sistemi</h3>
+                <p>
+                  Hizmet bedeli, müvekkil tarafından ödendikten sonra Platform'un güvenli hesabında
+                  tutulur. Hizmetin tamamlanması ve müvekkil onayının ardından avukata aktarılır.
+                  Uyuşmazlık halinde Platform arabuluculuk yapar.
+                </p>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">6.3. Platform Komisyonu</h3>
+                <p>
+                  Platform, tamamlanan her işlem üzerinden <strong>%15 oranında</strong> hizmet bedeli
+                  tahsil eder. Bu oran önceden bildirilmeksizin değiştirilemez; değişiklikler en az
+                  30 gün öncesinden duyurulur.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">7. İptal ve İade Politikası</h2>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>Randevu saatinden <strong>24 saat öncesine</strong> kadar ücretsiz iptal yapılabilir.</li>
+                  <li>24 saat içindeki iptallerde hizmet bedelinin %25'i ceza olarak kesilir.</li>
+                  <li>Avukatın randevuya katılmaması halinde ödeme tamamen iade edilir.</li>
+                  <li>Hizmet başladıktan sonra iade talepleri, hizmetin ilerleme durumuna göre değerlendirilir.</li>
+                  <li>İade işlemleri en geç 14 iş günü içinde tamamlanır.</li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">8. Fikri Mülkiyet Hakları</h2>
+                <p>
+                  Platform'da yer alan yazılım, tasarım, metin, grafik, logo, ikon, görsel ve işitsel
+                  materyal dahil ancak bunlarla sınırlı olmamak üzere tüm içerik ve materyaller,
+                  5846 sayılı Fikir ve Sanat Eserleri Kanunu ve ilgili uluslararası mevzuat kapsamında
+                  Şirket'in fikri mülkiyetindedir. Yazılı izin olmaksızın çoğaltılamaz, dağıtılamaz,
+                  değiştirilemez veya ticari amaçla kullanılamaz.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">9. Gizlilik ve Veri Koruma</h2>
+                <p>
+                  Kullanıcı verilerinin toplanması, işlenmesi ve korunması{" "}
+                  <a href="/gizlilik-politikasi" className="text-primary hover:underline">Gizlilik Politikamız</a>{" "}
+                  kapsamında düzenlenmiştir. Platform, 6698 sayılı Kişisel Verilerin Korunması Kanunu
+                  (KVKK) ve ilgili mevzuata tam uyum sağlamaktadır. Çerez kullanımına ilişkin detaylı
+                  bilgi için{" "}
+                  <a href="/cerez-politikasi" className="text-primary hover:underline">Çerez Politikamızı</a>{" "}
+                  inceleyebilirsiniz.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">10. Sorumluluk Sınırlamaları</h2>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>Şirket, avukatların sundukları hizmetlerin kalitesi, doğruluğu veya hukuki sonuçları konusunda herhangi bir sorumluluk kabul etmez.</li>
+                  <li>Platform üzerinden yürütülen hukuki işlemlerin sonuçlarından avukat ve müvekkil müştereken sorumludur.</li>
+                  <li>Şirket, mücbir sebeplerden (doğal afet, savaş, pandemi, teknik arıza vb.) kaynaklanan hizmet kesintilerinden sorumlu tutulamaz.</li>
+                  <li>Şirket'in toplam sorumluluğu, ilgili işlem bedelini aşamaz.</li>
+                  <li>Kullanıcının Platform dışında gerçekleştirdiği işlemlerden Şirket sorumlu değildir.</li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">11. Hesap Askıya Alma ve İptal</h2>
+                <h3 className="text-xl font-semibold text-foreground mb-3">11.1. Şirket Tarafından</h3>
+                <p>Şirket, aşağıdaki durumlarda kullanıcı hesaplarını geçici veya kalıcı olarak askıya alabilir veya kapatabilir:</p>
+                <ul className="list-disc pl-6 space-y-2 mt-2">
+                  <li>Sözleşme hükümlerinin ihlali</li>
+                  <li>Sahte veya yanıltıcı bilgi verilmesi</li>
+                  <li>Yasadışı faaliyet tespiti</li>
+                  <li>Diğer kullanıcıların haklarını ihlal eden davranışlar</li>
+                  <li>Platform güvenliğini tehdit eden eylemler</li>
+                </ul>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">11.2. Kullanıcı Tarafından</h3>
+                <p>
+                  Kullanıcılar hesaplarını istedikleri zaman kapatabilir. Devam eden işlemlerin
+                  tamamlanması beklenir. Hesap kapatma talebi 7 iş günü içinde işleme alınır.
+                  Yasal saklama yükümlülükleri saklıdır.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">12. Uyuşmazlık Çözümü</h2>
+                <p>
+                  İşbu Sözleşme'den doğan uyuşmazlıklar öncelikle Platform'un iç uyuşmazlık çözüm
+                  mekanizması ile çözülmeye çalışılır. Çözülemeyen uyuşmazlıklarda 6502 sayılı
+                  Tüketicinin Korunması Hakkında Kanun'un ilgili hükümleri uygulanır.
+                </p>
+                <ul className="list-disc pl-6 space-y-2 mt-3">
+                  <li>Tüketici uyuşmazlıklarında il ve ilçe tüketici hakem heyetleri yetkilidir.</li>
+                  <li>Hakem heyeti sınırlarını aşan uyuşmazlıklarda <strong>İstanbul Mahkemeleri ve İcra Daireleri</strong> yetkilidir.</li>
+                  <li>Uygulanacak hukuk: Türkiye Cumhuriyeti hukukudur.</li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">13. Sözleşme Değişiklikleri</h2>
+                <p>
+                  Şirket, işbu Sözleşme'yi tek taraflı olarak değiştirme hakkını saklı tutar.
+                  Değişiklikler, yürürlüğe girmeden en az <strong>30 gün</strong> önce Platform
+                  üzerinden ve kayıtlı e-posta adresi aracılığıyla duyurulur. Değişiklik sonrası
+                  Platform'u kullanmaya devam eden Kullanıcı, yeni hükümleri kabul etmiş sayılır.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">14. Yürürlük</h2>
+                <p>
+                  İşbu Sözleşme, Kullanıcı'nın Platform'a üye olması veya Platform'u kullanmaya başlaması
+                  ile yürürlüğe girer ve hesap kapatılana kadar yürürlükte kalır. Hesap kapatılsa dahi
+                  gizlilik, fikri mülkiyet ve sorumluluk sınırlamalarına ilişkin hükümler geçerliliğini
+                  korur.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">15. İletişim</h2>
+                <div className="bg-card/50 backdrop-blur-sm border border-border p-4 rounded-lg">
+                  <p><strong>Şirket:</strong> Avukatımdan Teknoloji A.Ş.</p>
+                  <p><strong>Adres:</strong> Maslak Mahallesi, Büyükdere Cd. No:123, Sarıyer/İstanbul</p>
+                  <p><strong>E-posta:</strong> legal@avukatimdan.com</p>
+                  <p><strong>Telefon:</strong> +90 (212) 123 45 67</p>
+                  <p><strong>KEP:</strong> avukatimdan@hs03.kep.tr</p>
+                  <p><strong>Mersis No:</strong> 0123456789000001</p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <Footer />
+      </div>
     </div>
   );
 };

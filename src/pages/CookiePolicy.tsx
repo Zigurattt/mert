@@ -1,322 +1,285 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Silk from "@/components/ui/silk";
 
 const CookiePolicy = () => {
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <div className="container mx-auto px-4 py-12">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-bold text-foreground mb-8">Çerez Politikası</h1>
-          
-          <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
-            <p className="text-sm text-muted-foreground mb-8">
-              Son güncelleme: 1 Ocak 2025
-            </p>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">1. Çerez Nedir?</h2>
-              <p>
-                Çerezler, web sitelerini ziyaret ettiğinizde bilgisayarınıza veya mobil cihazınıza 
-                (akıllı telefon, tablet vb.) kaydedilen küçük metin dosyalarıdır. Çerezler, web sitesinin 
-                işlevselliğini artırmak, kullanıcı deneyimini iyileştirmek ve siteyi ziyaret edenlerin 
-                davranışlarını analiz etmek için yaygın olarak kullanılmaktadır.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">2. Çerez Kullanım Amacımız</h2>
-              <p>
-                Avukatımdan olarak, platformumuzda aşağıdaki amaçlarla çerez kullanmaktayız:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Platform işlevselliğini sağlamak ve geliştirmek</li>
-                <li>Kullanıcı tercihlerini hatırlamak (dil, tema vb.)</li>
-                <li>Oturum güvenliğini sağlamak ve kimlik doğrulama yapmak</li>
-                <li>Platform kullanım istatistiklerini toplamak</li>
-                <li>Kullanıcı deneyimini kişiselleştirmek</li>
-                <li>Hizmet kalitesini artırmak</li>
-                <li>Teknik sorunları tespit etmek ve çözmek</li>
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">3. Kullandığımız Çerez Türleri</h2>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">3.1. Zorunlu Çerezler</h3>
-              <p>
-                Bu çerezler, platformun temel işlevlerinin çalışması için gereklidir ve kapatılamaz. 
-                Genellikle gizlilik tercihleri, oturum açma veya form doldurma gibi işlemlerinize yanıt 
-                olarak ayarlanır.
-              </p>
-              
-              <div className="bg-muted/50 p-4 rounded-lg mt-4">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left py-2">Çerez Adı</th>
-                      <th className="text-left py-2">Amaç</th>
-                      <th className="text-left py-2">Süre</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-b border-border">
-                      <td className="py-2">auth_token</td>
-                      <td className="py-2">Oturum kimlik doğrulaması</td>
-                      <td className="py-2">7 gün</td>
-                    </tr>
-                    <tr className="border-b border-border">
-                      <td className="py-2">session_id</td>
-                      <td className="py-2">Oturum yönetimi</td>
-                      <td className="py-2">Oturum süresi</td>
-                    </tr>
-                    <tr className="border-b border-border">
-                      <td className="py-2">csrf_token</td>
-                      <td className="py-2">Güvenlik (CSRF koruması)</td>
-                      <td className="py-2">Oturum süresi</td>
-                    </tr>
-                    <tr>
-                      <td className="py-2">cookie_consent</td>
-                      <td className="py-2">Çerez tercih kaydı</td>
-                      <td className="py-2">12 ay</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">3.2. İşlevsel Çerezler</h3>
-              <p>
-                Bu çerezler, gelişmiş işlevsellik ve kişiselleştirme sağlar. Dil tercihi, tema seçimi 
-                gibi ayarlarınızı hatırlamak için kullanılır.
-              </p>
-              
-              <div className="bg-muted/50 p-4 rounded-lg mt-4">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left py-2">Çerez Adı</th>
-                      <th className="text-left py-2">Amaç</th>
-                      <th className="text-left py-2">Süre</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-b border-border">
-                      <td className="py-2">theme_preference</td>
-                      <td className="py-2">Tema tercihi (açık/koyu)</td>
-                      <td className="py-2">12 ay</td>
-                    </tr>
-                    <tr className="border-b border-border">
-                      <td className="py-2">language_pref</td>
-                      <td className="py-2">Dil tercihi</td>
-                      <td className="py-2">12 ay</td>
-                    </tr>
-                    <tr>
-                      <td className="py-2">user_settings</td>
-                      <td className="py-2">Kullanıcı ayarları</td>
-                      <td className="py-2">12 ay</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">3.3. Analitik/Performans Çerezleri</h3>
-              <p>
-                Bu çerezler, platformun nasıl kullanıldığını anlamamıza yardımcı olur. Ziyaretçi sayısı, 
-                en çok ziyaret edilen sayfalar ve hata mesajları gibi bilgileri toplar. Tüm veriler 
-                anonimleştirilmiştir.
-              </p>
-              
-              <div className="bg-muted/50 p-4 rounded-lg mt-4">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left py-2">Çerez Adı</th>
-                      <th className="text-left py-2">Amaç</th>
-                      <th className="text-left py-2">Süre</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-b border-border">
-                      <td className="py-2">_ga</td>
-                      <td className="py-2">Google Analytics - Kullanıcı ayırımı</td>
-                      <td className="py-2">2 yıl</td>
-                    </tr>
-                    <tr className="border-b border-border">
-                      <td className="py-2">_gid</td>
-                      <td className="py-2">Google Analytics - Kullanıcı ayırımı</td>
-                      <td className="py-2">24 saat</td>
-                    </tr>
-                    <tr>
-                      <td className="py-2">_gat</td>
-                      <td className="py-2">Google Analytics - İstek oranı sınırlama</td>
-                      <td className="py-2">1 dakika</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">3.4. Hedefleme/Reklam Çerezleri</h3>
-              <p>
-                Bu çerezler, size ve ilgi alanlarınıza daha uygun reklamlar göstermek için kullanılabilir. 
-                Ayrıca bir reklamın kaç kez gösterildiğini sınırlamak ve reklam kampanyalarının etkinliğini 
-                ölçmek için de kullanılır.
-              </p>
-              
-              <div className="bg-muted/50 p-4 rounded-lg mt-4">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left py-2">Çerez Adı</th>
-                      <th className="text-left py-2">Amaç</th>
-                      <th className="text-left py-2">Süre</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-b border-border">
-                      <td className="py-2">fbp</td>
-                      <td className="py-2">Facebook Pixel - Reklam hedefleme</td>
-                      <td className="py-2">3 ay</td>
-                    </tr>
-                    <tr>
-                      <td className="py-2">_fbq</td>
-                      <td className="py-2">Facebook - Dönüşüm takibi</td>
-                      <td className="py-2">Oturum süresi</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">4. Üçüncü Taraf Çerezleri</h2>
-              <p>
-                Platformumuzda aşağıdaki üçüncü taraf hizmet sağlayıcılarının çerezleri kullanılabilir:
-              </p>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">4.1. Google Analytics</h3>
-              <p>
-                Platform kullanımını analiz etmek için Google Analytics kullanıyoruz. Google Analytics, 
-                platform ziyaretçilerinin sayısı, hangi sayfaları ziyaret ettikleri ve ne kadar süre 
-                kaldıkları gibi bilgileri toplar.
-              </p>
-              <p className="mt-2">
-                Daha fazla bilgi: <a href="https://policies.google.com/privacy" className="text-primary hover:underline">Google Gizlilik Politikası</a>
-              </p>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">4.2. Ödeme Sağlayıcıları</h3>
-              <p>
-                Ödeme işlemlerinin güvenli bir şekilde gerçekleştirilmesi için güvenilir üçüncü taraf 
-                ödeme sağlayıcıları kullanıyoruz. Bu sağlayıcılar işlem güvenliği için çerezler kullanabilir.
-              </p>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">4.3. Sosyal Medya Eklentileri</h3>
-              <p>
-                Platformumuzda Facebook, Twitter, LinkedIn gibi sosyal medya eklentileri bulunmaktadır. 
-                Bu eklentiler, ilgili sosyal medya platformlarının çerezlerini kullanabilir.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">5. Çerez Yönetimi</h2>
-              
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">5.1. Çerez Tercih Merkezi</h3>
-              <p>
-                Platformumuzda yer alan Çerez Tercih Merkezi'nden çerez tercihlerinizi yönetebilirsiniz:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Ayarlar → Gizlilik → Çerez Tercihleri</li>
-                <li>Zorunlu çerezler dışındaki tüm çerezleri reddedebilirsiniz</li>
-                <li>İstediğiniz zaman tercihlerinizi değiştirebilirsiniz</li>
-              </ul>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">5.2. Tarayıcı Ayarları</h3>
-              <p>
-                Çoğu web tarayıcısı, çerezleri kontrol etmenize olanak tanır. Tarayıcı ayarlarınızdan:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Tüm çerezleri engelleyebilirsiniz</li>
-                <li>Sadece üçüncü taraf çerezleri engelleyebilirsiniz</li>
-                <li>Mevcut çerezleri silebilirsiniz</li>
-                <li>Tarayıcıyı kapattığınızda çerezlerin otomatik silinmesini sağlayabilirsiniz</li>
-              </ul>
-
-              <div className="bg-muted/50 p-4 rounded-lg mt-4">
-                <p className="font-semibold mb-2">Popüler Tarayıcılarda Çerez Yönetimi:</p>
-                <ul className="space-y-1 text-sm">
-                  <li><strong>Google Chrome:</strong> Ayarlar → Gizlilik ve güvenlik → Çerezler</li>
-                  <li><strong>Mozilla Firefox:</strong> Ayarlar → Gizlilik ve Güvenlik → Çerezler ve Site Verileri</li>
-                  <li><strong>Safari:</strong> Tercihler → Gizlilik → Çerezleri Yönet</li>
-                  <li><strong>Microsoft Edge:</strong> Ayarlar → Gizlilik, arama ve hizmetler → Çerezler</li>
-                </ul>
-              </div>
-
-              <p className="mt-4 text-sm bg-yellow-500/10 border border-yellow-500/20 p-4 rounded-lg">
-                <strong>Önemli Not:</strong> Çerezleri tamamen engellemek veya silmek, platformun 
-                bazı özelliklerinin çalışmamasına neden olabilir. Özellikle zorunlu çerezlerin 
-                engellenmesi durumunda oturum açma ve güvenlik özellikleri işlevini yitirebilir.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">6. Mobil Cihazlarda Çerez Yönetimi</h2>
-              <p>
-                Mobil cihazlarda çerezleri yönetmek için cihazınızın ayarlar menüsünü kullanabilirsiniz:
-              </p>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">iOS Cihazlar:</h3>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Ayarlar → Safari → Gizlilik ve Güvenlik</li>
-                <li>"Siteler Arası İzlemeyi Engelle" seçeneğini açın</li>
-                <li>"Tüm Çerezleri Engelle" seçeneğini işaretleyin</li>
-              </ul>
-
-              <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">Android Cihazlar:</h3>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Chrome → Ayarlar → Site Ayarları → Çerezler</li>
-                <li>Çerez tercihlerinizi buradan yönetebilirsiniz</li>
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">7. Do Not Track (DNT)</h2>
-              <p>
-                Bazı web tarayıcıları "Do Not Track" (İzleme) özelliğine sahiptir. Ancak, şu anda 
-                sektör genelinde DNT sinyallerinin nasıl yorumlanacağına dair standart bir uygulama 
-                bulunmamaktadır. Platformumuz, DNT sinyallerini otomatik olarak tanıyıp yanıt vermese de, 
-                Çerez Tercih Merkezi'nden izleme çerezlerini devre dışı bırakabilirsiniz.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">8. Çerez Politikası Güncellemeleri</h2>
-              <p>
-                Bu Çerez Politikası, kullandığımız çerezlerdeki değişiklikler veya yasal düzenlemeler 
-                nedeniyle zaman zaman güncellenebilir. Önemli değişiklikler platform üzerinden ve 
-                e-posta yoluyla duyurulacaktır. Bu politikayı düzenli olarak gözden geçirmenizi öneririz.
-              </p>
-              <p className="mt-2">
-                <strong>Son Güncelleme Tarihi:</strong> 1 Ocak 2025
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">9. İletişim</h2>
-              <p>
-                Çerez politikamız hakkında sorularınız veya geri bildirimleriniz için:
-              </p>
-              <div className="bg-muted/50 p-4 rounded-lg mt-4">
-                <p><strong>E-posta:</strong> cerez@avukatimdan.com</p>
-                <p><strong>Telefon:</strong> +90 (212) 123 45 67</p>
-                <p><strong>Adres:</strong> Maslak Mahallesi, Büyükdere Cd. No:123, Sarıyer/İstanbul</p>
-                <p><strong>KVKK Başvuru:</strong> kvkk@avukatimdan.com</p>
-              </div>
-            </section>
-          </div>
-        </div>
+    <div className="relative min-h-screen overflow-hidden">
+      <div className="fixed inset-0 w-full h-full -z-10">
+        <Silk speed={2} scale={1.5} color="#1e293b" noiseIntensity={0.5} rotation={0} />
       </div>
 
-      <Footer />
+      <div className="relative z-10 min-h-screen bg-transparent flex flex-col">
+        <Header />
+
+        <div className="container mx-auto px-4 pt-24 pb-12 flex-1">
+          <div className="max-w-4xl mx-auto">
+            <h1 className="text-4xl font-bold text-foreground mb-2">Çerez (Cookie) Politikası</h1>
+            <p className="text-sm text-muted-foreground mb-8">Son güncelleme: 12 Nisan 2026 | 6698 sayılı KVKK ve 5809 sayılı Elektronik Haberleşme Kanunu uyarınca hazırlanmıştır.</p>
+
+            <div className="prose prose-lg max-w-none text-muted-foreground space-y-8">
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">1. Çerez Nedir?</h2>
+                <p>
+                  Çerezler (cookies), web sitelerini ziyaret ettiğinizde tarayıcınız aracılığıyla
+                  cihazınıza (bilgisayar, akıllı telefon, tablet) kaydedilen küçük metin dosyalarıdır.
+                  Çerezler, web sitesinin düzgün çalışmasını sağlamak, kullanıcı deneyimini iyileştirmek
+                  ve site kullanımını analiz etmek amacıyla yaygın olarak kullanılmaktadır.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">2. Avukatımdan Platformunda Çerez Kullanımı</h2>
+                <p>
+                  Avukatımdan platformu, hizmetlerini sunabilmek ve güvenliğinizi sağlamak için çeşitli
+                  çerezler kullanmaktadır. Aşağıda platformumuzda kullanılan çerez kategorileri ve her
+                  birinin amacı detaylı olarak açıklanmaktadır.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">3. Zorunlu Çerezler (Kapatılamaz)</h2>
+                <p>
+                  Bu çerezler platformun temel işlevlerinin çalışması için zorunludur. Bu çerezler olmadan
+                  oturum açma, güvenli ödeme yapma ve temel navigasyon işlemleri gerçekleştirilemez.
+                  KVKK m.5/2-c ve m.5/2-f uyarınca açık rıza gerekmeksizin işlenir.
+                </p>
+                <div className="overflow-x-auto mt-4">
+                  <table className="w-full text-sm border border-border rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-card/50">
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Çerez / Depolama</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Sağlayıcı</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Amaç</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Süre</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-b border-border">
+                        <td className="py-2 px-4">sb-*-auth-token</td>
+                        <td className="py-2 px-4">Supabase</td>
+                        <td className="py-2 px-4">Oturum kimlik doğrulama ve JWT token yönetimi</td>
+                        <td className="py-2 px-4">7 gün</td>
+                      </tr>
+                      <tr className="border-b border-border">
+                        <td className="py-2 px-4">cookie-consent</td>
+                        <td className="py-2 px-4">Avukatımdan</td>
+                        <td className="py-2 px-4">Çerez onay durumunun kaydedilmesi</td>
+                        <td className="py-2 px-4">12 ay</td>
+                      </tr>
+                      <tr className="border-b border-border">
+                        <td className="py-2 px-4">cookie-preferences</td>
+                        <td className="py-2 px-4">Avukatımdan</td>
+                        <td className="py-2 px-4">Çerez tercihlerinin saklanması</td>
+                        <td className="py-2 px-4">12 ay</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 px-4">KVKK onay verileri</td>
+                        <td className="py-2 px-4">Avukatımdan</td>
+                        <td className="py-2 px-4">KVKK aydınlatma ve açık rıza kayıtları</td>
+                        <td className="py-2 px-4">Üyelik + 10 yıl</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">4. İşlevsel Çerezler</h2>
+                <p>
+                  Bu çerezler platformu daha kişisel ve kullanışlı hale getirmek için kullanılır. Dil
+                  tercihinizi, tema ayarınızı ve diğer kişisel tercihlerinizi hatırlar. Kapatılması
+                  halinde bu tercihler her ziyarette yeniden seçilmek zorunda kalınır.
+                </p>
+                <div className="overflow-x-auto mt-4">
+                  <table className="w-full text-sm border border-border rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-card/50">
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Çerez / Depolama</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Amaç</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Süre</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-b border-border">
+                        <td className="py-2 px-4">theme</td>
+                        <td className="py-2 px-4">Açık/koyu tema tercihi (next-themes)</td>
+                        <td className="py-2 px-4">12 ay</td>
+                      </tr>
+                      <tr className="border-b border-border">
+                        <td className="py-2 px-4">language</td>
+                        <td className="py-2 px-4">Dil tercihi (Türkçe/İngilizce)</td>
+                        <td className="py-2 px-4">12 ay</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 px-4">dashboard-tour-completed</td>
+                        <td className="py-2 px-4">Tanıtım turunu tamamlama durumu</td>
+                        <td className="py-2 px-4">Kalıcı</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">5. Analitik Çerezler</h2>
+                <p>
+                  Bu çerezler platformun nasıl kullanıldığını anlamamıza yardımcı olur. Hata takibi,
+                  performans izleme ve kullanıcı deneyimi iyileştirme amaçlı kullanılır. Toplanan
+                  veriler anonimleştirilir veya takma adla işlenir.
+                </p>
+                <div className="overflow-x-auto mt-4">
+                  <table className="w-full text-sm border border-border rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-card/50">
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Çerez / Hizmet</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Sağlayıcı</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Amaç</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Süre</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-b border-border">
+                        <td className="py-2 px-4">Sentry SDK</td>
+                        <td className="py-2 px-4">Sentry (ABD)</td>
+                        <td className="py-2 px-4">Uygulama hatalarının tespiti ve performans izleme</td>
+                        <td className="py-2 px-4">Oturum süresi</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 px-4">Supabase Analytics</td>
+                        <td className="py-2 px-4">Supabase (ABD)</td>
+                        <td className="py-2 px-4">API kullanım istatistikleri</td>
+                        <td className="py-2 px-4">90 gün</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">6. Pazarlama Çerezleri</h2>
+                <p>
+                  Bu çerezler, size daha kişiselleştirilmiş avukat önerileri ve hizmet tavsiyeleri sunmak
+                  amacıyla kullanılır. Şu anda Platform üzerinde üçüncü taraf reklam ağları bulunmamaktadır.
+                  Pazarlama çerezleri yalnızca platform içi öneri sistemi için kullanılır.
+                </p>
+                <div className="overflow-x-auto mt-4">
+                  <table className="w-full text-sm border border-border rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-card/50">
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Depolama</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Amaç</th>
+                        <th className="text-left py-3 px-4 text-foreground border-b border-border">Süre</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="py-2 px-4">saved-lawyers</td>
+                        <td className="py-2 px-4">Kaydedilen avukat listesi ve öneri geçmişi</td>
+                        <td className="py-2 px-4">12 ay</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">7. Çerez Tercihlerinizi Yönetme</h2>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3">7.1. Platform Çerez Paneli</h3>
+                <p>
+                  Sayfanın sağ alt köşesinde görünen çerez bildirim paneli aracılığıyla tercihlerinizi
+                  istediğiniz zaman yönetebilirsiniz. "Özelleştir" butonuna tıklayarak hangi çerez
+                  kategorilerini kabul edeceğinizi seçebilirsiniz. Zorunlu çerezler dışındaki tüm
+                  kategoriler isteğe bağlıdır.
+                </p>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">7.2. Tarayıcı Ayarları</h3>
+                <p>Tarayıcınızın ayarlarından çerezleri kontrol edebilirsiniz:</p>
+                <div className="bg-card/50 backdrop-blur-sm border border-border p-4 rounded-lg mt-3">
+                  <ul className="space-y-1 text-sm">
+                    <li><strong>Chrome:</strong> Ayarlar → Gizlilik ve güvenlik → Üçüncü taraf çerezleri</li>
+                    <li><strong>Firefox:</strong> Ayarlar → Gizlilik ve Güvenlik → Çerezler ve Site Verileri</li>
+                    <li><strong>Safari:</strong> Tercihler → Gizlilik → Web Sitesi Verilerini Yönet</li>
+                    <li><strong>Edge:</strong> Ayarlar → Gizlilik, arama ve hizmetler → Çerezler</li>
+                  </ul>
+                </div>
+
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">7.3. Mobil Cihazlar</h3>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li><strong>iOS:</strong> Ayarlar → Safari → Gizlilik ve Güvenlik → Tüm Çerezleri Engelle</li>
+                  <li><strong>Android:</strong> Chrome → Ayarlar → Site Ayarları → Çerezler</li>
+                </ul>
+
+                <div className="bg-primary/10 border border-primary/20 p-4 rounded-lg mt-4">
+                  <p className="text-sm">
+                    <strong>⚠️ Önemli:</strong> Zorunlu çerezlerin engellenmesi durumunda oturum açma,
+                    güvenli ödeme ve temel platform fonksiyonları çalışmayacaktır.
+                  </p>
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">8. LocalStorage ve SessionStorage Kullanımı</h2>
+                <p>
+                  Çerezlere ek olarak, Platform bazı verileri tarayıcınızın yerel depolama alanında
+                  (localStorage/sessionStorage) saklar. Bu veriler sunucuya otomatik olarak gönderilmez
+                  ve yalnızca tarayıcınızda kalır:
+                </p>
+                <ul className="list-disc pl-6 space-y-2 mt-3">
+                  <li><strong>cookie-consent / cookie-preferences:</strong> Çerez onay ve tercih bilgileri</li>
+                  <li><strong>theme:</strong> Tema tercihi</li>
+                  <li><strong>language:</strong> Dil tercihi</li>
+                  <li><strong>Supabase auth token:</strong> Oturum bilgileri (şifreli)</li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">9. Üçüncü Taraf Hizmetler ve Veri Aktarımı</h2>
+                <p>
+                  Platformumuzda kullanılan bazı üçüncü taraf hizmetler, kendi çerez ve izleme
+                  politikalarına sahiptir:
+                </p>
+                <ul className="list-disc pl-6 space-y-2 mt-3">
+                  <li><strong>Supabase:</strong> Kimlik doğrulama ve veritabanı — <a href="https://supabase.com/privacy" className="text-primary hover:underline" target="_blank" rel="noopener">Gizlilik Politikası</a></li>
+                  <li><strong>Sentry:</strong> Hata izleme — <a href="https://sentry.io/privacy/" className="text-primary hover:underline" target="_blank" rel="noopener">Gizlilik Politikası</a></li>
+                  <li><strong>iyzico:</strong> Ödeme işlemleri — <a href="https://www.iyzico.com/gizlilik-politikasi" className="text-primary hover:underline" target="_blank" rel="noopener">Gizlilik Politikası</a></li>
+                  <li><strong>Jitsi:</strong> Video görüşme — <a href="https://jitsi.org/privacy/" className="text-primary hover:underline" target="_blank" rel="noopener">Gizlilik Politikası</a></li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">10. Politika Güncellemeleri</h2>
+                <p>
+                  Bu Çerez Politikası, kullanılan teknolojilerdeki değişiklikler veya yasal düzenlemeler
+                  nedeniyle güncellenebilir. Önemli değişiklikler Platform üzerinden ve e-posta ile
+                  duyurulur. Güncel versiyona her zaman bu sayfadan ulaşabilirsiniz.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">11. İlgili Bağlantılar</h2>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li><a href="/gizlilik-politikasi" className="text-primary hover:underline">Gizlilik Politikası ve KVKK Aydınlatma Metni</a></li>
+                  <li><a href="/kullanim-sozlesmesi" className="text-primary hover:underline">Kullanım Sözleşmesi</a></li>
+                  <li><a href="/mesafeli-satis-sozlesmesi" className="text-primary hover:underline">Mesafeli Satış Sözleşmesi</a></li>
+                </ul>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">12. İletişim</h2>
+                <div className="bg-card/50 backdrop-blur-sm border border-border p-4 rounded-lg">
+                  <p><strong>E-posta:</strong> kvkk@avukatimdan.com</p>
+                  <p><strong>Telefon:</strong> +90 (212) 123 45 67</p>
+                  <p><strong>Adres:</strong> Maslak Mahallesi, Büyükdere Cd. No:123, Sarıyer/İstanbul</p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <Footer />
+      </div>
     </div>
   );
 };
