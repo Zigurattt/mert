@@ -25,7 +25,7 @@ export const MFASetupModal = ({ open, onClose, onSuccess, mandatory = false, use
   const [code, setCode] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const isMandatory = mandatory || userType === "lawyer" || userType === "admin";
+  const isMandatory = mandatory;
 
   const handleEnroll = async () => {
     setLoading(true);
@@ -94,8 +94,22 @@ export const MFASetupModal = ({ open, onClose, onSuccess, mandatory = false, use
   const roleColor = userType === "admin" ? "bg-red-100 text-red-800" : userType === "lawyer" ? "bg-blue-100 text-blue-800" : "bg-green-100 text-green-800";
 
   return (
-    <Dialog open={open} onOpenChange={isMandatory ? undefined : onClose}>
-      <DialogContent className="max-w-md" onInteractOutside={isMandatory ? (e) => e.preventDefault() : undefined}>
+    <Dialog
+      open={open}
+      onOpenChange={
+        isMandatory
+          ? undefined
+          : (nextOpen) => {
+              if (!nextOpen) onClose?.();
+            }
+      }
+    >
+      <DialogContent
+        className="max-w-md"
+        showCloseButton={!isMandatory}
+        onInteractOutside={isMandatory ? (e) => e.preventDefault() : undefined}
+        onEscapeKeyDown={isMandatory ? (e) => e.preventDefault() : undefined}
+      >
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-full bg-primary/10">
