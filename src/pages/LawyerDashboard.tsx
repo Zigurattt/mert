@@ -229,6 +229,26 @@ const LawyerDashboardInner = () => {
     netEarnings: 7225,
   } : dashboardStats;
 
+  // Handler: intercept demo toggle-off → require MFA first
+  const handleDemoToggle = () => {
+    if (isTestMode) {
+      // Trying to exit demo mode → check MFA
+      if (mfaStatus.state === "verified") {
+        toggleTestMode(); // MFA already done, allow exit
+      } else {
+        setShowMFAForDemoExit(true); // Show MFA prompt
+      }
+    } else {
+      toggleTestMode(); // Turning demo ON is always allowed
+    }
+  };
+
+  const handleMFADemoExitSuccess = () => {
+    setShowMFAForDemoExit(false);
+    mfaStatus.refresh();
+    toggleTestMode(); // Now exit demo mode
+  };
+
   if (!loading && !user) {
     return <Navigate to="/giris-yap" replace />;
   }
