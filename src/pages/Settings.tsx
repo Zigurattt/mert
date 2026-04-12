@@ -35,7 +35,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { PageTour } from "@/components/PageTour";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 
 interface SettingsData {
@@ -274,9 +273,8 @@ const Settings = ({ embedded = false }: { embedded?: boolean }) => {
 
   const content = (
     <div className={embedded ? "" : "min-h-screen"}>
-      {!embedded && <PageTour pageKey="settings" />}
       {!embedded && <Header />}
-      <div data-tour="settings-welcome" className={`container mx-auto px-4 ${embedded ? "py-2" : "py-8"}`}>
+      <div className={`container mx-auto px-4 ${embedded ? "py-2" : "py-8"}`}>
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-2">

@@ -8,7 +8,6 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
 import { Loader2, Video } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { PageTour } from "@/components/PageTour";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { generateDemoMeetingsForPanel } from "@/utils/demoDataGenerator";
 
@@ -67,9 +66,8 @@ const MyMeetings = () => {
 
   return (
     <MeshGradientBackground className="min-h-screen">
-      <PageTour pageKey="myMeetings" />
       <Header />
-      <main data-tour="meetings-welcome" className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-5xl">
+      <main className="container mx-auto px-4 pt-20 pb-8 relative z-10 max-w-5xl">
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-2">
             <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">

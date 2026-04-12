@@ -5,7 +5,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import MediationModule from "@/components/legal-tools/MediationModule";
-import { PageTour } from "@/components/PageTour";
 
 const Mediation = () => {
   return (
@@ -13,9 +12,8 @@ const Mediation = () => {
       <Header />
       
       <main className="container mx-auto px-4 py-8 pt-24 relative z-10">
-        <PageTour pageKey="mediation" />
         {/* Header */}
-        <div className="text-center mb-8" data-tour="mediation-welcome">
+        <div className="text-center mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
             Arabuluculuk Hizmeti
           </h1>

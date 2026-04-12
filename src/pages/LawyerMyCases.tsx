@@ -25,7 +25,6 @@ import { generateRoomName, generateMeetingUrl } from "@/utils/generateMeetingLin
 import LawyerPaymentPlanForm from "@/components/payment/LawyerPaymentPlanForm";
 import { PaymentPlanNegotiation } from "@/components/payment";
 import LawyerRequiredDocuments from "@/components/LawyerRequiredDocuments";
-import { PageTour } from "@/components/PageTour";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { generateLawyerMyCasesAppointments, generateLawyerMyCasesCaseApplications } from "@/utils/demoDataGenerator";
 
@@ -836,7 +835,6 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
 
   return (
     <MeshGradientBackground>
-      <PageTour pageKey="lawyerMyCases" />
       <LegalNavbar showUserProfile={!!user} />
       <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
         {coreContent}

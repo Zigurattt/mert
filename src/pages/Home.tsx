@@ -12,7 +12,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import AnimatedText from "@/components/ui/animated-text";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PageTour } from "@/components/PageTour";
 import UrgentConsultationCTA from "@/components/UrgentConsultationCTA";
 
 const Home = () => {
@@ -30,15 +29,14 @@ const Home = () => {
 
   return (
     <MeshGradientBackground>
-      <PageTour pageKey="homepage" />
-      <div data-tour="homepage-welcome" className="relative min-h-screen pt-12 sm:pt-14 md:pt-16 pb-20 lg:pb-0">
+      <div className="relative min-h-screen pt-12 sm:pt-14 md:pt-16 pb-20 lg:pb-0">
         {/* Hero Section */}
         <section className="relative">
           <AnimatedHero />
         </section>
 
         {/* Search Form Section */}
-        <section data-tour="homepage-search" className="relative py-4 sm:py-6 md:py-8 px-3 sm:px-4 -mt-8 sm:-mt-12 md:-mt-16">
+        <section className="relative py-4 sm:py-6 md:py-8 px-3 sm:px-4 -mt-8 sm:-mt-12 md:-mt-16">
           <div className="max-w-6xl mx-auto">
             <SearchForm />
           </div>
@@ -48,7 +46,7 @@ const Home = () => {
         <UrgentConsultationCTA />
 
         {/* Case Listing CTA */}
-        <section data-tour="homepage-case-cta" className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
+        <section className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
           <div className="container mx-auto text-center max-w-3xl">
             <AnimatedText 
               text={t('home.caseListing.title')}

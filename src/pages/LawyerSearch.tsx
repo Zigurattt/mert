@@ -37,7 +37,6 @@ import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button
 const LocationMapModal = lazy(() => import('@/components/LocationMapModal'));
 import LawyerServiceDetailsModal from '@/components/LawyerServiceDetailsModal';
 import SaveLawyerButton from '@/components/SaveLawyerButton';
-import { PageTour } from '@/components/PageTour';
 import ConsultationFeePopup from '@/components/ConsultationFeePopup';
 import { format as formatDate } from 'date-fns';
 import { tr } from 'date-fns/locale';
@@ -1354,7 +1353,6 @@ const LawyerSearchPage: React.FC<{ mainContent: React.ReactNode }> = ({ mainCont
   return (
     <TooltipProvider>
       <MeshGradientBackground className="min-h-screen">
-        <PageTour pageKey="lawyerSearch" />
         <Header />
         <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
           <div className={showAdvanced ? "max-w-7xl mx-auto" : "max-w-5xl mx-auto"}>

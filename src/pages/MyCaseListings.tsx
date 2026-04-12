@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { PageTour } from "@/components/PageTour";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -206,10 +205,9 @@ const MyCaseListings = () => {
 
   return (
     <MeshGradientBackground>
-      <PageTour pageKey="myCaseListings" />
       <Header />
       
-      <main data-tour="my-cases-welcome" className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
+      <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
         <div className="max-w-5xl mx-auto">
           {/* Page Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">

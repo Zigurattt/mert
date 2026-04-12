@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { PageTour } from "@/components/PageTour";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -188,7 +187,6 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
       {!embedded && <Header />}
       
       <main className={`container mx-auto px-4 ${embedded ? "py-2" : "py-8 pt-24"}`}>
-        <PageTour pageKey="legalResearch" />
         {/* Disclaimer */}
         <Alert className="mb-6 border-amber-500/50 bg-amber-500/10">
           <AlertTriangle className="h-4 w-4 text-amber-500" />
