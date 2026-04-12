@@ -835,10 +835,9 @@ const LawyerServicesManager: React.FC = () => {
                                 const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
                                 
                                 return (
-                                  <div key={question.id} className="flex items-center justify-between gap-3 p-2 rounded border bg-card">
+                                  <div key={question.id} className="flex items-center justify-between gap-2 p-1.5 rounded border bg-card">
                                     <div className="flex-1 min-w-0">
-                                      <p className="text-xs font-medium truncate">{question.question}</p>
-                                      <p className="text-xs text-muted-foreground truncate">{question.helpText}</p>
+                                      <p className="text-[11px] font-medium truncate">{question.question}</p>
                                     </div>
                                     <Select
                                       value={currentPercent.toString()}
@@ -853,7 +852,7 @@ const LawyerServicesManager: React.FC = () => {
                                         setSubServicePrices(newPrices);
                                       }}
                                     >
-                                      <SelectTrigger className="w-20 h-7 text-xs">
+                                      <SelectTrigger className="w-[60px] h-6 text-xs px-1">
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -868,9 +867,9 @@ const LawyerServicesManager: React.FC = () => {
                                 );
                               })}
                               
-                              {/* Genel faktörler */}
+                              {/* Genel faktörler - Compact */}
                               <div className="mt-2 pt-2 border-t">
-                                <p className="text-xs text-muted-foreground mb-2">Genel Faktörler:</p>
+                                <p className="text-[11px] text-muted-foreground mb-1.5">Genel:</p>
                                 {GENERAL_QUESTIONS.map((question) => {
                                   const firstEnabledService = subServicePrices.find(s => s.enabled);
                                   const currentPercent = firstEnabledService?.questionFactorPercentages?.[question.id] ?? question.defaultImpactPercent;
