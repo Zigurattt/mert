@@ -264,548 +264,295 @@ interface WorkflowStepData {
 const ServiceWorkflowSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"listing" | "accepted">("listing");
   const [activeIndex, setActiveIndex] = useState(0);
-  const [hasScrolled, setHasScrolled] = useState(false);
+  const [isCooldown, setIsCooldown] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
 
-  // Mouse position for magnetic effect
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springConfig = { damping: 25, stiffness: 200 };
-  const x = useSpring(mouseX, springConfig);
-  const y = useSpring(mouseY, springConfig);
-
-  // Transform for parallax on the large number
-  const numberX = useTransform(x, [-200, 200], [-20, 20]);
-  const numberY = useTransform(y, [-200, 200], [-10, 10]);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (rect) {
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      mouseX.set(e.clientX - centerX);
-      mouseY.set(e.clientY - centerY);
-    }
-  };
-
-  // Dava İlanı Oluşturulduğunda - Müvekkil Perspektifi
   const listingWorkflowSteps: WorkflowStepData[] = [
-    {
-      stepNumber: 1,
-      title: "Dava İlanı Oluşturma",
-      description: "Müvekkil, dava detaylarını, uzmanlık alanını ve bütçe aralığını belirleyerek ilan oluşturur. İlan 30 gün boyunca aktif kalır.",
-      actor: "client",
-      deadline: "İlan süresi: 30 gün",
-    },
-    {
-      stepNumber: 2,
-      title: "Avukat Başvurularını Bekleme",
-      description: "Uzman avukatlar ilana başvuru yapar. Her başvuruda avukatın yaklaşımı, tahmini süresi ve teklifi görüntülenir.",
-      actor: "system",
-    },
-    {
-      stepNumber: 3,
-      title: "Başvuruları Değerlendirme",
-      description: "Müvekkil, gelen başvuruları inceler, avukat profillerini karşılaştırır ve sorularını güvenli mesajlaşma ile iletir.",
-      actor: "client",
-    },
-    {
-      stepNumber: 4,
-      title: "Avukat Seçimi",
-      description: "En uygun avukat seçilir. Bu anda kapora ödeme süreci başlar ve iş akışı 'Avukat Dava Aldığında' sürecine geçer.",
-      actor: "client",
-      warning: "Seçim yapılmazsa ilan süresi sonunda otomatik kapanır",
-    },
+    { stepNumber: 1, title: "Dava İlanı Oluşturma", description: "Müvekkil, dava detaylarını ve bütçe aralığını belirleyerek ilan oluşturur.", actor: "client", deadline: "İlan süresi: 30 gün" },
+    { stepNumber: 2, title: "Avukat Başvurularını Bekleme", description: "Uzman avukatlar ilana başvuru yapar. Her başvuruda yaklaşım ve teklif görüntülenir.", actor: "system" },
+    { stepNumber: 3, title: "Başvuruları Değerlendirme", description: "Müvekkil, gelen başvuruları inceler ve avukat profillerini karşılaştırır.", actor: "client" },
+    { stepNumber: 4, title: "Avukat Seçimi", description: "En uygun avukat seçilir. Kapora ödeme süreci başlar.", actor: "client", warning: "Seçim yapılmazsa ilan otomatik kapanır" },
   ];
 
-  // Avukat Dava Aldığında - Detaylı İş Akışı
   const acceptedWorkflowSteps: WorkflowStepData[] = [
-    {
-      stepNumber: 1,
-      title: "Kapora Ödemesi (%20)",
-      description: "Müvekkil, toplam hizmet bedelinin %20'sini kapora olarak öder. Bu tutar escrow hesabında güvenle muhafaza edilir.",
-      actor: "client",
-      deadline: "Avukat seçiminden itibaren 24 saat",
-      warning: "Süresinde ödenmezse avukat ataması iptal edilir",
-    },
-    {
-      stepNumber: 2,
-      title: "Hizmet Sözleşmesi İmzası",
-      description: "Platform standart hizmet sözleşmesi her iki tarafa sunulur. İptal koşulları, süre limitleri ve yaptırımlar burada açıkça belirtilir.",
-      actor: "system",
-      deadline: "Kapora sonrası anında",
-    },
-    {
-      stepNumber: 3,
-      title: "Zorunlu Belge Yükleme",
-      description: "Avukat, dava ile ilgili zorunlu belgeleri (vekaletname, kimlik, dava evrakları) sisteme yükler. Admin doğrulaması beklenir.",
-      actor: "lawyer",
-      deadline: "Sözleşme imzasından 72 saat içinde",
-      warning: "Belgeler yüklenmezse süreç askıya alınır",
-    },
-    {
-      stepNumber: 4,
-      title: "Belge Doğrulama",
-      description: "Admin ekibi yüklenen belgeleri güvenlik ve doğruluk açısından inceler. Eksik veya hatalı belgeler düzeltme için geri gönderilir.",
-      actor: "admin",
-      deadline: "24 saat içinde inceleme",
-      warning: "3 kez reddedilen belgeler dava iptaline neden olur",
-    },
-    {
-      stepNumber: 5,
-      title: "Kalan Ödeme (%80)",
-      description: "Belgeler onaylandıktan sonra müvekkil kalan %80 tutarı öder. Bu tutar escrow hesabında hizmet tamamlanana kadar bekletilir.",
-      actor: "client",
-      deadline: "Belge onayından 48 saat içinde",
-      warning: "Ödeme yapılmazsa dava iptal, kapora ceza olarak kesilir",
-    },
-    {
-      stepNumber: 6,
-      title: "Hizmet Süreci Başlangıcı",
-      description: "Avukat dava üzerinde çalışmaya başlar. Müvekkil ile güvenli mesajlaşma ve dosya paylaşımı platform üzerinden yapılır.",
-      actor: "lawyer",
-    },
-    {
-      stepNumber: 7,
-      title: "İlerleme Takibi",
-      description: "Dava zaman çizelgesi güncellenir. Önemli gelişmeler, duruşma tarihleri ve belgeler sistem üzerinden paylaşılır.",
-      actor: "system",
-    },
-    {
-      stepNumber: 8,
-      title: "Hizmet Tamamlama",
-      description: "Dava sonuçlandığında avukat hizmeti tamamlandı olarak işaretler. Müvekkil onayı beklenir.",
-      actor: "lawyer",
-    },
-    {
-      stepNumber: 9,
-      title: "Onay ve Değerlendirme",
-      description: "Müvekkil hizmeti onaylar ve avukatı puanlar. Onay verilmezse 72 saat sonra otomatik onay devreye girer.",
-      actor: "client",
-      deadline: "Tamamlamadan 72 saat içinde",
-    },
-    {
-      stepNumber: 10,
-      title: "Ödeme Aktarımı",
-      description: "Platform komisyonu (%10) düşüldükten sonra avukata ödeme yapılır. Fatura ve makbuzlar otomatik oluşturulur.",
-      actor: "system",
-    },
+    { stepNumber: 1, title: "Kapora Ödemesi (%20)", description: "Toplam bedelin %20'si kapora olarak ödenir. Escrow hesabında muhafaza edilir.", actor: "client", deadline: "24 saat", warning: "Süresinde ödenmezse iptal edilir" },
+    { stepNumber: 2, title: "Hizmet Sözleşmesi İmzası", description: "Platform standart hizmet sözleşmesi her iki tarafa sunulur.", actor: "system", deadline: "Kapora sonrası anında" },
+    { stepNumber: 3, title: "Zorunlu Belge Yükleme", description: "Avukat, zorunlu belgeleri sisteme yükler. Admin doğrulaması beklenir.", actor: "lawyer", deadline: "72 saat içinde", warning: "Yüklenmezse süreç askıya alınır" },
+    { stepNumber: 4, title: "Belge Doğrulama", description: "Admin ekibi belgeleri inceler. Eksikler düzeltme için geri gönderilir.", actor: "admin", deadline: "24 saat", warning: "3 kez red → dava iptali" },
+    { stepNumber: 5, title: "Kalan Ödeme (%80)", description: "Belgeler onaylanınca müvekkil kalan %80 tutarı öder.", actor: "client", deadline: "48 saat içinde", warning: "Ödenmezse kapora ceza olarak kesilir" },
+    { stepNumber: 6, title: "Hizmet Süreci Başlangıcı", description: "Avukat dava üzerinde çalışmaya başlar. İletişim platform üzerinden yapılır.", actor: "lawyer" },
+    { stepNumber: 7, title: "İlerleme Takibi", description: "Dava zaman çizelgesi güncellenir, bildirimler gönderilir.", actor: "system" },
+    { stepNumber: 8, title: "Hizmet Tamamlama", description: "Dava sonuçlandığında avukat hizmeti tamamlandı olarak işaretler.", actor: "lawyer" },
+    { stepNumber: 9, title: "Onay ve Değerlendirme", description: "Müvekkil hizmeti onaylar ve avukatı puanlar.", actor: "client", deadline: "72 saat içinde" },
+    { stepNumber: 10, title: "Ödeme Aktarımı", description: "Platform komisyonu düşüldükten sonra avukata ödeme yapılır.", actor: "system" },
   ];
 
   const activeSteps = activeTab === "listing" ? listingWorkflowSteps : acceptedWorkflowSteps;
   const current = activeSteps[activeIndex];
+  const COOLDOWN_MS = 600;
 
-  const goNext = () => setActiveIndex((prev) => (prev + 1) % activeSteps.length);
-  const goPrev = () => setActiveIndex((prev) => (prev - 1 + activeSteps.length) % activeSteps.length);
+  const navigateWithCooldown = React.useCallback((direction: "next" | "prev") => {
+    if (isCooldown) return;
+    setIsCooldown(true);
+    if (direction === "next") {
+      setActiveIndex((prev) => (prev + 1) % activeSteps.length);
+    } else {
+      setActiveIndex((prev) => (prev - 1 + activeSteps.length) % activeSteps.length);
+    }
+    setTimeout(() => setIsCooldown(false), COOLDOWN_MS);
+  }, [isCooldown, activeSteps.length]);
 
-  // Reset index when tab changes
+  useEffect(() => { setActiveIndex(0); }, [activeTab]);
+
   useEffect(() => {
-    setActiveIndex(0);
-  }, [activeTab]);
-
-  // Auto-advance timer
-  useEffect(() => {
-    const timer = setInterval(goNext, 8000);
+    const timer = setInterval(() => navigateWithCooldown("next"), 12000);
     return () => clearInterval(timer);
-  }, [activeSteps.length]);
+  }, [navigateWithCooldown]);
 
-  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') goPrev();
-      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'ArrowLeft') navigateWithCooldown("prev");
+      if (e.key === 'ArrowRight') navigateWithCooldown("next");
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeSteps.length]);
+  }, [navigateWithCooldown]);
 
-  // Scroll/wheel navigation
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+  const handleTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const handleTouchMove = (e: React.TouchEvent) => { touchEndX.current = e.touches[0].clientX; };
+  const handleTouchEnd = () => {
+    const diff = touchStartX.current - touchEndX.current;
+    if (Math.abs(diff) > 50) {
+      navigateWithCooldown(diff > 0 ? "next" : "prev");
+    }
+  };
 
-    let scrollTimeout: NodeJS.Timeout;
-    const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      if (!hasScrolled) setHasScrolled(true);
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        if (e.deltaY > 0) goNext();
-        else if (e.deltaY < 0) goPrev();
-      }, 50);
-    };
-
-    container.addEventListener('wheel', handleWheel, { passive: false });
-    return () => container.removeEventListener('wheel', handleWheel);
-  }, [activeSteps.length, hasScrolled]);
-
-  const actorColors = {
+  const actorColors: Record<string, string> = {
     client: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30",
     lawyer: "bg-purple-500/20 text-purple-600 dark:text-purple-400 border-purple-500/30",
     admin: "bg-orange-500/20 text-orange-600 dark:text-orange-400 border-orange-500/30",
     system: "bg-green-500/20 text-green-600 dark:text-green-400 border-green-500/30",
   };
-
-  const actorLabels = {
-    client: "Müvekkil",
-    lawyer: "Avukat",
-    admin: "Admin",
-    system: "Sistem",
-  };
-
-  const actorIcons = {
-    client: <Users className="h-4 w-4" />,
-    lawyer: <Scale className="h-4 w-4" />,
-    admin: <Shield className="h-4 w-4" />,
-    system: <Clock className="h-4 w-4" />,
+  const actorLabels: Record<string, string> = { client: "Müvekkil", lawyer: "Avukat", admin: "Admin", system: "Sistem" };
+  const actorIcons: Record<string, React.ReactNode> = {
+    client: <Users className="h-3 w-3 sm:h-3.5 sm:w-3.5" />,
+    lawyer: <Scale className="h-3 w-3 sm:h-3.5 sm:w-3.5" />,
+    admin: <Shield className="h-3 w-3 sm:h-3.5 sm:w-3.5" />,
+    system: <Clock className="h-3 w-3 sm:h-3.5 sm:w-3.5" />,
   };
 
   return (
     <motion.div 
-      className="mb-16"
+      className="mb-6 sm:mb-10"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
       {/* Section Header */}
-      <motion.div 
-        className="text-center mb-10"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-      >
-        <motion.div 
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4"
-          initial={{ scale: 0.8, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        >
-          <FileCheck className="h-4 w-4" />
+      <div className="text-center mb-3 sm:mb-5">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[10px] sm:text-xs font-medium mb-2">
+          <FileCheck className="h-3 w-3" />
           Detaylı İş Akışı
-        </motion.div>
-        <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
+        </div>
+        <h3 className="text-base sm:text-lg md:text-xl font-bold text-foreground mb-1">
           Dava Hizmeti İş Akışı
         </h3>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Her adım şeffaf, güvenli ve zaman sınırlı. Scroll ile adımları inceleyin.
+        <p className="text-[11px] sm:text-xs text-muted-foreground max-w-sm mx-auto px-4">
+          Her adım şeffaf, güvenli ve zaman sınırlı
         </p>
-      </motion.div>
+      </div>
 
-      {/* Tab Navigation */}
-      <motion.div 
-        className="flex flex-col sm:flex-row justify-center gap-3 mb-8"
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.4, delay: 0.2 }}
-      >
-        <motion.button
+      {/* Tab Navigation - compact */}
+      <div className="flex gap-1.5 sm:gap-2 justify-center mb-3 sm:mb-5 px-2">
+        <button
           onClick={() => setActiveTab("listing")}
           className={cn(
-            "flex items-center gap-3 px-6 py-4 rounded-xl border-2 transition-all duration-300 text-left",
-            activeTab === "listing" 
-              ? "border-primary bg-primary/10 shadow-lg shadow-primary/20" 
-              : "border-border bg-card hover:border-primary/50 hover:bg-muted"
+            "flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-lg border transition-all duration-200 text-left",
+            activeTab === "listing" ? "border-primary bg-primary/10" : "border-border bg-card"
           )}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
         >
           <div className={cn(
-            "flex h-12 w-12 items-center justify-center rounded-xl",
+            "flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md flex-shrink-0",
             activeTab === "listing" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
           )}>
-            <FileText className="h-6 w-6" />
+            <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
-          <div>
-            <div className={cn(
-              "font-semibold",
-              activeTab === "listing" ? "text-primary" : "text-foreground"
-            )}>
-              Dava İlanı Oluşturulduğunda
+          <div className="min-w-0">
+            <div className={cn("font-semibold text-[11px] sm:text-xs", activeTab === "listing" ? "text-primary" : "text-foreground")}>
+              İlan Oluşturma
             </div>
-            <div className="text-sm text-muted-foreground">Müvekkil perspektifi • 4 adım</div>
+            <div className="text-[9px] sm:text-[10px] text-muted-foreground">4 adım</div>
           </div>
-        </motion.button>
+        </button>
 
-        <motion.button
+        <button
           onClick={() => setActiveTab("accepted")}
           className={cn(
-            "flex items-center gap-3 px-6 py-4 rounded-xl border-2 transition-all duration-300 text-left",
-            activeTab === "accepted" 
-              ? "border-primary bg-primary/10 shadow-lg shadow-primary/20" 
-              : "border-border bg-card hover:border-primary/50 hover:bg-muted"
+            "flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-lg border transition-all duration-200 text-left",
+            activeTab === "accepted" ? "border-primary bg-primary/10" : "border-border bg-card"
           )}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
         >
           <div className={cn(
-            "flex h-12 w-12 items-center justify-center rounded-xl",
+            "flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md flex-shrink-0",
             activeTab === "accepted" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
           )}>
-            <Scale className="h-6 w-6" />
+            <Scale className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
-          <div>
-            <div className={cn(
-              "font-semibold",
-              activeTab === "accepted" ? "text-primary" : "text-foreground"
-            )}>
-              Avukat Dava Aldığında
+          <div className="min-w-0">
+            <div className={cn("font-semibold text-[11px] sm:text-xs", activeTab === "accepted" ? "text-primary" : "text-foreground")}>
+              Dava Süreci
             </div>
-            <div className="text-sm text-muted-foreground">Tam süreç • 10 adım</div>
+            <div className="text-[9px] sm:text-[10px] text-muted-foreground">10 adım</div>
           </div>
-        </motion.button>
-      </motion.div>
+        </button>
+      </div>
 
-      {/* Main Workflow Display - Testimonial Style */}
+      {/* Workflow Display - touch swipe, no scroll hijack */}
       <div
         ref={containerRef}
-        onMouseMove={handleMouseMove}
-        className="relative w-full min-h-[500px] md:min-h-[450px] flex items-center justify-center overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-card via-card to-muted/30"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        className="relative w-full min-h-[260px] sm:min-h-[300px] md:min-h-[360px] flex items-center overflow-hidden rounded-lg sm:rounded-xl border border-border bg-gradient-to-br from-card via-card to-muted/30 cursor-default"
       >
-        {/* Background decorative elements */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-primary/3 rounded-full blur-3xl" />
-        </div>
-
-        {/* Oversized index number - positioned to bleed off left edge */}
-        <div className="absolute -left-8 md:-left-4 top-1/2 -translate-y-1/2 pointer-events-none select-none">
+        {/* Background number */}
+        <div className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 pointer-events-none select-none">
           <AnimatePresence mode="wait">
             <motion.span
               key={activeIndex}
-              initial={{ opacity: 0, y: 40, rotateX: -45 }}
-              animate={{ opacity: 0.08, y: 0, rotateX: 0 }}
-              exit={{ opacity: 0, y: -40, rotateX: 45 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              style={{ x: numberX, y: numberY }}
-              className="text-[180px] md:text-[280px] font-bold text-foreground leading-none tracking-tighter"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 0.05, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="text-[80px] sm:text-[120px] md:text-[180px] font-bold text-foreground leading-none tracking-tighter"
             >
               {String(activeIndex + 1).padStart(2, "0")}
             </motion.span>
           </AnimatePresence>
         </div>
 
-        {/* Main content - asymmetric layout */}
-        <div className="relative w-full max-w-5xl mx-auto grid grid-cols-12 gap-4 md:gap-8 p-6 md:p-12">
+        {/* Content */}
+        <div className="relative w-full p-3 sm:p-5 md:p-8 pl-10 sm:pl-14 md:pl-20">
           
-          {/* Left column - vertical text */}
-          <div className="hidden md:flex col-span-1 flex-col items-center justify-center gap-6">
-            <span className="text-xs tracking-[0.3em] text-muted-foreground uppercase [writing-mode:vertical-lr] rotate-180">
-              {activeTab === "listing" ? "İlan Süreci" : "Hizmet Süreci"}
-            </span>
+          {/* Actor badge */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`badge-${activeIndex}-${activeTab}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="mb-1.5 sm:mb-2"
+            >
+              <span className={cn(
+                "inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium border",
+                actorColors[current.actor]
+              )}>
+                {actorIcons[current.actor]}
+                {actorLabels[current.actor]}
+              </span>
+            </motion.div>
+          </AnimatePresence>
 
-            {/* Vertical progress line */}
-            <div className="relative h-32 w-px bg-border overflow-hidden rounded-full">
-              <motion.div
-                className="absolute top-0 left-0 w-full bg-primary rounded-full"
-                initial={{ height: "0%" }}
-                animate={{ height: `${((activeIndex + 1) / activeSteps.length) * 100}%` }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              />
+          {/* Title */}
+          <AnimatePresence mode="wait">
+            <motion.h4
+              key={`title-${activeIndex}-${activeTab}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3 }}
+              className="text-sm sm:text-base md:text-xl font-bold text-foreground leading-snug mb-1.5 sm:mb-2"
+            >
+              {current.title}
+            </motion.h4>
+          </AnimatePresence>
+
+          {/* Description */}
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={`desc-${activeIndex}-${activeTab}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="text-[11px] sm:text-xs md:text-sm text-muted-foreground leading-relaxed max-w-md mb-2 sm:mb-3"
+            >
+              {current.description}
+            </motion.p>
+          </AnimatePresence>
+
+          {/* Deadline & Warning */}
+          {(current.deadline || current.warning) && (
+            <div className="flex flex-wrap gap-1 sm:gap-1.5 mb-3 sm:mb-4">
+              {current.deadline && (
+                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
+                  <Clock className="h-2.5 w-2.5" />
+                  <span>{current.deadline}</span>
+                </div>
+              )}
+              {current.warning && (
+                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
+                  <AlertTriangle className="h-2.5 w-2.5" />
+                  <span>{current.warning}</span>
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
-          {/* Center - main content */}
-          <div className="col-span-12 md:col-span-10 flex flex-col justify-center min-h-[350px] md:min-h-[300px] pl-4 md:pl-12">
-            
-            {/* Actor badge */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`badge-${activeIndex}-${activeTab}`}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.3 }}
-                className="mb-4"
+          {/* Navigation */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <div className="h-px w-3 sm:w-5 bg-primary" />
+              <p className="text-[10px] sm:text-xs text-foreground font-semibold">
+                {current.stepNumber}/{activeSteps.length}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => navigateWithCooldown("prev")}
+                disabled={isCooldown}
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30"
+                aria-label="Önceki"
               >
-                <span className={cn(
-                  "inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border",
-                  actorColors[current.actor]
-                )}>
-                  {actorIcons[current.actor]}
-                  {actorLabels[current.actor]}
-                </span>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Step title with character reveal */}
-            <div className="mb-6 overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`title-${activeIndex}-${activeTab}`}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -30 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <h4 className="text-2xl md:text-4xl font-bold text-foreground leading-tight flex flex-wrap items-center gap-2">
-                    {current.title.split(" ").map((word, i) => (
-                      <motion.span
-                        key={i}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.05, duration: 0.3 }}
-                      >
-                        {word}
-                      </motion.span>
-                    ))}
-                  </h4>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Description */}
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={`desc-${activeIndex}-${activeTab}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-                className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mb-6"
+                <ChevronLeft className="w-3.5 h-3.5 text-foreground" />
+              </button>
+              <button
+                onClick={() => navigateWithCooldown("next")}
+                disabled={isCooldown}
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30"
+                aria-label="Sonraki"
               >
-                {current.description}
-              </motion.p>
-            </AnimatePresence>
-
-            {/* Deadline & Warning */}
-            <div className="flex flex-wrap gap-3 mb-8">
-              <AnimatePresence mode="wait">
-                {current.deadline && (
-                  <motion.div
-                    key={`deadline-${activeIndex}-${activeTab}`}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.3, delay: 0.2 }}
-                    className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-4 py-2 rounded-lg"
-                  >
-                    <Clock className="h-4 w-4" />
-                    <span className="font-medium">Süre: {current.deadline}</span>
-                  </motion.div>
-                )}
-                {current.warning && (
-                  <motion.div
-                    key={`warning-${activeIndex}-${activeTab}`}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.3, delay: 0.25 }}
-                    className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 px-4 py-2 rounded-lg"
-                  >
-                    <AlertTriangle className="h-4 w-4" />
-                    <span className="font-medium">{current.warning}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Author row / Navigation */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`step-info-${activeIndex}-${activeTab}`}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 10 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex items-center gap-3"
-                >
-                  {/* Animated line before info */}
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: 32 }}
-                    transition={{ delay: 0.3, duration: 0.4 }}
-                    className="h-px bg-primary"
-                  />
-                  <div>
-                    <p className="text-foreground font-semibold">
-                      Adım {current.stepNumber}/{activeSteps.length}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {activeTab === "listing" ? "İlan Oluşturma Süreci" : "Hizmet Tamamlama Süreci"}
-                    </p>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Navigation */}
-              <div className="flex items-center gap-2">
-                <motion.button
-                  onClick={goPrev}
-                  className="group relative w-12 h-12 rounded-full border border-border bg-card flex items-center justify-center overflow-hidden hover:border-primary/50 transition-colors"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  aria-label="Önceki adım"
-                >
-                  <span className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <ChevronLeft className="w-5 h-5 text-foreground relative z-10" />
-                </motion.button>
-
-                <motion.button
-                  onClick={goNext}
-                  className="group relative w-12 h-12 rounded-full border border-border bg-card flex items-center justify-center overflow-hidden hover:border-primary/50 transition-colors"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  aria-label="Sonraki adım"
-                >
-                  <span className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <ChevronRight className="w-5 h-5 text-foreground relative z-10" />
-                </motion.button>
-              </div>
+                <ChevronRight className="w-3.5 h-3.5 text-foreground" />
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Step indicators */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2">
+        {/* Step dots */}
+        <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 sm:gap-1">
           {activeSteps.map((_, idx) => (
-            <motion.button
+            <button
               key={idx}
-              onClick={() => setActiveIndex(idx)}
+              onClick={() => {
+                if (!isCooldown) {
+                  setIsCooldown(true);
+                  setActiveIndex(idx);
+                  setTimeout(() => setIsCooldown(false), COOLDOWN_MS);
+                }
+              }}
               className={cn(
-                "h-2 rounded-full transition-all duration-300",
-                idx === activeIndex 
-                  ? "w-8 bg-primary" 
-                  : "w-2 bg-border hover:bg-primary/50"
+                "h-1 sm:h-1.5 rounded-full transition-all duration-300",
+                idx === activeIndex ? "w-4 sm:w-5 bg-primary" : "w-1 sm:w-1.5 bg-border"
               )}
-              whileHover={{ scale: 1.2 }}
               aria-label={`Adım ${idx + 1}`}
             />
           ))}
         </div>
-
-        {/* Scroll indicator - shows when user hasn't scrolled yet */}
-        <AnimatePresence>
-          {!hasScrolled && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              transition={{ duration: 0.3 }}
-              className="absolute bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-            >
-              <span className="text-xs text-muted-foreground font-medium">Adımlar arasında geçiş için kaydırın</span>
-              <motion.div
-                animate={{ y: [0, 6, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                className="flex flex-col items-center"
-              >
-                <div className="w-6 h-10 rounded-full border-2 border-primary/50 flex items-start justify-center p-1">
-                  <motion.div
-                    animate={{ y: [0, 12, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="w-1.5 h-3 rounded-full bg-primary"
-                  />
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* Cancellation & Penalties Info */}
