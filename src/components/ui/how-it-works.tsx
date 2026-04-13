@@ -410,16 +410,33 @@ const ServiceWorkflowSection: React.FC = () => {
         </button>
       </div>
 
-      {/* Workflow Display - touch swipe, no scroll hijack */}
+      {/* Desktop/Tablet: Original Timeline View */}
+      <div className="hidden md:block mx-auto max-w-3xl">
+        {activeSteps.map((step, idx) => (
+          <WorkflowStep
+            key={`${activeTab}-${idx}`}
+            stepNumber={step.stepNumber}
+            title={step.title}
+            description={step.description}
+            actor={step.actor}
+            deadline={step.deadline}
+            warning={step.warning}
+            isLast={idx === activeSteps.length - 1}
+            index={idx}
+          />
+        ))}
+      </div>
+
+      {/* Mobile: Swipe Carousel */}
       <div
         ref={containerRef}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full min-h-[260px] sm:min-h-[300px] md:min-h-[360px] flex items-center overflow-hidden rounded-lg sm:rounded-xl border border-border bg-gradient-to-br from-card via-card to-muted/30 cursor-default"
+        className="md:hidden relative w-full min-h-[260px] flex items-center overflow-hidden rounded-lg border border-border bg-gradient-to-br from-card via-card to-muted/30 cursor-default"
       >
         {/* Background number */}
-        <div className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 pointer-events-none select-none">
+        <div className="absolute -left-2 top-1/2 -translate-y-1/2 pointer-events-none select-none">
           <AnimatePresence mode="wait">
             <motion.span
               key={activeIndex}
@@ -427,7 +444,7 @@ const ServiceWorkflowSection: React.FC = () => {
               animate={{ opacity: 0.05, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.3 }}
-              className="text-[80px] sm:text-[120px] md:text-[180px] font-bold text-foreground leading-none tracking-tighter"
+              className="text-[80px] font-bold text-foreground leading-none tracking-tighter"
             >
               {String(activeIndex + 1).padStart(2, "0")}
             </motion.span>
@@ -435,9 +452,7 @@ const ServiceWorkflowSection: React.FC = () => {
         </div>
 
         {/* Content */}
-        <div className="relative w-full p-3 sm:p-5 md:p-8 pl-10 sm:pl-14 md:pl-20">
-          
-          {/* Actor badge */}
+        <div className="relative w-full p-3 pl-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={`badge-${activeIndex}-${activeTab}`}
@@ -445,10 +460,10 @@ const ServiceWorkflowSection: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="mb-1.5 sm:mb-2"
+              className="mb-1.5"
             >
               <span className={cn(
-                "inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium border",
+                "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border",
                 actorColors[current.actor]
               )}>
                 {actorIcons[current.actor]}
@@ -457,7 +472,6 @@ const ServiceWorkflowSection: React.FC = () => {
             </motion.div>
           </AnimatePresence>
 
-          {/* Title */}
           <AnimatePresence mode="wait">
             <motion.h4
               key={`title-${activeIndex}-${activeTab}`}
@@ -465,13 +479,12 @@ const ServiceWorkflowSection: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.3 }}
-              className="text-sm sm:text-base md:text-xl font-bold text-foreground leading-snug mb-1.5 sm:mb-2"
+              className="text-sm font-bold text-foreground leading-snug mb-1.5"
             >
               {current.title}
             </motion.h4>
           </AnimatePresence>
 
-          {/* Description */}
           <AnimatePresence mode="wait">
             <motion.p
               key={`desc-${activeIndex}-${activeTab}`}
@@ -479,23 +492,22 @@ const ServiceWorkflowSection: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="text-[11px] sm:text-xs md:text-sm text-muted-foreground leading-relaxed max-w-md mb-2 sm:mb-3"
+              className="text-[11px] text-muted-foreground leading-relaxed max-w-md mb-2"
             >
               {current.description}
             </motion.p>
           </AnimatePresence>
 
-          {/* Deadline & Warning */}
           {(current.deadline || current.warning) && (
-            <div className="flex flex-wrap gap-1 sm:gap-1.5 mb-3 sm:mb-4">
+            <div className="flex flex-wrap gap-1 mb-3">
               {current.deadline && (
-                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
+                <div className="flex items-center gap-1 text-[9px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded">
                   <Clock className="h-2.5 w-2.5" />
                   <span>{current.deadline}</span>
                 </div>
               )}
               {current.warning && (
-                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
+                <div className="flex items-center gap-1 text-[9px] text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 px-1.5 py-0.5 rounded">
                   <AlertTriangle className="h-2.5 w-2.5" />
                   <span>{current.warning}</span>
                 </div>
@@ -503,20 +515,18 @@ const ServiceWorkflowSection: React.FC = () => {
             </div>
           )}
 
-          {/* Navigation */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <div className="h-px w-3 sm:w-5 bg-primary" />
-              <p className="text-[10px] sm:text-xs text-foreground font-semibold">
+              <div className="h-px w-3 bg-primary" />
+              <p className="text-[10px] text-foreground font-semibold">
                 {current.stepNumber}/{activeSteps.length}
               </p>
             </div>
-
             <div className="flex items-center gap-1">
               <button
                 onClick={() => navigateWithCooldown("prev")}
                 disabled={isCooldown}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30"
+                className="w-7 h-7 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30"
                 aria-label="Önceki"
               >
                 <ChevronLeft className="w-3.5 h-3.5 text-foreground" />
@@ -524,7 +534,7 @@ const ServiceWorkflowSection: React.FC = () => {
               <button
                 onClick={() => navigateWithCooldown("next")}
                 disabled={isCooldown}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30"
+                className="w-7 h-7 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30"
                 aria-label="Sonraki"
               >
                 <ChevronRight className="w-3.5 h-3.5 text-foreground" />
@@ -534,7 +544,7 @@ const ServiceWorkflowSection: React.FC = () => {
         </div>
 
         {/* Step dots */}
-        <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 sm:gap-1">
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-0.5">
           {activeSteps.map((_, idx) => (
             <button
               key={idx}
@@ -546,8 +556,8 @@ const ServiceWorkflowSection: React.FC = () => {
                 }
               }}
               className={cn(
-                "h-1 sm:h-1.5 rounded-full transition-all duration-300",
-                idx === activeIndex ? "w-4 sm:w-5 bg-primary" : "w-1 sm:w-1.5 bg-border"
+                "h-1 rounded-full transition-all duration-300",
+                idx === activeIndex ? "w-4 bg-primary" : "w-1 bg-border"
               )}
               aria-label={`Adım ${idx + 1}`}
             />
