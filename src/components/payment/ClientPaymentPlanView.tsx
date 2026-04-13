@@ -251,7 +251,9 @@ function EftInstallmentCard({
   confirming: boolean;
 }) {
   const { toast } = useToast();
-  const isPaid = inst.status !== "pending";
+  const isPayable = inst.status === "pending" || inst.status === "payable";
+  const isPaid = !isPayable;
+  const isLockedByStep = inst.status === "pending" && inst.linked_step_id != null;
   const statusInfo = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
 
   const copy = (text: string) => {
