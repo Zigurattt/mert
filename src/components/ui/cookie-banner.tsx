@@ -262,50 +262,53 @@ const CookiePanel = () => {
         {/* Preferences */}
         <div
           ref={prefsRef}
-          style={{ maxHeight: prefsHeight, overflow: "hidden", transition: "max-height 0.3s ease" }}
+          style={{ 
+            maxHeight: showPrefs ? prefsHeight : 0, 
+            opacity: showPrefs ? 1 : 0,
+            overflow: "hidden", 
+            transition: "max-height 0.35s ease, opacity 0.25s ease" 
+          }}
         >
-          {showPrefs && (
-            <div className="pt-3 border-t border-border mt-3 space-y-1">
-              <PrefRow
-                title="Zorunlu Çerezler"
-                desc="Oturum yönetimi, güvenlik (CSRF/XSS), KVKK onay kaydı ve Supabase kimlik doğrulama. Bu çerezler olmadan platform çalışmaz. Saklama: Oturum süresi."
-                field="necessary"
-                locked
-              />
-              <PrefRow
-                title="İşlevsel Çerezler"
-                desc="Dil tercihi, tema ayarı (açık/koyu mod), arama filtreleri gibi kişiselleştirme verileri. Saklama: 12 ay."
-                field="functional"
-              />
-              <PrefRow
-                title="Analitik Çerezler"
-                desc="Sentry hata izleme, sayfa performansı ölçümü ve anonim kullanım istatistikleri. Kişisel veri toplamaz. Saklama: 13 ay."
-                field="analytics"
-              />
-              <PrefRow
-                title="Pazarlama Çerezleri"
-                desc="Kişiselleştirilmiş avukat önerileri ve platform içi bildirimler. Üçüncü taraflara veri paylaşılmaz. Saklama: 12 ay."
-                field="marketing"
-              />
+          <div className="pt-3 border-t border-border mt-3 space-y-1">
+            <PrefRow
+              title="Zorunlu Çerezler"
+              desc="Oturum yönetimi, güvenlik (CSRF/XSS), KVKK onay kaydı ve Supabase kimlik doğrulama. Bu çerezler olmadan platform çalışmaz. Saklama: Oturum süresi."
+              field="necessary"
+              locked
+            />
+            <PrefRow
+              title="İşlevsel Çerezler"
+              desc="Dil tercihi, tema ayarı (açık/koyu mod), arama filtreleri gibi kişiselleştirme verileri. Saklama: 12 ay."
+              field="functional"
+            />
+            <PrefRow
+              title="Analitik Çerezler"
+              desc="Sentry hata izleme, sayfa performansı ölçümü ve anonim kullanım istatistikleri. Kişisel veri toplamaz. Saklama: 13 ay."
+              field="analytics"
+            />
+            <PrefRow
+              title="Pazarlama Çerezleri"
+              desc="Kişiselleştirilmiş avukat önerileri ve platform içi bildirimler. Üçüncü taraflara veri paylaşılmaz. Saklama: 12 ay."
+              field="marketing"
+            />
 
-              <div className="flex items-center gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPrefs(false)}
-                  className="px-2.5 py-1 rounded-md border border-border bg-muted text-muted-foreground text-xs hover:bg-muted/80 cursor-pointer transition-colors"
-                >
-                  İptal
-                </button>
-                <button
-                  type="button"
-                  onClick={savePreferences}
-                  className="px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-xs hover:bg-primary/90 cursor-pointer transition-colors"
-                >
-                  Tercihleri Kaydet
-                </button>
-              </div>
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowPrefs(false)}
+                className="px-2.5 py-1 rounded-md border border-border bg-muted text-muted-foreground text-xs hover:bg-muted/80 cursor-pointer transition-colors"
+              >
+                İptal
+              </button>
+              <button
+                type="button"
+                onClick={savePreferences}
+                className="px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-xs hover:bg-primary/90 cursor-pointer transition-colors"
+              >
+                Tercihleri Kaydet
+              </button>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>
