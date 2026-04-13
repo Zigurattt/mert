@@ -297,11 +297,36 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       const transcriptData = transcripts.map(t => ({
         id: t.id, speaker: t.speaker, text: t.text, timestamp: t.timestamp.toISOString()
       }));
-      await supabase.from('meeting_transcripts').update({
-        transcript_content: transcriptData as unknown as Json,
-        ended_at: new Date().toISOString(),
-        duration_seconds: meetingDuration
-      }).eq('id', currentTranscriptId);
+
+      const allParticipants = [...new Set([displayName, ...Array.from(participantsRef.current.values()).map(p => p.name)])];
+
+      // Call edge function for HMAC-based secure token generation
+      const { data: tokenResult, error: tokenError } = await supabase.functions.invoke('transcript-verification', {
+        body: {
+          action: "generate",
+          transcriptId: currentTranscriptId,
+          appointmentId,
+          roomName,
+          lawyerName: lawyerName || null,
+          clientName: clientName || null,
+          consultationType: consultationType || null,
+          transcriptContent: transcriptData,
+          durationSeconds: meetingDuration,
+          participants: allParticipants,
+        }
+      });
+
+      if (tokenError) {
+        console.error('Token generation error:', tokenError);
+        // Fallback: finalize without secure token
+        await supabase.from('meeting_transcripts').update({
+          transcript_content: transcriptData as unknown as Json,
+          ended_at: new Date().toISOString(),
+          duration_seconds: meetingDuration
+        }).eq('id', currentTranscriptId);
+      } else {
+        verificationTokenRef.current = tokenResult?.verificationToken || null;
+      }
 
       // Auto-export PDF if transcripts exist
       if (transcripts.length > 0) {
@@ -312,11 +337,11 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         }
       }
 
-      toast({ title: "Görüşme Tamamlandı", description: "Transkript kaydedildi ve PDF olarak indirildi." });
+      toast({ title: "Görüşme Tamamlandı", description: `Transkript kaydedildi.${verificationTokenRef.current ? ` Doğrulama kodu: ${verificationTokenRef.current}` : ''}` });
     } catch (error) {
       console.error('Error finalizing transcript:', error);
     }
-  }, [currentTranscriptId, transcripts, meetingDuration, toast]);
+  }, [currentTranscriptId, transcripts, meetingDuration, toast, appointmentId, roomName, lawyerName, clientName, consultationType, displayName]);
 
   const fetchPastTranscripts = useCallback(async () => {
     setLoadingPastTranscripts(true);
