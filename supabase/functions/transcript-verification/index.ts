@@ -110,7 +110,7 @@ serve(async (req) => {
 
       const { data, error } = await supabase
         .from("meeting_transcripts")
-        .select("id, room_name, started_at, ended_at, duration_seconds, participants, lawyer_name, client_name, consultation_type, verification_token, verification_signature, content_hash, token_generated_at, transcript_content")
+        .select("id, appointment_id, room_name, started_at, ended_at, duration_seconds, participants, lawyer_name, client_name, consultation_type, verification_token, verification_signature, content_hash, token_generated_at, transcript_content")
         .eq("verification_token", token.trim().toUpperCase())
         .maybeSingle();
 
@@ -129,8 +129,7 @@ serve(async (req) => {
 
       // Re-compute HMAC signature to verify token authenticity
       const signaturePayload = [
-        // We need appointment_id but it's not in select - get it
-        data.id, // use id as we can't easily get appointment_id here
+        data.appointment_id,
         data.room_name || "",
         data.lawyer_name || "",
         data.client_name || "",
@@ -138,8 +137,8 @@ serve(async (req) => {
         String(data.duration_seconds || 0),
       ].join("|");
 
-      // We verify by checking the stored signature exists and content hash matches
-      const signatureValid = !!data.verification_signature && integrityValid;
+      const recomputedHmac = await hmacSign(signaturePayload, signingSecret);
+      const signatureValid = recomputedHmac === data.verification_signature;
 
       return new Response(JSON.stringify({
         verified: true,
