@@ -12,6 +12,9 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
   CreditCard, Building2, Calculator, Info,
   Plus, Trash2, AlertCircle, ChevronDown, ChevronUp,
 } from "lucide-react";
@@ -28,7 +31,7 @@ import {
 interface PaymentRow {
   id: string;
   paymentMethod: PaymentMethodType;
-  lawyerNetAmount: string; // string for controlled input
+  lawyerNetAmount: string;
   expanded: boolean;
 }
 
@@ -45,24 +48,20 @@ interface LawyerPaymentPlanFormProps {
   onPlanCreated: () => void;
 }
 
-/* ─── Fee calc for EFT (all fees = 0) ───────────────────── */
+const INSTALLMENT_OPTIONS = [
+  { value: 1, label: "Tek Çekim (Taksitsiz)" },
+  { value: 2, label: "2 Taksit" },
+  { value: 3, label: "3 Taksit" },
+  { value: 6, label: "6 Taksit" },
+  { value: 9, label: "9 Taksit" },
+  { value: 12, label: "12 Taksit" },
+];
+
+/* ─── Fee calc (same for all methods now) ───────────────── */
 function calcRow(row: PaymentRow): InstallmentFeeBreakdown | null {
   const net = parseFloat(row.lawyerNetAmount);
   if (!net || net <= 0) return null;
-
-  if (row.paymentMethod === "eft_havale") {
-    return {
-      lawyerNetAmount: net,
-      lawyerGrossAmount: net,
-      lawyerPlatformFee: 0,
-      clientPlatformFee: 0,
-      subtotal: net,
-      bankFee: 0,
-      grandTotal: net,
-      paymentMethod: "eft_havale",
-    };
-  }
-  return calculateInstallmentFees(net, "credit_card");
+  return calculateInstallmentFees(net, row.paymentMethod);
 }
 
 /* ─── Sub-components ─────────────────────────────────────── */
@@ -203,26 +202,17 @@ function PaymentRowCard({
                 value={breakdown.clientPlatformFee > 0 ? `+ ${formatTRY(breakdown.clientPlatformFee)}` : formatTRY(0)}
                 warn={breakdown.clientPlatformFee > 0}
               />
-              {row.paymentMethod === "credit_card" && (
-                <FeeRow
-                  label="Banka/POS Komisyonu (%2.5)"
-                  value={`+ ${formatTRY(breakdown.bankFee)}`}
-                  warn
-                />
-              )}
+              <FeeRow
+                label="İşlem Ücreti (%2.5)"
+                value={`+ ${formatTRY(breakdown.bankFee)}`}
+                warn
+              />
               <Separator className="my-1" />
               <FeeRow
                 label="Müvekkil Ödeyecek"
                 value={formatTRY(breakdown.grandTotal)}
                 bold
               />
-
-              {row.paymentMethod === "eft_havale" && (
-                <div className="flex gap-1.5 mt-2 p-2 bg-amber-50 dark:bg-amber-950/20 rounded-md text-xs text-amber-700 dark:text-amber-300">
-                  <AlertCircle className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
-                  EFT'de komisyon alınmaz. Müvekkil aynı tutarı öder.
-                </div>
-              )}
             </div>
           )}
 
