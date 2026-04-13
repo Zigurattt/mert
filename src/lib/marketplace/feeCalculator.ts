@@ -91,6 +91,7 @@ export function formatTRY(amount: number): string {
 /** Installment status label map */
 export const INSTALLMENT_STATUS_LABELS: Record<string, { label: string; color: string }> = {
   pending:              { label: "Bekliyor",               color: "bg-amber-500/20 text-amber-600" },
+  payable:              { label: "Ödeme Yapılabilir",      color: "bg-emerald-500/20 text-emerald-600" },
   paid_to_pool:         { label: "Havuza Ödendi",          color: "bg-blue-500/20 text-blue-600" },
   transferred_to_lawyer:{ label: "Avukata Aktarıldı",     color: "bg-green-500/20 text-green-600" },
   eft_confirmed:        { label: "EFT Onaylandı",          color: "bg-teal-500/20 text-teal-600" },

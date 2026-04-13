@@ -1334,6 +1334,8 @@ export type Database = {
           lawyer_gross_amount: number
           lawyer_net_amount: number
           lawyer_platform_fee: number
+          linked_step_id: string | null
+          linked_step_title: string | null
           paid_at: string | null
           payment_method: string | null
           payment_plan_id: string
@@ -1360,6 +1362,8 @@ export type Database = {
           lawyer_gross_amount?: number
           lawyer_net_amount?: number
           lawyer_platform_fee?: number
+          linked_step_id?: string | null
+          linked_step_title?: string | null
           paid_at?: string | null
           payment_method?: string | null
           payment_plan_id: string
@@ -1386,6 +1390,8 @@ export type Database = {
           lawyer_gross_amount?: number
           lawyer_net_amount?: number
           lawyer_platform_fee?: number
+          linked_step_id?: string | null
+          linked_step_title?: string | null
           paid_at?: string | null
           payment_method?: string | null
           payment_plan_id?: string
@@ -1411,6 +1417,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lawyer_client_appointments"
             referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "installment_payments_linked_step_id_fkey"
+            columns: ["linked_step_id"]
+            isOneToOne: false
+            referencedRelation: "case_file_steps"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "installment_payments_payment_plan_id_fkey"

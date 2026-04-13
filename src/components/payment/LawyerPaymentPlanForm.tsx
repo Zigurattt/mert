@@ -1,9 +1,11 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -16,10 +18,11 @@ import {
 } from "@/components/ui/select";
 import {
   CreditCard, Building2, Calculator, Info,
-  Plus, Trash2, AlertCircle, ChevronDown, ChevronUp,
+  Plus, Trash2, ChevronDown, ChevronUp, CalendarIcon, ListChecks,
 } from "lucide-react";
 import { addDays, format } from "date-fns";
 import { tr } from "date-fns/locale";
+import { cn } from "@/lib/utils";
 import {
   calculateInstallmentFees,
   formatTRY,
@@ -28,10 +31,20 @@ import {
 } from "@/lib/marketplace/feeCalculator";
 
 /* ─── Types ──────────────────────────────────────────────── */
+interface CaseStep {
+  id: string;
+  title: string;
+  step_order: number;
+  is_completed: boolean;
+}
+
 interface PaymentRow {
   id: string;
   paymentMethod: PaymentMethodType;
   lawyerNetAmount: string;
+  dueDate: Date;
+  linkedStepId: string | null;
+  linkedStepTitle: string | null;
   expanded: boolean;
 }
 
@@ -43,6 +56,7 @@ interface LawyerPaymentPlanFormProps {
     clientName: string;
     serviceName: string;
     totalPrice: number;
+    caseFileId?: string; // optional: linked case file for step binding
   };
   lawyerId: string;
   onPlanCreated: () => void;
@@ -57,7 +71,7 @@ const INSTALLMENT_OPTIONS = [
   { value: 12, label: "12 Taksit" },
 ];
 
-/* ─── Fee calc (same for all methods now) ───────────────── */
+/* ─── Fee calc (same for all methods) ───────────────────── */
 function calcRow(row: PaymentRow): InstallmentFeeBreakdown | null {
   const net = parseFloat(row.lawyerNetAmount);
   if (!net || net <= 0) return null;
@@ -82,6 +96,7 @@ function PaymentRowCard({
   row,
   index,
   total,
+  caseSteps,
   onChange,
   onRemove,
   onToggle,
@@ -89,6 +104,7 @@ function PaymentRowCard({
   row: PaymentRow;
   index: number;
   total: number;
+  caseSteps: CaseStep[];
   onChange: (id: string, patch: Partial<PaymentRow>) => void;
   onRemove: (id: string) => void;
   onToggle: (id: string) => void;
@@ -107,6 +123,11 @@ function PaymentRowCard({
           <span className="font-medium text-sm">
             {net > 0 ? `${formatTRY(net)} net` : "Yeni Parça"}
           </span>
+          {row.linkedStepTitle && (
+            <span className="text-xs text-muted-foreground truncate max-w-[140px]">
+              · {row.linkedStepTitle}
+            </span>
+          )}
           {breakdown && (
             <span className="text-xs text-muted-foreground">
               → Müvekkil: {formatTRY(breakdown.grandTotal)}
@@ -175,6 +196,75 @@ function PaymentRowCard({
             </div>
           </div>
 
+          {/* Due date picker */}
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground uppercase tracking-wide">Vade Tarihi</Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !row.dueDate && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {row.dueDate ? format(row.dueDate, "d MMMM yyyy", { locale: tr }) : "Tarih seçin"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={row.dueDate}
+                  onSelect={(d) => d && onChange(row.id, { dueDate: d })}
+                  disabled={(date) => date < new Date()}
+                  initialFocus
+                  className={cn("p-3 pointer-events-auto")}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          {/* Linked case step */}
+          {caseSteps.length > 0 && (
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                <ListChecks className="h-3.5 w-3.5" />
+                Bağlı Dava Aşaması (Opsiyonel)
+              </Label>
+              <Select
+                value={row.linkedStepId ?? "none"}
+                onValueChange={(v) => {
+                  if (v === "none") {
+                    onChange(row.id, { linkedStepId: null, linkedStepTitle: null });
+                  } else {
+                    const step = caseSteps.find((s) => s.id === v);
+                    onChange(row.id, {
+                      linkedStepId: v,
+                      linkedStepTitle: step?.title ?? null,
+                    });
+                  }
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Aşama seçin..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">— Bağlı Değil —</SelectItem>
+                  {caseSteps.map((step) => (
+                    <SelectItem key={step.id} value={step.id}>
+                      {step.step_order}. {step.title}
+                      {step.is_completed && " ✓"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Aşama tamamlandığında bu taksit otomatik olarak "Ödeme Yapılabilir" durumuna geçer.
+              </p>
+            </div>
+          )}
+
           {/* Live breakdown */}
           {breakdown && (
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/15 space-y-1.5">
@@ -215,11 +305,6 @@ function PaymentRowCard({
               />
             </div>
           )}
-
-          {/* Due date info */}
-          <p className="text-xs text-muted-foreground">
-            Vade: {format(addDays(new Date(), 30 * (index + 1)), "d MMMM yyyy", { locale: tr })}
-          </p>
         </div>
       )}
     </div>
@@ -234,11 +319,59 @@ const LawyerPaymentPlanForm = ({
   const [processing, setProcessing] = useState(false);
   const [notes, setNotes] = useState("");
   const [maxInstallmentCount, setMaxInstallmentCount] = useState<number>(1);
+  const [caseSteps, setCaseSteps] = useState<CaseStep[]>([]);
+
+  // Fetch case steps if caseFileId is provided
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const fetchSteps = async () => {
+      // Try to find case file for this appointment's client
+      let caseFileId = appointment.caseFileId;
+
+      if (!caseFileId) {
+        // Try to find via appointment → client → case file
+        const { data: apt } = await supabase
+          .from("appointments")
+          .select("client_id")
+          .eq("id", appointment.id)
+          .single();
+
+        if (apt) {
+          const { data: caseFile } = await supabase
+            .from("lawyer_case_files")
+            .select("id")
+            .eq("lawyer_id", lawyerId)
+            .eq("client_id", apt.client_id)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (caseFile) caseFileId = caseFile.id;
+        }
+      }
+
+      if (caseFileId) {
+        const { data: steps } = await supabase
+          .from("case_file_steps")
+          .select("id, title, step_order, is_completed")
+          .eq("case_file_id", caseFileId)
+          .order("step_order", { ascending: true });
+
+        setCaseSteps((steps ?? []) as CaseStep[]);
+      }
+    };
+
+    fetchSteps();
+  }, [isOpen, appointment.id, appointment.caseFileId, lawyerId]);
 
   const makeRow = (): PaymentRow => ({
     id: crypto.randomUUID(),
     paymentMethod: "credit_card",
     lawyerNetAmount: "",
+    dueDate: addDays(new Date(), 30),
+    linkedStepId: null,
+    linkedStepTitle: null,
     expanded: true,
   });
 
@@ -323,8 +456,7 @@ const LawyerPaymentPlanForm = ({
         .single();
       if (legacyErr) throw legacyErr;
 
-      // Insert installment_payments
-      const today = new Date();
+      // Insert installment_payments with custom due dates + linked steps
       const installments = validRows.map((row, i) => {
         const b = calcRow(row)!;
         return {
@@ -336,7 +468,9 @@ const LawyerPaymentPlanForm = ({
           payment_method: row.paymentMethod,
           lawyer_net_amount: b.lawyerNetAmount,
           amount: b.grandTotal,
-          due_date: addDays(today, 30 * (i + 1)).toISOString(),
+          due_date: row.dueDate.toISOString(),
+          linked_step_id: row.linkedStepId,
+          linked_step_title: row.linkedStepTitle,
           status: "pending",
         };
       });
@@ -386,7 +520,7 @@ const LawyerPaymentPlanForm = ({
             Parçalı Ödeme Planı
           </DialogTitle>
           <DialogDescription>
-            {appointment.clientName} — her parça için yöntem ve net tutarı belirleyin.
+            {appointment.clientName} — her parça için yöntem, tutar ve vade belirleyin.
           </DialogDescription>
         </DialogHeader>
 
@@ -405,6 +539,7 @@ const LawyerPaymentPlanForm = ({
                 row={row}
                 index={i}
                 total={rows.length}
+                caseSteps={caseSteps}
                 onChange={updateRow}
                 onRemove={removeRow}
                 onToggle={toggleRow}

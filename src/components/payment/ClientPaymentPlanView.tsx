@@ -35,6 +35,8 @@ interface Installment {
   payment_method: string;
   due_date: string;
   status: string;
+  linked_step_id: string | null;
+  linked_step_title: string | null;
 }
 
 interface BankDetails {
@@ -93,7 +95,9 @@ function CreditCardInstallmentCard({
   maxInstallmentCount: number;
 }) {
   const [selectedCount, setSelectedCount] = useState(1);
-  const isPaid = inst.status !== "pending";
+  const isPayable = inst.status === "pending" || inst.status === "payable";
+  const isPaid = !isPayable;
+  const isLockedByStep = inst.status === "pending" && inst.linked_step_id != null;
   const statusInfo = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
 
   const availableCounts = [1, 2, 3, 6, 9, 12].filter((c) => c <= maxInstallmentCount);
@@ -105,9 +109,16 @@ function CreditCardInstallmentCard({
       <div className="flex items-center justify-between px-4 py-2.5 bg-muted/40">
         <div className="flex items-center gap-2">
           <CreditCard className="h-4 w-4 text-muted-foreground" />
-          <span className="font-semibold text-sm">
-            {inst.installment_number}. Taksit · Kredi Kartı
-          </span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-sm">
+              {inst.installment_number}. Taksit · Kredi Kartı
+            </span>
+            {inst.linked_step_title && (
+              <span className="text-xs text-muted-foreground">
+                {inst.linked_step_title} Aşaması İçin
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">
@@ -185,8 +196,21 @@ function CreditCardInstallmentCard({
         </div>
       )}
 
-      {/* Pay button */}
-      {!isPaid && (
+      {/* Pay button or locked message */}
+      {!isPaid && isLockedByStep && (
+        <div className="px-4 pb-4">
+          <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
+            <Lock className="h-4 w-4 text-amber-600 flex-shrink-0" />
+            <div className="text-xs text-amber-700 dark:text-amber-300">
+              <p className="font-medium">Aşama Tamamlanmadı</p>
+              <p className="mt-0.5">
+                "{inst.linked_step_title}" aşaması tamamlandığında bu ödeme aktif olacak.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+      {!isPaid && !isLockedByStep && (
         <div className="px-4 pb-4">
           <Button
             className="w-full gap-2"
@@ -227,7 +251,9 @@ function EftInstallmentCard({
   confirming: boolean;
 }) {
   const { toast } = useToast();
-  const isPaid = inst.status !== "pending";
+  const isPayable = inst.status === "pending" || inst.status === "payable";
+  const isPaid = !isPayable;
+  const isLockedByStep = inst.status === "pending" && inst.linked_step_id != null;
   const statusInfo = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
 
   const copy = (text: string) => {
@@ -241,9 +267,16 @@ function EftInstallmentCard({
       <div className="flex items-center justify-between px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30">
         <div className="flex items-center gap-2">
           <Building2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          <span className="font-semibold text-sm text-blue-700 dark:text-blue-300">
-            {inst.installment_number}. Taksit · EFT / Havale
-          </span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-sm text-blue-700 dark:text-blue-300">
+              {inst.installment_number}. Taksit · EFT / Havale
+            </span>
+            {inst.linked_step_title && (
+              <span className="text-xs text-muted-foreground">
+                {inst.linked_step_title} Aşaması İçin
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">
@@ -314,8 +347,21 @@ function EftInstallmentCard({
         )}
       </div>
 
-      {/* Confirm button */}
-      {!isPaid && (
+      {/* Confirm button or locked message */}
+      {!isPaid && isLockedByStep && (
+        <div className="px-4 pb-4">
+          <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
+            <Lock className="h-4 w-4 text-amber-600 flex-shrink-0" />
+            <div className="text-xs text-amber-700 dark:text-amber-300">
+              <p className="font-medium">Aşama Tamamlanmadı</p>
+              <p className="mt-0.5">
+                "{inst.linked_step_title}" aşaması tamamlandığında bu ödeme aktif olacak.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+      {!isPaid && !isLockedByStep && (
         <div className="px-4 pb-4">
           <Button
             variant="outline"
@@ -363,7 +409,7 @@ const ClientPaymentPlanView = ({
           .single(),
         supabase
           .from("installment_payments")
-          .select("id, installment_number, grand_total, lawyer_net_amount, lawyer_gross_amount, lawyer_platform_fee, client_platform_fee, subtotal, bank_fee, payment_method, due_date, status")
+          .select("id, installment_number, grand_total, lawyer_net_amount, lawyer_gross_amount, lawyer_platform_fee, client_platform_fee, subtotal, bank_fee, payment_method, due_date, status, linked_step_id, linked_step_title")
           .eq("appointment_id", appointmentId)
           .order("installment_number", { ascending: true }),
       ]);
