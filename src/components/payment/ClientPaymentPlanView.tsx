@@ -365,7 +365,7 @@ const ClientPaymentPlanView = ({
           .single(),
         supabase
           .from("installment_payments")
-          .select("id, installment_number, grand_total, lawyer_net_amount, lawyer_gross_amount, lawyer_platform_fee, client_platform_fee, subtotal, bank_fee, payment_method, due_date, status")
+          .select("id, installment_number, grand_total, lawyer_net_amount, lawyer_gross_amount, lawyer_platform_fee, client_platform_fee, subtotal, bank_fee, payment_method, due_date, status, linked_step_id, linked_step_title")
           .eq("appointment_id", appointmentId)
           .order("installment_number", { ascending: true }),
       ]);
