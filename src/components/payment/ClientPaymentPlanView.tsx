@@ -360,8 +360,8 @@ const ClientPaymentPlanView = ({
     }
   };
 
-  /* ── CC secure pay: only sends installment_id to edge fn ── */
-  const handleCCPay = useCallback(async (installmentId: string) => {
+  /* ── CC secure pay: sends installment_id + selected cc installment count ── */
+  const handleCCPay = useCallback(async (installmentId: string, installmentCount: number = 1) => {
     setProcessingId(installmentId);
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -375,9 +375,15 @@ const ClientPaymentPlanView = ({
           .eq("id", paymentPlan.id);
       }
 
-      // SECURITY: Only send installment_id — amounts fetched/validated on backend
+      // Save selected installment count
+      await supabase
+        .from("installment_payments")
+        .update({ selected_installment_count: installmentCount } as any)
+        .eq("id", installmentId);
+
+      // SECURITY: Only send installment_id + installment count — amounts fetched/validated on backend
       const { data, error } = await supabase.functions.invoke("iyzico-initialize-checkout", {
-        body: { installment_id: installmentId },
+        body: { installment_id: installmentId, cc_installment_count: installmentCount },
       });
 
       if (error) throw error;
