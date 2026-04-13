@@ -229,6 +229,15 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
   // Create or reuse existing transcript record for this appointment
   const createTranscriptRecord = useCallback(async () => {
+    if (isDemo) {
+      const demoToken = `DEMO-${generateVerificationToken()}`;
+      verificationTokenRef.current = demoToken;
+      const demoId = `demo-transcript-${Date.now()}`;
+      setCurrentTranscriptId(demoId);
+      meetingStartTime.current = new Date();
+      console.log(`[DEMO] Transkript kaydı oluşturuldu: ${demoId}, Token: ${demoToken}`);
+      return demoId;
+    }
     try {
       const { data: existing } = await supabase
         .from('meeting_transcripts')
@@ -279,7 +288,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       console.error('Error creating transcript record:', error);
       return null;
     }
-  }, [appointmentId, roomName, displayName, lawyerName, clientName, consultationType]);
+  }, [appointmentId, roomName, displayName, lawyerName, clientName, consultationType, isDemo]);
 
   const saveTranscriptsToDb = useCallback(async () => {
     if (!currentTranscriptId || transcripts.length === 0) return;
