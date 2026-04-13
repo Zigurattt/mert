@@ -43,9 +43,39 @@ const TranscriptVerification = ({ embedded = false }: { embedded?: boolean }) =>
     setIsVerifying(true);
     setResult(null);
 
+    const upperToken = token.trim().toUpperCase();
+
+    // Demo token'ları lokal olarak doğrula
+    if (upperToken.startsWith("DEMO-VRF-")) {
+      setTimeout(() => {
+        setResult({
+          verified: true,
+          integrityValid: true,
+          signatureValid: false,
+          message: "Bu bir demo doğrulama kodudur. Gerçek kriptografik imza içermez.",
+          data: {
+            room_name: "Avukatimdan-Demo-Odası",
+            started_at: new Date(Date.now() - 1800000).toISOString(),
+            ended_at: new Date().toISOString(),
+            duration_seconds: 1800,
+            participants: ["Demo Avukat", "Demo Müvekkil"],
+            lawyer_name: "Demo Avukat",
+            client_name: "Demo Müvekkil",
+            consultation_type: "danismanlik",
+            verification_token: upperToken,
+            generated_at: new Date().toISOString(),
+            content_hash: "demo-hash-simulated-no-real-cryptographic-value",
+            transcript_entry_count: 0,
+          }
+        });
+        setIsVerifying(false);
+      }, 800);
+      return;
+    }
+
     try {
       const { data, error } = await supabase.functions.invoke('transcript-verification', {
-        body: { action: "verify", token: token.trim().toUpperCase() }
+        body: { action: "verify", token: upperToken }
       });
 
       if (error) throw error;
