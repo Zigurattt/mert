@@ -6,7 +6,7 @@
  *   - Client side: 6% of lawyer_gross (client pays on top)
  *   - Total platform fee: ~12% effective
  * 
- * Bank/POS fee: 2.5% on credit card only (EFT = 0%)
+ * Bank/POS fee: 2.5% on ALL payment methods (credit card & EFT alike)
  * 
  * Example (lawyer_net = 10,000 TL, credit card):
  *   lawyer_gross       = 10,000 / 0.94 = 10,638.30 TL
