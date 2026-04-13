@@ -107,9 +107,16 @@ function CreditCardInstallmentCard({
       <div className="flex items-center justify-between px-4 py-2.5 bg-muted/40">
         <div className="flex items-center gap-2">
           <CreditCard className="h-4 w-4 text-muted-foreground" />
-          <span className="font-semibold text-sm">
-            {inst.installment_number}. Taksit · Kredi Kartı
-          </span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-sm">
+              {inst.installment_number}. Taksit · Kredi Kartı
+            </span>
+            {inst.linked_step_title && (
+              <span className="text-xs text-muted-foreground">
+                {inst.linked_step_title} Aşaması İçin
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">
@@ -243,9 +250,16 @@ function EftInstallmentCard({
       <div className="flex items-center justify-between px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30">
         <div className="flex items-center gap-2">
           <Building2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          <span className="font-semibold text-sm text-blue-700 dark:text-blue-300">
-            {inst.installment_number}. Taksit · EFT / Havale
-          </span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-sm text-blue-700 dark:text-blue-300">
+              {inst.installment_number}. Taksit · EFT / Havale
+            </span>
+            {inst.linked_step_title && (
+              <span className="text-xs text-muted-foreground">
+                {inst.linked_step_title} Aşaması İçin
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">
