@@ -9,9 +9,12 @@ import {
   DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
   CreditCard, Building2, Calendar, CheckCircle,
   AlertCircle, FileText, Shield, Copy, Loader2,
-  Lock, Receipt,
+  Lock, Receipt, Landmark,
 } from "lucide-react";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
