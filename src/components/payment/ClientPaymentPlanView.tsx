@@ -253,17 +253,35 @@ function EftInstallmentCard({
         </div>
       </div>
 
-      {/* Amount + IBAN */}
-      <div className="px-4 py-3 space-y-3">
-        {/* Single amount line for EFT (no fees) */}
-        <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
-          <span className="text-sm text-muted-foreground">Ödenecek Tutar</span>
-          <span className="font-bold text-lg text-primary">{formatTRY(inst.grand_total)}</span>
-        </div>
-        <p className="text-xs text-muted-foreground flex items-center gap-1">
-          <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
-          EFT/Havale ödemelerinde platform veya banka komisyonu alınmaz.
-        </p>
+      {/* Amount breakdown */}
+      <div className="px-4 py-3 space-y-2">
+        <InvoiceRow
+          label="Hukuki Danışmanlık Ücreti"
+          value={formatTRY(inst.lawyer_gross_amount || inst.lawyer_net_amount)}
+        />
+        <InvoiceRow
+          label="Platform Güvenli İşlem Bedeli (%6)"
+          value={formatTRY(inst.client_platform_fee)}
+          warn
+          sub
+        />
+        <Separator className="my-1" />
+        <InvoiceRow
+          label="Ara Toplam"
+          value={formatTRY(inst.subtotal || (inst.lawyer_gross_amount + inst.client_platform_fee))}
+        />
+        <InvoiceRow
+          label="İşlem Ücreti (%2.5)"
+          value={formatTRY(inst.bank_fee)}
+          warn
+          sub
+        />
+        <Separator className="my-1" />
+        <InvoiceRow
+          label="Genel Toplam"
+          value={formatTRY(inst.grand_total)}
+          bold
+        />
 
         {/* Bank details */}
         {bankDetails ? (
