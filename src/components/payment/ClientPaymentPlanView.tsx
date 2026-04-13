@@ -50,6 +50,7 @@ interface PaymentPlan {
   bank_details: BankDetails | null;
   notes: string | null;
   status: string;
+  max_installment_count: number;
 }
 
 interface ClientPaymentPlanViewProps {
