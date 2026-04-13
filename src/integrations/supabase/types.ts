@@ -1338,6 +1338,8 @@ export type Database = {
           payment_method: string | null
           payment_plan_id: string
           plan_id: string | null
+          selected_bank: string | null
+          selected_installment_count: number | null
           status: string
           subtotal: number
           transaction_id: string | null
@@ -1362,6 +1364,8 @@ export type Database = {
           payment_method?: string | null
           payment_plan_id: string
           plan_id?: string | null
+          selected_bank?: string | null
+          selected_installment_count?: number | null
           status?: string
           subtotal?: number
           transaction_id?: string | null
@@ -1386,6 +1390,8 @@ export type Database = {
           payment_method?: string | null
           payment_plan_id?: string
           plan_id?: string | null
+          selected_bank?: string | null
+          selected_installment_count?: number | null
           status?: string
           subtotal?: number
           transaction_id?: string | null
@@ -1898,6 +1904,7 @@ export type Database = {
           installment_amount: number
           installment_count: number
           lawyer_id: string
+          max_installment_count: number
           notes: string | null
           payment_method: string
           status: string
@@ -1915,6 +1922,7 @@ export type Database = {
           installment_amount?: number
           installment_count?: number
           lawyer_id: string
+          max_installment_count?: number
           notes?: string | null
           payment_method?: string
           status?: string
@@ -1932,6 +1940,7 @@ export type Database = {
           installment_amount?: number
           installment_count?: number
           lawyer_id?: string
+          max_installment_count?: number
           notes?: string | null
           payment_method?: string
           status?: string

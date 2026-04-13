@@ -9,13 +9,17 @@ import {
   DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
   CreditCard, Building2, Calendar, CheckCircle,
   AlertCircle, FileText, Shield, Copy, Loader2,
-  Lock, Receipt,
+  Lock, Receipt, Landmark,
 } from "lucide-react";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { formatTRY, INSTALLMENT_STATUS_LABELS } from "@/lib/marketplace/feeCalculator";
+import { Label } from "@/components/ui/label";
 
 /* ─── Types ──────────────────────────────────────────────────────── */
 interface Installment {
@@ -47,6 +51,7 @@ interface PaymentPlan {
   bank_details: BankDetails | null;
   notes: string | null;
   status: string;
+  max_installment_count: number;
 }
 
 interface ClientPaymentPlanViewProps {
@@ -80,13 +85,19 @@ function CreditCardInstallmentCard({
   inst,
   onPay,
   paying,
+  maxInstallmentCount,
 }: {
   inst: Installment;
-  onPay: (id: string) => void;
+  onPay: (id: string, installmentCount: number) => void;
   paying: boolean;
+  maxInstallmentCount: number;
 }) {
+  const [selectedCount, setSelectedCount] = useState(1);
   const isPaid = inst.status !== "pending";
   const statusInfo = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
+
+  const availableCounts = [1, 2, 3, 6, 9, 12].filter((c) => c <= maxInstallmentCount);
+  const monthlyAmount = selectedCount > 1 ? inst.grand_total / selectedCount : inst.grand_total;
 
   return (
     <div className={`border rounded-xl overflow-hidden ${isPaid ? "opacity-70" : "border-primary/20"}`}>
@@ -124,7 +135,7 @@ function CreditCardInstallmentCard({
           value={formatTRY(inst.subtotal || (inst.lawyer_gross_amount + inst.client_platform_fee))}
         />
         <InvoiceRow
-          label="Banka / Kredi Kartı İşlem Ücreti (%2.5)"
+          label="İşlem Ücreti (%2.5)"
           value={formatTRY(inst.bank_fee)}
           warn
           sub
@@ -137,18 +148,60 @@ function CreditCardInstallmentCard({
         />
       </div>
 
+      {/* Installment selection */}
+      {!isPaid && maxInstallmentCount > 1 && (
+        <div className="px-4 pb-3 space-y-2">
+          <Label className="text-xs text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+            <Landmark className="h-3.5 w-3.5" />
+            Taksit Seçeneği
+          </Label>
+          <div className="grid grid-cols-3 gap-2">
+            {availableCounts.map((count) => {
+              const monthly = inst.grand_total / count;
+              return (
+                <button
+                  key={count}
+                  type="button"
+                  onClick={() => setSelectedCount(count)}
+                  className={`p-2 rounded-lg border text-center transition-all ${
+                    selectedCount === count
+                      ? "border-primary bg-primary/10 ring-1 ring-primary"
+                      : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <p className="text-xs font-bold">{count === 1 ? "Tek Çekim" : `${count} Taksit`}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {count === 1 ? formatTRY(inst.grand_total) : `${formatTRY(Math.ceil(monthly * 100) / 100)} /ay`}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+          {selectedCount > 1 && (
+            <p className="text-xs text-muted-foreground text-center">
+              {selectedCount} × {formatTRY(Math.ceil(monthlyAmount * 100) / 100)} = {formatTRY(inst.grand_total)}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Pay button */}
       {!isPaid && (
         <div className="px-4 pb-4">
           <Button
             className="w-full gap-2"
-            onClick={() => onPay(inst.id)}
+            onClick={() => onPay(inst.id, selectedCount)}
             disabled={paying}
           >
             {paying ? (
               <><Loader2 className="h-4 w-4 animate-spin" />İşleniyor...</>
             ) : (
-              <><Lock className="h-4 w-4" />Kredi Kartı İle Güvenli Öde — {formatTRY(inst.grand_total)}</>
+              <><Lock className="h-4 w-4" />
+                {selectedCount > 1
+                  ? `${selectedCount} Taksitle Güvenli Öde — ${formatTRY(inst.grand_total)}`
+                  : `Kredi Kartı İle Güvenli Öde — ${formatTRY(inst.grand_total)}`
+                }
+              </>
             )}
           </Button>
           <p className="text-xs text-center text-muted-foreground mt-1.5 flex items-center justify-center gap-1">
@@ -200,17 +253,35 @@ function EftInstallmentCard({
         </div>
       </div>
 
-      {/* Amount + IBAN */}
-      <div className="px-4 py-3 space-y-3">
-        {/* Single amount line for EFT (no fees) */}
-        <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
-          <span className="text-sm text-muted-foreground">Ödenecek Tutar</span>
-          <span className="font-bold text-lg text-primary">{formatTRY(inst.grand_total)}</span>
-        </div>
-        <p className="text-xs text-muted-foreground flex items-center gap-1">
-          <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
-          EFT/Havale ödemelerinde platform veya banka komisyonu alınmaz.
-        </p>
+      {/* Amount breakdown */}
+      <div className="px-4 py-3 space-y-2">
+        <InvoiceRow
+          label="Hukuki Danışmanlık Ücreti"
+          value={formatTRY(inst.lawyer_gross_amount || inst.lawyer_net_amount)}
+        />
+        <InvoiceRow
+          label="Platform Güvenli İşlem Bedeli (%6)"
+          value={formatTRY(inst.client_platform_fee)}
+          warn
+          sub
+        />
+        <Separator className="my-1" />
+        <InvoiceRow
+          label="Ara Toplam"
+          value={formatTRY(inst.subtotal || (inst.lawyer_gross_amount + inst.client_platform_fee))}
+        />
+        <InvoiceRow
+          label="İşlem Ücreti (%2.5)"
+          value={formatTRY(inst.bank_fee)}
+          warn
+          sub
+        />
+        <Separator className="my-1" />
+        <InvoiceRow
+          label="Genel Toplam"
+          value={formatTRY(inst.grand_total)}
+          bold
+        />
 
         {/* Bank details */}
         {bankDetails ? (
@@ -287,7 +358,7 @@ const ClientPaymentPlanView = ({
       const [{ data: plan }, { data: instData }] = await Promise.all([
         supabase
           .from("lawyer_payment_plans")
-          .select("id, total_amount, installment_count, payment_method, bank_details, notes, status")
+          .select("id, total_amount, installment_count, payment_method, bank_details, notes, status, max_installment_count")
           .eq("appointment_id", appointmentId)
           .single(),
         supabase
@@ -297,7 +368,7 @@ const ClientPaymentPlanView = ({
           .order("installment_number", { ascending: true }),
       ]);
 
-      if (plan) setPaymentPlan({ ...plan, bank_details: plan.bank_details as unknown as BankDetails | null });
+      if (plan) setPaymentPlan({ ...plan, max_installment_count: (plan as any).max_installment_count ?? 1, bank_details: plan.bank_details as unknown as BankDetails | null });
       setInstallments((instData || []) as Installment[]);
     } catch (e) {
       console.error(e);
@@ -307,8 +378,8 @@ const ClientPaymentPlanView = ({
     }
   };
 
-  /* ── CC secure pay: only sends installment_id to edge fn ── */
-  const handleCCPay = useCallback(async (installmentId: string) => {
+  /* ── CC secure pay: sends installment_id + selected cc installment count ── */
+  const handleCCPay = useCallback(async (installmentId: string, installmentCount: number = 1) => {
     setProcessingId(installmentId);
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -322,9 +393,15 @@ const ClientPaymentPlanView = ({
           .eq("id", paymentPlan.id);
       }
 
-      // SECURITY: Only send installment_id — amounts fetched/validated on backend
+      // Save selected installment count
+      await supabase
+        .from("installment_payments")
+        .update({ selected_installment_count: installmentCount } as any)
+        .eq("id", installmentId);
+
+      // SECURITY: Only send installment_id + installment count — amounts fetched/validated on backend
       const { data, error } = await supabase.functions.invoke("iyzico-initialize-checkout", {
-        body: { installment_id: installmentId },
+        body: { installment_id: installmentId, cc_installment_count: installmentCount },
       });
 
       if (error) throw error;
@@ -448,6 +525,7 @@ const ClientPaymentPlanView = ({
                   inst={inst}
                   onPay={handleCCPay}
                   paying={processingId === inst.id}
+                  maxInstallmentCount={paymentPlan?.max_installment_count ?? 1}
                 />
               ) : (
                 <EftInstallmentCard
