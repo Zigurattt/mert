@@ -33,6 +33,7 @@ interface JitsiMeetProps {
   lawyerName?: string;
   clientName?: string;
   consultationType?: string;
+  isDemo?: boolean;
 }
 
 interface TranscriptEntry {
@@ -62,7 +63,7 @@ interface TrackedParticipant {
   joinTime: number;
 }
 
-export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onClose, durationLimitMinutes, lawyerName, clientName, consultationType }: JitsiMeetProps) => {
+export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onClose, durationLimitMinutes, lawyerName, clientName, consultationType, isDemo = false }: JitsiMeetProps) => {
   const isMobileDevice = typeof window !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   const apiRef = useRef<any>(null);
   const { toast } = useToast();
@@ -133,6 +134,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   const sessionLoggedRef = useRef(false);
 
   const logEvent = async (eventType: 'join' | 'leave' | 'recording_start' | 'recording_stop', participantId: string, participantName: string, durationSec?: number) => {
+    if (isDemo) {
+      console.log(`[DEMO] Log event: ${eventType} - ${participantName}`);
+      return;
+    }
     try {
       await supabase.from('video_meeting_logs').insert({
         appointment_id: appointmentId,
