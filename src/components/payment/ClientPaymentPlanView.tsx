@@ -196,8 +196,21 @@ function CreditCardInstallmentCard({
         </div>
       )}
 
-      {/* Pay button */}
-      {!isPaid && (
+      {/* Pay button or locked message */}
+      {!isPaid && isLockedByStep && (
+        <div className="px-4 pb-4">
+          <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
+            <Lock className="h-4 w-4 text-amber-600 flex-shrink-0" />
+            <div className="text-xs text-amber-700 dark:text-amber-300">
+              <p className="font-medium">Aşama Tamamlanmadı</p>
+              <p className="mt-0.5">
+                "{inst.linked_step_title}" aşaması tamamlandığında bu ödeme aktif olacak.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+      {!isPaid && !isLockedByStep && (
         <div className="px-4 pb-4">
           <Button
             className="w-full gap-2"
