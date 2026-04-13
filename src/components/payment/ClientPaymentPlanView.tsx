@@ -291,7 +291,7 @@ const ClientPaymentPlanView = ({
       const [{ data: plan }, { data: instData }] = await Promise.all([
         supabase
           .from("lawyer_payment_plans")
-          .select("id, total_amount, installment_count, payment_method, bank_details, notes, status")
+          .select("id, total_amount, installment_count, payment_method, bank_details, notes, status, max_installment_count")
           .eq("appointment_id", appointmentId)
           .single(),
         supabase
@@ -301,7 +301,7 @@ const ClientPaymentPlanView = ({
           .order("installment_number", { ascending: true }),
       ]);
 
-      if (plan) setPaymentPlan({ ...plan, bank_details: plan.bank_details as unknown as BankDetails | null });
+      if (plan) setPaymentPlan({ ...plan, max_installment_count: (plan as any).max_installment_count ?? 1, bank_details: plan.bank_details as unknown as BankDetails | null });
       setInstallments((instData || []) as Installment[]);
     } catch (e) {
       console.error(e);
