@@ -434,6 +434,33 @@ const LawyerPaymentPlanForm = ({
             </div>
           )}
 
+          {/* CC Installment count */}
+          {rows.some((r) => r.paymentMethod === "credit_card") && (
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground uppercase tracking-wide">
+                Kredi Kartı Maksimum Taksit Sayısı
+              </Label>
+              <Select
+                value={String(maxInstallmentCount)}
+                onValueChange={(v) => setMaxInstallmentCount(Number(v))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {INSTALLMENT_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={String(opt.value)}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Müvekkil bu sayıya kadar taksit seçebilir. Banka oranları iyzico üzerinden sunulur.
+              </p>
+            </div>
+          )}
+
           {/* Notes */}
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Ek Notlar (Opsiyonel)</Label>
