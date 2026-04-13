@@ -2440,6 +2440,7 @@ export type Database = {
           appointment_id: string
           client_name: string | null
           consultation_type: string | null
+          content_hash: string | null
           created_at: string
           duration_seconds: number | null
           ended_at: string | null
@@ -2448,14 +2449,17 @@ export type Database = {
           participants: string[] | null
           room_name: string
           started_at: string
+          token_generated_at: string | null
           transcript_content: Json
           updated_at: string
+          verification_signature: string | null
           verification_token: string | null
         }
         Insert: {
           appointment_id: string
           client_name?: string | null
           consultation_type?: string | null
+          content_hash?: string | null
           created_at?: string
           duration_seconds?: number | null
           ended_at?: string | null
@@ -2464,14 +2468,17 @@ export type Database = {
           participants?: string[] | null
           room_name: string
           started_at?: string
+          token_generated_at?: string | null
           transcript_content?: Json
           updated_at?: string
+          verification_signature?: string | null
           verification_token?: string | null
         }
         Update: {
           appointment_id?: string
           client_name?: string | null
           consultation_type?: string | null
+          content_hash?: string | null
           created_at?: string
           duration_seconds?: number | null
           ended_at?: string | null
@@ -2480,8 +2487,10 @@ export type Database = {
           participants?: string[] | null
           room_name?: string
           started_at?: string
+          token_generated_at?: string | null
           transcript_content?: Json
           updated_at?: string
+          verification_signature?: string | null
           verification_token?: string | null
         }
         Relationships: [
