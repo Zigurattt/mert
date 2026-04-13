@@ -487,6 +487,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
   // Fetch past recordings
   const fetchPastRecordings = useCallback(async () => {
+    if (isDemo) {
+      setPastRecordings([]);
+      return;
+    }
     try {
       const { data } = await supabase
         .from('meeting_recordings')
@@ -497,7 +501,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     } catch (err) {
       console.error('Error fetching recordings:', err);
     }
-  }, [appointmentId]);
+  }, [appointmentId, isDemo]);
 
   useEffect(() => {
     fetchPastRecordings();

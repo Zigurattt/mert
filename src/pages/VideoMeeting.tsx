@@ -459,6 +459,7 @@ const VideoMeeting = () => {
                     lawyerName={lawyerName}
                     clientName={clientName}
                     consultationType={consultationType}
+                    isDemo={isDemo}
                   />
 
                   {/* Info Note */}
