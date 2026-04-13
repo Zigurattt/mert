@@ -291,6 +291,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   }, [appointmentId, roomName, displayName, lawyerName, clientName, consultationType, isDemo]);
 
   const saveTranscriptsToDb = useCallback(async () => {
+    if (isDemo) {
+      console.log(`[DEMO] Transkript kaydedildi (${transcripts.length} satır)`);
+      return;
+    }
     if (!currentTranscriptId || transcripts.length === 0) return;
     try {
       const transcriptData = transcripts.map(t => ({
@@ -303,7 +307,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     } catch (error) {
       console.error('Error saving transcripts:', error);
     }
-  }, [currentTranscriptId, transcripts, meetingDuration]);
+  }, [currentTranscriptId, transcripts, meetingDuration, isDemo]);
 
   const finalizeTranscript = useCallback(async () => {
     if (!currentTranscriptId) return;
