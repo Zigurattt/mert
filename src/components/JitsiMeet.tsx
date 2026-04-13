@@ -33,6 +33,7 @@ interface JitsiMeetProps {
   lawyerName?: string;
   clientName?: string;
   consultationType?: string;
+  isDemo?: boolean;
 }
 
 interface TranscriptEntry {
@@ -62,7 +63,7 @@ interface TrackedParticipant {
   joinTime: number;
 }
 
-export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onClose, durationLimitMinutes, lawyerName, clientName, consultationType }: JitsiMeetProps) => {
+export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onClose, durationLimitMinutes, lawyerName, clientName, consultationType, isDemo = false }: JitsiMeetProps) => {
   const isMobileDevice = typeof window !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   const apiRef = useRef<any>(null);
   const { toast } = useToast();
@@ -133,6 +134,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
   const sessionLoggedRef = useRef(false);
 
   const logEvent = async (eventType: 'join' | 'leave' | 'recording_start' | 'recording_stop', participantId: string, participantName: string, durationSec?: number) => {
+    if (isDemo) {
+      console.log(`[DEMO] Log event: ${eventType} - ${participantName}`);
+      return;
+    }
     try {
       await supabase.from('video_meeting_logs').insert({
         appointment_id: appointmentId,
@@ -224,6 +229,15 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
   // Create or reuse existing transcript record for this appointment
   const createTranscriptRecord = useCallback(async () => {
+    if (isDemo) {
+      const demoToken = `DEMO-${generateVerificationToken()}`;
+      verificationTokenRef.current = demoToken;
+      const demoId = `demo-transcript-${Date.now()}`;
+      setCurrentTranscriptId(demoId);
+      meetingStartTime.current = new Date();
+      console.log(`[DEMO] Transkript kaydı oluşturuldu: ${demoId}, Token: ${demoToken}`);
+      return demoId;
+    }
     try {
       const { data: existing } = await supabase
         .from('meeting_transcripts')
@@ -274,9 +288,13 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
       console.error('Error creating transcript record:', error);
       return null;
     }
-  }, [appointmentId, roomName, displayName, lawyerName, clientName, consultationType]);
+  }, [appointmentId, roomName, displayName, lawyerName, clientName, consultationType, isDemo]);
 
   const saveTranscriptsToDb = useCallback(async () => {
+    if (isDemo) {
+      console.log(`[DEMO] Transkript kaydedildi (${transcripts.length} satır)`);
+      return;
+    }
     if (!currentTranscriptId || transcripts.length === 0) return;
     try {
       const transcriptData = transcripts.map(t => ({
@@ -289,10 +307,31 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     } catch (error) {
       console.error('Error saving transcripts:', error);
     }
-  }, [currentTranscriptId, transcripts, meetingDuration]);
+  }, [currentTranscriptId, transcripts, meetingDuration, isDemo]);
 
   const finalizeTranscript = useCallback(async () => {
     if (!currentTranscriptId) return;
+
+    if (isDemo) {
+      // Demo modda DB ve edge function çağrısı yapmadan lokal token üret
+      const demoToken = verificationTokenRef.current || `DEMO-${generateVerificationToken()}`;
+      verificationTokenRef.current = demoToken;
+
+      if (transcripts.length > 0) {
+        try {
+          generateTranscriptPdf(transcripts, roomName, meetingDuration);
+        } catch (pdfErr) {
+          console.error('Auto PDF export failed:', pdfErr);
+        }
+      }
+
+      toast({ 
+        title: "🎭 Demo Görüşme Tamamlandı", 
+        description: `Demo transkript oluşturuldu. Doğrulama kodu: ${demoToken} (Demo - gerçek kriptografik imza içermez)` 
+      });
+      return;
+    }
+
     try {
       const transcriptData = transcripts.map(t => ({
         id: t.id, speaker: t.speaker, text: t.text, timestamp: t.timestamp.toISOString()
@@ -318,7 +357,6 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
       if (tokenError) {
         console.error('Token generation error:', tokenError);
-        // Fallback: finalize without secure token
         await supabase.from('meeting_transcripts').update({
           transcript_content: transcriptData as unknown as Json,
           ended_at: new Date().toISOString(),
@@ -328,7 +366,6 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
         verificationTokenRef.current = tokenResult?.verificationToken || null;
       }
 
-      // Auto-export PDF if transcripts exist
       if (transcripts.length > 0) {
         try {
           generateTranscriptPdf(transcripts, roomName, meetingDuration);
@@ -341,16 +378,21 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     } catch (error) {
       console.error('Error finalizing transcript:', error);
     }
-  }, [currentTranscriptId, transcripts, meetingDuration, toast, appointmentId, roomName, lawyerName, clientName, consultationType, displayName]);
+  }, [currentTranscriptId, transcripts, meetingDuration, toast, appointmentId, roomName, lawyerName, clientName, consultationType, displayName, isDemo]);
 
   const fetchPastTranscripts = useCallback(async () => {
+    if (isDemo) {
+      setPastTranscripts([]);
+      setLoadingPastTranscripts(false);
+      return;
+    }
     setLoadingPastTranscripts(true);
     try {
       const { data, error } = await supabase
         .from('meeting_transcripts')
         .select('*')
         .eq('appointment_id', appointmentId)
-        .not('ended_at', 'is', null) // Only show finalized transcripts
+        .not('ended_at', 'is', null)
         .order('started_at', { ascending: false });
       if (error) throw error;
       const formattedData: PastTranscript[] = (data || []).map(t => ({
@@ -377,7 +419,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     } finally {
       setLoadingPastTranscripts(false);
     }
-  }, [appointmentId]);
+  }, [appointmentId, isDemo]);
 
   const downloadTranscript = (transcriptEntries: TranscriptEntry[], transcriptRoomName?: string, formatType: 'txt' | 'pdf' = 'txt', pastTranscript?: PastTranscript) => {
     if (transcriptEntries.length === 0) {
@@ -445,6 +487,10 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
 
   // Fetch past recordings
   const fetchPastRecordings = useCallback(async () => {
+    if (isDemo) {
+      setPastRecordings([]);
+      return;
+    }
     try {
       const { data } = await supabase
         .from('meeting_recordings')
@@ -455,7 +501,7 @@ export const JitsiMeet = ({ appointmentId, roomName, displayName, userRole, onCl
     } catch (err) {
       console.error('Error fetching recordings:', err);
     }
-  }, [appointmentId]);
+  }, [appointmentId, isDemo]);
 
   useEffect(() => {
     fetchPastRecordings();

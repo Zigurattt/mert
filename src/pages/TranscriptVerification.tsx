@@ -43,9 +43,39 @@ const TranscriptVerification = ({ embedded = false }: { embedded?: boolean }) =>
     setIsVerifying(true);
     setResult(null);
 
+    const upperToken = token.trim().toUpperCase();
+
+    // Demo token'ları lokal olarak doğrula
+    if (upperToken.startsWith("DEMO-VRF-")) {
+      setTimeout(() => {
+        setResult({
+          verified: true,
+          integrityValid: true,
+          signatureValid: false,
+          message: "Bu bir demo doğrulama kodudur. Gerçek kriptografik imza içermez.",
+          data: {
+            room_name: "Avukatimdan-Demo-Odası",
+            started_at: new Date(Date.now() - 1800000).toISOString(),
+            ended_at: new Date().toISOString(),
+            duration_seconds: 1800,
+            participants: ["Demo Avukat", "Demo Müvekkil"],
+            lawyer_name: "Demo Avukat",
+            client_name: "Demo Müvekkil",
+            consultation_type: "danismanlik",
+            verification_token: upperToken,
+            generated_at: new Date().toISOString(),
+            content_hash: "demo-hash-simulated-no-real-cryptographic-value",
+            transcript_entry_count: 0,
+          }
+        });
+        setIsVerifying(false);
+      }, 800);
+      return;
+    }
+
     try {
       const { data, error } = await supabase.functions.invoke('transcript-verification', {
-        body: { action: "verify", token: token.trim().toUpperCase() }
+        body: { action: "verify", token: upperToken }
       });
 
       if (error) throw error;
@@ -137,11 +167,26 @@ const TranscriptVerification = ({ embedded = false }: { embedded?: boolean }) =>
               <div className="mt-6">
                 {result.verified && result.data ? (
                   <div className="space-y-4">
+                    {/* Demo Warning */}
+                    {result.data.verification_token?.startsWith("DEMO-") && (
+                      <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl">
+                        <AlertTriangle className="h-6 w-6 text-amber-500 flex-shrink-0" />
+                        <div>
+                          <p className="font-semibold text-amber-600 dark:text-amber-400">🎭 Demo Doğrulama</p>
+                          <p className="text-sm text-muted-foreground">
+                            Bu bir demo doğrulama kodudur. Gerçek kriptografik imza (HMAC-SHA256) içermez ve hukuki geçerliliği yoktur.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Verification Status */}
                     <div className="flex items-center gap-3 p-4 bg-green-500/10 border border-green-500/30 rounded-xl">
                       <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0" />
                       <div>
-                        <p className="font-semibold text-green-700 dark:text-green-400">Belge Doğrulandı ✓</p>
+                        <p className="font-semibold text-green-700 dark:text-green-400">
+                          Belge Doğrulandı ✓ {result.data.verification_token?.startsWith("DEMO-") && <Badge variant="outline" className="ml-2 text-amber-600 border-amber-500/50">Demo</Badge>}
+                        </p>
                         <p className="text-sm text-muted-foreground">Bu doğrulama koduna ait görüşme kaydı sistemde bulunmaktadır.</p>
                       </div>
                     </div>
