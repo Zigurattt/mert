@@ -35,6 +35,8 @@ interface Installment {
   payment_method: string;
   due_date: string;
   status: string;
+  linked_step_id: string | null;
+  linked_step_title: string | null;
 }
 
 interface BankDetails {
