@@ -212,7 +212,10 @@ serve(async (req) => {
     /* 9 · Log token in DB for callback verification ─────────────── */
     await admin
       .from("installment_payments")
-      .update({ transaction_id: iyzicoData.token } as any)
+      .update({ 
+        transaction_id: iyzicoData.token,
+        selected_installment_count: selectedInstallments,
+      } as any)
       .eq("id", installment_id);
 
     return new Response(
