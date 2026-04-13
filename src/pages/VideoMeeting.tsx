@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTestMode } from "@/contexts/TestModeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -32,6 +33,7 @@ const VideoMeeting = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isTestMode } = useTestMode();
   const { toast } = useToast();
 
   const appointmentId = searchParams.get("appointmentId") || "";
@@ -63,16 +65,30 @@ const VideoMeeting = () => {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
+  const isDemo = isTestMode || appointmentId.startsWith("demo-");
+
   useEffect(() => {
+    if (isDemo) {
+      // Demo modda gerçek DB sorgusu yapmadan lokal Jitsi odası oluştur
+      const demoRoomId = `Avukatimdan-Demo-${Math.floor(100000 + Math.random() * 900000)}`;
+      setMeetingId(`demo-meeting-${Date.now()}`);
+      setRoomName(demoRoomId);
+      setLawyerName(displayName || "Demo Avukat");
+      setClientName("Demo Müvekkil");
+      setConsultationType("danismanlik");
+      setIsLoading(false);
+      return;
+    }
     if (appointmentId) {
       initializeMeeting();
     } else {
       setIsLoading(false);
     }
-  }, [appointmentId]);
+  }, [appointmentId, isDemo]);
 
-  // Fetch participant names
+  // Fetch participant names (skip in demo)
   useEffect(() => {
+    if (isDemo) return;
     const fetchNames = async () => {
       if (lawyerId) {
         const { data } = await supabase.from("lawyers").select("name").eq("id", lawyerId).maybeSingle();
@@ -88,7 +104,7 @@ const VideoMeeting = () => {
       }
     };
     fetchNames();
-  }, [lawyerId, clientId, appointmentId]);
+  }, [lawyerId, clientId, appointmentId, isDemo]);
 
   // Start timer when meeting starts
   useEffect(() => {
@@ -407,6 +423,7 @@ const VideoMeeting = () => {
                   userRole={userRole}
                   actorId={actorId}
                   actorName={displayName}
+                  isDemo={isDemo}
                 />
               )}
 

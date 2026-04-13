@@ -23,6 +23,7 @@ interface MeetingAccessPopupProps {
   userRole: "lawyer" | "client";
   actorId: string;
   actorName: string;
+  isDemo?: boolean;
 }
 
 export const MeetingAccessPopup = ({
@@ -33,6 +34,7 @@ export const MeetingAccessPopup = ({
   userRole,
   actorId,
   actorName,
+  isDemo = false,
 }: MeetingAccessPopupProps) => {
   const [isJoining, setIsJoining] = useState(false);
   const [timeError, setTimeError] = useState<string | null>(null);
@@ -41,6 +43,16 @@ export const MeetingAccessPopup = ({
   const handleJoinMeeting = async () => {
     setIsJoining(true);
     setTimeError(null);
+
+    // Demo modda edge function çağırmadan doğrudan katıl
+    if (isDemo) {
+      const demoJoinUrl = `https://meet.jit.si/Avukatimdan-Demo-${Date.now()}`;
+      setTimeout(() => {
+        setIsJoining(false);
+        onJoin(demoJoinUrl);
+      }, 500);
+      return;
+    }
 
     try {
       const { data, error } = await supabase.functions.invoke('join-meeting', {
