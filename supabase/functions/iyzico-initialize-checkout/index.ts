@@ -59,12 +59,13 @@ serve(async (req) => {
     const userId = user.id;
 
     /* 2 · Parse body ─────────────────────────────────────────────── */
-    const { installment_id } = await req.json();
+    const { installment_id, cc_installment_count } = await req.json();
     if (!installment_id) {
       return new Response(JSON.stringify({ error: "installment_id zorunludur." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const selectedInstallments = Math.min(Math.max(cc_installment_count ?? 1, 1), 12);
 
     /* 3 · Fetch installment from DB (service role) ──────────────── */
     // Use service role to bypass RLS for server-side validation
@@ -145,7 +146,8 @@ serve(async (req) => {
       basketId: installment_id,
       paymentGroup: "PRODUCT",
       callbackUrl,
-      enabledInstallments: [1, 2, 3, 6, 9],
+      enabledInstallments: [1, 2, 3, 6, 9, 12].filter((n) => n <= selectedInstallments),
+      forceThreeDS: 1,
       buyer: {
         id: inst.client_id,
         name: profile?.name?.split(" ")[0] ?? "Müvekkil",
