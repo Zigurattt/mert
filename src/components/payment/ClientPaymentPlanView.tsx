@@ -84,13 +84,19 @@ function CreditCardInstallmentCard({
   inst,
   onPay,
   paying,
+  maxInstallmentCount,
 }: {
   inst: Installment;
-  onPay: (id: string) => void;
+  onPay: (id: string, installmentCount: number) => void;
   paying: boolean;
+  maxInstallmentCount: number;
 }) {
+  const [selectedCount, setSelectedCount] = useState(1);
   const isPaid = inst.status !== "pending";
   const statusInfo = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
+
+  const availableCounts = [1, 2, 3, 6, 9, 12].filter((c) => c <= maxInstallmentCount);
+  const monthlyAmount = selectedCount > 1 ? inst.grand_total / selectedCount : inst.grand_total;
 
   return (
     <div className={`border rounded-xl overflow-hidden ${isPaid ? "opacity-70" : "border-primary/20"}`}>
@@ -128,7 +134,7 @@ function CreditCardInstallmentCard({
           value={formatTRY(inst.subtotal || (inst.lawyer_gross_amount + inst.client_platform_fee))}
         />
         <InvoiceRow
-          label="Banka / Kredi Kartı İşlem Ücreti (%2.5)"
+          label="İşlem Ücreti (%2.5)"
           value={formatTRY(inst.bank_fee)}
           warn
           sub
@@ -141,18 +147,60 @@ function CreditCardInstallmentCard({
         />
       </div>
 
+      {/* Installment selection */}
+      {!isPaid && maxInstallmentCount > 1 && (
+        <div className="px-4 pb-3 space-y-2">
+          <Label className="text-xs text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+            <Landmark className="h-3.5 w-3.5" />
+            Taksit Seçeneği
+          </Label>
+          <div className="grid grid-cols-3 gap-2">
+            {availableCounts.map((count) => {
+              const monthly = inst.grand_total / count;
+              return (
+                <button
+                  key={count}
+                  type="button"
+                  onClick={() => setSelectedCount(count)}
+                  className={`p-2 rounded-lg border text-center transition-all ${
+                    selectedCount === count
+                      ? "border-primary bg-primary/10 ring-1 ring-primary"
+                      : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <p className="text-xs font-bold">{count === 1 ? "Tek Çekim" : `${count} Taksit`}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {count === 1 ? formatTRY(inst.grand_total) : `${formatTRY(Math.ceil(monthly * 100) / 100)} /ay`}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+          {selectedCount > 1 && (
+            <p className="text-xs text-muted-foreground text-center">
+              {selectedCount} × {formatTRY(Math.ceil(monthlyAmount * 100) / 100)} = {formatTRY(inst.grand_total)}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Pay button */}
       {!isPaid && (
         <div className="px-4 pb-4">
           <Button
             className="w-full gap-2"
-            onClick={() => onPay(inst.id)}
+            onClick={() => onPay(inst.id, selectedCount)}
             disabled={paying}
           >
             {paying ? (
               <><Loader2 className="h-4 w-4 animate-spin" />İşleniyor...</>
             ) : (
-              <><Lock className="h-4 w-4" />Kredi Kartı İle Güvenli Öde — {formatTRY(inst.grand_total)}</>
+              <><Lock className="h-4 w-4" />
+                {selectedCount > 1
+                  ? `${selectedCount} Taksitle Güvenli Öde — ${formatTRY(inst.grand_total)}`
+                  : `Kredi Kartı İle Güvenli Öde — ${formatTRY(inst.grand_total)}`
+                }
+              </>
             )}
           </Button>
           <p className="text-xs text-center text-muted-foreground mt-1.5 flex items-center justify-center gap-1">
