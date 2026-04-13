@@ -95,7 +95,9 @@ function CreditCardInstallmentCard({
   maxInstallmentCount: number;
 }) {
   const [selectedCount, setSelectedCount] = useState(1);
-  const isPaid = inst.status !== "pending";
+  const isPayable = inst.status === "pending" || inst.status === "payable";
+  const isPaid = !isPayable;
+  const isLockedByStep = inst.status === "pending" && inst.linked_step_id != null;
   const statusInfo = INSTALLMENT_STATUS_LABELS[inst.status] ?? { label: inst.status, color: "bg-muted text-muted-foreground" };
 
   const availableCounts = [1, 2, 3, 6, 9, 12].filter((c) => c <= maxInstallmentCount);
