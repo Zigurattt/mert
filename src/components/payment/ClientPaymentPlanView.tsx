@@ -19,6 +19,7 @@ import {
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { formatTRY, INSTALLMENT_STATUS_LABELS } from "@/lib/marketplace/feeCalculator";
+import { Label } from "@/components/ui/label";
 
 /* ─── Types ──────────────────────────────────────────────────────── */
 interface Installment {
@@ -500,6 +501,7 @@ const ClientPaymentPlanView = ({
                   inst={inst}
                   onPay={handleCCPay}
                   paying={processingId === inst.id}
+                  maxInstallmentCount={paymentPlan?.max_installment_count ?? 1}
                 />
               ) : (
                 <EftInstallmentCard
