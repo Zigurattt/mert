@@ -233,6 +233,7 @@ const LawyerPaymentPlanForm = ({
   const { toast } = useToast();
   const [processing, setProcessing] = useState(false);
   const [notes, setNotes] = useState("");
+  const [maxInstallmentCount, setMaxInstallmentCount] = useState<number>(1);
 
   const makeRow = (): PaymentRow => ({
     id: crypto.randomUUID(),
@@ -314,6 +315,7 @@ const LawyerPaymentPlanForm = ({
           installment_amount: validRows.length > 1 ? (calcRow(validRows[1])?.grandTotal ?? 0) : 0,
           payment_method: validRows[0].paymentMethod,
           bank_transfer_enabled: validRows.some((r) => r.paymentMethod === "eft_havale"),
+          max_installment_count: maxInstallmentCount,
           notes,
           status: "pending",
         })
