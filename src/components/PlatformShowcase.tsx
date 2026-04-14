@@ -449,32 +449,77 @@ const PlatformShowcase = () => {
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8"
         >
           {/* Left: Feature List */}
-          <div className="lg:col-span-4 space-y-4">
-            {features.map((feature, i) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-                whileHover={{ x: 8, scale: 1.02 }}
-                className="group bg-card/60 backdrop-blur-sm border border-border/20 rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:border-primary/30 hover:bg-card/80"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors shrink-0">
-                    <feature.icon className="w-5 h-5 text-primary" />
+          <div className="lg:col-span-4 space-y-3">
+            {features.map((feature, i) => {
+              const isExpanded = expandedFeature === i;
+              const PreviewComponent = feature.preview;
+              return (
+                <motion.div
+                  key={feature.title}
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.1, duration: 0.5 }}
+                  layout
+                  onClick={() => toggleFeature(i)}
+                  className={`group bg-card/60 backdrop-blur-sm border rounded-2xl p-5 cursor-pointer transition-all duration-300 ${
+                    isExpanded
+                      ? "border-primary/40 bg-card/80 shadow-lg shadow-primary/10"
+                      : "border-border/20 hover:border-primary/30 hover:bg-card/80"
+                  }`}
+                >
+                  <div className="flex items-start gap-4">
+                    <motion.div
+                      animate={{ rotate: isExpanded ? 360 : 0, scale: isExpanded ? 1.1 : 1 }}
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        isExpanded ? "bg-primary/20" : "bg-primary/10 group-hover:bg-primary/20"
+                      }`}
+                    >
+                      <feature.icon className="w-5 h-5 text-primary" />
+                    </motion.div>
+                    <div className="flex-1">
+                      <h3 className={`text-sm font-semibold mb-1 transition-colors ${
+                        isExpanded ? "text-primary" : "text-foreground group-hover:text-primary"
+                      }`}>
+                        {feature.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {feature.desc}
+                      </p>
+                    </div>
+                    <motion.div
+                      animate={{ rotate: isExpanded ? 180 : 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="shrink-0 mt-1"
+                    >
+                      <ChevronDown className={`w-4 h-4 transition-colors ${
+                        isExpanded ? "text-primary" : "text-muted-foreground/40 group-hover:text-primary"
+                      }`} />
+                    </motion.div>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
-                      {feature.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {feature.desc}
-                    </p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary transition-colors shrink-0 mt-1" />
-                </div>
-              </motion.div>
-            ))}
+
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                        className="overflow-hidden"
+                      >
+                        <motion.div
+                          initial={{ y: -10 }}
+                          animate={{ y: 0 }}
+                          transition={{ duration: 0.3, delay: 0.1 }}
+                        >
+                          <PreviewComponent />
+                        </motion.div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })}
           </div>
 
           {/* Center: Mock UI Showcase */}
