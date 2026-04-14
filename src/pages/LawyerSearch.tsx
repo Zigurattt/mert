@@ -1356,13 +1356,8 @@ const LawyerSearchPage: React.FC<{ mainContent: React.ReactNode }> = ({ mainCont
         <Header />
         <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
           <div className={showAdvanced ? "max-w-7xl mx-auto" : "max-w-5xl mx-auto"}>
-            <section className="mb-6 text-center">
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
-                <User className="w-6 h-6 text-primary" />
-                Avukat Ara
-              </h1>
-              <p className="text-muted-foreground text-sm">İhtiyacınıza uygun avukatı bulun veya kaydedilenlerinize göz atın.</p>
-            </section>
+
+
 
             <IconTabs value={searchTab} onValueChange={(v) => { setSearchTab(v); if (v === 'kaydedilenler') setShowAdvanced(false); }}>
               <IconTabsList
