@@ -21,6 +21,7 @@ import { MFASetupModal } from "@/components/MFASetupModal";
 import { useMFAStatus } from "@/hooks/useMFAStatus";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { motion } from "framer-motion";
 
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
