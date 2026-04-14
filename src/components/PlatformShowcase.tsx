@@ -1,0 +1,490 @@
+import { motion, useInView } from "framer-motion";
+import { useRef, useState } from "react";
+import {
+  Scale, Video, FileText, CreditCard, Search, Users,
+  MessageSquare, ShieldCheck, BarChart3, Gavel, Bell,
+  ArrowRight, Sparkles, CheckCircle2, Clock, Lock,
+  ChevronRight, Star, TrendingUp, Briefcase, Eye
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.12 }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 40 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } }
+};
+
+const scaleIn = {
+  hidden: { opacity: 0, scale: 0.85 },
+  visible: { opacity: 1, scale: 1, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } }
+};
+
+// Mock UI Components for visual showcase
+const MockDashboardCard = ({ title, value, trend, icon: Icon, color }: any) => (
+  <motion.div
+    whileHover={{ y: -4, scale: 1.02 }}
+    className="bg-card/80 backdrop-blur-sm border border-border/30 rounded-xl p-4 flex items-center gap-3"
+  >
+    <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}>
+      <Icon className="w-5 h-5 text-white" />
+    </div>
+    <div className="flex-1">
+      <p className="text-xs text-muted-foreground">{title}</p>
+      <p className="text-lg font-bold text-foreground">{value}</p>
+    </div>
+    {trend && (
+      <span className="text-xs text-emerald-400 flex items-center gap-0.5">
+        <TrendingUp className="w-3 h-3" /> {trend}
+      </span>
+    )}
+  </motion.div>
+);
+
+const MockCaseCard = ({ title, status, statusColor, amount, date }: any) => (
+  <motion.div
+    whileHover={{ x: 4 }}
+    className="bg-card/60 backdrop-blur-sm border border-border/20 rounded-lg p-3 flex items-center gap-3"
+  >
+    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+      <Gavel className="w-4 h-4 text-primary" />
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-medium text-foreground truncate">{title}</p>
+      <p className="text-xs text-muted-foreground">{date}</p>
+    </div>
+    <div className="text-right">
+      <span className={`text-[10px] px-2 py-0.5 rounded-full ${statusColor}`}>{status}</span>
+      <p className="text-xs font-semibold text-foreground mt-1">{amount}</p>
+    </div>
+  </motion.div>
+);
+
+const MockPaymentTimeline = () => (
+  <div className="space-y-2">
+    {[
+      { label: "Depozito Ödendi", done: true, amount: "₺2.500" },
+      { label: "Dilekçe Aşaması", done: true, amount: "₺5.000" },
+      { label: "Bilirkişi Raporu", done: false, amount: "₺3.500", active: true },
+      { label: "Duruşma Ücreti", done: false, amount: "₺4.000" },
+    ].map((step, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, x: -20 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        transition={{ delay: i * 0.15, duration: 0.5 }}
+        viewport={{ once: true }}
+        className={`flex items-center gap-3 p-2 rounded-lg ${step.active ? "bg-primary/10 border border-primary/30" : ""}`}
+      >
+        <div className={`w-6 h-6 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}>
+          {step.done ? <CheckCircle2 className="w-3.5 h-3.5 text-white" /> : <Clock className="w-3 h-3 text-white" />}
+        </div>
+        <span className={`text-xs flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{step.label}</span>
+        <span className="text-xs font-semibold text-foreground">{step.amount}</span>
+      </motion.div>
+    ))}
+  </div>
+);
+
+const MockVideoCall = () => (
+  <div className="relative rounded-xl overflow-hidden bg-gradient-to-br from-slate-800 to-slate-900 aspect-video">
+    <div className="absolute inset-0 flex items-center justify-center">
+      <motion.div
+        animate={{ scale: [1, 1.2, 1] }}
+        transition={{ repeat: Infinity, duration: 2 }}
+        className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center"
+      >
+        <Video className="w-8 h-8 text-primary" />
+      </motion.div>
+    </div>
+    <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+      <div className="flex items-center gap-1.5">
+        <div className="w-6 h-6 rounded-full bg-emerald-500/30 flex items-center justify-center">
+          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+        </div>
+        <span className="text-[10px] text-white/70">Güvenli Görüşme</span>
+      </div>
+      <div className="flex items-center gap-1">
+        <Lock className="w-3 h-3 text-emerald-400" />
+        <span className="text-[10px] text-emerald-400">E2E Şifreli</span>
+      </div>
+    </div>
+    <div className="absolute top-2 right-2 w-16 h-12 rounded-lg bg-slate-700/60 border border-white/10 flex items-center justify-center">
+      <Users className="w-4 h-4 text-white/50" />
+    </div>
+  </div>
+);
+
+const MockNotification = ({ icon: Icon, text, time, color }: any) => (
+  <motion.div
+    initial={{ opacity: 0, x: 30 }}
+    whileInView={{ opacity: 1, x: 0 }}
+    viewport={{ once: true }}
+    whileHover={{ x: -4 }}
+    className="flex items-center gap-3 p-2.5 rounded-lg bg-card/50 border border-border/20"
+  >
+    <div className={`w-7 h-7 rounded-full ${color} flex items-center justify-center`}>
+      <Icon className="w-3.5 h-3.5 text-white" />
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-xs text-foreground truncate">{text}</p>
+      <p className="text-[10px] text-muted-foreground">{time}</p>
+    </div>
+  </motion.div>
+);
+
+// Feature tabs for lawyers and clients
+const lawyerFeatures = [
+  {
+    icon: BarChart3,
+    title: "Akıllı Kontrol Paneli",
+    desc: "Tüm davalarınızı, randevularınızı ve gelirlerinizi tek bir yerden yönetin.",
+  },
+  {
+    icon: CreditCard,
+    title: "Ödeme Takibi & Taksitlendirme",
+    desc: "Dava aşamalarına bağlı otomatik taksit sistemi. Ödemeleriniz güvende.",
+  },
+  {
+    icon: Video,
+    title: "Online Görüntülü Danışmanlık",
+    desc: "End-to-end şifreli video görüşmelerle müvekkillerinize her yerden hizmet verin.",
+  },
+  {
+    icon: FileText,
+    title: "Dijital Dosya Yönetimi",
+    desc: "Dilekçe, bilirkişi raporu ve tüm belgeleri dijital ortamda düzenleyin.",
+  },
+];
+
+const clientFeatures = [
+  {
+    icon: Search,
+    title: "Avukat Arama & Karşılaştırma",
+    desc: "Şehir, uzmanlık ve deneyime göre filtreleyin. Ortalama hizmet bedellerini görün.",
+  },
+  {
+    icon: Gavel,
+    title: "Dava İlanı Oluşturma",
+    desc: "Davanızı yayınlayın, baro sicilli avukatlardan rekabetçi teklifler alın.",
+  },
+  {
+    icon: MessageSquare,
+    title: "Güvenli Mesajlaşma",
+    desc: "Avukatınızla şifreli mesajlaşma ve dosya paylaşımı yapın.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Escrow Güvenli Ödeme",
+    desc: "Ödemeniz hizmet tamamlanana kadar platformda güvende tutulur.",
+  },
+];
+
+const PlatformShowcase = () => {
+  const [activeTab, setActiveTab] = useState<"lawyer" | "client">("lawyer");
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const navigate = useNavigate();
+
+  const features = activeTab === "lawyer" ? lawyerFeatures : clientFeatures;
+
+  return (
+    <section ref={ref} className="relative py-16 sm:py-20 md:py-28 px-4 overflow-hidden">
+      {/* Animated background decorations */}
+      <motion.div
+        animate={{ scale: [1, 1.2, 1], opacity: [0.08, 0.15, 0.08] }}
+        transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
+        className="absolute top-20 -right-40 w-[600px] h-[600px] rounded-full bg-primary/10 blur-[100px] pointer-events-none"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.15, 1], opacity: [0.05, 0.12, 0.05] }}
+        transition={{ repeat: Infinity, duration: 10, ease: "easeInOut", delay: 2 }}
+        className="absolute bottom-20 -left-40 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[100px] pointer-events-none"
+      />
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Section Header */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate={isInView ? "visible" : "hidden"}
+          className="text-center mb-12 sm:mb-16"
+        >
+          <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6">
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-xs font-medium text-primary">Platformu Keşfedin</span>
+          </motion.div>
+
+          <motion.h2 variants={itemVariants} className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
+            Her Şey{" "}
+            <span className="bg-gradient-to-r from-primary via-primary/80 to-accent bg-clip-text text-transparent">
+              Tek Platformda
+            </span>
+          </motion.h2>
+
+          <motion.p variants={itemVariants} className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto">
+            Avukatlar ve müvekkiller için tasarlanmış, hukuki süreçlerin her aşamasını dijitalleştiren kapsamlı çözüm.
+          </motion.p>
+        </motion.div>
+
+        {/* Role Tabs */}
+        <motion.div
+          variants={scaleIn}
+          initial="hidden"
+          animate={isInView ? "visible" : "hidden"}
+          className="flex justify-center mb-12"
+        >
+          <div className="inline-flex bg-card/50 backdrop-blur-sm border border-border/30 rounded-2xl p-1.5 gap-1">
+            <button
+              onClick={() => setActiveTab("lawyer")}
+              className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
+                activeTab === "lawyer"
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Briefcase className="w-4 h-4" />
+              Avukatlar İçin
+            </button>
+            <button
+              onClick={() => setActiveTab("client")}
+              className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
+                activeTab === "client"
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              Müvekkiller İçin
+            </button>
+          </div>
+        </motion.div>
+
+        {/* Main Content Grid */}
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8"
+        >
+          {/* Left: Feature List */}
+          <div className="lg:col-span-4 space-y-4">
+            {features.map((feature, i) => (
+              <motion.div
+                key={feature.title}
+                initial={{ opacity: 0, x: -30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.1, duration: 0.5 }}
+                whileHover={{ x: 8, scale: 1.02 }}
+                className="group bg-card/60 backdrop-blur-sm border border-border/20 rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:border-primary/30 hover:bg-card/80"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors shrink-0">
+                    <feature.icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
+                      {feature.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {feature.desc}
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary transition-colors shrink-0 mt-1" />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Center: Mock UI Showcase */}
+          <div className="lg:col-span-5">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="bg-card/40 backdrop-blur-md border border-border/20 rounded-3xl p-5 sm:p-6 h-full"
+            >
+              {activeTab === "lawyer" ? (
+                <div className="space-y-5">
+                  {/* Mock Dashboard Header */}
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Avukat Paneli</p>
+                      <h3 className="text-base font-semibold text-foreground">Kontrol Merkezi</h3>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-[10px] text-emerald-400">Aktif</span>
+                    </div>
+                  </div>
+
+                  {/* Mock Stats */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <MockDashboardCard title="Aktif Davalar" value="12" trend="+3" icon={Gavel} color="bg-primary" />
+                    <MockDashboardCard title="Bu Ay Gelir" value="₺47.500" trend="+18%" icon={CreditCard} color="bg-emerald-600" />
+                  </div>
+
+                  {/* Mock Video Call */}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1.5">
+                      <Video className="w-3 h-3" /> Yaklaşan Görüşme
+                    </p>
+                    <MockVideoCall />
+                  </div>
+
+                  {/* Mock Payment Timeline */}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1.5">
+                      <CreditCard className="w-3 h-3" /> Ödeme Takibi
+                    </p>
+                    <MockPaymentTimeline />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {/* Client Mock UI */}
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Müvekkil Paneli</p>
+                      <h3 className="text-base font-semibold text-foreground">Davalarım</h3>
+                    </div>
+                    <Button size="sm" variant="outline" className="text-xs h-7 gap-1 border-primary/30 text-primary">
+                      <Gavel className="w-3 h-3" /> Dava İlanı Aç
+                    </Button>
+                  </div>
+
+                  {/* Mock Case Listings */}
+                  <div className="space-y-2">
+                    <MockCaseCard title="Boşanma Davası" status="Aktif" statusColor="bg-emerald-500/20 text-emerald-400" amount="₺15.000" date="3 teklif alındı" />
+                    <MockCaseCard title="İş Hukuku Uyuşmazlığı" status="İnceleniyor" statusColor="bg-yellow-500/20 text-yellow-400" amount="₺8.500" date="5 teklif alındı" />
+                    <MockCaseCard title="Gayrimenkul Anlaşmazlığı" status="Tamamlandı" statusColor="bg-blue-500/20 text-blue-400" amount="₺22.000" date="Başarıyla sonuçlandı" />
+                  </div>
+
+                  {/* Mock Search Preview */}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1.5">
+                      <Search className="w-3 h-3" /> Avukat Karşılaştırma
+                    </p>
+                    <div className="bg-card/50 rounded-xl border border-border/20 p-3 space-y-2">
+                      {[
+                        { name: "Av. Mehmet Yılmaz", spec: "Aile Hukuku", rating: "4.9", fee: "₺3.500" },
+                        { name: "Av. Ayşe Demir", spec: "Aile Hukuku", rating: "4.8", fee: "₺4.200" },
+                      ].map((lawyer, i) => (
+                        <motion.div
+                          key={i}
+                          whileHover={{ x: 4 }}
+                          className="flex items-center gap-3 p-2 rounded-lg hover:bg-card/80 transition-colors"
+                        >
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
+                            <Users className="w-4 h-4 text-primary" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-foreground">{lawyer.name}</p>
+                            <p className="text-[10px] text-muted-foreground">{lawyer.spec}</p>
+                          </div>
+                          <div className="text-right">
+                            <div className="flex items-center gap-0.5">
+                              <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                              <span className="text-[10px] text-foreground font-medium">{lawyer.rating}</span>
+                            </div>
+                            <p className="text-[10px] font-semibold text-primary">{lawyer.fee}</p>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Escrow Badge */}
+                  <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                    <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                    <div>
+                      <p className="text-xs font-medium text-emerald-400">Escrow Koruma Aktif</p>
+                      <p className="text-[10px] text-emerald-400/70">Ödemeniz hizmet tamamlanana kadar güvende</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </div>
+
+          {/* Right: Live Activity & Notifications */}
+          <div className="lg:col-span-3 space-y-4">
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="bg-card/40 backdrop-blur-sm border border-border/20 rounded-2xl p-4"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <Bell className="w-4 h-4 text-primary" />
+                <p className="text-xs font-medium text-foreground">Canlı Bildirimler</p>
+                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-auto" />
+              </div>
+              <div className="space-y-2">
+                <MockNotification icon={CheckCircle2} text="Depozito ödemesi onaylandı" time="2 dk önce" color="bg-emerald-600" />
+                <MockNotification icon={Video} text="Görüntülü görüşme başladı" time="5 dk önce" color="bg-primary" />
+                <MockNotification icon={FileText} text="Yeni dilekçe yüklendi" time="12 dk önce" color="bg-blue-600" />
+                <MockNotification icon={Gavel} text="Dava ilanınıza 3 teklif" time="1 saat önce" color="bg-amber-600" />
+                <MockNotification icon={CreditCard} text="Taksit ödemesi alındı" time="2 saat önce" color="bg-violet-600" />
+              </div>
+            </motion.div>
+
+            {/* Trust indicators */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.5 }}
+              className="bg-card/40 backdrop-blur-sm border border-border/20 rounded-2xl p-4 space-y-3"
+            >
+              <p className="text-xs font-medium text-foreground mb-2">Neden Avukatımdan?</p>
+              {[
+                { icon: ShieldCheck, text: "Baro Sicil Doğrulaması", color: "text-emerald-400" },
+                { icon: Lock, text: "End-to-End Şifreleme", color: "text-blue-400" },
+                { icon: Scale, text: "AAÜT+ Uyumlu Fiyatlandırma", color: "text-amber-400" },
+                { icon: Eye, text: "7/24 Kesintisiz Erişim", color: "text-violet-400" },
+              ].map((item, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.6 + i * 0.1 }}
+                  viewport={{ once: true }}
+                  className="flex items-center gap-2.5"
+                >
+                  <item.icon className={`w-4 h-4 ${item.color}`} />
+                  <span className="text-xs text-muted-foreground">{item.text}</span>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            {/* CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.7 }}
+            >
+              <Button
+                onClick={() => navigate("/auth")}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 group"
+                size="lg"
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                Hemen Başlayın
+                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </motion.div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+export default PlatformShowcase;
