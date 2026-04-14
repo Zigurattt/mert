@@ -140,50 +140,212 @@ const MockNotification = ({ icon: Icon, text, time, color }: any) => (
   </motion.div>
 );
 
+// Expandable feature card content
+const LawyerDashboardPreview = () => (
+  <div className="space-y-3 pt-3">
+    <div className="grid grid-cols-2 gap-2">
+      <MockDashboardCard title="Aktif Davalar" value="12" trend="+3" icon={Gavel} color="bg-primary" />
+      <MockDashboardCard title="Bu Ay Gelir" value="₺47.500" trend="+18%" icon={CreditCard} color="bg-emerald-600" />
+    </div>
+    <div className="flex items-center gap-2 p-2 rounded-lg bg-card/50 border border-border/20">
+      <Calendar className="w-4 h-4 text-primary" />
+      <div className="flex-1">
+        <p className="text-[10px] text-foreground">Bugün 3 randevu</p>
+        <p className="text-[10px] text-muted-foreground">Sonraki: 14:30 - Aile Hukuku</p>
+      </div>
+      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+    </div>
+  </div>
+);
+
+const LawyerPaymentPreview = () => (
+  <div className="pt-3">
+    <MockPaymentTimeline />
+  </div>
+);
+
+const LawyerVideoPreview = () => (
+  <div className="pt-3">
+    <MockVideoCall />
+  </div>
+);
+
+const LawyerFilePreview = () => (
+  <div className="space-y-2 pt-3">
+    {[
+      { name: "dilekce_v3.pdf", size: "245 KB", status: "Onaylandı", color: "text-emerald-400" },
+      { name: "bilirkisi_raporu.pdf", size: "1.2 MB", status: "İnceleniyor", color: "text-amber-400" },
+      { name: "vekaletname.pdf", size: "89 KB", status: "Yüklendi", color: "text-blue-400" },
+    ].map((file, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: i * 0.1 }}
+        className="flex items-center gap-3 p-2 rounded-lg bg-card/50 border border-border/20"
+      >
+        <FileText className="w-4 h-4 text-primary shrink-0" />
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] font-medium text-foreground truncate">{file.name}</p>
+          <p className="text-[10px] text-muted-foreground">{file.size}</p>
+        </div>
+        <span className={`text-[10px] font-medium ${file.color}`}>{file.status}</span>
+      </motion.div>
+    ))}
+  </div>
+);
+
+const ClientSearchPreview = () => (
+  <div className="space-y-2 pt-3">
+    <div className="flex items-center gap-2 p-2 rounded-lg bg-card/50 border border-border/20">
+      <Filter className="w-3.5 h-3.5 text-primary" />
+      <span className="text-[10px] text-muted-foreground">İstanbul • Aile Hukuku • 5+ yıl deneyim</span>
+    </div>
+    {[
+      { name: "Av. Mehmet Yılmaz", spec: "Aile Hukuku", fee: "₺3.500" },
+      { name: "Av. Ayşe Demir", spec: "Aile Hukuku", fee: "₺4.200" },
+    ].map((lawyer, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: i * 0.15 }}
+        whileHover={{ x: 4 }}
+        className="flex items-center gap-3 p-2 rounded-lg bg-card/50 border border-border/20"
+      >
+        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
+          <Users className="w-3.5 h-3.5 text-primary" />
+        </div>
+        <div className="flex-1">
+          <p className="text-[10px] font-medium text-foreground">{lawyer.name}</p>
+          <p className="text-[10px] text-muted-foreground">{lawyer.spec}</p>
+        </div>
+        <p className="text-[10px] font-semibold text-primary">{lawyer.fee}</p>
+      </motion.div>
+    ))}
+  </div>
+);
+
+const ClientCaseListingPreview = () => (
+  <div className="space-y-2 pt-3">
+    <MockCaseCard title="Boşanma Davası" status="Aktif" statusColor="bg-emerald-500/20 text-emerald-400" amount="₺15.000" date="3 teklif alındı" />
+    <MockCaseCard title="İş Hukuku Uyuşmazlığı" status="İnceleniyor" statusColor="bg-yellow-500/20 text-yellow-400" amount="₺8.500" date="5 teklif alındı" />
+    <div className="flex items-center gap-2 p-2 rounded-lg bg-primary/10 border border-primary/20">
+      <DollarSign className="w-3.5 h-3.5 text-primary" />
+      <span className="text-[10px] text-primary">Ortalama teklif bedeli: ₺11.750</span>
+    </div>
+  </div>
+);
+
+const ClientMessagingPreview = () => (
+  <div className="space-y-2 pt-3">
+    {[
+      { from: "Av. Mehmet Y.", msg: "Dosyanızı inceledim, yarın detaylı...", time: "14:32", sent: false },
+      { from: "Siz", msg: "Teşekkürler, belgeleri yükledim.", time: "14:35", sent: true },
+    ].map((m, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: i * 0.2 }}
+        className={`p-2 rounded-lg text-[10px] max-w-[85%] ${m.sent ? "ml-auto bg-primary/20 text-primary" : "bg-card/60 border border-border/20 text-foreground"}`}
+      >
+        <p className="font-medium mb-0.5">{m.from}</p>
+        <p className="text-muted-foreground">{m.msg}</p>
+        <p className="text-[9px] text-muted-foreground/60 mt-0.5 text-right">{m.time}</p>
+      </motion.div>
+    ))}
+    <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-card/30 border border-border/10">
+      <Lock className="w-3 h-3 text-emerald-400" />
+      <span className="text-[9px] text-emerald-400">End-to-end şifreli</span>
+      <Upload className="w-3 h-3 text-muted-foreground ml-auto" />
+    </div>
+  </div>
+);
+
+const ClientEscrowPreview = () => (
+  <div className="space-y-2 pt-3">
+    <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+      <ShieldCheck className="w-5 h-5 text-emerald-400" />
+      <div>
+        <p className="text-[10px] font-medium text-emerald-400">Escrow Koruma Aktif</p>
+        <p className="text-[9px] text-emerald-400/70">Ödemeniz hizmet tamamlanana kadar güvende</p>
+      </div>
+    </div>
+    {[
+      { label: "Depozito yatırıldı", done: true, amount: "₺2.500" },
+      { label: "Hizmet tamamlandı", done: false, amount: "₺12.500", active: true },
+      { label: "Ödeme avukata aktarıldı", done: false, amount: "" },
+    ].map((step, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: i * 0.15 }}
+        className={`flex items-center gap-2 p-1.5 rounded-lg ${step.active ? "bg-primary/10 border border-primary/20" : ""}`}
+      >
+        <div className={`w-5 h-5 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}>
+          {step.done ? <CheckCircle2 className="w-3 h-3 text-white" /> : <Clock className="w-2.5 h-2.5 text-white" />}
+        </div>
+        <span className={`text-[10px] flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{step.label}</span>
+        {step.amount && <span className="text-[10px] font-semibold text-foreground">{step.amount}</span>}
+      </motion.div>
+    ))}
+  </div>
+);
+
 // Feature tabs for lawyers and clients
 const lawyerFeatures = [
   {
     icon: BarChart3,
     title: "Akıllı Kontrol Paneli",
     desc: "Tüm davalarınızı, randevularınızı ve gelirlerinizi tek bir yerden yönetin.",
+    preview: LawyerDashboardPreview,
   },
   {
     icon: CreditCard,
     title: "Ödeme Takibi & Taksitlendirme",
     desc: "Dava aşamalarına bağlı otomatik taksit sistemi. Ödemeleriniz güvende.",
+    preview: LawyerPaymentPreview,
   },
   {
     icon: Video,
     title: "Online Görüntülü Danışmanlık",
     desc: "End-to-end şifreli video görüşmelerle müvekkillerinize her yerden hizmet verin.",
+    preview: LawyerVideoPreview,
   },
   {
     icon: FileText,
     title: "Dijital Dosya Yönetimi",
     desc: "Dilekçe, bilirkişi raporu ve tüm belgeleri dijital ortamda düzenleyin.",
+    preview: LawyerFilePreview,
   },
 ];
 
 const clientFeatures = [
   {
     icon: Search,
-    title: "Avukat Arama & Karşılaştırma",
+    title: "Avukat Arama Sonuçları",
     desc: "Şehir, uzmanlık ve deneyime göre filtreleyin. Ortalama hizmet bedellerini görün.",
+    preview: ClientSearchPreview,
   },
   {
     icon: Gavel,
     title: "Dava İlanı Oluşturma",
     desc: "Davanızı yayınlayın, baro sicilli avukatlardan rekabetçi teklifler alın.",
+    preview: ClientCaseListingPreview,
   },
   {
     icon: MessageSquare,
     title: "Güvenli Mesajlaşma",
     desc: "Avukatınızla şifreli mesajlaşma ve dosya paylaşımı yapın.",
+    preview: ClientMessagingPreview,
   },
   {
     icon: ShieldCheck,
     title: "Escrow Güvenli Ödeme",
     desc: "Ödemeniz hizmet tamamlanana kadar platformda güvende tutulur.",
+    preview: ClientEscrowPreview,
   },
 ];
 
