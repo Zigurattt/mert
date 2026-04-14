@@ -42,8 +42,14 @@ const Home = () => {
           </div>
         </section>
 
+        {/* Case Listing Hero */}
+        <section className="relative">
+          <CaseListingHero />
+        </section>
+
         {/* Urgent/VIP Consultation CTA */}
         <UrgentConsultationCTA />
+
 
         {/* Case Listing CTA */}
         <section className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
@@ -101,10 +107,6 @@ const Home = () => {
           <HowItWorks />
         </section>
 
-        {/* Case Listing Hero */}
-        <section className="relative">
-          <CaseListingHero />
-        </section>
 
         {/* Pricing Section */}
         <section id="pricing" className="relative">
