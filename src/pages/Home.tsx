@@ -52,11 +52,6 @@ const Home = () => {
 
 
 
-        {/* About Section */}
-        <section className="relative">
-          <AboutSection />
-        </section>
-
         {/* How It Works Section */}
         <section className="relative">
           <HowItWorks />

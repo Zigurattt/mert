@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Silk from "@/components/ui/silk";
 import TechnologySection from "@/components/TechnologySection";
 import { FAQ } from "@/components/ui/faq-tabs";
+import AboutSection from "@/components/AboutSection";
 import Home from "./Home";
 
 const Index = () => {
@@ -132,6 +133,9 @@ const Index = () => {
             className="bg-transparent"
           />
         </div>
+        <section className="relative">
+          <AboutSection />
+        </section>
         <TechnologySection />
         <Footer />
       </div>
