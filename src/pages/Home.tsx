@@ -101,10 +101,6 @@ const Home = () => {
           <HowItWorks />
         </section>
 
-        {/* Case Listing Hero */}
-        <section className="relative">
-          <CaseListingHero />
-        </section>
 
         {/* Pricing Section */}
         <section id="pricing" className="relative">
