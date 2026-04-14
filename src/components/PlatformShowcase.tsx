@@ -4,7 +4,8 @@ import {
   Scale, Video, FileText, CreditCard, Search, Users,
   MessageSquare, ShieldCheck, BarChart3, Gavel, Bell,
   ArrowRight, Sparkles, CheckCircle2, Clock, Lock,
-  ChevronRight, Star, TrendingUp, Briefcase, Eye
+  ChevronRight, ChevronDown, Star, TrendingUp, Briefcase, Eye,
+  Calendar, Filter, DollarSign, Upload
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
