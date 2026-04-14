@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -903,10 +904,28 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
   const mainContent = (
     <>
       {!embedded && (
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-4">Avukat Arama Sonuçları</h1>
-          <p className="text-muted-foreground text-lg">Kriterlerinize uygun hukuk profesyonellerini keşfedin.</p>
-        </div>
+        <motion.div className="text-center mb-8"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        >
+          <motion.h1
+            className="text-4xl font-bold text-foreground mb-4"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.2, type: "spring", stiffness: 200 }}
+          >
+            Avukat Arama
+          </motion.h1>
+          <motion.p
+            className="text-muted-foreground text-lg"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.4 }}
+          >
+            Kriterlerinize uygun hukuk profesyonellerini keşfedin.
+          </motion.p>
+        </motion.div>
       )}
 
             {/* Search Filters */}
