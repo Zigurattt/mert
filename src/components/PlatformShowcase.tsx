@@ -140,34 +140,79 @@ const MockNotification = ({ icon: Icon, text, time, color }: any) => (
   </motion.div>
 );
 
-// Expandable feature card content
+// Expandable feature card content — each has a unique animation style
+
 const LawyerDashboardPreview = () => (
   <div className="space-y-3 pt-3">
-    <div className="grid grid-cols-2 gap-2">
+    <motion.div
+      initial={{ scale: 0.8, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ duration: 0.5, type: "spring", stiffness: 200 }}
+      className="grid grid-cols-2 gap-2"
+    >
       <MockDashboardCard title="Aktif Davalar" value="12" trend="+3" icon={Gavel} color="bg-primary" />
       <MockDashboardCard title="Bu Ay Gelir" value="₺47.500" trend="+18%" icon={CreditCard} color="bg-emerald-600" />
-    </div>
-    <div className="flex items-center gap-2 p-2 rounded-lg bg-card/50 border border-border/20">
+    </motion.div>
+    <motion.div
+      initial={{ x: -40, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      transition={{ delay: 0.3, duration: 0.4 }}
+      className="flex items-center gap-2 p-2 rounded-lg bg-card/50 border border-border/20"
+    >
       <Calendar className="w-4 h-4 text-primary" />
       <div className="flex-1">
         <p className="text-[10px] text-foreground">Bugün 3 randevu</p>
         <p className="text-[10px] text-muted-foreground">Sonraki: 14:30 - Aile Hukuku</p>
       </div>
       <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-    </div>
+    </motion.div>
   </div>
 );
 
 const LawyerPaymentPreview = () => (
-  <div className="pt-3">
-    <MockPaymentTimeline />
+  <div className="pt-3 space-y-2">
+    {[
+      { label: "Depozito Ödendi", done: true, amount: "₺2.500" },
+      { label: "Dilekçe Aşaması", done: true, amount: "₺5.000" },
+      { label: "Bilirkişi Raporu", done: false, amount: "₺3.500", active: true },
+      { label: "Duruşma Ücreti", done: false, amount: "₺4.000" },
+    ].map((step, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, x: -30, rotateY: -15 }}
+        animate={{ opacity: 1, x: 0, rotateY: 0 }}
+        transition={{ delay: i * 0.12, duration: 0.5, type: "spring", stiffness: 120 }}
+        className={`flex items-center gap-3 p-2 rounded-lg ${step.active ? "bg-primary/10 border border-primary/30" : ""}`}
+      >
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: i * 0.12 + 0.2, type: "spring", stiffness: 300, damping: 15 }}
+          className={`w-6 h-6 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}
+        >
+          {step.done ? <CheckCircle2 className="w-3.5 h-3.5 text-white" /> : <Clock className="w-3 h-3 text-white" />}
+        </motion.div>
+        <span className={`text-xs flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{step.label}</span>
+        <motion.span
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: i * 0.12 + 0.3 }}
+          className="text-xs font-semibold text-foreground"
+        >{step.amount}</motion.span>
+      </motion.div>
+    ))}
   </div>
 );
 
 const LawyerVideoPreview = () => (
-  <div className="pt-3">
+  <motion.div
+    initial={{ scale: 0.7, opacity: 0, borderRadius: 40 }}
+    animate={{ scale: 1, opacity: 1, borderRadius: 12 }}
+    transition={{ duration: 0.6, type: "spring", stiffness: 150 }}
+    className="pt-3"
+  >
     <MockVideoCall />
-  </div>
+  </motion.div>
 );
 
 const LawyerFilePreview = () => (
@@ -179,17 +224,29 @@ const LawyerFilePreview = () => (
     ].map((file, i) => (
       <motion.div
         key={i}
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: i * 0.1 }}
+        initial={{ opacity: 0, y: 20, scale: 0.9 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay: i * 0.15, duration: 0.4, type: "spring", stiffness: 200 }}
+        whileHover={{ scale: 1.03, x: 4 }}
         className="flex items-center gap-3 p-2 rounded-lg bg-card/50 border border-border/20"
       >
-        <FileText className="w-4 h-4 text-primary shrink-0" />
+        <motion.div
+          initial={{ rotate: -45 }}
+          animate={{ rotate: 0 }}
+          transition={{ delay: i * 0.15 + 0.1, type: "spring" }}
+        >
+          <FileText className="w-4 h-4 text-primary shrink-0" />
+        </motion.div>
         <div className="flex-1 min-w-0">
           <p className="text-[10px] font-medium text-foreground truncate">{file.name}</p>
           <p className="text-[10px] text-muted-foreground">{file.size}</p>
         </div>
-        <span className={`text-[10px] font-medium ${file.color}`}>{file.status}</span>
+        <motion.span
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: i * 0.15 + 0.3 }}
+          className={`text-[10px] font-medium ${file.color}`}
+        >{file.status}</motion.span>
       </motion.div>
     ))}
   </div>
@@ -197,30 +254,47 @@ const LawyerFilePreview = () => (
 
 const ClientSearchPreview = () => (
   <div className="space-y-2 pt-3">
-    <div className="flex items-center gap-2 p-2 rounded-lg bg-card/50 border border-border/20">
-      <Filter className="w-3.5 h-3.5 text-primary" />
-      <span className="text-[10px] text-muted-foreground">İstanbul • Aile Hukuku • 5+ yıl deneyim</span>
-    </div>
+    <motion.div
+      initial={{ width: 0, opacity: 0 }}
+      animate={{ width: "100%", opacity: 1 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      className="overflow-hidden"
+    >
+      <div className="flex items-center gap-2 p-2 rounded-lg bg-card/50 border border-border/20">
+        <Filter className="w-3.5 h-3.5 text-primary" />
+        <span className="text-[10px] text-muted-foreground whitespace-nowrap">İstanbul • Aile Hukuku • 5+ yıl deneyim</span>
+      </div>
+    </motion.div>
     {[
       { name: "Av. Mehmet Yılmaz", spec: "Aile Hukuku", fee: "₺3.500" },
       { name: "Av. Ayşe Demir", spec: "Aile Hukuku", fee: "₺4.200" },
     ].map((lawyer, i) => (
       <motion.div
         key={i}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: i * 0.15 }}
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.3 + i * 0.2, type: "spring", stiffness: 150, damping: 15 }}
         whileHover={{ x: 4 }}
         className="flex items-center gap-3 p-2 rounded-lg bg-card/50 border border-border/20"
       >
-        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.4 + i * 0.2, type: "spring", stiffness: 300 }}
+          className="w-7 h-7 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center"
+        >
           <Users className="w-3.5 h-3.5 text-primary" />
-        </div>
+        </motion.div>
         <div className="flex-1">
           <p className="text-[10px] font-medium text-foreground">{lawyer.name}</p>
           <p className="text-[10px] text-muted-foreground">{lawyer.spec}</p>
         </div>
-        <p className="text-[10px] font-semibold text-primary">{lawyer.fee}</p>
+        <motion.p
+          initial={{ opacity: 0, scale: 0 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.5 + i * 0.2, type: "spring" }}
+          className="text-[10px] font-semibold text-primary"
+        >{lawyer.fee}</motion.p>
       </motion.div>
     ))}
   </div>
@@ -228,12 +302,28 @@ const ClientSearchPreview = () => (
 
 const ClientCaseListingPreview = () => (
   <div className="space-y-2 pt-3">
-    <MockCaseCard title="Boşanma Davası" status="Aktif" statusColor="bg-emerald-500/20 text-emerald-400" amount="₺15.000" date="3 teklif alındı" />
-    <MockCaseCard title="İş Hukuku Uyuşmazlığı" status="İnceleniyor" statusColor="bg-yellow-500/20 text-yellow-400" amount="₺8.500" date="5 teklif alındı" />
-    <div className="flex items-center gap-2 p-2 rounded-lg bg-primary/10 border border-primary/20">
+    {[
+      { title: "Boşanma Davası", status: "Aktif", statusColor: "bg-emerald-500/20 text-emerald-400", amount: "₺15.000", date: "3 teklif alındı" },
+      { title: "İş Hukuku Uyuşmazlığı", status: "İnceleniyor", statusColor: "bg-yellow-500/20 text-yellow-400", amount: "₺8.500", date: "5 teklif alındı" },
+    ].map((c, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, rotateX: -20, y: 15 }}
+        animate={{ opacity: 1, rotateX: 0, y: 0 }}
+        transition={{ delay: i * 0.2, duration: 0.5, type: "spring", stiffness: 120 }}
+      >
+        <MockCaseCard {...c} />
+      </motion.div>
+    ))}
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
+      className="flex items-center gap-2 p-2 rounded-lg bg-primary/10 border border-primary/20"
+    >
       <DollarSign className="w-3.5 h-3.5 text-primary" />
       <span className="text-[10px] text-primary">Ortalama teklif bedeli: ₺11.750</span>
-    </div>
+    </motion.div>
   </div>
 );
 
@@ -245,9 +335,9 @@ const ClientMessagingPreview = () => (
     ].map((m, i) => (
       <motion.div
         key={i}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: i * 0.2 }}
+        initial={{ opacity: 0, x: m.sent ? 30 : -30, scale: 0.85 }}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        transition={{ delay: i * 0.25, duration: 0.4, type: "spring", stiffness: 180, damping: 18 }}
         className={`p-2 rounded-lg text-[10px] max-w-[85%] ${m.sent ? "ml-auto bg-primary/20 text-primary" : "bg-card/60 border border-border/20 text-foreground"}`}
       >
         <p className="font-medium mb-0.5">{m.from}</p>
@@ -255,23 +345,40 @@ const ClientMessagingPreview = () => (
         <p className="text-[9px] text-muted-foreground/60 mt-0.5 text-right">{m.time}</p>
       </motion.div>
     ))}
-    <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-card/30 border border-border/10">
-      <Lock className="w-3 h-3 text-emerald-400" />
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.6 }}
+      className="flex items-center gap-1.5 p-1.5 rounded-lg bg-card/30 border border-border/10"
+    >
+      <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
+        <Lock className="w-3 h-3 text-emerald-400" />
+      </motion.div>
       <span className="text-[9px] text-emerald-400">End-to-end şifreli</span>
       <Upload className="w-3 h-3 text-muted-foreground ml-auto" />
-    </div>
+    </motion.div>
   </div>
 );
 
 const ClientEscrowPreview = () => (
   <div className="space-y-2 pt-3">
-    <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-      <ShieldCheck className="w-5 h-5 text-emerald-400" />
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ type: "spring", stiffness: 200 }}
+      className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20"
+    >
+      <motion.div
+        animate={{ rotate: [0, 10, -10, 0] }}
+        transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+      >
+        <ShieldCheck className="w-5 h-5 text-emerald-400" />
+      </motion.div>
       <div>
         <p className="text-[10px] font-medium text-emerald-400">Escrow Koruma Aktif</p>
         <p className="text-[9px] text-emerald-400/70">Ödemeniz hizmet tamamlanana kadar güvende</p>
       </div>
-    </div>
+    </motion.div>
     {[
       { label: "Depozito yatırıldı", done: true, amount: "₺2.500" },
       { label: "Hizmet tamamlandı", done: false, amount: "₺12.500", active: true },
@@ -279,16 +386,26 @@ const ClientEscrowPreview = () => (
     ].map((step, i) => (
       <motion.div
         key={i}
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: i * 0.15 }}
+        initial={{ opacity: 0, y: 15, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay: 0.2 + i * 0.18, type: "spring", stiffness: 150, damping: 14 }}
         className={`flex items-center gap-2 p-1.5 rounded-lg ${step.active ? "bg-primary/10 border border-primary/20" : ""}`}
       >
-        <div className={`w-5 h-5 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}>
+        <motion.div
+          initial={{ scale: 0, rotate: -180 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ delay: 0.3 + i * 0.18, type: "spring", stiffness: 250 }}
+          className={`w-5 h-5 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}
+        >
           {step.done ? <CheckCircle2 className="w-3 h-3 text-white" /> : <Clock className="w-2.5 h-2.5 text-white" />}
-        </div>
+        </motion.div>
         <span className={`text-[10px] flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{step.label}</span>
-        {step.amount && <span className="text-[10px] font-semibold text-foreground">{step.amount}</span>}
+        {step.amount && <motion.span
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 + i * 0.18 }}
+          className="text-[10px] font-semibold text-foreground"
+        >{step.amount}</motion.span>}
       </motion.div>
     ))}
   </div>
