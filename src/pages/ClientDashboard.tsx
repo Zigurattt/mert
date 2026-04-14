@@ -65,19 +65,22 @@ function getCaseStepIndex(status: string) {
 const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: string) => void }) => {
   const active = cases.filter(c => c.status !== "completed" && c.status !== "cancelled");
   if (active.length === 0) return (
-    <Card className="border-2 border-dashed border-border">
-      <CardContent className="p-6 flex flex-col items-center gap-3 text-center">
-        <Scale className="w-10 h-10 text-muted-foreground/40" />
-        <p className="text-sm text-muted-foreground">Henüz aktif davanız yok.</p>
-        <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Başvuru Yap</Button>
-      </CardContent>
-    </Card>
+    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring" as const, stiffness: 200 }}>
+      <Card className="border-2 border-dashed border-border">
+        <CardContent className="p-6 flex flex-col items-center gap-3 text-center">
+          <Scale className="w-10 h-10 text-muted-foreground/40" />
+          <p className="text-sm text-muted-foreground">Henüz aktif davanız yok.</p>
+          <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Başvuru Yap</Button>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
   const main = active[0];
   const st = statusLabel(main.status);
   const stepIdx = getCaseStepIndex(main.status);
 
   return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring" as const, stiffness: 200, damping: 22 }}>
     <Card className="border-primary/20 bg-card shadow-sm">
       <CardHeader className="pb-2 pt-4 px-5">
         <div className="flex items-center justify-between gap-2">
@@ -129,6 +132,7 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
         </Button>
       </CardContent>
     </Card>
+    </motion.div>
   );
 };
 
