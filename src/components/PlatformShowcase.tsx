@@ -367,15 +367,15 @@ const PlatformShowcase = () => {
                     <MockCaseCard title="Gayrimenkul Anlaşmazlığı" status="Tamamlandı" statusColor="bg-blue-500/20 text-blue-400" amount="₺22.000" date="Başarıyla sonuçlandı" />
                   </div>
 
-                  {/* Mock Search Preview */}
+                  {/* Mock Search Results */}
                   <div>
                     <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1.5">
-                      <Search className="w-3 h-3" /> Avukat Karşılaştırma
+                      <Search className="w-3 h-3" /> Avukat Arama Sonuçları
                     </p>
                     <div className="bg-card/50 rounded-xl border border-border/20 p-3 space-y-2">
                       {[
-                        { name: "Av. Mehmet Yılmaz", spec: "Aile Hukuku", rating: "4.9", fee: "₺3.500" },
-                        { name: "Av. Ayşe Demir", spec: "Aile Hukuku", rating: "4.8", fee: "₺4.200" },
+                        { name: "Av. Mehmet Yılmaz", spec: "Aile Hukuku", fee: "₺3.500" },
+                        { name: "Av. Ayşe Demir", spec: "Aile Hukuku", fee: "₺4.200" },
                       ].map((lawyer, i) => (
                         <motion.div
                           key={i}
@@ -390,10 +390,6 @@ const PlatformShowcase = () => {
                             <p className="text-[10px] text-muted-foreground">{lawyer.spec}</p>
                           </div>
                           <div className="text-right">
-                            <div className="flex items-center gap-0.5">
-                              <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-                              <span className="text-[10px] text-foreground font-medium">{lawyer.rating}</span>
-                            </div>
                             <p className="text-[10px] font-semibold text-primary">{lawyer.fee}</p>
                           </div>
                         </motion.div>
