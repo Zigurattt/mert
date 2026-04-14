@@ -2,17 +2,14 @@ import SearchForm from "@/components/SearchForm";
 import { AnimatedHero } from "@/components/ui/animated-hero";
 import PricingSection from "@/components/PricingSection";
 import BlogSection from "@/components/BlogSection";
-import AboutSection from "@/components/AboutSection";
 import CaseListingHero from "@/components/CaseListingHero";
 import { HowItWorks } from "@/components/ui/how-it-works";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
-import AnimatedText from "@/components/ui/animated-text";
 import { useLanguage } from "@/contexts/LanguageContext";
 import UrgentConsultationCTA from "@/components/UrgentConsultationCTA";
+import PlatformShowcase from "@/components/PlatformShowcase";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -51,6 +48,10 @@ const Home = () => {
         <UrgentConsultationCTA />
 
 
+        {/* Platform Showcase */}
+        <section className="relative">
+          <PlatformShowcase />
+        </section>
 
         {/* How It Works Section */}
         <section className="relative">
