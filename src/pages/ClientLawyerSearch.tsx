@@ -3,16 +3,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Search, Heart } from "lucide-react";
-import SearchForm from "@/components/SearchForm";
 import SavedLawyersPanel from "@/components/SavedLawyersPanel";
 import LawyerSearch from "@/pages/LawyerSearch";
 
 const ClientLawyerSearch = () => {
   const [searchTab, setSearchTab] = useState("arama");
-  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const searchTabItems: TabItem[] = [
     { value: "arama", label: "Arama", icon: <Search className="h-4 w-4" /> },
@@ -23,41 +19,24 @@ const ClientLawyerSearch = () => {
     <MeshGradientBackground>
       <Header />
       <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
-        <div className={showAdvanced ? "max-w-7xl mx-auto" : "max-w-5xl mx-auto"}>
+        <div className="max-w-7xl mx-auto">
           <section className="mb-6 text-center">
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
               <Search className="w-6 h-6 text-orange-500" />
-              Avukat Ara
+              Avukat Arama Sonuçları
             </h1>
-            <p className="text-muted-foreground text-sm">İhtiyacınıza uygun avukatı bulun veya kaydedilenlerinize göz atın.</p>
+            <p className="text-muted-foreground text-sm">Kriterlerinize uygun hukuk profesyonellerini keşfedin.</p>
           </section>
 
-          <IconTabs value={searchTab} onValueChange={(v) => { setSearchTab(v); if (v === 'kaydedilenler') setShowAdvanced(false); }}>
+          <IconTabs value={searchTab} onValueChange={setSearchTab}>
             <IconTabsList
               items={searchTabItems}
               selectedValue={searchTab}
-              onValueChange={(v) => { setSearchTab(v); if (v === 'kaydedilenler') setShowAdvanced(false); }}
+              onValueChange={setSearchTab}
             />
 
             <IconTabsContent value="arama">
-              {!showAdvanced ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Avukat Ara</CardTitle>
-                    <CardDescription>İhtiyacınıza uygun avukatı bulun</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <SearchForm />
-                    <div className="mt-4">
-                      <Button onClick={() => setShowAdvanced(true)} className="w-full" size="lg">
-                        Gelişmiş Arama
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ) : (
-                <LawyerSearch embedded />
-              )}
+              <LawyerSearch embedded />
             </IconTabsContent>
 
             <IconTabsContent value="kaydedilenler">
