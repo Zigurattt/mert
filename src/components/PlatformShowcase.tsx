@@ -1,10 +1,11 @@
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState } from "react";
 import {
   Scale, Video, FileText, CreditCard, Search, Users,
   MessageSquare, ShieldCheck, BarChart3, Gavel, Bell,
   ArrowRight, Sparkles, CheckCircle2, Clock, Lock,
-  ChevronRight, Star, TrendingUp, Briefcase, Eye
+  ChevronRight, ChevronDown, Star, TrendingUp, Briefcase, Eye,
+  Calendar, Filter, DollarSign, Upload
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -139,60 +140,233 @@ const MockNotification = ({ icon: Icon, text, time, color }: any) => (
   </motion.div>
 );
 
+// Expandable feature card content
+const LawyerDashboardPreview = () => (
+  <div className="space-y-3 pt-3">
+    <div className="grid grid-cols-2 gap-2">
+      <MockDashboardCard title="Aktif Davalar" value="12" trend="+3" icon={Gavel} color="bg-primary" />
+      <MockDashboardCard title="Bu Ay Gelir" value="₺47.500" trend="+18%" icon={CreditCard} color="bg-emerald-600" />
+    </div>
+    <div className="flex items-center gap-2 p-2 rounded-lg bg-card/50 border border-border/20">
+      <Calendar className="w-4 h-4 text-primary" />
+      <div className="flex-1">
+        <p className="text-[10px] text-foreground">Bugün 3 randevu</p>
+        <p className="text-[10px] text-muted-foreground">Sonraki: 14:30 - Aile Hukuku</p>
+      </div>
+      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+    </div>
+  </div>
+);
+
+const LawyerPaymentPreview = () => (
+  <div className="pt-3">
+    <MockPaymentTimeline />
+  </div>
+);
+
+const LawyerVideoPreview = () => (
+  <div className="pt-3">
+    <MockVideoCall />
+  </div>
+);
+
+const LawyerFilePreview = () => (
+  <div className="space-y-2 pt-3">
+    {[
+      { name: "dilekce_v3.pdf", size: "245 KB", status: "Onaylandı", color: "text-emerald-400" },
+      { name: "bilirkisi_raporu.pdf", size: "1.2 MB", status: "İnceleniyor", color: "text-amber-400" },
+      { name: "vekaletname.pdf", size: "89 KB", status: "Yüklendi", color: "text-blue-400" },
+    ].map((file, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: i * 0.1 }}
+        className="flex items-center gap-3 p-2 rounded-lg bg-card/50 border border-border/20"
+      >
+        <FileText className="w-4 h-4 text-primary shrink-0" />
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] font-medium text-foreground truncate">{file.name}</p>
+          <p className="text-[10px] text-muted-foreground">{file.size}</p>
+        </div>
+        <span className={`text-[10px] font-medium ${file.color}`}>{file.status}</span>
+      </motion.div>
+    ))}
+  </div>
+);
+
+const ClientSearchPreview = () => (
+  <div className="space-y-2 pt-3">
+    <div className="flex items-center gap-2 p-2 rounded-lg bg-card/50 border border-border/20">
+      <Filter className="w-3.5 h-3.5 text-primary" />
+      <span className="text-[10px] text-muted-foreground">İstanbul • Aile Hukuku • 5+ yıl deneyim</span>
+    </div>
+    {[
+      { name: "Av. Mehmet Yılmaz", spec: "Aile Hukuku", fee: "₺3.500" },
+      { name: "Av. Ayşe Demir", spec: "Aile Hukuku", fee: "₺4.200" },
+    ].map((lawyer, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: i * 0.15 }}
+        whileHover={{ x: 4 }}
+        className="flex items-center gap-3 p-2 rounded-lg bg-card/50 border border-border/20"
+      >
+        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
+          <Users className="w-3.5 h-3.5 text-primary" />
+        </div>
+        <div className="flex-1">
+          <p className="text-[10px] font-medium text-foreground">{lawyer.name}</p>
+          <p className="text-[10px] text-muted-foreground">{lawyer.spec}</p>
+        </div>
+        <p className="text-[10px] font-semibold text-primary">{lawyer.fee}</p>
+      </motion.div>
+    ))}
+  </div>
+);
+
+const ClientCaseListingPreview = () => (
+  <div className="space-y-2 pt-3">
+    <MockCaseCard title="Boşanma Davası" status="Aktif" statusColor="bg-emerald-500/20 text-emerald-400" amount="₺15.000" date="3 teklif alındı" />
+    <MockCaseCard title="İş Hukuku Uyuşmazlığı" status="İnceleniyor" statusColor="bg-yellow-500/20 text-yellow-400" amount="₺8.500" date="5 teklif alındı" />
+    <div className="flex items-center gap-2 p-2 rounded-lg bg-primary/10 border border-primary/20">
+      <DollarSign className="w-3.5 h-3.5 text-primary" />
+      <span className="text-[10px] text-primary">Ortalama teklif bedeli: ₺11.750</span>
+    </div>
+  </div>
+);
+
+const ClientMessagingPreview = () => (
+  <div className="space-y-2 pt-3">
+    {[
+      { from: "Av. Mehmet Y.", msg: "Dosyanızı inceledim, yarın detaylı...", time: "14:32", sent: false },
+      { from: "Siz", msg: "Teşekkürler, belgeleri yükledim.", time: "14:35", sent: true },
+    ].map((m, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: i * 0.2 }}
+        className={`p-2 rounded-lg text-[10px] max-w-[85%] ${m.sent ? "ml-auto bg-primary/20 text-primary" : "bg-card/60 border border-border/20 text-foreground"}`}
+      >
+        <p className="font-medium mb-0.5">{m.from}</p>
+        <p className="text-muted-foreground">{m.msg}</p>
+        <p className="text-[9px] text-muted-foreground/60 mt-0.5 text-right">{m.time}</p>
+      </motion.div>
+    ))}
+    <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-card/30 border border-border/10">
+      <Lock className="w-3 h-3 text-emerald-400" />
+      <span className="text-[9px] text-emerald-400">End-to-end şifreli</span>
+      <Upload className="w-3 h-3 text-muted-foreground ml-auto" />
+    </div>
+  </div>
+);
+
+const ClientEscrowPreview = () => (
+  <div className="space-y-2 pt-3">
+    <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+      <ShieldCheck className="w-5 h-5 text-emerald-400" />
+      <div>
+        <p className="text-[10px] font-medium text-emerald-400">Escrow Koruma Aktif</p>
+        <p className="text-[9px] text-emerald-400/70">Ödemeniz hizmet tamamlanana kadar güvende</p>
+      </div>
+    </div>
+    {[
+      { label: "Depozito yatırıldı", done: true, amount: "₺2.500" },
+      { label: "Hizmet tamamlandı", done: false, amount: "₺12.500", active: true },
+      { label: "Ödeme avukata aktarıldı", done: false, amount: "" },
+    ].map((step, i) => (
+      <motion.div
+        key={i}
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: i * 0.15 }}
+        className={`flex items-center gap-2 p-1.5 rounded-lg ${step.active ? "bg-primary/10 border border-primary/20" : ""}`}
+      >
+        <div className={`w-5 h-5 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}>
+          {step.done ? <CheckCircle2 className="w-3 h-3 text-white" /> : <Clock className="w-2.5 h-2.5 text-white" />}
+        </div>
+        <span className={`text-[10px] flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{step.label}</span>
+        {step.amount && <span className="text-[10px] font-semibold text-foreground">{step.amount}</span>}
+      </motion.div>
+    ))}
+  </div>
+);
+
 // Feature tabs for lawyers and clients
 const lawyerFeatures = [
   {
     icon: BarChart3,
     title: "Akıllı Kontrol Paneli",
     desc: "Tüm davalarınızı, randevularınızı ve gelirlerinizi tek bir yerden yönetin.",
+    preview: LawyerDashboardPreview,
   },
   {
     icon: CreditCard,
     title: "Ödeme Takibi & Taksitlendirme",
     desc: "Dava aşamalarına bağlı otomatik taksit sistemi. Ödemeleriniz güvende.",
+    preview: LawyerPaymentPreview,
   },
   {
     icon: Video,
     title: "Online Görüntülü Danışmanlık",
     desc: "End-to-end şifreli video görüşmelerle müvekkillerinize her yerden hizmet verin.",
+    preview: LawyerVideoPreview,
   },
   {
     icon: FileText,
     title: "Dijital Dosya Yönetimi",
     desc: "Dilekçe, bilirkişi raporu ve tüm belgeleri dijital ortamda düzenleyin.",
+    preview: LawyerFilePreview,
   },
 ];
 
 const clientFeatures = [
   {
     icon: Search,
-    title: "Avukat Arama & Karşılaştırma",
+    title: "Avukat Arama Sonuçları",
     desc: "Şehir, uzmanlık ve deneyime göre filtreleyin. Ortalama hizmet bedellerini görün.",
+    preview: ClientSearchPreview,
   },
   {
     icon: Gavel,
     title: "Dava İlanı Oluşturma",
     desc: "Davanızı yayınlayın, baro sicilli avukatlardan rekabetçi teklifler alın.",
+    preview: ClientCaseListingPreview,
   },
   {
     icon: MessageSquare,
     title: "Güvenli Mesajlaşma",
     desc: "Avukatınızla şifreli mesajlaşma ve dosya paylaşımı yapın.",
+    preview: ClientMessagingPreview,
   },
   {
     icon: ShieldCheck,
     title: "Escrow Güvenli Ödeme",
     desc: "Ödemeniz hizmet tamamlanana kadar platformda güvende tutulur.",
+    preview: ClientEscrowPreview,
   },
 ];
 
 const PlatformShowcase = () => {
   const [activeTab, setActiveTab] = useState<"lawyer" | "client">("lawyer");
+  const [expandedFeature, setExpandedFeature] = useState<number | null>(null);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const navigate = useNavigate();
 
   const features = activeTab === "lawyer" ? lawyerFeatures : clientFeatures;
+
+  const toggleFeature = (index: number) => {
+    setExpandedFeature(prev => prev === index ? null : index);
+  };
+
+  // Reset expanded when tab changes
+  const handleTabChange = (tab: "lawyer" | "client") => {
+    setActiveTab(tab);
+    setExpandedFeature(null);
+  };
 
   return (
     <section ref={ref} className="relative py-16 sm:py-20 md:py-28 px-4 overflow-hidden">
@@ -242,7 +416,7 @@ const PlatformShowcase = () => {
         >
           <div className="inline-flex bg-card/50 backdrop-blur-sm border border-border/30 rounded-2xl p-1.5 gap-1">
             <button
-              onClick={() => setActiveTab("lawyer")}
+              onClick={() => handleTabChange("lawyer")}
               className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
                 activeTab === "lawyer"
                   ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
@@ -253,7 +427,7 @@ const PlatformShowcase = () => {
               Avukatlar İçin
             </button>
             <button
-              onClick={() => setActiveTab("client")}
+              onClick={() => handleTabChange("client")}
               className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
                 activeTab === "client"
                   ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
@@ -275,32 +449,77 @@ const PlatformShowcase = () => {
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8"
         >
           {/* Left: Feature List */}
-          <div className="lg:col-span-4 space-y-4">
-            {features.map((feature, i) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-                whileHover={{ x: 8, scale: 1.02 }}
-                className="group bg-card/60 backdrop-blur-sm border border-border/20 rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:border-primary/30 hover:bg-card/80"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors shrink-0">
-                    <feature.icon className="w-5 h-5 text-primary" />
+          <div className="lg:col-span-4 space-y-3">
+            {features.map((feature, i) => {
+              const isExpanded = expandedFeature === i;
+              const PreviewComponent = feature.preview;
+              return (
+                <motion.div
+                  key={feature.title}
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.1, duration: 0.5 }}
+                  layout
+                  onClick={() => toggleFeature(i)}
+                  className={`group bg-card/60 backdrop-blur-sm border rounded-2xl p-5 cursor-pointer transition-all duration-300 ${
+                    isExpanded
+                      ? "border-primary/40 bg-card/80 shadow-lg shadow-primary/10"
+                      : "border-border/20 hover:border-primary/30 hover:bg-card/80"
+                  }`}
+                >
+                  <div className="flex items-start gap-4">
+                    <motion.div
+                      animate={{ rotate: isExpanded ? 360 : 0, scale: isExpanded ? 1.1 : 1 }}
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        isExpanded ? "bg-primary/20" : "bg-primary/10 group-hover:bg-primary/20"
+                      }`}
+                    >
+                      <feature.icon className="w-5 h-5 text-primary" />
+                    </motion.div>
+                    <div className="flex-1">
+                      <h3 className={`text-sm font-semibold mb-1 transition-colors ${
+                        isExpanded ? "text-primary" : "text-foreground group-hover:text-primary"
+                      }`}>
+                        {feature.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {feature.desc}
+                      </p>
+                    </div>
+                    <motion.div
+                      animate={{ rotate: isExpanded ? 180 : 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="shrink-0 mt-1"
+                    >
+                      <ChevronDown className={`w-4 h-4 transition-colors ${
+                        isExpanded ? "text-primary" : "text-muted-foreground/40 group-hover:text-primary"
+                      }`} />
+                    </motion.div>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
-                      {feature.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {feature.desc}
-                    </p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary transition-colors shrink-0 mt-1" />
-                </div>
-              </motion.div>
-            ))}
+
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                        className="overflow-hidden"
+                      >
+                        <motion.div
+                          initial={{ y: -10 }}
+                          animate={{ y: 0 }}
+                          transition={{ duration: 0.3, delay: 0.1 }}
+                        >
+                          <PreviewComponent />
+                        </motion.div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })}
           </div>
 
           {/* Center: Mock UI Showcase */}
