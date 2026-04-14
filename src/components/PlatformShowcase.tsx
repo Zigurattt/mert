@@ -416,7 +416,7 @@ const PlatformShowcase = () => {
         >
           <div className="inline-flex bg-card/50 backdrop-blur-sm border border-border/30 rounded-2xl p-1.5 gap-1">
             <button
-              onClick={() => setActiveTab("lawyer")}
+              onClick={() => handleTabChange("lawyer")}
               className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
                 activeTab === "lawyer"
                   ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
@@ -427,7 +427,7 @@ const PlatformShowcase = () => {
               Avukatlar İçin
             </button>
             <button
-              onClick={() => setActiveTab("client")}
+              onClick={() => handleTabChange("client")}
               className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
                 activeTab === "client"
                   ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
