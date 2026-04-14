@@ -21,6 +21,7 @@ import { MFASetupModal } from "@/components/MFASetupModal";
 import { useMFAStatus } from "@/hooks/useMFAStatus";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { motion } from "framer-motion";
 
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
@@ -64,19 +65,22 @@ function getCaseStepIndex(status: string) {
 const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: string) => void }) => {
   const active = cases.filter(c => c.status !== "completed" && c.status !== "cancelled");
   if (active.length === 0) return (
-    <Card className="border-2 border-dashed border-border">
-      <CardContent className="p-6 flex flex-col items-center gap-3 text-center">
-        <Scale className="w-10 h-10 text-muted-foreground/40" />
-        <p className="text-sm text-muted-foreground">Henüz aktif davanız yok.</p>
-        <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Başvuru Yap</Button>
-      </CardContent>
-    </Card>
+    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring" as const, stiffness: 200 }}>
+      <Card className="border-2 border-dashed border-border">
+        <CardContent className="p-6 flex flex-col items-center gap-3 text-center">
+          <Scale className="w-10 h-10 text-muted-foreground/40" />
+          <p className="text-sm text-muted-foreground">Henüz aktif davanız yok.</p>
+          <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Başvuru Yap</Button>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
   const main = active[0];
   const st = statusLabel(main.status);
   const stepIdx = getCaseStepIndex(main.status);
 
   return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring" as const, stiffness: 200, damping: 22 }}>
     <Card className="border-primary/20 bg-card shadow-sm">
       <CardHeader className="pb-2 pt-4 px-5">
         <div className="flex items-center justify-between gap-2">
@@ -128,6 +132,7 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
         </Button>
       </CardContent>
     </Card>
+    </motion.div>
   );
 };
 
@@ -176,17 +181,22 @@ const AlertsSection = ({ appointments, unreadMessages, pendingPayments, hasDocum
       {alerts.map((alert, i) => {
         const Icon = alert.icon;
         return (
-          <button key={i} onClick={alert.action}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border bg-card hover:border-primary/30 hover:shadow-sm transition-all text-left group">
-            <div className={`p-2 rounded-lg ${alert.bg} flex-shrink-0`}>
+          <motion.button key={i} onClick={alert.action}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08, type: "spring" as const, stiffness: 250, damping: 22 }}
+            whileHover={{ y: -3, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border bg-card hover:border-primary/30 hover:shadow-sm transition-colors text-left group">
+            <motion.div className={`p-2 rounded-lg ${alert.bg} flex-shrink-0`} whileHover={{ rotate: 15 }}>
               <Icon className={`w-4 h-4 ${alert.color}`} />
-            </div>
+            </motion.div>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] text-muted-foreground">{alert.label}</p>
               <p className="text-xs font-semibold text-foreground truncate">{alert.value}</p>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 group-hover:text-primary transition-colors" />
-          </button>
+          </motion.button>
         );
       })}
     </div>
@@ -378,10 +388,15 @@ const QuickActions = ({ navigate }: { navigate: (p: string) => void }) => {
       {actions.map((a, i) => {
         const Icon = a.icon;
         return (
-          <button key={i} onClick={() => navigate(a.path)}
-            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98] shadow-sm ${a.color}`}>
+          <motion.button key={i} onClick={() => navigate(a.path)}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: i * 0.06, type: "spring" as const, stiffness: 300, damping: 22 }}
+            whileHover={{ scale: 1.04, y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium shadow-sm ${a.color}`}>
             <Icon className="w-4 h-4" />{a.label}
-          </button>
+          </motion.button>
         );
       })}
     </div>
@@ -625,17 +640,27 @@ const ClientDashboardInner = () => {
                 ].map((kpi, i) => {
                   const Icon = kpi.icon;
                   return (
-                    <Card key={i} className="hover:shadow-md hover:border-primary/30 transition-all cursor-pointer" onClick={() => navigate(kpi.path)}>
-                      <CardContent className="p-3 sm:p-4">
-                        <div className="flex items-center gap-3">
-                          <div className={`p-2 rounded-lg ${kpi.bg} flex-shrink-0`}><Icon className={`w-4 h-4 ${kpi.color}`} /></div>
-                          <div className="min-w-0">
-                            <p className="text-[10px] sm:text-xs text-muted-foreground">{kpi.label}</p>
-                            <p className={`text-base sm:text-xl font-bold ${kpi.color}`}>{kpi.value}</p>
+                    <motion.div key={i}
+                      initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ delay: i * 0.08, type: "spring" as const, stiffness: 260, damping: 22 }}
+                      whileHover={{ y: -4, scale: 1.02 }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <Card className="hover:shadow-md hover:border-primary/30 transition-colors cursor-pointer" onClick={() => navigate(kpi.path)}>
+                        <CardContent className="p-3 sm:p-4">
+                          <div className="flex items-center gap-3">
+                            <motion.div className={`p-2 rounded-lg ${kpi.bg} flex-shrink-0`} whileHover={{ rotate: 360 }} transition={{ duration: 0.5 }}>
+                              <Icon className={`w-4 h-4 ${kpi.color}`} />
+                            </motion.div>
+                            <div className="min-w-0">
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">{kpi.label}</p>
+                              <p className={`text-base sm:text-xl font-bold ${kpi.color}`}>{kpi.value}</p>
+                            </div>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -646,7 +671,7 @@ const ClientDashboardInner = () => {
               </div>
 
               {/* Alerts */}
-              <div className="mb-4">
+              <motion.div className="mb-4" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, type: "spring" as const }}>
                 <AlertsSection
                   appointments={displayAppointments}
                   unreadMessages={displayUnread}
@@ -654,29 +679,37 @@ const ClientDashboardInner = () => {
                   hasDocumentRequest={hasDocumentRequest}
                   navigate={navigate}
                 />
-              </div>
+              </motion.div>
 
               {/* Quick actions */}
-              <div className="mb-5">
+              <motion.div className="mb-5" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, type: "spring" as const }}>
                 <QuickActions navigate={navigate} />
-              </div>
+              </motion.div>
 
               {/* Calendar + Messages */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-                <UpcomingCalendarCard appointments={displayAppointments} navigate={navigate} />
-                <MessagesCard messages={displayMessages} navigate={navigate} />
+                <motion.div initial={{ opacity: 0, x: -25 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, type: "spring" as const, stiffness: 200 }}>
+                  <UpcomingCalendarCard appointments={displayAppointments} navigate={navigate} />
+                </motion.div>
+                <motion.div initial={{ opacity: 0, x: 25 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.45, type: "spring" as const, stiffness: 200 }}>
+                  <MessagesCard messages={displayMessages} navigate={navigate} />
+                </motion.div>
               </div>
 
               {/* Finance + Trust */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
-                <FinanceCard
-                  balance={displayBalance}
-                  totalPaid={totalPaid}
-                  pendingAmount={pendingAmount}
-                  lastTx={lastTx}
-                  navigate={navigate}
-                />
-                <TrustScore checks={trustChecks} />
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, type: "spring" as const }}>
+                  <FinanceCard
+                    balance={displayBalance}
+                    totalPaid={totalPaid}
+                    pendingAmount={pendingAmount}
+                    lastTx={lastTx}
+                    navigate={navigate}
+                  />
+                </motion.div>
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, type: "spring" as const }}>
+                  <TrustScore checks={trustChecks} />
+                </motion.div>
               </div>
 
             </div>
