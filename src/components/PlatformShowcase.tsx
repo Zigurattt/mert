@@ -351,11 +351,22 @@ const clientFeatures = [
 
 const PlatformShowcase = () => {
   const [activeTab, setActiveTab] = useState<"lawyer" | "client">("lawyer");
+  const [expandedFeature, setExpandedFeature] = useState<number | null>(null);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const navigate = useNavigate();
 
   const features = activeTab === "lawyer" ? lawyerFeatures : clientFeatures;
+
+  const toggleFeature = (index: number) => {
+    setExpandedFeature(prev => prev === index ? null : index);
+  };
+
+  // Reset expanded when tab changes
+  const handleTabChange = (tab: "lawyer" | "client") => {
+    setActiveTab(tab);
+    setExpandedFeature(null);
+  };
 
   return (
     <section ref={ref} className="relative py-16 sm:py-20 md:py-28 px-4 overflow-hidden">
