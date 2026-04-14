@@ -181,17 +181,22 @@ const AlertsSection = ({ appointments, unreadMessages, pendingPayments, hasDocum
       {alerts.map((alert, i) => {
         const Icon = alert.icon;
         return (
-          <button key={i} onClick={alert.action}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border bg-card hover:border-primary/30 hover:shadow-sm transition-all text-left group">
-            <div className={`p-2 rounded-lg ${alert.bg} flex-shrink-0`}>
+          <motion.button key={i} onClick={alert.action}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08, type: "spring" as const, stiffness: 250, damping: 22 }}
+            whileHover={{ y: -3, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border bg-card hover:border-primary/30 hover:shadow-sm transition-colors text-left group">
+            <motion.div className={`p-2 rounded-lg ${alert.bg} flex-shrink-0`} whileHover={{ rotate: 15 }}>
               <Icon className={`w-4 h-4 ${alert.color}`} />
-            </div>
+            </motion.div>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] text-muted-foreground">{alert.label}</p>
               <p className="text-xs font-semibold text-foreground truncate">{alert.value}</p>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 group-hover:text-primary transition-colors" />
-          </button>
+          </motion.button>
         );
       })}
     </div>
@@ -383,10 +388,15 @@ const QuickActions = ({ navigate }: { navigate: (p: string) => void }) => {
       {actions.map((a, i) => {
         const Icon = a.icon;
         return (
-          <button key={i} onClick={() => navigate(a.path)}
-            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98] shadow-sm ${a.color}`}>
+          <motion.button key={i} onClick={() => navigate(a.path)}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: i * 0.06, type: "spring" as const, stiffness: 300, damping: 22 }}
+            whileHover={{ scale: 1.04, y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium shadow-sm ${a.color}`}>
             <Icon className="w-4 h-4" />{a.label}
-          </button>
+          </motion.button>
         );
       })}
     </div>
