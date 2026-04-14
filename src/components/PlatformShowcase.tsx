@@ -5,7 +5,8 @@ import {
   MessageSquare, ShieldCheck, BarChart3, Gavel, Bell,
   ArrowRight, Sparkles, CheckCircle2, Clock, Lock,
   ChevronRight, ChevronDown, Star, TrendingUp, Briefcase, Eye,
-  Calendar, Filter, DollarSign, Upload
+  Calendar, Filter, DollarSign, Upload, Wallet, Banknote, Receipt,
+  Building2, ArrowDownUp
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
