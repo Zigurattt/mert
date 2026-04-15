@@ -230,30 +230,44 @@ const Blog = () => {
       </BeamsBackground>
 
       {/* Categories */}
-      <section className="py-8 px-4 border-b border-border/50">
-        <div className="container mx-auto">
+      <section className="py-10 px-4 border-b border-border/50 bg-gradient-to-b from-background to-muted/20">
+        <div className="container mx-auto max-w-5xl">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="flex flex-wrap justify-center gap-2"
+            className="flex flex-wrap justify-center gap-2.5"
           >
-            {categories.map((cat, i) => (
-              <motion.button
-                key={cat}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.04 }}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-                  activeCategory === cat
-                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                }`}
-              >
-                {cat}
-              </motion.button>
-            ))}
+            {categories.map((cat, i) => {
+              const Icon = cat.icon;
+              const isActive = activeCategory === cat.label;
+              return (
+                <motion.button
+                  key={cat.label}
+                  initial={{ opacity: 0, y: 15, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: i * 0.025, type: "spring", stiffness: 300, damping: 20 }}
+                  whileHover={{ scale: 1.07, y: -2 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setActiveCategory(cat.label)}
+                  className={`group relative inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
+                    isActive
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30 ring-2 ring-primary/20"
+                      : "bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground border border-border/60 hover:border-primary/30 hover:shadow-md"
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 transition-transform duration-300 ${isActive ? "animate-[scale-in_0.3s_ease-out]" : "group-hover:scale-110"}`} />
+                  <span>{cat.label}</span>
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeCategoryIndicator"
+                      className="absolute inset-0 rounded-xl bg-primary -z-10"
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                </motion.button>
+              );
+            })}
           </motion.div>
         </div>
       </section>
