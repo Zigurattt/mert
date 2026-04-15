@@ -31,10 +31,7 @@ const scaleIn = {
 
 // Mock UI Components for visual showcase
 const MockDashboardCard = ({ title, value, trend, icon: Icon, color }: any) => (
-  <motion.div
-    whileHover={{ y: -4, scale: 1.02 }}
-    className="bg-card/80  border border-border/30 rounded-xl p-4 flex items-center gap-3"
-  >
+  <div className="bg-card/80 border border-border/30 rounded-xl p-4 flex items-center gap-3">
     <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}>
       <Icon className="w-5 h-5 text-white" />
     </div>
@@ -47,14 +44,11 @@ const MockDashboardCard = ({ title, value, trend, icon: Icon, color }: any) => (
         <TrendingUp className="w-3 h-3" /> {trend}
       </span>
     )}
-  </motion.div>
+  </div>
 );
 
 const MockCaseCard = ({ title, status, statusColor, amount, date }: any) => (
-  <motion.div
-    whileHover={{ x: 4 }}
-    className="bg-card/60  border border-border/20 rounded-lg p-3 flex items-center gap-3"
-  >
+  <div className="bg-card/60 border border-border/20 rounded-lg p-3 flex items-center gap-3">
     <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
       <Gavel className="w-4 h-4 text-primary" />
     </div>
@@ -66,7 +60,7 @@ const MockCaseCard = ({ title, status, statusColor, amount, date }: any) => (
       <span className={`text-[10px] px-2 py-0.5 rounded-full ${statusColor}`}>{status}</span>
       <p className="text-xs font-semibold text-foreground mt-1">{amount}</p>
     </div>
-  </motion.div>
+  </div>
 );
 
 const MockPaymentTimeline = () => (
@@ -77,12 +71,8 @@ const MockPaymentTimeline = () => (
       { label: "Bilirkişi Raporu", done: false, amount: "₺3.500", active: true },
       { label: "Duruşma Ücreti", done: false, amount: "₺4.000" },
     ].map((step, i) => (
-      <motion.div
+      <div
         key={i}
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        transition={{ delay: i * 0.15, duration: 0.5 }}
-        viewport={{ once: true }}
         className={`flex items-center gap-3 p-2 rounded-lg ${step.active ? "bg-primary/10 border border-primary/30" : ""}`}
       >
         <div className={`w-6 h-6 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}>
@@ -90,7 +80,7 @@ const MockPaymentTimeline = () => (
         </div>
         <span className={`text-xs flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{step.label}</span>
         <span className="text-xs font-semibold text-foreground">{step.amount}</span>
-      </motion.div>
+      </div>
     ))}
   </div>
 );
