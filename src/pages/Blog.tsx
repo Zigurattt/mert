@@ -233,13 +233,12 @@ const Blog = () => {
               {featuredPosts.map((post, idx) => (
                 <motion.article
                   key={post.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.15, type: "spring", stiffness: 120 }}
-                  whileHover={{ y: -6, scale: 1.01 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ delay: idx * 0.1, duration: 0.4 }}
                   onClick={() => navigate(`/blog/${post.id}`)}
-                  className="group cursor-pointer relative overflow-hidden rounded-2xl border border-border bg-card shadow-lg hover:shadow-2xl transition-shadow duration-500"
+                  className="group cursor-pointer relative overflow-hidden rounded-2xl border border-border bg-card shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
                 >
                   <div className="relative h-64 overflow-hidden">
                     <img
@@ -304,13 +303,12 @@ const Blog = () => {
               {(regularPosts.length > 0 ? regularPosts : filteredPosts).map((post, idx) => (
                 <motion.article
                   key={post.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-50px" }}
-                  transition={{ delay: idx * 0.08, type: "spring", stiffness: 150 }}
-                  whileHover={{ y: -8 }}
+                  transition={{ delay: idx * 0.05, duration: 0.35 }}
                   onClick={() => navigate(`/blog/${post.id}`)}
-                  className="group cursor-pointer rounded-2xl border border-border bg-card overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500"
+                  className="group cursor-pointer rounded-2xl border border-border bg-card overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                 >
                   <div className="relative h-48 overflow-hidden">
                     <img
