@@ -714,21 +714,21 @@ const PlatformShowcase = () => {
           variants={containerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
-          className="text-center mb-12 sm:mb-16"
+          className="text-center mb-8 sm:mb-16"
         >
-          <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-xs font-medium text-primary">Platformu Keşfedin</span>
+          <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-4 sm:mb-6">
+            <Sparkles className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-primary" />
+            <span className="text-[11px] sm:text-xs font-medium text-primary">Platformu Keşfedin</span>
           </motion.div>
 
-          <motion.h2 variants={itemVariants} className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
+          <motion.h2 variants={itemVariants} className="text-2xl sm:text-4xl md:text-5xl font-bold text-foreground mb-3 sm:mb-4">
             Her Şey{" "}
             <span className="bg-gradient-to-r from-primary via-primary/80 to-accent bg-clip-text text-transparent">
               Tek Platformda
             </span>
           </motion.h2>
 
-          <motion.p variants={itemVariants} className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto">
+          <motion.p variants={itemVariants} className="text-muted-foreground text-sm sm:text-lg max-w-2xl mx-auto px-2">
             Avukatlar ve müvekkiller için tasarlanmış, hukuki süreçlerin her aşamasını dijitalleştiren kapsamlı çözüm.
           </motion.p>
         </motion.div>
@@ -738,29 +738,29 @@ const PlatformShowcase = () => {
           variants={scaleIn}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
-          className="flex justify-center mb-12"
+          className="flex justify-center mb-8 sm:mb-12"
         >
-          <div className="inline-flex bg-card/50 backdrop-blur-sm border border-border/30 rounded-2xl p-1.5 gap-1">
+          <div className="inline-flex bg-card/50 backdrop-blur-sm border border-border/30 rounded-2xl p-1 sm:p-1.5 gap-1">
             <button
               onClick={() => handleTabChange("lawyer")}
-              className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
+              className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-300 flex items-center gap-1.5 sm:gap-2 ${
                 activeTab === "lawyer"
                   ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Briefcase className="w-4 h-4" />
+              <Briefcase className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
               Avukatlar İçin
             </button>
             <button
               onClick={() => handleTabChange("client")}
-              className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
+              className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-300 flex items-center gap-1.5 sm:gap-2 ${
                 activeTab === "client"
                   ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Users className="w-4 h-4" />
+              <Users className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
               Müvekkiller İçin
             </button>
           </div>
@@ -775,7 +775,7 @@ const PlatformShowcase = () => {
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8"
         >
           {/* Left: Feature List */}
-          <div className="lg:col-span-4 space-y-3">
+          <div className="lg:col-span-4 space-y-2.5 sm:space-y-3">
             {features.map((feature, i) => {
               const isExpanded = expandedFeature === i;
               const PreviewComponent = feature.preview;
@@ -787,21 +787,21 @@ const PlatformShowcase = () => {
                   transition={{ delay: i * 0.1, duration: 0.5 }}
                   layout
                   onClick={() => toggleFeature(i)}
-                  className={`group bg-card/60 backdrop-blur-sm border rounded-2xl p-5 cursor-pointer transition-all duration-300 ${
+                  className={`group bg-card/60 backdrop-blur-sm border rounded-xl sm:rounded-2xl p-3.5 sm:p-5 cursor-pointer transition-all duration-300 ${
                     isExpanded
                       ? "border-primary/40 bg-card/80 shadow-lg shadow-primary/10"
                       : "border-border/20 hover:border-primary/30 hover:bg-card/80"
                   }`}
                 >
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-start gap-3 sm:gap-4">
                     <motion.div
                       animate={{ rotate: isExpanded ? 360 : 0, scale: isExpanded ? 1.1 : 1 }}
                       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                         isExpanded ? "bg-primary/20" : "bg-primary/10 group-hover:bg-primary/20"
                       }`}
                     >
-                      <feature.icon className="w-5 h-5 text-primary" />
+                      <feature.icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
                     </motion.div>
                     <div className="flex-1">
                       <h3 className={`text-sm font-semibold mb-1 transition-colors ${
@@ -849,7 +849,7 @@ const PlatformShowcase = () => {
           </div>
 
           {/* Center: Mock UI Showcase */}
-          <div className="lg:col-span-5">
+          <div className="hidden lg:block lg:col-span-5">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
