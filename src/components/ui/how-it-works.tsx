@@ -783,7 +783,7 @@ const DetailedWorkflowSections: React.FC = () => {
     { title: "Avukat Arama & Filtreleme", description: "Uzmanlık alanı, şehir, deneyim ve bütçe kriterlerine göre baro sicilli avukatları arayın.", actor: "client", icon: Search },
     { title: "Profil İnceleme", description: "Avukatın detaylı profilini, hizmetlerini, ücretlerini ve müvekkil yorumlarını inceleyin.", actor: "client", icon: Eye },
     { title: "Randevu Talebi & Ön Görüşme Bedeli", description: "Uygun avukata randevu talebi gönderin. Avukatın belirlediği ön görüşme katılım bedelini ödeyin.", actor: "client", icon: Calendar, deadline: "Ödeme anında", warning: "Ön görüşme bedeli escrow'da saklanır" },
-    { title: "Avukat Onay/Ret", description: "Avukat randevu talebini kabul veya reddeder. Ret durumunda ön görüşme bedeli iade edilir.", actor: "lawyer", deadline: "24 saat içinde", warning: "Yanıt verilmezse otomatik iptal" },
+    { title: "Avukat Onay/Ret", description: "Avukat randevu talebini kabul veya reddeder. Ret durumunda ön görüşme bedeli iade edilir.", actor: "lawyer", icon: CheckCircle2, deadline: "24 saat içinde", warning: "Yanıt verilmezse otomatik iptal" },
     { title: "Görüşme Gerçekleştirme", description: "Online video veya yüz yüze görüşme gerçekleştirilir. Tüm iletişim platform üzerinden yapılır.", actor: "system", icon: Video },
     { title: "Görüşme Sonrası Karar", description: "Avukat panelinde: İade Et, Hizmet Bedeline Mahsup Et veya Ön Görüşme Bedeli Olarak Bırak seçenekleri sunulur.", actor: "lawyer", icon: Wallet },
   ];
@@ -1244,7 +1244,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
         </div>
 
         {/* Detailed Workflow */}
-        <ServiceWorkflowSection />
+        <DetailedWorkflowSections />
 
         {/* Trust Section */}
         <TrustSection />
