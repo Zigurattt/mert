@@ -134,7 +134,9 @@ const categories = [
   "Tüketici Hukuku", "Ceza Hukuku", "Vergi Hukuku", "İdare Hukuku", "Fikri Mülkiyet",
   "Çevre Hukuku", "Sağlık Hukuku", "Spor Hukuku", "Deniz Hukuku", "Uluslararası Hukuk",
   "Anayasa Hukuku", "İcra İflas Hukuku", "Kira Hukuku", "Trafik Hukuku", "Ticaret Hukuku",
-  "E-Ticaret Hukuku", "Göç Hukuku", "Bankacılık Hukuku"
+  "E-Ticaret Hukuku", "Göç Hukuku", "Bankacılık Hukuku", "Sigorta Hukuku", "İnşaat Hukuku",
+  "Enerji Hukuku", "Havacılık Hukuku", "Denizcilik Hukuku", "Marka Hukuku", "Patent Hukuku",
+  "Telif Hukuku", "Rekabet Hukuku", "Finans Hukuku", "İnsan Hakları", "Gümrük Hukuku"
 ];
 
 const Blog = () => {
