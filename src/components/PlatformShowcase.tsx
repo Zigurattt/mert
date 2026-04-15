@@ -590,15 +590,13 @@ const PlatformShowcase = () => {
                   }`}
                 >
                   <div className="flex items-start gap-3 sm:gap-4">
-                    <motion.div
-                      animate={{ rotate: isExpanded ? 360 : 0, scale: isExpanded ? 1.1 : 1 }}
-                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                    <div
                       className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                         isExpanded ? "bg-primary/20" : "bg-primary/10 group-hover:bg-primary/20"
                       }`}
                     >
                       <feature.icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-                    </motion.div>
+                    </div>
                     <div className="flex-1">
                       <h3 className={`text-sm font-semibold mb-1 transition-colors ${
                         isExpanded ? "text-primary" : "text-foreground group-hover:text-primary"
@@ -609,15 +607,11 @@ const PlatformShowcase = () => {
                         {feature.desc}
                       </p>
                     </div>
-                    <motion.div
-                      animate={{ rotate: isExpanded ? 180 : 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="shrink-0 mt-1"
-                    >
+                    <div className={`shrink-0 mt-1 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}>
                       <ChevronDown className={`w-4 h-4 transition-colors ${
                         isExpanded ? "text-primary" : "text-muted-foreground/40 group-hover:text-primary"
                       }`} />
-                    </motion.div>
+                    </div>
                   </div>
 
                   <AnimatePresence>
@@ -626,20 +620,14 @@ const PlatformShowcase = () => {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                        transition={{ duration: 0.3, ease: "easeOut" }}
                         className="overflow-hidden"
                       >
-                        <motion.div
-                          initial={{ y: -10 }}
-                          animate={{ y: 0 }}
-                          transition={{ duration: 0.3, delay: 0.1 }}
-                        >
-                          <PreviewComponent />
-                        </motion.div>
+                        <PreviewComponent />
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </motion.div>
+                </div>
               );
             })}
           </div>
