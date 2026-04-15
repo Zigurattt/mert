@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles, Scale, Briefcase, Home, Shield, Gavel, Heart, Car, CreditCard, Building2, Users, Globe, Landmark } from "lucide-react";
+import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles, Scale, Briefcase, Home, Shield, Gavel, Heart, Car, CreditCard, Building2, Users, Globe, Landmark, ChevronDown, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { BeamsBackground } from "@/components/ui/beams-background";
@@ -128,13 +128,16 @@ const blogPosts = [
 
 const allBlogPosts = [...blogPosts, ...extraBlogListItems, ...fieldBlogListItems];
 
-const categories = [
+const mainCategories = [
   { label: "Tümü", icon: Sparkles },
   { label: "Aile Hukuku", icon: Heart },
   { label: "Ceza Hukuku", icon: Gavel },
   { label: "İş Hukuku", icon: Briefcase },
   { label: "Gayrimenkul Hukuku", icon: Home },
   { label: "Bilişim Hukuku", icon: Shield },
+];
+
+const otherCategories = [
   { label: "İcra İflas Hukuku", icon: CreditCard },
   { label: "Trafik Hukuku", icon: Car },
   { label: "Miras Hukuku", icon: Scale },
