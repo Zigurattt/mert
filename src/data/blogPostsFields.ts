@@ -39,6 +39,42 @@ import aviationLawImage from "@/assets/aviation-law-blog.jpg";
 import customsLawImage from "@/assets/customs-law-blog.jpg";
 import patentTrademarkImage from "@/assets/patent-trademark-blog.jpg";
 
+// Unique per-post images
+import custodyLawImage from "@/assets/blog/custody-law.jpg";
+import alimonyLawImage from "@/assets/blog/alimony-law.jpg";
+import propertyDivisionImage from "@/assets/blog/property-division.jpg";
+import criminalDefenseImage from "@/assets/blog/criminal-defense.jpg";
+import fraudCrimeImage from "@/assets/blog/fraud-crime.jpg";
+import drugLawImage from "@/assets/blog/drug-law.jpg";
+import selfDefenseImage from "@/assets/blog/self-defense.jpg";
+import severancePayImage from "@/assets/blog/severance-pay.jpg";
+import reinstatementImage from "@/assets/blog/reinstatement.jpg";
+import overtimeWorkImage from "@/assets/blog/overtime-work.jpg";
+import inheritanceRejectImage from "@/assets/blog/inheritance-reject.jpg";
+import willTestamentImage from "@/assets/blog/will-testament.jpg";
+import hiddenAssetsImage from "@/assets/blog/hidden-assets.jpg";
+import landTitleImage from "@/assets/blog/land-title.jpg";
+import urbanRenewalImage from "@/assets/blog/urban-renewal.jpg";
+import taxDisputeImage from "@/assets/blog/tax-dispute.jpg";
+import vatRefundImage from "@/assets/blog/vat-refund.jpg";
+import garnishmentImage from "@/assets/blog/garnishment.jpg";
+import dataComplianceImage from "@/assets/blog/data-compliance.jpg";
+import aiRegulationImage from "@/assets/blog/ai-regulation.jpg";
+import carAccidentImage from "@/assets/blog/car-accident.jpg";
+import medicalMalpracticeImage from "@/assets/blog/medical-malpractice.jpg";
+import environmentalImpactImage from "@/assets/blog/environmental-impact.jpg";
+import constitutionalCourtImage from "@/assets/blog/constitutional-court.jpg";
+import renewableEnergyImage from "@/assets/blog/renewable-energy.jpg";
+import sportsContractImage from "@/assets/blog/sports-contract.jpg";
+import maritimeShippingImage from "@/assets/blog/maritime-shipping.jpg";
+import flightRightsImage from "@/assets/blog/flight-rights.jpg";
+import trademarkRegisterImage from "@/assets/blog/trademark-register.jpg";
+import cryptoLawImage from "@/assets/blog/crypto-law.jpg";
+import consumerRightsImage from "@/assets/blog/consumer-rights.jpg";
+import adminDisciplineImage from "@/assets/blog/admin-discipline.jpg";
+import customsInspectionImage from "@/assets/blog/customs-inspection.jpg";
+import freeSpeechImage from "@/assets/blog/free-speech.jpg";
+
 import type { BlogListItem, BlogPostDetail } from "./blogPostsExtra";
 
 // ===================== LIST ITEMS =====================
