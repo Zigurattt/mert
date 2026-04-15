@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles } from "lucide-react";
+import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles, Scale, Briefcase, Home, Shield, Gavel, Heart, Car, CreditCard, Building2, Users, Globe, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { BeamsBackground } from "@/components/ui/beams-background";
@@ -129,14 +129,46 @@ const blogPosts = [
 const allBlogPosts = [...blogPosts, ...extraBlogListItems, ...fieldBlogListItems];
 
 const categories = [
-  "Tümü", "Hukuk Teknolojisi", "Aile Hukuku", "İş Hukuku", "Gayrimenkul Hukuku",
-  "Şirketler Hukuku", "Bilişim Hukuku", "Miras Hukuku", "Arabuluculuk", "Sözleşme Hukuku",
-  "Tüketici Hukuku", "Ceza Hukuku", "Vergi Hukuku", "İdare Hukuku", "Fikri Mülkiyet",
-  "Çevre Hukuku", "Sağlık Hukuku", "Spor Hukuku", "Deniz Hukuku", "Uluslararası Hukuk",
-  "Anayasa Hukuku", "İcra İflas Hukuku", "Kira Hukuku", "Trafik Hukuku", "Ticaret Hukuku",
-  "E-Ticaret Hukuku", "Göç Hukuku", "Bankacılık Hukuku", "Sigorta Hukuku", "İnşaat Hukuku",
-  "Enerji Hukuku", "Havacılık Hukuku", "Denizcilik Hukuku", "Marka Hukuku", "Patent Hukuku",
-  "Telif Hukuku", "Rekabet Hukuku", "Finans Hukuku", "İnsan Hakları", "Gümrük Hukuku"
+  { label: "Tümü", icon: Sparkles },
+  { label: "Aile Hukuku", icon: Heart },
+  { label: "Ceza Hukuku", icon: Gavel },
+  { label: "İş Hukuku", icon: Briefcase },
+  { label: "Gayrimenkul Hukuku", icon: Home },
+  { label: "Bilişim Hukuku", icon: Shield },
+  { label: "İcra İflas Hukuku", icon: CreditCard },
+  { label: "Trafik Hukuku", icon: Car },
+  { label: "Miras Hukuku", icon: Scale },
+  { label: "Ticaret Hukuku", icon: Building2 },
+  { label: "Sigorta Hukuku", icon: Shield },
+  { label: "Tüketici Hukuku", icon: Users },
+  { label: "Vergi Hukuku", icon: Landmark },
+  { label: "Hukuk Teknolojisi", icon: Sparkles },
+  { label: "Şirketler Hukuku", icon: Building2 },
+  { label: "Arabuluculuk", icon: Users },
+  { label: "Sözleşme Hukuku", icon: Scale },
+  { label: "İdare Hukuku", icon: Landmark },
+  { label: "Fikri Mülkiyet", icon: Shield },
+  { label: "Çevre Hukuku", icon: Globe },
+  { label: "Sağlık Hukuku", icon: Heart },
+  { label: "Spor Hukuku", icon: Users },
+  { label: "Deniz Hukuku", icon: Globe },
+  { label: "Uluslararası Hukuk", icon: Globe },
+  { label: "Anayasa Hukuku", icon: Landmark },
+  { label: "Kira Hukuku", icon: Home },
+  { label: "E-Ticaret Hukuku", icon: CreditCard },
+  { label: "Göç Hukuku", icon: Globe },
+  { label: "Bankacılık Hukuku", icon: CreditCard },
+  { label: "İnşaat Hukuku", icon: Building2 },
+  { label: "Enerji Hukuku", icon: Sparkles },
+  { label: "Havacılık Hukuku", icon: Globe },
+  { label: "Denizcilik Hukuku", icon: Globe },
+  { label: "Marka Hukuku", icon: Shield },
+  { label: "Patent Hukuku", icon: Shield },
+  { label: "Telif Hukuku", icon: Scale },
+  { label: "Rekabet Hukuku", icon: Gavel },
+  { label: "Finans Hukuku", icon: CreditCard },
+  { label: "İnsan Hakları", icon: Users },
+  { label: "Gümrük Hukuku", icon: Landmark },
 ];
 
 const Blog = () => {
