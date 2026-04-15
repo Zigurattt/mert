@@ -196,6 +196,10 @@ const LegalNavbar = ({
       title: "Hakkımızda",
       url: "/about",
     },
+    {
+      title: "Makaleler",
+      url: "/blog",
+    },
   ],
   mobileExtraLinks = [
     { name: "İletişim", url: "/contact" },
@@ -325,6 +329,11 @@ const LegalNavbar = ({
           icon: <Calendar className="size-5 shrink-0" />,
           action: "appointments-hub",
         },
+        {
+          title: "Makaleler",
+          url: "/blog",
+          icon: <BookOpen className="size-5 shrink-0" />,
+        },
       ];
     }
     
@@ -354,6 +363,11 @@ const LegalNavbar = ({
         title: "Randevular",
         url: "/musvekkil-randevular",
         icon: <Calendar className="size-5 shrink-0" />,
+      },
+      {
+        title: "Makaleler",
+        url: "/blog",
+        icon: <BookOpen className="size-5 shrink-0" />,
       },
     ];
   };
