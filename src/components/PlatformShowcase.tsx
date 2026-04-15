@@ -848,6 +848,38 @@ const PlatformShowcase = () => {
             })}
           </div>
 
+          {/* Mobile: Trust indicators + CTA */}
+          <div className="sm:hidden space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { icon: ShieldCheck, text: "Baro Doğrulaması", color: "text-emerald-400" },
+                { icon: Lock, text: "E2E Şifreleme", color: "text-blue-400" },
+                { icon: Scale, text: "AAÜT+ Fiyatlandırma", color: "text-amber-400" },
+                { icon: Eye, text: "7/24 Erişim", color: "text-violet-400" },
+              ].map((item, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 + i * 0.08 }}
+                  className="flex items-center gap-2 p-2 rounded-lg bg-card/40 border border-border/20"
+                >
+                  <item.icon className={`w-3.5 h-3.5 ${item.color} shrink-0`} />
+                  <span className="text-[10px] text-muted-foreground">{item.text}</span>
+                </motion.div>
+              ))}
+            </div>
+            <Button
+              onClick={() => navigate("/auth")}
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 group"
+              size="lg"
+            >
+              <Sparkles className="w-4 h-4 mr-2" />
+              Hemen Başlayın
+              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </div>
+
           {/* Center: Mock UI Showcase */}
           <div className="hidden lg:block lg:col-span-5">
             <motion.div
