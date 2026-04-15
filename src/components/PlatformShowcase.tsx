@@ -682,8 +682,32 @@ const PlatformShowcase = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const features = activeTab === "lawyer" ? lawyerFeatures : clientFeatures;
+
+  // Auto-expand cards on scroll for mobile
+  useEffect(() => {
+    if (!isMobile) return;
+
+    const observers: IntersectionObserver[] = [];
+    cardRefs.current.forEach((el, i) => {
+      if (!el) return;
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+            setExpandedFeature(i);
+          }
+        },
+        { threshold: 0.6 }
+      );
+      observer.observe(el);
+      observers.push(observer);
+    });
+
+    return () => observers.forEach(o => o.disconnect());
+  }, [isMobile, activeTab, features.length]);
 
   const toggleFeature = (index: number) => {
     setExpandedFeature(prev => prev === index ? null : index);
