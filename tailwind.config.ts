@@ -149,6 +149,10 @@ export default {
 					'100%': {
 						transform: 'translateZ(0) rotate(360deg)'
 					}
+				},
+				'marquee': {
+					'0%': { transform: 'translateX(0%)' },
+					'100%': { transform: 'translateX(-50%)' }
 				}
 			},
 			animation: {
@@ -158,7 +162,8 @@ export default {
 				'slide-in': 'slide-in 0.4s ease-out forwards',
 				'scale-in': 'scale-in 0.3s ease-out forwards',
 				'shimmer-slide': 'shimmer-slide var(--speed) ease-in-out infinite alternate',
-				'spin-around': 'spin-around calc(var(--speed) * 2) infinite linear'
+				'spin-around': 'spin-around calc(var(--speed) * 2) infinite linear',
+				'marquee': 'marquee 60s linear infinite'
 			}
 		}
 	},
