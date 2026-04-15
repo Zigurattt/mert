@@ -955,8 +955,8 @@ const PlatformShowcase = () => {
             </motion.div>
           </div>
 
-          {/* Right: Live Activity & Notifications */}
-          <div className="lg:col-span-3 space-y-4">
+          {/* Right: Live Activity & Notifications — hidden on mobile */}
+          <div className="hidden sm:block lg:col-span-3 space-y-4">
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
