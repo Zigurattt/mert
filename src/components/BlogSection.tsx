@@ -185,6 +185,47 @@ const BlogSection = () => {
           ))}
         </motion.div>
 
+        {/* Güncel Haber Akışı Ticker */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mt-8 mb-2"
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <Radio className="w-4 h-4 text-destructive animate-pulse" />
+            <span className="text-base font-bold text-foreground">Güncel Haber Akışı</span>
+            <span className="ml-1 px-2 py-0.5 rounded-full border border-destructive/40 text-[10px] font-semibold text-destructive">CANLI</span>
+          </div>
+          <div className="relative overflow-hidden rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm">
+            <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-card/90 to-transparent z-10" />
+            <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-card/90 to-transparent z-10" />
+            <div className="flex animate-marquee whitespace-nowrap py-3">
+              {[
+                { text: "Anayasa Mahkemesi, bireysel başvuru hakkına ilişkin yeni içtihat kararını yayımladı", tag: "Anayasa" },
+                { text: "2026 yılı kıdem tazminatı tavan tutarı güncellendi", tag: "İş Hukuku" },
+                { text: "Yargıtay, dijital delillerin hukuka uygun elde edilme koşullarını netleştirdi", tag: "Ceza Hukuku" },
+                { text: "KVKK'dan şirketlere yeni yaptırım: Veri ihlali cezaları artırıldı", tag: "Bilişim" },
+                { text: "Aile mahkemelerinde arabuluculuk zorunluluğu genişletildi", tag: "Aile Hukuku" },
+                { text: "Tüketici hakem heyetleri parasal sınırları 2026 için güncellendi", tag: "Tüketici" },
+                { text: "Anayasa Mahkemesi, bireysel başvuru hakkına ilişkin yeni içtihat kararını yayımladı", tag: "Anayasa" },
+                { text: "2026 yılı kıdem tazminatı tavan tutarı güncellendi", tag: "İş Hukuku" },
+                { text: "Yargıtay, dijital delillerin hukuka uygun elde edilme koşullarını netleştirdi", tag: "Ceza Hukuku" },
+                { text: "KVKK'dan şirketlere yeni yaptırım: Veri ihlali cezaları artırıldı", tag: "Bilişim" },
+                { text: "Aile mahkemelerinde arabuluculuk zorunluluğu genişletildi", tag: "Aile Hukuku" },
+                { text: "Tüketici hakem heyetleri parasal sınırları 2026 için güncellendi", tag: "Tüketici" },
+              ].map((news, i) => (
+                <div key={i} className="inline-flex items-center gap-3 mx-6 group cursor-pointer">
+                  <Newspaper className="w-4 h-4 text-primary shrink-0" />
+                  <span className="px-1.5 py-0.5 rounded bg-secondary text-[10px] font-semibold text-secondary-foreground shrink-0">{news.tag}</span>
+                  <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">{news.text}</span>
+                  <span className="text-muted-foreground/40">•</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+
         {/* CTA */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
