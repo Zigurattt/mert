@@ -695,7 +695,7 @@ const PlatformShowcase = () => {
   };
 
   return (
-    <section ref={ref} className="relative py-16 sm:py-20 md:py-28 px-4 overflow-hidden">
+    <section ref={ref} className="relative py-10 sm:py-20 md:py-28 px-3 sm:px-4 overflow-hidden">
       {/* Animated background decorations */}
       <motion.div
         animate={{ scale: [1, 1.2, 1], opacity: [0.08, 0.15, 0.08] }}
