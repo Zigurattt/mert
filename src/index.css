@@ -455,3 +455,101 @@
   40% { opacity: 1; }
   to { transform: scale(0.8); opacity: 0; }
 }
+
+/* Blog Article Styles */
+.blog-article blockquote {
+  border-left: 4px solid hsl(var(--primary));
+  background: hsl(var(--muted) / 0.5);
+  padding: 1.25rem 1.5rem;
+  margin: 2rem 0;
+  border-radius: 0 0.75rem 0.75rem 0;
+  font-style: italic;
+  color: hsl(var(--foreground));
+}
+
+.blog-article .blog-callout {
+  background: linear-gradient(135deg, hsl(var(--muted) / 0.7), hsl(var(--card)));
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin: 2rem 0;
+}
+
+.blog-article .blog-callout-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: hsl(var(--foreground));
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.blog-article .blog-highlight {
+  background: hsl(var(--primary) / 0.08);
+  border: 1px solid hsl(var(--primary) / 0.2);
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+
+.blog-article .blog-image-break {
+  margin: 2.5rem -1rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.blog-article .blog-image-break img {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  display: block;
+}
+
+.blog-article .blog-image-break .blog-image-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(to top, hsl(0 0% 0% / 0.7), transparent);
+  color: hsl(0 0% 90%);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.blog-article hr {
+  border: none;
+  border-top: 1px solid hsl(var(--border));
+  margin: 2.5rem 0;
+}
+
+.blog-article .blog-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.blog-article .blog-stat {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.blog-article .blog-stat .stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: hsl(var(--foreground));
+}
+
+.blog-article .blog-stat .stat-label {
+  font-size: 0.8rem;
+  color: hsl(var(--muted-foreground));
+  margin-top: 0.25rem;
+}
