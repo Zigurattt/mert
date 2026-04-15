@@ -19,6 +19,7 @@ import cyberLawImage from "@/assets/cyber-law-blog.jpg";
 import mediationImage from "@/assets/mediation-blog.jpg";
 import digitalContractImage from "@/assets/digital-contract-blog.jpg";
 import { extraBlogListItems } from "@/data/blogPostsExtra";
+import { fieldBlogListItems } from "@/data/blogPostsFields";
 
 const blogPosts = [
   {
@@ -125,7 +126,7 @@ const blogPosts = [
   },
 ];
 
-const allBlogPosts = [...blogPosts, ...extraBlogListItems];
+const allBlogPosts = [...blogPosts, ...extraBlogListItems, ...fieldBlogListItems];
 
 const categories = [
   "Tümü", "Hukuk Teknolojisi", "Aile Hukuku", "İş Hukuku", "Gayrimenkul Hukuku",
@@ -133,7 +134,9 @@ const categories = [
   "Tüketici Hukuku", "Ceza Hukuku", "Vergi Hukuku", "İdare Hukuku", "Fikri Mülkiyet",
   "Çevre Hukuku", "Sağlık Hukuku", "Spor Hukuku", "Deniz Hukuku", "Uluslararası Hukuk",
   "Anayasa Hukuku", "İcra İflas Hukuku", "Kira Hukuku", "Trafik Hukuku", "Ticaret Hukuku",
-  "E-Ticaret Hukuku", "Göç Hukuku", "Bankacılık Hukuku"
+  "E-Ticaret Hukuku", "Göç Hukuku", "Bankacılık Hukuku", "Sigorta Hukuku", "İnşaat Hukuku",
+  "Enerji Hukuku", "Havacılık Hukuku", "Denizcilik Hukuku", "Marka Hukuku", "Patent Hukuku",
+  "Telif Hukuku", "Rekabet Hukuku", "Finans Hukuku", "İnsan Hakları", "Gümrük Hukuku"
 ];
 
 const Blog = () => {

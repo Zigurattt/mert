@@ -17,6 +17,7 @@ import cyberLawImage from "@/assets/cyber-law-blog.jpg";
 import mediationImage from "@/assets/mediation-blog.jpg";
 import digitalContractImage from "@/assets/digital-contract-blog.jpg";
 import { extraBlogPostDetails } from "@/data/blogPostsExtra";
+import { fieldBlogPostDetails } from "@/data/blogPostsFields";
 
 interface BlogPostData {
   id: number;
@@ -761,7 +762,7 @@ const BlogPost = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const post = blogPosts[id as string] || extraBlogPostDetails[id as string];
+  const post = blogPosts[id as string] || extraBlogPostDetails[id as string] || fieldBlogPostDetails[id as string];
 
   if (!post) {
     return (
