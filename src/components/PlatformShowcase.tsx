@@ -1,6 +1,5 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState, useEffect, useCallback } from "react";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useRef, useState } from "react";
 import {
   Scale, Video, FileText, CreditCard, Search, Users,
   MessageSquare, ShieldCheck, BarChart3, Gavel, Bell,
@@ -682,32 +681,8 @@ const PlatformShowcase = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const features = activeTab === "lawyer" ? lawyerFeatures : clientFeatures;
-
-  // Auto-expand cards on scroll for mobile
-  useEffect(() => {
-    if (!isMobile) return;
-
-    const observers: IntersectionObserver[] = [];
-    cardRefs.current.forEach((el, i) => {
-      if (!el) return;
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-            setExpandedFeature(i);
-          }
-        },
-        { threshold: 0.6 }
-      );
-      observer.observe(el);
-      observers.push(observer);
-    });
-
-    return () => observers.forEach(o => o.disconnect());
-  }, [isMobile, activeTab, features.length]);
 
   const toggleFeature = (index: number) => {
     setExpandedFeature(prev => prev === index ? null : index);
@@ -807,11 +782,10 @@ const PlatformShowcase = () => {
               return (
                 <motion.div
                   key={feature.title}
-                  ref={(el) => { cardRefs.current[i] = el; }}
-                  initial={{ opacity: 0, x: isMobile ? 0 : -30 }}
+                  initial={{ opacity: 0, x: -30 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: isMobile ? i * 0.05 : i * 0.1, duration: isMobile ? 0.3 : 0.5 }}
-                  layout={!isMobile}
+                  transition={{ delay: i * 0.1, duration: 0.5 }}
+                  layout
                   onClick={() => toggleFeature(i)}
                   className={`group bg-card/60  border rounded-xl sm:rounded-2xl p-3.5 sm:p-5 cursor-pointer transition-all duration-300 ${
                     isExpanded
@@ -821,8 +795,8 @@ const PlatformShowcase = () => {
                 >
                   <div className="flex items-start gap-3 sm:gap-4">
                     <motion.div
-                      animate={{ rotate: isExpanded && !isMobile ? 360 : 0, scale: isExpanded ? 1.1 : 1 }}
-                      transition={{ duration: isMobile ? 0.2 : 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                      animate={{ rotate: isExpanded ? 360 : 0, scale: isExpanded ? 1.1 : 1 }}
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
                       className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                         isExpanded ? "bg-primary/20" : "bg-primary/10 group-hover:bg-primary/20"
                       }`}
@@ -856,7 +830,7 @@ const PlatformShowcase = () => {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: isMobile ? 0.25 : 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
                         className="overflow-hidden"
                       >
                         <motion.div
