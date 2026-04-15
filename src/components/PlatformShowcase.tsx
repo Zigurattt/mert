@@ -807,10 +807,11 @@ const PlatformShowcase = () => {
               return (
                 <motion.div
                   key={feature.title}
-                  initial={{ opacity: 0, x: -30 }}
+                  ref={(el) => { cardRefs.current[i] = el; }}
+                  initial={{ opacity: 0, x: isMobile ? 0 : -30 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.1, duration: 0.5 }}
-                  layout
+                  transition={{ delay: isMobile ? i * 0.05 : i * 0.1, duration: isMobile ? 0.3 : 0.5 }}
+                  layout={!isMobile}
                   onClick={() => toggleFeature(i)}
                   className={`group bg-card/60  border rounded-xl sm:rounded-2xl p-3.5 sm:p-5 cursor-pointer transition-all duration-300 ${
                     isExpanded
