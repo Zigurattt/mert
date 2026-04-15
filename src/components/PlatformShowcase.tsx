@@ -856,7 +856,7 @@ const PlatformShowcase = () => {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                        transition={{ duration: isMobile ? 0.25 : 0.4, ease: [0.22, 1, 0.36, 1] as const }}
                         className="overflow-hidden"
                       >
                         <motion.div
