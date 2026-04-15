@@ -1,9 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles, Scale, Briefcase, Home, Shield, Gavel, Heart, Car, CreditCard, Building2, Users, Globe, Landmark, ChevronDown, Filter } from "lucide-react";
+import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles, Scale, Briefcase, Home, Shield, Gavel, Heart, Car, CreditCard, Building2, Users, Globe, Landmark, ChevronDown, Filter, Newspaper, ExternalLink, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { BeamsBackground } from "@/components/ui/beams-background";
@@ -329,6 +329,58 @@ const Blog = () => {
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
+      </section>
+
+      {/* Legal News Ticker */}
+      <section className="py-8 px-4">
+        <div className="container mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex items-center gap-2 mb-4"
+          >
+            <Radio className="w-5 h-5 text-destructive animate-pulse" />
+            <h2 className="text-xl font-bold text-foreground">Güncel Haber Akışı</h2>
+            <Badge variant="outline" className="ml-2 text-xs border-destructive/40 text-destructive">CANLI</Badge>
+          </motion.div>
+          <div className="relative overflow-hidden rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm">
+            <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-card/90 to-transparent z-10" />
+            <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-card/90 to-transparent z-10" />
+            <div className="flex animate-marquee whitespace-nowrap py-3.5">
+              {[
+                { text: "Anayasa Mahkemesi, bireysel başvuru hakkına ilişkin yeni içtihat kararını yayımladı", tag: "Anayasa" },
+                { text: "2026 yılı kıdem tazminatı tavan tutarı güncellendi: Yeni rakamlar açıklandı", tag: "İş Hukuku" },
+                { text: "Yargıtay, dijital delillerin hukuka uygun elde edilme koşullarını netleştirdi", tag: "Ceza Hukuku" },
+                { text: "KVKK'dan şirketlere yeni yaptırım: Veri ihlali cezaları artırıldı", tag: "Bilişim" },
+                { text: "Aile mahkemelerinde arabuluculuk zorunluluğu genişletildi", tag: "Aile Hukuku" },
+                { text: "Kat mülkiyeti kanununda değişiklik: Yeni düzenleme Resmi Gazete'de", tag: "Gayrimenkul" },
+                { text: "Tüketici hakem heyetleri parasal sınırları 2026 için güncellendi", tag: "Tüketici" },
+                { text: "İstanbul Barosu, avukatlık asgari ücret tarifesine itiraz etti", tag: "Baro" },
+                { text: "Yargıtay'dan emsal karar: Sosyal medya paylaşımları delil olarak kabul edildi", tag: "Ceza Hukuku" },
+                { text: "Ticaret Bakanlığı, e-ticaret mevzuatında kapsamlı değişiklik taslağını açıkladı", tag: "Ticaret" },
+              ].concat([
+                { text: "Anayasa Mahkemesi, bireysel başvuru hakkına ilişkin yeni içtihat kararını yayımladı", tag: "Anayasa" },
+                { text: "2026 yılı kıdem tazminatı tavan tutarı güncellendi: Yeni rakamlar açıklandı", tag: "İş Hukuku" },
+                { text: "Yargıtay, dijital delillerin hukuka uygun elde edilme koşullarını netleştirdi", tag: "Ceza Hukuku" },
+                { text: "KVKK'dan şirketlere yeni yaptırım: Veri ihlali cezaları artırıldı", tag: "Bilişim" },
+                { text: "Aile mahkemelerinde arabuluculuk zorunluluğu genişletildi", tag: "Aile Hukuku" },
+                { text: "Kat mülkiyeti kanununda değişiklik: Yeni düzenleme Resmi Gazete'de", tag: "Gayrimenkul" },
+                { text: "Tüketici hakem heyetleri parasal sınırları 2026 için güncellendi", tag: "Tüketici" },
+                { text: "İstanbul Barosu, avukatlık asgari ücret tarifesine itiraz etti", tag: "Baro" },
+                { text: "Yargıtay'dan emsal karar: Sosyal medya paylaşımları delil olarak kabul edildi", tag: "Ceza Hukuku" },
+                { text: "Ticaret Bakanlığı, e-ticaret mevzuatında kapsamlı değişiklik taslağını açıkladı", tag: "Ticaret" },
+              ]).map((news, i) => (
+                <div key={i} className="inline-flex items-center gap-3 mx-6 group cursor-pointer">
+                  <Newspaper className="w-4 h-4 text-primary shrink-0" />
+                  <Badge variant="secondary" className="text-[10px] shrink-0 font-semibold">{news.tag}</Badge>
+                  <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">{news.text}</span>
+                  <span className="text-muted-foreground/40">•</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
