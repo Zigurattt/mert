@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles, Scale, Briefcase, Home, Shield, Gavel, Heart, Car, CreditCard, Building2, Users, Globe, Landmark, ChevronDown, Filter } from "lucide-react";
+import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles, Scale, Briefcase, Home, Shield, Gavel, Heart, Car, CreditCard, Building2, Users, Globe, Landmark, ChevronDown, Filter, Newspaper, ExternalLink, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { BeamsBackground } from "@/components/ui/beams-background";
