@@ -572,81 +572,243 @@ const StatsBar: React.FC = () => {
   );
 };
 
-// ─── Workflow Timeline (Detailed Process) ───
-interface WorkflowStepData {
-  stepNumber: number;
+// ─── Animated Workflow Phase Card ───
+interface PhaseStepData {
   title: string;
   description: string;
   actor: "client" | "lawyer" | "admin" | "system";
+  icon: React.ElementType;
   deadline?: string;
   warning?: string;
 }
 
-const ServiceWorkflowSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<"listing" | "accepted">("listing");
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isCooldown, setIsCooldown] = useState(false);
-  const touchStartX = useRef(0);
-  const touchEndX = useRef(0);
+const actorConfig: Record<string, { color: string; bg: string; label: string; icon: React.ElementType }> = {
+  client: { color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-500/15 border-blue-500/30", label: "Müvekkil", icon: Users },
+  lawyer: { color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-500/15 border-purple-500/30", label: "Avukat", icon: Scale },
+  admin: { color: "text-orange-600 dark:text-orange-400", bg: "bg-orange-500/15 border-orange-500/30", label: "Admin", icon: Shield },
+  system: { color: "text-green-600 dark:text-green-400", bg: "bg-green-500/15 border-green-500/30", label: "Sistem", icon: Clock },
+};
 
-  const listingWorkflowSteps: WorkflowStepData[] = [
-    { stepNumber: 1, title: "Dava İlanı Oluşturma", description: "Müvekkil, dava detaylarını ve bütçe aralığını belirleyerek ilan oluşturur.", actor: "client", deadline: "İlan süresi: 30 gün" },
-    { stepNumber: 2, title: "Avukat Başvurularını Bekleme", description: "Uzman avukatlar ilana başvuru yapar. Her başvuruda yaklaşım ve teklif görüntülenir.", actor: "system" },
-    { stepNumber: 3, title: "Başvuruları Değerlendirme", description: "Müvekkil, gelen başvuruları inceler ve avukat profillerini karşılaştırır.", actor: "client" },
-    { stepNumber: 4, title: "Avukat Seçimi", description: "En uygun avukat seçilir. Kapora ödeme süreci başlar.", actor: "client", warning: "Seçim yapılmazsa ilan otomatik kapanır" },
+// ─── Animated Step with connecting line ───
+const AnimatedPhaseStep: React.FC<{
+  step: PhaseStepData;
+  index: number;
+  total: number;
+  accentColor: string;
+}> = ({ step, index, total, accentColor }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-40px" });
+  const actor = actorConfig[step.actor];
+  const ActorIcon = actor.icon;
+
+  return (
+    <motion.div
+      ref={ref}
+      className="relative flex gap-3 sm:gap-4"
+      initial={{ opacity: 0, x: -30 }}
+      animate={isInView ? { opacity: 1, x: 0 } : {}}
+      transition={{ duration: 0.5, delay: index * 0.1, type: "spring", stiffness: 120 }}
+    >
+      {/* Connecting line */}
+      {index < total - 1 && (
+        <motion.div
+          className={cn("absolute left-[19px] sm:left-[23px] top-12 w-0.5 origin-top", accentColor)}
+          style={{ opacity: 0.3 }}
+          initial={{ height: 0 }}
+          animate={isInView ? { height: "calc(100% - 1.5rem)" } : {}}
+          transition={{ duration: 0.6, delay: index * 0.1 + 0.3 }}
+        />
+      )}
+
+      {/* Step number circle */}
+      <motion.div
+        className={cn("relative flex-shrink-0 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full font-bold text-sm z-10 border-2", accentColor)}
+        initial={{ scale: 0, rotate: -180 }}
+        animate={isInView ? { scale: 1, rotate: 0 } : {}}
+        transition={{ type: "spring", stiffness: 250, damping: 20, delay: index * 0.1 }}
+        whileHover={{ scale: 1.15 }}
+      >
+        <step.icon className="w-4 h-4 sm:w-5 sm:h-5" />
+      </motion.div>
+
+      {/* Content card */}
+      <div className="flex-1 pb-5 sm:pb-6">
+        <motion.div
+          className="rounded-xl border border-border/60 bg-card/80 backdrop-blur-sm p-3 sm:p-4 transition-all duration-300 group cursor-pointer"
+          whileHover={{
+            scale: 1.02,
+            boxShadow: "0 8px 30px -8px rgba(0,0,0,0.12)",
+            borderColor: "hsl(var(--primary) / 0.4)",
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <motion.h4
+              className="font-semibold text-foreground text-sm sm:text-base"
+              initial={{ opacity: 0 }}
+              animate={isInView ? { opacity: 1 } : {}}
+              transition={{ delay: index * 0.1 + 0.15 }}
+            >
+              {step.title}
+            </motion.h4>
+            <motion.span
+              className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border", actor.bg, actor.color)}
+              initial={{ opacity: 0, scale: 0.7 }}
+              animate={isInView ? { opacity: 1, scale: 1 } : {}}
+              transition={{ delay: index * 0.1 + 0.2, type: "spring" }}
+            >
+              <ActorIcon className="h-2.5 w-2.5" />
+              {actor.label}
+            </motion.span>
+          </div>
+
+          <motion.p
+            className="text-xs sm:text-sm text-muted-foreground mb-2 leading-relaxed"
+            initial={{ opacity: 0 }}
+            animate={isInView ? { opacity: 1 } : {}}
+            transition={{ delay: index * 0.1 + 0.25 }}
+          >
+            {step.description}
+          </motion.p>
+
+          {(step.deadline || step.warning) && (
+            <div className="flex flex-wrap gap-1.5">
+              {step.deadline && (
+                <motion.div
+                  className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-lg border border-amber-500/20"
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ delay: index * 0.1 + 0.3 }}
+                >
+                  <Clock className="h-3 w-3" />
+                  <span>{step.deadline}</span>
+                </motion.div>
+              )}
+              {step.warning && (
+                <motion.div
+                  className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-1 rounded-lg border border-red-500/20"
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ delay: index * 0.1 + 0.35 }}
+                >
+                  <AlertTriangle className="h-3 w-3" />
+                  <span>{step.warning}</span>
+                </motion.div>
+              )}
+            </div>
+          )}
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+};
+
+// ─── Phase Section Wrapper ───
+const PhaseSection: React.FC<{
+  badge: string;
+  badgeIcon: React.ElementType;
+  badgeColor: string;
+  title: string;
+  subtitle: string;
+  steps: PhaseStepData[];
+  accentColor: string;
+  stepCount: string;
+}> = ({ badge, badgeIcon: BadgeIcon, badgeColor, title, subtitle, steps, accentColor, stepCount }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true });
+
+  return (
+    <motion.div
+      ref={ref}
+      className="mb-10 sm:mb-14"
+      initial={{ opacity: 0 }}
+      animate={isInView ? { opacity: 1 } : {}}
+      transition={{ duration: 0.5 }}
+    >
+      {/* Phase Header */}
+      <div className="text-center mb-5 sm:mb-7">
+        <motion.div
+          className={cn("inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium mb-3 border", badgeColor)}
+          initial={{ opacity: 0, scale: 0.8, y: -10 }}
+          animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
+          transition={{ type: "spring", stiffness: 200 }}
+        >
+          <motion.div
+            animate={{ rotate: [0, 10, -10, 0] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <BadgeIcon className="h-3.5 w-3.5" />
+          </motion.div>
+          {badge}
+          <span className="text-[9px] opacity-70 ml-1">({stepCount})</span>
+        </motion.div>
+
+        <motion.h3
+          className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1"
+          initial={{ opacity: 0, y: 15 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.1, type: "spring" }}
+        >
+          {title}
+        </motion.h3>
+        <motion.p
+          className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto"
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : {}}
+          transition={{ delay: 0.2 }}
+        >
+          {subtitle}
+        </motion.p>
+      </div>
+
+      {/* Steps Timeline */}
+      <div className="mx-auto max-w-2xl lg:max-w-3xl">
+        {steps.map((step, idx) => (
+          <AnimatedPhaseStep
+            key={idx}
+            step={step}
+            index={idx}
+            total={steps.length}
+            accentColor={accentColor}
+          />
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+// ─── Detailed Workflow Sections ───
+const DetailedWorkflowSections: React.FC = () => {
+  // ── Avukat Arama İş Akışı ──
+  const lawyerSearchSteps: PhaseStepData[] = [
+    { title: "Avukat Arama & Filtreleme", description: "Uzmanlık alanı, şehir, deneyim ve bütçe kriterlerine göre baro sicilli avukatları arayın.", actor: "client", icon: Search },
+    { title: "Profil İnceleme", description: "Avukatın detaylı profilini, hizmetlerini, ücretlerini ve müvekkil yorumlarını inceleyin.", actor: "client", icon: Eye },
+    { title: "Randevu Talebi & Ön Görüşme Bedeli", description: "Uygun avukata randevu talebi gönderin. Avukatın belirlediği ön görüşme katılım bedelini ödeyin.", actor: "client", icon: Calendar, deadline: "Ödeme anında", warning: "Ön görüşme bedeli escrow'da saklanır" },
+    { title: "Avukat Onay/Ret", description: "Avukat randevu talebini kabul veya reddeder. Ret durumunda ön görüşme bedeli iade edilir.", actor: "lawyer", icon: CheckCircle2, deadline: "24 saat içinde", warning: "Yanıt verilmezse otomatik iptal" },
+    { title: "Görüşme Gerçekleştirme", description: "Online video veya yüz yüze görüşme gerçekleştirilir. Tüm iletişim platform üzerinden yapılır.", actor: "system", icon: Video },
+    { title: "Görüşme Sonrası Karar", description: "Avukat panelinde: İade Et, Hizmet Bedeline Mahsup Et veya Ön Görüşme Bedeli Olarak Bırak seçenekleri sunulur.", actor: "lawyer", icon: Wallet },
   ];
 
-  const acceptedWorkflowSteps: WorkflowStepData[] = [
-    { stepNumber: 1, title: "Kapora Ödemesi (%20)", description: "Toplam bedelin %20'si kapora olarak ödenir. Escrow hesabında muhafaza edilir.", actor: "client", deadline: "24 saat", warning: "Süresinde ödenmezse iptal edilir" },
-    { stepNumber: 2, title: "Hizmet Sözleşmesi İmzası", description: "Platform standart hizmet sözleşmesi her iki tarafa sunulur.", actor: "system", deadline: "Kapora sonrası anında" },
-    { stepNumber: 3, title: "Zorunlu Belge Yükleme", description: "Avukat, zorunlu belgeleri sisteme yükler. Admin doğrulaması beklenir.", actor: "lawyer", deadline: "72 saat içinde", warning: "Yüklenmezse süreç askıya alınır" },
-    { stepNumber: 4, title: "Belge Doğrulama", description: "Admin ekibi belgeleri inceler. Eksikler düzeltme için geri gönderilir.", actor: "admin", deadline: "24 saat", warning: "3 kez red → dava iptali" },
-    { stepNumber: 5, title: "Kalan Ödeme (%80)", description: "Belgeler onaylanınca müvekkil kalan %80 tutarı öder.", actor: "client", deadline: "48 saat içinde", warning: "Ödenmezse kapora ceza olarak kesilir" },
-    { stepNumber: 6, title: "Hizmet Süreci Başlangıcı", description: "Avukat dava üzerinde çalışmaya başlar. İletişim platform üzerinden yapılır.", actor: "lawyer" },
-    { stepNumber: 7, title: "İlerleme Takibi", description: "Dava zaman çizelgesi güncellenir, bildirimler gönderilir.", actor: "system" },
-    { stepNumber: 8, title: "Hizmet Tamamlama", description: "Dava sonuçlandığında avukat hizmeti tamamlandı olarak işaretler.", actor: "lawyer" },
-    { stepNumber: 9, title: "Onay ve Değerlendirme", description: "Müvekkil hizmeti onaylar ve avukatı puanlar.", actor: "client", deadline: "72 saat içinde" },
-    { stepNumber: 10, title: "Ödeme Aktarımı", description: "Platform komisyonu düşüldükten sonra avukata ödeme yapılır.", actor: "system" },
+  // ── Dava İlanı Oluşturma İş Akışı ──
+  const caseListingSteps: PhaseStepData[] = [
+    { title: "Dava İlanı Oluşturma", description: "Dava türünü seçin, detayları yazın ve bütçe aralığınızı belirleyin. İlan gizlilik garantisi altında yayınlanır.", actor: "client", icon: FileText, deadline: "İlan süresi: 30 gün" },
+    { title: "Avukat Başvuruları", description: "Uzman avukatlar davanıza başvuru yapar. Her başvuruda yaklaşım stratejisi ve teklif detayları görüntülenir.", actor: "system", icon: Users },
+    { title: "Başvuru Değerlendirme", description: "Gelen başvuruları karşılaştırın. Avukat profillerini, deneyimlerini ve tekliflerini yan yana inceleyin.", actor: "client", icon: Eye },
+    { title: "Avukat Seçimi", description: "En uygun avukatı seçin. Seçim sonrası kapora ödeme süreci otomatik olarak başlar.", actor: "client", icon: UserCheck, warning: "Süresinde seçim yapılmazsa ilan kapanır" },
   ];
 
-  const activeSteps = activeTab === "listing" ? listingWorkflowSteps : acceptedWorkflowSteps;
-  const current = activeSteps[activeIndex];
-  const COOLDOWN_MS = 600;
-
-  const navigateWithCooldown = React.useCallback((direction: "next" | "prev") => {
-    if (isCooldown) return;
-    setIsCooldown(true);
-    if (direction === "next") setActiveIndex((prev) => (prev + 1) % activeSteps.length);
-    else setActiveIndex((prev) => (prev - 1 + activeSteps.length) % activeSteps.length);
-    setTimeout(() => setIsCooldown(false), COOLDOWN_MS);
-  }, [isCooldown, activeSteps.length]);
-
-  useEffect(() => { setActiveIndex(0); }, [activeTab]);
-  useEffect(() => {
-    const timer = setInterval(() => navigateWithCooldown("next"), 12000);
-    return () => clearInterval(timer);
-  }, [navigateWithCooldown]);
-
-  const handleTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
-  const handleTouchMove = (e: React.TouchEvent) => { touchEndX.current = e.touches[0].clientX; };
-  const handleTouchEnd = () => {
-    const diff = touchStartX.current - touchEndX.current;
-    if (Math.abs(diff) > 50) navigateWithCooldown(diff > 0 ? "next" : "prev");
-  };
-
-  const actorColors: Record<string, string> = {
-    client: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30",
-    lawyer: "bg-purple-500/20 text-purple-600 dark:text-purple-400 border-purple-500/30",
-    admin: "bg-orange-500/20 text-orange-600 dark:text-orange-400 border-orange-500/30",
-    system: "bg-green-500/20 text-green-600 dark:text-green-400 border-green-500/30",
-  };
-  const actorLabels: Record<string, string> = { client: "Müvekkil", lawyer: "Avukat", admin: "Admin", system: "Sistem" };
-  const actorIcons: Record<string, React.ReactNode> = {
-    client: <Users className="h-3 w-3" />,
-    lawyer: <Scale className="h-3 w-3" />,
-    admin: <Shield className="h-3 w-3" />,
-    system: <Clock className="h-3 w-3" />,
-  };
+  // ── Dava Alım Süreci (Kapora sonrası) ──
+  const caseAcceptanceSteps: PhaseStepData[] = [
+    { title: "Kapora Ödemesi (%20)", description: "Toplam hizmet bedelinin %20'si kapora olarak ödenir ve escrow hesabında güvenle muhafaza edilir.", actor: "client", icon: CreditCard, deadline: "24 saat içinde", warning: "Süresinde ödenmezse süreç iptal edilir" },
+    { title: "Hizmet Sözleşmesi İmzası", description: "Platform standart hizmet sözleşmesi her iki tarafa dijital olarak sunulur ve onaylanır.", actor: "system", icon: FileCheck, deadline: "Kapora sonrası anında" },
+    { title: "Zorunlu Belge Yükleme", description: "Avukat, kimlik ve mesleki belgelerini sisteme yükler. Belgeler admin doğrulamasına gönderilir.", actor: "lawyer", icon: Upload, deadline: "72 saat içinde", warning: "Yüklenmezse süreç askıya alınır" },
+    { title: "Admin Belge Doğrulama", description: "Admin ekibi belgeleri titizlikle inceler. Eksik veya hatalı belgeler düzeltme için geri gönderilir.", actor: "admin", icon: Shield, deadline: "24 saat içinde", warning: "3 kez ret → dava otomatik iptali" },
+    { title: "Kalan Ödeme (%80)", description: "Belgeler onaylandıktan sonra müvekkil kalan %80 tutarı öder. Taksitli ödeme planı seçilebilir.", actor: "client", icon: Banknote, deadline: "48 saat içinde", warning: "Ödenmezse kapora ceza olarak kesilir" },
+    { title: "Hizmet Süreci Başlangıcı", description: "Avukat dava üzerinde aktif çalışmaya başlar. Tüm iletişim şifreli mesajlaşma ile platform üzerinden yapılır.", actor: "lawyer", icon: Scale },
+    { title: "İlerleme Takibi (Pizza Tracker)", description: "Dava aşamaları gerçek zamanlı güncellenir. Her aşama için otomatik bildirimler ve zaman çizelgesi takibi yapılır.", actor: "system", icon: Clock },
+    { title: "Hizmet Tamamlama", description: "Dava sonuçlandığında avukat hizmeti tamamlandı olarak işaretler. Tüm belgeler arşivlenir.", actor: "lawyer", icon: CheckCircle2 },
+    { title: "Müvekkil Onayı", description: "Müvekkil hizmeti onaylar. 48 saatlik itiraz süresi başlar. Sorun yoksa ödeme otomatik serbest bırakılır.", actor: "client", icon: BadgeCheck, deadline: "72 saat içinde" },
+    { title: "Ödeme Aktarımı", description: "Platform komisyonu (%12) düşüldükten sonra avukatın net tutarı banka hesabına aktarılır.", actor: "system", icon: Wallet },
+  ];
 
   return (
     <motion.div
@@ -654,213 +816,79 @@ const ServiceWorkflowSection: React.FC = () => {
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
     >
-      {/* Section Header */}
-      <div className="text-center mb-4 sm:mb-6">
+      {/* Main Section Header */}
+      <div className="text-center mb-8 sm:mb-12">
         <motion.div
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-2"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-3"
           initial={{ opacity: 0, scale: 0.8 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
         >
-          <FileCheck className="h-3.5 w-3.5" />
-          Detaylı İş Akışı
+          <motion.div
+            animate={{ scale: [1, 1.2, 1] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            <FileCheck className="h-3.5 w-3.5" />
+          </motion.div>
+          Detaylı İş Akışları
         </motion.div>
         <motion.h3
-          className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1"
-          initial={{ opacity: 0, y: 10 }}
+          className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2"
+          initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
         >
-          Dava Hizmeti İş Akışı
+          Her Adım{" "}
+          <span className="text-primary">Şeffaf</span>, Güvenli ve Zaman Sınırlı
         </motion.h3>
-        <p className="text-xs sm:text-sm text-muted-foreground">Her adım şeffaf, güvenli ve zaman sınırlı</p>
+        <motion.p
+          className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.2 }}
+        >
+          Platformdaki tüm süreçlerin detaylı akışını inceleyin
+        </motion.p>
       </div>
 
-      {/* Tab Navigation */}
-      <div className="flex gap-2 justify-center mb-4 sm:mb-6 px-2">
-        {[
-          { key: "listing" as const, icon: FileText, label: "İlan Oluşturma", count: "4 adım" },
-          { key: "accepted" as const, icon: Scale, label: "Dava Süreci", count: "10 adım" },
-        ].map((tab) => (
-          <motion.button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={cn(
-              "flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border transition-all duration-300",
-              activeTab === tab.key ? "border-primary bg-primary/10 shadow-sm shadow-primary/10" : "border-border bg-card hover:border-primary/30"
-            )}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <div className={cn(
-              "flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg",
-              activeTab === tab.key ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
-            )}>
-              <tab.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </div>
-            <div className="text-left">
-              <div className={cn("font-semibold text-xs", activeTab === tab.key ? "text-primary" : "text-foreground")}>{tab.label}</div>
-              <div className="text-[10px] text-muted-foreground">{tab.count}</div>
-            </div>
-          </motion.button>
-        ))}
-      </div>
+      {/* Phase 1: Avukat Arama */}
+      <PhaseSection
+        badge="Avukat Arama Süreci"
+        badgeIcon={Search}
+        badgeColor="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30"
+        title="Avukat Bulun & Görüşün"
+        subtitle="Arama, randevu, ön görüşme ve karar sürecinin tüm adımları"
+        steps={lawyerSearchSteps}
+        accentColor="bg-blue-500 text-blue-600 dark:text-blue-400 border-blue-500/40"
+        stepCount="6 adım"
+      />
 
-      {/* Desktop Timeline */}
-      <div className="hidden md:block mx-auto max-w-3xl">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.3 }}
-          >
-            {activeSteps.map((step, idx) => (
-              <motion.div
-                key={`${activeTab}-${idx}`}
-                className="relative flex gap-4"
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
-              >
-                {idx < activeSteps.length - 1 && (
-                  <motion.div
-                    className="absolute left-5 top-12 w-0.5 bg-gradient-to-b from-primary/30 to-border origin-top"
-                    initial={{ height: 0 }}
-                    whileInView={{ height: "calc(100% - 2rem)" }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: idx * 0.08 + 0.3 }}
-                  />
-                )}
-                <motion.div
-                  className="relative flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-sm z-10"
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20, delay: idx * 0.08 }}
-                  whileHover={{ scale: 1.15 }}
-                >
-                  {step.stepNumber}
-                </motion.div>
-                <div className="flex-1 pb-6">
-                  <motion.div
-                    className="rounded-xl border border-border bg-card p-4 transition-all duration-300 cursor-pointer"
-                    whileHover={{ scale: 1.02, boxShadow: "0 10px 40px -10px rgba(0,0,0,0.15)", borderColor: "hsl(var(--primary) / 0.5)" }}
-                  >
-                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <h4 className="font-semibold text-foreground text-sm">{step.title}</h4>
-                      <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border", actorColors[step.actor])}>
-                        {actorIcons[step.actor]}
-                        {actorLabels[step.actor]}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mb-2">{step.description}</p>
-                    {step.deadline && (
-                      <div className="flex items-center gap-2 text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg mb-1.5">
-                        <Clock className="h-3 w-3" />
-                        <span>Süre: {step.deadline}</span>
-                      </div>
-                    )}
-                    {step.warning && (
-                      <div className="flex items-center gap-2 text-[11px] text-red-600 dark:text-red-400 bg-red-500/10 px-2.5 py-1 rounded-lg">
-                        <AlertTriangle className="h-3 w-3" />
-                        <span>{step.warning}</span>
-                      </div>
-                    )}
-                  </motion.div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+      {/* Phase 2: Dava İlanı */}
+      <PhaseSection
+        badge="Dava İlanı Süreci"
+        badgeIcon={FileText}
+        badgeColor="bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30"
+        title="Dava İlanı Oluşturun"
+        subtitle="İlan oluşturma, başvuru alma ve avukat seçimi adımları"
+        steps={caseListingSteps}
+        accentColor="bg-purple-500 text-purple-600 dark:text-purple-400 border-purple-500/40"
+        stepCount="4 adım"
+      />
 
-      {/* Mobile Carousel */}
-      <div
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        className="md:hidden relative w-full min-h-[260px] flex items-center overflow-hidden rounded-xl border border-border bg-gradient-to-br from-card via-card to-muted/30"
-      >
-        <div className="absolute -left-2 top-1/2 -translate-y-1/2 pointer-events-none select-none">
-          <AnimatePresence mode="wait">
-            <motion.span
-              key={activeIndex}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 0.05, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              className="text-[80px] font-bold text-foreground leading-none"
-            >
-              {String(activeIndex + 1).padStart(2, "0")}
-            </motion.span>
-          </AnimatePresence>
-        </div>
-
-        <div className="relative w-full p-3 pl-10">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${activeIndex}-${activeTab}`}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.3 }}
-            >
-              <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border mb-1.5", actorColors[current.actor])}>
-                {actorIcons[current.actor]}
-                {actorLabels[current.actor]}
-              </span>
-              <h4 className="text-sm font-bold text-foreground mb-1.5">{current.title}</h4>
-              <p className="text-[11px] text-muted-foreground leading-relaxed max-w-md mb-2">{current.description}</p>
-              {(current.deadline || current.warning) && (
-                <div className="flex flex-wrap gap-1 mb-3">
-                  {current.deadline && (
-                    <div className="flex items-center gap-1 text-[9px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded">
-                      <Clock className="h-2.5 w-2.5" />
-                      <span>{current.deadline}</span>
-                    </div>
-                  )}
-                  {current.warning && (
-                    <div className="flex items-center gap-1 text-[9px] text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 px-1.5 py-0.5 rounded">
-                      <AlertTriangle className="h-2.5 w-2.5" />
-                      <span>{current.warning}</span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <div className="h-px w-3 bg-primary" />
-              <p className="text-[10px] text-foreground font-semibold">{current.stepNumber}/{activeSteps.length}</p>
-            </div>
-            <div className="flex items-center gap-1">
-              <button onClick={() => navigateWithCooldown("prev")} disabled={isCooldown} className="w-7 h-7 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30">
-                <ChevronLeft className="w-3.5 h-3.5 text-foreground" />
-              </button>
-              <button onClick={() => navigateWithCooldown("next")} disabled={isCooldown} className="w-7 h-7 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30">
-                <ChevronRight className="w-3.5 h-3.5 text-foreground" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-0.5">
-          {activeSteps.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => { if (!isCooldown) { setIsCooldown(true); setActiveIndex(idx); setTimeout(() => setIsCooldown(false), COOLDOWN_MS); } }}
-              className={cn("h-1 rounded-full transition-all duration-300", idx === activeIndex ? "w-4 bg-primary" : "w-1 bg-border")}
-            />
-          ))}
-        </div>
-      </div>
+      {/* Phase 3: Dava Alım Süreci */}
+      <PhaseSection
+        badge="Dava Alım & Hizmet Süreci"
+        badgeIcon={Gavel}
+        badgeColor="bg-primary/10 text-primary border-primary/30"
+        title="Dava Hizmeti Baştan Sona"
+        subtitle="Kapora ödemesinden hizmet tamamlamaya kadar tüm süreç"
+        steps={caseAcceptanceSteps}
+        accentColor="bg-primary text-primary border-primary/40"
+        stepCount="10 adım"
+      />
 
       {/* Cancellation & Penalties */}
       <motion.div
@@ -868,14 +896,21 @@ const ServiceWorkflowSection: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.5, delay: 0.3 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
       >
-        <div className="text-center mb-3 sm:mb-4">
-          <h4 className="text-sm sm:text-base font-semibold text-foreground flex items-center justify-center gap-1.5">
+        <div className="text-center mb-4">
+          <motion.h4
+            className="text-sm sm:text-base font-semibold text-foreground flex items-center justify-center gap-1.5"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+          >
             <AlertTriangle className="h-4 w-4 text-amber-500" />
             İptal Koşulları ve Cezalar
-          </h4>
+          </motion.h4>
+          <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">Her iki tarafın hakları ve sorumlulukları</p>
         </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             {
@@ -899,12 +934,12 @@ const ServiceWorkflowSection: React.FC = () => {
           ].map((section, si) => (
             <motion.div
               key={si}
-              className="rounded-xl border border-border bg-card p-4"
+              className="rounded-xl border border-border bg-card/80 backdrop-blur-sm p-4"
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 + si * 0.15 }}
-              whileHover={{ borderColor: "hsl(var(--primary) / 0.3)" }}
+              whileHover={{ borderColor: "hsl(var(--primary) / 0.3)", scale: 1.01 }}
             >
               <div className="flex items-center gap-2 mb-3">
                 <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg", section.color)}>
@@ -1209,7 +1244,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
         </div>
 
         {/* Detailed Workflow */}
-        <ServiceWorkflowSection />
+        <DetailedWorkflowSections />
 
         {/* Trust Section */}
         <TrustSection />
