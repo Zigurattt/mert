@@ -636,16 +636,13 @@ const PlatformShowcase = () => {
                 { icon: Scale, text: "AAÜT+ Fiyatlandırma", color: "text-amber-400" },
                 { icon: Eye, text: "7/24 Erişim", color: "text-violet-400" },
               ].map((item, i) => (
-                <motion.div
+                <div
                   key={i}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 + i * 0.08 }}
                   className="flex items-center gap-2 p-2 rounded-lg bg-card/40 border border-border/20"
                 >
                   <item.icon className={`w-3.5 h-3.5 ${item.color} shrink-0`} />
                   <span className="text-[10px] text-muted-foreground">{item.text}</span>
-                </motion.div>
+                </div>
               ))}
             </div>
             <Button
