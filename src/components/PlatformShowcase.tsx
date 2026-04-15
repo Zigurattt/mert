@@ -821,8 +821,8 @@ const PlatformShowcase = () => {
                 >
                   <div className="flex items-start gap-3 sm:gap-4">
                     <motion.div
-                      animate={{ rotate: isExpanded ? 360 : 0, scale: isExpanded ? 1.1 : 1 }}
-                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] as const }}
+                      animate={{ rotate: isExpanded && !isMobile ? 360 : 0, scale: isExpanded ? 1.1 : 1 }}
+                      transition={{ duration: isMobile ? 0.2 : 0.4, ease: [0.22, 1, 0.36, 1] as const }}
                       className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                         isExpanded ? "bg-primary/20" : "bg-primary/10 group-hover:bg-primary/20"
                       }`}
