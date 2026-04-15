@@ -29,6 +29,7 @@ interface BlogPostData {
   readTime: string;
   image: string;
   secondaryImage?: string;
+  images?: string[];
   content: string;
 }
 
@@ -778,10 +779,10 @@ const BlogPost = () => {
     );
   }
 
-  // Split content to inject mid-article image
+  // Split content to inject mid-article images
   const contentParts = post.content.split('<hr>');
-  const hasMultipleParts = contentParts.length > 1;
-  const secondaryImg = post.secondaryImage;
+  const postImages = post.images || (post.secondaryImage ? [post.secondaryImage] : []);
+  const hasImages = postImages.length > 0 && contentParts.length > 1;
 
   return (
     <div className="min-h-screen bg-background">
