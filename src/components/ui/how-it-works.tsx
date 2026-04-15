@@ -120,8 +120,8 @@ const SearchPreview: React.FC = () => (
       <span className="text-[9px] text-muted-foreground">Ceza Hukuku, İstanbul...</span>
     </div>
     {[
-      { name: "Av. Mehmet Y.", spec: "Ceza Hukuku", rating: "4.9" },
-      { name: "Av. Elif K.", spec: "Ceza Hukuku", rating: "4.8" },
+      { name: "Av. Mehmet Y.", spec: "Ceza Hukuku" },
+      { name: "Av. Elif K.", spec: "Ceza Hukuku" },
     ].map((lawyer, i) => (
       <motion.div
         key={i}
@@ -138,10 +138,7 @@ const SearchPreview: React.FC = () => (
           <div className="text-[8px] font-medium text-foreground">{lawyer.name}</div>
           <div className="text-[7px] text-muted-foreground">{lawyer.spec}</div>
         </div>
-        <div className="flex items-center gap-0.5">
-          <Star className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
-          <span className="text-[7px] font-medium text-foreground">{lawyer.rating}</span>
-        </div>
+        <BadgeCheck className="w-3 h-3 text-primary" />
       </motion.div>
     ))}
   </motion.div>
