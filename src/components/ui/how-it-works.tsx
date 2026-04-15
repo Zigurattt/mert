@@ -836,6 +836,14 @@ const HorizontalFunnel: React.FC<{ steps: PhaseStepData[]; activeStep: number; o
 const HorizontalTimeline: React.FC<{ steps: PhaseStepData[]; activeStep: number; onStepClick: (i: number) => void }> = ({ steps, activeStep, onStepClick }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Auto-scroll to active step
+  useEffect(() => {
+    if (!scrollRef.current) return;
+    const stepWidth = steps.length > 6 ? 140 : 180;
+    const scrollTarget = activeStep * stepWidth - scrollRef.current.clientWidth / 2 + stepWidth / 2;
+    scrollRef.current.scrollTo({ left: Math.max(0, scrollTarget), behavior: "smooth" });
+  }, [activeStep, steps.length]);
+
   const scroll = (dir: "left" | "right") => {
     scrollRef.current?.scrollBy({ left: dir === "left" ? -220 : 220, behavior: "smooth" });
   };
