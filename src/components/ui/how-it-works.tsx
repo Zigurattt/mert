@@ -1317,7 +1317,7 @@ const DetailedWorkflowSections: React.FC = () => {
       </div>
 
       {/* Phase Tabs */}
-      <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-3 mb-6 overflow-x-auto scrollbar-hide px-1 pb-1">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-3 mb-6 px-1">
         {phases.map((phase, i) => {
           const Icon = phase.badgeIcon;
           return (
@@ -1325,11 +1325,15 @@ const DetailedWorkflowSections: React.FC = () => {
               key={i}
               onClick={() => setActivePhase(i)}
               className={cn(
-                "flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all duration-300 flex-shrink-0",
+                "flex items-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all duration-300 w-full sm:w-auto justify-center sm:justify-start",
                 i === activePhase
                   ? "bg-primary/10 text-primary border-primary/40 shadow-md shadow-primary/10"
                   : "bg-card/60 text-muted-foreground border-border/40 hover:border-primary/30 hover:text-foreground"
               )}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1, type: "spring", stiffness: 200 }}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
             >
