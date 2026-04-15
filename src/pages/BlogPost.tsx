@@ -760,7 +760,7 @@ const BlogPost = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const post = blogPosts[id as string];
+  const post = blogPosts[id as string] || extraBlogPostDetails[id as string];
 
   if (!post) {
     return (
