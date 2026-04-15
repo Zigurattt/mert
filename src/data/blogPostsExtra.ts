@@ -42,6 +42,7 @@ export interface BlogPostDetail {
   readTime: string;
   image: string;
   secondaryImage?: string;
+  images?: string[];
   content: string;
 }
 
