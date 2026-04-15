@@ -50,15 +50,15 @@ const distributeLogos = (allLogos: Logo[], columnCount: number): Logo[][] => {
 
 const LogoColumn: React.FC<LogoColumnProps> = React.memo(
   ({ logos, index, currentTime }) => {
-    const cycleInterval = 2000
-    const columnDelay = index * 200
+    const cycleInterval = 3000
+    const columnDelay = index * 300
     const adjustedTime = (currentTime + columnDelay) % (cycleInterval * logos.length)
     const currentIndex = Math.floor(adjustedTime / cycleInterval)
     const CurrentLogo = useMemo(() => logos[currentIndex].img, [logos, currentIndex])
 
     return (
       <motion.div
-        className="relative h-14 w-24 overflow-hidden md:h-24 md:w-48"
+        className="relative h-14 w-24 overflow-hidden md:h-24 md:w-48 will-change-transform"
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
@@ -71,28 +71,21 @@ const LogoColumn: React.FC<LogoColumnProps> = React.memo(
           <motion.div
             key={`${logos[currentIndex].id}-${currentIndex}`}
             className="absolute inset-0 flex items-center justify-center"
-            initial={{ y: "10%", opacity: 0, filter: "blur(8px)" }}
+            initial={{ opacity: 0, scale: 0.9 }}
             animate={{
-              y: "0%",
               opacity: 1,
-              filter: "blur(0px)",
+              scale: 1,
               transition: {
-                type: "spring",
-                stiffness: 300,
-                damping: 20,
-                mass: 1,
-                bounce: 0.2,
-                duration: 0.5,
+                duration: 0.4,
+                ease: "easeOut",
               },
             }}
             exit={{
-              y: "-20%",
               opacity: 0,
-              filter: "blur(6px)",
+              scale: 0.9,
               transition: {
-                type: "tween",
-                ease: "easeIn",
                 duration: 0.3,
+                ease: "easeIn",
               },
             }}
           >
@@ -120,7 +113,7 @@ export function LogoCarousel({ columnCount = 2, logos }: LogoCarouselProps) {
   }, [])
 
   useEffect(() => {
-    const intervalId = setInterval(updateTime, 3000)
+    const intervalId = setInterval(updateTime, 100)
     return () => clearInterval(intervalId)
   }, [updateTime])
 
