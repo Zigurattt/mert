@@ -1,4 +1,5 @@
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView, AnimatePresence, type Transition } from "framer-motion";
+import { useMediaQuery } from "@/hooks/use-mobile";
 import { useRef, useState } from "react";
 import {
   Scale, Video, FileText, CreditCard, Search, Users,
