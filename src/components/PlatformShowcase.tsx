@@ -32,7 +32,7 @@ const scaleIn = {
 const MockDashboardCard = ({ title, value, trend, icon: Icon, color }: any) => (
   <motion.div
     whileHover={{ y: -4, scale: 1.02 }}
-    className="bg-card/80 backdrop-blur-sm border border-border/30 rounded-xl p-4 flex items-center gap-3"
+    className="bg-card/80  border border-border/30 rounded-xl p-4 flex items-center gap-3"
   >
     <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}>
       <Icon className="w-5 h-5 text-white" />
@@ -52,7 +52,7 @@ const MockDashboardCard = ({ title, value, trend, icon: Icon, color }: any) => (
 const MockCaseCard = ({ title, status, statusColor, amount, date }: any) => (
   <motion.div
     whileHover={{ x: 4 }}
-    className="bg-card/60 backdrop-blur-sm border border-border/20 rounded-lg p-3 flex items-center gap-3"
+    className="bg-card/60  border border-border/20 rounded-lg p-3 flex items-center gap-3"
   >
     <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
       <Gavel className="w-4 h-4 text-primary" />
@@ -740,7 +740,7 @@ const PlatformShowcase = () => {
           animate={isInView ? "visible" : "hidden"}
           className="flex justify-center mb-8 sm:mb-12"
         >
-          <div className="inline-flex bg-card/50 backdrop-blur-sm border border-border/30 rounded-2xl p-1 sm:p-1.5 gap-1">
+          <div className="inline-flex bg-card/50  border border-border/30 rounded-2xl p-1 sm:p-1.5 gap-1">
             <button
               onClick={() => handleTabChange("lawyer")}
               className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-300 flex items-center gap-1.5 sm:gap-2 ${
@@ -787,7 +787,7 @@ const PlatformShowcase = () => {
                   transition={{ delay: i * 0.1, duration: 0.5 }}
                   layout
                   onClick={() => toggleFeature(i)}
-                  className={`group bg-card/60 backdrop-blur-sm border rounded-xl sm:rounded-2xl p-3.5 sm:p-5 cursor-pointer transition-all duration-300 ${
+                  className={`group bg-card/60  border rounded-xl sm:rounded-2xl p-3.5 sm:p-5 cursor-pointer transition-all duration-300 ${
                     isExpanded
                       ? "border-primary/40 bg-card/80 shadow-lg shadow-primary/10"
                       : "border-border/20 hover:border-primary/30 hover:bg-card/80"
@@ -886,7 +886,7 @@ const PlatformShowcase = () => {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-card/40 backdrop-blur-md border border-border/20 rounded-3xl p-5 sm:p-6 h-full"
+              className="bg-card/40  border border-border/20 rounded-3xl p-5 sm:p-6 h-full"
             >
               {activeTab === "lawyer" ? (
                 <div className="space-y-5">
@@ -993,7 +993,7 @@ const PlatformShowcase = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="bg-card/40 backdrop-blur-sm border border-border/20 rounded-2xl p-4"
+              className="bg-card/40  border border-border/20 rounded-2xl p-4"
             >
               <div className="flex items-center gap-2 mb-3">
                 <Bell className="w-4 h-4 text-primary" />
@@ -1014,7 +1014,7 @@ const PlatformShowcase = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.5 }}
-              className="bg-card/40 backdrop-blur-sm border border-border/20 rounded-2xl p-4 space-y-3"
+              className="bg-card/40  border border-border/20 rounded-2xl p-4 space-y-3"
             >
               <p className="text-xs font-medium text-foreground mb-2">Neden Avukatımdan?</p>
               {[

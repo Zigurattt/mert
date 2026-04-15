@@ -110,7 +110,7 @@ const HorizontalArrow: React.FC<{ delay?: number }> = ({ delay = 0 }) => (
 
 const SearchPreview: React.FC = () => (
   <motion.div
-    className="rounded-lg border border-border/50 bg-card/80 p-2.5 space-y-1.5 backdrop-blur-sm"
+    className="rounded-lg border border-border/50 bg-card/80 p-2.5 space-y-1.5 "
     initial={{ opacity: 0, y: 10 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
@@ -149,7 +149,7 @@ const CalendarPreview: React.FC = () => {
   const hours = ["09:00", "10:30", "14:00", "15:30"];
   return (
     <motion.div
-      className="rounded-lg border border-border/50 bg-card/80 p-2.5 backdrop-blur-sm"
+      className="rounded-lg border border-border/50 bg-card/80 p-2.5 "
       initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -193,7 +193,7 @@ const CalendarPreview: React.FC = () => {
 
 const EscrowPreview: React.FC = () => (
   <motion.div
-    className="rounded-lg border border-border/50 bg-card/80 p-2.5 backdrop-blur-sm"
+    className="rounded-lg border border-border/50 bg-card/80 p-2.5 "
     initial={{ opacity: 0, y: 10 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
@@ -245,7 +245,7 @@ const EscrowPreview: React.FC = () => (
 
 const CaseListingPreview: React.FC = () => (
   <motion.div
-    className="rounded-lg border border-border/50 bg-card/80 p-2.5 backdrop-blur-sm"
+    className="rounded-lg border border-border/50 bg-card/80 p-2.5 "
     initial={{ opacity: 0, y: 10 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
@@ -276,7 +276,7 @@ const CaseListingPreview: React.FC = () => (
 
 const OffersPreview: React.FC = () => (
   <motion.div
-    className="rounded-lg border border-border/50 bg-card/80 p-2.5 backdrop-blur-sm"
+    className="rounded-lg border border-border/50 bg-card/80 p-2.5 "
     initial={{ opacity: 0, y: 10 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
@@ -314,7 +314,7 @@ const OffersPreview: React.FC = () => (
 
 const CollaborationPreview: React.FC = () => (
   <motion.div
-    className="rounded-lg border border-border/50 bg-card/80 p-2.5 backdrop-blur-sm"
+    className="rounded-lg border border-border/50 bg-card/80 p-2.5 "
     initial={{ opacity: 0, y: 10 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
@@ -393,7 +393,7 @@ const InteractiveStep: React.FC<InteractiveStepProps> = ({
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: index * 0.15, type: "spring", stiffness: 100 }}
     >
-      <div className="relative rounded-2xl border border-border/60 bg-card/70 backdrop-blur-sm overflow-hidden transition-all duration-500 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5">
+      <div className="relative rounded-2xl border border-border/60 bg-card/70  overflow-hidden transition-all duration-500 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5">
         {/* Gradient accent top */}
         <motion.div
           className={cn("h-1 w-full", color)}
@@ -499,7 +499,7 @@ const SystemFlowDiagram: React.FC = () => {
       {nodes.map((node, i) => (
         <React.Fragment key={i}>
           <motion.div
-            className={cn("flex flex-col items-center gap-1.5 p-3 rounded-xl border backdrop-blur-sm", node.color)}
+            className={cn("flex flex-col items-center gap-1.5 p-3 rounded-xl border ", node.color)}
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: i * 0.15, type: "spring", stiffness: 150 }}
@@ -556,7 +556,7 @@ const StatsBar: React.FC = () => {
       {stats.map((stat, i) => (
         <motion.div
           key={i}
-          className="text-center p-3 rounded-xl bg-card/50 border border-border/40 backdrop-blur-sm"
+          className="text-center p-3 rounded-xl bg-card/50 border border-border/40 "
           initial={{ opacity: 0, scale: 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
@@ -700,7 +700,7 @@ const StepDetailPanel: React.FC<{ step: PhaseStepData; stepIndex: number }> = ({
     <AnimatePresence mode="wait">
       <motion.div
         key={stepIndex}
-        className="rounded-xl border border-border/60 bg-card/80 backdrop-blur-sm p-4 sm:p-5 mt-4"
+        className="rounded-xl border border-border/60 bg-card/80  p-4 sm:p-5 mt-4"
         initial={{ opacity: 0, y: 15, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -10, scale: 0.97 }}
@@ -854,13 +854,13 @@ const HorizontalTimeline: React.FC<{ steps: PhaseStepData[]; activeStep: number;
       {/* Scroll buttons */}
       <button
         onClick={() => scroll("left")}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-card/90 border border-border/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all shadow-md backdrop-blur-sm"
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-card/90 border border-border/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all shadow-md "
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
       <button
         onClick={() => scroll("right")}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-card/90 border border-border/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all shadow-md backdrop-blur-sm"
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-card/90 border border-border/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all shadow-md "
       >
         <ChevronRight className="w-4 h-4" />
       </button>
@@ -892,7 +892,7 @@ const MobileStepCard: React.FC<{ step: PhaseStepData; stepIndex: number; total: 
 
   return (
     <motion.div
-      className="w-full rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm overflow-hidden"
+      className="w-full rounded-2xl border border-border/60 bg-card/80  overflow-hidden"
       initial={{ opacity: 0, scale: 0.92, rotateY: -8 }}
       animate={{ opacity: 1, scale: 1, rotateY: 0 }}
       exit={{ opacity: 0, scale: 0.92, rotateY: 8 }}
@@ -1401,7 +1401,7 @@ const DetailedWorkflowSections: React.FC = () => {
           ].map((section, si) => (
             <motion.div
               key={si}
-              className="rounded-xl border border-border bg-card/80 backdrop-blur-sm p-4"
+              className="rounded-xl border border-border bg-card/80  p-4"
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -1453,7 +1453,7 @@ const TrustSection: React.FC = () => {
       viewport={{ once: true }}
       transition={{ duration: 0.6 }}
     >
-      <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-5 sm:p-8 relative overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card/50  p-5 sm:p-8 relative overflow-hidden">
         {/* Animated background gradient */}
         <motion.div
           className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5"
@@ -1547,7 +1547,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
   return (
     <section
       id="how-it-works"
-      className={cn("w-full bg-background/50 backdrop-blur-sm py-12 sm:py-16 md:py-24", className)}
+      className={cn("w-full bg-background/50  py-12 sm:py-16 md:py-24", className)}
       {...props}
     >
       <div className="container mx-auto px-3 sm:px-4">
