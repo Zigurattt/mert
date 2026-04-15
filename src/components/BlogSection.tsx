@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Clock, User, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, Clock, User, Sparkles, TrendingUp, Radio, Newspaper } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { motion, type Easing } from "framer-motion";
