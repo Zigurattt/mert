@@ -18,6 +18,7 @@ import aiLegalTechImage from "@/assets/ai-legal-tech-blog.jpg";
 import cyberLawImage from "@/assets/cyber-law-blog.jpg";
 import mediationImage from "@/assets/mediation-blog.jpg";
 import digitalContractImage from "@/assets/digital-contract-blog.jpg";
+import { extraBlogListItems } from "@/data/blogPostsExtra";
 
 const blogPosts = [
   {
@@ -124,9 +125,15 @@ const blogPosts = [
   },
 ];
 
+const allBlogPosts = [...blogPosts, ...extraBlogListItems];
+
 const categories = [
   "Tümü", "Hukuk Teknolojisi", "Aile Hukuku", "İş Hukuku", "Gayrimenkul Hukuku",
-  "Şirketler Hukuku", "Bilişim Hukuku", "Miras Hukuku", "Arabuluculuk", "Sözleşme Hukuku"
+  "Şirketler Hukuku", "Bilişim Hukuku", "Miras Hukuku", "Arabuluculuk", "Sözleşme Hukuku",
+  "Tüketici Hukuku", "Ceza Hukuku", "Vergi Hukuku", "İdare Hukuku", "Fikri Mülkiyet",
+  "Çevre Hukuku", "Sağlık Hukuku", "Spor Hukuku", "Deniz Hukuku", "Uluslararası Hukuk",
+  "Anayasa Hukuku", "İcra İflas Hukuku", "Kira Hukuku", "Trafik Hukuku", "Ticaret Hukuku",
+  "E-Ticaret Hukuku", "Göç Hukuku", "Bankacılık Hukuku"
 ];
 
 const Blog = () => {
@@ -134,8 +141,8 @@ const Blog = () => {
   const [activeCategory, setActiveCategory] = useState("Tümü");
 
   const filteredPosts = activeCategory === "Tümü"
-    ? blogPosts
-    : blogPosts.filter(p => p.category === activeCategory);
+    ? allBlogPosts
+    : allBlogPosts.filter(p => p.category === activeCategory);
 
   const featuredPosts = filteredPosts.filter(p => p.featured);
   const regularPosts = filteredPosts.filter(p => !p.featured);
