@@ -29,6 +29,7 @@ interface BlogPostData {
   readTime: string;
   image: string;
   secondaryImage?: string;
+  images?: string[];
   content: string;
 }
 
@@ -778,10 +779,10 @@ const BlogPost = () => {
     );
   }
 
-  // Split content to inject mid-article image
+  // Split content to inject mid-article images
   const contentParts = post.content.split('<hr>');
-  const hasMultipleParts = contentParts.length > 1;
-  const secondaryImg = post.secondaryImage;
+  const postImages = post.images || (post.secondaryImage ? [post.secondaryImage] : []);
+  const hasImages = postImages.length > 0 && contentParts.length > 1;
 
   return (
     <div className="min-h-screen bg-background">
@@ -865,61 +866,48 @@ const BlogPost = () => {
             </div>
           </motion.div>
 
-          {/* Article Body */}
-          {hasMultipleParts && secondaryImg ? (
+          {/* Article Body - Multi-image support */}
+          {hasImages ? (
             <>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.5 }}
-                className="blog-article prose prose-lg max-w-none
-                  prose-headings:text-foreground prose-headings:font-bold
-                  prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-5 prose-h2:border-b prose-h2:border-border/30 prose-h2:pb-3
-                  prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
-                  prose-h4:text-lg prose-h4:mt-6 prose-h4:mb-2
-                  prose-p:text-muted-foreground prose-p:leading-[1.85] prose-p:mb-5 prose-p:text-[1.05rem]
-                  prose-li:text-muted-foreground prose-li:leading-[1.75]
-                  prose-strong:text-foreground prose-strong:font-semibold
-                  prose-ul:my-5 prose-ol:my-5
-                  prose-li:my-1.5
-                  prose-blockquote:not-italic"
-                dangerouslySetInnerHTML={{ __html: contentParts[0] }}
-              />
-
-              {/* Mid-article image break */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.98 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="my-10 rounded-2xl overflow-hidden relative"
-              >
-                <img
-                  src={secondaryImg}
-                  alt="İlgili görsel"
-                  className="w-full h-[300px] md:h-[360px] object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="blog-article prose prose-lg max-w-none
-                  prose-headings:text-foreground prose-headings:font-bold
-                  prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-5 prose-h2:border-b prose-h2:border-border/30 prose-h2:pb-3
-                  prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
-                  prose-h4:text-lg prose-h4:mt-6 prose-h4:mb-2
-                  prose-p:text-muted-foreground prose-p:leading-[1.85] prose-p:mb-5 prose-p:text-[1.05rem]
-                  prose-li:text-muted-foreground prose-li:leading-[1.75]
-                  prose-strong:text-foreground prose-strong:font-semibold
-                  prose-ul:my-5 prose-ol:my-5
-                  prose-li:my-1.5
-                  prose-blockquote:not-italic"
-                dangerouslySetInnerHTML={{ __html: contentParts.slice(1).join('<hr>') }}
-              />
+              {contentParts.map((part, idx) => (
+                <div key={idx}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: idx === 0 ? 0.4 : 0, duration: 0.5 }}
+                    className="blog-article prose prose-lg max-w-none
+                      prose-headings:text-foreground prose-headings:font-bold
+                      prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-5 prose-h2:border-b prose-h2:border-border/30 prose-h2:pb-3
+                      prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
+                      prose-h4:text-lg prose-h4:mt-6 prose-h4:mb-2
+                      prose-p:text-muted-foreground prose-p:leading-[1.85] prose-p:mb-5 prose-p:text-[1.05rem]
+                      prose-li:text-muted-foreground prose-li:leading-[1.75]
+                      prose-strong:text-foreground prose-strong:font-semibold
+                      prose-ul:my-5 prose-ol:my-5
+                      prose-li:my-1.5
+                      prose-blockquote:not-italic"
+                    dangerouslySetInnerHTML={{ __html: part }}
+                  />
+                  {idx < contentParts.length - 1 && postImages[idx] && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.5 }}
+                      className="my-10 rounded-2xl overflow-hidden relative"
+                    >
+                      <img
+                        src={postImages[idx]}
+                        alt="İlgili görsel"
+                        loading="lazy"
+                        className="w-full h-[300px] md:h-[360px] object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+                    </motion.div>
+                  )}
+                </div>
+              ))}
             </>
           ) : (
             <motion.div
