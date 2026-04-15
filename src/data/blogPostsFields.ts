@@ -39,39 +39,75 @@ import aviationLawImage from "@/assets/aviation-law-blog.jpg";
 import customsLawImage from "@/assets/customs-law-blog.jpg";
 import patentTrademarkImage from "@/assets/patent-trademark-blog.jpg";
 
+// Unique per-post images
+import custodyLawImage from "@/assets/blog/custody-law.jpg";
+import alimonyLawImage from "@/assets/blog/alimony-law.jpg";
+import propertyDivisionImage from "@/assets/blog/property-division.jpg";
+import criminalDefenseImage from "@/assets/blog/criminal-defense.jpg";
+import fraudCrimeImage from "@/assets/blog/fraud-crime.jpg";
+import drugLawImage from "@/assets/blog/drug-law.jpg";
+import selfDefenseImage from "@/assets/blog/self-defense.jpg";
+import severancePayImage from "@/assets/blog/severance-pay.jpg";
+import reinstatementImage from "@/assets/blog/reinstatement.jpg";
+import overtimeWorkImage from "@/assets/blog/overtime-work.jpg";
+import inheritanceRejectImage from "@/assets/blog/inheritance-reject.jpg";
+import willTestamentImage from "@/assets/blog/will-testament.jpg";
+import hiddenAssetsImage from "@/assets/blog/hidden-assets.jpg";
+import landTitleImage from "@/assets/blog/land-title.jpg";
+import urbanRenewalImage from "@/assets/blog/urban-renewal.jpg";
+import taxDisputeImage from "@/assets/blog/tax-dispute.jpg";
+import vatRefundImage from "@/assets/blog/vat-refund.jpg";
+import garnishmentImage from "@/assets/blog/garnishment.jpg";
+import dataComplianceImage from "@/assets/blog/data-compliance.jpg";
+import aiRegulationImage from "@/assets/blog/ai-regulation.jpg";
+import carAccidentImage from "@/assets/blog/car-accident.jpg";
+import medicalMalpracticeImage from "@/assets/blog/medical-malpractice.jpg";
+import environmentalImpactImage from "@/assets/blog/environmental-impact.jpg";
+import constitutionalCourtImage from "@/assets/blog/constitutional-court.jpg";
+import renewableEnergyImage from "@/assets/blog/renewable-energy.jpg";
+import sportsContractImage from "@/assets/blog/sports-contract.jpg";
+import maritimeShippingImage from "@/assets/blog/maritime-shipping.jpg";
+import flightRightsImage from "@/assets/blog/flight-rights.jpg";
+import trademarkRegisterImage from "@/assets/blog/trademark-register.jpg";
+import cryptoLawImage from "@/assets/blog/crypto-law.jpg";
+import consumerRightsImage from "@/assets/blog/consumer-rights.jpg";
+import adminDisciplineImage from "@/assets/blog/admin-discipline.jpg";
+import customsInspectionImage from "@/assets/blog/customs-inspection.jpg";
+import freeSpeechImage from "@/assets/blog/free-speech.jpg";
+
 import type { BlogListItem, BlogPostDetail } from "./blogPostsExtra";
 
 // ===================== LIST ITEMS =====================
 export const fieldBlogListItems: BlogListItem[] = [
   // ===== AİLE HUKUKU =====
   { id: 101, title: "Anlaşmalı Boşanma Süreci: Şartlar, Protokol ve Mahkeme Aşaması", excerpt: "Anlaşmalı boşanmada protokol hazırlama, nafaka belirleme, velayet düzenlemesi ve mahkeme süreci hakkında bilmeniz gereken her şey.", category: "Aile Hukuku", author: "Av. Selin Yıldız", date: "12 Nisan 2026", readTime: "10 dk", image: familyLawImage, featured: true },
-  { id: 102, title: "Velayet Davası: Çocuğun Üstün Yararı İlkesi", excerpt: "Boşanma sonrası velayet hakkı, çocukla kişisel ilişki kurulması, velayetin değiştirilmesi ve uluslararası velayet uyuşmazlıkları.", category: "Aile Hukuku", author: "Av. Ayşe Kara", date: "8 Nisan 2026", readTime: "9 dk", image: familyLawImage },
-  { id: 103, title: "Nafaka Türleri ve 2026 Güncel Hesaplama Yöntemleri", excerpt: "Tedbir nafakası, iştirak nafakası, yoksulluk nafakası arasındaki farklar, artırım davaları ve nafaka hesaplama kriterleri.", category: "Aile Hukuku", author: "Av. Mehmet Kaya", date: "4 Nisan 2026", readTime: "8 dk", image: familyLawImage },
-  { id: 104, title: "Mal Rejimi Tasfiyesi: Edinilmiş Mallara Katılma", excerpt: "Evlilik süresince edinilen malların paylaşımı, katkı payı alacağı, değer artış payı ve mal kaçırma durumunda başvuru yolları.", category: "Aile Hukuku", author: "Av. Fatma Öz", date: "1 Nisan 2026", readTime: "11 dk", image: familyLawImage },
+  { id: 102, title: "Velayet Davası: Çocuğun Üstün Yararı İlkesi", excerpt: "Boşanma sonrası velayet hakkı, çocukla kişisel ilişki kurulması, velayetin değiştirilmesi ve uluslararası velayet uyuşmazlıkları.", category: "Aile Hukuku", author: "Av. Ayşe Kara", date: "8 Nisan 2026", readTime: "9 dk", image: custodyLawImage },
+  { id: 103, title: "Nafaka Türleri ve 2026 Güncel Hesaplama Yöntemleri", excerpt: "Tedbir nafakası, iştirak nafakası, yoksulluk nafakası arasındaki farklar, artırım davaları ve nafaka hesaplama kriterleri.", category: "Aile Hukuku", author: "Av. Mehmet Kaya", date: "4 Nisan 2026", readTime: "8 dk", image: alimonyLawImage },
+  { id: 104, title: "Mal Rejimi Tasfiyesi: Edinilmiş Mallara Katılma", excerpt: "Evlilik süresince edinilen malların paylaşımı, katkı payı alacağı, değer artış payı ve mal kaçırma durumunda başvuru yolları.", category: "Aile Hukuku", author: "Av. Fatma Öz", date: "1 Nisan 2026", readTime: "11 dk", image: propertyDivisionImage },
 
   // ===== CEZA HUKUKU =====
   { id: 105, title: "Tutuklama Kararına İtiraz: Hukuki Süreç ve Stratejiler", excerpt: "Tutuklamanın şartları, itiraz dilekçesi hazırlama, tahliye talepleri ve Anayasa Mahkemesi bireysel başvurusu.", category: "Ceza Hukuku", author: "Av. Burak Özkan", date: "10 Nisan 2026", readTime: "12 dk", image: criminalLawImage, featured: true },
-  { id: 106, title: "Dolandırıcılık Suçu: Unsurları, Cezası ve Savunma Yolları", excerpt: "Nitelikli dolandırıcılık, internet dolandırıcılığı, banka dolandırıcılığı ve etkin pişmanlık hükümleri.", category: "Ceza Hukuku", author: "Av. Mustafa Eren", date: "6 Nisan 2026", readTime: "10 dk", image: criminalLawImage },
-  { id: 107, title: "Uyuşturucu Suçlarında Ceza İndirimi ve Tedavi Seçenekleri", excerpt: "Uyuşturucu kullanma, bulundurma ve ticareti arasındaki farklar, denetimli serbestlik ve rehabilitasyon programları.", category: "Ceza Hukuku", author: "Av. Ali Yılmaz", date: "2 Nisan 2026", readTime: "11 dk", image: criminalLawImage },
-  { id: 108, title: "Meşru Müdafaa: Sınırları, İspatı ve Yargıtay Kararları", excerpt: "Meşru savunma hakkının kapsamı, orantılılık ilkesi, sınırın aşılması ve güncel Yargıtay içtihatları.", category: "Ceza Hukuku", author: "Av. Zeynep Acar", date: "28 Mart 2026", readTime: "9 dk", image: criminalLawImage },
+  { id: 106, title: "Dolandırıcılık Suçu: Unsurları, Cezası ve Savunma Yolları", excerpt: "Nitelikli dolandırıcılık, internet dolandırıcılığı, banka dolandırıcılığı ve etkin pişmanlık hükümleri.", category: "Ceza Hukuku", author: "Av. Mustafa Eren", date: "6 Nisan 2026", readTime: "10 dk", image: fraudCrimeImage },
+  { id: 107, title: "Uyuşturucu Suçlarında Ceza İndirimi ve Tedavi Seçenekleri", excerpt: "Uyuşturucu kullanma, bulundurma ve ticareti arasındaki farklar, denetimli serbestlik ve rehabilitasyon programları.", category: "Ceza Hukuku", author: "Av. Ali Yılmaz", date: "2 Nisan 2026", readTime: "11 dk", image: drugLawImage },
+  { id: 108, title: "Meşru Müdafaa: Sınırları, İspatı ve Yargıtay Kararları", excerpt: "Meşru savunma hakkının kapsamı, orantılılık ilkesi, sınırın aşılması ve güncel Yargıtay içtihatları.", category: "Ceza Hukuku", author: "Av. Zeynep Acar", date: "28 Mart 2026", readTime: "9 dk", image: selfDefenseImage },
 
   // ===== İŞ HUKUKU =====
   { id: 109, title: "İşçi Kıdem Tazminatı Hesaplama: 2026 Güncel Tavan ve Kriterler", excerpt: "Kıdem tazminatı hak kazanma şartları, brüt-net hesaplama, tavan tutarı ve işverenin ödeme yükümlülüğü.", category: "İş Hukuku", author: "Av. Selin Yıldız", date: "11 Nisan 2026", readTime: "8 dk", image: laborLawImage, featured: true },
-  { id: 110, title: "İşe İade Davası: Süreç, Süreler ve Tazminat Hakları", excerpt: "Feshin geçersizliği, işe iade dava süreci, boşta geçen süre ücreti ve işe başlatmama tazminatı.", category: "İş Hukuku", author: "Av. Hasan Kır", date: "7 Nisan 2026", readTime: "10 dk", image: laborLawImage },
+  { id: 110, title: "İşe İade Davası: Süreç, Süreler ve Tazminat Hakları", excerpt: "Feshin geçersizliği, işe iade dava süreci, boşta geçen süre ücreti ve işe başlatmama tazminatı.", category: "İş Hukuku", author: "Av. Hasan Kır", date: "7 Nisan 2026", readTime: "10 dk", image: reinstatementImage },
   { id: 111, title: "İş Kazası Tazminatı: İşverenin Sorumluluğu ve Hesaplama", excerpt: "İş kazası tanımı, kusur oranı, maddi-manevi tazminat hesaplama yöntemleri ve SGK rücu davaları.", category: "İş Hukuku", author: "Av. Derya Aksoy", date: "3 Nisan 2026", readTime: "11 dk", image: mobbingImage },
-  { id: 112, title: "Fazla Mesai Ücreti: İspat Yolları ve Zamanaşımı Süreleri", excerpt: "Fazla mesai tanımı, ücret hesaplama, ispat yükü, banka kayıtları ve HGS/GPS delilleri.", category: "İş Hukuku", author: "Av. Canan Bulut", date: "30 Mart 2026", readTime: "9 dk", image: laborLawImage },
+  { id: 112, title: "Fazla Mesai Ücreti: İspat Yolları ve Zamanaşımı Süreleri", excerpt: "Fazla mesai tanımı, ücret hesaplama, ispat yükü, banka kayıtları ve HGS/GPS delilleri.", category: "İş Hukuku", author: "Av. Canan Bulut", date: "30 Mart 2026", readTime: "9 dk", image: overtimeWorkImage },
 
   // ===== MİRAS HUKUKU =====
   { id: 113, title: "Mirasın Reddi: Süre, Prosedür ve Hukuki Sonuçları", excerpt: "Mirasın gerçek reddi ve hükmi reddi, 3 aylık süre, borçlu miras bırakanın mirasçılarının hakları.", category: "Miras Hukuku", author: "Av. Mehmet Yılmaz", date: "10 Nisan 2026", readTime: "9 dk", image: inheritanceLawImage },
-  { id: 114, title: "Vasiyetname Nasıl Hazırlanır: Resmi, El Yazılı ve Sözlü Vasiyetname", excerpt: "Vasiyetname türleri, geçerlilik şartları, saklı pay kuralları ve vasiyetnamenin iptali davası.", category: "Miras Hukuku", author: "Av. Ayşe Demir", date: "6 Nisan 2026", readTime: "10 dk", image: inheritanceLawImage },
-  { id: 115, title: "Mirastan Mal Kaçırma: Muris Muvazaası Davası", excerpt: "Miras bırakanın sağlığında yaptığı devir işlemlerinin iptali, ispat yöntemleri ve Yargıtay kriterleri.", category: "Miras Hukuku", author: "Av. Fatma Öz", date: "2 Nisan 2026", readTime: "11 dk", image: inheritanceLawImage },
+  { id: 114, title: "Vasiyetname Nasıl Hazırlanır: Resmi, El Yazılı ve Sözlü Vasiyetname", excerpt: "Vasiyetname türleri, geçerlilik şartları, saklı pay kuralları ve vasiyetnamenin iptali davası.", category: "Miras Hukuku", author: "Av. Ayşe Demir", date: "6 Nisan 2026", readTime: "10 dk", image: willTestamentImage },
+  { id: 115, title: "Mirastan Mal Kaçırma: Muris Muvazaası Davası", excerpt: "Miras bırakanın sağlığında yaptığı devir işlemlerinin iptali, ispat yöntemleri ve Yargıtay kriterleri.", category: "Miras Hukuku", author: "Av. Fatma Öz", date: "2 Nisan 2026", readTime: "11 dk", image: hiddenAssetsImage },
   { id: 116, title: "Tenkis Davası: Saklı Payın Korunması ve Hesaplama", excerpt: "Saklı pay oranları, tenkis hesabı, tasarrufların iptali ve miras paylaşımında denkleştirme.", category: "Miras Hukuku", author: "Av. Ali Yılmaz", date: "28 Mart 2026", readTime: "8 dk", image: inheritanceLawImage },
 
   // ===== GAYRİMENKUL HUKUKU =====
   { id: 117, title: "Tapu İptali ve Tescil Davası: Hangi Durumlarda Açılır?", excerpt: "Hukuka aykırı tescil, sahte vekaletname, ehliyetsizlik ve zamanaşımı konuları.", category: "Gayrimenkul Hukuku", author: "Av. Mehmet Kaya", date: "11 Nisan 2026", readTime: "10 dk", image: realEstateLawImage, featured: true },
   { id: 118, title: "Kat Karşılığı İnşaat Sözleşmesi: Haklar ve Riskler", excerpt: "Arsa sahibi ve müteahhit hakları, teslim süreleri, gecikme tazminatı ve sözleşmeden dönme.", category: "Gayrimenkul Hukuku", author: "Av. Emre Koç", date: "7 Nisan 2026", readTime: "9 dk", image: constructionLawImage },
-  { id: 119, title: "Kamulaştırma Davası: Bedel Tespiti ve İtiraz Süreci", excerpt: "Kamulaştırma kararına itiraz, bedel artırım davası, acele kamulaştırma ve uzlaşma süreci.", category: "Gayrimenkul Hukuku", author: "Av. Mustafa Eren", date: "3 Nisan 2026", readTime: "11 dk", image: realEstateLawImage },
-  { id: 120, title: "Kentsel Dönüşüm Hukuku: Riskli Yapı Tespiti ve Haklar", excerpt: "6306 sayılı Kanun kapsamında riskli yapı tespiti, yıkım süreci, kira yardımı ve hak sahipliği.", category: "Gayrimenkul Hukuku", author: "Av. Derya Aksoy", date: "30 Mart 2026", readTime: "10 dk", image: constructionLawImage },
+  { id: 119, title: "Kamulaştırma Davası: Bedel Tespiti ve İtiraz Süreci", excerpt: "Kamulaştırma kararına itiraz, bedel artırım davası, acele kamulaştırma ve uzlaşma süreci.", category: "Gayrimenkul Hukuku", author: "Av. Mustafa Eren", date: "3 Nisan 2026", readTime: "11 dk", image: landTitleImage },
+  { id: 120, title: "Kentsel Dönüşüm Hukuku: Riskli Yapı Tespiti ve Haklar", excerpt: "6306 sayılı Kanun kapsamında riskli yapı tespiti, yıkım süreci, kira yardımı ve hak sahipliği.", category: "Gayrimenkul Hukuku", author: "Av. Derya Aksoy", date: "30 Mart 2026", readTime: "10 dk", image: urbanRenewalImage },
 
   // ===== TİCARET HUKUKU =====
   { id: 121, title: "Limited Şirket Kuruluşu: 2026 Adım Adım Rehber", excerpt: "Şirket türü seçimi, ana sözleşme hazırlama, sermaye gereklilikleri ve ticaret sicili işlemleri.", category: "Ticaret Hukuku", author: "Av. Canan Bulut", date: "12 Nisan 2026", readTime: "9 dk", image: corporateLawImage },
@@ -534,28 +570,28 @@ const bulkPosts: [number, string, string, string, string, string[]][] = [
 
 const imageMap: Record<string, string> = {
   "Ticaret Hukuku": corporateLawImage,
-  "Vergi Hukuku": taxLawImage,
-  "İcra İflas Hukuku": bankruptcyLawImage,
-  "Bilişim Hukuku": dataProtectionLawImage,
-  "Sigorta Hukuku": insuranceLawImage,
-  "Sağlık Hukuku": healthLawImage,
-  "Çevre Hukuku": environmentLawImage,
-  "Anayasa Hukuku": constitutionalLawImage,
-  "İnsan Hakları": constitutionalLawImage,
+  "Vergi Hukuku": taxDisputeImage,
+  "İcra İflas Hukuku": garnishmentImage,
+  "Bilişim Hukuku": dataComplianceImage,
+  "Sigorta Hukuku": carAccidentImage,
+  "Sağlık Hukuku": medicalMalpracticeImage,
+  "Çevre Hukuku": environmentalImpactImage,
+  "Anayasa Hukuku": constitutionalCourtImage,
+  "İnsan Hakları": freeSpeechImage,
   "İnşaat Hukuku": constructionLawImage,
-  "Enerji Hukuku": energyLawImage,
-  "Spor Hukuku": sportsLawImage,
-  "Denizcilik Hukuku": maritimeLawImage,
-  "Havacılık Hukuku": aviationLawImage,
-  "Marka Hukuku": patentTrademarkImage,
+  "Enerji Hukuku": renewableEnergyImage,
+  "Spor Hukuku": sportsContractImage,
+  "Denizcilik Hukuku": maritimeShippingImage,
+  "Havacılık Hukuku": flightRightsImage,
+  "Marka Hukuku": trademarkRegisterImage,
   "Patent Hukuku": ipLawImage,
   "Telif Hukuku": ipLawImage,
   "Rekabet Hukuku": competitionLawImage,
-  "Finans Hukuku": financeLawImage,
+  "Finans Hukuku": cryptoLawImage,
   "Bankacılık Hukuku": bankingLawImage,
-  "Gümrük Hukuku": customsLawImage,
-  "İdare Hukuku": adminLawImage,
-  "Tüketici Hukuku": consumerLawImage,
+  "Gümrük Hukuku": customsInspectionImage,
+  "İdare Hukuku": adminDisciplineImage,
+  "Tüketici Hukuku": consumerRightsImage,
   "Medeni Hukuk": familyLawImage,
   "Göç Hukuku": refugeeLawImage,
   "Gayrimenkul Hukuku": realEstateLawImage,
