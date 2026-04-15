@@ -603,7 +603,7 @@ const HorizontalStepCard: React.FC<{
   return (
     <motion.div
       className="relative flex flex-col items-center flex-shrink-0"
-      style={{ width: "180px" }}
+      style={{ width: total > 6 ? "140px" : "180px" }}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -646,8 +646,8 @@ const HorizontalStepCard: React.FC<{
       {/* Connecting line */}
       {index < total - 1 && (
         <motion.div
-          className="absolute top-5 left-[calc(50%+24px)] h-px bg-gradient-to-r from-primary/40 to-border/30"
-          style={{ width: "calc(180px - 48px)" }}
+          className="absolute top-5 left-[calc(50%+22px)] h-px bg-gradient-to-r from-primary/40 to-border/30"
+          style={{ width: total > 6 ? "calc(140px - 44px)" : "calc(180px - 48px)" }}
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           viewport={{ once: true }}
@@ -836,6 +836,14 @@ const HorizontalFunnel: React.FC<{ steps: PhaseStepData[]; activeStep: number; o
 const HorizontalTimeline: React.FC<{ steps: PhaseStepData[]; activeStep: number; onStepClick: (i: number) => void }> = ({ steps, activeStep, onStepClick }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Auto-scroll to active step
+  useEffect(() => {
+    if (!scrollRef.current) return;
+    const stepWidth = steps.length > 6 ? 140 : 180;
+    const scrollTarget = activeStep * stepWidth - scrollRef.current.clientWidth / 2 + stepWidth / 2;
+    scrollRef.current.scrollTo({ left: Math.max(0, scrollTarget), behavior: "smooth" });
+  }, [activeStep, steps.length]);
+
   const scroll = (dir: "left" | "right") => {
     scrollRef.current?.scrollBy({ left: dir === "left" ? -220 : 220, behavior: "smooth" });
   };
@@ -888,14 +896,35 @@ const WorkflowPhaseTab: React.FC<{
   const [activeStep, setActiveStep] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true });
+  const lastInteractionRef = useRef<number>(0);
+  const [paused, setPaused] = useState(false);
 
-  // Auto-advance
+  // Manual click handler - pause auto-advance, resume after 7s inactivity
+  const handleStepClick = (i: number) => {
+    setActiveStep(i);
+    setPaused(true);
+    lastInteractionRef.current = Date.now();
+  };
+
+  // Resume auto-advance after 7s of inactivity
   useEffect(() => {
+    if (!paused) return;
+    const check = setInterval(() => {
+      if (Date.now() - lastInteractionRef.current >= 7000) {
+        setPaused(false);
+      }
+    }, 1000);
+    return () => clearInterval(check);
+  }, [paused]);
+
+  // Auto-advance only when not paused
+  useEffect(() => {
+    if (paused) return;
     const timer = setInterval(() => {
       setActiveStep(prev => (prev + 1) % steps.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [steps.length]);
+  }, [steps.length, paused]);
 
   return (
     <motion.div
@@ -942,9 +971,9 @@ const WorkflowPhaseTab: React.FC<{
 
       {/* Visualization */}
       {viewMode === "funnel" ? (
-        <HorizontalFunnel steps={steps} activeStep={activeStep} onStepClick={setActiveStep} />
+        <HorizontalFunnel steps={steps} activeStep={activeStep} onStepClick={handleStepClick} />
       ) : (
-        <HorizontalTimeline steps={steps} activeStep={activeStep} onStepClick={setActiveStep} />
+        <HorizontalTimeline steps={steps} activeStep={activeStep} onStepClick={handleStepClick} />
       )}
 
       {/* Step detail */}
@@ -957,7 +986,7 @@ const WorkflowPhaseTab: React.FC<{
         {steps.map((_, i) => (
           <motion.button
             key={i}
-            onClick={() => setActiveStep(i)}
+            onClick={() => handleStepClick(i)}
             className={cn(
               "rounded-full transition-all duration-300",
               i === activeStep ? "w-6 h-2 bg-primary" : "w-2 h-2 bg-border hover:bg-primary/40"
