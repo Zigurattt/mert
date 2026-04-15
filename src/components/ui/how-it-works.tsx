@@ -120,8 +120,8 @@ const SearchPreview: React.FC = () => (
       <span className="text-[9px] text-muted-foreground">Ceza Hukuku, İstanbul...</span>
     </div>
     {[
-      { name: "Av. Mehmet Y.", spec: "Ceza Hukuku", rating: "4.9" },
-      { name: "Av. Elif K.", spec: "Ceza Hukuku", rating: "4.8" },
+      { name: "Av. Mehmet Y.", spec: "Ceza Hukuku" },
+      { name: "Av. Elif K.", spec: "Ceza Hukuku" },
     ].map((lawyer, i) => (
       <motion.div
         key={i}
