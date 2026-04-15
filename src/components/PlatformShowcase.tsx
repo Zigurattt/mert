@@ -1,5 +1,6 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Scale, Video, FileText, CreditCard, Search, Users,
   MessageSquare, ShieldCheck, BarChart3, Gavel, Bell,
