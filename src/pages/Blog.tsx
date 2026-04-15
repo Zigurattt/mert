@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles } from "lucide-react";
+import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles, Scale, Briefcase, Home, Shield, Gavel, Heart, Car, CreditCard, Building2, Users, Globe, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { BeamsBackground } from "@/components/ui/beams-background";
@@ -129,14 +129,46 @@ const blogPosts = [
 const allBlogPosts = [...blogPosts, ...extraBlogListItems, ...fieldBlogListItems];
 
 const categories = [
-  "Tümü", "Hukuk Teknolojisi", "Aile Hukuku", "İş Hukuku", "Gayrimenkul Hukuku",
-  "Şirketler Hukuku", "Bilişim Hukuku", "Miras Hukuku", "Arabuluculuk", "Sözleşme Hukuku",
-  "Tüketici Hukuku", "Ceza Hukuku", "Vergi Hukuku", "İdare Hukuku", "Fikri Mülkiyet",
-  "Çevre Hukuku", "Sağlık Hukuku", "Spor Hukuku", "Deniz Hukuku", "Uluslararası Hukuk",
-  "Anayasa Hukuku", "İcra İflas Hukuku", "Kira Hukuku", "Trafik Hukuku", "Ticaret Hukuku",
-  "E-Ticaret Hukuku", "Göç Hukuku", "Bankacılık Hukuku", "Sigorta Hukuku", "İnşaat Hukuku",
-  "Enerji Hukuku", "Havacılık Hukuku", "Denizcilik Hukuku", "Marka Hukuku", "Patent Hukuku",
-  "Telif Hukuku", "Rekabet Hukuku", "Finans Hukuku", "İnsan Hakları", "Gümrük Hukuku"
+  { label: "Tümü", icon: Sparkles },
+  { label: "Aile Hukuku", icon: Heart },
+  { label: "Ceza Hukuku", icon: Gavel },
+  { label: "İş Hukuku", icon: Briefcase },
+  { label: "Gayrimenkul Hukuku", icon: Home },
+  { label: "Bilişim Hukuku", icon: Shield },
+  { label: "İcra İflas Hukuku", icon: CreditCard },
+  { label: "Trafik Hukuku", icon: Car },
+  { label: "Miras Hukuku", icon: Scale },
+  { label: "Ticaret Hukuku", icon: Building2 },
+  { label: "Sigorta Hukuku", icon: Shield },
+  { label: "Tüketici Hukuku", icon: Users },
+  { label: "Vergi Hukuku", icon: Landmark },
+  { label: "Hukuk Teknolojisi", icon: Sparkles },
+  { label: "Şirketler Hukuku", icon: Building2 },
+  { label: "Arabuluculuk", icon: Users },
+  { label: "Sözleşme Hukuku", icon: Scale },
+  { label: "İdare Hukuku", icon: Landmark },
+  { label: "Fikri Mülkiyet", icon: Shield },
+  { label: "Çevre Hukuku", icon: Globe },
+  { label: "Sağlık Hukuku", icon: Heart },
+  { label: "Spor Hukuku", icon: Users },
+  { label: "Deniz Hukuku", icon: Globe },
+  { label: "Uluslararası Hukuk", icon: Globe },
+  { label: "Anayasa Hukuku", icon: Landmark },
+  { label: "Kira Hukuku", icon: Home },
+  { label: "E-Ticaret Hukuku", icon: CreditCard },
+  { label: "Göç Hukuku", icon: Globe },
+  { label: "Bankacılık Hukuku", icon: CreditCard },
+  { label: "İnşaat Hukuku", icon: Building2 },
+  { label: "Enerji Hukuku", icon: Sparkles },
+  { label: "Havacılık Hukuku", icon: Globe },
+  { label: "Denizcilik Hukuku", icon: Globe },
+  { label: "Marka Hukuku", icon: Shield },
+  { label: "Patent Hukuku", icon: Shield },
+  { label: "Telif Hukuku", icon: Scale },
+  { label: "Rekabet Hukuku", icon: Gavel },
+  { label: "Finans Hukuku", icon: CreditCard },
+  { label: "İnsan Hakları", icon: Users },
+  { label: "Gümrük Hukuku", icon: Landmark },
 ];
 
 const Blog = () => {
@@ -198,30 +230,44 @@ const Blog = () => {
       </BeamsBackground>
 
       {/* Categories */}
-      <section className="py-8 px-4 border-b border-border/50">
-        <div className="container mx-auto">
+      <section className="py-10 px-4 border-b border-border/50 bg-gradient-to-b from-background to-muted/20">
+        <div className="container mx-auto max-w-5xl">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="flex flex-wrap justify-center gap-2"
+            className="flex flex-wrap justify-center gap-2.5"
           >
-            {categories.map((cat, i) => (
-              <motion.button
-                key={cat}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.04 }}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-                  activeCategory === cat
-                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                }`}
-              >
-                {cat}
-              </motion.button>
-            ))}
+            {categories.map((cat, i) => {
+              const Icon = cat.icon;
+              const isActive = activeCategory === cat.label;
+              return (
+                <motion.button
+                  key={cat.label}
+                  initial={{ opacity: 0, y: 15, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: i * 0.025, type: "spring", stiffness: 300, damping: 20 }}
+                  whileHover={{ scale: 1.07, y: -2 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setActiveCategory(cat.label)}
+                  className={`group relative inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
+                    isActive
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30 ring-2 ring-primary/20"
+                      : "bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground border border-border/60 hover:border-primary/30 hover:shadow-md"
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 transition-transform duration-300 ${isActive ? "animate-[scale-in_0.3s_ease-out]" : "group-hover:scale-110"}`} />
+                  <span>{cat.label}</span>
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeCategoryIndicator"
+                      className="absolute inset-0 rounded-xl bg-primary -z-10"
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                </motion.button>
+              );
+            })}
           </motion.div>
         </div>
       </section>
