@@ -233,20 +233,19 @@ const Blog = () => {
               {featuredPosts.map((post, idx) => (
                 <motion.article
                   key={post.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.15, type: "spring", stiffness: 120 }}
-                  whileHover={{ y: -6, scale: 1.01 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ delay: idx * 0.1, duration: 0.4 }}
                   onClick={() => navigate(`/blog/${post.id}`)}
-                  className="group cursor-pointer relative overflow-hidden rounded-2xl border border-border bg-card shadow-lg hover:shadow-2xl transition-shadow duration-500"
+                  className="group cursor-pointer relative overflow-hidden rounded-2xl border border-border bg-card shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
                 >
                   <div className="relative h-64 overflow-hidden">
                     <img
                       src={post.image}
                       alt={post.title}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
                     <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground border-0">
@@ -304,20 +303,19 @@ const Blog = () => {
               {(regularPosts.length > 0 ? regularPosts : filteredPosts).map((post, idx) => (
                 <motion.article
                   key={post.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-50px" }}
-                  transition={{ delay: idx * 0.08, type: "spring", stiffness: 150 }}
-                  whileHover={{ y: -8 }}
+                  transition={{ delay: idx * 0.05, duration: 0.35 }}
                   onClick={() => navigate(`/blog/${post.id}`)}
-                  className="group cursor-pointer rounded-2xl border border-border bg-card overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500"
+                  className="group cursor-pointer rounded-2xl border border-border bg-card overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                 >
                   <div className="relative h-48 overflow-hidden">
                     <img
                       src={post.image}
                       alt={post.title}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   </div>
