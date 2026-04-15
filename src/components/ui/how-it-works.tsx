@@ -138,10 +138,7 @@ const SearchPreview: React.FC = () => (
           <div className="text-[8px] font-medium text-foreground">{lawyer.name}</div>
           <div className="text-[7px] text-muted-foreground">{lawyer.spec}</div>
         </div>
-        <div className="flex items-center gap-0.5">
-          <Star className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
-          <span className="text-[7px] font-medium text-foreground">{lawyer.rating}</span>
-        </div>
+        <BadgeCheck className="w-3 h-3 text-primary" />
       </motion.div>
     ))}
   </motion.div>
