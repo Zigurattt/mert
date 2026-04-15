@@ -44,14 +44,13 @@ const Home = () => {
           <CaseListingHero />
         </section>
 
-        {/* Urgent/VIP Consultation CTA */}
-        <UrgentConsultationCTA />
-
-
         {/* Platform Showcase */}
         <section className="relative">
           <PlatformShowcase />
         </section>
+
+        {/* Urgent/VIP Consultation CTA */}
+        <UrgentConsultationCTA />
 
         {/* How It Works Section */}
         <section className="relative">
