@@ -1,215 +1,378 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, User, ArrowRight } from "lucide-react";
+import { Calendar, User, ArrowRight, Clock, BookOpen, TrendingUp, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import AnimatedList from "@/components/ui/animated-list";
+import { BeamsBackground } from "@/components/ui/beams-background";
+
 import familyLawImage from "@/assets/family-law-blog.jpg";
 import laborLawImage from "@/assets/labor-law-blog.jpg";
 import realEstateLawImage from "@/assets/real-estate-law-blog.jpg";
 import corporateLawImage from "@/assets/corporate-law-blog.jpg";
 import dataProtectionLawImage from "@/assets/data-protection-law-blog.jpg";
 import inheritanceLawImage from "@/assets/inheritance-law-blog.jpg";
+import aiLegalTechImage from "@/assets/ai-legal-tech-blog.jpg";
+import cyberLawImage from "@/assets/cyber-law-blog.jpg";
+import mediationImage from "@/assets/mediation-blog.jpg";
+import digitalContractImage from "@/assets/digital-contract-blog.jpg";
+
+const blogPosts = [
+  {
+    id: 7,
+    title: "2026'da Yapay Zeka Hukuk Sektörünü Nasıl Dönüştürüyor?",
+    excerpt: "Yapay zeka destekli sözleşme analizi, dava tahmini ve hukuki araştırma araçlarının avukatlık mesleğine etkisini ve gelecekte bizi nelerin beklediğini inceliyoruz.",
+    category: "Hukuk Teknolojisi",
+    author: "Av. Mehmet Yılmaz",
+    date: "10 Nisan 2026",
+    readTime: "12 dk",
+    image: aiLegalTechImage,
+    featured: true,
+  },
+  {
+    id: 8,
+    title: "Siber Suçlarda Hukuki Süreç ve Mağdur Hakları",
+    excerpt: "Siber dolandırıcılık, kimlik hırsızlığı ve veri ihlali durumlarında başvurulacak hukuki yollar ve dijital delil toplama süreçleri hakkında kapsamlı rehber.",
+    category: "Bilişim Hukuku",
+    author: "Av. Zeynep Acar",
+    date: "5 Nisan 2026",
+    readTime: "9 dk",
+    image: cyberLawImage,
+    featured: true,
+  },
+  {
+    id: 9,
+    title: "Arabuluculuk ile Uyuşmazlık Çözümü: Avantajları ve Süreci",
+    excerpt: "Mahkemeye gitmeden uyuşmazlıkları çözmenin en etkili yolu olan arabuluculuk sürecinin aşamaları, maliyetleri ve başarı oranları.",
+    category: "Arabuluculuk",
+    author: "Av. Hasan Kır",
+    date: "1 Nisan 2026",
+    readTime: "7 dk",
+    image: mediationImage,
+  },
+  {
+    id: 10,
+    title: "Dijital Sözleşmelerin Hukuki Geçerliliği",
+    excerpt: "E-imza ile imzalanan sözleşmelerin yasal durumu, elektronik ticaret sözleşmelerinde dikkat edilmesi gerekenler ve ispat yükü konuları.",
+    category: "Sözleşme Hukuku",
+    author: "Av. Ali Yılmaz",
+    date: "28 Mart 2026",
+    readTime: "8 dk",
+    image: digitalContractImage,
+  },
+  {
+    id: 1,
+    title: "Boşanma Davalarında Dikkat Edilmesi Gereken 10 Nokta",
+    excerpt: "Boşanma süreci hem duygusal hem de hukuki açıdan zorlu bir süreçtir. Çocuk velayeti, mal paylaşımı ve nafaka gibi kritik konularda dikkat edilmesi gereken önemli noktalar.",
+    category: "Aile Hukuku",
+    author: "Av. Ayşe Demir",
+    date: "15 Mart 2026",
+    readTime: "8 dk",
+    image: familyLawImage,
+  },
+  {
+    id: 2,
+    title: "İş Kazalarında Tazminat Hakları ve Başvuru Süreci",
+    excerpt: "İş kazası geçiren çalışanların hangi haklara sahip olduğu ve tazminat başvuru sürecinin nasıl işlediği hakkında bilmeniz gereken her şey.",
+    category: "İş Hukuku",
+    author: "Av. Mehmet Kaya",
+    date: "12 Mart 2026",
+    readTime: "6 dk",
+    image: laborLawImage,
+  },
+  {
+    id: 3,
+    title: "Gayrimenkul Alım Satımında Hukuki Riskler",
+    excerpt: "Ev alırken karşılaşabileceğiniz hukuki sorunlar ve bunlardan nasıl korunabileceğiniz konusunda uzman tavsiyeleri.",
+    category: "Gayrimenkul Hukuku",
+    author: "Av. Fatma Öz",
+    date: "10 Mart 2026",
+    readTime: "7 dk",
+    image: realEstateLawImage,
+  },
+  {
+    id: 4,
+    title: "Şirket Kurarken Bilinmesi Gereken Hukuki Düzenlemeler",
+    excerpt: "Yeni bir şirket kurmak isteyenler için güncel mevzuat ve dikkat edilmesi gereken hukuki noktalar.",
+    category: "Şirketler Hukuku",
+    author: "Av. Ali Yılmaz",
+    date: "8 Mart 2026",
+    readTime: "9 dk",
+    image: corporateLawImage,
+  },
+  {
+    id: 5,
+    title: "Dijital Platformlarda Kişisel Verilerin Korunması",
+    excerpt: "KVKK kapsamında dijital platformlarda kişisel verilerinizi nasıl koruyabileceğiniz ve haklarınız nelerdir?",
+    category: "Bilişim Hukuku",
+    author: "Av. Zeynep Acar",
+    date: "5 Mart 2026",
+    readTime: "5 dk",
+    image: dataProtectionLawImage,
+  },
+  {
+    id: 6,
+    title: "Miras Hukuku: Vasiyet ve Mirasbırakma Rehberi",
+    excerpt: "Miras işlemlerinde dikkat edilmesi gereken noktalar ve vasiyet düzenleme süreci hakkında kapsamlı rehber.",
+    category: "Miras Hukuku",
+    author: "Av. Hasan Kır",
+    date: "3 Mart 2026",
+    readTime: "10 dk",
+    image: inheritanceLawImage,
+  },
+];
+
+const categories = [
+  "Tümü", "Hukuk Teknolojisi", "Aile Hukuku", "İş Hukuku", "Gayrimenkul Hukuku",
+  "Şirketler Hukuku", "Bilişim Hukuku", "Miras Hukuku", "Arabuluculuk", "Sözleşme Hukuku"
+];
 
 const Blog = () => {
   const navigate = useNavigate();
-  const blogPosts = [
-    {
-      id: 1,
-      title: "Boşanma Davalarında Dikkat Edilmesi Gereken 10 Nokta",
-      excerpt: "Boşanma süreci hem duygusal hem de hukuki açıdan zorlu bir süreçtir. Çocuk velayeti, mal paylaşımı ve nafaka gibi kritik konularda dikkat edilmesi gereken önemli noktaları uzman avukatlarımızdan derledik.",
-      category: "Aile Hukuku",
-      author: "Av. Ayşe Demir",
-      date: "15 Ocak 2024",
-      readTime: "8 dk okuma",
-      image: familyLawImage,
-      content: "Boşanma sürecinde en kritik konular arasında çocuk velayeti, mal paylaşımı, nafaka ve süreç yönetimi yer alır. Bu rehberde tüm detayları bulabilirsiniz."
-    },
-    {
-      id: 2,
-      title: "İş Kazalarında Tazminat Hakları ve Başvuru Süreci",
-      excerpt: "İş kazası geçiren çalışanların hangi haklara sahip olduğu ve tazminat başvuru sürecinin nasıl işlediği hakkında bilmeniz gereken her şey. SGK, işveren sorumluluğu ve yasal süreçler.",
-      category: "İş Hukuku",
-      author: "Av. Mehmet Kaya",
-      date: "12 Ocak 2024",
-      readTime: "6 dk okuma",
-      image: laborLawImage,
-      content: "İş kazalarında çalışan hakları, SGK süreçleri, işveren sorumluluğu ve tazminat hesaplama yöntemleri detaylı olarak açıklanmaktadır."
-    },
-    {
-      id: 3,
-      title: "Gayrimenkul Alım Satımında Hukuki Riskler",
-      excerpt: "Ev alırken karşılaşabileceğiniz hukuki sorunlar ve bunlardan nasıl korunabileceğiniz konusunda uzman tavsiyeleri. Tapu işlemleri, ipotekler ve yasal yükümlülükler.",
-      category: "Gayrimenkul Hukuku",
-      author: "Av. Fatma Öz",
-      date: "10 Ocak 2024",
-      readTime: "7 dk okuma",
-      image: realEstateLawImage,
-      content: "Gayrimenkul alım satımında dikkat edilmesi gereken tapu sorguları, ipotekler, imar durumu ve yasal yükümlülükler."
-    },
-    {
-      id: 4,
-      title: "Şirket Kurarken Bilinmesi Gereken Hukuki Düzenlemeler",
-      excerpt: "Yeni bir şirket kurmak isteyenler için güncel mevzuat ve dikkat edilmesi gereken hukuki noktalar. Limited şirket, anonim şirket ve vergi yükümlülükleri.",
-      category: "Şirketler Hukuku",
-      author: "Av. Ali Yılmaz",
-      date: "8 Ocak 2024",
-      readTime: "9 dk okuma",
-      image: corporateLawImage,
-      content: "Şirket kuruluş süreçleri, gerekli belgeler, sermaye gereksinimleri ve yasal yükümlülükler hakkında kapsamlı rehber."
-    },
-    {
-      id: 5,
-      title: "Dijital Platformlarda Kişisel Verilerin Korunması",
-      excerpt: "KVKK kapsamında dijital platformlarda kişisel verilerinizi nasıl koruyabileceğiniz ve haklarınız nelerdir? Veri işleme, rıza ve silme hakları.",
-      category: "Bilişim Hukuku",
-      author: "Av. Zeynep Acar",
-      date: "5 Ocak 2024",
-      readTime: "5 dk okuma",
-      image: dataProtectionLawImage,
-      content: "KVKK kapsamında kişisel veri hakları, rıza mekanizmaları, veri silme ve düzeltme süreçleri detaylı olarak açıklanmaktadır."
-    },
-    {
-      id: 6,
-      title: "Miras Hukuku: Vasiyet ve Mirasbırakma Rehberi",
-      excerpt: "Miras işlemlerinde dikkat edilmesi gereken noktalar ve vasiyet düzenleme süreci hakkında kapsamlı rehber. Saklı pay, mirasçılık ve yasal süreçler.",
-      category: "Miras Hukuku",
-      author: "Av. Hasan Kır",
-      date: "3 Ocak 2024",
-      readTime: "10 dk okuma",
-      image: inheritanceLawImage,
-      content: "Miras hukuku temel kavramları, vasiyet düzenleme, saklı pay hesaplama ve miras dağılım süreçleri."
-    }
-  ];
+  const [activeCategory, setActiveCategory] = useState("Tümü");
 
-  const categories = [
-    "Tümü", "Aile Hukuku", "İş Hukuku", "Gayrimenkul Hukuku", 
-    "Şirketler Hukuku", "Bilişim Hukuku", "Miras Hukuku", "Ceza Hukuku"
-  ];
+  const filteredPosts = activeCategory === "Tümü"
+    ? blogPosts
+    : blogPosts.filter(p => p.category === activeCategory);
+
+  const featuredPosts = filteredPosts.filter(p => p.featured);
+  const regularPosts = filteredPosts.filter(p => !p.featured);
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
-      {/* Hero Section */}
-      <section className="py-20 px-4">
-        <div className="container mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-            Hukuk Blog
-          </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Hukuki konularda güncel bilgiler, uzman görüşleri ve pratik rehberler. 
-            Avukatlarımızdan güncel hukuki gelişmeleri takip edin.
-          </p>
+
+      {/* Hero with BeamsBackground */}
+      <BeamsBackground intensity="subtle" className="min-h-[340px]">
+        <div className="flex flex-col items-center justify-center min-h-[340px] px-4 py-20">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, type: "spring" }}
+            className="text-center"
+          >
+            <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-6">
+              <BookOpen className="w-4 h-4 text-primary" />
+              <span className="text-sm font-medium text-primary">Hukuk Blogu</span>
+            </div>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
+              Hukuki <span className="text-primary">Makaleler</span> & Rehberler
+            </h1>
+            <p className="text-lg text-white/70 max-w-2xl mx-auto">
+              Uzman avukatlarımızdan güncel hukuki gelişmeler, pratik rehberler ve derinlemesine analizler.
+            </p>
+          </motion.div>
+
+          {/* Stats row */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+            className="flex items-center gap-6 sm:gap-10 mt-8"
+          >
+            {[
+              { icon: BookOpen, label: "Makale", value: "50+" },
+              { icon: User, label: "Uzman Yazar", value: "12" },
+              { icon: TrendingUp, label: "Aylık Okuyucu", value: "10K+" },
+            ].map((s, i) => (
+              <div key={i} className="flex items-center gap-2 text-white/60">
+                <s.icon className="w-4 h-4 text-primary" />
+                <span className="text-lg font-bold text-white">{s.value}</span>
+                <span className="text-sm hidden sm:inline">{s.label}</span>
+              </div>
+            ))}
+          </motion.div>
         </div>
-      </section>
+      </BeamsBackground>
 
       {/* Categories */}
-      <section className="py-8 px-4">
+      <section className="py-8 px-4 border-b border-border/50">
         <div className="container mx-auto">
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {categories.map((category) => (
-              <Button
-                key={category}
-                variant={category === "Tümü" ? "default" : "outline"}
-                size="sm"
-                className="rounded-full"
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-wrap justify-center gap-2"
+          >
+            {categories.map((cat, i) => (
+              <motion.button
+                key={cat}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: i * 0.04 }}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                  activeCategory === cat
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                }`}
               >
-                {category}
-              </Button>
+                {cat}
+              </motion.button>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Blog Posts Grid */}
-      <section className="py-8 px-4">
-        <div className="container mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <AnimatedList 
-              customItems={blogPosts.map((post, index) => (
-                <Card 
-                  key={post.id} 
-                  className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 animate-fade-in w-full"
-                  style={{ animationDelay: `${index * 100}ms` }}
+      {/* Featured Posts */}
+      {featuredPosts.length > 0 && (
+        <section className="py-12 px-4">
+          <div className="container mx-auto">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="flex items-center gap-2 mb-8"
+            >
+              <Sparkles className="w-5 h-5 text-primary" />
+              <h2 className="text-2xl font-bold text-foreground">Öne Çıkan Yazılar</h2>
+            </motion.div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {featuredPosts.map((post, idx) => (
+                <motion.article
+                  key={post.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.15, type: "spring", stiffness: 120 }}
+                  whileHover={{ y: -6, scale: 1.01 }}
+                  onClick={() => navigate(`/blog/${post.id}`)}
+                  className="group cursor-pointer relative overflow-hidden rounded-2xl border border-border bg-card shadow-lg hover:shadow-2xl transition-shadow duration-500"
                 >
-                  <div className="aspect-video bg-muted rounded-t-lg overflow-hidden">
-                    <img 
-                      src={post.image} 
+                  <div className="relative h-64 overflow-hidden">
+                    <img
+                      src={post.image}
                       alt={post.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
-                  </div>
-                  
-                  <CardHeader>
-                    <div className="flex items-center justify-between mb-2">
-                      <Badge variant="secondary" className="text-xs">
-                        {post.category}
-                      </Badge>
+                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
+                    <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground border-0">
+                      {post.category}
+                    </Badge>
+                    <div className="absolute top-4 right-4 flex items-center gap-1 bg-background/80 backdrop-blur-sm rounded-full px-3 py-1">
+                      <Clock className="w-3.5 h-3.5 text-muted-foreground" />
                       <span className="text-xs text-muted-foreground">{post.readTime}</span>
                     </div>
-                    <CardTitle className="line-clamp-2 group-hover:text-primary transition-colors">
+                  </div>
+                  <div className="p-6">
+                    <h3 className="text-xl font-bold text-card-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">
                       {post.title}
-                    </CardTitle>
-                  </CardHeader>
-                  
-                  <CardContent className="space-y-4">
-                    <CardDescription className="line-clamp-3">
-                      {post.excerpt}
-                    </CardDescription>
-                    
-                    <div className="flex items-center justify-between text-sm text-muted-foreground">
-                      <div className="flex items-center space-x-2">
+                    </h3>
+                    <p className="text-muted-foreground text-sm line-clamp-2 mb-4">{post.excerpt}</p>
+                    <div className="flex items-center justify-between text-sm">
+                      <div className="flex items-center gap-2 text-muted-foreground">
                         <User className="w-4 h-4" />
                         <span>{post.author}</span>
                       </div>
-                      <div className="flex items-center space-x-2">
-                      <Calendar className="w-4 h-4" />
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Calendar className="w-4 h-4" />
                         <span>{post.date}</span>
                       </div>
                     </div>
-                    
-                    <Button 
-                      variant="ghost" 
-                      className="w-full justify-between group-hover:bg-primary/5"
-                      onClick={() => navigate(`/blog/${post.id}`)}
-                    >
-                      Devamını Oku
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
-                  </CardContent>
-                </Card>
+                  </div>
+                </motion.article>
               ))}
-              className="w-full col-span-full"
-              showGradients={false}
-              enableArrowNavigation={false}
-              displayScrollbar={false}
-            />
+            </div>
           </div>
+        </section>
+      )}
+
+      {/* All Posts Grid */}
+      <section className="py-12 px-4">
+        <div className="container mx-auto">
+          <motion.h2
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="text-2xl font-bold text-foreground mb-8"
+          >
+            {activeCategory === "Tümü" ? "Tüm Yazılar" : activeCategory}
+          </motion.h2>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeCategory}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {(regularPosts.length > 0 ? regularPosts : filteredPosts).map((post, idx) => (
+                <motion.article
+                  key={post.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ delay: idx * 0.08, type: "spring", stiffness: 150 }}
+                  whileHover={{ y: -8 }}
+                  onClick={() => navigate(`/blog/${post.id}`)}
+                  className="group cursor-pointer rounded-2xl border border-border bg-card overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500"
+                >
+                  <div className="relative h-48 overflow-hidden">
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  </div>
+                  <div className="p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Badge variant="secondary" className="text-xs rounded-full">{post.category}</Badge>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {post.readTime}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition-colors duration-300">
+                      {post.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{post.excerpt}</p>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-3 border-t border-border/50">
+                      <span className="flex items-center gap-1"><User className="w-3.5 h-3.5" /> {post.author}</span>
+                      <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {post.date}</span>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 
-      {/* Newsletter Section */}
-      <section className="py-16 px-4 bg-muted/30">
+      {/* Newsletter */}
+      <section className="py-16 px-4">
         <div className="container mx-auto">
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-foreground mb-4">
-              Hukuki Güncellemeler
-            </h2>
-            <p className="text-muted-foreground mb-8">
-              Hukuki gelişmeler ve blog yazılarımızdan haberdar olmak için e-posta listemize katılın.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-              <input
-                type="email"
-                placeholder="E-posta adresiniz"
-                className="flex-1 px-4 py-2 rounded-md border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-              <Button>Abone Ol</Button>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="relative max-w-3xl mx-auto text-center rounded-3xl border border-border bg-card/80 backdrop-blur-sm p-10 shadow-xl overflow-hidden"
+          >
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-primary/15 rounded-full blur-3xl" />
+            <div className="relative z-10">
+              <h2 className="text-3xl font-bold text-foreground mb-3">Hukuki Güncellemeler</h2>
+              <p className="text-muted-foreground mb-8">
+                Her hafta en güncel hukuki gelişmeler ve uzman analizleri e-posta kutunuzda.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                <input
+                  type="email"
+                  placeholder="E-posta adresiniz"
+                  className="flex-1 px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+                />
+                <Button className="rounded-xl px-6">
+                  Abone Ol
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
