@@ -293,56 +293,35 @@ const LawyerPaymentPlanPreview = () => {
   ];
   return (
     <div className="pt-3 space-y-2.5">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.85 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 200, damping: 18 }}
-        className="flex items-center justify-between p-2.5 rounded-xl bg-primary/10 border border-primary/20"
-      >
+      <div className="flex items-center justify-between p-2.5 rounded-xl bg-primary/10 border border-primary/20">
         <div className="flex items-center gap-2">
-          <motion.div animate={{ rotateY: [0, 360] }} transition={{ duration: 1.2, delay: 0.3 }}>
-            <Wallet className="w-4 h-4 text-primary" />
-          </motion.div>
+          <Wallet className="w-4 h-4 text-primary" />
           <div>
             <p className="text-[10px] font-semibold text-primary">Ödeme Planı Oluştur</p>
             <p className="text-[9px] text-muted-foreground">Toplam: ₺15.000 • 3 Taksit</p>
           </div>
         </div>
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.5, type: "spring", stiffness: 300 }}
-          className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-[9px] text-emerald-400 font-medium"
-        >
+        <div className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-[9px] text-emerald-400 font-medium">
           Aktif
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
       {installments.map((inst, i) => (
-        <motion.div
+        <div
           key={i}
-          initial={{ opacity: 0, x: -25, rotateZ: -2 }}
-          animate={{ opacity: 1, x: 0, rotateZ: 0 }}
-          transition={{ delay: 0.3 + i * 0.15, type: "spring", stiffness: 160, damping: 16 }}
-          whileHover={{ scale: 1.02, x: 4 }}
           className={`flex items-center gap-2.5 p-2 rounded-lg border ${
             inst.status === "Ödendi" ? "border-emerald-500/20 bg-emerald-500/5" :
             inst.status === "Bekliyor" ? "border-amber-500/20 bg-amber-500/5" :
             "border-border/20 bg-card/40"
           }`}
         >
-          <motion.div
-            initial={{ scale: 0, rotate: -90 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ delay: 0.4 + i * 0.15, type: "spring", stiffness: 250 }}
-            className={`w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold ${
-              inst.status === "Ödendi" ? "bg-emerald-500 text-white" :
-              inst.status === "Bekliyor" ? "bg-amber-500 text-white" :
-              "bg-muted text-muted-foreground"
-            }`}
-          >
+          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold ${
+            inst.status === "Ödendi" ? "bg-emerald-500 text-white" :
+            inst.status === "Bekliyor" ? "bg-amber-500 text-white" :
+            "bg-muted text-muted-foreground"
+          }`}>
             {inst.status === "Ödendi" ? <CheckCircle2 className="w-3 h-3" /> : inst.no}
-          </motion.div>
+          </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1">
               <span className="text-[10px] font-medium text-foreground">{inst.amount}</span>
@@ -355,28 +334,18 @@ const LawyerPaymentPlanPreview = () => {
               <span className="text-[9px] text-muted-foreground">{inst.method}</span>
             </div>
           </div>
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 + i * 0.15 }}
-            className={`text-[9px] font-medium ${
-              inst.status === "Ödendi" ? "text-emerald-400" :
-              inst.status === "Bekliyor" ? "text-amber-400" :
-              "text-muted-foreground"
-            }`}
-          >{inst.status}</motion.span>
-        </motion.div>
+          <span className={`text-[9px] font-medium ${
+            inst.status === "Ödendi" ? "text-emerald-400" :
+            inst.status === "Bekliyor" ? "text-amber-400" :
+            "text-muted-foreground"
+          }`}>{inst.status}</span>
+        </div>
       ))}
 
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8 }}
-        className="flex items-center gap-2 p-1.5 rounded-lg bg-card/30 border border-border/10"
-      >
+      <div className="flex items-center gap-2 p-1.5 rounded-lg bg-card/30 border border-border/10">
         <ArrowDownUp className="w-3 h-3 text-primary" />
         <span className="text-[9px] text-muted-foreground">Kredi Kartı veya EFT/Havale ile ödeme</span>
-      </motion.div>
+      </div>
     </div>
   );
 };
