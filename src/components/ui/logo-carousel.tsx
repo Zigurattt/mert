@@ -120,7 +120,7 @@ export function LogoCarousel({ columnCount = 2, logos }: LogoCarouselProps) {
   }, [])
 
   useEffect(() => {
-    const intervalId = setInterval(updateTime, 100)
+    const intervalId = setInterval(updateTime, 3000)
     return () => clearInterval(intervalId)
   }, [updateTime])
 

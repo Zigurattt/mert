@@ -169,9 +169,9 @@ export function MeshGradientBackground({ children, className = "" }: MeshGradien
       const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
       camera.position.z = 1;
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'low-power' });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
       
       // Handle WebGL context loss
       const canvas = renderer.domElement;
@@ -200,22 +200,26 @@ export function MeshGradientBackground({ children, className = "" }: MeshGradien
       const mesh = new THREE.Mesh(geometry, material);
       scene.add(mesh);
 
-      // Animation loop
+      // Animation loop – throttled to ~20 FPS to reduce GPU load
       const clock = new THREE.Clock();
+      let lastRender = 0;
+      const FRAME_INTERVAL = 50; // ms (~20 FPS)
 
-      const animate = () => {
+      const animate = (now: number) => {
         if (!renderer || webglError) return;
+        animationId = requestAnimationFrame(animate);
+        if (now - lastRender < FRAME_INTERVAL) return;
+        lastRender = now;
         try {
           uniforms.iTime.value = clock.getElapsedTime();
           renderer.render(scene, camera);
-          animationId = requestAnimationFrame(animate);
         } catch (error) {
           console.warn('WebGL render error:', error);
           setWebglError(true);
         }
       };
 
-      animate();
+      animationId = requestAnimationFrame(animate);
 
       // Handle resize
       const handleResize = () => {
