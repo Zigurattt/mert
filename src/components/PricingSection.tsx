@@ -11,7 +11,7 @@ const PricingSection = () => {
       yearlyPrice: "0",
       period: "ay",
       features: [
-        "Profil oluşturma ve yayınlama",
+        "Profil oluşturma",
         "Doğrulanmış avukat rozeti",
         "Maks. 3 aktif müvekkil dosyası",
         "500 MB şifreli dosya alanı",
