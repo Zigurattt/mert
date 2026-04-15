@@ -33,8 +33,9 @@ import {
   MonitorPlay,
   ShieldCheck,
 } from "lucide-react";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface HowItWorksProps extends React.HTMLAttributes<HTMLElement> {}
 
