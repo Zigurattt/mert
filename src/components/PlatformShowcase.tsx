@@ -504,17 +504,9 @@ const PlatformShowcase = () => {
 
   return (
     <section ref={ref} className="relative py-10 sm:py-20 md:py-28 px-3 sm:px-4 overflow-hidden">
-      {/* Animated background decorations */}
-      <motion.div
-        animate={{ scale: [1, 1.2, 1], opacity: [0.08, 0.15, 0.08] }}
-        transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-        className="absolute top-20 -right-40 w-[600px] h-[600px] rounded-full bg-primary/10 blur-[100px] pointer-events-none"
-      />
-      <motion.div
-        animate={{ scale: [1, 1.15, 1], opacity: [0.05, 0.12, 0.05] }}
-        transition={{ repeat: Infinity, duration: 10, ease: "easeInOut", delay: 2 }}
-        className="absolute bottom-20 -left-40 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[100px] pointer-events-none"
-      />
+      {/* Static background decorations - no animation for performance */}
+      <div className="absolute top-20 -right-40 w-[600px] h-[600px] rounded-full bg-primary/10 blur-[100px] pointer-events-none opacity-10" />
+      <div className="absolute bottom-20 -left-40 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[100px] pointer-events-none opacity-8" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
@@ -588,14 +580,10 @@ const PlatformShowcase = () => {
               const isExpanded = expandedFeature === i;
               const PreviewComponent = feature.preview;
               return (
-                <motion.div
+                <div
                   key={feature.title}
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.1, duration: 0.5 }}
-                  layout
                   onClick={() => toggleFeature(i)}
-                  className={`group bg-card/60  border rounded-xl sm:rounded-2xl p-3.5 sm:p-5 cursor-pointer transition-all duration-300 ${
+                  className={`group bg-card/60 border rounded-xl sm:rounded-2xl p-3.5 sm:p-5 cursor-pointer transition-all duration-300 ${
                     isExpanded
                       ? "border-primary/40 bg-card/80 shadow-lg shadow-primary/10"
                       : "border-border/20 hover:border-primary/30 hover:bg-card/80"
