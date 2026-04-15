@@ -1,5 +1,5 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useRef, useState } from "react";
 import { useRef, useState } from "react";
 import {
   Scale, Video, FileText, CreditCard, Search, Users,
@@ -88,13 +88,9 @@ const MockPaymentTimeline = () => (
 const MockVideoCall = () => (
   <div className="relative rounded-xl overflow-hidden bg-gradient-to-br from-slate-800 to-slate-900 aspect-video">
     <div className="absolute inset-0 flex items-center justify-center">
-      <motion.div
-        animate={{ scale: [1, 1.2, 1] }}
-        transition={{ repeat: Infinity, duration: 2 }}
-        className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center"
-      >
+      <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center animate-pulse">
         <Video className="w-8 h-8 text-primary" />
-      </motion.div>
+      </div>
     </div>
     <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
       <div className="flex items-center gap-1.5">
