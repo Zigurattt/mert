@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Clock, User, Sparkles, TrendingUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { motion } from "framer-motion";
+import { motion, type Easing } from "framer-motion";
 import familyLawImage from "@/assets/family-law-blog.jpg";
 import dataProtectionLawImage from "@/assets/data-protection-law-blog.jpg";
 import inheritanceLawImage from "@/assets/inheritance-law-blog.jpg";
