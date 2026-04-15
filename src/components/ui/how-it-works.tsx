@@ -33,8 +33,9 @@ import {
   MonitorPlay,
   ShieldCheck,
 } from "lucide-react";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface HowItWorksProps extends React.HTMLAttributes<HTMLElement> {}
 
@@ -884,6 +885,208 @@ const HorizontalTimeline: React.FC<{ steps: PhaseStepData[]; activeStep: number;
 };
 
 // ─── Phase Tab Component ───
+// ─── Mobile Step Card (swipe-style full card) ───
+const MobileStepCard: React.FC<{ step: PhaseStepData; stepIndex: number; total: number }> = ({ step, stepIndex, total }) => {
+  const actor = actorConfig[step.actor];
+  const ActorIcon = actor.icon;
+
+  return (
+    <motion.div
+      className="w-full rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm overflow-hidden"
+      initial={{ opacity: 0, scale: 0.92, rotateY: -8 }}
+      animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+      exit={{ opacity: 0, scale: 0.92, rotateY: 8 }}
+      transition={{ duration: 0.4, type: "spring", stiffness: 180, damping: 20 }}
+    >
+      {/* Progress bar */}
+      <div className="h-1 bg-muted/30 w-full">
+        <motion.div
+          className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-r-full"
+          initial={{ width: 0 }}
+          animate={{ width: `${((stepIndex + 1) / total) * 100}%` }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        />
+      </div>
+
+      <div className="p-4">
+        {/* Step number + icon header */}
+        <div className="flex items-center gap-3 mb-3">
+          <motion.div
+            className="relative w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20"
+            initial={{ rotate: -180, scale: 0 }}
+            animate={{ rotate: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
+          >
+            <step.icon className="w-6 h-6 text-primary" />
+            <motion.div
+              className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shadow-lg"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", delay: 0.2 }}
+            >
+              {stepIndex + 1}
+            </motion.div>
+          </motion.div>
+
+          <div className="flex-1 min-w-0">
+            <motion.h4
+              className="font-bold text-foreground text-sm leading-tight"
+              initial={{ opacity: 0, x: -15 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.15 }}
+            >
+              {step.title}
+            </motion.h4>
+            <motion.span
+              className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border mt-1", actor.bg, actor.color)}
+              initial={{ opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.25, type: "spring" }}
+            >
+              <ActorIcon className="h-2.5 w-2.5" />
+              {actor.label}
+            </motion.span>
+          </div>
+        </div>
+
+        {/* Description */}
+        <motion.p
+          className="text-xs text-muted-foreground leading-relaxed mb-3"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          {step.description}
+        </motion.p>
+
+        {/* Deadline / Warning chips */}
+        {(step.deadline || step.warning) && (
+          <motion.div
+            className="flex flex-wrap gap-1.5"
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            {step.deadline && (
+              <div className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-lg border border-amber-500/20">
+                <Clock className="h-2.5 w-2.5" />
+                <span>{step.deadline}</span>
+              </div>
+            )}
+            {step.warning && (
+              <div className="flex items-center gap-1 text-[10px] text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-1 rounded-lg border border-red-500/20">
+                <AlertTriangle className="h-2.5 w-2.5" />
+                <span>{step.warning}</span>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
+// ─── Mobile Workflow View ───
+const MobileWorkflowView: React.FC<{
+  steps: PhaseStepData[];
+  activeStep: number;
+  onStepClick: (i: number) => void;
+  onPrev: () => void;
+  onNext: () => void;
+}> = ({ steps, activeStep, onStepClick, onPrev, onNext }) => {
+  // Swipe handling
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    touchEndX.current = e.changedTouches[0].clientX;
+    const diff = touchStartX.current - touchEndX.current;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) onNext();
+      else onPrev();
+    }
+  }, [onNext, onPrev]);
+
+  return (
+    <div className="relative">
+      {/* Card area with swipe */}
+      <div
+        className="overflow-hidden px-1"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        <AnimatePresence mode="wait">
+          <MobileStepCard
+            key={activeStep}
+            step={steps[activeStep]}
+            stepIndex={activeStep}
+            total={steps.length}
+          />
+        </AnimatePresence>
+      </div>
+
+      {/* Navigation arrows */}
+      <div className="flex items-center justify-between mt-3 px-1">
+        <motion.button
+          onClick={onPrev}
+          disabled={activeStep === 0}
+          className="w-9 h-9 rounded-full bg-card border border-border/60 flex items-center justify-center text-muted-foreground disabled:opacity-30 hover:text-primary hover:border-primary/40 transition-all shadow-sm"
+          whileTap={{ scale: 0.9 }}
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </motion.button>
+
+        {/* Dot indicators with scroll effect */}
+        <div className="flex items-center gap-1.5 overflow-hidden max-w-[200px] justify-center">
+          {steps.map((_, i) => {
+            const distance = Math.abs(i - activeStep);
+            return (
+              <motion.button
+                key={i}
+                onClick={() => onStepClick(i)}
+                className="rounded-full flex-shrink-0"
+                animate={{
+                  width: i === activeStep ? 20 : 8,
+                  height: 8,
+                  backgroundColor: i === activeStep ? "hsl(var(--primary))" : "hsl(var(--border))",
+                  opacity: distance > 4 ? 0.3 : 1,
+                  scale: distance > 4 ? 0.6 : 1,
+                }}
+                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                whileTap={{ scale: 0.8 }}
+              />
+            );
+          })}
+        </div>
+
+        <motion.button
+          onClick={onNext}
+          disabled={activeStep === steps.length - 1}
+          className="w-9 h-9 rounded-full bg-card border border-border/60 flex items-center justify-center text-muted-foreground disabled:opacity-30 hover:text-primary hover:border-primary/40 transition-all shadow-sm"
+          whileTap={{ scale: 0.9 }}
+        >
+          <ChevronRight className="w-4 h-4" />
+        </motion.button>
+      </div>
+
+      {/* Step counter */}
+      <motion.div
+        className="text-center mt-2 text-[11px] text-muted-foreground"
+        key={activeStep}
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <span className="text-primary font-semibold">{activeStep + 1}</span>
+        <span> / {steps.length}</span>
+      </motion.div>
+    </div>
+  );
+};
+
 const WorkflowPhaseTab: React.FC<{
   badge: string;
   badgeIcon: React.ElementType;
@@ -898,13 +1101,25 @@ const WorkflowPhaseTab: React.FC<{
   const isInView = useInView(ref, { once: true });
   const lastInteractionRef = useRef<number>(0);
   const [paused, setPaused] = useState(false);
+  const isMobile = useIsMobile();
 
-  // Manual click handler - pause auto-advance, resume after 7s inactivity
-  const handleStepClick = (i: number) => {
+  const handleStepClick = useCallback((i: number) => {
     setActiveStep(i);
     setPaused(true);
     lastInteractionRef.current = Date.now();
-  };
+  }, []);
+
+  const handlePrev = useCallback(() => {
+    setActiveStep(prev => Math.max(0, prev - 1));
+    setPaused(true);
+    lastInteractionRef.current = Date.now();
+  }, []);
+
+  const handleNext = useCallback(() => {
+    setActiveStep(prev => Math.min(steps.length - 1, prev + 1));
+    setPaused(true);
+    lastInteractionRef.current = Date.now();
+  }, [steps.length]);
 
   // Resume auto-advance after 7s of inactivity
   useEffect(() => {
@@ -969,33 +1184,45 @@ const WorkflowPhaseTab: React.FC<{
         </motion.p>
       </div>
 
-      {/* Visualization */}
-      {viewMode === "funnel" ? (
-        <HorizontalFunnel steps={steps} activeStep={activeStep} onStepClick={handleStepClick} />
+      {/* Mobile vs Desktop visualization */}
+      {isMobile ? (
+        <MobileWorkflowView
+          steps={steps}
+          activeStep={activeStep}
+          onStepClick={handleStepClick}
+          onPrev={handlePrev}
+          onNext={handleNext}
+        />
       ) : (
-        <HorizontalTimeline steps={steps} activeStep={activeStep} onStepClick={handleStepClick} />
+        <>
+          {viewMode === "funnel" ? (
+            <HorizontalFunnel steps={steps} activeStep={activeStep} onStepClick={handleStepClick} />
+          ) : (
+            <HorizontalTimeline steps={steps} activeStep={activeStep} onStepClick={handleStepClick} />
+          )}
+
+          {/* Step detail - desktop only */}
+          <div className="mx-auto max-w-2xl">
+            <StepDetailPanel step={steps[activeStep]} stepIndex={activeStep} />
+          </div>
+
+          {/* Step dots - desktop only */}
+          <div className="flex items-center justify-center gap-1.5 mt-3">
+            {steps.map((_, i) => (
+              <motion.button
+                key={i}
+                onClick={() => handleStepClick(i)}
+                className={cn(
+                  "rounded-full transition-all duration-300",
+                  i === activeStep ? "w-6 h-2 bg-primary" : "w-2 h-2 bg-border hover:bg-primary/40"
+                )}
+                whileHover={{ scale: 1.3 }}
+                whileTap={{ scale: 0.9 }}
+              />
+            ))}
+          </div>
+        </>
       )}
-
-      {/* Step detail */}
-      <div className="mx-auto max-w-2xl">
-        <StepDetailPanel step={steps[activeStep]} stepIndex={activeStep} />
-      </div>
-
-      {/* Step dots */}
-      <div className="flex items-center justify-center gap-1.5 mt-3">
-        {steps.map((_, i) => (
-          <motion.button
-            key={i}
-            onClick={() => handleStepClick(i)}
-            className={cn(
-              "rounded-full transition-all duration-300",
-              i === activeStep ? "w-6 h-2 bg-primary" : "w-2 h-2 bg-border hover:bg-primary/40"
-            )}
-            whileHover={{ scale: 1.3 }}
-            whileTap={{ scale: 0.9 }}
-          />
-        ))}
-      </div>
     </motion.div>
   );
 };
@@ -1090,7 +1317,7 @@ const DetailedWorkflowSections: React.FC = () => {
       </div>
 
       {/* Phase Tabs */}
-      <div className="flex items-center justify-center gap-2 sm:gap-3 mb-6 flex-wrap">
+      <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-3 mb-6 overflow-x-auto scrollbar-hide px-1 pb-1">
         {phases.map((phase, i) => {
           const Icon = phase.badgeIcon;
           return (
@@ -1098,7 +1325,7 @@ const DetailedWorkflowSections: React.FC = () => {
               key={i}
               onClick={() => setActivePhase(i)}
               className={cn(
-                "flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all duration-300",
+                "flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all duration-300 flex-shrink-0",
                 i === activePhase
                   ? "bg-primary/10 text-primary border-primary/40 shadow-md shadow-primary/10"
                   : "bg-card/60 text-muted-foreground border-border/40 hover:border-primary/30 hover:text-foreground"
