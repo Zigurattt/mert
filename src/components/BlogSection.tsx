@@ -12,33 +12,33 @@ const BlogSection = () => {
   const { t } = useLanguage();
 
   const featuredArticle = {
-    id: 1,
-    headline: "Yapay Zeka Destekli Sözleşme Analizi Nasıl Çalışır?",
-    excerpt: "Yapay zeka modellerinin, bir sözleşmedeki riskli maddeleri saniyeler içinde nasıl tespit ettiğini ve bunun avukatlara sağladığı avantajları inceliyoruz.",
-    cover: dataProtectionLawImage,
-    tag: "Teknoloji",
-    readingTime: 5,
-    writer: "Av. Mehmet Yılmaz",
+    id: 109,
+    headline: "İşçi Kıdem Tazminatı Hesaplama: 2026 Güncel Tavan ve Kriterler",
+    excerpt: "Kıdem tazminatı hak kazanma şartları, brüt-net hesaplama, tavan tutarı ve işverenin ödeme yükümlülüğü. Türkiye'de en çok aranan iş hukuku konusu.",
+    cover: familyLawImage,
+    tag: "İş Hukuku",
+    readingTime: 8,
+    writer: "Av. Selin Yıldız",
   };
 
   const sideArticles = [
     {
-      id: 2,
-      headline: "Avukatlar için Veri Güvenliğinin Önemi",
-      excerpt: "Müvekkil bilgilerinin gizliliği her şeyden önemlidir. Bulut tabanlı hukuk yazılımlarında veri güvenliğini sağlamanın yollarını keşfedin.",
-      cover: familyLawImage,
-      tag: "Güvenlik",
-      readingTime: 7,
-      writer: "Av. Ayşe Kara",
+      id: 101,
+      headline: "Anlaşmalı Boşanma Süreci: Şartlar, Protokol ve Mahkeme Aşaması",
+      excerpt: "Anlaşmalı boşanmada protokol hazırlama, nafaka belirleme, velayet düzenlemesi ve mahkeme süreci hakkında bilmeniz gereken her şey.",
+      cover: dataProtectionLawImage,
+      tag: "Aile Hukuku",
+      readingTime: 10,
+      writer: "Av. Selin Yıldız",
     },
     {
-      id: 3,
-      headline: "Geleceğin Hukuk Bürosu: Dijital Dönüşüm Rehberi",
-      excerpt: "Küçük veya büyük fark etmeksizin tüm hukuk büroları için dijitalleşme adımları. Nereden başlamalı, hangi araçları kullanmalı?",
+      id: 133,
+      headline: "KVKK Uyum Rehberi: Şirketler İçin Zorunlu Adımlar",
+      excerpt: "Veri sorumlusu yükümlülükleri, VERBİS kaydı, aydınlatma metni hazırlama ve idari para cezaları. Her şirketin bilmesi gereken KVKK kuralları.",
       cover: inheritanceLawImage,
-      tag: "Dijitalleşme",
-      readingTime: 10,
-      writer: "Av. Ali Demir",
+      tag: "Bilişim Hukuku",
+      readingTime: 11,
+      writer: "Av. Emre Koç",
     },
   ];
 

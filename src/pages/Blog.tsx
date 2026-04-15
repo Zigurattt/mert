@@ -183,7 +183,7 @@ const Blog = () => {
             className="flex items-center gap-6 sm:gap-10 mt-8"
           >
             {[
-              { icon: BookOpen, label: "Makale", value: "50+" },
+              { icon: BookOpen, label: "Makale", value: "120+" },
               { icon: User, label: "Uzman Yazar", value: "12" },
               { icon: TrendingUp, label: "Aylık Okuyucu", value: "10K+" },
             ].map((s, i) => (
