@@ -19,6 +19,7 @@ import cyberLawImage from "@/assets/cyber-law-blog.jpg";
 import mediationImage from "@/assets/mediation-blog.jpg";
 import digitalContractImage from "@/assets/digital-contract-blog.jpg";
 import { extraBlogListItems } from "@/data/blogPostsExtra";
+import { fieldBlogListItems } from "@/data/blogPostsFields";
 
 const blogPosts = [
   {
@@ -125,7 +126,7 @@ const blogPosts = [
   },
 ];
 
-const allBlogPosts = [...blogPosts, ...extraBlogListItems];
+const allBlogPosts = [...blogPosts, ...extraBlogListItems, ...fieldBlogListItems];
 
 const categories = [
   "Tümü", "Hukuk Teknolojisi", "Aile Hukuku", "İş Hukuku", "Gayrimenkul Hukuku",
