@@ -359,56 +359,35 @@ const ClientPaymentPlanPreview = () => {
   ];
   return (
     <div className="pt-3 space-y-2.5">
-      <motion.div
-        initial={{ opacity: 0, y: -15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 180 }}
-        className="p-3 rounded-xl bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20"
-      >
+      <div className="p-3 rounded-xl bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20">
         <div className="flex items-center justify-between mb-1.5">
           <div className="flex items-center gap-2">
-            <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 2.5 }}>
-              <Receipt className="w-4 h-4 text-primary" />
-            </motion.div>
+            <Receipt className="w-4 h-4 text-primary" />
             <span className="text-[10px] font-semibold text-foreground">Ödeme Planınız</span>
           </div>
           <span className="text-[10px] font-bold text-primary">₺15.000</span>
         </div>
         <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
-          <motion.div
-            className="h-full bg-gradient-to-r from-primary to-accent rounded-full"
-            initial={{ width: "0%" }}
-            animate={{ width: "33%" }}
-            transition={{ delay: 0.4, duration: 0.8, ease: "easeOut" }}
-          />
+          <div className="h-full bg-gradient-to-r from-primary to-accent rounded-full" style={{ width: "33%" }} />
         </div>
         <p className="text-[9px] text-muted-foreground mt-1">1/3 taksit ödendi</p>
-      </motion.div>
+      </div>
 
       {steps.map((step, i) => (
-        <motion.div
+        <div
           key={i}
-          initial={{ opacity: 0, x: 30, scale: 0.9 }}
-          animate={{ opacity: 1, x: 0, scale: 1 }}
-          transition={{ delay: 0.3 + i * 0.18, type: "spring", stiffness: 140, damping: 14 }}
-          whileHover={{ scale: 1.02 }}
           className={`flex items-center gap-2.5 p-2 rounded-lg border ${
             step.paid ? "border-emerald-500/20 bg-emerald-500/5" :
             step.active ? "border-primary/30 bg-primary/5" :
             "border-border/20 bg-card/30"
           }`}
         >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.4 + i * 0.18, type: "spring", stiffness: 280 }}
-            className={`w-6 h-6 rounded-full flex items-center justify-center ${
-              step.paid ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"
-            }`}
-          >
+          <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
+            step.paid ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"
+          }`}>
             {step.paid ? <CheckCircle2 className="w-3 h-3 text-white" /> :
              <span className="text-[9px] font-bold text-white">{step.no}</span>}
-          </motion.div>
+          </div>
           <div className="flex-1">
             <p className="text-[10px] font-medium text-foreground">{step.amount} <span className="text-muted-foreground">• {step.due}</span></p>
             <div className="flex items-center gap-1 mt-0.5">
@@ -419,32 +398,20 @@ const ClientPaymentPlanPreview = () => {
             </div>
           </div>
           {step.active && (
-            <motion.button
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.7, type: "spring", stiffness: 200 }}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="px-2 py-0.5 rounded-md bg-primary text-[9px] text-primary-foreground font-medium"
-            >
+            <button className="px-2 py-0.5 rounded-md bg-primary text-[9px] text-primary-foreground font-medium">
               Öde
-            </motion.button>
+            </button>
           )}
           {step.paid && (
             <span className="text-[9px] text-emerald-400 font-medium">Ödendi</span>
           )}
-        </motion.div>
+        </div>
       ))}
 
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.9 }}
-        className="flex items-center gap-2 p-1.5 rounded-lg bg-emerald-500/5 border border-emerald-500/10"
-      >
+      <div className="flex items-center gap-2 p-1.5 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
         <ShieldCheck className="w-3 h-3 text-emerald-400" />
         <span className="text-[9px] text-emerald-400">Ödemeleriniz escrow ile güvende</span>
-      </motion.div>
+      </div>
     </div>
   );
 };
