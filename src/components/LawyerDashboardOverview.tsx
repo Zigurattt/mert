@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
+import { LawyerActionAlerts } from "@/components/LawyerActionAlerts";
 
 interface OverviewProps {
   lawyerData: any;
