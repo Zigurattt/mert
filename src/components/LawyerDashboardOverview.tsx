@@ -96,6 +96,11 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
   return (
     <motion.div className="space-y-6" initial="hidden" animate="show" variants={container}>
 
+      {/* 0. Bugün ne yapmam gerek? — Real-time aksiyon uyarıları */}
+      <motion.div variants={slideUp}>
+        <LawyerActionAlerts lawyerId={lawyerData?.id} onAction={onTabChange} />
+      </motion.div>
+
       {/* 1. Günlük Aksiyon */}
       <motion.div variants={slideUp}>
         <div className="flex items-center gap-2 mb-3">
