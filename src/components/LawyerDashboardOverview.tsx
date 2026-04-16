@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
+import { LawyerActionAlerts } from "@/components/LawyerActionAlerts";
 
 interface OverviewProps {
   lawyerData: any;
@@ -94,6 +95,11 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
 
   return (
     <motion.div className="space-y-6" initial="hidden" animate="show" variants={container}>
+
+      {/* 0. Bugün ne yapmam gerek? — Real-time aksiyon uyarıları */}
+      <motion.div variants={slideUp}>
+        <LawyerActionAlerts lawyerId={lawyerData?.id} onAction={onTabChange} />
+      </motion.div>
 
       {/* 1. Günlük Aksiyon */}
       <motion.div variants={slideUp}>

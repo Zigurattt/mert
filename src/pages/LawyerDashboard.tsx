@@ -343,15 +343,15 @@ const LawyerDashboardInner = () => {
   return (
     <MeshGradientBackground className="min-h-screen">
       <DashboardTour userType="lawyer" />
-      <div className="min-h-screen bg-transparent flex flex-col pt-20">
+      <div className="min-h-screen bg-transparent flex flex-col pt-16">
         <Header />
         <div className="flex min-h-screen w-full">
           <div>
             <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
-            <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-6 md:py-8 flex-1 max-w-full pb-24 lg:pb-8">
-        {/* Dashboard Header — per-tab title */}
+            <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-4 flex-1 max-w-full pb-24 lg:pb-4">
+        {/* Dashboard Header — compact per-tab title */}
         {(() => {
           const tabMeta: Record<string, { title: string; description: string }> = {
             overview: { title: `Hoş geldin, ${userName}`, description: "Avukat panelinize genel bir bakış" },
@@ -378,7 +378,7 @@ const LawyerDashboardInner = () => {
             "finance-subscription": { title: "Abonelik & Paketler", description: "Mevcut planınızı yönetin ve yükseltme yapın" },
             services: { title: "Hizmetlerim", description: "Sunduğunuz hukuki hizmetleri düzenleyin ve fiyatlandırın" },
             documents: { title: "Zorunlu Belgeler", description: "Platform tarafından istenen belgeleri yükleyin ve yönetin" },
-            profile: { title: "Profilim", description: "Avukatlık bilgilerinizi ve profil fotoğrafınızı güncelleyin" },
+            profile: { title: "Profil & Belgeler", description: "Profil bilgileriniz ve zorunlu belgelerinizi tek yerden yönetin" },
             settings: { title: "Hesap Ayarları", description: "Güvenlik, bildirim ve hesap tercihlerinizi yönetin" },
             help: { title: "Yardım Merkezi", description: "Sıkça sorulan sorular ve destek rehberine ulaşın" },
             calendar: { title: "Takvim", description: "Randevu takviminizi görüntüleyin ve düzenleyin" },
@@ -387,23 +387,28 @@ const LawyerDashboardInner = () => {
           };
           const meta = tabMeta[activeTab] ?? { title: "Avukat Paneli", description: "Panelinizdeki içerikleri yönetin" };
           return (
-            <div className="mb-4 md:mb-6 text-center md:text-left">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1">
-                {meta.title}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                {meta.description}
-              </p>
+            <div className="mb-3 md:mb-4 flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h1
+                  className="text-lg sm:text-xl font-semibold text-foreground leading-tight truncate"
+                  title={meta.description}
+                >
+                  {meta.title}
+                </h1>
+                <p className="text-[11px] text-muted-foreground/70 mt-0.5 hidden sm:block truncate">
+                  {meta.description}
+                </p>
+              </div>
               <button
                 onClick={handleDemoToggle}
-                className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all flex-shrink-0 h-7 ${
                   isTestMode
                     ? "bg-primary/10 text-primary border-primary/30"
                     : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
                 }`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-                {isTestMode ? "Demo Modu Açık" : "Demo Modu"}
+                {isTestMode ? "Demo" : "Demo Modu"}
               </button>
             </div>
           );
@@ -483,16 +488,33 @@ const LawyerDashboardInner = () => {
             <div className="mt-3 md:mt-6"><GoogleCalendarIntegration /></div>
           )}
 
-          {activeTab === "profile" && (
-            <div className="mt-3 md:mt-6"><LawyerProfileForm /></div>
-          )}
-
-          {activeTab === "documents" && (
-            <div className="mt-3 md:mt-6 space-y-6">
-              <LawyerPendingDocuments />
-              {lawyerData?.id && (
-                <LawyerGraduationDocUpload lawyerId={lawyerData.id} />
-              )}
+          {(activeTab === "profile" || activeTab === "documents") && (
+            <div className="mt-3 md:mt-6">
+              <Tabs defaultValue={activeTab === "documents" ? "uyap" : "info"}>
+                <TabsList className="grid w-full grid-cols-3 mb-4">
+                  <TabsTrigger value="info" className="text-xs sm:text-sm">
+                    <User className="w-3.5 h-3.5 mr-1.5" />
+                    Profil Bilgileri
+                  </TabsTrigger>
+                  <TabsTrigger value="uyap" className="text-xs sm:text-sm">
+                    <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
+                    UYAP Belgeleri
+                  </TabsTrigger>
+                  <TabsTrigger value="diploma" className="text-xs sm:text-sm">
+                    <FileText className="w-3.5 h-3.5 mr-1.5" />
+                    Diploma & Mezuniyet
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="info" className="space-y-4">
+                  <LawyerProfileForm />
+                </TabsContent>
+                <TabsContent value="uyap" className="space-y-4">
+                  <LawyerPendingDocuments />
+                </TabsContent>
+                <TabsContent value="diploma" className="space-y-4">
+                  {lawyerData?.id && <LawyerGraduationDocUpload lawyerId={lawyerData.id} />}
+                </TabsContent>
+              </Tabs>
             </div>
           )}
 

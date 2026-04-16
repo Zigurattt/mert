@@ -607,23 +607,25 @@ const ClientDashboardInner = () => {
 
   return (
     <MeshGradientBackground className="min-h-screen">
-      <div className="min-h-screen bg-transparent flex flex-col pt-16 sm:pt-20">
+      <div className="min-h-screen bg-transparent flex flex-col pt-16">
         <Header />
         <div className="flex min-h-screen w-full">
           <div><ClientSidebar /></div>
           <div className="flex-1 flex flex-col w-full min-w-0">
-            <div className="container mx-auto px-3 sm:px-5 md:px-7 py-4 sm:py-6 flex-1 max-w-6xl pb-24 lg:pb-10">
+            <div className="container mx-auto px-3 sm:px-5 md:px-7 py-3 sm:py-4 flex-1 max-w-6xl pb-24 lg:pb-4">
 
-              {/* Top bar */}
-              <div className="flex items-center justify-between mb-5 gap-3">
-                <div>
-                  <h1 className="text-lg sm:text-2xl font-bold text-foreground leading-tight">
+              {/* Compact Top bar */}
+              <div className="flex items-center justify-between mb-3 gap-3">
+                <div className="min-w-0 flex-1">
+                  <h1
+                    className="text-base sm:text-xl font-semibold text-foreground leading-tight truncate"
+                    title="Bugün ne yapmam gerekiyor?"
+                  >
                     {greeting}, {displayClientName} 👋
                   </h1>
-                  <p className="text-xs text-muted-foreground mt-0.5">Bugün ne yapmam gerekiyor?</p>
                 </div>
                 <button onClick={handleDemoToggle}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all flex-shrink-0
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all flex-shrink-0 h-7
                     ${isTestMode ? "bg-primary/10 text-primary border-primary/30" : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
                   {isTestMode ? "Demo" : "Demo Modu"}
