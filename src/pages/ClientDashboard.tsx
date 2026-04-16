@@ -18,6 +18,7 @@ import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS, MOCK_BALANCE, MOCK_CASE_TRACKER } from "@/contexts/TestModeContext";
 import { MFASetupModal } from "@/components/MFASetupModal";
+import { DemoModeRibbon } from "@/components/DemoModeRibbon";
 import { useMFAStatus } from "@/hooks/useMFAStatus";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -613,6 +614,7 @@ const ClientDashboardInner = () => {
           <div><ClientSidebar /></div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-3 sm:px-5 md:px-7 py-3 sm:py-4 flex-1 max-w-6xl pb-24 lg:pb-4">
+              <DemoModeRibbon onExit={handleDemoToggle} />
 
               {/* Compact Top bar */}
               <div className="flex items-center justify-between mb-3 gap-3">

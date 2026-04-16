@@ -60,6 +60,7 @@ import { TestModeProvider, useTestMode, MOCK_LAWYER_APPOINTMENTS } from "@/conte
 import { generateDemoMeetingsForPanel } from "@/utils/demoDataGenerator";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import LawyerDemoPreview from "@/components/LawyerDemoPreview";
+import { DemoModeRibbon } from "@/components/DemoModeRibbon";
 import { MFASetupModal } from "@/components/MFASetupModal";
 import { MFAVerificationGate } from "@/components/MFAVerificationGate";
 import { useMFAStatus } from "@/hooks/useMFAStatus";
@@ -351,6 +352,7 @@ const LawyerDashboardInner = () => {
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-2 sm:px-4 md:px-6 py-3 sm:py-4 flex-1 max-w-full pb-24 lg:pb-4">
+        <DemoModeRibbon onExit={handleDemoToggle} />
         {/* Dashboard Header — compact per-tab title */}
         {(() => {
           const tabMeta: Record<string, { title: string; description: string }> = {
