@@ -1,9 +1,27 @@
-import React, { useState, useEffect } from "react";
-import { Bell, Check, MessageSquare, Calendar, FileText, AlertTriangle, CreditCard, User, Clock, ChevronRight } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import {
+  Bell,
+  Check,
+  MessageSquare,
+  Calendar,
+  FileText,
+  AlertTriangle,
+  CreditCard,
+  User,
+  Clock,
+  ChevronRight,
+  Search,
+  Inbox,
+  Sparkles,
+  Filter,
+  CheckCheck,
+  Zap,
+  Briefcase,
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,6 +30,7 @@ import { tr } from "date-fns/locale";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { NotificationButton } from "@/components/ui/notification-button";
+import { cn } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,
@@ -45,104 +64,126 @@ interface WorkflowAlert {
   remainingText: string;
 }
 
-const getNotificationIcon = (type: string) => {
-  switch (type) {
-    case 'message':
-    case 'new_message':
-      return <MessageSquare className="h-4 w-4 text-blue-500" />;
-    case 'deadline':
-    case 'case_deadline':
-    case 'workflow':
-      return <Calendar className="h-4 w-4 text-orange-500" />;
-    case 'application':
-    case 'application_received':
-      return <FileText className="h-4 w-4 text-purple-500" />;
-    case 'warning':
-    case 'profile_incomplete':
-      return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-    case 'case_update':
-    case 'case_assigned':
-      return <FileText className="h-4 w-4 text-green-500" />;
-    case 'payment':
-      return <CreditCard className="h-4 w-4 text-emerald-500" />;
-    default:
-      return <Bell className="h-4 w-4 text-muted-foreground" />;
+// === Category Configuration ===
+type CategoryKey = "message" | "appointment" | "case" | "payment" | "deadline" | "system";
+
+const CATEGORY_CONFIG: Record<
+  CategoryKey,
+  {
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    accent: string;
+    soft: string;
+    text: string;
+    ring: string;
   }
+> = {
+  message: {
+    label: "Mesaj",
+    icon: MessageSquare,
+    accent: "bg-sky-500",
+    soft: "bg-sky-500/10 border-sky-500/30",
+    text: "text-sky-400",
+    ring: "ring-sky-500/40",
+  },
+  appointment: {
+    label: "Randevu",
+    icon: Calendar,
+    accent: "bg-violet-500",
+    soft: "bg-violet-500/10 border-violet-500/30",
+    text: "text-violet-400",
+    ring: "ring-violet-500/40",
+  },
+  case: {
+    label: "Dava",
+    icon: Briefcase,
+    accent: "bg-emerald-500",
+    soft: "bg-emerald-500/10 border-emerald-500/30",
+    text: "text-emerald-400",
+    ring: "ring-emerald-500/40",
+  },
+  payment: {
+    label: "Ödeme",
+    icon: CreditCard,
+    accent: "bg-amber-500",
+    soft: "bg-amber-500/10 border-amber-500/30",
+    text: "text-amber-400",
+    ring: "ring-amber-500/40",
+  },
+  deadline: {
+    label: "Süre",
+    icon: Clock,
+    accent: "bg-rose-500",
+    soft: "bg-rose-500/10 border-rose-500/30",
+    text: "text-rose-400",
+    ring: "ring-rose-500/40",
+  },
+  system: {
+    label: "Sistem",
+    icon: Sparkles,
+    accent: "bg-foreground/60",
+    soft: "bg-foreground/5 border-foreground/20",
+    text: "text-foreground/70",
+    ring: "ring-foreground/20",
+  },
 };
 
-const getNotificationColor = (type: string) => {
+// Map notification types -> category
+const getCategory = (type: string): CategoryKey => {
   switch (type) {
-    case 'message':
-    case 'new_message':
-      return 'bg-blue-500/10 border-blue-500/20';
-    case 'deadline':
-    case 'case_deadline':
-    case 'workflow':
-      return 'bg-orange-500/10 border-orange-500/20';
-    case 'application':
-    case 'application_received':
-      return 'bg-purple-500/10 border-purple-500/20';
-    case 'warning':
-    case 'profile_incomplete':
-      return 'bg-yellow-500/10 border-yellow-500/20';
-    case 'case_update':
-    case 'case_assigned':
-      return 'bg-green-500/10 border-green-500/20';
-    case 'payment':
-      return 'bg-emerald-500/10 border-emerald-500/20';
+    case "message":
+    case "new_message":
+      return "message";
+    case "deadline":
+    case "case_deadline":
+      return "deadline";
+    case "workflow":
+    case "appointment":
+    case "appointment_confirmed":
+    case "appointment_cancelled":
+      return "appointment";
+    case "case_update":
+    case "case_assigned":
+    case "application":
+    case "application_received":
+      return "case";
+    case "payment":
+      return "payment";
     default:
-      return 'bg-muted';
+      return "system";
   }
 };
 
 const getStatusInfo = (status: string, userType: 'client' | 'lawyer') => {
-  const statusMap: Record<string, { 
-    clientAction: string; 
-    lawyerAction: string; 
-    clientDesc: string; 
-    lawyerDesc: string;
+  const statusMap: Record<string, {
+    clientAction: string;
+    lawyerAction: string;
     icon: React.ReactNode;
-    color: string;
   }> = {
     'awaiting_lawyer_response': {
       clientAction: 'Avukat yanıtı bekleniyor',
       lawyerAction: 'Randevuyu onaylayın veya reddedin',
-      clientDesc: 'Avukatınız randevu talebinizi değerlendiriyor',
-      lawyerDesc: 'Müvekkil depozito ödedi, lütfen randevuyu onaylayın veya reddedin',
       icon: <User className="h-4 w-4" />,
-      color: 'text-blue-500'
     },
     'awaiting_remaining_payment': {
       clientAction: 'Kalan ödemeyi yapın',
       lawyerAction: 'Müvekkil ödemesi bekleniyor',
-      clientDesc: 'Avukat randevuyu onayladı, lütfen kalan tutarı ödeyin',
-      lawyerDesc: 'Müvekkiliniz kalan ödemeyi yapması bekleniyor',
       icon: <CreditCard className="h-4 w-4" />,
-      color: 'text-green-500'
     },
     'awaiting_documents': {
       clientAction: 'Avukat belge yüklemesi bekleniyor',
       lawyerAction: 'Zorunlu belgeleri yükleyin',
-      clientDesc: 'Avukatınız UYAP belgelerini yüklemesi bekleniyor',
-      lawyerDesc: 'Vekalet, Tensip Tutanağı ve Taraf Bilgileri belgelerini yükleyin',
       icon: <FileText className="h-4 w-4" />,
-      color: 'text-orange-500'
     },
     'awaiting_admin_approval': {
       clientAction: 'Admin onayı bekleniyor',
       lawyerAction: 'Admin onayı bekleniyor',
-      clientDesc: 'Belgeler admin tarafından inceleniyor',
-      lawyerDesc: 'Yüklediğiniz belgeler admin tarafından doğrulanıyor',
       icon: <Clock className="h-4 w-4" />,
-      color: 'text-purple-500'
     },
     'awaiting_document_correction': {
       clientAction: 'Avukat belge düzeltmesi bekleniyor',
       lawyerAction: 'Belgeleri düzeltin ve tekrar yükleyin',
-      clientDesc: 'Admin bazı belgeleri reddetti, avukat düzeltmesi bekleniyor',
-      lawyerDesc: 'Bazı belgeler reddedildi, lütfen düzeltip tekrar yükleyin',
       icon: <AlertTriangle className="h-4 w-4" />,
-      color: 'text-red-500'
     },
   };
 
@@ -151,24 +192,22 @@ const getStatusInfo = (status: string, userType: 'client' | 'lawyer') => {
 
   return {
     action: userType === 'client' ? info.clientAction : info.lawyerAction,
-    description: userType === 'client' ? info.clientDesc : info.lawyerDesc,
     icon: info.icon,
-    color: info.color,
-    isMyTurn: userType === 'client' 
+    isMyTurn: userType === 'client'
       ? status === 'awaiting_remaining_payment'
       : ['awaiting_lawyer_response', 'awaiting_documents', 'awaiting_document_correction'].includes(status)
   };
 };
 
 const getDeadlineField = (status: string): string | null => {
-  const deadlineMap: Record<string, string> = {
+  const map: Record<string, string> = {
     'awaiting_lawyer_response': 'lawyer_response_deadline',
     'awaiting_remaining_payment': 'remaining_payment_deadline',
     'awaiting_documents': 'document_upload_deadline',
     'awaiting_admin_approval': 'admin_approval_deadline',
     'awaiting_document_correction': 'document_correction_deadline',
   };
-  return deadlineMap[status] || null;
+  return map[status] || null;
 };
 
 const getRemainingTime = (deadline: string) => {
@@ -177,156 +216,255 @@ const getRemainingTime = (deadline: string) => {
   const hoursLeft = differenceInHours(deadlineDate, now);
   const daysLeft = differenceInDays(deadlineDate, now);
 
-  if (hoursLeft <= 0) {
-    return { text: 'Süre doldu!', isUrgent: true, isExpired: true };
-  }
-  if (hoursLeft < 24) {
-    return { text: `${hoursLeft} saat kaldı`, isUrgent: true, isExpired: false };
-  }
+  if (hoursLeft <= 0) return { text: 'Süre doldu!', isUrgent: true, isExpired: true };
+  if (hoursLeft < 24) return { text: `${hoursLeft} saat kaldı`, isUrgent: true, isExpired: false };
   return { text: `${daysLeft} gün kaldı`, isUrgent: daysLeft <= 1, isExpired: false };
 };
 
-function NotificationItem({ 
-  notification, 
+// === Notification item ===
+function NotificationItem({
+  notification,
+  index,
   onMarkAsRead,
-  onNavigate
-}: { 
+  onNavigate,
+}: {
   notification: Notification;
+  index: number;
   onMarkAsRead: (id: string) => void;
   onNavigate: (notification: Notification) => void;
 }) {
+  const category = getCategory(notification.type);
+  const cfg = CATEGORY_CONFIG[category];
+  const Icon = cfg.icon;
+
   const handleClick = () => {
-    if (!notification.is_read) {
-      onMarkAsRead(notification.id);
-    }
+    if (!notification.is_read) onMarkAsRead(notification.id);
     onNavigate(notification);
   };
 
   return (
-    <div
-      className={`flex gap-2 p-2 md:p-3 border-b border-border/50 hover:bg-accent/50 transition-colors cursor-pointer ${
-        !notification.is_read ? 'bg-accent/30' : ''
-      }`}
+    <motion.div
+      layout
+      initial={{ opacity: 0, x: -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 10 }}
+      transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.2), ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ x: 2 }}
+      whileTap={{ scale: 0.98 }}
       onClick={handleClick}
+      className={cn(
+        "group relative flex gap-3 p-3 sm:p-3.5 border-b border-border/40 cursor-pointer transition-colors",
+        "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
+        !notification.is_read && "bg-foreground/[0.025]"
+      )}
     >
-      <div className={`flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center border ${getNotificationColor(notification.type)}`}>
-        {getNotificationIcon(notification.type)}
+      {/* Unread accent bar */}
+      {!notification.is_read && (
+        <motion.div
+          layoutId={`unread-${notification.id}`}
+          className={cn("absolute left-0 top-2 bottom-2 w-0.5 rounded-r-full", cfg.accent)}
+        />
+      )}
+
+      {/* Icon */}
+      <div
+        className={cn(
+          "flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition-all duration-300",
+          cfg.soft,
+          "group-hover:scale-110 group-hover:rotate-3"
+        )}
+      >
+        <Icon className={cn("h-4 w-4 sm:h-[18px] sm:w-[18px]", cfg.text)} />
       </div>
 
-      <div className="flex-1 min-w-0 overflow-hidden">
-        <div className="flex items-start justify-between gap-1">
-          <div className="flex-1 min-w-0 overflow-hidden">
-            <div className="flex items-center gap-1">
-              <span className="font-medium text-xs md:text-sm text-foreground truncate block">
-                {notification.title}
-              </span>
-              {!notification.is_read && (
-                <div className="h-1.5 w-1.5 md:h-2 md:w-2 bg-destructive rounded-full flex-shrink-0 animate-pulse" />
+      {/* Content */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-2 mb-1">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Badge
+              variant="outline"
+              className={cn(
+                "h-4 sm:h-[18px] px-1.5 text-[9px] sm:text-[10px] font-medium border-0 uppercase tracking-wide",
+                cfg.soft,
+                cfg.text
               )}
-            </div>
+            >
+              {cfg.label}
+            </Badge>
+            {!notification.is_read && (
+              <span className="flex h-1.5 w-1.5 relative">
+                <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", cfg.accent)} />
+                <span className={cn("relative inline-flex rounded-full h-1.5 w-1.5", cfg.accent)} />
+              </span>
+            )}
           </div>
-          <span className="text-[9px] md:text-xs text-muted-foreground whitespace-nowrap flex-shrink-0">
-            {formatDistanceToNow(new Date(notification.created_at), {
-              addSuffix: true,
-              locale: tr,
-            })}
+          <span className="text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap shrink-0">
+            {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true, locale: tr })}
           </span>
         </div>
 
-        <p className="text-[10px] md:text-sm text-muted-foreground mt-0.5 md:mt-1 line-clamp-2 break-words">
+        <p className={cn(
+          "text-xs sm:text-sm font-medium leading-snug truncate",
+          notification.is_read ? "text-foreground/80" : "text-foreground"
+        )}>
+          {notification.title}
+        </p>
+        <p className="text-[11px] sm:text-xs text-muted-foreground line-clamp-2 break-words mt-0.5 leading-relaxed">
           {notification.message}
         </p>
       </div>
-      
-      <ChevronRight className="h-3 w-3 md:h-4 md:w-4 text-muted-foreground flex-shrink-0 mt-2 md:mt-3" />
-    </div>
+
+      <ChevronRight className="h-4 w-4 text-muted-foreground/50 flex-shrink-0 self-center transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+    </motion.div>
   );
 }
 
-function WorkflowAlertItem({ 
-  alert, 
+// === Workflow alert item ===
+function WorkflowAlertItem({
+  alert,
+  index,
   userType,
-  onNavigate 
-}: { 
+  onNavigate,
+}: {
   alert: WorkflowAlert;
+  index: number;
   userType: 'client' | 'lawyer';
   onNavigate: (alert: WorkflowAlert) => void;
 }) {
   const statusInfo = getStatusInfo(alert.workflowStatus, userType);
+  const cfg = alert.isExpired
+    ? CATEGORY_CONFIG.deadline
+    : alert.isUrgent
+      ? CATEGORY_CONFIG.payment
+      : CATEGORY_CONFIG.appointment;
 
   return (
-    <div
-      className={`flex gap-3 p-3 border-b border-border/50 hover:bg-accent/50 transition-colors cursor-pointer ${
-        alert.isExpired 
-          ? 'bg-red-500/10' 
-          : alert.isUrgent 
-            ? 'bg-orange-500/10'
-            : alert.isMyTurn
-              ? 'bg-blue-500/10'
-              : ''
-      }`}
+    <motion.div
+      layout
+      initial={{ opacity: 0, x: -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 10 }}
+      transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.2), ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ x: 2 }}
+      whileTap={{ scale: 0.98 }}
       onClick={() => onNavigate(alert)}
+      className={cn(
+        "group relative flex gap-3 p-3 sm:p-3.5 border-b border-border/40 cursor-pointer transition-colors",
+        "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
+        alert.isExpired && "bg-rose-500/[0.06]",
+        !alert.isExpired && alert.isUrgent && "bg-amber-500/[0.05]",
+        !alert.isExpired && !alert.isUrgent && alert.isMyTurn && "bg-sky-500/[0.04]"
+      )}
     >
-      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border ${
-        alert.isExpired 
-          ? 'bg-red-500/20 border-red-500/30' 
-          : alert.isUrgent 
-            ? 'bg-orange-500/20 border-orange-500/30'
-            : 'bg-muted border-border'
-      }`}>
-        <span className={statusInfo?.color || 'text-muted-foreground'}>
-          {statusInfo?.icon || <Clock className="h-4 w-4" />}
-        </span>
-      </div>
+      <motion.div
+        animate={alert.isExpired ? { rotate: [0, -3, 3, 0] } : {}}
+        transition={{ duration: 0.5, repeat: alert.isExpired ? Infinity : 0, repeatDelay: 2 }}
+        className={cn(
+          "flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition-all duration-300",
+          cfg.soft,
+          "group-hover:scale-110"
+        )}
+      >
+        <span className={cfg.text}>{statusInfo?.icon || <Clock className="h-4 w-4" />}</span>
+      </motion.div>
 
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap mb-1">
+        <div className="flex items-center gap-1.5 flex-wrap mb-1">
+          <Badge
+            variant="outline"
+            className={cn("h-4 sm:h-[18px] px-1.5 text-[9px] sm:text-[10px] font-medium border-0 uppercase tracking-wide", cfg.soft, cfg.text)}
+          >
+            İşlem
+          </Badge>
           {alert.isMyTurn && (
-            <Badge className="bg-blue-600 text-white text-[10px] px-1.5 py-0 border-0">
-              Sıra Sizde
+            <Badge className="h-4 sm:h-[18px] bg-sky-500 hover:bg-sky-500 text-white text-[9px] sm:text-[10px] px-1.5 border-0">
+              <Zap className="h-2.5 w-2.5 mr-0.5" /> Sıra Sizde
             </Badge>
           )}
           {alert.isUrgent && !alert.isExpired && (
-            <Badge className="bg-orange-600 text-white text-[10px] px-1.5 py-0 border-0">
+            <Badge className="h-4 sm:h-[18px] bg-amber-500 hover:bg-amber-500 text-white text-[9px] sm:text-[10px] px-1.5 border-0">
               Acil
             </Badge>
           )}
           {alert.isExpired && (
-            <Badge className="bg-red-600 text-white text-[10px] px-1.5 py-0 border-0">
+            <Badge className="h-4 sm:h-[18px] bg-rose-500 hover:bg-rose-500 text-white text-[9px] sm:text-[10px] px-1.5 border-0 animate-pulse">
               Süre Doldu
             </Badge>
           )}
         </div>
 
-        <p className="text-sm font-medium text-foreground leading-tight">
-          {alert.action}
-        </p>
+        <p className="text-xs sm:text-sm font-medium text-foreground leading-snug">{alert.action}</p>
 
-        <div className="flex items-center justify-between gap-2 mt-1 text-xs">
+        <div className="flex items-center justify-between gap-2 mt-1 text-[11px] sm:text-xs">
           <span className="text-muted-foreground truncate">
             {userType === 'client' ? 'Av.' : ''} {alert.otherPartyName}
           </span>
-          <span className={`flex items-center gap-1 shrink-0 ${
-            alert.isExpired ? 'text-red-500' : alert.isUrgent ? 'text-orange-500' : 'text-muted-foreground'
-          }`}>
+          <span className={cn(
+            "flex items-center gap-1 shrink-0 font-medium",
+            alert.isExpired ? "text-rose-400" : alert.isUrgent ? "text-amber-400" : "text-muted-foreground"
+          )}>
             <Clock className="h-3 w-3" />
             {alert.remainingText}
           </span>
         </div>
       </div>
 
-      <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-3" />
-    </div>
+      <ChevronRight className="h-4 w-4 text-muted-foreground/50 flex-shrink-0 self-center transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+    </motion.div>
   );
 }
 
+// === Filter chip ===
+function FilterChip({
+  active,
+  onClick,
+  icon: Icon,
+  label,
+  count,
+  accent,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  count?: number;
+  accent?: string;
+}) {
+  return (
+    <motion.button
+      whileHover={{ scale: 1.04 }}
+      whileTap={{ scale: 0.95 }}
+      onClick={onClick}
+      className={cn(
+        "relative inline-flex items-center gap-1.5 h-7 sm:h-8 px-2.5 sm:px-3 rounded-full text-[11px] sm:text-xs font-medium transition-all duration-300 whitespace-nowrap shrink-0 border",
+        active
+          ? "bg-foreground text-background border-foreground shadow-md"
+          : "bg-foreground/5 text-foreground/70 border-foreground/10 hover:bg-foreground/10 hover:text-foreground hover:border-foreground/20"
+      )}
+    >
+      <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+      <span>{label}</span>
+      {typeof count === "number" && count > 0 && (
+        <span className={cn(
+          "ml-0.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold",
+          active ? "bg-background/20 text-background" : accent ? `${accent} text-white` : "bg-foreground/10 text-foreground"
+        )}>
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </motion.button>
+  );
+}
+
+// === Main component ===
 export function NotificationsMenu() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [workflowAlerts, setWorkflowAlerts] = useState<WorkflowAlert[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeFilter, setActiveFilter] = useState<"all" | "unread" | CategoryKey | "workflow">("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
   const userType = user?.user_metadata?.user_type as 'client' | 'lawyer';
@@ -352,10 +490,9 @@ export function NotificationsMenu() {
         .select('*')
         .eq('user_id', user?.id)
         .order('created_at', { ascending: false })
-        .limit(30);
+        .limit(50);
 
       if (error) throw error;
-      
       setNotifications(data || []);
       updateUnreadCount(data || [], workflowAlerts);
     } catch (error) {
@@ -368,43 +505,23 @@ export function NotificationsMenu() {
       let query = supabase
         .from('appointments')
         .select(`
-          id,
-          workflow_status,
-          lawyer_response_deadline,
-          remaining_payment_deadline,
-          document_upload_deadline,
-          admin_approval_deadline,
-          document_correction_deadline,
-          consultation_type,
-          lawyer_net_amount,
-          grand_total,
-          client_id,
-          lawyer_id,
-          clients!inner(name, user_id),
-          lawyers!inner(name, user_id)
+          id, workflow_status, lawyer_response_deadline, remaining_payment_deadline,
+          document_upload_deadline, admin_approval_deadline, document_correction_deadline,
+          consultation_type, lawyer_net_amount, grand_total, client_id, lawyer_id,
+          clients!inner(name, user_id), lawyers!inner(name, user_id)
         `)
         .in('workflow_status', [
-          'awaiting_lawyer_response',
-          'awaiting_remaining_payment',
-          'awaiting_documents',
-          'awaiting_admin_approval',
-          'awaiting_document_correction'
+          'awaiting_lawyer_response', 'awaiting_remaining_payment', 'awaiting_documents',
+          'awaiting_admin_approval', 'awaiting_document_correction'
         ]);
 
-      if (userType === 'client') {
-        query = query.eq('clients.user_id', user?.id);
-      } else {
-        query = query.eq('lawyers.user_id', user?.id);
-      }
+      if (userType === 'client') query = query.eq('clients.user_id', user?.id);
+      else query = query.eq('lawyers.user_id', user?.id);
 
       const { data, error } = await query;
+      if (error) { console.error(error); return; }
 
-      if (error) {
-        console.error('Error fetching workflows:', error);
-        return;
-      }
-
-      const mappedAlerts: WorkflowAlert[] = (data || []).map((apt: any) => {
+      const mapped: WorkflowAlert[] = (data || []).map((apt: any) => {
         const statusInfo = getStatusInfo(apt.workflow_status, userType);
         const deadlineField = getDeadlineField(apt.workflow_status);
         const deadline = deadlineField ? apt[deadlineField] : null;
@@ -414,9 +531,9 @@ export function NotificationsMenu() {
           id: `workflow-${apt.id}`,
           appointmentId: apt.id,
           workflowStatus: apt.workflow_status,
-          deadline: deadline,
+          deadline,
           action: statusInfo?.action || '',
-          actionDescription: statusInfo?.description || '',
+          actionDescription: '',
           isMyTurn: statusInfo?.isMyTurn || false,
           otherPartyName: userType === 'client' ? apt.lawyers?.name : apt.clients?.name,
           consultationType: apt.consultation_type,
@@ -425,201 +542,149 @@ export function NotificationsMenu() {
           isExpired: remaining.isExpired,
           remainingText: remaining.text,
         };
-      }).filter((alert: WorkflowAlert) => alert.deadline);
+      }).filter((a: WorkflowAlert) => a.deadline);
 
-      setWorkflowAlerts(mappedAlerts);
-      updateUnreadCount(notifications, mappedAlerts);
+      setWorkflowAlerts(mapped);
+      updateUnreadCount(notifications, mapped);
     } catch (error) {
       console.error('Error:', error);
     }
   };
 
   const updateUnreadCount = (notifs: Notification[], alerts: WorkflowAlert[]) => {
-    const unreadNotifs = notifs.filter(n => !n.is_read).length;
-    const urgentAlerts = alerts.filter(a => a.isMyTurn || a.isUrgent).length;
-    setUnreadCount(unreadNotifs + urgentAlerts);
+    const unread = notifs.filter(n => !n.is_read).length;
+    const urgent = alerts.filter(a => a.isMyTurn || a.isUrgent).length;
+    setUnreadCount(unread + urgent);
   };
 
   const subscribeToNotifications = () => {
     const channel = supabase
       .channel('notifications-menu-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'notifications',
-          filter: `user_id=eq.${user?.id}`
-        },
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${user?.id}` },
         (payload) => {
-          const newNotification = payload.new as Notification;
-          setNotifications(prev => [newNotification, ...prev].slice(0, 30));
+          const n = payload.new as Notification;
+          setNotifications(prev => [n, ...prev].slice(0, 50));
           setUnreadCount(prev => prev + 1);
-          
-          toast(newNotification.title, {
-            description: newNotification.message,
-            icon: getNotificationIcon(newNotification.type),
+          const cfg = CATEGORY_CONFIG[getCategory(n.type)];
+          const Icon = cfg.icon;
+          toast(n.title, {
+            description: n.message,
+            icon: <Icon className={cn("h-4 w-4", cfg.text)} />,
             duration: 5000,
-            action: {
-              label: "Görüntüle",
-              onClick: () => handleNotificationNavigate(newNotification),
-            },
+            action: { label: "Görüntüle", onClick: () => handleNotificationNavigate(n) },
           });
-
           if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification(newNotification.title, {
-              body: newNotification.message,
-              icon: '/favicon.ico',
-              tag: `notification-${newNotification.id}`,
-            });
+            new Notification(n.title, { body: n.message, icon: '/favicon.ico', tag: `notification-${n.id}` });
           }
         }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+      ).subscribe();
+    return () => { supabase.removeChannel(channel); };
   };
 
-  const markAsRead = async (notificationId: string) => {
+  const markAsRead = async (id: string) => {
     try {
-      const { error } = await supabase
-        .from('notifications')
-        .update({ is_read: true })
-        .eq('id', notificationId);
-
+      const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id);
       if (error) throw error;
-
-      setNotifications(prev =>
-        prev.map(n => n.id === notificationId ? { ...n, is_read: true } : n)
-      );
+      setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
       setUnreadCount(prev => Math.max(0, prev - 1));
-    } catch (error) {
-      console.error('Error marking notification as read:', error);
-    }
+    } catch (error) { console.error(error); }
   };
 
   const markAllAsRead = async () => {
     try {
-      const { error } = await supabase
-        .from('notifications')
-        .update({ is_read: true })
-        .eq('user_id', user?.id)
-        .eq('is_read', false);
-
+      const { error } = await supabase.from('notifications').update({ is_read: true }).eq('user_id', user?.id).eq('is_read', false);
       if (error) throw error;
-
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
       setUnreadCount(0);
-      toast.success('Tüm bildirimler okundu olarak işaretlendi');
-    } catch (error) {
-      console.error('Error marking all as read:', error);
-    }
+      toast.success('Tüm bildirimler okundu olarak işaretlendi', {
+        icon: <CheckCheck className="h-4 w-4 text-emerald-500" />,
+      });
+    } catch (error) { console.error(error); }
   };
 
-  const handleNotificationNavigate = (notification: Notification) => {
+  const handleNotificationNavigate = (n: Notification) => {
     setIsOpen(false);
-    
     const dashboardPath = isLawyer ? '/avukat-dashboard' : '/musvekkil-dashboard';
-    
-    switch (notification.type) {
+    const dispatch = (tab: string) => window.dispatchEvent(new CustomEvent('switchTab', { detail: tab }));
+
+    switch (n.type) {
       case 'message':
       case 'new_message':
-        if (notification.related_id) {
-          navigate(`${dashboardPath}?tab=messages&appointment=${notification.related_id}`);
-          window.dispatchEvent(new CustomEvent('switchTab', { detail: isLawyer ? 'clients' : 'messages' }));
+        if (n.related_id) {
+          navigate(`${dashboardPath}?tab=messages&appointment=${n.related_id}`);
+          dispatch(isLawyer ? 'clients' : 'messages');
         }
         break;
-        
       case 'deadline':
-        if (notification.related_type === 'appointment') {
-          navigate(`${dashboardPath}?tab=appointments`);
-          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'appointments' }));
-        }
-        break;
-        
+        navigate(`${dashboardPath}?tab=appointments`); dispatch('appointments'); break;
       case 'case_deadline':
       case 'case_update':
       case 'case_assigned':
-        if (isLawyer) {
-          navigate(`${dashboardPath}?tab=all-files`);
-          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'all-files' }));
-        } else {
-          navigate(`${dashboardPath}?tab=case-listings`);
-          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'case-listings' }));
-        }
+        if (isLawyer) { navigate(`${dashboardPath}?tab=all-files`); dispatch('all-files'); }
+        else { navigate(`${dashboardPath}?tab=case-listings`); dispatch('case-listings'); }
         break;
-        
       case 'application':
       case 'application_received':
-        if (isLawyer) {
-          navigate(`${dashboardPath}?tab=overview`);
-          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'overview' }));
-        } else {
-          navigate(`${dashboardPath}?tab=applications`);
-          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'applications' }));
-        }
+        if (isLawyer) { navigate(`${dashboardPath}?tab=overview`); dispatch('overview'); }
+        else { navigate(`${dashboardPath}?tab=applications`); dispatch('applications'); }
         break;
-        
       case 'profile_incomplete':
-        navigate(`${dashboardPath}?tab=profile`);
-        window.dispatchEvent(new CustomEvent('switchTab', { detail: 'profile' }));
-        break;
-        
+        navigate(`${dashboardPath}?tab=profile`); dispatch('profile'); break;
       case 'payment':
-        if (isLawyer) {
-          navigate(`${dashboardPath}?tab=appointments`);
-          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'appointments' }));
-        } else {
-          navigate(`${dashboardPath}?tab=payments`);
-          window.dispatchEvent(new CustomEvent('switchTab', { detail: 'payments' }));
-        }
+        if (isLawyer) { navigate(`${dashboardPath}?tab=appointments`); dispatch('appointments'); }
+        else { navigate(`${dashboardPath}?tab=payments`); dispatch('payments'); }
         break;
-        
       default:
-        navigate(dashboardPath);
-        window.dispatchEvent(new CustomEvent('switchTab', { detail: 'overview' }));
+        navigate(dashboardPath); dispatch('overview');
     }
   };
 
   const handleWorkflowNavigate = (alert: WorkflowAlert) => {
     setIsOpen(false);
-    
     const dashboardPath = isLawyer ? '/avukat-dashboard' : '/musvekkil-dashboard';
-    
+    const dispatch = (tab: string) => window.dispatchEvent(new CustomEvent('switchTab', { detail: tab }));
+
     if (alert.workflowStatus === 'awaiting_remaining_payment') {
-      navigate(`${dashboardPath}?tab=appointments`);
-      window.dispatchEvent(new CustomEvent('switchTab', { detail: 'randevular' }));
+      navigate(`${dashboardPath}?tab=appointments`); dispatch('randevular');
     } else if (['awaiting_documents', 'awaiting_document_correction'].includes(alert.workflowStatus)) {
-      navigate(`${dashboardPath}?tab=messages`);
-      window.dispatchEvent(new CustomEvent('switchTab', { detail: 'mesajlar' }));
+      navigate(`${dashboardPath}?tab=messages`); dispatch('mesajlar');
     } else {
-      navigate(`${dashboardPath}?tab=appointments`);
-      window.dispatchEvent(new CustomEvent('switchTab', { detail: 'randevular' }));
+      navigate(`${dashboardPath}?tab=appointments`); dispatch('randevular');
     }
   };
 
-  const getFilteredItems = () => {
-    switch (activeTab) {
-      case "workflow":
-        return { notifications: [], alerts: workflowAlerts };
-      case "messages":
-        return { 
-          notifications: notifications.filter(n => n.type === 'message' || n.type === 'new_message'),
-          alerts: []
-        };
-      case "deadlines":
-        return { 
-          notifications: notifications.filter(n => n.type === 'deadline' || n.type === 'case_deadline'),
-          alerts: workflowAlerts
-        };
-      default:
-        return { notifications, alerts: workflowAlerts };
-    }
-  };
+  // === Filtering & counts ===
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { all: 0, unread: 0, workflow: workflowAlerts.length, message: 0, appointment: 0, case: 0, payment: 0, deadline: 0, system: 0 };
+    notifications.forEach(n => {
+      c.all++;
+      if (!n.is_read) c.unread++;
+      c[getCategory(n.type)]++;
+    });
+    c.all += workflowAlerts.length;
+    return c;
+  }, [notifications, workflowAlerts]);
 
-  const { notifications: filteredNotifications, alerts: filteredAlerts } = getFilteredItems();
+  const { filteredNotifications, filteredAlerts } = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    let n = notifications;
+    let a = workflowAlerts;
+
+    if (activeFilter === "workflow") n = [];
+    else if (activeFilter === "unread") { n = n.filter(x => !x.is_read); }
+    else if (activeFilter !== "all") {
+      n = n.filter(x => getCategory(x.type) === activeFilter);
+      a = activeFilter === "appointment" || activeFilter === "deadline" ? a : [];
+    }
+
+    if (q) {
+      n = n.filter(x => x.title.toLowerCase().includes(q) || x.message.toLowerCase().includes(q));
+      a = a.filter(x => x.action.toLowerCase().includes(q) || x.otherPartyName?.toLowerCase().includes(q));
+    }
+
+    return { filteredNotifications: n, filteredAlerts: a };
+  }, [notifications, workflowAlerts, activeFilter, searchQuery]);
+
   const totalItems = filteredNotifications.length + filteredAlerts.length;
 
   return (
@@ -627,87 +692,163 @@ export function NotificationsMenu() {
       <PopoverTrigger asChild>
         <NotificationButton count={unreadCount} size="sm" />
       </PopoverTrigger>
-      <PopoverContent className="w-[calc(100vw-32px)] max-w-[360px] p-0 left-4 right-4" align="center" sideOffset={8}>
-        <Card className="border-0 shadow-none">
-          <CardHeader className="pb-2 pt-2 px-3 md:pb-3 md:pt-3 md:px-4 border-b">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold text-xs md:text-sm truncate">Bildirimleriniz</h3>
-              <div className="flex items-center gap-1 flex-shrink-0">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={markAllAsRead}
-                  disabled={unreadCount === 0}
-                  className="h-6 md:h-7 text-[9px] md:text-[10px] px-1.5 md:px-2 disabled:opacity-50"
-                >
-                  <Check className="h-3 w-3 mr-0.5" />
-                  Tümünü Oku
-                </Button>
+      <PopoverContent
+        className="w-[calc(100vw-24px)] sm:w-[400px] md:w-[440px] p-0 border-border/60 shadow-2xl bg-popover/95 backdrop-blur-xl"
+        align="end"
+        sideOffset={10}
+      >
+        <motion.div
+          initial={{ opacity: 0, y: -8, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden rounded-md"
+        >
+          {/* === Header === */}
+          <div className="px-3 sm:px-4 pt-3 pb-2 border-b border-border/50 bg-gradient-to-b from-foreground/[0.03] to-transparent">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="relative">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-foreground/15 to-foreground/5 border border-foreground/20 flex items-center justify-center">
+                    <Bell className="h-4 w-4 text-foreground" />
+                  </div>
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-sm leading-none">Bildirimler</h3>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    {unreadCount > 0 ? `${unreadCount} okunmamış` : 'Tümü okundu'}
+                  </p>
+                </div>
               </div>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={markAllAsRead}
+                disabled={unreadCount === 0}
+                className="h-7 px-2 text-[10px] sm:text-xs gap-1 disabled:opacity-40"
+              >
+                <CheckCheck className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Tümünü Oku</span>
+              </Button>
             </div>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-2">
-              <TabsList className="w-full grid grid-cols-4 h-7 md:h-8">
-                <TabsTrigger value="all" className="text-[9px] md:text-[10px] px-0.5 md:px-1">
-                  Tümü
-                  <Badge variant="secondary" className="ml-0.5 h-4 px-1 text-[8px] md:text-[9px]">
-                    {notifications.length + workflowAlerts.length}
-                  </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="workflow" className="text-[9px] md:text-[10px] px-0.5 md:px-1">
-                  İşlem
-                  {workflowAlerts.length > 0 && (
-                    <Badge variant="secondary" className="ml-0.5 h-4 px-1 text-[8px] md:text-[9px]">
-                      {workflowAlerts.length}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="messages" className="text-[9px] md:text-[10px] px-0.5 md:px-1">
-                  Mesaj
-                </TabsTrigger>
-                <TabsTrigger value="deadlines" className="text-[9px] md:text-[10px] px-0.5 md:px-1">
-                  Tarih
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </CardHeader>
+            {/* Search */}
+            <div className="relative mb-2.5">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Bildirimlerde ara..."
+                className="h-8 pl-8 text-xs bg-foreground/5 border-foreground/10 focus-visible:ring-foreground/20"
+              />
+            </div>
 
-          <CardContent className="p-0">
-            <ScrollArea className="h-[300px] md:h-[350px]">
+            {/* Filter chips */}
+            <ScrollArea className="w-full">
+              <div className="flex items-center gap-1.5 pb-1">
+                <FilterChip
+                  active={activeFilter === "all"}
+                  onClick={() => setActiveFilter("all")}
+                  icon={Inbox}
+                  label="Tümü"
+                  count={counts.all}
+                />
+                <FilterChip
+                  active={activeFilter === "unread"}
+                  onClick={() => setActiveFilter("unread")}
+                  icon={Filter}
+                  label="Okunmamış"
+                  count={counts.unread}
+                  accent="bg-rose-500"
+                />
+                <FilterChip
+                  active={activeFilter === "workflow"}
+                  onClick={() => setActiveFilter("workflow")}
+                  icon={Zap}
+                  label="İşlem"
+                  count={counts.workflow}
+                  accent="bg-amber-500"
+                />
+                {(["message", "appointment", "case", "payment", "deadline", "system"] as CategoryKey[])
+                  .filter(k => counts[k] > 0)
+                  .map(key => {
+                    const c = CATEGORY_CONFIG[key];
+                    return (
+                      <FilterChip
+                        key={key}
+                        active={activeFilter === key}
+                        onClick={() => setActiveFilter(key)}
+                        icon={c.icon}
+                        label={c.label}
+                        count={counts[key]}
+                        accent={c.accent}
+                      />
+                    );
+                  })}
+              </div>
+            </ScrollArea>
+          </div>
+
+          {/* === List === */}
+          <ScrollArea className="h-[60vh] max-h-[440px] sm:max-h-[480px]">
+            <AnimatePresence mode="popLayout" initial={false}>
               {totalItems > 0 ? (
-                <>
-                  {/* Workflow Alerts First */}
-                  {filteredAlerts.map((alert) => (
+                <motion.div key="list" layout>
+                  {filteredAlerts.map((alert, i) => (
                     <WorkflowAlertItem
                       key={alert.id}
                       alert={alert}
+                      index={i}
                       userType={userType}
                       onNavigate={handleWorkflowNavigate}
                     />
                   ))}
-                  {/* Regular Notifications */}
-                  {filteredNotifications.map((notification) => (
+                  {filteredNotifications.map((n, i) => (
                     <NotificationItem
-                      key={notification.id}
-                      notification={notification}
+                      key={n.id}
+                      notification={n}
+                      index={filteredAlerts.length + i}
                       onMarkAsRead={markAsRead}
                       onNavigate={handleNotificationNavigate}
                     />
                   ))}
-                </>
+                </motion.div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                    <Bell className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Henüz bildirim yok
+                <motion.div
+                  key="empty"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.3 }}
+                  className="flex flex-col items-center justify-center py-16 px-6 text-center"
+                >
+                  <motion.div
+                    animate={{ y: [0, -6, 0] }}
+                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative mb-4"
+                  >
+                    <div className="absolute inset-0 bg-foreground/10 rounded-full blur-xl" />
+                    <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-foreground/15 to-foreground/5 border border-foreground/20 flex items-center justify-center">
+                      <Inbox className="h-7 w-7 text-foreground/60" />
+                    </div>
+                  </motion.div>
+                  <p className="text-sm font-medium text-foreground/80">
+                    {searchQuery ? 'Sonuç bulunamadı' : 'Henüz bildirim yok'}
                   </p>
-                </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {searchQuery ? 'Başka anahtar kelime deneyin' : 'Yeni bildirimler burada görünecek'}
+                  </p>
+                </motion.div>
               )}
-            </ScrollArea>
-          </CardContent>
-        </Card>
+            </AnimatePresence>
+          </ScrollArea>
+        </motion.div>
       </PopoverContent>
     </Popover>
   );
