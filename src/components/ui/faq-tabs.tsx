@@ -142,7 +142,7 @@ const FAQList: React.FC<FAQListProps> = ({ faqData, selected }) => (
               className="space-y-3 sm:space-y-4"
             >
               {questions.map((faq, index) => (
-                <FAQItem key={index} {...faq} />
+                <FAQItem key={`${category}-${index}`} {...faq} index={index} />
               ))}
             </motion.div>
           );
