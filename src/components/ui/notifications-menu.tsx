@@ -253,7 +253,7 @@ function NotificationItem({
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
       className={cn(
-        "group relative flex gap-3 p-3 sm:p-3.5 border-b border-border/40 cursor-pointer transition-colors",
+        "group relative flex gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 border-b border-border/40 cursor-pointer transition-colors",
         "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
         !notification.is_read && "bg-foreground/[0.025]"
       )}
@@ -269,12 +269,12 @@ function NotificationItem({
       {/* Icon */}
       <div
         className={cn(
-          "flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition-all duration-300",
+          "flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center border transition-all duration-300",
           cfg.soft,
           "group-hover:scale-110 group-hover:rotate-3"
         )}
       >
-        <Icon className={cn("h-4 w-4 sm:h-[18px] sm:w-[18px]", cfg.text)} />
+        <Icon className={cn("h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]", cfg.text)} />
       </div>
 
       {/* Content */}
@@ -693,9 +693,10 @@ export function NotificationsMenu() {
         <NotificationButton count={unreadCount} size="sm" />
       </PopoverTrigger>
       <PopoverContent
-        className="w-[calc(100vw-24px)] sm:w-[400px] md:w-[440px] p-0 border-border/60 shadow-2xl bg-popover/95 backdrop-blur-xl"
+        className="w-[300px] sm:w-[400px] md:w-[440px] p-0 border-border/60 shadow-2xl bg-popover/95 backdrop-blur-xl"
         align="end"
-        sideOffset={10}
+        sideOffset={8}
+        collisionPadding={8}
       >
         <motion.div
           initial={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -704,12 +705,12 @@ export function NotificationsMenu() {
           className="overflow-hidden rounded-md"
         >
           {/* === Header === */}
-          <div className="px-3 sm:px-4 pt-3 pb-2 border-b border-border/50 bg-gradient-to-b from-foreground/[0.03] to-transparent">
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <div className="flex items-center gap-2 min-w-0">
+          <div className="px-2.5 sm:px-4 pt-2 sm:pt-3 pb-1.5 sm:pb-2 border-b border-border/50 bg-gradient-to-b from-foreground/[0.03] to-transparent">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <div className="relative">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-foreground/15 to-foreground/5 border border-foreground/20 flex items-center justify-center">
-                    <Bell className="h-4 w-4 text-foreground" />
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-br from-foreground/15 to-foreground/5 border border-foreground/20 flex items-center justify-center">
+                    <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
                   </div>
                   {unreadCount > 0 && (
                     <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
@@ -719,8 +720,8 @@ export function NotificationsMenu() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-sm leading-none">Bildirimler</h3>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                  <h3 className="font-semibold text-xs sm:text-sm leading-none">Bildirimler</h3>
+                  <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-0.5">
                     {unreadCount > 0 ? `${unreadCount} okunmamış` : 'Tümü okundu'}
                   </p>
                 </div>
@@ -731,21 +732,21 @@ export function NotificationsMenu() {
                 size="sm"
                 onClick={markAllAsRead}
                 disabled={unreadCount === 0}
-                className="h-7 px-2 text-[10px] sm:text-xs gap-1 disabled:opacity-40"
+                className="h-6 sm:h-7 px-1.5 sm:px-2 text-[10px] sm:text-xs gap-1 disabled:opacity-40"
               >
-                <CheckCheck className="h-3.5 w-3.5" />
+                <CheckCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span className="hidden sm:inline">Tümünü Oku</span>
               </Button>
             </div>
 
             {/* Search */}
-            <div className="relative mb-2.5">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <div className="relative mb-2">
+              <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Bildirimlerde ara..."
-                className="h-8 pl-8 text-xs bg-foreground/5 border-foreground/10 focus-visible:ring-foreground/20"
+                placeholder="Ara..."
+                className="h-7 sm:h-8 pl-7 sm:pl-8 text-[11px] sm:text-xs bg-foreground/5 border-foreground/10 focus-visible:ring-foreground/20"
               />
             </div>
 
@@ -796,7 +797,7 @@ export function NotificationsMenu() {
           </div>
 
           {/* === List === */}
-          <ScrollArea className="h-[60vh] max-h-[440px] sm:max-h-[480px]">
+          <ScrollArea className="h-[55vh] max-h-[380px] sm:max-h-[480px]">
             <AnimatePresence mode="popLayout" initial={false}>
               {totalItems > 0 ? (
                 <motion.div key="list" layout>
