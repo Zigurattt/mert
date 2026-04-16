@@ -488,16 +488,33 @@ const LawyerDashboardInner = () => {
             <div className="mt-3 md:mt-6"><GoogleCalendarIntegration /></div>
           )}
 
-          {activeTab === "profile" && (
-            <div className="mt-3 md:mt-6"><LawyerProfileForm /></div>
-          )}
-
-          {activeTab === "documents" && (
-            <div className="mt-3 md:mt-6 space-y-6">
-              <LawyerPendingDocuments />
-              {lawyerData?.id && (
-                <LawyerGraduationDocUpload lawyerId={lawyerData.id} />
-              )}
+          {(activeTab === "profile" || activeTab === "documents") && (
+            <div className="mt-3 md:mt-6">
+              <Tabs defaultValue={activeTab === "documents" ? "uyap" : "info"}>
+                <TabsList className="grid w-full grid-cols-3 mb-4">
+                  <TabsTrigger value="info" className="text-xs sm:text-sm">
+                    <User className="w-3.5 h-3.5 mr-1.5" />
+                    Profil Bilgileri
+                  </TabsTrigger>
+                  <TabsTrigger value="uyap" className="text-xs sm:text-sm">
+                    <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
+                    UYAP Belgeleri
+                  </TabsTrigger>
+                  <TabsTrigger value="diploma" className="text-xs sm:text-sm">
+                    <FileText className="w-3.5 h-3.5 mr-1.5" />
+                    Diploma & Mezuniyet
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="info" className="space-y-4">
+                  <LawyerProfileForm />
+                </TabsContent>
+                <TabsContent value="uyap" className="space-y-4">
+                  <LawyerPendingDocuments />
+                </TabsContent>
+                <TabsContent value="diploma" className="space-y-4">
+                  {lawyerData?.id && <LawyerGraduationDocUpload lawyerId={lawyerData.id} />}
+                </TabsContent>
+              </Tabs>
             </div>
           )}
 
