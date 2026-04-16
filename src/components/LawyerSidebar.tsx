@@ -24,7 +24,8 @@ import {
   ChevronRight,
   Settings,
   Send,
-  Zap
+  Zap,
+  MoreHorizontal,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -40,16 +41,24 @@ interface LawyerSidebarProps {
   setActiveTab: (tab: string) => void;
 }
 
+interface SidebarChild {
+  label: string;
+  icon: React.ReactNode;
+  action: () => void;
+  nested?: { label: string; icon: React.ReactNode; action: () => void }[];
+}
+
 interface SidebarGroupProps {
   label: string;
   icon: React.ReactNode;
-  children: { label: string; icon: React.ReactNode; action: () => void }[];
+  children: SidebarChild[];
   isOpen: boolean;
   onToggle: () => void;
 }
 
 function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupProps) {
   const { open, animate } = useSidebar();
+  const [openNested, setOpenNested] = useState<Record<number, boolean>>({});
 
   return (
     <div>
@@ -85,15 +94,50 @@ function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupP
           >
             <div className="ml-4 pl-3 border-l border-white/10 space-y-0.5">
               {children.map((child, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={child.action}
-                  className="flex items-center gap-2.5 py-2 w-full text-left hover:bg-legal-gold/15 rounded-md px-2.5 transition-colors cursor-pointer"
-                >
-                  {child.icon}
-                  <span className="text-white/80 text-xs whitespace-pre">{child.label}</span>
-                </button>
+                <div key={idx}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (child.nested) {
+                        setOpenNested(prev => ({ ...prev, [idx]: !prev[idx] }));
+                      } else {
+                        child.action();
+                      }
+                    }}
+                    className="flex items-center gap-2.5 py-2 w-full text-left hover:bg-legal-gold/15 rounded-md px-2.5 transition-colors cursor-pointer"
+                  >
+                    {child.icon}
+                    <span className="text-white/80 text-xs whitespace-pre flex-1">{child.label}</span>
+                    {child.nested && (
+                      <span className="text-white/50">
+                        {openNested[idx] ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                      </span>
+                    )}
+                  </button>
+                  <AnimatePresence>
+                    {child.nested && openNested[idx] && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="overflow-hidden ml-3 pl-2.5 border-l border-white/10 space-y-0.5"
+                      >
+                        {child.nested.map((sub, sidx) => (
+                          <button
+                            key={sidx}
+                            type="button"
+                            onClick={sub.action}
+                            className="flex items-center gap-2 py-1.5 w-full text-left hover:bg-legal-gold/10 rounded-md px-2 transition-colors cursor-pointer"
+                          >
+                            {sub.icon}
+                            <span className="text-white/70 text-[11px] whitespace-pre">{sub.label}</span>
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               ))}
             </div>
           </motion.div>
@@ -128,6 +172,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
 
   const iconClass = "text-white h-5 w-5 flex-shrink-0";
   const subIconClass = "text-white/70 h-4 w-4 flex-shrink-0";
+  const subIconClassXs = "text-white/60 h-3.5 w-3.5 flex-shrink-0";
 
   return (
     <Sidebar open={open} setOpen={setOpen}>
@@ -138,7 +183,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
             {/* 1. Dashboard */}
             <SidebarLink link={{ label: "Dashboard", href: "#", icon: <LayoutDashboard className={iconClass} />, action: () => setActiveTab("overview") }} />
 
-            {/* 2. Davalar */}
+            {/* 2. Davalar (İlanlar + Tekliflerim buraya birleşti) */}
             <SidebarGroup
               label="Davalar"
               icon={<Scale className={iconClass} />}
@@ -148,22 +193,12 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
                 { label: "Davalarım", icon: <Gavel className={subIconClass} />, action: () => setActiveTab("cases-hub") },
                 { label: "Müvekkillerim", icon: <Users className={subIconClass} />, action: () => setActiveTab("cases-hub-clients") },
                 { label: "Tüm Dosyalarım", icon: <FolderOpen className={subIconClass} />, action: () => setActiveTab("cases-hub-files") },
-              ]}
-            />
-
-            {/* 3. İlanlar */}
-            <SidebarGroup
-              label="İlanlar"
-              icon={<FileText className={iconClass} />}
-              isOpen={!!openGroups["listings"]}
-              onToggle={() => toggleGroup("listings")}
-              children={[
-                { label: "Dava İlanları", icon: <Gavel className={subIconClass} />, action: () => setActiveTab("listings-hub") },
+                { label: "Dava İlanları", icon: <FileText className={subIconClass} />, action: () => setActiveTab("listings-hub") },
                 { label: "Tekliflerim", icon: <Send className={subIconClass} />, action: () => setActiveTab("listings-hub-offers") },
               ]}
             />
 
-            {/* 4. Randevular */}
+            {/* 3. Randevular */}
             <SidebarGroup
               label="Randevular"
               icon={<Calendar className={iconClass} />}
@@ -172,12 +207,11 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               children={[
                 { label: "Görüşmelerim", icon: <Video className={subIconClass} />, action: () => setActiveTab("appointments-hub") },
                 { label: "Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("appointments-hub-calendar") },
-                { label: "Google Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("appointments-hub-gcal") },
                 { label: "Müsaitlik", icon: <Clock className={subIconClass} />, action: () => setActiveTab("appointments-hub-availability") },
               ]}
             />
 
-            {/* 5. Mesajlar */}
+            {/* 4. Mesajlar */}
             <SidebarLink link={{
               label: "Mesajlar",
               href: "#",
@@ -194,24 +228,30 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               action: () => setActiveTab("clients"),
             }} />
 
-            {/* 6. Doküman & Araçlar */}
+            {/* 5. Hukuki Araçlar (4 ana + Diğer) */}
             <SidebarGroup
-              label="Doküman & Araçlar"
+              label="Hukuki Araçlar"
               icon={<FileSignature className={iconClass} />}
               isOpen={!!openGroups["tools"]}
               onToggle={() => toggleGroup("tools")}
               children={[
-                { label: "Tüm Araçlar", icon: <FileSignature className={subIconClass} />, action: () => setActiveTab("tools-hub") },
-                { label: "Dilekçe & Sözleşme", icon: <FileSignature className={subIconClass} />, action: () => setActiveTab("tools-hub-docs") },
+                { label: "Dilekçe & Sözleşme", icon: <FileSignature className={subIconClass} />, action: () => setActiveTab("tools-hub") },
                 { label: "Emsal Karar Arama", icon: <BookOpen className={subIconClass} />, action: () => setActiveTab("tools-hub-research") },
-                { label: "Akademik Bilgi Notu", icon: <Scale className={subIconClass} />, action: () => setActiveTab("tools-hub-academic") },
-                { label: "Arabuluculuk", icon: <Scale className={subIconClass} />, action: () => setActiveTab("tools-hub-mediation") },
                 { label: "Sözleşme Analizi", icon: <FileText className={subIconClass} />, action: () => setActiveTab("tools-hub-contract") },
                 { label: "Transkript Doğrula", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("tools-hub-transcript") },
+                {
+                  label: "Diğer Araçlar",
+                  icon: <MoreHorizontal className={subIconClass} />,
+                  action: () => {},
+                  nested: [
+                    { label: "Akademik Bilgi Notu", icon: <Scale className={subIconClassXs} />, action: () => setActiveTab("tools-hub-academic") },
+                    { label: "Arabuluculuk", icon: <Scale className={subIconClassXs} />, action: () => setActiveTab("tools-hub-mediation") },
+                  ],
+                },
               ]}
             />
 
-            {/* 7. Finans & Abonelik */}
+            {/* 6. Finans (Hizmetler buraya taşındı) */}
             <SidebarGroup
               label="Finans"
               icon={<CreditCard className={iconClass} />}
@@ -219,26 +259,19 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               onToggle={() => toggleGroup("finance")}
               children={[
                 { label: "Gelir & Kazanç", icon: <CreditCard className={subIconClass} />, action: () => setActiveTab("finance") },
+                { label: "Hizmetlerim", icon: <Briefcase className={subIconClass} />, action: () => setActiveTab("services") },
                 { label: "KYC / Finansal Profil", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("finance-kyc") },
                 { label: "Abonelik & Paketler", icon: <Zap className={subIconClass} />, action: () => setActiveTab("finance-subscription") },
               ]}
             />
 
-            {/* 8. Hizmetler */}
-            <SidebarLink link={{ label: "Hizmetler", href: "#", icon: <Briefcase className={iconClass} />, action: () => setActiveTab("services") }} />
-
-            {/* 9. Zorunlu Belgeler */}
-            <SidebarLink link={{ label: "Zorunlu Belgeler", href: "#", icon: <FileText className={iconClass} />, action: () => setActiveTab("documents") }} />
-
-            {/* 10. Yardım */}
-            <SidebarLink link={{ label: "Yardım", href: "#", icon: <HelpCircle className={iconClass} />, action: () => setActiveTab("help") }} />
-
             {/* Separator */}
             <div className="my-3 border-t border-white/10" />
 
-            {/* Bottom */}
-            <SidebarLink link={{ label: "Profil", href: "#", icon: <User className={iconClass} />, action: () => setActiveTab("profile") }} />
+            {/* Bottom — Profil & Belgeler birleşik */}
+            <SidebarLink link={{ label: "Profil & Belgeler", href: "#", icon: <User className={iconClass} />, action: () => setActiveTab("profile") }} />
             <SidebarLink link={{ label: "Hesap Ayarları", href: "#", icon: <Settings className={iconClass} />, action: () => setActiveTab("settings") }} />
+            <SidebarLink link={{ label: "Yardım", href: "#", icon: <HelpCircle className={iconClass} />, action: () => setActiveTab("help") }} />
             <SidebarLink link={{ label: t('nav.logout'), href: "#", icon: <LogOut className={iconClass} />, action: handleSignOut, isLogout: true }} />
           </div>
         </div>
