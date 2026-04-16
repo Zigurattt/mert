@@ -253,7 +253,7 @@ function NotificationItem({
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
       className={cn(
-        "group relative flex gap-3 p-3 sm:p-3.5 border-b border-border/40 cursor-pointer transition-colors",
+        "group relative flex gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 border-b border-border/40 cursor-pointer transition-colors",
         "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
         !notification.is_read && "bg-foreground/[0.025]"
       )}
@@ -269,12 +269,12 @@ function NotificationItem({
       {/* Icon */}
       <div
         className={cn(
-          "flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition-all duration-300",
+          "flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center border transition-all duration-300",
           cfg.soft,
           "group-hover:scale-110 group-hover:rotate-3"
         )}
       >
-        <Icon className={cn("h-4 w-4 sm:h-[18px] sm:w-[18px]", cfg.text)} />
+        <Icon className={cn("h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]", cfg.text)} />
       </div>
 
       {/* Content */}
