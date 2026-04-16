@@ -614,6 +614,7 @@ const ClientDashboardInner = () => {
           <div><ClientSidebar /></div>
           <div className="flex-1 flex flex-col w-full min-w-0">
             <div className="container mx-auto px-3 sm:px-5 md:px-7 py-3 sm:py-4 flex-1 max-w-6xl pb-24 lg:pb-4">
+              <DemoModeRibbon onExit={handleDemoToggle} />
 
               {/* Compact Top bar */}
               <div className="flex items-center justify-between mb-3 gap-3">
