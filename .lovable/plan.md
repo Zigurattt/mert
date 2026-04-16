@@ -1,103 +1,151 @@
 
 
-## Onaylanan Plan — Uygulama Sırası
+## Avukat Paneli İç Katman Modernizasyonu
 
-Tüm fazlar onaylandı. İki büyük tur halinde uygulayacağım:
+Tur 1'de sidebar ve dashboard ana hatlarını sadeleştirdik. Şimdi **iç sayfaların (sub-tab'lar)** modern, akıcı, mobil uyumlu ve veritabanına sıkı bağlı çalışmasına odaklanıyoruz. Ayrıca **demo modu görünürlüğünü** her sayfada güçlendiriyoruz.
 
-### Tur 1 — Avukat Paneli Sadeleştirme (Faz 1+2+6)
+---
 
-**1. Avukat Sidebar (10 → 6 ana öğe)**
+### A) Mevcut Durum Tespiti
 
-Dosya: `src/components/LawyerSidebar.tsx`
-
-Yeni yapı:
-```
-1. Dashboard
-2. Davalar         → Davalarım, Müvekkillerim, Tüm Dosyalarım, Dava İlanları, Tekliflerim
-3. Randevular      → Görüşmelerim, Takvim, Müsaitlik
+**Avukat panelinde 6 ana grup × ~25 alt sayfa var:**
+1. Dashboard (Overview)
+2. Davalar → Davalarım, Müvekkillerim, Tüm Dosyalarım, Dava İlanları, Tekliflerim
+3. Randevular → Görüşmelerim, Takvim, Müsaitlik
 4. Mesajlar
-5. Hukuki Araçlar  → Dilekçe & Sözleşme, Emsal Karar, Sözleşme Analizi, Transkript Doğrula
-                     [Diğer Araçlar ▾] → Akademik Bilgi Notu, Arabuluculuk
-6. Finans          → Gelir & Kazanç, KYC, Abonelik, Hizmetler
-   ─────
-   Profil & Belgeler  (yeni birleşik)
-   Hesap Ayarları     → Google Takvim buraya
-   Yardım
-   Çıkış
-```
-"İlanlar" grubu Davalar altına taşınır. "Hizmetler" Finans altına. "Zorunlu Belgeler" tab'ı kaldırılır (Profil & Belgeler altına gider).
+5. Hukuki Araçlar → Dilekçe, Emsal, Sözleşme Analizi, Transkript, Akademik, Arabuluculuk
+6. Finans → Kazanç, KYC, Abonelik, Hizmetler
 
-**2. Aksiyon Uyarıları — `LawyerActionAlerts.tsx` (yeni)**
-
-Dosya: `src/components/LawyerActionAlerts.tsx` (yeni) — `LawyerDashboardOverview.tsx` içine KPI altına eklenir.
-
-3 onaylanan kart:
-- 🟧 **Bekleyen Randevu Onayları** — `appointments` where `lawyer_id=me AND status='pending'`. Yan etiket: "Kalan ret hakkı: X/3" (`lawyer_rejection_limits` ay bazında 3 - rejection_count). CTA: "Onayla" → randevular sekmesi.
-- 🟦 **Müvekkil Onayı Bekleyen** — `service_contracts` where `lawyer_signed=true AND client_signed=false` + `installment_payment_plans` where `lawyer_proposed AND client_status='pending'`. CTA: "Hatırlat".
-- 🟥 **UYAP Belgesi Bekleyen** — `lawyer_required_documents` veya `appointments` joined where `status='completed' AND escrow_pending AND uyap_uploaded_count<3`. CTA: "Belge Yükle" → ilgili randevu detayına.
-
-Tüm kartlar boş ise "✅ Bugün için bekleyen aksiyon yok" mesajı.
-
-**3. Sayfa Başlık Kompaktlaştırma**
-
-`src/pages/LawyerDashboard.tsx` ve `src/pages/ClientDashboard.tsx`:
-- H1: `text-3xl font-bold` → `text-xl font-semibold`
-- Açıklama paragrafı: gizle, başlık yanına `?` tooltip ikonu olarak göster
-- Demo butonu: solo button → sağda küçük `chip` (h-7 px-3)
-- Üst boşluk: `pt-20 pb-8` → `pt-16 pb-4`
-- Yaklaşık **60px tasarruf** her sayfada
+**Sorunlar:**
+- İç sayfaların çoğu **statik kart listesi** (animasyon, skeleton, empty-state yok).
+- Demo modu sadece sidebar'da küçük switch + bir banner; iç sayfalarda **demo verisi olduğu net belli değil**.
+- Mobilde tablolar yatay scroll'a düşüyor, kartlar fazla yer kaplıyor.
+- Loading state'ler `animate-spin` div — modern skeleton yok.
+- Boş listeler "Veri yok" şeklinde — engaging değil.
+- DB sorguları bazı yerlerde `useEffect` ile manuel — realtime sync düzensiz.
 
 ---
 
-### Tur 2 — Profil Birleştirme + Müvekkil İyileştirmeleri (Faz 3+4)
+### B) Uygulama Planı (3 Tur)
 
-**4. Avukat Profil & Belgeler Birleşik Sayfa**
+#### Tur 1 — Demo Modu Görsel Güçlendirme (Tüm Panel)
 
-Yeni: `src/pages/LawyerProfileHub.tsx` (veya `LawyerDashboard.tsx` içinde "profile-hub" tab)
+**1. Sticky Demo Banner**
 
-Üst sekmeler (Tabs):
-- **Profil Bilgileri** (mevcut `LawyerProfileForm`)
-- **Fotoğraf & CV** (mevcut profil fotoğrafı + CV yükleme alanı)
-- **Zorunlu Belgeler** (mevcut `LawyerRequiredDocuments` — UYAP 3 belge)
-- **Diploma & Mezuniyet** (mevcut `LawyerGraduationDocUpload`)
+`DemoNotice` mevcut ama her sayfada yok. Yeni bileşen: `DemoModeRibbon`:
+- **Sayfanın üst kısmında sticky** (header'ın altında, content'in üstünde)
+- Animasyonlu gradient şerit (amber → orange) + pulse efekti
+- "🧪 DEMO MODU AKTİF — Görüntülenen tüm veriler sentetiktir" + sağda "Demo'yu Kapat" butonu
+- Tüm dashboard sayfalarında otomatik render (Layout level)
 
-Üstte **Profil Tamamlanma Yüzdesi** ilerleme çubuğu:
-- 4 ana bölüm × 25% (her bölüm tamamsa)
-- Eksik bölümlerde "Tamamla" butonu
+**2. Demo Veri Kartlarına Watermark**
 
-Sidebar'daki ayrı `profile`, `documents`, `finance-kyc` (KYC ayrı kalır - finansal) tab'ları → tek `profile-hub`'a yönlenir.
+Demo modundayken her kart/satır:
+- Sol üst köşede küçük amber `(Demo)` rozet (mevcut sistem genişletilir)
+- Kart border'ı `border-amber-500/20` ile hafif tonlanır
+- Hover'da "Bu demo veridir" tooltip
 
-**5. Müvekkil Dashboard İyileştirmeleri**
+**3. Demo Toggle Animasyonu**
 
-`src/pages/ClientDashboard.tsx` + `src/components/ClientSidebar.tsx`:
-
-KPI satırına 5. büyük kart:
-- **"Avukat Ara"** — primary renk, `Search` ikonu, CTA → `/avukat-ara`
-
-`AlertsSection`'a 3 yeni uyarı tipi (mevcut sorgu yapısına eklenir):
-- 📝 **"Hizmet sözleşmenizi onaylamanız bekleniyor"** — `service_contracts` where `client_id=me AND lawyer_signed=true AND client_signed=false`. CTA → randevu detay (sözleşme modal otomatik açılır).
-- 💰 **"Avukatınız ödeme planı önerdi"** — `installment_payment_plans` where `client_status='pending'`. CTA → ödeme planı sayfası.
-- 📨 **"X dava ilanınıza Y avukat başvurdu"** — `case_applications` count grouped by `case_listing.client_id=me`. CTA → "Başvurularım" sayfası.
-
-Belge talebi uyarısı (mevcut) → tıklayınca `navigate(..., { state: { openUploadModal: true, requestId: ... } })` ile direkt yükleme modal açılır.
-
-**6. Müvekkil Sidebar Küçük Ekleme**
-
-`ClientSidebar.tsx` — "Davalarım" grubuna **"Dava İlanlarım & Teklifler"** alt öğe (mevcut `MyCaseListings` route'una bağlanır).
+Sidebar'daki switch:
+- Aktifken **glow halo** (amber pulse)
+- "Demo'dan Çık" tıklandığında MFA prompt (mevcut kural)
 
 ---
 
-### Teknik Notlar
+#### Tur 2 — İç Sayfa Modernizasyonu (Davalar + Randevular + Müvekkiller)
 
-- **Yeni tablo gerekmiyor** — tüm sorgular mevcut tablolar üzerinden (`appointments`, `lawyer_rejection_limits`, `service_contracts`, `installment_payment_plans`, `lawyer_required_documents`, `case_applications`).
-- **Realtime** mevcut `useRealtimeNotifications` zaten bu tabloları dinliyor; aksiyon kartları sayıları otomatik güncellenir.
-- **i18n** Türkçe metinler; mevcut `useLanguage` kullanılır.
-- **Mobil** Sidebar zaten responsive, başlık kompaktlaştırma mobilde de uygulanır.
+**Hedef sayfalar:**
+- `LawyerMyCases.tsx` (Davalarım)
+- `LawyerClientsGrid.tsx` (Müvekkillerim)
+- `AllCaseFilesList.tsx` (Tüm Dosyalarım)
+- `LawyerAppointmentsManager.tsx` (Görüşmelerim)
+- `LawyerCalendar.tsx` (Takvim)
+- `LawyerAvailabilityManager.tsx` (Müsaitlik)
+- `CaseListings.tsx` (Dava İlanları — avukat görünümü)
+- `MyApplications.tsx` (Tekliflerim)
 
-### Tahmin
+**Her sayfa için standart iyileştirmeler:**
 
-- **Tur 1**: ~6 dosya (LawyerSidebar yeniden yapılandırma, yeni LawyerActionAlerts, LawyerDashboardOverview entegrasyon, LawyerDashboard.tsx tab refactor + başlık, ClientDashboard.tsx başlık)
-- **Tur 2**: ~5 dosya (LawyerProfileHub yeni, LawyerDashboard.tsx tab ekle, ClientDashboard.tsx KPI + uyarılar, ClientSidebar küçük ekleme, AlertsSection genişlet)
+**a) Modern Header**
+- Sayfa başlığı + sayım rozeti (`12 aktif`)
+- Sağda: filtre chip'leri (durum, tarih) + arama input
+- Mobilde: filtreler bottom-sheet'e taşınır
 
-Tur 1 ile başlayacağım. Onayladıktan sonra Tur 2'ye geçeceğim.
+**b) Skeleton Loading**
+- `Card-skeleton.tsx` mevcut, kullan
+- 3-6 skeleton kart (sayfaya göre)
+
+**c) Empty State**
+- Lucide ikon + başlık + açıklama + CTA button
+- Örn: Davalar boş → "Henüz davanız yok" + "İlanlara Göz At" butonu
+
+**d) Card Animations**
+- Liste girişinde stagger animation (`framer-motion` zaten var)
+- Hover: `scale-[1.01]` + shadow yükselir
+- Tıklanabilir kartlar için active state
+
+**e) Mobil Optimizasyon**
+- Kart yüksekliği 30% azalt (compact mode)
+- Tablo görünümü → kart görünümü `md:` altında
+- Sticky filter bar üstte
+- Bottom sheet for filtreler/aksiyonlar
+
+**f) Realtime Bağlantı**
+- `useCaseRealtime` hook her sayfada uygulanır
+- Yeni veri geldiğinde toast + liste fade-in animasyonu
+
+---
+
+#### Tur 3 — Finans + Hukuki Araçlar Modernizasyonu
+
+**Finans Sayfaları:**
+- `LawyerFinancialProfile.tsx` (Kazanç)
+- `LawyerFinancialProfile.tsx` (KYC sekmesi)
+- `LawyerSubscriptionPanel.tsx` (Abonelik)
+- `LawyerServicesManager.tsx` (Hizmetler)
+
+**İyileştirmeler:**
+- Kazanç sayfasına **animasyonlu sayaçlar** (`SlidingNumber` mevcut)
+- Mini chart (son 7/30 gün gelir)
+- Subscription kartlarında glow efekti (aktif plan)
+- Hizmetler grid → drag-to-reorder
+
+**Hukuki Araçlar:**
+- 4 ana kart (Dilekçe, Emsal, Sözleşme Analizi, Transkript) modern hub layout
+- "Diğer Araçlar" accordion (Akademik, Arabuluculuk)
+- Her aracın hızlı erişim kartı (son 3 belge önizleme)
+
+---
+
+### C) Teknik Özet
+
+**Yeni dosyalar:**
+- `src/components/DemoModeRibbon.tsx` — sticky üst şerit
+- `src/components/ui/empty-state.tsx` — standart empty state component
+- `src/components/ui/page-header.tsx` — standart sayfa başlığı + filtre
+
+**Güncellenecek dosyalar (~12-15):**
+- Tur 1: `LawyerDashboard.tsx`, `ClientDashboard.tsx`, `LawyerSidebar.tsx`, `DemoNotice.tsx`
+- Tur 2: 8 sayfa (yukarıda listelendi)
+- Tur 3: 4 finans + 1 hukuki araçlar hub sayfası
+
+**Veritabanı:** Yeni tablo gerekmiyor. Realtime için `useCaseRealtime` mevcut.
+
+**Animasyon kütüphanesi:** `framer-motion` zaten yüklü, ek kurulum yok.
+
+**Tahmin:** 3 tur, her tur 1 büyük iterasyon. Toplamda **~3 iterasyon**.
+
+---
+
+### D) Önerilen Başlangıç
+
+**Tur 1 (Demo görünürlük) ile başlamayı öneriyorum** çünkü:
+- En hızlı görsel etki
+- Tüm sayfalara aynı anda yansır (Layout level)
+- Sonraki turlarda iç sayfaları modernize ederken demo etiketleri zaten yerinde olur
+
+Tur 1 onaylandıktan sonra Tur 2 (Davalar + Randevular) ve Tur 3 (Finans + Araçlar) sırayla gelir.
+
+Eğer farklı bir öncelik istersen (örn. önce Davalar sayfaları, sonra demo) söyle.
 
