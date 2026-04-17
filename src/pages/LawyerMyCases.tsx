@@ -27,6 +27,8 @@ import { PaymentPlanNegotiation } from "@/components/payment";
 import LawyerRequiredDocuments from "@/components/LawyerRequiredDocuments";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { generateLawyerMyCasesAppointments, generateLawyerMyCasesCaseApplications } from "@/utils/demoDataGenerator";
+import { useCaseRealtime } from "@/hooks/useCaseRealtime";
+import { ListSkeleton } from "@/components/ui/list-skeleton";
 
 interface Appointment {
   id: string;
@@ -462,10 +464,27 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
     }
   };
 
+  // Realtime: appointments + case_applications updates
+  useCaseRealtime({
+    table: "appointments",
+    filter: lawyerId ? `lawyer_id=eq.${lawyerId}` : undefined,
+    onChange: () => lawyerId && !isTestMode && fetchAppointments(lawyerId),
+    enabled: !!lawyerId && !isTestMode,
+  });
+
+  useCaseRealtime({
+    table: "case_applications",
+    filter: lawyerId ? `lawyer_id=eq.${lawyerId}` : undefined,
+    onChange: () => lawyerId && !isTestMode && fetchCaseApplications(lawyerId),
+    enabled: !!lawyerId && !isTestMode,
+  });
+
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Yükleniyor...</div>
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-6xl mx-auto">
+          <ListSkeleton count={4} />
+        </div>
       </div>
     );
   }
