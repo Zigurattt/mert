@@ -31,19 +31,14 @@ export const DemoModeRibbon = ({ onExit }: DemoModeRibbonProps) => {
           aria-live="polite"
         >
           <div className="relative flex items-center justify-between gap-3 px-3 sm:px-4 py-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-sm bg-white/5 ring-1 ring-white/10">
-                <FlaskConical className="w-3.5 h-3.5 text-zinc-300" />
-              </div>
-              <div className="min-w-0 flex items-center gap-2">
-                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-white">
-                  Demo Modu
-                </span>
-                <span className="hidden sm:inline text-white/30">·</span>
-                <p className="hidden sm:block text-[11px] text-zinc-400 leading-tight truncate">
-                  Tüm veriler sentetiktir, gerçek işlem yapılmaz
-                </p>
-              </div>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-white">
+                Demo Modu
+              </span>
+              <span className="hidden sm:inline text-white/30">·</span>
+              <p className="hidden sm:block text-[11px] text-zinc-400 leading-tight truncate">
+                Tüm veriler sentetiktir, gerçek işlem yapılmaz
+              </p>
             </div>
 
             <button
