@@ -41,6 +41,10 @@ import {
 } from "@/constants/caseWorkflows";
 import { CaseFileDetail } from "./CaseFileDetail";
 import { CaseFileActions } from "./CaseFileActions";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { StaggerList } from "@/components/ui/stagger-list";
 
 interface CaseFile {
   id: string;
@@ -216,41 +220,41 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="space-y-4">
+        <PageHeader title="Tüm Dosyalarım" icon={<FolderOpen className="h-4 w-4" />} />
+        <ListSkeleton count={5} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Başlık ve İstatistikler */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h2 className="text-2xl font-bold flex items-center gap-2">
-            <FolderOpen className="h-6 w-6" />
-            Tüm Dosyalarım
-          </h2>
-          <p className="text-muted-foreground">
-            Tüm müvekkillere ait dava ve dosyalarınız
-          </p>
-        </div>
-        <div className="flex items-center gap-3 flex-wrap">
-          <Badge variant="outline" className="text-blue-600 px-3 py-1">
-            {activeCount} Aktif
-          </Badge>
-          <Badge variant="outline" className="text-green-600 px-3 py-1">
-            {closedCount} Kapalı
-          </Badge>
-          <Badge variant="outline" className="text-gray-500 px-3 py-1">
-            {archivedCount} Arşiv
-          </Badge>
-          <Button onClick={() => setShowCreateModal(true)}>
-            <Plus className="h-4 w-4 mr-2" />
+    <div className="space-y-4">
+      <PageHeader
+        title="Tüm Dosyalarım"
+        description="Tüm müvekkillere ait dava ve dosyalarınız"
+        icon={<FolderOpen className="h-4 w-4" />}
+        count={caseFiles.length}
+        countLabel="dosya"
+        actions={
+          <Button onClick={() => setShowCreateModal(true)} size="sm">
+            <Plus className="h-4 w-4 mr-1.5" />
             Yeni Dosya
           </Button>
-        </div>
-      </div>
+        }
+        filters={
+          <>
+            <Badge variant="outline" className="text-blue-600 border-blue-500/30 text-xs">
+              {activeCount} Aktif
+            </Badge>
+            <Badge variant="outline" className="text-green-600 border-green-500/30 text-xs">
+              {closedCount} Kapalı
+            </Badge>
+            <Badge variant="outline" className="text-muted-foreground text-xs">
+              {archivedCount} Arşiv
+            </Badge>
+          </>
+        }
+      />
 
       {/* Arama ve Filtreler */}
       <Card>
@@ -304,33 +308,24 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
 
       {/* Sonuçlar */}
       {filteredFiles.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <FolderOpen className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h4 className="text-lg font-medium mb-2">
-              {caseFiles.length === 0
-                ? "Henüz dosya yok"
-                : "Sonuç bulunamadı"}
-            </h4>
-            <p className="text-muted-foreground mb-4">
-              {caseFiles.length === 0
-                ? "Müvekkilleriniz sayfasından dosya oluşturabilirsiniz"
-                : "Farklı filtreler deneyin veya arama terimini değiştirin"}
-            </p>
-            {hasActiveFilters && (
-              <Button variant="outline" onClick={clearFilters}>
-                Filtreleri Temizle
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={FolderOpen}
+          title={caseFiles.length === 0 ? "Henüz dosya yok" : "Sonuç bulunamadı"}
+          description={
+            caseFiles.length === 0
+              ? "Müvekkilleriniz sayfasından veya 'Yeni Dosya' butonu ile bir dosya oluşturun."
+              : "Farklı filtreler deneyin veya arama terimini değiştirin."
+          }
+          actionLabel={caseFiles.length === 0 ? "Yeni Dosya Oluştur" : (hasActiveFilters ? "Filtreleri Temizle" : undefined)}
+          onAction={caseFiles.length === 0 ? () => setShowCreateModal(true) : (hasActiveFilters ? clearFilters : undefined)}
+        />
       ) : (
         <ScrollArea className="h-[600px]">
-          <div className="grid gap-4 pr-4">
+          <StaggerList className="grid gap-3 pr-4">
             {filteredFiles.map((file) => (
               <Card
                 key={file.id}
-                className="hover:shadow-md transition-shadow group"
+                className="hover:shadow-md hover:border-primary/40 transition-all duration-200 group"
               >
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between">
