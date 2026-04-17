@@ -8,6 +8,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Clock, MapPin, User, DollarSign, FileText, Check } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { StaggerList } from "@/components/ui/stagger-list";
 
 interface CaseListing {
   id: string;
@@ -166,40 +170,45 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
 
   if (loading) {
     return (
-      <Card>
-        <CardContent className="p-6 text-center">
-          <div className="animate-pulse flex flex-col items-center">
-            <div className="w-12 h-12 bg-muted rounded-full mb-4" />
-            <div className="h-4 bg-muted rounded w-48 mb-2" />
-            <div className="h-3 bg-muted rounded w-64" />
-          </div>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <PageHeader title={userType === 'client' ? 'Dava İlanlarım' : 'Dava İlanları'} icon={<FileText className="h-4 w-4" />} />
+        <ListSkeleton count={3} />
+      </div>
     );
   }
 
   if (listings.length === 0) {
     return (
-      <Card>
-        <CardContent className="p-6 text-center">
-          <FileText className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">
-            {userType === 'client' ? 'Henüz Dava İlanınız Yok' : 'Aktif Dava İlanı Bulunamadı'}
-          </h3>
-          <p className="text-muted-foreground">
-            {userType === 'client' 
+      <div className="space-y-4">
+        <PageHeader
+          title={userType === 'client' ? 'Dava İlanlarım' : 'Dava İlanları'}
+          icon={<FileText className="h-4 w-4" />}
+        />
+        <EmptyState
+          icon={FileText}
+          title={userType === 'client' ? 'Henüz Dava İlanınız Yok' : 'Aktif Dava İlanı Bulunamadı'}
+          description={
+            userType === 'client'
               ? 'Yeni bir dava ilanı oluşturarak avukat aramaya başlayabilirsiniz.'
-              : 'Şu anda aktif dava ilanı bulunmuyor.'}
-          </p>
-        </CardContent>
-      </Card>
+              : 'Şu anda aktif dava ilanı bulunmuyor. Daha sonra tekrar kontrol edin.'
+          }
+        />
+      </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      {listings.map((listing) => (
-        <Card key={listing.id} className="hover:shadow-md transition-shadow">
+      <PageHeader
+        title={userType === 'client' ? 'Dava İlanlarım' : 'Dava İlanları'}
+        description={userType === 'client' ? 'Açık ilanlarınız ve gelen başvurular' : 'Müsait dava ilanlarına başvurun'}
+        icon={<FileText className="h-4 w-4" />}
+        count={listings.length}
+        countLabel="ilan"
+      />
+      <StaggerList className="space-y-3">
+        {listings.map((listing) => (
+          <Card key={listing.id} className="hover:shadow-md hover:border-primary/40 transition-all duration-200 hover:scale-[1.005]">
           <CardHeader>
             <div className="flex justify-between items-start">
               <div>
