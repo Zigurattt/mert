@@ -639,19 +639,26 @@ const LawyerAppointmentsManager: React.FC = () => {
 
           {/* Appointments List */}
           {filteredAppointments.length === 0 ? (
-            <div className="text-center py-8">
-              <CalendarIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">Randevu bulunamadı</p>
-              <p className="text-sm text-muted-foreground">Filtreleri değiştirerek tekrar deneyin</p>
+            <div className="text-center py-12">
+              <CalendarIcon className="w-12 h-12 mx-auto text-muted-foreground/50 mb-4" />
+              <p className="text-muted-foreground font-medium">Randevu bulunamadı</p>
+              <p className="text-sm text-muted-foreground/70 mt-1">Filtreleri değiştirerek tekrar deneyin</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {filteredAppointments.map((appointment) => {
                 const statusInfo = APPOINTMENT_STATUSES[appointment.status];
                 const StatusIcon = statusInfo.icon;
-                
+                const isPending = appointment.status === 'pending';
+
                 return (
-                  <div key={appointment.id} className="p-4 border rounded-lg hover:bg-secondary/50 transition-colors space-y-4">
+                  <div
+                    key={appointment.id}
+                    className={cn(
+                      "p-4 border rounded-lg hover:bg-secondary/50 transition-all space-y-4 animate-fade-in",
+                      isPending && "border-l-4 border-l-amber-500 bg-amber-500/5"
+                    )}
+                  >
                     <div className="flex items-start justify-between">
                       <div className="flex items-start space-x-4">
                         <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
