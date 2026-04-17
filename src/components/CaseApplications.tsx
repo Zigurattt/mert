@@ -397,6 +397,7 @@ const CaseApplications = () => {
           </CardContent>
         </Card>
       ))}
+      </StaggerList>
 
       {/* Lawyer Profile Popup */}
       {selectedLawyer && (
