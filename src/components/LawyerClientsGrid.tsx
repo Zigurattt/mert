@@ -11,6 +11,10 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Search, Users, Calendar, FileText, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { NotificationButton } from "@/components/ui/notification-button";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { StaggerList } from "@/components/ui/stagger-list";
 
 interface Client {
   id: string;
@@ -181,51 +185,51 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="space-y-4">
+        <PageHeader title="Müvekkillerim" icon={<Users className="h-4 w-4" />} />
+        <ListSkeleton count={6} variant="grid" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold">Müvekkillerim</h2>
-          <p className="text-muted-foreground">
-            Toplam {clients.length} müvekkil
-          </p>
-        </div>
-        <div className="relative w-64">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Müvekkil ara..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Müvekkillerim"
+        description="Tüm müvekkillerinizi tek panelden yönetin"
+        icon={<Users className="h-4 w-4" />}
+        count={clients.length}
+        countLabel="müvekkil"
+        actions={
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Müvekkil ara..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 h-9"
+            />
+          </div>
+        }
+      />
 
       {/* Clients Grid */}
       {filteredClients.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <Users className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">
-              {searchTerm
-                ? "Arama kriterlerine uygun müvekkil bulunamadı"
-                : "Henüz müvekkiliniz bulunmamaktadır"}
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Users}
+          title={searchTerm ? "Sonuç bulunamadı" : "Henüz müvekkiliniz yok"}
+          description={
+            searchTerm
+              ? "Arama kriterlerine uygun müvekkil bulunamadı. Farklı bir arama deneyin."
+              : "Onaylanmış randevular sonrası müvekkilleriniz burada görünecek."
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <StaggerList className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredClients.map((client) => (
             <Card
               key={client.id}
-              className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] hover:border-primary/50 relative"
+              className="cursor-pointer hover:shadow-md hover:border-primary/40 transition-all duration-200 hover:scale-[1.01] relative"
               onClick={() => onSelectClient(client.id)}
             >
               {/* Okunmamış mesaj badge - sağ üst köşe */}
