@@ -301,7 +301,7 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
               </CardContent>
             </Card>
           ))}
-        </div>
+        </StaggerList>
       )}
     </div>
   );
