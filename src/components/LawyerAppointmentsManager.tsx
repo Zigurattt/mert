@@ -23,6 +23,7 @@ import { tr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCaseRealtime } from '@/hooks/useCaseRealtime';
 import VideoMeetingLink from './VideoMeetingLink';
 import { SecureMessaging } from './SecureMessaging';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -105,6 +106,23 @@ const LawyerAppointmentsManager: React.FC = () => {
   useEffect(() => {
     filterAppointments();
   }, [appointments, searchTerm, dateFilter, statusFilter, activeTab]);
+
+  // Realtime: new/updated appointments
+  useCaseRealtime({
+    table: "appointments",
+    filter: lawyerId ? `lawyer_id=eq.${lawyerId}` : undefined,
+    onInsert: () => {
+      if (lawyerId) {
+        fetchAppointments();
+        toast({
+          title: "Yeni Randevu",
+          description: "Yeni bir randevu talebi geldi.",
+        });
+      }
+    },
+    onUpdate: () => lawyerId && fetchAppointments(),
+    enabled: !!lawyerId,
+  });
 
   const fetchRejectionCount = async () => {
     if (!lawyerId) return;
