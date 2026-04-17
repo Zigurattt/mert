@@ -396,7 +396,7 @@ export const AllCaseFilesList = ({ lawyerId }: AllCaseFilesListProps) => {
                 </CardContent>
               </Card>
             ))}
-          </div>
+          </StaggerList>
         </ScrollArea>
       )}
 
