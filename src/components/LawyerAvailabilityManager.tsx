@@ -419,36 +419,36 @@ export const LawyerAvailabilityManager = ({ isDemo }: { isDemo?: boolean } = {})
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Status Toggle Card */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Power className="h-5 w-5" />
+        <CardHeader className="p-4 sm:p-6 pb-2 sm:pb-3">
+          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <Power className="h-4 w-4 sm:h-5 sm:w-5" />
             Müsaitlik Durumu
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs sm:text-sm">
             Yeni dava ve randevu almak için müsaitliğinizi kontrol edin
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between p-4 border rounded-lg">
-            <div className="flex items-center gap-4">
-              <div className={`p-3 rounded-full ${lawyerStatus.is_active ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30'}`}>
+        <CardContent className="p-4 sm:p-6 pt-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 border rounded-lg">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`p-2 sm:p-3 rounded-full flex-shrink-0 ${lawyerStatus.is_active ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30'}`}>
                 {lawyerStatus.is_active ? (
-                  <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+                  <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-600 dark:text-green-400" />
                 ) : (
-                  <XCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
+                  <XCircle className="h-5 w-5 sm:h-6 sm:w-6 text-red-600 dark:text-red-400" />
                 )}
               </div>
-              <div>
-                <h3 className="font-semibold text-lg">
-                  {lawyerStatus.is_active ? "Müsait - Dava Alabilirsiniz" : "Müsait Değil - Dava Almıyorsunuz"}
+              <div className="min-w-0">
+                <h3 className="font-semibold text-sm sm:text-base">
+                  {lawyerStatus.is_active ? "Müsait" : "Müsait Değil"}
                 </h3>
-                <p className="text-sm text-muted-foreground">
-                  {lawyerStatus.is_active 
-                    ? "Profiliniz arama sonuçlarında görünür ve müvekkiller sizinle iletişime geçebilir."
-                    : "Profiliniz arama sonuçlarında görünmez ve yeni randevu taleplerini alamazsınız."
+                <p className="text-xs text-muted-foreground line-clamp-2">
+                  {lawyerStatus.is_active
+                    ? "Profiliniz arama sonuçlarında görünür."
+                    : "Profiliniz arama sonuçlarında görünmüyor."
                   }
                 </p>
               </div>
@@ -456,9 +456,10 @@ export const LawyerAvailabilityManager = ({ isDemo }: { isDemo?: boolean } = {})
             <Button
               onClick={handleToggleAvailability}
               variant={lawyerStatus.is_active ? "outline" : "default"}
-              size="lg"
+              size="sm"
+              className="w-full sm:w-auto"
             >
-              {lawyerStatus.is_active ? "Müsaitliği Kapat" : "Müsaitliği Aç"}
+              {lawyerStatus.is_active ? "Kapat" : "Aç"}
             </Button>
           </div>
         </CardContent>
