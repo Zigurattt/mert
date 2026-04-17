@@ -1,151 +1,87 @@
 
 
-## Avukat Paneli İç Katman Modernizasyonu
+## Tur 2 — İç Sayfa Modernizasyonu (Davalar + Randevular + Müvekkiller)
 
-Tur 1'de sidebar ve dashboard ana hatlarını sadeleştirdik. Şimdi **iç sayfaların (sub-tab'lar)** modern, akıcı, mobil uyumlu ve veritabanına sıkı bağlı çalışmasına odaklanıyoruz. Ayrıca **demo modu görünürlüğünü** her sayfada güçlendiriyoruz.
+8 hedef sayfayı **modern, sade, mobil-uyumlu, realtime bağlı** standarda taşıyoruz. Önceki turda oluşturulan `PageHeader`, `EmptyState`, `Skeleton` bileşenleri her sayfada kullanılacak.
 
----
+### Standart Şablon (Her Sayfaya Uygulanır)
 
-### A) Mevcut Durum Tespiti
-
-**Avukat panelinde 6 ana grup × ~25 alt sayfa var:**
-1. Dashboard (Overview)
-2. Davalar → Davalarım, Müvekkillerim, Tüm Dosyalarım, Dava İlanları, Tekliflerim
-3. Randevular → Görüşmelerim, Takvim, Müsaitlik
-4. Mesajlar
-5. Hukuki Araçlar → Dilekçe, Emsal, Sözleşme Analizi, Transkript, Akademik, Arabuluculuk
-6. Finans → Kazanç, KYC, Abonelik, Hizmetler
-
-**Sorunlar:**
-- İç sayfaların çoğu **statik kart listesi** (animasyon, skeleton, empty-state yok).
-- Demo modu sadece sidebar'da küçük switch + bir banner; iç sayfalarda **demo verisi olduğu net belli değil**.
-- Mobilde tablolar yatay scroll'a düşüyor, kartlar fazla yer kaplıyor.
-- Loading state'ler `animate-spin` div — modern skeleton yok.
-- Boş listeler "Veri yok" şeklinde — engaging değil.
-- DB sorguları bazı yerlerde `useEffect` ile manuel — realtime sync düzensiz.
+1. **PageHeader** — başlık + sayım rozeti + sağda arama/filtre slotu
+2. **Skeleton loading** — `animate-spin` div yerine 3-6 kart skeleton
+3. **EmptyState** — boş listede ikon + başlık + CTA
+4. **Stagger animation** — `framer-motion` ile liste girişi (50ms delay)
+5. **Hover state** — `hover:scale-[1.01]` + shadow
+6. **Mobil compact** — `p-4 md:p-6`, kart padding küçültme
+7. **Realtime** — `useCaseRealtime` hook entegrasyonu (zaten varsa korunur)
 
 ---
 
-### B) Uygulama Planı (3 Tur)
+### Hedef Sayfalar & Özel Düzenlemeler
 
-#### Tur 1 — Demo Modu Görsel Güçlendirme (Tüm Panel)
+**A) Davalar Grubu**
 
-**1. Sticky Demo Banner**
+1. `LawyerMyCases.tsx` — Davalarım
+   - Filter chip'leri: Aktif / Tamamlanan / Beklemede
+   - Empty CTA: "Dava İlanlarına Göz At" → ilanlar tab'ı
 
-`DemoNotice` mevcut ama her sayfada yok. Yeni bileşen: `DemoModeRibbon`:
-- **Sayfanın üst kısmında sticky** (header'ın altında, content'in üstünde)
-- Animasyonlu gradient şerit (amber → orange) + pulse efekti
-- "🧪 DEMO MODU AKTİF — Görüntülenen tüm veriler sentetiktir" + sağda "Demo'yu Kapat" butonu
-- Tüm dashboard sayfalarında otomatik render (Layout level)
+2. `LawyerClientsGrid.tsx` — Müvekkillerim
+   - Mevcut grid korunur, header sadeleştirilir
+   - Skeleton ekle (mevcut spinner kalkar)
+   - Empty state iyileştirilir
 
-**2. Demo Veri Kartlarına Watermark**
+3. `lawyer-case-files/AllCaseFilesList.tsx` — Tüm Dosyalarım
+   - Filter: Açık / Kapalı / Devam Ediyor
+   - İlerleme yüzdesi progress bar (mevcut `progress_percentage`)
 
-Demo modundayken her kart/satır:
-- Sol üst köşede küçük amber `(Demo)` rozet (mevcut sistem genişletilir)
-- Kart border'ı `border-amber-500/20` ile hafif tonlanır
-- Hover'da "Bu demo veridir" tooltip
+4. `CaseListings.tsx` (avukat görünümü) — Dava İlanları
+   - Mevcut filtreler korunur
+   - Kart başına stagger animasyon
 
-**3. Demo Toggle Animasyonu**
+5. `MyApplications.tsx` — Tekliflerim
+   - Status chip'leri (Beklemede / Kabul / Red)
+   - Empty CTA: "Yeni İlanlara Başvur"
 
-Sidebar'daki switch:
-- Aktifken **glow halo** (amber pulse)
-- "Demo'dan Çık" tıklandığında MFA prompt (mevcut kural)
+**B) Randevular Grubu**
 
----
+6. `LawyerAppointmentsManager.tsx` — Görüşmelerim
+   - Tab: Bugün / Bu Hafta / Tümü
+   - Pending randevulara amber border vurgusu
+   - Realtime: yeni randevu geldiğinde toast + fade-in
 
-#### Tur 2 — İç Sayfa Modernizasyonu (Davalar + Randevular + Müvekkiller)
+7. `LawyerCalendar.tsx` — Takvim
+   - Header sadeleştirme (başlık zaten EventManager içinde, dış başlık compact)
 
-**Hedef sayfalar:**
-- `LawyerMyCases.tsx` (Davalarım)
-- `LawyerClientsGrid.tsx` (Müvekkillerim)
-- `AllCaseFilesList.tsx` (Tüm Dosyalarım)
-- `LawyerAppointmentsManager.tsx` (Görüşmelerim)
-- `LawyerCalendar.tsx` (Takvim)
-- `LawyerAvailabilityManager.tsx` (Müsaitlik)
-- `CaseListings.tsx` (Dava İlanları — avukat görünümü)
-- `MyApplications.tsx` (Tekliflerim)
-
-**Her sayfa için standart iyileştirmeler:**
-
-**a) Modern Header**
-- Sayfa başlığı + sayım rozeti (`12 aktif`)
-- Sağda: filtre chip'leri (durum, tarih) + arama input
-- Mobilde: filtreler bottom-sheet'e taşınır
-
-**b) Skeleton Loading**
-- `Card-skeleton.tsx` mevcut, kullan
-- 3-6 skeleton kart (sayfaya göre)
-
-**c) Empty State**
-- Lucide ikon + başlık + açıklama + CTA button
-- Örn: Davalar boş → "Henüz davanız yok" + "İlanlara Göz At" butonu
-
-**d) Card Animations**
-- Liste girişinde stagger animation (`framer-motion` zaten var)
-- Hover: `scale-[1.01]` + shadow yükselir
-- Tıklanabilir kartlar için active state
-
-**e) Mobil Optimizasyon**
-- Kart yüksekliği 30% azalt (compact mode)
-- Tablo görünümü → kart görünümü `md:` altında
-- Sticky filter bar üstte
-- Bottom sheet for filtreler/aksiyonlar
-
-**f) Realtime Bağlantı**
-- `useCaseRealtime` hook her sayfada uygulanır
-- Yeni veri geldiğinde toast + liste fade-in animasyonu
+8. `LawyerAvailabilityManager.tsx` — Müsaitlik
+   - Gün kartları compact grid
+   - Hızlı slot ekleme bottom-sheet (mobil)
 
 ---
 
-#### Tur 3 — Finans + Hukuki Araçlar Modernizasyonu
+### Yeni / Güncellenecek Dosyalar (~10)
 
-**Finans Sayfaları:**
-- `LawyerFinancialProfile.tsx` (Kazanç)
-- `LawyerFinancialProfile.tsx` (KYC sekmesi)
-- `LawyerSubscriptionPanel.tsx` (Abonelik)
-- `LawyerServicesManager.tsx` (Hizmetler)
+**Yeni helper:**
+- `src/components/ui/list-skeleton.tsx` — 3-6 kart skeleton wrapper (tekrar kullanım için)
+- `src/components/ui/stagger-list.tsx` — `framer-motion` stagger wrapper
 
-**İyileştirmeler:**
-- Kazanç sayfasına **animasyonlu sayaçlar** (`SlidingNumber` mevcut)
-- Mini chart (son 7/30 gün gelir)
-- Subscription kartlarında glow efekti (aktif plan)
-- Hizmetler grid → drag-to-reorder
+**Güncellenecek (8 sayfa):**
+- `LawyerMyCases.tsx`
+- `LawyerClientsGrid.tsx`
+- `lawyer-case-files/AllCaseFilesList.tsx`
+- `CaseListings.tsx`
+- `MyApplications.tsx`
+- `LawyerAppointmentsManager.tsx`
+- `LawyerCalendar.tsx`
+- `LawyerAvailabilityManager.tsx`
 
-**Hukuki Araçlar:**
-- 4 ana kart (Dilekçe, Emsal, Sözleşme Analizi, Transkript) modern hub layout
-- "Diğer Araçlar" accordion (Akademik, Arabuluculuk)
-- Her aracın hızlı erişim kartı (son 3 belge önizleme)
+### Teknik Notlar
 
----
+- **Yeni tablo / migration yok** — tamamen frontend modernizasyonu
+- **Realtime** mevcut `useCaseRealtime` hook'u kullanılır
+- **Demo modu** — mevcut `(Demo)` rozet sistemi korunur, ek değişiklik yok
+- **Dark theme** — mevcut zinc/black palet ile uyumlu, ek renk eklenmez
+- **Animasyon** — minimal (200-300ms fade + stagger), abartı yok
 
-### C) Teknik Özet
+### Tahmin
 
-**Yeni dosyalar:**
-- `src/components/DemoModeRibbon.tsx` — sticky üst şerit
-- `src/components/ui/empty-state.tsx` — standart empty state component
-- `src/components/ui/page-header.tsx` — standart sayfa başlığı + filtre
-
-**Güncellenecek dosyalar (~12-15):**
-- Tur 1: `LawyerDashboard.tsx`, `ClientDashboard.tsx`, `LawyerSidebar.tsx`, `DemoNotice.tsx`
-- Tur 2: 8 sayfa (yukarıda listelendi)
-- Tur 3: 4 finans + 1 hukuki araçlar hub sayfası
-
-**Veritabanı:** Yeni tablo gerekmiyor. Realtime için `useCaseRealtime` mevcut.
-
-**Animasyon kütüphanesi:** `framer-motion` zaten yüklü, ek kurulum yok.
-
-**Tahmin:** 3 tur, her tur 1 büyük iterasyon. Toplamda **~3 iterasyon**.
-
----
-
-### D) Önerilen Başlangıç
-
-**Tur 1 (Demo görünürlük) ile başlamayı öneriyorum** çünkü:
-- En hızlı görsel etki
-- Tüm sayfalara aynı anda yansır (Layout level)
-- Sonraki turlarda iç sayfaları modernize ederken demo etiketleri zaten yerinde olur
-
-Tur 1 onaylandıktan sonra Tur 2 (Davalar + Randevular) ve Tur 3 (Finans + Araçlar) sırayla gelir.
-
-Eğer farklı bir öncelik istersen (örn. önce Davalar sayfaları, sonra demo) söyle.
+Tek iterasyon, 10 dosya. Onayla başlıyorum.
 
