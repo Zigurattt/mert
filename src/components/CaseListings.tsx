@@ -256,6 +256,7 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
           </CardContent>
         </Card>
       ))}
+      </StaggerList>
     </div>
   );
 };
