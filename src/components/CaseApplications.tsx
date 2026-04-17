@@ -12,6 +12,11 @@ import { tr } from "date-fns/locale";
 import ServiceContractModal from "./ServiceContractModal";
 import LawyerProfilePopup, { LawyerProfileData } from "./LawyerProfilePopup";
 import { useTestMode, MOCK_CASE_APPLICATIONS } from "@/contexts/TestModeContext";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { StaggerList } from "@/components/ui/stagger-list";
+import { Inbox } from "lucide-react";
 
 interface CaseApplication {
   id: string;
@@ -274,35 +279,38 @@ const CaseApplications = () => {
 
   if (!isTestMode && loading) {
     return (
-      <Card>
-        <CardContent className="p-6">
-          <div className="animate-pulse space-y-4">
-            <div className="h-4 bg-muted rounded w-1/2"></div>
-            <div className="h-20 bg-muted rounded"></div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <PageHeader title="Başvurular" icon={<Inbox className="h-4 w-4" />} />
+        <ListSkeleton count={3} />
+      </div>
     );
   }
 
   if (displayApplications.length === 0) {
     return (
-      <Card>
-        <CardContent className="p-6 text-center">
-          <Clock className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Henüz Başvuru Yok</h3>
-          <p className="text-muted-foreground">
-            Dava ilanlarınıza henüz avukat başvurusu gelmedi.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <PageHeader title="Başvurular" icon={<Inbox className="h-4 w-4" />} />
+        <EmptyState
+          icon={Clock}
+          title="Henüz Başvuru Yok"
+          description="Dava ilanlarınıza henüz avukat başvurusu gelmedi. Aktif ilanlarınız avukatlar tarafından görüntülenince bildirim alacaksınız."
+        />
+      </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      {displayApplications.map((application) => (
-        <Card key={application.id} className="hover:shadow-md transition-shadow">
+      <PageHeader
+        title="Başvurular"
+        description="Dava ilanlarınıza gelen avukat tekliflerini inceleyin"
+        icon={<Inbox className="h-4 w-4" />}
+        count={displayApplications.length}
+        countLabel="başvuru"
+      />
+      <StaggerList className="space-y-3">
+        {displayApplications.map((application) => (
+          <Card key={application.id} className="hover:shadow-md hover:border-primary/40 transition-all duration-200">
           <CardHeader>
             <div className="flex justify-between items-start">
               <div>
