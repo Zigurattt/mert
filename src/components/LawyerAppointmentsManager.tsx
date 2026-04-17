@@ -24,6 +24,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCaseRealtime } from '@/hooks/useCaseRealtime';
+import { cn } from '@/lib/utils';
 import VideoMeetingLink from './VideoMeetingLink';
 import { SecureMessaging } from './SecureMessaging';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
