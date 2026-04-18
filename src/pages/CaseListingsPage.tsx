@@ -403,7 +403,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
             </CardContent>
           </Card>
         ) : (
-          <div className="columns-1 md:columns-2 xl:columns-3 gap-3 [column-fill:_balance]">
+          <div className="mx-auto grid w-full justify-center gap-3 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))] items-start">
             {filteredListings.map((listing, idx) => {
               const hasApplied = appliedCases.has(listing.id);
               const isNew = new Date(listing.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000);
