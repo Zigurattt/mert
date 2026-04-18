@@ -17,7 +17,7 @@ import {
   ArrowRight, Sparkles, CheckCircle2, Clock, Lock,
   ChevronRight, ChevronDown, Star, TrendingUp, Briefcase, Eye,
   Calendar, Filter, DollarSign, Upload, Wallet, Banknote, Receipt,
-  Building2, ArrowDownUp, ListChecks, BookOpen, Circle
+  Building2, ArrowDownUp, ListChecks, BookOpen, Circle, Zap, PhoneCall
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
