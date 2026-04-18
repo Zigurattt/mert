@@ -8,6 +8,7 @@ import { Upload, FileText, Download, Trash2, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { logSensitiveFileAccess } from "@/lib/security/sensitiveAccessLogger";
+import { FileCard, getFileFormat } from "@/components/ui/file-card-collections";
 
 interface CaseDocument {
   id: string;
