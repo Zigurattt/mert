@@ -1423,6 +1423,515 @@ export const SUBTYPE_WORKFLOWS: Record<string, Record<string, WorkflowStep[]>> =
       },
     ],
   },
+
+  // ---------------------------------------------------------------------------
+  // FAZ 3 — CEZA DOSYALARI (criminal) — CMK + TCK uyumlu
+  // ---------------------------------------------------------------------------
+  criminal: {
+    // 1) KASTEN YARALAMA (TCK m.86-88) — Uzlaştırma Kapsamında
+    bodily_harm: [
+      {
+        title: 'Müdafilik / Vekaletname',
+        description: 'Şüpheli/sanık müdafiliği veya katılan/mağdur vekaletnamesi (CMK m.149)',
+        requiredDocuments: ['Vekaletname/Müdafi Görevlendirme', 'Kimlik Fotokopisi'],
+        isOptional: false,
+      },
+      {
+        title: 'Şikayet / İhbar Dilekçesi',
+        description: 'Mağdur vekiliyseniz Cumhuriyet Başsavcılığına şikayet dilekçesi (basit yaralama 6 ay şikayet süresi)',
+        requiredDocuments: ['Şikayet Dilekçesi', 'Adli Rapor', 'Olay Yeri Fotoğrafları'],
+        isOptional: true,
+      },
+      {
+        title: 'Soruşturma Dosyasının İncelenmesi (CMK m.153)',
+        description: 'Savcılıktan dosya inceleme talebi, UYAP üzerinden soruşturma evrakının okunması',
+        requiredDocuments: ['Dosya İnceleme Talebi', 'Soruşturma Evrakı Sureti'],
+        isOptional: false,
+      },
+      {
+        title: 'Adli Tıp / Doktor Raporu Takibi',
+        description: 'Basit-nitelikli yaralama ayrımı için adli tıp raporu (TCK m.86/1, 87, 88)',
+        requiredDocuments: ['Adli Rapor', 'Hastane Epikrizi', 'Adli Tıp Raporu'],
+        isOptional: false,
+      },
+      {
+        title: 'İfade İşlemleri (CMK m.147)',
+        description: 'Şüphelinin müdafi huzurunda ifade vermesi / mağdurun beyanı',
+        requiredDocuments: ['İfade Tutanağı', 'Müdafi Hazır Bulunma Şerhi'],
+        isOptional: false,
+      },
+      {
+        title: 'UZLAŞTIRMA AŞAMASI (CMK m.253)',
+        description: 'Basit yaralama uzlaştırmaya tabi — Uzlaştırma Bürosuna sevk, uzlaştırmacı görüşmesi',
+        requiredDocuments: ['Uzlaştırma Sevk Yazısı', 'Uzlaştırma Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Kovuşturmaya Yer Olmadığına Dair Karar / İddianame',
+        description: 'Uzlaşma sağlanırsa KYOK; sağlanmazsa iddianame düzenlenir (CMK m.170)',
+        requiredDocuments: ['KYOK / İddianame'],
+        isOptional: false,
+      },
+      {
+        title: 'İddianamenin Kabulü & Tensip',
+        description: 'Asliye Ceza Mahkemesi tarafından iddianamenin kabulü, tensip kararı, duruşma günü',
+        requiredDocuments: ['İddianame Kabul Kararı', 'Tensip Zaptı'],
+        isOptional: false,
+      },
+      {
+        title: 'Esas Hakkında Savunma',
+        description: 'Sanık müdafii esas hakkında savunma dilekçesi; mağdur vekili katılma talebi',
+        requiredDocuments: ['Savunma Dilekçesi', 'Katılma Talep Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık & Bilirkişi Dinleme',
+        description: 'Olay tanıkları, doktor bilirkişisi (yaralama derecesi)',
+        requiredDocuments: ['Tanık Beyan Tutanağı', 'Bilirkişi Raporu'],
+        isOptional: true,
+      },
+      {
+        title: 'Esas Hakkında Mütalaa & Son Savunma',
+        description: 'Cumhuriyet savcısının mütalaası, son savunma',
+        requiredDocuments: ['Mütalaa', 'Son Savunma Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Hüküm (Karar)',
+        description: 'Mahkumiyet / beraat / HAGB / erteleme kararı',
+        requiredDocuments: ['Kısa Karar', 'Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf',
+        description: 'BAM Ceza Dairesine istinaf başvurusu (tebliğden itibaren 7 gün)',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Temyiz (varsa)',
+        description: 'Yargıtay temyizi (kanun yolu açıksa)',
+        requiredDocuments: ['Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 2) TEHDİT (TCK m.106) — Şikayete Bağlı / Uzlaştırma Kapsamında
+    threat: [
+      {
+        title: 'Müdafilik / Vekaletname',
+        description: 'Müdafi/vekil görevlendirmesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Şikayet Dilekçesi',
+        description: 'Basit tehdit (TCK m.106/1 son cümle) şikayete bağlı — 6 ay süresi',
+        requiredDocuments: ['Şikayet Dilekçesi', 'Tehdit İçeren Mesaj/Ses Kaydı', 'Tanık Listesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Delil Toplama',
+        description: 'WhatsApp, SMS, e-posta, ses kaydı, sosyal medya yazışmaları — noter onaylı çıktılar',
+        requiredDocuments: ['Noter Onaylı Yazışma Çıktıları', 'Ses/Görüntü Kayıtları', 'HTS Kayıt Talebi'],
+        isOptional: false,
+      },
+      {
+        title: 'Soruşturma Dosyası İncelemesi',
+        description: 'CMK m.153 — savcılıktan dosya inceleme',
+        requiredDocuments: ['Soruşturma Evrakı'],
+        isOptional: false,
+      },
+      {
+        title: 'İfade İşlemleri',
+        description: 'Şüpheli/mağdur ifadelerinin alınması',
+        requiredDocuments: ['İfade Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaştırma (CMK m.253)',
+        description: 'Tehdit suçu uzlaştırmaya tabi — Uzlaştırma Bürosuna sevk',
+        requiredDocuments: ['Uzlaştırma Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'KYOK / İddianame',
+        description: 'Uzlaşma yoksa iddianame, varsa kovuşturmaya yer olmadığına karar',
+        requiredDocuments: ['KYOK / İddianame'],
+        isOptional: false,
+      },
+      {
+        title: 'Kovuşturma — Asliye Ceza',
+        description: 'Tensip, esas hakkında savunma, katılma talebi',
+        requiredDocuments: ['Tensip Zaptı', 'Savunma Dilekçesi', 'Katılma Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık & Delil İnceleme',
+        description: 'Tanıkların dinlenmesi, dijital delil incelemesi',
+        requiredDocuments: ['Tanık Beyan Tutanağı', 'Bilirkişi Raporu (Dijital)'],
+        isOptional: true,
+      },
+      {
+        title: 'Esas Hakkında Mütalaa & Hüküm',
+        description: 'Savcı mütalaası, son savunma, karar',
+        requiredDocuments: ['Mütalaa', 'Son Savunma', 'Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf',
+        description: 'BAM Ceza Dairesine başvuru',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 3) HAKARET (TCK m.125) — Şikayete Bağlı + Uzlaştırma
+    insult: [
+      {
+        title: 'Müdafilik / Vekaletname',
+        description: 'Müdafi/vekil görevlendirmesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Şikayet Dilekçesi (6 Ay)',
+        description: 'TCK m.131 — şikayete bağlı, fail ve fiili öğrenmeden itibaren 6 ay',
+        requiredDocuments: ['Şikayet Dilekçesi', 'Hakaret İçerikli Belge/Mesaj'],
+        isOptional: false,
+      },
+      {
+        title: 'Delil Toplama (Sosyal Medya/Yazışma)',
+        description: 'Noter tespiti — sosyal medya hakaretleri için ekran görüntüsü tespiti, e-tespit',
+        requiredDocuments: ['Noter Tespit Tutanağı', 'Ekran Görüntüleri', 'Tanık Listesi'],
+        isOptional: false,
+      },
+      {
+        title: 'IP / Hesap Sahibi Tespiti',
+        description: 'Sosyal medya hakareti için BTK / Erişim Sağlayıcılar Birliği üzerinden hesap sahibi tespiti',
+        requiredDocuments: ['BTK Talep Yazısı', 'IP Tespit Cevabı'],
+        isOptional: true,
+      },
+      {
+        title: 'Soruşturma & İfade',
+        description: 'Şüphelinin ifadesi, mağdur beyanı',
+        requiredDocuments: ['Soruşturma Evrakı', 'İfade Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaştırma (CMK m.253)',
+        description: 'Hakaret suçu uzlaştırmaya tabi (kamu görevlisine karşı işlenenler hariç)',
+        requiredDocuments: ['Uzlaştırma Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'KYOK / İddianame',
+        description: 'Uzlaşma sağlanmazsa iddianame',
+        requiredDocuments: ['KYOK / İddianame'],
+        isOptional: false,
+      },
+      {
+        title: 'Kovuşturma — Asliye Ceza',
+        description: 'Tensip, savunma, katılma talebi',
+        requiredDocuments: ['Tensip Zaptı', 'Savunma Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık Dinleme',
+        description: 'Hakareti duyan/şahit olan tanıklar',
+        requiredDocuments: ['Tanık Beyan Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Mütalaa & Hüküm',
+        description: 'Savcı mütalaası, son savunma, karar (HAGB veya adli para cezası sıkça)',
+        requiredDocuments: ['Mütalaa', 'Son Savunma', 'Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf',
+        description: 'BAM Ceza Dairesi başvurusu',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Manevi Tazminat Davası (Opsiyonel)',
+        description: 'Ceza davasından bağımsız Asliye Hukuk\'ta manevi tazminat',
+        requiredDocuments: ['Manevi Tazminat Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 4) HIRSIZLIK (TCK m.141 vd.) — Uzlaştırma Kapsamında (Basit Hırsızlık)
+    theft: [
+      {
+        title: 'Müdafilik / Vekaletname',
+        description: 'Şüpheli müdafiliği — kolluk ifadesinde müdafi zorunluluğu (CMK m.150)',
+        requiredDocuments: ['Vekaletname/Müdafi Görevlendirme'],
+        isOptional: false,
+      },
+      {
+        title: 'Suç Vasfı Tespiti',
+        description: 'Basit hırsızlık (m.141) / Nitelikli (m.142) / Yağma (m.148) ayrımı — uzlaştırma kapsamı buna göre değişir',
+        requiredDocuments: ['Hukuki Nitelendirme Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Soruşturma Dosyası İnceleme',
+        description: 'Tutanak, kamera kayıtları, olay yeri inceleme raporu',
+        requiredDocuments: ['Soruşturma Evrakı', 'Olay Yeri İnceleme Raporu', 'Kamera Kayıt CD/USB'],
+        isOptional: false,
+      },
+      {
+        title: 'Tutuklama / Adli Kontrol Süreci',
+        description: 'Sulh Ceza Hakimliğinde tutuklamaya itiraz, adli kontrol talepleri (CMK m.100, 101, 109)',
+        requiredDocuments: ['Tutukluluğa İtiraz Dilekçesi', 'Adli Kontrol Kararı', 'Sulh Ceza Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'İfade İşlemleri',
+        description: 'Şüphelinin müdafi huzurunda ifadesi, mağdur beyanı',
+        requiredDocuments: ['İfade Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaştırma (Basit Hırsızlık için)',
+        description: 'TCK m.141 basit hırsızlık uzlaştırmaya tabi — Uzlaştırma Bürosu',
+        requiredDocuments: ['Uzlaştırma Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'İddianame & Kabul',
+        description: 'Asliye Ceza (basit) / Ağır Ceza (yağma, nitelikli) iddianame',
+        requiredDocuments: ['İddianame', 'Kabul Kararı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tensip & İlk Duruşma',
+        description: 'Tensip kararı, sanık sorgusu, mağdur beyanı',
+        requiredDocuments: ['Tensip Zaptı', 'Sorgu Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Delil İnceleme',
+        description: 'Kamera kayıtları, parmak izi, DNA, çalınan eşyaların tespiti',
+        requiredDocuments: ['Bilirkişi Raporları', 'Kriminal Rapor', 'Eşya Teşhis Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık Dinleme',
+        description: 'Mağdur, görgü tanıkları, kolluk',
+        requiredDocuments: ['Tanık Beyan Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Esas Hakkında Mütalaa & Savunma',
+        description: 'Savcı mütalaası, son savunma',
+        requiredDocuments: ['Mütalaa', 'Son Savunma Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Hüküm',
+        description: 'Mahkumiyet / beraat / HAGB',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf / Temyiz',
+        description: 'BAM ve Yargıtay başvurusu',
+        requiredDocuments: ['İstinaf/Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 5) DOLANDIRICILIK (TCK m.157-158) — Çoğunlukla Nitelikli (Bilişim/Banka)
+    fraud: [
+      {
+        title: 'Müdafilik / Vekaletname',
+        description: 'Müdafi/vekil görevlendirmesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Suç Vasfı Tespiti',
+        description: 'Basit (m.157) / Nitelikli (m.158 — bilişim, banka, kamu kurumu, dini hisleri istismar vb.) ayrımı',
+        requiredDocuments: ['Hukuki Nitelendirme Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Şikayet & Delil Dosyası',
+        description: 'Mağdur vekili: dekontlar, IBAN, sahte web sitesi ekran görüntüleri, telefon kayıtları, mesajlar',
+        requiredDocuments: ['Şikayet Dilekçesi', 'Banka Dekontları', 'Ekran Görüntüleri', 'IBAN/Hesap Bilgileri', 'HTS Kayıt Talebi'],
+        isOptional: true,
+      },
+      {
+        title: 'İhtiyati Tedbir / Banka Bloke',
+        description: 'Sulh Ceza Hakimliğinden banka hesabına bloke kararı (CMK m.128 — el koyma)',
+        requiredDocuments: ['Bloke Talep Dilekçesi', 'Sulh Ceza El Koyma Kararı'],
+        isOptional: true,
+      },
+      {
+        title: 'Soruşturma Dosyası İnceleme',
+        description: 'Banka kayıtları, IP logları, MASAK raporu, kriminal raporlar',
+        requiredDocuments: ['Soruşturma Evrakı', 'MASAK Raporu', 'Banka Hareket Dökümü'],
+        isOptional: false,
+      },
+      {
+        title: 'İfade İşlemleri',
+        description: 'Şüpheli ve mağdur ifadeleri',
+        requiredDocuments: ['İfade Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tutuklama / Adli Kontrol',
+        description: 'Sulh Ceza Hakimliği kararları, itirazlar',
+        requiredDocuments: ['Tutuklama Kararı', 'İtiraz Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İddianame',
+        description: 'Nitelikli dolandırıcılıkta Ağır Ceza Mahkemesi (10 yıl üstü)',
+        requiredDocuments: ['İddianame'],
+        isOptional: false,
+      },
+      {
+        title: 'Kovuşturma & Sorgu',
+        description: 'Tensip, sanık sorgusu, katılma talepleri',
+        requiredDocuments: ['Tensip Zaptı', 'Sorgu Tutanağı', 'Katılma Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Bilirkişi (Bilişim/Mali)',
+        description: 'Bilişim sistemi/banka işlemleri için uzman bilirkişi raporu',
+        requiredDocuments: ['Bilirkişi Raporu'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık Dinleme & Delil İnceleme',
+        description: 'Mağdurlar, banka çalışanları, kolluk',
+        requiredDocuments: ['Tanık Beyan Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Esas Hakkında Mütalaa & Savunma',
+        description: 'Savcı mütalaası, esas hakkında son savunma',
+        requiredDocuments: ['Mütalaa', 'Son Savunma'],
+        isOptional: false,
+      },
+      {
+        title: 'Hüküm',
+        description: 'Mahkumiyet / beraat — nitelikli dolandırıcılıkta HAGB sınırlı',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'Maddi Zarar İadesi Takibi',
+        description: 'Mağdur vekiliyseniz: hükümle birlikte tazminat, el konulan paranın iadesi takibi',
+        requiredDocuments: ['İade Talep Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İstinaf / Temyiz',
+        description: 'BAM ve Yargıtay başvurusu',
+        requiredDocuments: ['İstinaf/Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 6) TRAFİK SUÇLARI — Taksirle Yaralama/Öldürme (TCK m.85, 89) + Alkollü/Ehliyetsiz Araç Kullanma (KTK)
+    traffic: [
+      {
+        title: 'Müdafilik / Vekaletname',
+        description: 'Şüpheli müdafiliği veya mağdur/yakını vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Kaza Dosyasının Toplanması',
+        description: 'Kaza tespit tutanağı, alkol raporu, ehliyet bilgileri, araç ruhsatı, sigorta poliçesi, kamera kayıtları',
+        requiredDocuments: ['Kaza Tespit Tutanağı', 'Alkolmetre/Kan Raporu', 'Ehliyet/Ruhsat Sureti', 'Sigorta Poliçesi', 'Kamera Kayıtları'],
+        isOptional: false,
+      },
+      {
+        title: 'Adli Tıp / Hastane Raporları',
+        description: 'Yaralı varsa adli rapor, kesin rapor, iş gücü kaybı tespiti',
+        requiredDocuments: ['Adli Rapor', 'Hastane Epikrizi', 'Adli Tıp Kesin Raporu'],
+        isOptional: false,
+      },
+      {
+        title: 'Kusur Tespiti — Trafik Bilirkişisi',
+        description: 'Soruşturmada kusur oranı tespit raporu (Karayolları, ATK Trafik İhtisas)',
+        requiredDocuments: ['Kusur Bilirkişi Raporu', 'Karayolları Yazısı'],
+        isOptional: false,
+      },
+      {
+        title: 'İfade İşlemleri',
+        description: 'Sürücü, mağdur, tanık ifadeleri',
+        requiredDocuments: ['İfade Tutanakları'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaştırma (Taksirle Yaralama)',
+        description: 'TCK m.89 taksirle yaralama uzlaştırmaya tabi (bilinçli taksir hariç)',
+        requiredDocuments: ['Uzlaştırma Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'İdari Yaptırım Takibi (Paralel Süreç)',
+        description: 'Alkollü kullanma → ehliyet geri alma; trafik para cezası → Sulh Ceza Hakimliğine itiraz',
+        requiredDocuments: ['İdari Para Cezası Tutanağı', 'Sulh Ceza İtiraz Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'KYOK / İddianame',
+        description: 'Uzlaşma yoksa iddianame — Asliye Ceza (taksirle yaralama) veya Ağır Ceza (taksirle öldürme bilinçli)',
+        requiredDocuments: ['KYOK / İddianame'],
+        isOptional: false,
+      },
+      {
+        title: 'Kovuşturma & Sorgu',
+        description: 'Tensip, sanık sorgusu, katılma talebi',
+        requiredDocuments: ['Tensip Zaptı', 'Sorgu Tutanağı', 'Katılma Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Mahkemede Yeni Bilirkişi',
+        description: 'Mahkemenin ATK Trafik İhtisas Dairesinden yeni kusur raporu istemesi sıkça görülür',
+        requiredDocuments: ['ATK Bilirkişi Raporu', 'Bilirkişi Ücreti Dekontu'],
+        isOptional: true,
+      },
+      {
+        title: 'Tanık Dinleme',
+        description: 'Olay yeri tanıkları, yolcular, kolluk',
+        requiredDocuments: ['Tanık Beyan Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Mütalaa & Son Savunma',
+        description: 'Savcı mütalaası, esas hakkında savunma',
+        requiredDocuments: ['Mütalaa', 'Son Savunma'],
+        isOptional: false,
+      },
+      {
+        title: 'Hüküm',
+        description: 'Mahkumiyet (HAGB/erteleme/ehliyet geri alma yan ceza) / beraat',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf',
+        description: 'BAM Ceza Dairesi başvurusu (7 gün)',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Maddi/Manevi Tazminat Davası (Paralel)',
+        description: 'Asliye Hukuk\'ta sigorta + sürücü + araç sahibine karşı tazminat davası',
+        requiredDocuments: ['Tazminat Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+  },
 };
 
 /**
