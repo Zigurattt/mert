@@ -17,6 +17,8 @@ interface Props {
   caseFiles: { id: string; title: string }[];
   steps: any[];
   hasOverdue: boolean;
+  hasPaymentPlan?: boolean;
+  pendingInstallmentsCount?: number;
   onUploaded?: () => void;
   isDemo?: boolean;
 }
@@ -30,6 +32,8 @@ export const QuickActionBar = ({
   caseFiles,
   steps,
   hasOverdue,
+  hasPaymentPlan = false,
+  pendingInstallmentsCount = 0,
   onUploaded,
   isDemo,
 }: Props) => {
@@ -37,6 +41,7 @@ export const QuickActionBar = ({
   const [payOpen, setPayOpen] = useState(false);
   const [docOpen, setDocOpen] = useState(false);
   const [reminding, setReminding] = useState(false);
+  const [notifyingPlan, setNotifyingPlan] = useState(false);
 
   const remind = async () => {
     setReminding(true);
