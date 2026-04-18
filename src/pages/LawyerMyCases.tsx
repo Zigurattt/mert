@@ -768,8 +768,8 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
     return groups;
   })();
 
-  // If a client is selected in clients view, render full detail
-  if (viewMode === "clients" && selectedClientId && lawyerId) {
+  // If a client is selected (from any view), render full 360° detail
+  if (selectedClientId && lawyerId) {
     const detailContent = (
       <ClientFullDetailView
         clientId={selectedClientId}
@@ -904,7 +904,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
               appointments={getFilteredAppointments()} 
               onAction={handleAction}
               getDateLabel={getDateLabel}
-              onOpenClient={(cid) => { setViewMode("clients"); setSelectedClientId(cid); }}
+              onOpenClient={(cid) => setSelectedClientId(cid)}
             />
           </TabsContent>
         ))}
