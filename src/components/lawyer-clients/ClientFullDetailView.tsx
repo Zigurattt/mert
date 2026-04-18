@@ -432,7 +432,8 @@ export const ClientFullDetailView = ({
           {/* Blok 2 — Yapılacaklar */}
           <UpcomingDeadlines appointments={appointments} hearings={hearings} />
 
-          {/* Blok 3 — Aylık Ödeme Grafiği (üstte, geniş, kümülatif) */}
+          {/* Blok 3 — Finansal Şeffaflık + Aylık Grafik */}
+          <FinancialTransparencyCard installments={installments} />
           <MonthlyPaymentChart installments={installments} isDemo={isDemo} />
 
           {/* Blok 4 — Duruşmalar + Belgeler (orta) */}
@@ -527,15 +528,19 @@ export const ClientFullDetailView = ({
                           <p className="text-sm font-semibold truncate">
                             {cf.title}
                           </p>
-                          <p className="text-[11px] text-muted-foreground truncate">
-                            {getCaseTypeLabel(cf.case_type)}
-                            {cf.case_subtype &&
-                              ` · ${getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}`}
-                            {cf.file_number && ` · ${cf.file_number}`}
-                          </p>
+                          <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                            <p className="text-[11px] text-muted-foreground truncate">
+                              {getCaseTypeLabel(cf.case_type)}
+                              {cf.case_subtype &&
+                                ` · ${getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}`}
+                              {cf.file_number && ` · ${cf.file_number}`}
+                            </p>
+                            <CaseDurationBadge createdAt={cf.created_at} />
+                          </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <AISummaryButton caseFileId={cf.id} isDemo={isDemo} />
                         <Badge variant="secondary" className="text-[10px]">
                           {cf.progress_percentage ?? 0}%
                         </Badge>
