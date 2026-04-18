@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { MessageSquare, CreditCard, Upload, BellRing } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import QuickStatusReportModal from "./QuickStatusReportModal";
-import QuickPaymentLinkModal from "./QuickPaymentLinkModal";
+
 import QuickDocumentDropzone from "./QuickDocumentDropzone";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -184,16 +184,6 @@ export const QuickActionBar = ({
         clientId={clientId}
         caseFileTitle={caseFiles[0]?.title}
         steps={steps}
-        isDemo={isDemo}
-      />
-      <QuickPaymentLinkModal
-        open={payOpen}
-        onClose={() => setPayOpen(false)}
-        clientName={clientName}
-        clientEmail={clientEmail}
-        clientPhone={clientPhone}
-        lawyerId={lawyerId}
-        clientId={clientId}
         isDemo={isDemo}
       />
       <QuickDocumentDropzone
