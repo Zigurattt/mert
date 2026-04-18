@@ -30,6 +30,7 @@ import { generateLawyerMyCasesAppointments, generateLawyerMyCasesCaseApplication
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { ClientFullDetailView } from "@/components/lawyer-clients/ClientFullDetailView";
+import { ClientGroupsGrid } from "@/components/lawyer-clients/ClientGroupsGrid";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Users } from "lucide-react";
 
