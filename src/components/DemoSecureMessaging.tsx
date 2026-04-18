@@ -15,6 +15,8 @@ interface DemoSecureMessagingProps {
   lawyerName: string;
   lawyerImage?: string | null;
   specialization?: string;
+  /** What to call the other party. Defaults to "Avukat" (client side). Set to "Müvekkil" for the lawyer-side demo. */
+  counterpartyRole?: "Avukat" | "Müvekkil";
 }
 
 interface DemoMessage {
