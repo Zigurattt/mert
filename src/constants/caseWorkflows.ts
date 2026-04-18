@@ -2599,6 +2599,280 @@ export const SUBTYPE_WORKFLOWS: Record<string, Record<string, WorkflowStep[]>> =
       },
     ],
   },
+
+  // ---------------------------------------------------------------------------
+  // FAZ 6 — UZLAŞTIRMA (reconciliation) — CMK m.253-255 + Uzlaştırma Yönetmeliği
+  // Kaynak: Adalet Bakanlığı Uzlaştırma Daire Başkanlığı + UYAP Uzlaştırmacı Portalı
+  // ---------------------------------------------------------------------------
+  reconciliation: {
+    // 1) HIRSIZLIK (TCK m.141) — Uzlaştırmaya tabi (CMK m.253/1-a)
+    theft: [
+      {
+        title: 'Görevlendirme ve Dosya Tesliminin Alınması',
+        description: 'Cumhuriyet Savcılığı Uzlaştırma Bürosundan UYAP üzerinden atama — uzlaştırmacı 3 gün içinde dosyayı teslim almalı (CMK m.253/4)',
+        requiredDocuments: ['Görevlendirme Yazısı', 'Soruşturma Dosyası Örneği', 'Şüpheli/Mağdur Bilgileri'],
+        isOptional: false,
+      },
+      {
+        title: 'Suç Vasfı ve Uzlaştırma Kapsamı Kontrolü',
+        description: 'Basit hırsızlık (m.141) uzlaştırmaya tabi — nitelikli hırsızlık (m.142) KAPSAM DIŞI; örgüt bağı, yağma dönüşmüş mü kontrol edilir',
+        requiredDocuments: ['İddianame/Soruşturma Özeti', 'Suç Nitelendirme Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Tarafların Tespiti ve Davet',
+        description: 'Şüpheli/sanık ve mağdur(lar)a yazılı davet (UYAP/tebligat/telefon) — yasal temsilci/veli gerekiyorsa onlara da bildirim',
+        requiredDocuments: ['Davet Yazıları', 'Tebligat Belgeleri', 'İletişim Tutanakları'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaştırma Teklifi (Yazılı)',
+        description: 'Taraflara yazılı teklif yapılır — kabul/ret için 3 gün süre, sessizlik RET sayılır (CMK m.253/4)',
+        requiredDocuments: ['Yazılı Uzlaştırma Teklif Formu', 'Tebliğ Belgesi', 'Cevap Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Çalınan Malın Değer Tespiti ve İade Durumu',
+        description: 'Çalınan eşyanın rayiç değeri belirlenir — iade edilmiş mi, kısmi iade mi, hiç iade yok mu? Etkin pişmanlık (TCK m.168) değerlendirilir',
+        requiredDocuments: ['Mağdur Beyanı', 'Eşya Değer Listesi', 'İade Tutanakları (varsa)', 'Fatura/Fiş'],
+        isOptional: false,
+      },
+      {
+        title: 'Müzakere Toplantısı',
+        description: 'Yüz yüze veya sesli/görüntülü konferans (UYAP) — tazminat miktarı, ödeme şekli, özür beyanı görüşülür; süreç max 30 gün (+20 gün uzatma)',
+        requiredDocuments: ['Müzakere Tutanağı', 'Hazır Bulunanlar Listesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Edim İçeriğinin Belirlenmesi',
+        description: 'Para ödemesi, çalınan malın aynen iadesi, kamuya yararlı işte çalışma, özür mektubu vb. edimler kararlaştırılır (CMK m.253/15)',
+        requiredDocuments: ['Edim Önerisi', 'Ödeme Planı Taslağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaşma Raporu Düzenlenmesi',
+        description: 'Anlaşma sağlanırsa Uzlaşma Raporu (taraflar + uzlaştırmacı imzalı) — anlaşma yoksa Uzlaşmama Raporu',
+        requiredDocuments: ['Uzlaşma Raporu VEYA Uzlaşmama Raporu'],
+        isOptional: false,
+      },
+      {
+        title: 'Cumhuriyet Savcılığına Tevdi',
+        description: 'Rapor 3 gün içinde Uzlaştırma Bürosuna teslim — savcı uygun bulursa kovuşturmaya yer olmadığı kararı (KYOK)',
+        requiredDocuments: ['Teslim Tutanağı', 'KYOK Kararı (varsa)'],
+        isOptional: false,
+      },
+      {
+        title: 'Edimin İfası ve Takibi',
+        description: 'Edim derhal yerine getirilirse KYOK; vadeye bağlandıysa kamu davası açılması ertelenir — ifa edilmezse kovuşturma başlar (CMK m.253/19)',
+        requiredDocuments: ['Ödeme Dekontları', 'İfa Belgeleri', 'Edim Tamamlama Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaştırmacı Ücreti',
+        description: 'Adalet Bakanlığı tarifesi üzerinden ücret — Bakanlık bütçesinden ödenir, taraflara yük getirmez',
+        requiredDocuments: ['Ücret Talep Formu', 'UYAP Ödeme Kaydı'],
+        isOptional: false,
+      },
+    ],
+
+    // 2) KASTEN YARALAMA (TCK m.86/2 — basit) — Uzlaştırmaya tabi (CMK m.253/1-a)
+    bodily_harm: [
+      {
+        title: 'Görevlendirme ve Dosya Teslimi',
+        description: 'Uzlaştırma Bürosu UYAP üzerinden atar — 3 gün içinde dosya teslim alınır',
+        requiredDocuments: ['Görevlendirme Yazısı', 'Soruşturma Dosyası', 'Adli Rapor'],
+        isOptional: false,
+      },
+      {
+        title: 'Yaralama Derecesi ve Kapsam Kontrolü',
+        description: 'Basit tıbbi müdahale ile giderilebilir yaralama (TCK m.86/2) uzlaştırmaya tabi — kemik kırığı, organ kaybı, yaşamsal tehlike varsa KAPSAM DIŞI',
+        requiredDocuments: ['Adli Tıp Raporu', 'Hastane Epikrizi', 'Tıbbi Görüntüler'],
+        isOptional: false,
+      },
+      {
+        title: 'Tarafların Davet Edilmesi',
+        description: 'Şüpheli ve mağdura yazılı tebligat — yaş küçükse yasal temsilciye, mağdur darp delili istiyorsa rapor talep edilir',
+        requiredDocuments: ['Davet Yazıları', 'Tebligat Belgeleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Yazılı Uzlaştırma Teklifi',
+        description: 'Taraflara yazılı teklif — 3 gün içinde kabul/ret, sessizlik RET (CMK m.253/4)',
+        requiredDocuments: ['Teklif Formu', 'Tebliğ Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Maddi/Manevi Zarar Hesabı',
+        description: 'Tedavi giderleri, iş gücü kaybı, manevi tazminat değerlendirilir — fatura, reçete, istirahat raporu derlenir',
+        requiredDocuments: ['Tedavi Faturaları', 'Reçeteler', 'İstirahat Raporu', 'Gelir Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Müzakere ve Yüzleştirme',
+        description: 'Tarafların huzurunda görüşme (gerekirse ayrı oturumlar) — özür, tazminat, gelecekte yaklaşmama taahhüdü konuşulur; max 30+20 gün',
+        requiredDocuments: ['Müzakere Tutanakları', 'Özel Oturum Notları'],
+        isOptional: false,
+      },
+      {
+        title: 'Edim Belirleme',
+        description: 'Para ödemesi (peşin/taksit), tedavi gideri karşılama, özür mektubu, kamuya yararlı iş — edim makul ve ifa edilebilir olmalı',
+        requiredDocuments: ['Edim Sözleşmesi Taslağı', 'Ödeme Planı'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaşma / Uzlaşmama Raporu',
+        description: 'Anlaşma hâlinde Uzlaşma Raporu, aksi hâlde Uzlaşmama Raporu — savcılığa 3 gün içinde tevdi',
+        requiredDocuments: ['Uzlaşma/Uzlaşmama Raporu', 'İmza Sirküleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Savcılık Onayı ve KYOK',
+        description: 'Savcı raporu inceler; mevzuata uygun ve ifa edilmişse kovuşturmaya yer olmadığı kararı',
+        requiredDocuments: ['KYOK Kararı', 'Tebligat Belgeleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Edimin İfası ve İzleme',
+        description: 'Tazminat ödemesi/diğer edimlerin yerine getirilmesi — taksitli ödemede her dekont saklanır; ifa edilmezse kamu davası canlanır',
+        requiredDocuments: ['Banka Dekontları', 'Tedavi Gideri Faturaları', 'İfa Tamamlama Belgesi'],
+        isOptional: false,
+      },
+    ],
+
+    // 3) TEHDİT (TCK m.106/1 c.1 — basit tehdit) — Uzlaştırmaya tabi (CMK m.253/1-a)
+    threat: [
+      {
+        title: 'Görevlendirme ve Dosya İncelemesi',
+        description: 'Uzlaştırma Bürosu görevlendirir — 3 gün içinde dosya teslim alınır, dijital deliller (WhatsApp/SMS/ses kaydı) incelenir',
+        requiredDocuments: ['Görevlendirme Yazısı', 'Soruşturma Dosyası', 'Dijital Delil Çıktıları'],
+        isOptional: false,
+      },
+      {
+        title: 'Tehdit Niteliğinin Tespiti',
+        description: 'Basit tehdit (m.106/1 c.1) uzlaştırmaya tabi — silahla, birden fazla kişiyle, örgüt adına yapılan ağır tehdit (m.106/2) KAPSAM DIŞI',
+        requiredDocuments: ['Tehdit İçeriği Tutanağı', 'Suç Nitelendirme'],
+        isOptional: false,
+      },
+      {
+        title: 'Tarafların Davet Edilmesi',
+        description: 'Şüpheli ve mağdura yazılı davet — mağdurun güvenliği için yüz yüze görüşmek istemediği hâlde ayrı oturumlar veya video konferans',
+        requiredDocuments: ['Davet Yazıları', 'Tebligat'],
+        isOptional: false,
+      },
+      {
+        title: 'Yazılı Uzlaştırma Teklifi',
+        description: '3 günlük cevap süresi — sessizlik RET (CMK m.253/4); mağdur korkusu hâlinde özel görüşme imkânı sağlanır',
+        requiredDocuments: ['Teklif Formu', 'Tebliğ Belgesi', 'Mağdur Güvenlik Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Müzakere ve Güvenlik Tedbirleri',
+        description: 'Mağdurun rızası olmadan yüz yüze görüşme yapılmaz — uzaklaştırma talebi (6284 s.k.) varsa korunur; süre max 30+20 gün',
+        requiredDocuments: ['Müzakere Tutanakları', '6284 Tedbir Kararı (varsa)'],
+        isOptional: false,
+      },
+      {
+        title: 'Edim Belirleme (Yaklaşmama Taahhüdü)',
+        description: 'Özür, manevi tazminat, mağdura/aileye belirli mesafede yaklaşmama, iletişime geçmeme taahhüdü — yazılı ve ihlali yaptırımlı',
+        requiredDocuments: ['Edim Protokolü', 'Yaklaşmama Taahhüdü Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaşma / Uzlaşmama Raporu',
+        description: 'Anlaşma sağlanırsa Uzlaşma Raporu — savcılığa 3 gün içinde tevdi',
+        requiredDocuments: ['Uzlaşma/Uzlaşmama Raporu'],
+        isOptional: false,
+      },
+      {
+        title: 'Savcılık Onayı ve KYOK',
+        description: 'Savcı uygun bulursa kovuşturmaya yer olmadığı kararı verir',
+        requiredDocuments: ['KYOK Kararı'],
+        isOptional: false,
+      },
+      {
+        title: 'Edimin İfası ve İhlal Takibi',
+        description: 'Para ödemesi yapılır, yaklaşmama taahhüdü ihlal edilirse kamu davası canlanır + yeni suç (TCK m.123 — kişilerin huzurunu bozma)',
+        requiredDocuments: ['Ödeme Dekontları', 'İhlal Tutanağı (varsa)'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaştırmacı Ücret Talebi',
+        description: 'Adalet Bakanlığı tarifesi — Bakanlık bütçesinden ödenir',
+        requiredDocuments: ['Ücret Talep Formu'],
+        isOptional: false,
+      },
+    ],
+
+    // 4) MALA ZARAR VERME (TCK m.151) — Uzlaştırmaya tabi (CMK m.253/1-a)
+    damage: [
+      {
+        title: 'Görevlendirme ve Dosya Teslimi',
+        description: 'Uzlaştırma Bürosu UYAP üzerinden görevlendirir — 3 gün içinde dosya teslim alınır',
+        requiredDocuments: ['Görevlendirme Yazısı', 'Soruşturma Dosyası', 'Olay Yeri Fotoğrafları'],
+        isOptional: false,
+      },
+      {
+        title: 'Suç Vasfı ve Kapsam Kontrolü',
+        description: 'Mala zarar verme (TCK m.151) uzlaştırmaya tabi — ibadet yerine, mezarlığa, kamu malına zarar (m.152) bazı hâllerde KAPSAM DIŞI olabilir',
+        requiredDocuments: ['Suç Nitelendirme', 'Zarar Verilen Malın Niteliği Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Tarafların Davet Edilmesi',
+        description: 'Şüpheli ve mağdura (mal sahibi) yazılı davet — tüzel kişi mağdur ise yetkili temsilciye tebligat',
+        requiredDocuments: ['Davet Yazıları', 'Yetki Belgesi', 'Tebligatlar'],
+        isOptional: false,
+      },
+      {
+        title: 'Yazılı Uzlaştırma Teklifi',
+        description: '3 gün cevap süresi — kabul/ret, sessizlik RET (CMK m.253/4)',
+        requiredDocuments: ['Teklif Formu', 'Tebliğ Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Zarar Tespiti ve Eksper Raporu',
+        description: 'Zarar miktarı: tamir bedeli, değer kaybı, kullanılamama süresi — gerekirse bilirkişi/eksper, fatura, fotoğraf',
+        requiredDocuments: ['Eksper/Bilirkişi Raporu', 'Tamir Faturaları', 'Hasar Fotoğrafları', 'Sigorta Ekspertizi (varsa)'],
+        isOptional: false,
+      },
+      {
+        title: 'Müzakere Toplantısı',
+        description: 'Yüz yüze veya UYAP video konferans — tazminat, aynen tamir, yenisiyle değişim seçenekleri; max 30+20 gün',
+        requiredDocuments: ['Müzakere Tutanakları'],
+        isOptional: false,
+      },
+      {
+        title: 'Edim Belirleme',
+        description: 'Para ödemesi (peşin/taksit), aynen tamir, malın yenisini temin, kamuya yararlı iş — etkin pişmanlık (TCK m.168) ek indirim sağlar',
+        requiredDocuments: ['Edim Sözleşmesi', 'Ödeme/Tamir Planı'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaşma / Uzlaşmama Raporu',
+        description: 'Anlaşma hâlinde Uzlaşma Raporu — savcılığa 3 gün içinde tevdi',
+        requiredDocuments: ['Uzlaşma/Uzlaşmama Raporu'],
+        isOptional: false,
+      },
+      {
+        title: 'Savcılık Onayı ve KYOK',
+        description: 'Savcı raporu uygun bulursa kovuşturmaya yer olmadığı kararı',
+        requiredDocuments: ['KYOK Kararı'],
+        isOptional: false,
+      },
+      {
+        title: 'Edimin İfası ve Takip',
+        description: 'Tamir/ödeme yapılır, mağdurdan ifa belgesi alınır — ifa edilmezse kamu davası canlanır (CMK m.253/19)',
+        requiredDocuments: ['Tamir Faturaları', 'Ödeme Dekontları', 'Mağdur Tatmin Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaştırmacı Ücret Talebi',
+        description: 'Adalet Bakanlığı tarifesi — Bakanlık bütçesinden ödenir',
+        requiredDocuments: ['Ücret Talep Formu', 'UYAP Kayıt'],
+        isOptional: false,
+      },
+    ],
+  },
 };
 
 /**
