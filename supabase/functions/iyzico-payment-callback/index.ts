@@ -101,16 +101,88 @@ serve(async (req) => {
 
     const result = await iyzicoRes.json();
 
-    /* 3 · Find installment ─────────────────────────────────────── */
-    const { data: inst, error: instErr } = await admin
+    /* 3 · Find installment OR quick payment request ──────────── */
+    const { data: inst } = await admin
       .from("installment_payments")
       .select("id, appointment_id, grand_total, status, client_id, payment_plan_id")
       .eq("transaction_id", token)
-      .single();
+      .maybeSingle();
 
-    if (instErr || !inst) {
-      console.error("Installment not found for token:", token, instErr);
-      return new Response("Installment not found", { status: 404 });
+    if (!inst) {
+      // Try quick payment request
+      const { data: pr } = await admin
+        .from("client_payment_requests")
+        .select("id, amount, status, client_id, lawyer_id, description")
+        .eq("iyzico_token", token)
+        .maybeSingle();
+
+      if (!pr) {
+        console.error("No installment or payment request for token:", token);
+        return new Response("Not found", { status: 404 });
+      }
+
+      if (pr.status !== "pending") {
+        return new Response("Already processed", { status: 200 });
+      }
+
+      if (result.status === "success" && result.paymentStatus === "SUCCESS") {
+        const paidAmount = parseFloat(result.paidPrice);
+        const expectedAmount = Number(pr.amount);
+        if (Math.abs(paidAmount - expectedAmount) > 0.02) {
+          await admin.from("audit_logs").insert({
+            action: "payment_amount_mismatch",
+            resource_type: "client_payment_request",
+            resource_id: pr.id,
+            metadata: { expected: expectedAmount, paid: paidAmount, token },
+          });
+          return new Response("Amount mismatch", { status: 400 });
+        }
+
+        await admin
+          .from("client_payment_requests")
+          .update({ status: "paid", paid_at: new Date().toISOString() })
+          .eq("id", pr.id);
+
+        // Record payment_transaction (so it shows in client balance history)
+        await admin.from("payment_transactions").insert({
+          client_id: pr.client_id,
+          amount: paidAmount,
+          transaction_type: "session_payment",
+          status: "completed",
+          description: `Hızlı ödeme: ${pr.description}`,
+          metadata: {
+            payment_request_id: pr.id,
+            iyzico_payment_id: result.paymentId,
+            method: "credit_card",
+          },
+        }).catch((e) => console.error("payment_transactions insert", e));
+
+        // Notify client + lawyer
+        await admin.from("notifications").insert([
+          {
+            user_id: pr.client_id,
+            title: "Ödeme Başarılı",
+            message: `${paidAmount.toFixed(2)} TL ödemeniz başarıyla alındı.`,
+            type: "payment",
+          },
+        ]).catch(() => {});
+
+        console.log("Quick payment request paid:", pr.id, paidAmount);
+      } else {
+        console.error("Quick payment failed:", result.errorMessage);
+        await admin.from("audit_logs").insert({
+          action: "payment_failed",
+          resource_type: "client_payment_request",
+          resource_id: pr.id,
+          metadata: {
+            error_message: result.errorMessage,
+            error_code: result.errorCode,
+            token,
+          },
+        });
+      }
+
+      return new Response("OK", { status: 200 });
     }
 
     /* ── IDEMPOTENCY: Skip if already paid (double-safety) ────── */

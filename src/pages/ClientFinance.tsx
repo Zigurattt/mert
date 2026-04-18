@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { CreditCard } from "lucide-react";
 import ClientBalancePanel from "@/components/ClientBalancePanel";
+import PendingPaymentRequests from "@/components/PendingPaymentRequests";
 import { useTestMode } from "@/contexts/TestModeContext";
 
 const ClientFinance = () => {
@@ -20,7 +21,10 @@ const ClientFinance = () => {
             </h1>
             <p className="text-muted-foreground text-sm">Bakiyenizi ve ödeme geçmişinizi görüntüleyin.</p>
           </section>
-          <ClientBalancePanel />
+          <div className="space-y-6">
+            <PendingPaymentRequests />
+            <ClientBalancePanel />
+          </div>
         </div>
       </main>
       <Footer />
