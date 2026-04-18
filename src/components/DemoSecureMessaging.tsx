@@ -58,8 +58,9 @@ export const DemoSecureMessaging = ({
   lawyerName,
   lawyerImage,
   specialization,
+  counterpartyRole = "Avukat",
 }: DemoSecureMessagingProps) => {
-  const [messages, setMessages] = useState<DemoMessage[]>(() => seedMessages(lawyerName));
+  const [messages, setMessages] = useState<DemoMessage[]>(() => seedMessages(lawyerName, counterpartyRole));
   const [input, setInput] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
