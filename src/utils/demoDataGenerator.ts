@@ -247,6 +247,8 @@ export function generateLawyerAppointments() {
   const workflows = ["pending_lawyer_response", "documents_uploaded", "completed"] as const;
   const dates = [tomorrowStr, todayStr, yesterdayStr];
   const times = [["10:00", "11:00"], ["14:00", "15:00"], ["11:00", "12:00"]];
+  const specs = ["Aile Hukuku", "İş Hukuku", "Ticaret Hukuku"];
+  const subjects = ["Anlaşmalı Boşanma Davası", "İşe İade Davası", "Ticari Alacak Davası"];
 
   return clients.map((client, i) => ({
     id: `test-lapt-${i + 1}`,
@@ -261,6 +263,8 @@ export function generateLawyerAppointments() {
     lawyer_net_amount: randPrice(2000, 5000),
     grand_total: randPrice(2500, 6000),
     notes: pick(CASE_NOTES),
+    specialization: specs[i],
+    case_subject: subjects[i],
     meet_link: statuses[i] === "completed" ? "https://meet.test.example/done" : null,
     payment_status: statuses[i] === "completed" ? "completed" : "deposit_paid",
     created_at: now.toISOString(),
