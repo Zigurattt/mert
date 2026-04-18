@@ -92,8 +92,8 @@ export const QuickActionBar = ({
         <Button size="sm" variant="default" onClick={() => setStatusOpen(true)} className="gap-1.5">
           <MessageSquare className="w-3.5 h-3.5" /> Durum Raporu
         </Button>
-        <Button size="sm" variant="outline" onClick={() => setPayOpen(true)} className="gap-1.5">
-          <CreditCard className="w-3.5 h-3.5" /> Ödeme Linki
+        <Button size="sm" variant="outline" onClick={notifyPaymentPlan} disabled={notifyingPlan} className="gap-1.5">
+          <CreditCard className="w-3.5 h-3.5" /> {notifyingPlan ? "Bildiriliyor…" : "Ödeme Bildirimi"}
         </Button>
         <Button size="sm" variant="outline" onClick={() => setDocOpen(true)} className="gap-1.5">
           <Upload className="w-3.5 h-3.5" /> UYAP Belgesi
