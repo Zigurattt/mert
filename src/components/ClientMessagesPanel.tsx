@@ -57,8 +57,13 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
   const [showVideoCall, setShowVideoCall] = useState(false);
 
   useEffect(() => {
+    if (isTestMode) {
+      setAppointments(MOCK_CLIENT_APPOINTMENTS as unknown as Appointment[]);
+      setLoading(false);
+      return;
+    }
     fetchAppointments();
-  }, [clientId]);
+  }, [clientId, isTestMode]);
 
   const fetchAppointments = async () => {
     try {
