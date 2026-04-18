@@ -662,10 +662,10 @@ const CaseApplicationModal = ({
             <Button variant="ghost" onClick={onClose} disabled={loading}>
               İptal
             </Button>
-            {step < 3 ? (
+            {step < 2 ? (
               <Button
                 onClick={() => setStep(step + 1)}
-                disabled={step === 1 ? !canProceedStep1 : !canProceedStep2}
+                disabled={!canProceedStep1}
               >
                 Devam
                 <ArrowRight className="h-4 w-4 ml-2" />
