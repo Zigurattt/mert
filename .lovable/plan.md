@@ -1,68 +1,117 @@
 
 
 User wants:
-1. Make "Aylık Ödeme Dağılımı" (Monthly Payment Distribution) chart more functional and visually better
-2. Clarification on payment flow: when client pays installment, does full cash go directly to lawyer?
+1. Müvekkillere Göre kart tasarımını "Randevulara göre" listesindeki güzel sıralı görünüme çevir
+2. Müvekkil 360° → "Genel Bakış" sekmesini avukat-dostu komut merkezi yap:
+   - Toplam randevu sayısı
+   - Her randevunun transkripti (varsa link)
+   - Yapılacaklar (next actions / hatırlatmalar)
+   - Duruşma tarihi ekle/çıkar
+   - Yeni randevu oluştur butonu (mevcut AppointmentBooking)
+   - Yüklenen belgeler özeti
+   - Müvekkil kaynağı (direct booking vs case_listing application)
+3. Aylık ödeme grafiğini daha dolgun/okunaklı yap (kümülatif alan)
 
-Let me check the current chart implementation in ClientFullDetailView.tsx.
+Let me check the relevant files to understand structure.
 
-The escrow model from memory: Payment held until resolution, auto-releases in 48h if no dispute. So NO — money doesn't go directly to lawyer when client pays. It goes to escrow first.
+I need to look at:
+- LawyerMyCases.tsx — the appointments list rendering style
+- ClientFullDetailView.tsx — overview tab
+- MonthlyPaymentChart.tsx — chart improvements
+- DB: hearing_dates / case_listings.id reference on appointments
 
-I need to:
-1. Explain the escrow flow clearly
-2. Improve the monthly payment chart
+Let me check schema for hearing dates and case listing source.
 
-## Plan — Aylık Ödeme Grafiği İyileştirme + Ödeme Akışı Açıklaması
+I'll plan based on what I know — appointments table has case_subject, and case_listings table exists. I'll need a new `client_hearings` table or use existing fields.
 
-### A) Ödeme Akışı Netleştirmesi (UI'a Eklenecek)
+Plan:
 
-**Mevcut sistem (escrow modeli):**
-- Müvekkil taksiti öder → Para **Avukatımdan havuzuna** girer (escrow)
-- Bağlı dava aşaması (case_file_step) tamamlanır → Taksit `payable` olur
-- Avukat dava aşamasını "tamamlandı" işaretler + 48 saat itiraz süresi geçer
-- Para avukatın IBAN'ına aktarılır (`transferred_to_lawyer`)
+## Plan — Müvekkil 360° "Komut Merkezi" Üst Seviye İyileştirme
 
-**Yani:** Taksit ödemesi = anında nakit avukata DEĞİL. Aşama bazlı serbest bırakma var. Bu güven mekanizmasının özü.
+### A) Müvekkillere Göre Kartlar — Liste Stiline Çevir
+`ClientGroupsGrid.tsx` → grid kart yerine `LawyerMyCases.tsx` "Randevulara Göre" listesindeki **yatay sıra** stiline geçir:
+- Sol: Avatar + ad + e-posta + telefon
+- Orta: Aktif dava türü chip + aşama rozeti + aciliyet
+- Sağ: Toplam tutar + son güncelleme + ChevronRight
+- Hover'da hafif vurgu, tıkla → 360° aç
+- Üstte aynı arama + sıralama (Aciliyet / Tarih / Tutar) + sayım rozeti
 
-→ Ödemeler sekmesine **"Para Akışı" bilgi kutusu** ekleyeceğim:
+### B) Genel Bakış Sekmesi — Avukat Komut Merkezi
+`ClientFullDetailView.tsx` Overview tabını sıfırdan kur. 4 yatay blok:
+
+**Blok 1 — Hızlı Bilgiler Şeridi**
+- Müvekkil kaynağı: "Doğrudan Randevu" / "Dava İlanı: [başlık]" (case_listings.id varsa)
+- Toplam randevu sayısı (geçmiş + gelecek ayrımı)
+- İlk temas tarihi · Son temas tarihi
+- Aktif dava türleri (chips)
+
+**Blok 2 — Yapılacaklar & Hatırlatmalar (sticky uyarı kartı)**
+- Yaklaşan deadline'lar: lawyer_response, document_upload, document_correction, remaining_payment, hearing_date
+- Her satır: ikon + açıklama + countdown + "Hallet" CTA
+- Renk kodu: kırmızı (24sa) · amber (3 gün) · normal
+
+**Blok 3 — Randevu & Duruşma Yönetimi**
+- "Yeni Randevu Oluştur" butonu → mevcut `AppointmentBooking` modal aç
+- "Duruşma Tarihi Ekle" butonu → küçük modal (tarih + saat + mahkeme + not)
+- Listele: önceki + gelecek randevular kompakt timeline (tarih · tip · durum · transkript varsa link)
+- Her duruşma satırında düzenle/sil
+
+**Blok 4 — Belgeler & Transkriptler Özeti**
+- Müvekkil tarafından yüklenen belgeler sayısı + son 3'ü
+- Avukat tarafından yüklenen UYAP belgeleri sayısı + son 3'ü
+- Görüşme kayıtları + transkriptleri (meeting_recordings + meeting_transcripts varsa)
+- "Tümünü Gör" → Belgeler sekmesine yönlendir
+
+### C) Aylık Ödeme Grafiği — Görsel İyileştirme
+`MonthlyPaymentChart.tsx`:
+- ComposedChart yerine **AreaChart + Bar combo**
+- Kümülatif alan dolgun gradient (yeşil → şeffaf), daha kalın stroke
+- Bar daha geniş, yuvarlak köşeler
+- Tooltip büyütülmüş kart formatında: ay · ödenen · bekleyen · kümülatif · net avukat payı
+- Y ekseni format: 1.2K₺ / 15K₺ kısaltma
+- X ekseni: ay adı + yıl kısa
+- Boş aylar daha soluk grid çizgisi
+- Üst chip'ler: Toplam tahsil · Aylık ortalama · En yüksek ay
+
+### D) DB / Schema Değişiklikleri
+
+**Yeni tablo gerekli:**
+```sql
+CREATE TABLE public.client_hearings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  lawyer_id uuid NOT NULL REFERENCES lawyers(id) ON DELETE CASCADE,
+  appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
+  case_file_id uuid REFERENCES lawyer_case_files(id) ON DELETE SET NULL,
+  hearing_date timestamp with time zone NOT NULL,
+  court_name text,
+  hearing_type text, -- 'durusma', 'kesif', 'mutalaa'
+  notes text,
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at timestamp with time zone DEFAULT now()
+);
 ```
-💰 Bu Taksit Nasıl Akar?
-1. Müvekkil öder → Avukatımdan Güvenli Havuzu (escrow)
-2. İlgili dava aşaması tamamlanır → Taksit "Aktarılabilir" olur  
-3. 48 saat itiraz süresi geçer → IBAN'ınıza aktarılır
-```
-Her taksit satırında mevcut durumu gösteren mini akış göstergesi (Havuzda → Onay Bekliyor → Aktarıldı).
++ RLS: avukatın sadece kendi müvekkillerinin duruşmalarını görmesi/yönetmesi.
 
-### B) Aylık Ödeme Dağılımı Grafiği — Yeniden Tasarım
+**Mevcut alanlar kullanılacak:**
+- `appointments.case_listing_id` (kaynak tespiti için)
+- `meeting_transcripts` / `meeting_recordings` (varsa)
+- `shared_documents` (yüklenen belgeler)
 
-**Mevcut:** Basit BarChart, tek metrik, az bilgi.
-
-**Yeni — `MonthlyPaymentChart.tsx`:**
-- **Stacked Bar + Line ComposedChart** (recharts):
-  - Yeşil bar: Tahsil edilen (paid)
-  - Amber bar: Beklenen (pending/payable, vadesi o ayda)
-  - Mavi line: Kümülatif ödenen (cumulative)
-- **Üst KPI mini şerit (3 küçük metrik):**
-  - Bu ay tahsil: X ₺
-  - Bu ay beklenen: Y ₺
-  - Ortalama aylık: Z ₺
-- **İnteraktif tooltip** — ay üstüne gelince: ödenen taksit sayısı + tutar + bekleyen + net avukat payı (escrow'dan çözülen)
-- **Alt legend** — renk kodları + "Aktarılan vs Havuzda" toggle
-- **Boş ay** placeholder yerine son 6 ay sürekli timeline (eksik aylar 0 değerle)
-- **Responsive** — mobilde compact mode (sadece bar, line gizli)
-
-Veri kaynağı: mevcut `installments` (paid_at, due_date, grand_total, status) — yeni sorgu yok.
-
-### C) Dosya Değişiklikleri
+### E) Dosya Değişiklikleri
 
 | Dosya | İşlem |
 |---|---|
-| `src/components/lawyer-clients/MonthlyPaymentChart.tsx` | **Yeni** — gelişmiş ComposedChart |
-| `src/components/lawyer-clients/PaymentFlowInfo.tsx` | **Yeni** — escrow akış bilgi kartı + per-installment durum göstergesi |
-| `src/components/lawyer-clients/ClientFullDetailView.tsx` | Mevcut basit BarChart yerine yeni 2 bileşeni embed et |
-
-**DB / migration:** Gerekmez. Mevcut alanlar yeterli.
+| `src/components/lawyer-clients/ClientGroupsGrid.tsx` | Liste stiline refactor |
+| `src/components/lawyer-clients/ClientFullDetailView.tsx` | Overview tab yeniden yaz, hearing modal entegre |
+| `src/components/lawyer-clients/MonthlyPaymentChart.tsx` | Görsel iyileştirme (AreaChart) |
+| `src/components/lawyer-clients/HearingDateModal.tsx` | **Yeni** — duruşma ekle/düzenle |
+| `src/components/lawyer-clients/UpcomingDeadlines.tsx` | **Yeni** — yapılacaklar şeridi |
+| `src/components/lawyer-clients/ClientSourceBadge.tsx` | **Yeni** — kaynak rozeti |
+| `src/hooks/useClientFullDetails.ts` | hearings + case_listing source ekle |
+| `src/utils/demoDataGenerator.ts` | Demo hearings + transkript verisi |
+| **Migration** | `client_hearings` tablosu + RLS |
 
 ### Tahmin
-Tek iterasyon · 3 dosya.
+1 migration · ~9 dosya · tek iterasyon.
 
