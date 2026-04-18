@@ -688,8 +688,8 @@ const LawyerWorkflowPreview = () => {
           <BookOpen className="w-3 h-3 text-emerald-400 shrink-0 mt-0.5" />
           <p className="text-[9px] lg:text-[10px] text-muted-foreground leading-snug">
             <span className="text-emerald-400 font-semibold">Kaynak: {source?.code}</span> ·{" "}
-            <span className="text-foreground">{getCaseTypeLabel(caseType)}</span> /{" "}
-            <span className="text-foreground">{getCaseSubtypeLabel(caseType, subtype)}</span> için özelleştirildi.
+            <span className="text-foreground">{activeSpec.label}</span> /{" "}
+            <span className="text-foreground">{subtypes.find((s) => s.value === subtype)?.label ?? subtype}</span> için özelleştirildi.
           </p>
         </motion.div>
       </div>
