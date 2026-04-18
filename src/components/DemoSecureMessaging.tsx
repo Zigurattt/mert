@@ -5,11 +5,20 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Paperclip, Lock, AlertCircle, Sparkles } from "lucide-react";
+import { Send, Paperclip, Lock, AlertCircle, Sparkles, FolderOpen, Download, FileX } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { tr } from "date-fns/locale";
 import { InlineAttachment } from "./InlineAttachment";
 import { FileCard, getFileFormat } from "@/components/ui/file-card-collections";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 interface DemoSecureMessagingProps {
   lawyerName: string;
