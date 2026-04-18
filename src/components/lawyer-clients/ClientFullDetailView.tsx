@@ -54,6 +54,8 @@ import { ClientKPIBar } from "./ClientKPIBar";
 import { CaseStageCard } from "./CaseStageCard";
 import { PaymentPlanWidget } from "./PaymentPlanWidget";
 import { ClientActivityTimeline } from "./ClientActivityTimeline";
+import { MonthlyPaymentChart } from "./MonthlyPaymentChart";
+import { PaymentFlowInfo } from "./PaymentFlowInfo";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
@@ -111,19 +113,6 @@ export const ClientFullDetailView = ({
       null,
     [appointments],
   );
-
-  const monthlyPayments = useMemo(() => {
-    const map = new Map<string, number>();
-    installments
-      .filter((i) => i.status === "paid" && i.paid_at)
-      .forEach((i) => {
-        const m = format(parseISO(i.paid_at!), "MMM yy", { locale: tr });
-        map.set(m, (map.get(m) || 0) + Number(i.grand_total ?? i.amount ?? 0));
-      });
-    return Array.from(map.entries())
-      .slice(-6)
-      .map(([month, amount]) => ({ month, amount }));
-  }, [installments]);
 
   const pieData = useMemo(
     () => [
@@ -316,38 +305,7 @@ export const ClientFullDetailView = ({
               steps={caseFileSteps}
               isDemo={isDemo}
             />
-            <Card className="bg-card/60 backdrop-blur-sm border-border/60">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <PieIcon className="w-4 h-4 text-primary" /> Aylık Ödeme Dağılımı
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {monthlyPayments.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">
-                    Ödeme verisi yok
-                  </p>
-                ) : (
-                  <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={monthlyPayments}>
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                      <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: 8,
-                          fontSize: 12,
-                        }}
-                        formatter={(v: number) => formatTRY(v)}
-                      />
-                      <Bar dataKey="amount" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
-              </CardContent>
-            </Card>
+            <MonthlyPaymentChart installments={installments} isDemo={isDemo} />
           </div>
         </TabsContent>
 
@@ -380,6 +338,7 @@ export const ClientFullDetailView = ({
 
         {/* ÖDEMELER */}
         <TabsContent value="payments" className="space-y-4 mt-4">
+          <PaymentFlowInfo />
           {paymentPlans.length === 0 ? (
             <Card>
               <CardContent className="py-10 text-center">
