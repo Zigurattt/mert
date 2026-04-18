@@ -656,7 +656,9 @@ export function generateLawyerMyCasesAppointments() {
       workflow_status: ws,
       payment_status: PAYMENT_FOR_WORKFLOW[ws] || "pending",
       meet_link: ws === "completed" ? "https://meet.test.example/done" : null,
-      notes: pick(CASE_NOTES),
+      notes: client.case_note,
+      case_type: client.case_type,
+      case_subtype: client.case_subtype,
       client: { ...client },
     };
   });
@@ -770,9 +772,9 @@ export function generateDemoClientFullDetails(clientId: string) {
     const cfId = `demo-cf-${clientId}`;
     caseFiles.push({
       id: cfId,
-      title: pick(CASE_TITLES),
-      case_type: pick(SPECIALIZATIONS),
-      case_subtype: null,
+      title: client?.case_label || pick(CASE_TITLES),
+      case_type: client?.case_type || "civil_case",
+      case_subtype: client?.case_subtype || null,
       status: "active",
       progress_percentage: randInt(30, 80),
       file_number: `2026/${randInt(1000, 9999)}`,
@@ -1090,22 +1092,19 @@ export function generateDemoAvailability(lawyerId: string): { date: string; star
 
 // ─── Demo Clients for LawyerClientsGrid ──────────────────────────
 export function generateDemoLawyerClients() {
-  return Array.from({ length: 8 }, (_, i) => {
-    const gender = Math.random() > 0.5 ? "m" : "f";
-    const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
-    const last = pick(LAST_NAMES);
-    return {
-      id: `demo-client-grid-${i + 1}`,
-      name: `${first} ${last}`,
-      email: `${first.toLowerCase()}${i + 1}@ornek.com`,
-      phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
-      appointmentCount: randInt(1, 6),
-      lastAppointment: new Date(Date.now() - randInt(1, 30) * 86400000).toISOString().split("T")[0],
-      totalPaid: randPrice(2000, 25000, 1000),
-      unreadMessageCount: Math.random() > 0.7 ? randInt(1, 4) : 0,
-      __isDemo: true,
-    };
-  });
+  // BENZERSİZ ad/soyad — duplicate olmaz
+  const names = buildUniqueNames(8);
+  return names.map((n, i) => ({
+    id: `demo-client-grid-${i + 1}`,
+    name: `${n.first} ${n.last}`,
+    email: `${n.first.toLowerCase()}${i + 1}@ornek.com`,
+    phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
+    appointmentCount: randInt(1, 6),
+    lastAppointment: new Date(Date.now() - randInt(1, 30) * 86400000).toISOString().split("T")[0],
+    totalPaid: randPrice(2000, 25000, 1000),
+    unreadMessageCount: Math.random() > 0.7 ? randInt(1, 4) : 0,
+    __isDemo: true,
+  }));
 }
 
 // ─── Demo Case File Detail (steps + documents) ───────────────────
@@ -1190,30 +1189,31 @@ export function generateDemoCaseFileDetail(caseFileId: string, caseFile: {
 // ─── Demo Case Files for AllCaseFilesList ────────────────────────
 const _ALL_FILE_STATUSES = ["active", "active", "active", "closed", "archived"] as const;
 const _LAWYER_ROLES = ["davacı_vekili", "davalı_vekili", "mediator", "reconciler"];
-const _CASE_TYPES_FILES = ["civil", "criminal", "family", "commercial", "administrative", "labor"];
 
 export function generateDemoAllCaseFiles() {
-  return Array.from({ length: 8 }, (_, i) => {
-    const gender = Math.random() > 0.5 ? "m" : "f";
-    const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
-    const last = pick(LAST_NAMES);
+  // BENZERSİZ ad/soyad
+  const names = buildUniqueNames(8);
+  // Her dosyaya FARKLI popüler hukuk alanı ata — workflow checklist'leri test edilir
+  const areas = [...POPULAR_LEGAL_AREAS].sort(() => Math.random() - 0.5);
+  return names.map((n, i) => {
     const status = _ALL_FILE_STATUSES[i % _ALL_FILE_STATUSES.length];
     const progress = status === "closed" ? 100 : randInt(10, 90);
     const createdDaysAgo = randInt(5, 120);
+    const area = areas[i % areas.length];
     return {
       id: `demo-all-cf-${i + 1}`,
-      title: pick(CASE_TITLES),
+      title: area.label,
       file_number: `${2025}/${String(randInt(1, 999)).padStart(3, "0")}`,
       lawyer_role: pick(_LAWYER_ROLES),
-      case_type: pick(_CASE_TYPES_FILES),
-      case_subtype: null,
+      case_type: area.case_type,
+      case_subtype: area.case_subtype,
       status,
       progress_percentage: progress,
       created_at: new Date(Date.now() - createdDaysAgo * 86400000).toISOString(),
       updated_at: new Date(Date.now() - randInt(0, createdDaysAgo) * 86400000).toISOString(),
       closed_at: status === "closed" ? new Date(Date.now() - randInt(1, 30) * 86400000).toISOString() : null,
       client_id: `demo-client-grid-${(i % 8) + 1}`,
-      clients: { id: `demo-client-grid-${(i % 8) + 1}`, name: `${first} ${last}` },
+      clients: { id: `demo-client-grid-${(i % 8) + 1}`, name: `${n.first} ${n.last}` },
       __isDemo: true,
     };
   });
