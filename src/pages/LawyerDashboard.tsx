@@ -533,6 +533,10 @@ const LawyerDashboardInner = () => {
             <div className="mt-3 md:mt-6"><HelpCenter /></div>
           )}
 
+          {activeTab === "clients" && (
+            <div className="mt-3 md:mt-6"><LawyerMessagesPanel /></div>
+          )}
+
           {activeTab === "demo-preview" && (
             <div className="mt-3 md:mt-6"><LawyerDemoPreview /></div>
           )}
