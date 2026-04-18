@@ -39,6 +39,7 @@ import LawyerCalendar from "@/components/LawyerCalendar";
 import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegration";
 import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
+import { LawyerMessagesPanel } from "@/components/LawyerMessagesPanel";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
@@ -530,6 +531,10 @@ const LawyerDashboardInner = () => {
 
           {activeTab === "help" && (
             <div className="mt-3 md:mt-6"><HelpCenter /></div>
+          )}
+
+          {activeTab === "clients" && (
+            <div className="mt-3 md:mt-6"><LawyerMessagesPanel /></div>
           )}
 
           {activeTab === "demo-preview" && (
