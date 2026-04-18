@@ -550,39 +550,55 @@ const CaseApplicationModal = ({
             </div>
           )}
 
-          {/* Step 2: Message */}
+          {/* Step 2: Professional Pre-Application Note */}
           {step === 2 && (
             <div className="space-y-6 py-4">
               <div className="space-y-4">
-                <div className="p-4 bg-primary/10 rounded-lg">
+                <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
                   <div className="flex items-center gap-2 mb-2">
                     <DollarSign className="h-5 w-5 text-primary" />
-                    <span className="font-medium">Fiyat Teklifiniz</span>
+                    <span className="font-medium">Önerilen Vekâlet Ücreti</span>
                   </div>
                   <p className="text-2xl font-bold text-primary">
                     {parseInt(proposedPrice).toLocaleString('tr-TR')} TL
                   </p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {priceType === 'same' && 'Müvekkil bütçesiyle aynı'}
-                    {priceType === 'lower' && `Müvekkil bütçesinden ${(caseListing.budget - parseInt(proposedPrice)).toLocaleString('tr-TR')} TL düşük`}
-                    {priceType === 'higher' && `Müvekkil bütçesinden ${(parseInt(proposedPrice) - caseListing.budget).toLocaleString('tr-TR')} TL yüksek`}
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Bu tutar bağlayıcı değildir; nihai ücret ön görüşme sonrasında taraflar arasında AAÜT çerçevesinde belirlenir.
                   </p>
+                </div>
+
+                <div className="p-3 rounded-lg bg-muted/60 border border-border">
+                  <div className="flex items-start gap-2">
+                    <Info className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                    <div className="text-xs text-muted-foreground leading-relaxed">
+                      <strong className="text-foreground">Reklam Yasağı Uyarısı (Av. K. m. 55 / TBB Reklam Yasağı Yön.):</strong>{" "}
+                      Aşağıdaki alana yalnızca <em>mesleki yeterlilik</em> kapsamında nesnel bilgi giriniz.
+                      Övgü, üstünlük iddiası, kazanılmış dava sayısı, müvekkil ismi, başarı oranı, garanti
+                      ifadeleri, fiyat indirimi/promosyon ve karşılaştırmalı reklam içeren beyanlar yasaktır.
+                    </div>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="message" className="text-base font-medium">
-                    Müvekkile Mesajınız
+                    Mesleki Ön Bilgi Notu <span className="text-muted-foreground font-normal text-sm">(opsiyonel)</span>
                   </Label>
                   <Textarea
                     id="message"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Neden bu davayı almak istediğinizi, deneyiminizi ve yaklaşımınızı açıklayın..."
-                    className="min-h-[150px]"
+                    placeholder={`Örnek (nesnel ifadeler):\n• İlgili uzmanlık alanı: ${caseListing.specialization}\n• Çalışma usulü: yüz yüze / çevrimiçi görüşme\n• Ön görüşme için uygun saat dilimleri\n• Davaya ilişkin teknik soru veya talep edilecek belgeler`}
+                    className="min-h-[140px] text-sm"
+                    maxLength={600}
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Bu mesaj müvekkile iletilecek ve karar vermesinde etkili olacaktır.
-                  </p>
+                  <div className="flex justify-between items-center">
+                    <p className="text-xs text-muted-foreground">
+                      Bu not müvekkile iletilir; pazarlama veya ikna amaçlı kullanılamaz.
+                    </p>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {message.length}/600
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
