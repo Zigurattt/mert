@@ -270,6 +270,159 @@ const LawyerFilePreview = () => (
   </div>
 );
 
+// İnteraktif Dava İş Akışı / Checklist demo'su
+// Hukuk alanı + alt alan seçilince ilgili HMK / İİK / CMK / İYUK / HUAK
+// kaynaklı checklist canlı olarak yüklenir.
+const LawyerWorkflowPreview = () => {
+  const [caseType, setCaseType] = useState<string>("civil_case");
+  const [subtype, setSubtype] = useState<string>("divorce");
+
+  const subtypes = CASE_SUBTYPES[caseType] || [];
+  const steps = useMemo(() => getWorkflowForCase(caseType, subtype), [caseType, subtype]);
+  const source = CASE_TYPE_LEGAL_SOURCE[caseType];
+  const visibleSteps = steps.slice(0, 6);
+
+  return (
+    <div className="pt-3 space-y-3" onClick={(e) => e.stopPropagation()}>
+      {/* Hukuk alanı seçimi */}
+      <div>
+        <p className="text-[10px] font-medium text-muted-foreground mb-1.5 flex items-center gap-1">
+          <Scale className="w-3 h-3" /> Ana Hukuk Alanı
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {CASE_TYPES.map((t) => {
+            const active = caseType === t.value;
+            return (
+              <button
+                key={t.value}
+                onClick={() => {
+                  setCaseType(t.value);
+                  const first = CASE_SUBTYPES[t.value]?.[0]?.value || "";
+                  setSubtype(first);
+                }}
+                className={`text-[10px] px-2 py-1 rounded-md border transition-all ${
+                  active
+                    ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/30"
+                    : "bg-card/40 text-muted-foreground border-border/30 hover:border-primary/40 hover:text-foreground"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Alt alan seçimi */}
+      <div>
+        <p className="text-[10px] font-medium text-muted-foreground mb-1.5 flex items-center gap-1">
+          <Filter className="w-3 h-3" /> Alt Hukuk Alanı
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {subtypes.map((s) => {
+            const active = subtype === s.value;
+            return (
+              <button
+                key={s.value}
+                onClick={() => setSubtype(s.value)}
+                className={`text-[10px] px-2 py-1 rounded-md border transition-all ${
+                  active
+                    ? "bg-accent/80 text-accent-foreground border-accent shadow-sm"
+                    : "bg-card/40 text-muted-foreground border-border/30 hover:border-accent/40 hover:text-foreground"
+                }`}
+              >
+                {s.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Kaynak Mevzuat rozeti */}
+      <motion.div
+        key={`${caseType}-source`}
+        initial={{ opacity: 0, y: -4 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex items-start gap-2 p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/15"
+      >
+        <BookOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] text-emerald-400 font-semibold">
+            Kaynak: {source?.code}
+          </p>
+          <p className="text-[10px] text-muted-foreground leading-snug">
+            Bu checklist <span className="text-foreground">{source?.label}</span> hükümleri ve UYAP Avukat Portal akışı dikkate alınarak <span className="text-foreground">{getCaseTypeLabel(caseType)} / {getCaseSubtypeLabel(caseType, subtype)}</span> için özelleştirilmiştir.
+          </p>
+        </div>
+      </motion.div>
+
+      {/* Checklist */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-semibold text-foreground flex items-center gap-1">
+            <ListChecks className="w-3 h-3 text-primary" />
+            Otomatik İş Akışı ({steps.length} adım)
+          </p>
+          {steps.length > visibleSteps.length && (
+            <span className="text-[9px] text-muted-foreground">+{steps.length - visibleSteps.length} adım daha</span>
+          )}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${caseType}-${subtype}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="space-y-1.5"
+          >
+            {visibleSteps.map((step, i) => (
+              <motion.div
+                key={`${caseType}-${subtype}-${i}`}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05, duration: 0.25 }}
+                className="flex items-start gap-2 p-2 rounded-lg bg-card/40 border border-border/20 hover:border-primary/30 transition-colors"
+              >
+                <div className="w-5 h-5 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="text-[9px] font-bold text-primary">{i + 1}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <p className="text-[11px] font-medium text-foreground leading-tight">{step.title}</p>
+                    {step.isOptional && (
+                      <span className="text-[8px] px-1 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/20">
+                        Opsiyonel
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">
+                    {step.description}
+                  </p>
+                  {step.requiredDocuments?.length > 0 && (
+                    <div className="flex items-center gap-1 mt-1 flex-wrap">
+                      <FileText className="w-2.5 h-2.5 text-muted-foreground/60" />
+                      <span className="text-[9px] text-muted-foreground/80 truncate">
+                        {step.requiredDocuments.slice(0, 3).join(" • ")}
+                        {step.requiredDocuments.length > 3 && ` +${step.requiredDocuments.length - 3}`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <p className="text-[9px] text-muted-foreground/70 italic text-center pt-1">
+        Her dava türü için 6 ayrı faz · 37+ alt çalışma akışı · Türk usul hukukuna uyumlu
+      </p>
+    </div>
+  );
+};
+
 const ClientSearchPreview = () => (
   <div className="space-y-2 pt-3">
     <motion.div
