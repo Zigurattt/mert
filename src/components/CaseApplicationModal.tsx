@@ -262,10 +262,10 @@ const CaseApplicationModal = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Briefcase className="h-5 w-5 text-primary" />
-            Dava Alma İsteği Gönder
+            Dava Başvurusu Oluştur
           </DialogTitle>
           <DialogDescription>
-            "{caseListing.title}" ilanı için başvurunuzu oluşturun
+            "{caseListing.title}" ilanı için mesleki başvuru formu — TBB Meslek Kuralları ve Avukatlık Kanunu m. 55 (Reklam Yasağı) çerçevesinde
           </DialogDescription>
         </DialogHeader>
 
