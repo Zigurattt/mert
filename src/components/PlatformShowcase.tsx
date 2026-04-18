@@ -39,24 +39,147 @@ const CASE_TYPE_LEGAL_SOURCE: Record<string, { code: string; label: string }> = 
   reconciliation: { code: "CMK m.253-255", label: "Uzlaştırma Hükümleri (CMK)" },
 };
 
-// Uzmanlık Alanları → Dava Türü + Alt Tür eşlemesi
-// Her uzmanlık alanı, en uygun dava türü ve alt türüne yönlendirilir
-// böylece mevcut checklist sistemi çalışmaya devam eder.
-const SPECIALIZATION_MAPPING: { label: string; caseType: string; subtype: string }[] = [
-  { label: "Aile Hukuku",         caseType: "civil_case",     subtype: "divorce" },
-  { label: "İş Hukuku",           caseType: "civil_case",     subtype: "labor" },
-  { label: "Miras Hukuku",        caseType: "civil_case",     subtype: "inheritance" },
-  { label: "Gayrimenkul Hukuku",  caseType: "civil_case",     subtype: "property" },
-  { label: "Tazminat Hukuku",     caseType: "civil_case",     subtype: "compensation" },
-  { label: "Sözleşme Hukuku",     caseType: "civil_case",     subtype: "contract" },
-  { label: "Tüketici Hukuku",     caseType: "civil_case",     subtype: "consumer" },
-  { label: "İcra İflas Hukuku",   caseType: "execution",      subtype: "general" },
-  { label: "Ceza Hukuku",         caseType: "criminal",       subtype: "fraud" },
-  { label: "Bilişim Hukuku",      caseType: "criminal",       subtype: "fraud" },
-  { label: "Vergi Hukuku",        caseType: "administrative", subtype: "tax" },
-  { label: "İdare Hukuku",        caseType: "administrative", subtype: "cancellation" },
-  { label: "Ticaret Hukuku",      caseType: "mediation",      subtype: "commercial" },
-  { label: "Sigorta Hukuku",      caseType: "civil_case",     subtype: "compensation" },
+// Uzmanlık Alanları → Dava Türü + İlgili Alt Tür Listesi eşlemesi
+// Her uzmanlık alanı, en uygun dava türüne ve sadece o uzmanlıkla ilgili
+// alt türlere yönlendirilir. Böylece "Aile Hukuku" seçildiğinde alt alanda
+// sadece aile hukuku konuları (boşanma, nafaka, velayet vb.) görünür.
+interface SpecializationDef {
+  label: string;
+  caseType: string;
+  subtypes: { value: string; label: string }[]; // o uzmanlığa özel alt alanlar
+}
+
+const SPECIALIZATION_MAPPING: SpecializationDef[] = [
+  {
+    label: "Aile Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "divorce", label: "Boşanma Davası" },
+      { value: "alimony", label: "Nafaka Davası" },
+      { value: "custody", label: "Velayet Davası" },
+      { value: "property_division", label: "Mal Rejimi Tasfiyesi" },
+      { value: "paternity", label: "Soybağı Davası" },
+    ],
+  },
+  {
+    label: "İş Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "labor", label: "İşe İade Davası" },
+      { value: "severance", label: "Kıdem Tazminatı" },
+      { value: "notice", label: "İhbar Tazminatı" },
+      { value: "overtime", label: "Fazla Mesai Alacağı" },
+      { value: "work_accident", label: "İş Kazası Tazminatı" },
+    ],
+  },
+  {
+    label: "Miras Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "inheritance", label: "Mirasçılık Belgesi" },
+      { value: "inheritance_division", label: "Miras Paylaşımı" },
+      { value: "reserved_share", label: "Tenkis Davası" },
+      { value: "inheritance_rejection", label: "Mirasın Reddi" },
+    ],
+  },
+  {
+    label: "Gayrimenkul Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "property", label: "Tapu İptal ve Tescil" },
+      { value: "preemption", label: "Önalım (Şuf'a) Davası" },
+      { value: "partition", label: "Ortaklığın Giderilmesi" },
+      { value: "easement", label: "İrtifak Hakkı" },
+    ],
+  },
+  {
+    label: "Tazminat Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "compensation", label: "Maddi Tazminat" },
+      { value: "moral_damage", label: "Manevi Tazminat" },
+      { value: "traffic_accident", label: "Trafik Kazası Tazminatı" },
+      { value: "malpractice", label: "Tıbbi Malpraktis" },
+    ],
+  },
+  {
+    label: "Sözleşme Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "contract", label: "Sözleşmeye Aykırılık" },
+      { value: "rescission", label: "Sözleşme Feshi" },
+      { value: "rental", label: "Kira Uyuşmazlığı" },
+      { value: "sales", label: "Satış Sözleşmesi" },
+    ],
+  },
+  {
+    label: "Tüketici Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "consumer", label: "Tüketici Hakem Heyeti" },
+      { value: "defective_product", label: "Ayıplı Mal" },
+      { value: "defective_service", label: "Ayıplı Hizmet" },
+      { value: "withdrawal", label: "Cayma Hakkı" },
+    ],
+  },
+  {
+    label: "İcra İflas Hukuku", caseType: "execution",
+    subtypes: [
+      { value: "general", label: "Genel Haciz Yolu" },
+      { value: "mortgage", label: "İpoteğin Paraya Çevrilmesi" },
+      { value: "pledge", label: "Rehnin Paraya Çevrilmesi" },
+      { value: "bill", label: "Kambiyo Senetleri Takibi" },
+      { value: "rental", label: "Kira İcra Takibi" },
+    ],
+  },
+  {
+    label: "Ceza Hukuku", caseType: "criminal",
+    subtypes: [
+      { value: "bodily_harm", label: "Yaralama" },
+      { value: "threat", label: "Tehdit" },
+      { value: "insult", label: "Hakaret" },
+      { value: "theft", label: "Hırsızlık" },
+      { value: "fraud", label: "Dolandırıcılık" },
+    ],
+  },
+  {
+    label: "Bilişim Hukuku", caseType: "criminal",
+    subtypes: [
+      { value: "cyber_fraud", label: "Bilişim Dolandırıcılığı" },
+      { value: "data_breach", label: "Verilere Hukuka Aykırı Erişim" },
+      { value: "online_insult", label: "Sosyal Medya Hakaret" },
+      { value: "kvkk", label: "KVKK İhlali" },
+    ],
+  },
+  {
+    label: "Vergi Hukuku", caseType: "administrative",
+    subtypes: [
+      { value: "tax", label: "Vergi/Ceza İhbarnamesi İptali" },
+      { value: "tax_penalty", label: "Vergi Cezası İtirazı" },
+      { value: "vat_refund", label: "KDV İadesi" },
+      { value: "tax_objection", label: "Tarhiyat İtirazı" },
+    ],
+  },
+  {
+    label: "İdare Hukuku", caseType: "administrative",
+    subtypes: [
+      { value: "cancellation", label: "İptal Davası" },
+      { value: "full_remedy", label: "Tam Yargı Davası" },
+      { value: "disciplinary", label: "Disiplin Cezası İptali" },
+      { value: "zoning", label: "İmar İşlemi İptali" },
+    ],
+  },
+  {
+    label: "Ticaret Hukuku", caseType: "mediation",
+    subtypes: [
+      { value: "commercial", label: "Ticari Alacak" },
+      { value: "company_law", label: "Şirketler Hukuku" },
+      { value: "check_objection", label: "Çek İtirazı" },
+      { value: "unfair_competition", label: "Haksız Rekabet" },
+    ],
+  },
+  {
+    label: "Sigorta Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "insurance_claim", label: "Sigorta Tazminat Talebi" },
+      { value: "traffic_insurance", label: "Trafik Sigortası" },
+      { value: "life_insurance", label: "Hayat Sigortası" },
+      { value: "health_insurance", label: "Sağlık Sigortası" },
+    ],
+  },
 ];
 
 const containerVariants = {
