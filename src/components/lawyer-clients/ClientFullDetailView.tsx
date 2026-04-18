@@ -51,9 +51,13 @@ import { PaymentPlanWidget } from "./PaymentPlanWidget";
 import { ClientActivityTimeline } from "./ClientActivityTimeline";
 import { MonthlyPaymentChart } from "./MonthlyPaymentChart";
 import { PaymentFlowInfo } from "./PaymentFlowInfo";
+import { UpcomingDeadlines } from "./UpcomingDeadlines";
+import { ClientSourceBadge } from "./ClientSourceBadge";
+import { HearingDateModal } from "./HearingDateModal";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
+import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight } from "lucide-react";
 
 interface Props {
   clientId: string;
