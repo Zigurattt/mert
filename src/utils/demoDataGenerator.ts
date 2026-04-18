@@ -1,6 +1,8 @@
 // ─── Randomized Demo Data Generator ──────────────────────────────
 // Generates realistic Turkish lawyer profiles, fees, and mock items
 // for all dashboard modules. Data is re-generated on each app load.
+import { getWorkflowForCase } from "@/constants/caseWorkflows";
+
 
 const FIRST_NAMES_MALE = ["Mehmet", "Ahmet", "Burak", "Can", "Emre", "Oğuz", "Serkan", "Tarık", "Uğur", "Volkan", "Kerem", "Barış", "Deniz", "Hakan", "İlker"];
 const FIRST_NAMES_FEMALE = ["Ayşe", "Elif", "Fatma", "Selin", "Zeynep", "Derya", "Gülşen", "Nihan", "Pınar", "Rana", "Başak", "Ceren", "Damla", "İrem", "Merve"];
