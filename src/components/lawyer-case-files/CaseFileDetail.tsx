@@ -388,8 +388,25 @@ export const CaseFileDetail = ({
       {/* İş Akışı */}
       <Card>
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">İş Akışı / Checklist</CardTitle>
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div className="space-y-1">
+              <CardTitle className="text-lg">İş Akışı / Checklist</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                İşte{" "}
+                <span className="font-semibold text-foreground">
+                  {getCaseTypeLabel(caseFile.case_type)}
+                </span>
+                {caseFile.case_subtype && (
+                  <>
+                    {" / "}
+                    <span className="font-semibold text-primary">
+                      {getCaseSubtypeLabel(caseFile.case_type, caseFile.case_subtype)}
+                    </span>
+                  </>
+                )}{" "}
+                için özelleştirilmiştir
+              </p>
+            </div>
             <Button variant="outline" size="sm" onClick={() => setShowAddStep(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Yeni Adım Ekle
