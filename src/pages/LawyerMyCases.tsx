@@ -904,6 +904,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
               appointments={getFilteredAppointments()} 
               onAction={handleAction}
               getDateLabel={getDateLabel}
+              onOpenClient={(cid) => { setViewMode("clients"); setSelectedClientId(cid); }}
             />
           </TabsContent>
         ))}
