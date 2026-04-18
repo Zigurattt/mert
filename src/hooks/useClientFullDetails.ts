@@ -393,23 +393,39 @@ export function useClientFullDetails(
       0,
     );
 
+    const today = new Date(new Date().toDateString());
     const upcoming = appointments
       .filter(
         (a) =>
-          new Date(a.appointment_date) >= new Date(new Date().toDateString()) &&
-          a.status !== "cancelled",
+          new Date(a.appointment_date) >= today && a.status !== "cancelled",
       )
       .sort(
         (a, b) =>
           new Date(a.appointment_date).getTime() -
           new Date(b.appointment_date).getTime(),
       );
+    const past = appointments.filter(
+      (a) => new Date(a.appointment_date) < today,
+    );
+
+    const sortedByDate = [...appointments].sort(
+      (a, b) =>
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+    );
+    const firstContact = sortedByDate[0]?.created_at || null;
+    const lastContact =
+      sortedByDate[sortedByDate.length - 1]?.created_at || null;
 
     return {
       activeCases,
       totalPaid,
       pendingPayment,
       nextAppointment: upcoming[0] || null,
+      totalAppointments: appointments.length,
+      pastAppointments: past.length,
+      upcomingAppointments: upcoming.length,
+      firstContact,
+      lastContact,
     };
   }, [appointments, installments]);
 
@@ -424,6 +440,8 @@ export function useClientFullDetails(
     notes,
     receipts,
     timeline,
+    hearings,
+    sourceInfo,
     kpis,
     loading,
     error,
