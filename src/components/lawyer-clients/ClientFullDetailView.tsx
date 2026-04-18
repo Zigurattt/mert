@@ -82,6 +82,8 @@ export const ClientFullDetailView = ({
   );
   const [newNote, setNewNote] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const [hearingModalOpen, setHearingModalOpen] = useState(false);
+  const [editingHearing, setEditingHearing] = useState<any>(null);
 
   const data: any =
     isDemo && demoData
@@ -98,9 +100,24 @@ export const ClientFullDetailView = ({
     documents,
     notes,
     receipts,
+    hearings = [],
+    sourceInfo = { source: "direct", listingId: null, listingTitle: null },
     kpis,
     loading,
   } = data;
+
+  const deleteHearing = async (id: string) => {
+    if (isDemo) { toast.info("Demo modunda silinemez"); return; }
+    const { error } = await supabase.from("client_hearings" as any).delete().eq("id", id);
+    if (error) { toast.error("Silinemedi"); return; }
+    toast.success("Duruşma silindi");
+    data.refetch();
+  };
+
+  const goToAvailability = () => {
+    window.dispatchEvent(new CustomEvent("switchTab", { detail: { tab: "availability" } }));
+    toast.info("Müsaitlik / randevu yönetimine yönlendiriliyor");
+  };
 
   // Find best appointment for messaging (latest confirmed + paid)
   const messagingAppointment = useMemo(
