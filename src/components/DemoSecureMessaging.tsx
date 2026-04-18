@@ -35,35 +35,23 @@ const formatSize = (bytes: number) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const seedMessages = (lawyerName: string): DemoMessage[] => {
+const seedMessages = (counterpartyName: string, role: "Avukat" | "Müvekkil"): DemoMessage[] => {
   const now = Date.now();
   const minutesAgo = (m: number) => new Date(now - m * 60_000).toISOString();
-  return [
-    {
-      id: "d1",
-      sender: "lawyer",
-      content: `Merhaba, ben Av. ${lawyerName}. Demo görüşmemize hoş geldiniz. Davayla ilgili belgelerinizi buradan paylaşabilirsiniz.`,
-      created_at: minutesAgo(60),
-    },
-    {
-      id: "d2",
-      sender: "me",
-      content: "Merhaba, teşekkür ederim. Sözleşme örneğini şimdi yüklüyorum.",
-      created_at: minutesAgo(45),
-    },
-    {
-      id: "d3",
-      sender: "lawyer",
-      content: "Harika. İncelemenin ardından geri dönüş yapacağım.",
-      created_at: minutesAgo(30),
-    },
-    {
-      id: "d4",
-      sender: "me",
-      content: "Teşekkürler, bekliyorum.",
-      created_at: minutesAgo(20),
-    },
-  ];
+  const isLawyer = role === "Avukat";
+  return isLawyer
+    ? [
+        { id: "d1", sender: "lawyer", content: `Merhaba, ben Av. ${counterpartyName}. Demo görüşmemize hoş geldiniz. Davayla ilgili belgelerinizi buradan paylaşabilirsiniz.`, created_at: minutesAgo(60) },
+        { id: "d2", sender: "me", content: "Merhaba, teşekkür ederim. Sözleşme örneğini şimdi yüklüyorum.", created_at: minutesAgo(45) },
+        { id: "d3", sender: "lawyer", content: "Harika. İncelemenin ardından geri dönüş yapacağım.", created_at: minutesAgo(30) },
+        { id: "d4", sender: "me", content: "Teşekkürler, bekliyorum.", created_at: minutesAgo(20) },
+      ]
+    : [
+        { id: "d1", sender: "lawyer", content: `Merhaba Avukat Bey/Hanım, ben ${counterpartyName}. Davamla ilgili size birkaç belge ileteceğim.`, created_at: minutesAgo(60) },
+        { id: "d2", sender: "me", content: "Merhaba, hoş geldiniz. Belgeleri paylaşabilirsiniz, en kısa sürede inceleyip dönüş yapacağım.", created_at: minutesAgo(45) },
+        { id: "d3", sender: "lawyer", content: "Sözleşmenin son hâlini ekte yolluyorum, görüşünüzü bekliyorum.", created_at: minutesAgo(30) },
+        { id: "d4", sender: "me", content: "Teşekkürler, bugün içinde inceleyip dönüş yapacağım.", created_at: minutesAgo(20) },
+      ];
 };
 
 export const DemoSecureMessaging = ({
