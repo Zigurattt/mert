@@ -103,31 +103,40 @@ const FilesDialog = ({ messages }: { messages: DemoMessage[] }) => {
                 const att = m.attachment!;
                 const fmt = getFileFormat(att.name, att.type);
                 return (
-                  <a
+                  <div
                     key={m.id}
-                    href={att.url}
-                    download={att.name}
                     className="group flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-card hover:border-primary/40 hover:bg-accent/30 transition-all"
                   >
                     <div className="flex-shrink-0">
                       <FileCard formatFile={fmt} size="sm" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">
-                        {att.name}
-                      </p>
+                      <p className="text-sm font-medium truncate">{att.name}</p>
                       <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
                         <span>{formatSize(att.size)}</span>
                         <span>·</span>
-                        <span>
-                          {m.sender === "me" ? "Siz" : "Karşı taraf"}
-                        </span>
+                        <span>{m.sender === "me" ? "Siz" : "Karşı taraf"}</span>
                         <span>·</span>
                         <span>{format(new Date(m.created_at), "d MMM HH:mm", { locale: tr })}</span>
                       </div>
                     </div>
-                    <Download className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
-                  </a>
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        title="Görüntüle"
+                        onClick={() => window.open(att.url, "_blank", "noopener,noreferrer")}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button asChild variant="ghost" size="icon" className="h-8 w-8" title="İndir">
+                        <a href={att.url} download={att.name}>
+                          <Download className="h-4 w-4" />
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
                 );
               })}
             </div>
