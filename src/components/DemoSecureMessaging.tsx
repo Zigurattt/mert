@@ -160,9 +160,12 @@ export const DemoSecureMessaging = ({
             </div>
             {specialization && <p className="text-xs text-muted-foreground truncate">{specialization}</p>}
           </div>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Lock className="h-3 w-3" />
-            E2E
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <FilesDialog messages={messages} />
+            <div className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground">
+              <Lock className="h-3 w-3" />
+              E2E
+            </div>
           </div>
         </div>
 
