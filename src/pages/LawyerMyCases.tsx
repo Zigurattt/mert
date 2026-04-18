@@ -29,6 +29,9 @@ import { useTestMode } from "@/contexts/TestModeContext";
 import { generateLawyerMyCasesAppointments, generateLawyerMyCasesCaseApplications } from "@/utils/demoDataGenerator";
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { ClientFullDetailView } from "@/components/lawyer-clients/ClientFullDetailView";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Users } from "lucide-react";
 
 interface Appointment {
   id: string;
