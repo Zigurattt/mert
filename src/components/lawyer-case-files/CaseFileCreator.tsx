@@ -24,7 +24,7 @@ import {
   LAWYER_ROLES,
   CASE_TYPES,
   CASE_SUBTYPES,
-  DEFAULT_WORKFLOWS,
+  getWorkflowForCase,
 } from "@/constants/caseWorkflows";
 import { Loader2 } from "lucide-react";
 
@@ -89,8 +89,8 @@ export const CaseFileCreator = ({
 
       if (caseError) throw caseError;
 
-      // 2. Otomatik iş akışı adımlarını oluştur
-      const workflowSteps = DEFAULT_WORKFLOWS[formData.caseType] || [];
+      // 2. Otomatik iş akışı adımlarını oluştur (alt türe özel varsa onu kullan)
+      const workflowSteps = getWorkflowForCase(formData.caseType, formData.caseSubtype);
       
       if (workflowSteps.length > 0) {
         const stepsToInsert = workflowSteps.map((step, index) => ({
