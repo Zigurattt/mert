@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { MessageSquare, Calendar, Lock, ChevronRight, FileText, Video } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { MessageSquare, Calendar, Lock, ChevronRight, FileText, Video, Briefcase, Scale, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode, MOCK_LAWYER_APPOINTMENTS } from "@/contexts/TestModeContext";
@@ -22,8 +22,18 @@ interface LawyerAppointment {
   payment_status: string;
   consultation_type: string;
   client_id: string;
+  specialization?: string;
+  case_subject?: string;
   clients: { name?: string; email?: string } | null;
 }
+
+const getInitials = (name: string) =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toUpperCase())
+    .join("");
 
 export const LawyerMessagesPanel = () => {
   const { user } = useAuth();
@@ -64,13 +74,12 @@ export const LawyerMessagesPanel = () => {
   const canMessage = (a: LawyerAppointment) =>
     a.status === "confirmed" || a.status === "completed" || a.payment_status === "deposit_paid" || a.payment_status === "completed";
 
-  const statusColor = (s: string) => ({
-    pending: "bg-yellow-500", confirmed: "bg-blue-500", completed: "bg-green-500", cancelled: "bg-red-500",
-  } as Record<string, string>)[s] || "bg-gray-500";
-
-  const statusText = (s: string) => ({
-    pending: "Bekliyor", confirmed: "Onaylandı", completed: "Tamamlandı", cancelled: "İptal",
-  } as Record<string, string>)[s] || s;
+  const statusConfig = (s: string) => ({
+    pending: { color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30", label: "Bekliyor" },
+    confirmed: { color: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30", label: "Onaylandı" },
+    completed: { color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", label: "Tamamlandı" },
+    cancelled: { color: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30", label: "İptal" },
+  } as Record<string, { color: string; label: string }>)[s] || { color: "bg-muted text-muted-foreground border-border", label: s };
 
   if (loading) {
     return (
@@ -88,14 +97,22 @@ export const LawyerMessagesPanel = () => {
           <Button variant="ghost" onClick={() => setSelected(null)}>← Geri</Button>
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${clientName}`} />
-                <AvatarFallback>{clientName.charAt(0)}</AvatarFallback>
+              <Avatar className="h-11 w-11 ring-1 ring-border">
+                <AvatarFallback className="bg-muted text-muted-foreground font-semibold text-sm">
+                  {getInitials(clientName)}
+                </AvatarFallback>
               </Avatar>
-              <div>
-                <h3 className="font-semibold">{clientName} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {format(parseISO(selected.appointment_date), "dd MMMM yyyy", { locale: tr })}
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-semibold">{clientName}</h3>
+                  <Badge variant="outline" className="text-[10px] h-5 border-border text-muted-foreground">Müvekkil</Badge>
+                  {isTestMode && (
+                    <Badge variant="outline" className="text-[10px] h-5 border-amber-500/40 text-amber-600 dark:text-amber-400">DEMO</Badge>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {selected.specialization && <>{selected.specialization} · </>}
+                  {selected.case_subject || format(parseISO(selected.appointment_date), "dd MMMM yyyy", { locale: tr })}
                 </p>
               </div>
             </div>
@@ -105,7 +122,10 @@ export const LawyerMessagesPanel = () => {
         {isTestMode ? (
           <DemoSecureMessaging
             lawyerName={clientName}
-            specialization="Demo Müvekkil"
+            specialization={
+              [selected.specialization, selected.case_subject].filter(Boolean).join(" · ") || "Müvekkil"
+            }
+            counterpartyRole="Müvekkil"
           />
         ) : (
           <SecureMessaging appointmentId={selected.id} />
@@ -118,7 +138,9 @@ export const LawyerMessagesPanel = () => {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold">Mesajlar & Belgeler</h2>
-        <p className="text-muted-foreground">Müvekkillerinizle güvenli mesajlaşma ve belge paylaşımı</p>
+        <p className="text-muted-foreground text-sm">
+          Müvekkillerinizle güvenli mesajlaşma ve belge paylaşımı
+        </p>
       </div>
 
       {appointments.length === 0 ? (
@@ -131,52 +153,101 @@ export const LawyerMessagesPanel = () => {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-3">
           {appointments.map((apt) => {
             const name = apt.clients?.name || "Müvekkil";
             const enabled = canMessage(apt);
+            const sc = statusConfig(apt.status);
             return (
               <Card
                 key={apt.id}
-                className={`transition-all duration-200 ${enabled ? "hover:shadow-md cursor-pointer hover:border-primary/50" : "opacity-70"}`}
+                className={`group relative overflow-hidden border-border/60 bg-card/70 backdrop-blur-sm transition-all duration-200 ${
+                  enabled
+                    ? "cursor-pointer hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5"
+                    : "opacity-60"
+                }`}
                 onClick={() => enabled && setSelected(apt)}
               >
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-4">
-                    <Avatar className="h-14 w-14 ring-2 ring-primary/10">
-                      <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${name}`} />
-                      <AvatarFallback>{name.charAt(0)}</AvatarFallback>
+                {/* subtle left accent */}
+                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-primary/40 via-primary/10 to-transparent opacity-70" />
+
+                <CardContent className="p-4 pl-5">
+                  <div className="flex items-start gap-4">
+                    {/* Muted, professional avatar */}
+                    <Avatar className="h-12 w-12 ring-1 ring-border flex-shrink-0">
+                      <AvatarFallback className="bg-muted text-muted-foreground font-semibold text-sm tracking-wide">
+                        {getInitials(name)}
+                      </AvatarFallback>
                     </Avatar>
+
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold truncate">{name} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h3>
-                        <Badge className={`${statusColor(apt.status)} text-white`}>{statusText(apt.status)}</Badge>
+                      {/* Name row */}
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-semibold truncate text-foreground">{name}</h3>
+                        <Badge variant="outline" className="text-[10px] h-4 px-1.5 border-border/60 text-muted-foreground font-normal">
+                          Müvekkil
+                        </Badge>
+                        {isTestMode && (
+                          <Badge variant="outline" className="text-[10px] h-4 px-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 font-normal">
+                            DEMO
+                          </Badge>
+                        )}
                       </div>
-                      <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
+
+                      {/* Specialization + case subject */}
+                      <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                        {apt.specialization && (
+                          <Badge variant="secondary" className="text-[10px] h-5 px-2 font-medium gap-1 bg-secondary/60">
+                            <Scale className="h-2.5 w-2.5" />
+                            {apt.specialization}
+                          </Badge>
+                        )}
+                        {apt.case_subject && (
+                          <Badge variant="outline" className="text-[10px] h-5 px-2 font-normal gap-1 border-border/60">
+                            <Briefcase className="h-2.5 w-2.5" />
+                            {apt.case_subject}
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* Date / time */}
+                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
                           {format(parseISO(apt.appointment_date), "dd MMM yyyy", { locale: tr })}
                         </span>
-                        <span>{apt.start_time?.slice(0, 5)} - {apt.end_time?.slice(0, 5)}</span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {apt.start_time?.slice(0, 5)} – {apt.end_time?.slice(0, 5)}
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+
+                    {/* Right-side meta */}
+                    <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                      <Badge variant="outline" className={`${sc.color} text-[10px] h-5`}>
+                        {sc.label}
+                      </Badge>
                       {!enabled ? (
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <Lock className="h-4 w-4" />
-                          <span className="text-sm">Onay bekleniyor</span>
+                        <div className="flex items-center gap-1 text-muted-foreground text-xs">
+                          <Lock className="h-3 w-3" />
+                          Onay bekleniyor
                         </div>
                       ) : (
-                        <>
-                          <Badge variant="outline" className="flex items-center gap-1"><MessageSquare className="h-3 w-3" />Mesaj</Badge>
-                          <Badge variant="outline" className="flex items-center gap-1"><FileText className="h-3 w-3" />Belgeler</Badge>
+                        <div className="flex items-center gap-1.5">
+                          <span className="hidden md:flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <MessageSquare className="h-3 w-3" /> Mesaj
+                          </span>
+                          <span className="hidden md:flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <FileText className="h-3 w-3" /> Belge
+                          </span>
                           {apt.consultation_type === "online" && (
-                            <Badge variant="outline" className="flex items-center gap-1 text-green-600 border-green-600">
-                              <Video className="h-3 w-3" />Video
-                            </Badge>
+                            <span className="hidden md:flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400">
+                              <Video className="h-3 w-3" /> Video
+                            </span>
                           )}
-                          <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                        </>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                        </div>
                       )}
                     </div>
                   </div>
