@@ -689,6 +689,45 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
     </>
   );
 
+  // Group appointments by client
+  const clientGroups = (() => {
+    const map = new Map<string, { client: any; items: Appointment[] }>();
+    appointments.forEach((a) => {
+      if (!a.client?.id) return;
+      const existing = map.get(a.client.id);
+      if (existing) existing.items.push(a);
+      else map.set(a.client.id, { client: a.client, items: [a] });
+    });
+    return Array.from(map.values()).sort(
+      (a, b) =>
+        new Date(b.items[0].appointment_date).getTime() -
+        new Date(a.items[0].appointment_date).getTime(),
+    );
+  })();
+
+  // If a client is selected in clients view, render full detail
+  if (viewMode === "clients" && selectedClientId && lawyerId) {
+    const detailContent = (
+      <ClientFullDetailView
+        clientId={selectedClientId}
+        lawyerId={lawyerId}
+        onBack={() => setSelectedClientId(null)}
+        isDemo={isTestMode}
+      />
+    );
+    if (embedded) return <>{detailContent}{modals}</>;
+    return (
+      <MeshGradientBackground>
+        <LegalNavbar showUserProfile={!!user} />
+        <main className="container mx-auto px-4 pt-20 pb-8 relative z-10">
+          {detailContent}
+        </main>
+        <Footer />
+        {modals}
+      </MeshGradientBackground>
+    );
+  }
+
   const coreContent = (
     <div data-tour="lawyer-cases-welcome" className="space-y-6">
       {/* Header — only in standalone mode */}
@@ -700,6 +739,24 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
           </p>
         </div>
       )}
+
+      {/* View mode toggle */}
+      <div className="inline-flex rounded-lg border border-border/50 bg-card/40 p-1">
+        <button
+          onClick={() => { setViewMode("appointments"); setSelectedClientId(null); }}
+          className={`px-3 py-1.5 text-sm rounded-md transition-colors ${viewMode === "appointments" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          <Calendar className="w-4 h-4 inline mr-1.5" />
+          Randevulara Göre
+        </button>
+        <button
+          onClick={() => setViewMode("clients")}
+          className={`px-3 py-1.5 text-sm rounded-md transition-colors ${viewMode === "clients" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          <Users className="w-4 h-4 inline mr-1.5" />
+          Müvekkillere Göre ({clientGroups.length})
+        </button>
+      </div>
 
       {/* Summary Cards */}
       <div data-tour="lawyer-cases-stats" className="grid grid-cols-2 md:grid-cols-4 gap-4">
