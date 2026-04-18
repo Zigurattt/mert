@@ -83,7 +83,6 @@ const CaseApplicationModal = ({
   // Form states
   const [priceType, setPriceType] = useState<'same' | 'lower' | 'higher'>('same');
   const [proposedPrice, setProposedPrice] = useState<string>(caseListing.budget.toString());
-  const [message, setMessage] = useState<string>("");
   
   // Confirmation states
   const [understandClientChoice, setUnderstandClientChoice] = useState(false);
