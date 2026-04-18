@@ -964,6 +964,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
           )}
         </TabsContent>
       </Tabs>
+      )}
     </div>
   );
 
