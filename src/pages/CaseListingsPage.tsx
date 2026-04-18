@@ -55,8 +55,24 @@ interface CaseListing {
 
 const maskReference = (id: string) => `İLN-${id.slice(0, 8).toUpperCase()}`;
 
-type BudgetTier = "all" | "low" | "mid" | "high";
 type UrgencyTier = "all" | "new" | "soon";
+
+// Uzmanlık alanına göre tutarlı renk üretimi (canlandırıcı vurgu)
+const SPEC_PALETTE = [
+  { bar: "bg-sky-500", chip: "bg-sky-500/15 text-sky-600 border-sky-500/30", glow: "shadow-sky-500/10" },
+  { bar: "bg-violet-500", chip: "bg-violet-500/15 text-violet-600 border-violet-500/30", glow: "shadow-violet-500/10" },
+  { bar: "bg-emerald-500", chip: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30", glow: "shadow-emerald-500/10" },
+  { bar: "bg-amber-500", chip: "bg-amber-500/15 text-amber-600 border-amber-500/30", glow: "shadow-amber-500/10" },
+  { bar: "bg-rose-500", chip: "bg-rose-500/15 text-rose-600 border-rose-500/30", glow: "shadow-rose-500/10" },
+  { bar: "bg-cyan-500", chip: "bg-cyan-500/15 text-cyan-600 border-cyan-500/30", glow: "shadow-cyan-500/10" },
+  { bar: "bg-fuchsia-500", chip: "bg-fuchsia-500/15 text-fuchsia-600 border-fuchsia-500/30", glow: "shadow-fuchsia-500/10" },
+  { bar: "bg-indigo-500", chip: "bg-indigo-500/15 text-indigo-600 border-indigo-500/30", glow: "shadow-indigo-500/10" },
+];
+const colorForSpec = (s: string) => {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return SPEC_PALETTE[h % SPEC_PALETTE.length];
+};
 
 const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
   const { user } = useAuth();
