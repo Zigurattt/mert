@@ -359,21 +359,19 @@ export const ClientFullDetailView = ({
                         {/* Sol delik (bilet kenarı) */}
                         <span className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-background border border-primary/20" />
                         <Scale className="w-4 h-4 text-primary shrink-0" />
-                        <div className="flex flex-col leading-tight">
+                        <div className="flex items-center gap-1.5 leading-tight">
                           <span className="text-sm font-semibold text-foreground">
                             {getCaseTypeLabel(cf.case_type)}
                           </span>
                           {cf.case_subtype && (
-                            <span className="text-[11px] text-primary/80 font-medium">
-                              {getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}
-                            </span>
+                            <>
+                              <span className="text-primary/40">·</span>
+                              <span className="text-sm text-primary font-medium">
+                                {getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}
+                              </span>
+                            </>
                           )}
                         </div>
-                        {cf.case_subtype && (
-                          <Badge variant="secondary" className="text-[10px] ml-1">
-                            {getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}
-                          </Badge>
-                        )}
                       </div>
                     ))}
                   </div>
