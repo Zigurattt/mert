@@ -85,31 +85,123 @@ const MockCaseCard = ({ title, status, statusColor, amount, date }: any) => (
   </motion.div>
 );
 
-const MockPaymentTimeline = () => (
-  <div className="space-y-2">
-    {[
-      { label: "Depozito Ödendi", done: true, amount: "₺2.500" },
-      { label: "Dilekçe Aşaması", done: true, amount: "₺5.000" },
-      { label: "Bilirkişi Raporu", done: false, amount: "₺3.500", active: true },
-      { label: "Duruşma Ücreti", done: false, amount: "₺4.000" },
-    ].map((step, i) => (
-      <motion.div
-        key={i}
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        transition={{ delay: i * 0.15, duration: 0.5 }}
-        viewport={{ once: true }}
-        className={`flex items-center gap-3 p-2 rounded-lg ${step.active ? "bg-primary/10 border border-primary/30" : ""}`}
-      >
-        <div className={`w-6 h-6 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}>
-          {step.done ? <CheckCircle2 className="w-3.5 h-3.5 text-white" /> : <Clock className="w-3 h-3 text-white" />}
+const PAYMENT_TIMELINE_DATA = [
+  { label: "Depozito Ödendi", done: true, amount: 2500 },
+  { label: "Dilekçe Aşaması", done: true, amount: 5000 },
+  { label: "Bilirkişi Raporu", done: false, amount: 3500, active: true },
+  { label: "Duruşma Ücreti", done: false, amount: 4000 },
+];
+
+const formatTRY = (n: number) => `₺${n.toLocaleString("tr-TR")}`;
+
+const MockPaymentTimeline = () => {
+  const total = PAYMENT_TIMELINE_DATA.reduce((s, x) => s + x.amount, 0);
+  let running = 0;
+  const cumulative = PAYMENT_TIMELINE_DATA.map((s) => {
+    running += s.amount;
+    return { ...s, cum: running, pct: (running / total) * 100 };
+  });
+  const paid = PAYMENT_TIMELINE_DATA.filter((s) => s.done).reduce((a, b) => a + b.amount, 0);
+
+  return (
+    <div className="space-y-3">
+      {/* Tablo / Liste */}
+      <div className="space-y-2">
+        {PAYMENT_TIMELINE_DATA.map((step, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            transition={{ delay: i * 0.15, duration: 0.5 }}
+            viewport={{ once: true }}
+            className={`flex items-center gap-3 p-2 rounded-lg ${step.active ? "bg-primary/10 border border-primary/30" : ""}`}
+          >
+            <div className={`w-6 h-6 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}>
+              {step.done ? <CheckCircle2 className="w-3.5 h-3.5 text-white" /> : <Clock className="w-3 h-3 text-white" />}
+            </div>
+            <span className={`text-xs flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{step.label}</span>
+            <span className="text-xs font-semibold text-foreground">{formatTRY(step.amount)}</span>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Kümülatif Grafik */}
+      <div className="rounded-lg border border-border/30 bg-card/40 p-3 space-y-2">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-semibold text-foreground flex items-center gap-1">
+            <TrendingUp className="w-3 h-3 text-primary" /> Kümülatif Ödeme
+          </p>
+          <p className="text-[10px] text-muted-foreground">
+            <span className="text-emerald-400 font-semibold">{formatTRY(paid)}</span> / {formatTRY(total)}
+          </p>
         </div>
-        <span className={`text-xs flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{step.label}</span>
-        <span className="text-xs font-semibold text-foreground">{step.amount}</span>
-      </motion.div>
-    ))}
-  </div>
-);
+
+        {/* SVG sparkline + barlar */}
+        <div className="relative h-20 w-full">
+          <svg viewBox="0 0 100 50" preserveAspectRatio="none" className="w-full h-full">
+            <defs>
+              <linearGradient id="cumFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {/* Grid çizgileri */}
+            {[0, 25, 50, 75, 100].map((y) => (
+              <line key={y} x1="0" y1={50 - (y / 100) * 50} x2="100" y2={50 - (y / 100) * 50} stroke="hsl(var(--border))" strokeWidth="0.2" strokeDasharray="1,1" opacity="0.4" />
+            ))}
+            {/* Alan dolgusu */}
+            <motion.path
+              initial={{ pathLength: 0, opacity: 0 }}
+              whileInView={{ pathLength: 1, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.2, ease: "easeOut" }}
+              d={`M 0 50 ${cumulative.map((d, i) => `L ${(i / (cumulative.length - 1)) * 100} ${50 - (d.pct / 100) * 50}`).join(" ")} L 100 50 Z`}
+              fill="url(#cumFill)"
+            />
+            {/* Çizgi */}
+            <motion.polyline
+              initial={{ pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.2, ease: "easeOut" }}
+              points={cumulative.map((d, i) => `${(i / (cumulative.length - 1)) * 100},${50 - (d.pct / 100) * 50}`).join(" ")}
+              fill="none"
+              stroke="hsl(var(--primary))"
+              strokeWidth="0.8"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            {/* Noktalar */}
+            {cumulative.map((d, i) => (
+              <motion.circle
+                key={i}
+                initial={{ r: 0 }}
+                whileInView={{ r: 1.2 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.8 + i * 0.1, duration: 0.3 }}
+                cx={(i / (cumulative.length - 1)) * 100}
+                cy={50 - (d.pct / 100) * 50}
+                fill={d.done ? "hsl(142 71% 45%)" : d.active ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
+              />
+            ))}
+          </svg>
+        </div>
+
+        {/* Etiketler */}
+        <div className="grid grid-cols-4 gap-1">
+          {cumulative.map((d, i) => (
+            <div key={i} className="text-center">
+              <p className="text-[8px] text-muted-foreground truncate" title={d.label}>{d.label.split(" ")[0]}</p>
+              <p className={`text-[9px] font-semibold ${d.done ? "text-emerald-400" : d.active ? "text-primary" : "text-foreground"}`}>
+                {formatTRY(d.cum)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const MockVideoCall = () => (
   <div className="relative rounded-xl overflow-hidden bg-gradient-to-br from-slate-800 to-slate-900 aspect-video">
