@@ -27,6 +27,7 @@ import {
   CASE_SUBTYPES,
   LAWYER_ROLES,
   DEFAULT_WORKFLOWS,
+  getWorkflowForCase,
 } from "@/constants/caseWorkflows";
 
 interface Client {
@@ -163,8 +164,8 @@ export const CreateCaseFileModal = ({
 
       if (caseError) throw caseError;
 
-      // Create default steps
-      const defaultSteps = DEFAULT_WORKFLOWS[caseType] || [];
+      // Create default steps (alt türe özel workflow varsa onu kullan)
+      const defaultSteps = getWorkflowForCase(caseType, caseSubtype);
       if (defaultSteps.length > 0) {
         const stepsToInsert = defaultSteps.map((step, index) => ({
           case_file_id: caseFile.id,
