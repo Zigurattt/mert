@@ -1932,6 +1932,399 @@ export const SUBTYPE_WORKFLOWS: Record<string, Record<string, WorkflowStep[]>> =
       },
     ],
   },
+
+  // ---------------------------------------------------------------------------
+  // FAZ 4 — İDARİ DAVALAR (administrative) — 2577 sayılı İYUK uyumlu
+  // ---------------------------------------------------------------------------
+  administrative: {
+    // 1) İPTAL DAVASI (İYUK m.2/1-a) — İdari işlemin iptali
+    cancellation: [
+      {
+        title: 'Vekaletname',
+        description: 'İdari dava vekaletnamesi (idari yargıda da genel vekalet yeterli)',
+        requiredDocuments: ['Vekaletname', 'Müvekkilin Kimlik Sureti'],
+        isOptional: false,
+      },
+      {
+        title: 'İdari İşlemin Tespiti & Tebliğ Tarihi',
+        description: 'Dava konusu işlemin yazılı sureti, tebliğ tarihi (dava açma süresinin başlangıcı için kritik — İYUK m.7: 60 gün)',
+        requiredDocuments: ['İdari İşlem Sureti', 'Tebliğ Mazbatası', 'Tebellüğ Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'İYUK m.11 Üst Makama Başvuru (Opsiyonel)',
+        description: 'Dava açma süresi içinde üst makama itiraz — süre durur, idarenin 60 günde cevabı (susarsa zımni ret)',
+        requiredDocuments: ['Üst Makam Başvuru Dilekçesi', 'PTT Tebliğ Alındısı', 'İdare Cevabı (varsa)'],
+        isOptional: true,
+      },
+      {
+        title: 'Bilgi Edinme Başvurusu (Opsiyonel)',
+        description: '4982 sayılı Kanun kapsamında işlem dosyasının istenmesi',
+        requiredDocuments: ['Bilgi Edinme Dilekçesi', 'İdare Cevabı'],
+        isOptional: true,
+      },
+      {
+        title: 'Görevli Mahkeme Tespiti',
+        description: 'İdare Mahkemesi (genel) / Vergi Mahkemesi / Danıştay (ilk derece — örn. düzenleyici işlem) ayrımı',
+        requiredDocuments: ['Görev Tespit Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Dava Dilekçesi (İYUK m.3)',
+        description: 'İYUK m.3 unsurlarını içeren dilekçe — taraflar, konu, sebep, hukuki dayanak, sonuç + UYAP üzerinden e-imzalı sunum',
+        requiredDocuments: ['Dava Dilekçesi', 'Harç Makbuzu (maktu)', 'İdari İşlem Sureti', 'Tebligat Belgesi', 'Vekalet Sureti'],
+        isOptional: false,
+      },
+      {
+        title: 'Yürütmeyi Durdurma Talebi (İYUK m.27)',
+        description: 'Telafisi güç/imkânsız zarar + açık hukuka aykırılık şartlarıyla YD talebi (dilekçeyle birlikte veya ayrı)',
+        requiredDocuments: ['YD Talep Dilekçesi', 'Zarar Belgeleri'],
+        isOptional: true,
+      },
+      {
+        title: 'İlk İnceleme & Tebliğ',
+        description: 'Mahkemenin görev/yetki/süre/ehliyet/sebep/konu/şekil yönünden ilk incelemesi, dilekçenin idareye tebliği',
+        requiredDocuments: ['Tebliğ Mazbatası'],
+        isOptional: false,
+      },
+      {
+        title: 'YD Kararı & İtiraz',
+        description: 'YD kabul/red kararı; idare YD\'ye 7 gün içinde BİM/Danıştay itiraz hakkı',
+        requiredDocuments: ['YD Kararı', 'YD İtiraz Dilekçesi', 'BİM/Danıştay Kararı'],
+        isOptional: true,
+      },
+      {
+        title: 'İdare Savunması (30 Gün)',
+        description: 'İdarenin 30 günlük savunması, davacı vekilinin cevabı (süre uzatımı talepli)',
+        requiredDocuments: ['İdare Savunması', 'Savunma Eki Belgeler'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap Dilekçesi (Replik)',
+        description: 'Davacının savunmaya cevabı (30 gün)',
+        requiredDocuments: ['Replik Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'İkinci Savunma (Düplik)',
+        description: 'İdarenin replik\'e ikinci savunması (30 gün)',
+        requiredDocuments: ['Düplik Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Bilirkişi / Keşif (Gerekirse)',
+        description: 'Teknik konu varsa keşif ve bilirkişi incelemesi',
+        requiredDocuments: ['Bilirkişi Raporu', 'Keşif Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Duruşma Talebi (Opsiyonel)',
+        description: 'Duruşma yazılı yargılamada istisnai — talep edilmezse dosya üzerinden karar',
+        requiredDocuments: ['Duruşma Talep Dilekçesi', 'Duruşma Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar',
+        description: 'İptal / red / kısmen kabul-kısmen red kararı',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf — Bölge İdare Mahkemesi (30 Gün)',
+        description: 'BİM\'e istinaf başvurusu — kararın tebliğinden itibaren 30 gün',
+        requiredDocuments: ['İstinaf Dilekçesi', 'İstinaf Harcı Makbuzu'],
+        isOptional: true,
+      },
+      {
+        title: 'Temyiz — Danıştay (30 Gün)',
+        description: 'BİM kararının kesin olmaması halinde Danıştay temyizi',
+        requiredDocuments: ['Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Kararın Uygulanması (İYUK m.28)',
+        description: 'İdarenin 30 gün içinde kararı uygulaması zorunlu — tazminat sorumluluğu doğar',
+        requiredDocuments: ['Uygulama Talep Yazısı', 'İdarenin Cevabı'],
+        isOptional: false,
+      },
+    ],
+
+    // 2) TAM YARGI DAVASI (İYUK m.2/1-b) — Tazminat
+    full_remedy: [
+      {
+        title: 'Vekaletname',
+        description: 'Tam yargı davası vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Zarar & İdari İşlem/Eylem Belgeleri',
+        description: 'Zararın doğduğu idari işlem/eylem, zarar belgeleri (hastane raporu, fatura, ekspertiz, fotoğraf)',
+        requiredDocuments: ['İdari İşlem/Eylem Belgesi', 'Hastane Raporu', 'Faturalar', 'Ekspertiz Raporu', 'Fotoğraflar'],
+        isOptional: false,
+      },
+      {
+        title: 'İYUK m.13 Ön Başvuru (İdari Eylemlerde Zorunlu)',
+        description: 'İdari eylemden doğan zararlar için bir yıl içinde idareye ön başvuru zorunlu — idare 60 günde cevap (susarsa zımni ret)',
+        requiredDocuments: ['Ön Başvuru Dilekçesi', 'PTT Tebliğ Alındısı', 'İdare Cevabı (varsa)'],
+        isOptional: false,
+      },
+      {
+        title: 'Görevli Mahkeme & Süre Tespiti',
+        description: 'İdare Mahkemesi — ön başvuruya cevap/zımni ret tarihinden 60 gün içinde dava',
+        requiredDocuments: ['Süre/Görev Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Dava Dilekçesi',
+        description: 'Maddi + manevi tazminat talepli dilekçe — belirsiz alacak veya kısmi dava',
+        requiredDocuments: ['Dava Dilekçesi', 'Harç Makbuzu (nispi peşin)', 'Zarar Belgeleri', 'Ön Başvuru Dosyası'],
+        isOptional: false,
+      },
+      {
+        title: 'İlk İnceleme & Tebliğ',
+        description: 'Mahkemenin ilk incelemesi, dilekçenin idareye tebliği',
+        requiredDocuments: ['Tebliğ Mazbatası'],
+        isOptional: false,
+      },
+      {
+        title: 'İdare Savunması (30 Gün)',
+        description: 'Davalı idarenin savunması',
+        requiredDocuments: ['İdare Savunması'],
+        isOptional: false,
+      },
+      {
+        title: 'Replik & Düplik',
+        description: 'İkinci dilekçeler aşaması (30+30 gün)',
+        requiredDocuments: ['Replik Dilekçesi', 'Düplik Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Bilirkişi (Kusur & Zarar Hesabı)',
+        description: 'Hekim, aktüer, makine, inşaat bilirkişileri — kusur oranı + zarar miktarı',
+        requiredDocuments: ['Bilirkişi Raporu', 'Aktüerya Raporu', 'Bilirkişi Ücreti Dekontu'],
+        isOptional: false,
+      },
+      {
+        title: 'Keşif (Gerekirse)',
+        description: 'Olay yerinde keşif',
+        requiredDocuments: ['Keşif Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Islah (Bedel Artırımı)',
+        description: 'Bilirkişi raporuna göre talep miktarının artırılması (HMK uygulaması)',
+        requiredDocuments: ['Islah Dilekçesi', 'Islah Harcı'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar',
+        description: 'Maddi/manevi tazminat kararı — faiz başlangıç tarihi (idare temerrüdü)',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf — BİM (30 Gün)',
+        description: 'Bölge İdare Mahkemesine istinaf',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Temyiz — Danıştay',
+        description: 'Parasal sınır üstünde Danıştay temyizi',
+        requiredDocuments: ['Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İcra Takibi / Tahsilat',
+        description: 'İYUK m.28/2 — kesinleşen tazminatın idareden tahsili (icra takibi yapılabilir)',
+        requiredDocuments: ['İlam', 'İcra Takip Talebi', 'Tahsilat Makbuzu'],
+        isOptional: false,
+      },
+    ],
+
+    // 3) VERGİ DAVASI (213 sayılı VUK + İYUK)
+    tax: [
+      {
+        title: 'Vekaletname',
+        description: 'Vergi davası vekaletnamesi (mali müşavir + avukat ortak çalışması yaygın)',
+        requiredDocuments: ['Vekaletname', 'Mükellef Bilgileri'],
+        isOptional: false,
+      },
+      {
+        title: 'Vergi/Ceza İhbarnamesinin İncelenmesi',
+        description: 'Vergi/ceza ihbarnamesi, vergi inceleme raporu, takdir komisyonu kararı, ödeme emri vb.',
+        requiredDocuments: ['Vergi/Ceza İhbarnamesi', 'Vergi İnceleme Raporu', 'Tebliğ Mazbatası'],
+        isOptional: false,
+      },
+      {
+        title: 'Süre Tespiti (30 Gün — İYUK m.7 Özel)',
+        description: 'Vergi davalarında dava açma süresi 30 GÜN (İYUK genel 60 gün değil) — tebliğden itibaren',
+        requiredDocuments: ['Süre Hesap Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Uzlaşma Başvurusu (Opsiyonel — VUK Ek m.1)',
+        description: 'Tarhiyat öncesi/sonrası uzlaşma — başvurursanız dava süresi durur, uzlaşma sağlanamazsa kalan süre işler',
+        requiredDocuments: ['Uzlaşma Talep Dilekçesi', 'Uzlaşma Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Cezalarda İndirim Talebi (VUK m.376)',
+        description: 'Dava açmadan vergi ziyaı cezasında 1/2, diğer cezalarda 1/3 indirim talebi (alternatif)',
+        requiredDocuments: ['İndirim Talep Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Dava Dilekçesi — Vergi Mahkemesi',
+        description: 'Tarhiyatın iptali / cezanın kaldırılması / ödeme emrine itiraz — Vergi Mahkemesi',
+        requiredDocuments: ['Dava Dilekçesi', 'İhbarname Sureti', 'Vergi Ödendi Belgesi (İcra Aşamasında)', 'Harç Makbuzu (nispi)'],
+        isOptional: false,
+      },
+      {
+        title: 'Yürütmeyi Durdurma Talebi',
+        description: 'Vergi davalarında dava açılması yürütmeyi durdurur (VUK m.27 istisna — ödeme emri için ayrı YD talebi)',
+        requiredDocuments: ['YD Talep Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İdare Savunması (30 Gün)',
+        description: 'Vergi dairesinin savunması',
+        requiredDocuments: ['İdare Savunması'],
+        isOptional: false,
+      },
+      {
+        title: 'Replik & Düplik',
+        description: 'İkinci dilekçeler',
+        requiredDocuments: ['Replik', 'Düplik'],
+        isOptional: true,
+      },
+      {
+        title: 'Bilirkişi (Mali Müşavir / SMMM)',
+        description: 'Hesaplama, defter-belge incelemesi gerekiyorsa bilirkişi',
+        requiredDocuments: ['Bilirkişi Raporu', 'Defter-Belge Sureti'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar',
+        description: 'Tarhiyatın iptali / kısmen iptal / red',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf — BİM (30 Gün)',
+        description: 'Bölge İdare Mahkemesine istinaf',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Temyiz — Danıştay',
+        description: 'Parasal sınır üstünde Danıştay Vergi Dava Daireleri',
+        requiredDocuments: ['Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Kararın Uygulanması & İade',
+        description: 'İptal kararı sonrası fazla ödenen verginin faiziyle iadesi (VUK m.112)',
+        requiredDocuments: ['İade Talep Dilekçesi', 'İade Tutanağı'],
+        isOptional: false,
+      },
+    ],
+
+    // 4) DİSİPLİN DAVASI (Memur disiplin cezasının iptali — 657 sk., özel kanunlar)
+    disciplinary: [
+      {
+        title: 'Vekaletname',
+        description: 'İdari dava vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Disiplin Soruşturma Dosyasının İncelenmesi',
+        description: 'Soruşturma raporu, savunma istem yazıları, disiplin kurulu kararı, ceza tebliğ belgesi',
+        requiredDocuments: ['Disiplin Soruşturma Raporu', 'Savunma İstem Yazıları', 'Disiplin Kurulu Kararı', 'Tebliğ Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Usul İhlali Kontrolü',
+        description: 'Savunma hakkı, lehte-aleyhte delil toplama, zamanaşımı (657 m.127), yetkili amir kontrolü',
+        requiredDocuments: ['Usul Analizi Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'İYUK m.11 Üst Makama İtiraz (Opsiyonel)',
+        description: 'Disiplin amirinin verdiği cezalara karşı üst disiplin amirine itiraz — süre durur',
+        requiredDocuments: ['Üst Makam İtiraz Dilekçesi', 'İdare Cevabı'],
+        isOptional: true,
+      },
+      {
+        title: 'Görevli Mahkeme Tespiti',
+        description: 'İdare Mahkemesi (genel memur) / askeri personelde idari yargı / hakimler-savcılar HSK',
+        requiredDocuments: ['Görev Tespit Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Dava Dilekçesi (60 Gün)',
+        description: 'Disiplin cezasının iptali davası — tebliğden 60 gün içinde',
+        requiredDocuments: ['Dava Dilekçesi', 'Harç Makbuzu', 'Disiplin Kurulu Kararı', 'Soruşturma Dosyası'],
+        isOptional: false,
+      },
+      {
+        title: 'Yürütmeyi Durdurma Talebi',
+        description: 'Görevden uzaklaştırma, meslekten ihraç gibi ağır cezalarda YD kritik',
+        requiredDocuments: ['YD Talep Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İdare Savunması (30 Gün)',
+        description: 'Davalı idarenin savunması, soruşturma dosyasının tam olarak sunulması',
+        requiredDocuments: ['İdare Savunması', 'Tam Soruşturma Dosyası'],
+        isOptional: false,
+      },
+      {
+        title: 'Replik & Düplik',
+        description: 'İkinci dilekçeler aşaması',
+        requiredDocuments: ['Replik', 'Düplik'],
+        isOptional: true,
+      },
+      {
+        title: 'Tanık & Belge Delili',
+        description: 'İdari yargıda tanık dinleme istisnai — belge delili öncelikli (UYAP üzerinden celp talebi)',
+        requiredDocuments: ['Belge Celp Talebi', 'Tanık Beyanları (varsa)'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar',
+        description: 'Disiplin cezasının iptali / red / kısmen iptal',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf — BİM (30 Gün)',
+        description: 'Bölge İdare Mahkemesine istinaf',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Temyiz — Danıştay',
+        description: 'Meslekten ihraç vb. ağır cezalarda Danıştay temyizi açık',
+        requiredDocuments: ['Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Göreve İade & Özlük Hakları',
+        description: 'İptal kararı kesinleştiğinde göreve iade, mahrum kalınan maaş + özlük haklarının ödenmesi',
+        requiredDocuments: ['Göreve İade Talep Yazısı', 'Maaş Ödeme Tablosu', 'İdarenin Yanıtı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tam Yargı Davası (Tazminat — Paralel)',
+        description: 'Mahrum kalınan haklar için ayrı tam yargı davası açılabilir',
+        requiredDocuments: ['Tam Yargı Dava Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+  },
 };
 
 /**
