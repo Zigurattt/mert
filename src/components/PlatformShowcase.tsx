@@ -107,16 +107,6 @@ const formatTRY = (n: number) => `₺${n.toLocaleString("tr-TR")}`;
 
 const MockPaymentTimeline = () => {
   const total = PAYMENT_TIMELINE_DATA.reduce((s, x) => s + x.amount, 0);
-  let running = 0;
-  const cumulative = PAYMENT_TIMELINE_DATA.map((s) => {
-    running += s.amount;
-    return { ...s, cum: running, pct: (running / total) * 100 };
-  });
-  const paid = PAYMENT_TIMELINE_DATA.filter((s) => s.done).reduce((a, b) => a + b.amount, 0);
-  const maxAmount = Math.max(...PAYMENT_TIMELINE_DATA.map((d) => d.amount));
-
-const MockPaymentTimeline = () => {
-  const total = PAYMENT_TIMELINE_DATA.reduce((s, x) => s + x.amount, 0);
   const chartData = useMemo(() => {
     let running = 0;
     return PAYMENT_TIMELINE_DATA.map((s) => {
