@@ -1036,10 +1036,7 @@ const AppointmentsList = ({
             title="Müvekkil 360° → Genel Bakış'ı aç"
           >
             <CardContent className="p-4">
-              <div
-                className="flex flex-col md:flex-row md:items-center justify-between gap-4"
-                onClick={(e) => e.stopPropagation()}
-              >
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 {/* Left: Client & Date Info */}
                 <div className="flex items-start gap-4">
                   <button
