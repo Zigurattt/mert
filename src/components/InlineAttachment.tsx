@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { FileText, Download, Eye } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 import DocumentPreviewModal from "./DocumentPreviewModal";
 import { AudioWaveform } from "./AudioWaveform";
+import { FileCard, getFileFormat } from "@/components/ui/file-card-collections";
 
 interface InlineAttachmentProps {
   url: string;
