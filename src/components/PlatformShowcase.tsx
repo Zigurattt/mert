@@ -609,7 +609,12 @@ const LawyerWorkflowPreview = () => {
   };
 
   const subtypes = activeSpec.subtypes;
-  const steps = useMemo(() => getWorkflowForCase(caseType, subtype), [caseType, subtype]);
+  const activeSub = subtypes.find((s) => s.value === subtype) ?? subtypes[0];
+  // Workflow için orijinal caseWorkflows.ts subtype anahtarını kullan
+  const steps = useMemo(
+    () => getWorkflowForCase(caseType, activeSub.workflowKey),
+    [caseType, activeSub.workflowKey]
+  );
   const source = CASE_TYPE_LEGAL_SOURCE[caseType];
   const visibleSteps = steps.slice(0, 8);
 
