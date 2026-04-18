@@ -382,17 +382,32 @@ const LawyerWorkflowPreview = () => {
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.04, duration: 0.2 }}
-                className="flex items-center gap-2 p-1.5 rounded-md bg-card/40 border border-border/20"
+                className="flex items-start gap-2 p-2 rounded-md bg-card/40 border border-border/20"
               >
-                <div className="w-4 h-4 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                <div className="w-4 h-4 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 mt-0.5">
                   <span className="text-[8px] font-bold text-primary">{i + 1}</span>
                 </div>
-                <p className="text-[10px] font-medium text-foreground leading-tight flex-1 truncate">
-                  {step.title}
-                </p>
-                {step.isOptional && (
-                  <span className="text-[8px] px-1 rounded bg-amber-500/15 text-amber-400 shrink-0">opt</span>
-                )}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <p className="text-[10px] font-semibold text-foreground leading-tight">
+                      {step.title}
+                    </p>
+                    {step.isOptional && (
+                      <span className="text-[8px] px-1 rounded bg-amber-500/15 text-amber-400 shrink-0">opt</span>
+                    )}
+                  </div>
+                  <p className="text-[9px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">
+                    {step.description}
+                  </p>
+                  {step.requiredDocuments?.length > 0 && (
+                    <div className="flex items-start gap-1 mt-1">
+                      <FileText className="w-2.5 h-2.5 text-primary/60 shrink-0 mt-0.5" />
+                      <span className="text-[9px] text-muted-foreground/80 leading-snug">
+                        {step.requiredDocuments.join(" • ")}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </motion.div>
             ))}
           </motion.div>
