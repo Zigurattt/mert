@@ -781,6 +781,12 @@ const ClientPaymentPlanPreview = () => {
 // Feature tabs for lawyers and clients
 const lawyerFeatures = [
   {
+    icon: ListChecks,
+    title: "Davaya Özel İş Akışı / Checklist",
+    desc: "Hukuk alanını ve alt alanını seçin — HMK, İİK, CMK, İYUK ve HUAK kaynaklı 37+ özel checklist otomatik yüklenir.",
+    preview: LawyerWorkflowPreview,
+  },
+  {
     icon: BarChart3,
     title: "Akıllı Kontrol Paneli",
     desc: "Tüm davalarınızı, randevularınızı ve gelirlerinizi tek bir yerden yönetin.",
