@@ -88,9 +88,8 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
   // Filters
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>("all");
-  const [budgetTier, setBudgetTier] = useState<BudgetTier>("all");
   const [urgency, setUrgency] = useState<UrgencyTier>("all");
-  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "budget_high" | "budget_low">("newest");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest">("newest");
   const [tab, setTab] = useState<"all" | "applied" | "open">("all");
 
   const [appliedCases, setAppliedCases] = useState<Set<string>>(new Set());
@@ -204,13 +203,6 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
     if (selectedSpecialization !== "all") {
       result = result.filter((l) => l.specialization === selectedSpecialization);
     }
-    if (budgetTier !== "all") {
-      result = result.filter((l) => {
-        if (budgetTier === "low") return l.budget < 25000;
-        if (budgetTier === "mid") return l.budget >= 25000 && l.budget < 75000;
-        return l.budget >= 75000;
-      });
-    }
     if (urgency !== "all") {
       const now = Date.now();
       if (urgency === "new") {
@@ -225,26 +217,16 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
     if (tab === "open") result = result.filter((l) => !appliedCases.has(l.id));
 
     result.sort((a, b) => {
-      switch (sortBy) {
-        case "newest":
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        case "oldest":
-          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-        case "budget_high":
-          return b.budget - a.budget;
-        case "budget_low":
-          return a.budget - b.budget;
-        default:
-          return 0;
-      }
+      if (sortBy === "newest")
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
     });
     return result;
-  }, [listings, searchTerm, selectedSpecialization, budgetTier, urgency, sortBy, tab, appliedCases]);
+  }, [listings, searchTerm, selectedSpecialization, urgency, sortBy, tab, appliedCases]);
 
   const clearFilters = () => {
     setSearchTerm("");
     setSelectedSpecialization("all");
-    setBudgetTier("all");
     setUrgency("all");
     setSortBy("newest");
   };
@@ -252,7 +234,6 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
   const activeFiltersCount = [
     searchTerm !== "",
     selectedSpecialization !== "all",
-    budgetTier !== "all",
     urgency !== "all",
     sortBy !== "newest",
   ].filter(Boolean).length;
