@@ -115,19 +115,49 @@ const MockPaymentTimeline = () => {
   const paid = PAYMENT_TIMELINE_DATA.filter((s) => s.done).reduce((a, b) => a + b.amount, 0);
   const maxAmount = Math.max(...PAYMENT_TIMELINE_DATA.map((d) => d.amount));
 
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
+const MockPaymentTimeline = () => {
+  const total = PAYMENT_TIMELINE_DATA.reduce((s, x) => s + x.amount, 0);
+  const chartData = useMemo(() => {
+    let running = 0;
+    return PAYMENT_TIMELINE_DATA.map((s) => {
+      running += s.amount;
+      return {
+        label: s.label,
+        short: s.label.split(" ")[0],
+        amount: s.amount,
+        cumulative: running,
+        done: s.done,
+        active: !!s.active,
+      };
+    });
+  }, []);
+  const paid = PAYMENT_TIMELINE_DATA.filter((s) => s.done).reduce((a, b) => a + b.amount, 0);
 
-  const handlePointerMove = (clientX: number) => {
-    if (!svgRef.current) return;
-    const rect = svgRef.current.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const ratio = Math.max(0, Math.min(1, x / rect.width));
-    const idx = Math.min(
-      cumulative.length - 1,
-      Math.max(0, Math.round(ratio * (cumulative.length - 1)))
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
+  const colorOf = (d: { done: boolean; active: boolean }) =>
+    d.done ? "hsl(142 71% 45%)" : d.active ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))";
+
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (!active || !payload?.length) return null;
+    const row = payload[0].payload;
+    return (
+      <div className="rounded-md border border-border bg-card/95 backdrop-blur-md shadow-xl px-2.5 py-1.5 min-w-[130px]">
+        <p className="text-[10px] font-semibold text-foreground border-b border-border/50 pb-1 mb-1">
+          {row.label}
+        </p>
+        <div className="space-y-0.5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[9px] text-muted-foreground">Adım</span>
+            <strong className="text-[10px] text-foreground">{formatTRY(row.amount)}</strong>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[9px] text-muted-foreground">Kümülatif</span>
+            <strong className="text-[10px] text-primary">{formatTRY(row.cumulative)}</strong>
+          </div>
+        </div>
+      </div>
     );
-    setHoverIdx(idx);
   };
 
   return (
@@ -160,7 +190,7 @@ const MockPaymentTimeline = () => {
         ))}
       </div>
 
-      {/* Kümülatif Grafik */}
+      {/* Kümülatif Grafik (recharts — MonthlyPaymentChart benzeri) */}
       <div className="rounded-lg border border-border/30 bg-card/40 p-3 space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-[10px] font-semibold text-foreground flex items-center gap-1">
@@ -171,157 +201,80 @@ const MockPaymentTimeline = () => {
           </p>
         </div>
 
-        {/* İnteraktif SVG: sütunlar + alan + çizgi */}
-        <div
-          className="relative h-28 w-full select-none touch-none"
-          onMouseLeave={() => setHoverIdx(null)}
-        >
-          <svg
-            ref={svgRef}
-            viewBox="0 0 100 50"
-            preserveAspectRatio="none"
-            className="w-full h-full cursor-crosshair"
-            onMouseMove={(e) => handlePointerMove(e.clientX)}
-            onTouchStart={(e) => handlePointerMove(e.touches[0].clientX)}
-            onTouchMove={(e) => handlePointerMove(e.touches[0].clientX)}
-            onTouchEnd={() => setHoverIdx(null)}
-          >
-            <defs>
-              <linearGradient id="cumFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="barFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.6" />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.15" />
-              </linearGradient>
-            </defs>
-
-            {/* Grid çizgileri */}
-            {[0, 25, 50, 75, 100].map((y) => (
-              <line key={y} x1="0" y1={50 - (y / 100) * 50} x2="100" y2={50 - (y / 100) * 50} stroke="hsl(var(--border))" strokeWidth="0.2" strokeDasharray="1,1" opacity="0.4" />
-            ))}
-
-            {/* Sütun barları (her adımın kendi tutarı) */}
-            {cumulative.map((d, i) => {
-              const slot = 100 / cumulative.length;
-              const barW = slot * 0.55;
-              const barX = i * slot + (slot - barW) / 2;
-              const barH = (d.amount / maxAmount) * 50;
-              const isActive = hoverIdx === i;
-              const fillColor = d.done
-                ? "hsl(142 71% 45%)"
-                : d.active
-                ? "hsl(var(--primary))"
-                : "hsl(var(--muted-foreground))";
-              return (
-                <motion.rect
-                  key={`bar-${i}`}
-                  initial={{ height: 0, y: 50 }}
-                  whileInView={{ height: barH, y: 50 - barH }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1, duration: 0.6, ease: "easeOut" }}
-                  x={barX}
-                  width={barW}
-                  rx={0.6}
-                  fill={isActive ? fillColor : "url(#barFill)"}
-                  opacity={isActive ? 0.95 : 0.7}
-                  style={{ transition: "opacity 0.2s, fill 0.2s" }}
-                />
-              );
-            })}
-
-            {/* Kümülatif alan dolgusu */}
-            <motion.path
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-              d={`M 0 50 ${cumulative.map((d, i) => `L ${(i / (cumulative.length - 1)) * 100} ${50 - (d.pct / 100) * 50}`).join(" ")} L 100 50 Z`}
-              fill="url(#cumFill)"
-            />
-            {/* Kümülatif çizgi */}
-            <motion.polyline
-              initial={{ pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-              points={cumulative.map((d, i) => `${(i / (cumulative.length - 1)) * 100},${50 - (d.pct / 100) * 50}`).join(" ")}
-              fill="none"
-              stroke="hsl(var(--primary))"
-              strokeWidth="0.8"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            {/* Noktalar */}
-            {cumulative.map((d, i) => (
-              <motion.circle
-                key={`dot-${i}`}
-                initial={{ r: 0 }}
-                whileInView={{ r: hoverIdx === i ? 2 : 1.2 }}
-                animate={{ r: hoverIdx === i ? 2.2 : 1.2 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.2 }}
-                cx={(i / (cumulative.length - 1)) * 100}
-                cy={50 - (d.pct / 100) * 50}
-                fill={d.done ? "hsl(142 71% 45%)" : d.active ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
-                stroke="hsl(var(--background))"
-                strokeWidth={hoverIdx === i ? 0.5 : 0}
+        <div className="h-40 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart
+              data={chartData}
+              margin={{ top: 8, right: 8, bottom: 0, left: -18 }}
+              onMouseMove={(s: any) => {
+                if (typeof s?.activeTooltipIndex === "number") setHoverIdx(s.activeTooltipIndex);
+              }}
+              onMouseLeave={() => setHoverIdx(null)}
+            >
+              <defs>
+                <linearGradient id="psBarFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.85} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
+                </linearGradient>
+                <linearGradient id="psCumFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.45} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.12} vertical={false} />
+              <XAxis
+                dataKey="short"
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={9}
+                tickLine={false}
+                axisLine={false}
               />
-            ))}
-
-            {/* Hover dikey çizgi */}
-            {hoverIdx !== null && (
-              <line
-                x1={(hoverIdx / (cumulative.length - 1)) * 100}
-                y1={0}
-                x2={(hoverIdx / (cumulative.length - 1)) * 100}
-                y2={50}
+              <YAxis
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={9}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}K` : `${v}`)}
+              />
+              <RTooltip
+                content={<CustomTooltip />}
+                cursor={{ stroke: "hsl(var(--primary))", strokeWidth: 1, strokeDasharray: "3 3", opacity: 0.5 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="cumulative"
                 stroke="hsl(var(--primary))"
-                strokeWidth="0.3"
-                strokeDasharray="1,1"
-                opacity="0.6"
+                strokeWidth={2}
+                fill="url(#psCumFill)"
+                isAnimationActive
+                animationDuration={1100}
+                animationEasing="ease-out"
+                dot={{ r: 2.5, fill: "hsl(var(--primary))", strokeWidth: 0 }}
+                activeDot={{ r: 4, strokeWidth: 2, stroke: "hsl(var(--background))" }}
               />
-            )}
-          </svg>
-
-          {/* Tooltip */}
-          <AnimatePresence>
-            {hoverIdx !== null && (
-              <motion.div
-                initial={{ opacity: 0, y: 4, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.95 }}
-                transition={{ duration: 0.15 }}
-                style={{
-                  left: `${(hoverIdx / (cumulative.length - 1)) * 100}%`,
-                  transform: `translateX(${hoverIdx === 0 ? "0" : hoverIdx === cumulative.length - 1 ? "-100%" : "-50%"})`,
-                }}
-                className="absolute top-0 z-10 pointer-events-none bg-card border border-primary/40 rounded-md px-2 py-1.5 shadow-lg shadow-primary/20 min-w-[110px]"
+              <Bar
+                dataKey="amount"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={26}
+                isAnimationActive
+                animationDuration={900}
+                animationEasing="ease-out"
               >
-                <p className="text-[9px] font-semibold text-foreground truncate">
-                  {cumulative[hoverIdx].label}
-                </p>
-                <div className="flex items-center justify-between gap-2 mt-0.5">
-                  <span className="text-[8px] text-muted-foreground">Adım:</span>
-                  <span className="text-[9px] font-semibold text-foreground">
-                    {formatTRY(cumulative[hoverIdx].amount)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[8px] text-muted-foreground">Toplam:</span>
-                  <span className="text-[9px] font-semibold text-primary">
-                    {formatTRY(cumulative[hoverIdx].cum)}
-                  </span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                {chartData.map((d, i) => (
+                  <Cell
+                    key={i}
+                    fill={hoverIdx === i ? colorOf(d) : "url(#psBarFill)"}
+                    fillOpacity={hoverIdx === null || hoverIdx === i ? 1 : 0.55}
+                  />
+                ))}
+              </Bar>
+            </ComposedChart>
+          </ResponsiveContainer>
         </div>
 
-        {/* Etiketler */}
+        {/* Etiketler — tabloyla aynı sıralama, hover sync */}
         <div className="grid grid-cols-4 gap-1">
-          {cumulative.map((d, i) => (
+          {chartData.map((d, i) => (
             <div
               key={i}
               onMouseEnter={() => setHoverIdx(i)}
@@ -330,9 +283,9 @@ const MockPaymentTimeline = () => {
                 hoverIdx === i ? "bg-primary/10" : ""
               }`}
             >
-              <p className="text-[8px] text-muted-foreground truncate" title={d.label}>{d.label.split(" ")[0]}</p>
+              <p className="text-[8px] text-muted-foreground truncate" title={d.label}>{d.short}</p>
               <p className={`text-[9px] font-semibold ${d.done ? "text-emerald-400" : d.active ? "text-primary" : "text-foreground"}`}>
-                {formatTRY(d.cum)}
+                {formatTRY(d.cumulative)}
               </p>
             </div>
           ))}
