@@ -625,9 +625,9 @@ const CaseApplicationModal = ({
               <div className="space-y-4">
                 <h4 className="font-medium flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-orange-500" />
-                  Önemli Bilgiler
+                  Başvuru Öncesi Onaylar
                 </h4>
-                
+
                 <div className="space-y-3">
                   <div className={`flex items-start space-x-3 p-3 rounded-lg border transition-colors ${
                     understandClientChoice ? 'border-green-500 bg-green-500/5' : 'border-border'
@@ -638,12 +638,13 @@ const CaseApplicationModal = ({
                       onCheckedChange={(checked) => setUnderstandClientChoice(checked as boolean)}
                     />
                     <Label htmlFor="clientChoice" className="text-sm cursor-pointer leading-relaxed">
-                      <UserCheck className="h-4 w-4 inline mr-1 text-primary" />
-                      <strong>Müvekkil Seçimi:</strong> Müvekkilin hangi avukatı seçeceği tamamen kendi kararıdır. 
-                      Başvurumun kabul edileceğini garanti etmediğimi anlıyorum.
+                      <Scale className="h-4 w-4 inline mr-1 text-primary" />
+                      <strong>AAÜT Uyumu:</strong> Sunduğum teklifin Avukatlık Asgari Ücret Tarifesi (AAÜT)
+                      hükümlerine uygun olduğunu, tarife altında ücret önermediğimi ve nihai ücretin
+                      AAÜT ile mesleki etik kurallar çerçevesinde belirleneceğini kabul ediyorum.
                     </Label>
                   </div>
-                  
+
                   <div className={`flex items-start space-x-3 p-3 rounded-lg border transition-colors ${
                     understandNegotiation ? 'border-green-500 bg-green-500/5' : 'border-border'
                   }`}>
@@ -654,11 +655,13 @@ const CaseApplicationModal = ({
                     />
                     <Label htmlFor="negotiation" className="text-sm cursor-pointer leading-relaxed">
                       <MessageSquare className="h-4 w-4 inline mr-1 text-primary" />
-                      <strong>Fiyat Görüşmesi:</strong> Müvekkil onaylaması durumunda fiyat konusunda görüşme 
-                      yapılabileceğini ve son kararın ön görüşmede belirleneceğini kabul ediyorum.
+                      <strong>Aracılık Rolü:</strong> avukatımdan.com'un yalnızca avukat ve müvekkili
+                      buluşturan bir aracı platform olduğunu; vekâlet ilişkisinin, ücretin ve davanın
+                      yürütülmesine ilişkin tüm kararların doğrudan tarafımla müvekkil arasında
+                      kurulacağını anlıyorum.
                     </Label>
                   </div>
-                  
+
                   <div className={`flex items-start space-x-3 p-3 rounded-lg border transition-colors ${
                     understandConsultation ? 'border-green-500 bg-green-500/5' : 'border-border'
                   }`}>
@@ -668,9 +671,11 @@ const CaseApplicationModal = ({
                       onCheckedChange={(checked) => setUnderstandConsultation(checked as boolean)}
                     />
                     <Label htmlFor="consultation" className="text-sm cursor-pointer leading-relaxed">
-                      <Scale className="h-4 w-4 inline mr-1 text-primary" />
-                      <strong>Ön Görüşme Koşulu:</strong> Müvekkil dava ilanı oluştururken ön görüşme ücretini 
-                      ödemiştir. Seçilmem durumunda müvekkilimle ön görüşme yapacağımı taahhüt ediyorum.
+                      <UserCheck className="h-4 w-4 inline mr-1 text-primary" />
+                      <strong>Ön Görüşme & Sorumluluk:</strong> Nihai ücretin ön görüşme sonrasında
+                      tarafımla müvekkil arasında serbestçe kararlaştırılacağını; davanın kabulü,
+                      yürütülmesi ve sonuçlandırılmasına ilişkin tüm hukuki sorumluluğun avukat ve
+                      müvekkile ait olduğunu kabul ediyorum.
                     </Label>
                   </div>
                 </div>
