@@ -1240,6 +1240,12 @@ const clientFeatures = [
     preview: ClientPaymentPlanPreview,
   },
   {
+    icon: Zap,
+    title: "Acil & VIP Anlık Danışmanlık",
+    desc: "Online avukatlarla 90 saniye içinde görüntülü görüşme başlatın. 7/24 hukuki acil hat.",
+    preview: ClientUrgentConsultPreview,
+  },
+  {
     icon: MessageSquare,
     title: "Güvenli Mesajlaşma",
     desc: "Avukatınızla şifreli mesajlaşma ve dosya paylaşımı yapın.",
