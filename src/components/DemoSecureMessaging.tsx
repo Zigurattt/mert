@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Paperclip, Lock, AlertCircle, Sparkles, FolderOpen, Download, FileX } from "lucide-react";
+import { Send, Paperclip, Lock, AlertCircle, Sparkles, FolderOpen, Download, FileX, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
