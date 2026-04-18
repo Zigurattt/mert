@@ -15,6 +15,8 @@ interface DemoSecureMessagingProps {
   lawyerName: string;
   lawyerImage?: string | null;
   specialization?: string;
+  /** What to call the other party. Defaults to "Avukat" (client side). Set to "Müvekkil" for the lawyer-side demo. */
+  counterpartyRole?: "Avukat" | "Müvekkil";
 }
 
 interface DemoMessage {
@@ -33,43 +35,32 @@ const formatSize = (bytes: number) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const seedMessages = (lawyerName: string): DemoMessage[] => {
+const seedMessages = (counterpartyName: string, role: "Avukat" | "Müvekkil"): DemoMessage[] => {
   const now = Date.now();
   const minutesAgo = (m: number) => new Date(now - m * 60_000).toISOString();
-  return [
-    {
-      id: "d1",
-      sender: "lawyer",
-      content: `Merhaba, ben Av. ${lawyerName}. Demo görüşmemize hoş geldiniz. Davayla ilgili belgelerinizi buradan paylaşabilirsiniz.`,
-      created_at: minutesAgo(60),
-    },
-    {
-      id: "d2",
-      sender: "me",
-      content: "Merhaba, teşekkür ederim. Sözleşme örneğini şimdi yüklüyorum.",
-      created_at: minutesAgo(45),
-    },
-    {
-      id: "d3",
-      sender: "lawyer",
-      content: "Harika. İncelemenin ardından geri dönüş yapacağım.",
-      created_at: minutesAgo(30),
-    },
-    {
-      id: "d4",
-      sender: "me",
-      content: "Teşekkürler, bekliyorum.",
-      created_at: minutesAgo(20),
-    },
-  ];
+  const isLawyer = role === "Avukat";
+  return isLawyer
+    ? [
+        { id: "d1", sender: "lawyer", content: `Merhaba, ben Av. ${counterpartyName}. Demo görüşmemize hoş geldiniz. Davayla ilgili belgelerinizi buradan paylaşabilirsiniz.`, created_at: minutesAgo(60) },
+        { id: "d2", sender: "me", content: "Merhaba, teşekkür ederim. Sözleşme örneğini şimdi yüklüyorum.", created_at: minutesAgo(45) },
+        { id: "d3", sender: "lawyer", content: "Harika. İncelemenin ardından geri dönüş yapacağım.", created_at: minutesAgo(30) },
+        { id: "d4", sender: "me", content: "Teşekkürler, bekliyorum.", created_at: minutesAgo(20) },
+      ]
+    : [
+        { id: "d1", sender: "lawyer", content: `Merhaba Avukat Bey/Hanım, ben ${counterpartyName}. Davamla ilgili size birkaç belge ileteceğim.`, created_at: minutesAgo(60) },
+        { id: "d2", sender: "me", content: "Merhaba, hoş geldiniz. Belgeleri paylaşabilirsiniz, en kısa sürede inceleyip dönüş yapacağım.", created_at: minutesAgo(45) },
+        { id: "d3", sender: "lawyer", content: "Sözleşmenin son hâlini ekte yolluyorum, görüşünüzü bekliyorum.", created_at: minutesAgo(30) },
+        { id: "d4", sender: "me", content: "Teşekkürler, bugün içinde inceleyip dönüş yapacağım.", created_at: minutesAgo(20) },
+      ];
 };
 
 export const DemoSecureMessaging = ({
   lawyerName,
   lawyerImage,
   specialization,
+  counterpartyRole = "Avukat",
 }: DemoSecureMessagingProps) => {
-  const [messages, setMessages] = useState<DemoMessage[]>(() => seedMessages(lawyerName));
+  const [messages, setMessages] = useState<DemoMessage[]>(() => seedMessages(lawyerName, counterpartyRole));
   const [input, setInput] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -141,14 +132,22 @@ export const DemoSecureMessaging = ({
 
       <Card className="overflow-hidden">
         <div className="flex items-center gap-3 p-3 border-b bg-muted/30">
-          <Avatar className="h-9 w-9">
-            <AvatarImage src={lawyerImage || `https://api.dicebear.com/7.x/initials/svg?seed=${lawyerName}`} />
-            <AvatarFallback>{lawyerName.charAt(0)}</AvatarFallback>
+          <Avatar className="h-9 w-9 ring-1 ring-border">
+            <AvatarFallback className="bg-muted text-muted-foreground font-semibold text-xs">
+              {lawyerName.split(" ").filter(Boolean).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join("")}
+            </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <p className="font-semibold text-sm truncate">Av. {lawyerName}</p>
-              <Badge variant="outline" className="text-[10px] h-4 border-amber-500/50 text-amber-600">DEMO</Badge>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="font-semibold text-sm truncate">
+                {counterpartyRole === "Avukat" ? `Av. ${lawyerName}` : lawyerName}
+              </p>
+              <Badge variant="outline" className="text-[10px] h-4 border-border text-muted-foreground font-normal">
+                {counterpartyRole}
+              </Badge>
+              <Badge variant="outline" className="text-[10px] h-4 border-amber-500/50 text-amber-600 dark:text-amber-400 font-normal">
+                DEMO
+              </Badge>
             </div>
             {specialization && <p className="text-xs text-muted-foreground truncate">{specialization}</p>}
           </div>
