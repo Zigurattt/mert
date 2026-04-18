@@ -314,6 +314,25 @@ export const ClientFullDetailView = ({
         </div>
       </div>
 
+      {/* Quick Action Bar */}
+      <QuickActionBar
+        clientId={clientId}
+        lawyerId={lawyerId}
+        clientName={client.name}
+        clientEmail={client.email}
+        clientPhone={client.phone}
+        caseFiles={caseFiles.map((cf: any) => ({ id: cf.id, title: cf.title }))}
+        steps={caseFileSteps}
+        hasOverdue={installments.some(
+          (i: any) =>
+            i.status !== "paid" &&
+            i.status !== "cancelled" &&
+            new Date(i.due_date) < new Date(new Date().toDateString()),
+        )}
+        onUploaded={() => data.refetch?.()}
+        isDemo={isDemo}
+      />
+
       {/* KPI Bar */}
       <ClientKPIBar kpis={kpis} isDemo={isDemo} />
 
