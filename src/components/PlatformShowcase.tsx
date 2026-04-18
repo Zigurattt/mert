@@ -102,6 +102,22 @@ const MockPaymentTimeline = () => {
     return { ...s, cum: running, pct: (running / total) * 100 };
   });
   const paid = PAYMENT_TIMELINE_DATA.filter((s) => s.done).reduce((a, b) => a + b.amount, 0);
+  const maxAmount = Math.max(...PAYMENT_TIMELINE_DATA.map((d) => d.amount));
+
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  const handlePointerMove = (clientX: number) => {
+    if (!svgRef.current) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const ratio = Math.max(0, Math.min(1, x / rect.width));
+    const idx = Math.min(
+      cumulative.length - 1,
+      Math.max(0, Math.round(ratio * (cumulative.length - 1)))
+    );
+    setHoverIdx(idx);
+  };
 
   return (
     <div className="space-y-3">
@@ -114,7 +130,15 @@ const MockPaymentTimeline = () => {
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.15, duration: 0.5 }}
             viewport={{ once: true }}
-            className={`flex items-center gap-3 p-2 rounded-lg ${step.active ? "bg-primary/10 border border-primary/30" : ""}`}
+            onMouseEnter={() => setHoverIdx(i)}
+            onMouseLeave={() => setHoverIdx(null)}
+            className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all ${
+              hoverIdx === i
+                ? "bg-primary/15 border border-primary/40 ring-1 ring-primary/30"
+                : step.active
+                ? "bg-primary/10 border border-primary/30"
+                : "border border-transparent"
+            }`}
           >
             <div className={`w-6 h-6 rounded-full flex items-center justify-center ${step.done ? "bg-emerald-500" : step.active ? "bg-primary animate-pulse" : "bg-muted"}`}>
               {step.done ? <CheckCircle2 className="w-3.5 h-3.5 text-white" /> : <Clock className="w-3 h-3 text-white" />}
@@ -136,29 +160,76 @@ const MockPaymentTimeline = () => {
           </p>
         </div>
 
-        {/* SVG sparkline + barlar */}
-        <div className="relative h-20 w-full">
-          <svg viewBox="0 0 100 50" preserveAspectRatio="none" className="w-full h-full">
+        {/* İnteraktif SVG: sütunlar + alan + çizgi */}
+        <div
+          className="relative h-28 w-full select-none touch-none"
+          onMouseLeave={() => setHoverIdx(null)}
+        >
+          <svg
+            ref={svgRef}
+            viewBox="0 0 100 50"
+            preserveAspectRatio="none"
+            className="w-full h-full cursor-crosshair"
+            onMouseMove={(e) => handlePointerMove(e.clientX)}
+            onTouchStart={(e) => handlePointerMove(e.touches[0].clientX)}
+            onTouchMove={(e) => handlePointerMove(e.touches[0].clientX)}
+            onTouchEnd={() => setHoverIdx(null)}
+          >
             <defs>
               <linearGradient id="cumFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.4" />
                 <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
               </linearGradient>
+              <linearGradient id="barFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.6" />
+                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.15" />
+              </linearGradient>
             </defs>
+
             {/* Grid çizgileri */}
             {[0, 25, 50, 75, 100].map((y) => (
               <line key={y} x1="0" y1={50 - (y / 100) * 50} x2="100" y2={50 - (y / 100) * 50} stroke="hsl(var(--border))" strokeWidth="0.2" strokeDasharray="1,1" opacity="0.4" />
             ))}
-            {/* Alan dolgusu */}
+
+            {/* Sütun barları (her adımın kendi tutarı) */}
+            {cumulative.map((d, i) => {
+              const slot = 100 / cumulative.length;
+              const barW = slot * 0.55;
+              const barX = i * slot + (slot - barW) / 2;
+              const barH = (d.amount / maxAmount) * 50;
+              const isActive = hoverIdx === i;
+              const fillColor = d.done
+                ? "hsl(142 71% 45%)"
+                : d.active
+                ? "hsl(var(--primary))"
+                : "hsl(var(--muted-foreground))";
+              return (
+                <motion.rect
+                  key={`bar-${i}`}
+                  initial={{ height: 0, y: 50 }}
+                  whileInView={{ height: barH, y: 50 - barH }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1, duration: 0.6, ease: "easeOut" }}
+                  x={barX}
+                  width={barW}
+                  rx={0.6}
+                  fill={isActive ? fillColor : "url(#barFill)"}
+                  opacity={isActive ? 0.95 : 0.7}
+                  style={{ transition: "opacity 0.2s, fill 0.2s" }}
+                />
+              );
+            })}
+
+            {/* Kümülatif alan dolgusu */}
             <motion.path
-              initial={{ pathLength: 0, opacity: 0 }}
-              whileInView={{ pathLength: 1, opacity: 1 }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 1.2, ease: "easeOut" }}
               d={`M 0 50 ${cumulative.map((d, i) => `L ${(i / (cumulative.length - 1)) * 100} ${50 - (d.pct / 100) * 50}`).join(" ")} L 100 50 Z`}
               fill="url(#cumFill)"
             />
-            {/* Çizgi */}
+            {/* Kümülatif çizgi */}
             <motion.polyline
               initial={{ pathLength: 0 }}
               whileInView={{ pathLength: 1 }}
@@ -174,23 +245,80 @@ const MockPaymentTimeline = () => {
             {/* Noktalar */}
             {cumulative.map((d, i) => (
               <motion.circle
-                key={i}
+                key={`dot-${i}`}
                 initial={{ r: 0 }}
-                whileInView={{ r: 1.2 }}
+                whileInView={{ r: hoverIdx === i ? 2 : 1.2 }}
+                animate={{ r: hoverIdx === i ? 2.2 : 1.2 }}
                 viewport={{ once: true }}
-                transition={{ delay: 0.8 + i * 0.1, duration: 0.3 }}
+                transition={{ duration: 0.2 }}
                 cx={(i / (cumulative.length - 1)) * 100}
                 cy={50 - (d.pct / 100) * 50}
                 fill={d.done ? "hsl(142 71% 45%)" : d.active ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
+                stroke="hsl(var(--background))"
+                strokeWidth={hoverIdx === i ? 0.5 : 0}
               />
             ))}
+
+            {/* Hover dikey çizgi */}
+            {hoverIdx !== null && (
+              <line
+                x1={(hoverIdx / (cumulative.length - 1)) * 100}
+                y1={0}
+                x2={(hoverIdx / (cumulative.length - 1)) * 100}
+                y2={50}
+                stroke="hsl(var(--primary))"
+                strokeWidth="0.3"
+                strokeDasharray="1,1"
+                opacity="0.6"
+              />
+            )}
           </svg>
+
+          {/* Tooltip */}
+          <AnimatePresence>
+            {hoverIdx !== null && (
+              <motion.div
+                initial={{ opacity: 0, y: 4, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 4, scale: 0.95 }}
+                transition={{ duration: 0.15 }}
+                style={{
+                  left: `${(hoverIdx / (cumulative.length - 1)) * 100}%`,
+                  transform: `translateX(${hoverIdx === 0 ? "0" : hoverIdx === cumulative.length - 1 ? "-100%" : "-50%"})`,
+                }}
+                className="absolute top-0 z-10 pointer-events-none bg-card border border-primary/40 rounded-md px-2 py-1.5 shadow-lg shadow-primary/20 min-w-[110px]"
+              >
+                <p className="text-[9px] font-semibold text-foreground truncate">
+                  {cumulative[hoverIdx].label}
+                </p>
+                <div className="flex items-center justify-between gap-2 mt-0.5">
+                  <span className="text-[8px] text-muted-foreground">Adım:</span>
+                  <span className="text-[9px] font-semibold text-foreground">
+                    {formatTRY(cumulative[hoverIdx].amount)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[8px] text-muted-foreground">Toplam:</span>
+                  <span className="text-[9px] font-semibold text-primary">
+                    {formatTRY(cumulative[hoverIdx].cum)}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Etiketler */}
         <div className="grid grid-cols-4 gap-1">
           {cumulative.map((d, i) => (
-            <div key={i} className="text-center">
+            <div
+              key={i}
+              onMouseEnter={() => setHoverIdx(i)}
+              onMouseLeave={() => setHoverIdx(null)}
+              className={`text-center p-1 rounded cursor-pointer transition-colors ${
+                hoverIdx === i ? "bg-primary/10" : ""
+              }`}
+            >
               <p className="text-[8px] text-muted-foreground truncate" title={d.label}>{d.label.split(" ")[0]}</p>
               <p className={`text-[9px] font-semibold ${d.done ? "text-emerald-400" : d.active ? "text-primary" : "text-foreground"}`}>
                 {formatTRY(d.cum)}
