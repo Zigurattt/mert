@@ -39,11 +39,6 @@ import {
   Pie,
   Cell,
   Tooltip,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
 } from "recharts";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
