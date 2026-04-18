@@ -1,0 +1,288 @@
+import { useMemo, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  ResponsiveContainer,
+  ComposedChart,
+  Bar,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from "recharts";
+import { format, parseISO, subMonths, startOfMonth, isSameMonth } from "date-fns";
+import { tr } from "date-fns/locale";
+import { TrendingUp, Wallet, Clock, BarChart3 } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+interface Installment {
+  id: string;
+  status: string;
+  paid_at?: string | null;
+  due_date?: string | null;
+  amount?: number;
+  grand_total?: number;
+  lawyer_net_amount?: number;
+}
+
+interface Props {
+  installments: Installment[];
+  isDemo?: boolean;
+}
+
+const formatTRY = (n: number) =>
+  Number(n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " ₺";
+
+const monthKey = (d: Date) => format(d, "yyyy-MM");
+const monthLabel = (d: Date) => format(d, "MMM yy", { locale: tr });
+
+export const MonthlyPaymentChart = ({ installments, isDemo }: Props) => {
+  const isMobile = useIsMobile();
+  const [showCumulative, setShowCumulative] = useState(true);
+
+  const { data, kpis } = useMemo(() => {
+    const now = new Date();
+    // Son 6 ay timeline (her ay garanti)
+    const months: { key: string; label: string; date: Date }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = startOfMonth(subMonths(now, i));
+      months.push({ key: monthKey(d), label: monthLabel(d), date: d });
+    }
+
+    const paidByMonth = new Map<string, { amount: number; count: number; net: number }>();
+    const expectedByMonth = new Map<string, { amount: number; count: number }>();
+
+    installments.forEach((i) => {
+      const amt = Number(i.grand_total ?? i.amount ?? 0);
+      const net = Number(i.lawyer_net_amount ?? amt * 0.88);
+      if (i.status === "paid" && i.paid_at) {
+        const k = monthKey(parseISO(i.paid_at));
+        const prev = paidByMonth.get(k) || { amount: 0, count: 0, net: 0 };
+        paidByMonth.set(k, {
+          amount: prev.amount + amt,
+          count: prev.count + 1,
+          net: prev.net + net,
+        });
+      } else if (
+        ["pending", "payable", "overdue"].includes(i.status) &&
+        i.due_date
+      ) {
+        const k = monthKey(parseISO(i.due_date));
+        const prev = expectedByMonth.get(k) || { amount: 0, count: 0 };
+        expectedByMonth.set(k, {
+          amount: prev.amount + amt,
+          count: prev.count + 1,
+        });
+      }
+    });
+
+    let cumulative = 0;
+    const chartData = months.map((m) => {
+      const p = paidByMonth.get(m.key) || { amount: 0, count: 0, net: 0 };
+      const e = expectedByMonth.get(m.key) || { amount: 0, count: 0 };
+      cumulative += p.amount;
+      return {
+        month: m.label,
+        paid: p.amount,
+        expected: e.amount,
+        cumulative,
+        paidCount: p.count,
+        expectedCount: e.count,
+        netLawyer: p.net,
+      };
+    });
+
+    const thisMonthData = chartData[chartData.length - 1];
+    const totalPaid = chartData.reduce((s, c) => s + c.paid, 0);
+    const monthsWithPayment = chartData.filter((c) => c.paid > 0).length || 1;
+
+    return {
+      data: chartData,
+      kpis: {
+        thisMonthPaid: thisMonthData.paid,
+        thisMonthExpected: thisMonthData.expected,
+        average: totalPaid / monthsWithPayment,
+      },
+    };
+  }, [installments]);
+
+  const hasAnyData = data.some((d) => d.paid > 0 || d.expected > 0);
+
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (!active || !payload?.length) return null;
+    const row = payload[0].payload;
+    return (
+      <div className="rounded-lg border border-border bg-card/95 backdrop-blur-md shadow-xl p-3 min-w-[200px]">
+        <p className="text-xs font-semibold mb-2 text-foreground">{label}</p>
+        <div className="space-y-1.5 text-xs">
+          <div className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-sm bg-primary" />
+              Tahsil ({row.paidCount})
+            </span>
+            <strong className="text-primary">{formatTRY(row.paid)}</strong>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-sm bg-amber-500" />
+              Beklenen ({row.expectedCount})
+            </span>
+            <strong className="text-amber-500">{formatTRY(row.expected)}</strong>
+          </div>
+          <div className="border-t border-border/60 pt-1.5 mt-1.5 flex items-center justify-between gap-4">
+            <span className="text-muted-foreground">Net (escrow sonrası)</span>
+            <strong>{formatTRY(row.netLawyer)}</strong>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-muted-foreground">Kümülatif</span>
+            <strong>{formatTRY(row.cumulative)}</strong>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <Card className="bg-card/60 backdrop-blur-sm border-border/60">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <BarChart3 className="w-4 h-4 text-primary" /> Aylık Ödeme Dağılımı
+              {isDemo && (
+                <span className="text-[10px] text-amber-500 font-medium">
+                  (Demo)
+                </span>
+              )}
+            </CardTitle>
+            <CardDescription className="text-xs mt-0.5">
+              Son 6 ay • Tahsil edilen vs beklenen
+            </CardDescription>
+          </div>
+          {!isMobile && hasAnyData && (
+            <Button
+              size="sm"
+              variant={showCumulative ? "default" : "outline"}
+              className="h-7 text-xs"
+              onClick={() => setShowCumulative((v) => !v)}
+            >
+              <TrendingUp className="w-3 h-3 mr-1" />
+              Kümülatif
+            </Button>
+          )}
+        </div>
+
+        {/* KPI mini şerit */}
+        <div className="grid grid-cols-3 gap-2 mt-3">
+          <div className="rounded-md bg-primary/5 border border-primary/10 px-2 py-1.5">
+            <p className="flex items-center gap-1 text-[10px] text-muted-foreground uppercase tracking-wider">
+              <Wallet className="w-2.5 h-2.5" /> Bu Ay
+            </p>
+            <p className="text-sm font-bold text-primary">
+              {formatTRY(kpis.thisMonthPaid)}
+            </p>
+          </div>
+          <div className="rounded-md bg-amber-500/5 border border-amber-500/10 px-2 py-1.5">
+            <p className="flex items-center gap-1 text-[10px] text-muted-foreground uppercase tracking-wider">
+              <Clock className="w-2.5 h-2.5" /> Beklenen
+            </p>
+            <p className="text-sm font-bold text-amber-500">
+              {formatTRY(kpis.thisMonthExpected)}
+            </p>
+          </div>
+          <div className="rounded-md bg-muted/40 border border-border/40 px-2 py-1.5">
+            <p className="flex items-center gap-1 text-[10px] text-muted-foreground uppercase tracking-wider">
+              <TrendingUp className="w-2.5 h-2.5" /> Ortalama
+            </p>
+            <p className="text-sm font-bold">{formatTRY(kpis.average)}</p>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="pt-0">
+        {!hasAnyData ? (
+          <div className="text-center py-10">
+            <BarChart3 className="w-10 h-10 mx-auto text-muted-foreground/40 mb-2" />
+            <p className="text-sm text-muted-foreground">
+              Henüz ödeme verisi yok
+            </p>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height={isMobile ? 200 : 240}>
+            <ComposedChart
+              data={data}
+              margin={{ top: 5, right: 5, bottom: 0, left: -15 }}
+            >
+              <defs>
+                <linearGradient id="paidGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.95} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.55} />
+                </linearGradient>
+                <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(38 92% 50%)" stopOpacity={0.85} />
+                  <stop offset="100%" stopColor="hsl(38 92% 50%)" stopOpacity={0.45} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.15} vertical={false} />
+              <XAxis
+                dataKey="month"
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={10}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={10}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(v) =>
+                  v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v
+                }
+              />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: "hsl(var(--muted))", opacity: 0.3 }} />
+              <Legend
+                wrapperStyle={{ fontSize: 11, paddingTop: 8 }}
+                iconType="circle"
+                iconSize={8}
+              />
+              <Bar
+                dataKey="paid"
+                name="Tahsil edilen"
+                fill="url(#paidGrad)"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={36}
+              />
+              <Bar
+                dataKey="expected"
+                name="Beklenen"
+                fill="url(#expGrad)"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={36}
+              />
+              {showCumulative && !isMobile && (
+                <Line
+                  type="monotone"
+                  dataKey="cumulative"
+                  name="Kümülatif"
+                  stroke="hsl(217 91% 60%)"
+                  strokeWidth={2}
+                  dot={{ r: 3, fill: "hsl(217 91% 60%)" }}
+                  activeDot={{ r: 5 }}
+                />
+              )}
+            </ComposedChart>
+          </ResponsiveContainer>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
