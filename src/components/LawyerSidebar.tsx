@@ -183,7 +183,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
             {/* 1. Dashboard */}
             <SidebarLink link={{ label: "Dashboard", href: "#", icon: <LayoutDashboard className={iconClass} />, action: () => setActiveTab("overview") }} />
 
-            {/* 2. Davalar (İlanlar + Tekliflerim buraya birleşti) */}
+            {/* 2. Davalar */}
             <SidebarGroup
               label="Davalar"
               icon={<Scale className={iconClass} />}
@@ -193,7 +193,17 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
                 { label: "Davalarım", icon: <Gavel className={subIconClass} />, action: () => setActiveTab("cases-hub") },
                 { label: "Müvekkillerim", icon: <Users className={subIconClass} />, action: () => setActiveTab("cases-hub-clients") },
                 { label: "Tüm Dosyalarım", icon: <FolderOpen className={subIconClass} />, action: () => setActiveTab("cases-hub-files") },
-                { label: "Dava İlanları", icon: <FileText className={subIconClass} />, action: () => setActiveTab("listings-hub") },
+              ]}
+            />
+
+            {/* 3. Dava İlanları (ana başlık) */}
+            <SidebarGroup
+              label="Dava İlanları"
+              icon={<FileText className={iconClass} />}
+              isOpen={!!openGroups["listings"]}
+              onToggle={() => toggleGroup("listings")}
+              children={[
+                { label: "İlanlar", icon: <FileText className={subIconClass} />, action: () => setActiveTab("listings-hub") },
                 { label: "Tekliflerim", icon: <Send className={subIconClass} />, action: () => setActiveTab("listings-hub-offers") },
               ]}
             />
