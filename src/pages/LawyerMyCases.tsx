@@ -904,6 +904,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
               appointments={getFilteredAppointments()} 
               onAction={handleAction}
               getDateLabel={getDateLabel}
+              onOpenClient={(cid) => { setViewMode("clients"); setSelectedClientId(cid); }}
             />
           </TabsContent>
         ))}
@@ -994,11 +995,13 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
 const AppointmentsList = ({ 
   appointments, 
   onAction, 
-  getDateLabel 
+  getDateLabel,
+  onOpenClient,
 }: { 
   appointments: Appointment[]; 
   onAction: (id: string, action: string) => void;
   getDateLabel: (date: string) => string;
+  onOpenClient?: (clientId: string) => void;
 }) => {
   if (appointments.length === 0) {
     return (
@@ -1031,16 +1034,26 @@ const AppointmentsList = ({
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 {/* Left: Client & Date Info */}
                 <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-lg bg-primary/10">
+                  <button
+                    type="button"
+                    onClick={() => apt.client?.id && onOpenClient?.(apt.client.id)}
+                    className="p-3 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors cursor-pointer"
+                    title="Müvekkil 360° panelini aç"
+                  >
                     <User className="w-6 h-6 text-primary" />
-                  </div>
+                  </button>
                   <div>
-                    <h3 className="font-semibold text-foreground">
+                    <button
+                      type="button"
+                      onClick={() => apt.client?.id && onOpenClient?.(apt.client.id)}
+                      className="font-semibold text-foreground hover:text-primary transition-colors text-left"
+                      title="Müvekkil 360° panelini aç"
+                    >
                       {apt.client?.name}
                       {apt.client?.name && (apt as any).__isDemo && (
                         <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>
                       )}
-                    </h3>
+                    </button>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />

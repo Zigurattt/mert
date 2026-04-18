@@ -56,6 +56,7 @@ import { PaymentPlanWidget } from "./PaymentPlanWidget";
 import { ClientActivityTimeline } from "./ClientActivityTimeline";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
 
 interface Props {
   clientId: string;
@@ -73,9 +74,18 @@ export const ClientFullDetailView = ({
   onBack,
   isDemo = false,
 }: Props) => {
-  const data = useClientFullDetails(clientId, lawyerId, !isDemo);
+  const liveData = useClientFullDetails(clientId, lawyerId, !isDemo);
+  const demoData = useMemo(
+    () => (isDemo ? generateDemoClientFullDetails(clientId) : null),
+    [isDemo, clientId],
+  );
   const [newNote, setNewNote] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+
+  const data: any =
+    isDemo && demoData
+      ? { ...liveData, ...demoData, loading: false, error: null, refetch: async () => {} }
+      : liveData;
 
   const {
     client,

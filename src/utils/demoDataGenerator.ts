@@ -558,16 +558,48 @@ const PAYMENT_FOR_WORKFLOW: Record<string, string> = {
   cancelled: "refunded",
 };
 
+// ─── Fixed demo clients (so multiple appointments cluster per client) ────
+export interface DemoClient {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+}
+
+let _demoClients: DemoClient[] | null = null;
+function getDemoClients(): DemoClient[] {
+  if (_demoClients) return _demoClients;
+  _demoClients = Array.from({ length: 4 }, (_, idx) => {
+    const isMale = Math.random() > 0.5;
+    const fn = isMale ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+    const ln = pick(LAST_NAMES);
+    return {
+      id: `demo-client-lmc-${idx + 1}`,
+      name: `${fn} ${ln}`,
+      email: `${fn.toLowerCase()}.${ln.toLowerCase()}@example.com`,
+      phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
+    };
+  });
+  return _demoClients;
+}
+
+export function getDemoClientById(id: string): DemoClient | null {
+  return getDemoClients().find((c) => c.id === id) || null;
+}
+
 export function generateLawyerMyCasesAppointments() {
+  const clients = getDemoClients();
+  // Distribute 9 workflow statuses across 4 clients (so most have 2-3 cases)
+  const distribution = [0, 0, 0, 1, 1, 1, 2, 2, 3]; // client index per status
   return LAWYER_MY_CASES_WORKFLOW_STATUSES.map((ws, i) => {
-    const clientGender = Math.random() > 0.5 ? "m" : "f";
-    const clientFirst = clientGender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
-    const clientLast = pick(LAST_NAMES);
+    const client = clients[distribution[i]];
     const dayOffset = randInt(-10, 10);
     const dateObj = new Date(now.getTime() + dayOffset * 86400000);
     const dateStr = dateObj.toISOString().split("T")[0];
     const startHour = randInt(9, 16);
-    const consultType = pick(["online", "office"]);
+    // First appointment per client = consultation, additional = full case
+    const isPrimary = distribution.indexOf(distribution[i]) === i;
+    const consultType = isPrimary ? "online" : pick(["online", "office"]);
 
     return {
       __isDemo: true,
@@ -583,14 +615,206 @@ export function generateLawyerMyCasesAppointments() {
       payment_status: PAYMENT_FOR_WORKFLOW[ws] || "pending",
       meet_link: ws === "completed" ? "https://meet.test.example/done" : null,
       notes: pick(CASE_NOTES),
-      client: {
-        id: `demo-client-lmc-${i + 1}`,
-        name: `${clientFirst} ${clientLast}`,
-        email: `${clientFirst.toLowerCase()}@example.com`,
-        phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
-      },
+      client: { ...client },
     };
   });
+}
+
+// ─── Full 360° detail demo data for a single client ─────────────────
+export function generateDemoClientFullDetails(clientId: string) {
+  const client = getDemoClientById(clientId);
+  if (!client) return null;
+
+  const all = generateLawyerMyCasesAppointments();
+  // Re-cluster: filter appointments belonging to this demo client
+  const appointments = all
+    .filter((a) => a.client.id === clientId)
+    .map((a) => ({
+      id: a.id,
+      appointment_date: a.appointment_date,
+      start_time: a.start_time,
+      end_time: a.end_time,
+      status: a.status,
+      workflow_status: a.workflow_status,
+      payment_status: a.payment_status,
+      consultation_type: a.consultation_type,
+      grand_total: a.grand_total,
+      lawyer_net_amount: a.lawyer_net_amount,
+      meet_link: a.meet_link,
+      notes: a.notes,
+      lawyer_response_deadline: null,
+      document_upload_deadline: null,
+      document_correction_deadline: null,
+      remaining_payment_deadline: null,
+      created_at: now.toISOString(),
+    }));
+
+  // Pick the most "advanced" appointment to attach a payment plan to
+  const planTarget =
+    appointments.find((a) =>
+      ["awaiting_remaining_payment", "awaiting_documents", "awaiting_admin_approval", "completed"].includes(
+        a.workflow_status || "",
+      ),
+    ) || appointments[0];
+
+  const paymentPlans: any[] = [];
+  const installments: any[] = [];
+  const receipts: any[] = [];
+
+  if (planTarget) {
+    const total = randPrice(15000, 40000, 1000);
+    const upfront = Math.round(total * 0.3);
+    const installmentCount = randInt(4, 8);
+    const remaining = total - upfront;
+    const perInstallment = Math.round(remaining / installmentCount);
+    const planId = `demo-plan-${planTarget.id}`;
+    const method = pick(["credit_card", "bank_transfer"]);
+
+    paymentPlans.push({
+      id: planId,
+      appointment_id: planTarget.id,
+      total_amount: total,
+      upfront_amount: upfront,
+      installment_count: installmentCount,
+      installment_amount: perInstallment,
+      payment_method: method,
+      status: "active",
+      created_at: now.toISOString(),
+    });
+
+    // Mark a portion as paid
+    const paidCount = Math.floor(installmentCount * (Math.random() * 0.6 + 0.2));
+    for (let i = 1; i <= installmentCount; i++) {
+      const due = new Date(now.getTime() + (i - paidCount) * 30 * 86400000);
+      const isPaid = i <= paidCount;
+      const isOverdue = !isPaid && due.getTime() < now.getTime();
+      const instMethod = method === "bank_transfer" ? "bank_transfer" : pick(["credit_card", "bank_transfer"]);
+      const id = `demo-inst-${planTarget.id}-${i}`;
+      installments.push({
+        id,
+        appointment_id: planTarget.id,
+        payment_plan_id: planId,
+        installment_number: i,
+        amount: perInstallment,
+        grand_total: Math.round(perInstallment * 1.05),
+        due_date: due.toISOString().split("T")[0],
+        status: isPaid ? "paid" : isOverdue ? "overdue" : "pending",
+        paid_at: isPaid ? new Date(due.getTime() - 86400000).toISOString() : null,
+        payment_method: instMethod,
+        eft_receipt_url: isPaid && instMethod === "bank_transfer" ? `demo://receipt-${i}.pdf` : null,
+        linked_step_title: i % 2 === 0 ? `Aşama ${i / 2}: Belge Hazırlama` : null,
+      });
+
+      if (isPaid && instMethod === "bank_transfer") {
+        receipts.push({
+          id: `demo-rec-${planTarget.id}-${i}`,
+          appointment_id: planTarget.id,
+          installment_payment_id: id,
+          amount: perInstallment,
+          file_path: `demo://receipt-${i}.pdf`,
+          file_name: `dekont_${i}.pdf`,
+          status: "verified",
+          transfer_date: new Date(due.getTime() - 86400000).toISOString().split("T")[0],
+          created_at: new Date(due.getTime() - 86400000).toISOString(),
+        });
+      }
+    }
+  }
+
+  // Case file with pizza tracker steps
+  const caseFiles: any[] = [];
+  const caseFileSteps: any[] = [];
+  if (planTarget) {
+    const cfId = `demo-cf-${clientId}`;
+    caseFiles.push({
+      id: cfId,
+      title: pick(CASE_TITLES),
+      case_type: pick(SPECIALIZATIONS),
+      case_subtype: null,
+      status: "active",
+      progress_percentage: randInt(30, 80),
+      file_number: `2026/${randInt(1000, 9999)}`,
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    });
+    const stepTitles = [
+      "Dilekçe Hazırlama",
+      "Mahkeme Başvurusu",
+      "Belge Toplama",
+      "Duruşma Hazırlığı",
+      "Karar Aşaması",
+      "Tebligat",
+    ];
+    stepTitles.forEach((title, idx) => {
+      const completed = idx < Math.floor(stepTitles.length * 0.5);
+      caseFileSteps.push({
+        id: `demo-step-${cfId}-${idx + 1}`,
+        case_file_id: cfId,
+        title,
+        description: null,
+        step_order: idx + 1,
+        is_completed: completed,
+        completed_at: completed ? new Date(now.getTime() - (stepTitles.length - idx) * 5 * 86400000).toISOString() : null,
+      });
+    });
+  }
+
+  const notes = [
+    {
+      id: `demo-note-${clientId}-1`,
+      content: "Müvekkil çok titiz, her aşamada bilgilendirilmek istiyor.",
+      created_at: new Date(now.getTime() - 7 * 86400000).toISOString(),
+      updated_at: new Date(now.getTime() - 7 * 86400000).toISOString(),
+    },
+    {
+      id: `demo-note-${clientId}-2`,
+      content: "Sonraki görüşmede UYAP üzerinden tebligat kontrolü yapılacak.",
+      created_at: new Date(now.getTime() - 2 * 86400000).toISOString(),
+      updated_at: new Date(now.getTime() - 2 * 86400000).toISOString(),
+    },
+  ];
+
+  // Compute KPIs
+  const ACTIVE = new Set([
+    "deposit_pending",
+    "awaiting_lawyer_response",
+    "awaiting_payment_plan",
+    "awaiting_payment_plan_acceptance",
+    "awaiting_payment_plan_revision",
+    "awaiting_remaining_payment",
+    "awaiting_documents",
+    "awaiting_admin_approval",
+    "awaiting_document_correction",
+  ]);
+  const activeCases = appointments.filter((a) => ACTIVE.has(a.workflow_status || "")).length;
+  const totalPaid = installments
+    .filter((i) => i.status === "paid")
+    .reduce((s, i) => s + Number(i.grand_total ?? i.amount ?? 0), 0);
+  const pendingPayment = installments
+    .filter((i) => i.status !== "paid")
+    .reduce((s, i) => s + Number(i.grand_total ?? i.amount ?? 0), 0);
+  const upcoming = appointments
+    .filter((a) => new Date(a.appointment_date) >= new Date(new Date().toDateString()) && a.status !== "cancelled")
+    .sort((a, b) => new Date(a.appointment_date).getTime() - new Date(b.appointment_date).getTime());
+
+  return {
+    client,
+    appointments,
+    paymentPlans,
+    installments,
+    caseFiles,
+    caseFileSteps,
+    documents: [],
+    notes,
+    receipts,
+    timeline: [],
+    kpis: {
+      activeCases,
+      totalPaid,
+      pendingPayment,
+      nextAppointment: upcoming[0] || null,
+    },
+  };
 }
 
 // ─── Case Listings Page Demo Data ────────────────────────────────
