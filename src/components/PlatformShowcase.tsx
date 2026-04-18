@@ -903,6 +903,37 @@ const PlatformShowcase = () => {
           </motion.p>
         </motion.div>
 
+        {/* === Davaya Özel İş Akışı / Checklist — Ana Showcase === */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-10 sm:mb-16"
+        >
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-3">
+              <ListChecks className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="text-[11px] sm:text-xs font-medium text-emerald-400">
+                Türk Usul Hukukuna Uyumlu · 37+ Özel Checklist
+              </span>
+            </div>
+            <h3 className="text-xl sm:text-3xl font-bold text-foreground mb-2">
+              Davaya Özel{" "}
+              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                İş Akışı / Checklist
+              </span>
+            </h3>
+            <p className="text-muted-foreground text-xs sm:text-sm max-w-2xl mx-auto px-2">
+              Ana hukuk alanını ve alt alanını seçin — HMK, İİK, CMK, İYUK ve HUAK kaynaklı checklist saniyeler içinde yüklenir, her dava için özelleştirilir.
+            </p>
+          </div>
+
+          <div className="max-w-4xl mx-auto bg-card/40 border border-border/30 rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-sm shadow-xl shadow-primary/5">
+            <LawyerWorkflowPreview />
+          </div>
+        </motion.div>
+        {/* === /Showcase === */}
+
         {/* Role Tabs */}
         <motion.div
           variants={scaleIn}
