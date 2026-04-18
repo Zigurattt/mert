@@ -114,9 +114,19 @@ export const ClientFullDetailView = ({
     data.refetch();
   };
 
-  const goToAvailability = () => {
+  const goToAvailability = async () => {
+    // 1) Avukatın kendi profil/booking URL'sini panoya kopyala (müvekkille paylaşmak için)
+    try {
+      const bookingUrl = `${window.location.origin}/avukatlar/${lawyerId}`;
+      await navigator.clipboard.writeText(bookingUrl);
+      toast.success("Randevu davet linki panoya kopyalandı", {
+        description: `${client?.name || "Müvekkil"} e-posta veya WhatsApp ile bu linki gönderebilir.`,
+      });
+    } catch {
+      toast.info("Randevu sayfasına yönlendiriliyor");
+    }
+    // 2) Müsaitlik sekmesine geç (avukat saatlerini ayarlasın)
     window.dispatchEvent(new CustomEvent("switchTab", { detail: { tab: "availability" } }));
-    toast.info("Müsaitlik / randevu yönetimine yönlendiriliyor");
   };
 
   // Find best appointment for messaging (latest confirmed + paid)
@@ -653,6 +663,17 @@ export const ClientFullDetailView = ({
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Duruşma ekle/düzenle modal */}
+      <HearingDateModal
+        open={hearingModalOpen}
+        onClose={() => { setHearingModalOpen(false); setEditingHearing(null); }}
+        onSaved={() => data.refetch()}
+        clientId={clientId}
+        lawyerId={lawyerId}
+        initial={editingHearing}
+        isDemo={isDemo}
+      />
     </div>
   );
 };
