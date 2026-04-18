@@ -329,6 +329,12 @@ export const ClientFullDetailView = ({
             i.status !== "cancelled" &&
             new Date(i.due_date) < new Date(new Date().toDateString()),
         )}
+        hasPaymentPlan={(paymentPlans?.length ?? 0) > 0}
+        pendingInstallmentsCount={
+          installments.filter(
+            (i: any) => i.status !== "paid" && i.status !== "cancelled",
+          ).length
+        }
         onUploaded={() => data.refetch?.()}
         isDemo={isDemo}
       />
