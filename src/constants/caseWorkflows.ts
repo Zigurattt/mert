@@ -2325,6 +2325,280 @@ export const SUBTYPE_WORKFLOWS: Record<string, Record<string, WorkflowStep[]>> =
       },
     ],
   },
+
+  // ---------------------------------------------------------------------------
+  // FAZ 5 — ARABULUCULUK (mediation) — 6325 sayılı HUAK + 7036 sayılı İş Mah. Kanunu uyumlu
+  // Kaynak: Adalet Bakanlığı Arabuluculuk Daire Başkanlığı + UYAP Arabulucu Portalı
+  // ---------------------------------------------------------------------------
+  mediation: {
+    // 1) İŞ HUKUKU ARABULUCULUĞU (7036 s.k. m.3) — Dava şartı zorunlu arabuluculuk
+    labor: [
+      {
+        title: 'Başvuru ve Dosya Açılışı',
+        description: 'Adliye Arabuluculuk Bürosuna (UYAP) başvuru — işçi/işveren alacakları, kıdem, ihbar, fazla mesai, yıllık izin vb. talepler için zorunlu (7036 m.3)',
+        requiredDocuments: ['Başvuru Dilekçesi', 'Kimlik', 'SGK Hizmet Cetveli', 'Ücret Bordroları', 'İş Sözleşmesi', 'Fesih Bildirimi'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabulucu Atanması',
+        description: 'Komisyon listesinden otomatik atama (UYAP) — taraflar 2 gün içinde anlaşarak farklı arabulucu da seçebilir',
+        requiredDocuments: ['Arabulucu Atama Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tarafların Davet Edilmesi',
+        description: 'Arabulucu, tarafları en geç 1 hafta içinde ilk toplantıya davet eder (telefon/SMS/e-posta/tebligat)',
+        requiredDocuments: ['Davet Yazısı', 'Tebligat/Çağrı Kayıtları', 'Toplantı Yer ve Saati Bildirimi'],
+        isOptional: false,
+      },
+      {
+        title: 'Vekaletname İncelemesi (Avukat Katılımı)',
+        description: 'Avukat ile katılım hâlinde özel arabuluculuk yetkisi içeren vekaletname zorunlu — sulh, ibra, feragat yetkilerini içermeli',
+        requiredDocuments: ['Arabuluculuk Özel Yetkili Vekaletname'],
+        isOptional: true,
+      },
+      {
+        title: 'Alacak Hesabı ve Talep Listesi',
+        description: 'Kıdem/ihbar tazminatı, fazla mesai, UBGT, yıllık izin, AGİ vb. kalem kalem hesaplama (brüt/net) — bilirkişi raporu örneği üzerinden',
+        requiredDocuments: ['Alacak Hesap Tablosu', 'Bordro Analizi', 'Çalışma Çizelgesi', 'Asgari Ücret/Brüt Ücret Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'İlk Toplantı (Müzakere)',
+        description: 'Arabulucu süreci açıklar, tarafların talep ve savunmaları dinlenir — gerekirse özel oturum (kokus) yapılır',
+        requiredDocuments: ['İlk Toplantı Tutanağı', 'Hazır Bulunanlar Listesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Müzakere ve Pazarlık Süreci',
+        description: 'İhtiyaç hâlinde 2-3 toplantı yapılabilir — toplam süre en geç 3 hafta (zorunlu hâller için 1 hafta uzatılabilir = max 4 hafta)',
+        requiredDocuments: ['Ara Toplantı Tutanakları', 'Karşı Teklif Belgeleri'],
+        isOptional: true,
+      },
+      {
+        title: 'Anlaşma / Anlaşmama Belgesi',
+        description: 'Anlaşma sağlanırsa Anlaşma Belgesi (ilam niteliğinde — icraya konabilir), sağlanamazsa Son Tutanak (dava şartı için zorunlu)',
+        requiredDocuments: ['Anlaşma Belgesi VEYA Anlaşmama Son Tutanağı', 'Tarafların İmzaları', 'Avukat İmzaları'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabuluculuk Ücreti Ödemesi',
+        description: 'Tarife uyarınca anlaşılan tutar üzerinden — anlaşma yoksa Adalet Bakanlığı bütçesinden ilk 2 saat karşılanır',
+        requiredDocuments: ['Ücret Tarifesi Hesabı', 'Makbuz/Dekont'],
+        isOptional: false,
+      },
+      {
+        title: 'İcra Takibi (Anlaşma Hâlinde Ödenmezse)',
+        description: 'Anlaşma belgesi ilam niteliğinde — ödenmezse ilamlı icra takibi başlatılır (İİK m.38)',
+        requiredDocuments: ['Anlaşma Belgesi', 'İlamlı İcra Takip Talebi', 'Örnek 4-5 Ödeme Emri'],
+        isOptional: true,
+      },
+      {
+        title: 'İş Mahkemesinde Dava Açılması (Anlaşmama Hâlinde)',
+        description: 'Son tutanak aslı dilekçeye eklenmeli — yoksa dava usulden reddedilir (7036 m.3/2)',
+        requiredDocuments: ['Dava Dilekçesi', 'Anlaşmama Son Tutanağı (ASIL)', 'Delil Listesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 2) TİCARİ ARABULUCULUK (TTK m.5/A) — Konusu para olan ticari uyuşmazlıklar
+    commercial: [
+      {
+        title: 'Uyuşmazlık Analizi ve Başvuru',
+        description: 'TTK m.4 kapsamındaki ticari davalar (alacak, tazminat) için dava şartı zorunlu arabuluculuk (TTK m.5/A) — Asliye Ticaret yetki alanındaki adliyeye başvuru',
+        requiredDocuments: ['Başvuru Dilekçesi', 'Ticaret Sicil Gazetesi', 'İmza Sirküleri', 'Fatura/Sözleşme', 'Cari Hesap Ekstresi'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabulucu Atanması (Uzmanlık Listesi)',
+        description: 'Ticari uyuşmazlıklar için uzmanlık listesinden atama yapılır — taraflar anlaşarak farklı arabulucu seçebilir',
+        requiredDocuments: ['Atama Yazısı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tarafların Davet Edilmesi',
+        description: 'Şirket yetkilileri/temsilcilere tebligat — yabancı taraf varsa apostilli vekalet/temsil belgesi gerekli',
+        requiredDocuments: ['Davet Yazısı', 'Tebligat Belgeleri', 'Yetki Belgeleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Mali Belgelerin Hazırlanması',
+        description: 'Cari hesap ekstreleri, faturalar, irsaliyeler, banka dekontları, sözleşmeler, e-fatura/e-arşiv kayıtları derlenir',
+        requiredDocuments: ['Cari Mutabakat', 'Fatura Seti', 'Banka Dekontları', 'Sözleşme', 'Defter Kayıtları (YMM/SMMM)'],
+        isOptional: false,
+      },
+      {
+        title: 'İlk Müzakere Toplantısı',
+        description: 'Süreç en geç 6 hafta içinde tamamlanmalı (zorunlu hâlde 2 hafta uzatma = max 8 hafta) — TTK m.5/A',
+        requiredDocuments: ['Toplantı Tutanağı', 'Sunum/Pazarlık Notları'],
+        isOptional: false,
+      },
+      {
+        title: 'Karşılıklı Teklif ve Müzakere',
+        description: 'Taksitlendirme, vade, faiz oranı, KDV durumu, masraf paylaşımı tartışılır — kokus (özel oturum) yapılabilir',
+        requiredDocuments: ['Teklif/Karşı Teklif Belgeleri', 'Hesap Mutabakat Tablosu'],
+        isOptional: true,
+      },
+      {
+        title: 'Anlaşma Belgesi / Son Tutanak',
+        description: 'Anlaşma belgesi avukatlı tarafların imzasıyla ilam niteliğinde — anlaşmama hâlinde son tutanak dava şartı için zorunlu',
+        requiredDocuments: ['Anlaşma Belgesi VEYA Anlaşmama Son Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabuluculuk Ücreti ve Masraflar',
+        description: 'Anlaşılan tutar üzerinden tarife — anlaşma yoksa ilk 2 saat Bakanlık bütçesinden, sonrası taraflara eşit',
+        requiredDocuments: ['Ücret Hesap Cetveli', 'Makbuz'],
+        isOptional: false,
+      },
+      {
+        title: 'İlamlı İcra Takibi (Ödememe Hâlinde)',
+        description: 'Anlaşma ödenmezse Asliye Ticaret yetki alanında icra takibi — itiraz sınırlı (İİK m.33)',
+        requiredDocuments: ['Anlaşma Belgesi', 'İcra Takip Talebi', 'Örnek 4-5'],
+        isOptional: true,
+      },
+      {
+        title: 'Asliye Ticaret Mahkemesinde Dava (Anlaşmama)',
+        description: 'Son tutanak ASIL nüshası dilekçe ekinde — yoksa dava 1 hafta içinde tamamlanmazsa usulden ret',
+        requiredDocuments: ['Dava Dilekçesi', 'Anlaşmama Son Tutanağı (ASIL)', 'Tüm Mali Belgeler'],
+        isOptional: true,
+      },
+    ],
+
+    // 3) TÜKETİCİ ARABULUCULUĞU (6502 s.k. + 7251 s.k. ile getirilen dava şartı)
+    consumer: [
+      {
+        title: 'Tüketici Hakem Heyeti Eşiği Kontrolü',
+        description: '2025 parasal sınır altıysa (yaklaşık 149.000 TL altı) önce Tüketici Hakem Heyetine başvuru zorunlu — üzerindeyse doğrudan arabuluculuk',
+        requiredDocuments: ['Fatura/Fiş', 'Garanti Belgesi', 'Ürün/Hizmet Bilgisi', 'Şikayet Yazışmaları'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabuluculuk Başvurusu',
+        description: 'Tüketici Mahkemesinde dava açmadan önce zorunlu arabuluculuk (6502 m.73/A) — tüketicinin ikametgâhı veya tüketici işleminin yapıldığı yer adliyesi',
+        requiredDocuments: ['Başvuru Dilekçesi', 'Kimlik', 'Tüketici İşlemi Belgesi (Fatura/Sözleşme)'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabulucu Atanması',
+        description: 'Tüketici uyuşmazlıkları uzmanlık listesinden atama — tüketici lehine yorumlama ilkesi geçerli',
+        requiredDocuments: ['Atama Yazısı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tarafların Davet ve Bilgilendirilmesi',
+        description: 'Satıcı/sağlayıcı tüzel kişilere tebligat — tüketici tek başına veya avukatla katılabilir',
+        requiredDocuments: ['Davet Yazısı', 'Tebligatlar'],
+        isOptional: false,
+      },
+      {
+        title: 'Delil ve Talep Hazırlığı',
+        description: 'Ayıplı mal/hizmet, ifa etmeme, geç teslim, garanti ihlali vb. — fotoğraf, servis raporu, bilirkişi raporu, mesajlaşma kayıtları',
+        requiredDocuments: ['Ürün Fotoğrafları', 'Servis Raporları', 'Yazışmalar', 'Banka Dekontu', 'Hakem Heyeti Kararı (varsa)'],
+        isOptional: false,
+      },
+      {
+        title: 'Müzakere Toplantısı',
+        description: 'Süreç en geç 3 hafta (zorunlu hâlde +1 hafta = max 4 hafta) — bedel iadesi, ücretsiz değişim, onarım, tazminat seçenekleri',
+        requiredDocuments: ['Toplantı Tutanakları'],
+        isOptional: false,
+      },
+      {
+        title: 'Anlaşma / Anlaşmama Tutanağı',
+        description: 'Anlaşma ilam niteliğinde — anlaşmama hâlinde son tutanak Tüketici Mahkemesi davası için zorunlu',
+        requiredDocuments: ['Anlaşma Belgesi VEYA Son Tutanak'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabuluculuk Ücreti',
+        description: 'Tüketici aleyhine sonuçlanırsa ücret Bakanlık bütçesinden — tüketici lehine ise satıcıdan tahsil',
+        requiredDocuments: ['Ücret Cetveli', 'Makbuz'],
+        isOptional: false,
+      },
+      {
+        title: 'Tüketici Mahkemesinde Dava',
+        description: 'Anlaşmama hâlinde son tutanak asıl nüshası dilekçeye eklenir — harç muafiyeti (6502 m.73/2) tüketici lehine',
+        requiredDocuments: ['Dava Dilekçesi', 'Son Tutanak (ASIL)', 'Tüm Deliller'],
+        isOptional: true,
+      },
+      {
+        title: 'İcra Takibi (Anlaşma Ödenmezse)',
+        description: 'Tüketici anlaşma belgesini ilam gibi icraya koyar — satıcının itirazı sınırlı',
+        requiredDocuments: ['Anlaşma Belgesi', 'Takip Talebi'],
+        isOptional: true,
+      },
+    ],
+
+    // 4) AİLE ARABULUCULUĞU (İhtiyari) — Boşanma davalarında DEĞİL, mal rejimi/nafaka uyuşmazlıklarında
+    family: [
+      {
+        title: 'Uyuşmazlık Türü Tespiti',
+        description: 'DİKKAT: Boşanma, velayet, soybağı davaları arabuluculuğa elverişli DEĞİLDİR (HUAK m.1/2) — sadece mal rejimi tasfiyesi, katkı/değer artış payı, yoksulluk/iştirak nafakası artırımı arabuluculuğa konu olur',
+        requiredDocuments: ['Boşanma Kararı (kesinleşmiş)', 'Mal Rejimi Sözleşmesi (varsa)', 'Tapu/Banka Kayıtları'],
+        isOptional: false,
+      },
+      {
+        title: 'İhtiyari Arabuluculuk Başvurusu',
+        description: 'Tarafların ortak iradesiyle başvuru (dava şartı DEĞİL — ihtiyari) — tarafların seçtiği bir arabulucuya doğrudan başvurulabilir',
+        requiredDocuments: ['Ortak Başvuru Dilekçesi', 'Kimlikler', 'Boşanma Kesinleşme Şerhi'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabulucu Belirlenmesi',
+        description: 'Aile uyuşmazlıkları uzmanlık eğitimi almış arabulucu tercih edilir — taraflar serbestçe seçebilir',
+        requiredDocuments: ['Arabulucu Sicil Belgesi', 'Atama Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Mal Varlığı Tespit ve Değerleme',
+        description: 'Edinilmiş mallar, kişisel mallar, taşınmaz/taşınır kıymet tespiti — ekspertiz raporu, banka ekstreleri, SGK/BES kayıtları',
+        requiredDocuments: ['Tapu Kayıtları', 'Banka Hesap Dökümleri', 'Araç Tescil Belgeleri', 'Ekspertiz Raporu', 'BES/Hisse Senedi Kayıtları'],
+        isOptional: false,
+      },
+      {
+        title: 'Nafaka/Tazminat Hesabı',
+        description: 'Yoksulluk nafakası, iştirak nafakası (çocuk için), katkı payı, değer artış payı, maddi/manevi tazminat hesapları',
+        requiredDocuments: ['Gelir Belgesi (her iki taraf)', 'Çocuk Giderleri Cetveli', 'Yaşam Standardı Belgeleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Müzakere Toplantıları',
+        description: 'Süre kısıtı yok (ihtiyari) — taraflar istedikleri kadar toplantı yapabilir, çocuğun üstün yararı esas alınır',
+        requiredDocuments: ['Toplantı Tutanakları', 'Müzakere Notları'],
+        isOptional: false,
+      },
+      {
+        title: 'Çocuğun Dinlenmesi (Varsa)',
+        description: 'İdrak çağındaki çocuk (8 yaş ve üzeri) iştirak nafakası/velayet uygulamasına ilişkin görüşü alınabilir — uzman psikolog eşliğinde',
+        requiredDocuments: ['Çocuk Görüşme Raporu', 'Pedagog/Psikolog Raporu'],
+        isOptional: true,
+      },
+      {
+        title: 'Anlaşma Protokolü',
+        description: 'Mal paylaşımı, nafaka miktarı, ödeme planı detaylı yazılır — avukatlı tarafların imzasıyla ilam niteliğinde',
+        requiredDocuments: ['Aile Arabuluculuk Anlaşma Protokolü', 'Ödeme Planı', 'Tapu Devir Taahhütleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Tapu/Banka İşlemleri (İcra)',
+        description: 'Anlaşma uyarınca taşınmaz devirleri tapuda, hesap devirleri bankada gerçekleştirilir — ilam niteliğinde belge yeterli',
+        requiredDocuments: ['Tapu Devir Belgeleri', 'Banka Transfer Dekontları', 'Vekaletname (gerekirse)'],
+        isOptional: true,
+      },
+      {
+        title: 'Mahkeme Tescili (Nafaka Değişikliği İçin)',
+        description: 'Nafaka miktarındaki değişiklik anlaşması Aile Mahkemesi onayı/tescili ile kesinleşir — icra takibi için ilam niteliği güçlenir',
+        requiredDocuments: ['Anlaşma Protokolü', 'Aile Mahkemesi Tescil Talebi'],
+        isOptional: true,
+      },
+      {
+        title: 'İcra Takibi (Ödememe Hâlinde)',
+        description: 'Nafaka borçlusu ödemezse ilamlı icra + nafaka borcundan kaynaklı tazyik hapsi (İİK m.344) talebi',
+        requiredDocuments: ['Anlaşma Belgesi', 'İcra Takip Talebi', 'Tazyik Hapsi Talep Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+  },
 };
 
 /**
