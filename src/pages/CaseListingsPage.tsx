@@ -403,7 +403,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="columns-1 md:columns-2 xl:columns-3 gap-3 [column-fill:_balance]">
             {filteredListings.map((listing, idx) => {
               const hasApplied = appliedCases.has(listing.id);
               const isNew = new Date(listing.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -418,13 +418,15 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
               return (
                 <Card
                   key={listing.id}
-                  className={`group relative overflow-hidden border-border/60 bg-card/70 hover:border-border hover:-translate-y-0.5 hover:shadow-md ${palette.glow} transition-all duration-300 animate-fade-in flex flex-col`}
+                  className={`group relative overflow-hidden border-border/60 bg-card/70 hover:border-border hover:-translate-y-0.5 hover:shadow-md ${palette.glow} transition-all duration-300 animate-fade-in mb-3 break-inside-avoid`}
                   style={{ animationDelay: `${Math.min(idx * 40, 400)}ms` }}
                 >
                   {/* Sol renkli vurgu çubuğu */}
                   <div className={`absolute left-0 top-0 bottom-0 w-1 ${palette.bar} opacity-90 group-hover:opacity-100 transition-opacity`} />
+                  {/* Sağ-üst yumuşak parlaklık */}
+                  <div className={`pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full ${palette.bar} opacity-[0.08] blur-2xl group-hover:opacity-[0.16] transition-opacity duration-500`} />
 
-                  <CardContent className="p-4 pl-5 flex-1 flex flex-col">
+                  <CardContent className="p-4 pl-5 relative">
                     {/* Üst meta */}
                     <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono uppercase tracking-wider mb-2">
                       <Hash className="w-2.5 h-2.5" />
@@ -495,7 +497,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
                     )}
 
                     {/* Alt meta — son tarih */}
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-3 mt-auto">
+                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-3">
                       <Calendar className="w-2.5 h-2.5" />
                       Son: {format(new Date(listing.expires_at), "d MMM yyyy", { locale: tr })}
                     </div>
