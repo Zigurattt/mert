@@ -561,20 +561,9 @@ const LawyerWorkflowPreview = () => {
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.04, duration: 0.2 }}
-                className="relative flex items-start gap-2 p-2 lg:p-2.5 rounded-md bg-card/40 border border-border/20"
+                className="flex items-start gap-2 p-2 lg:p-2.5 rounded-md bg-card/40 border border-border/20"
               >
-                {/* Railway connector — vertical dashed line linking step circles */}
-                {i < visibleSteps.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-[14px] lg:left-[16px] top-7 lg:top-8 h-[calc(100%-12px)] w-px bg-gradient-to-b from-primary/40 via-primary/20 to-transparent"
-                    style={{
-                      backgroundImage:
-                        "repeating-linear-gradient(to bottom, hsl(var(--primary) / 0.45) 0 3px, transparent 3px 6px)",
-                    }}
-                  />
-                )}
-                <div className="relative z-10 w-4 h-4 lg:w-5 lg:h-5 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 mt-0.5 ring-2 ring-background">
+                <div className="w-4 h-4 lg:w-5 lg:h-5 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 mt-0.5">
                   <span className="text-[8px] lg:text-[9px] font-bold text-primary">{i + 1}</span>
                 </div>
                 <div className="flex-1 min-w-0">
