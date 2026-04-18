@@ -876,7 +876,18 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
         </Card>
       </div>
 
-      {/* Tabs */}
+      {/* Clients view OR Tabs */}
+      {viewMode === "clients" ? (
+        <ClientGroupsGrid
+          groups={clientGroups}
+          search={clientSearch}
+          onSearch={setClientSearch}
+          sort={clientSort}
+          onSort={setClientSort}
+          onOpen={(id) => setSelectedClientId(id)}
+          isDemo={isTestMode}
+        />
+      ) : (
       <Tabs data-tour="lawyer-cases-tabs" value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="all">Tümü ({appointments.length})</TabsTrigger>
