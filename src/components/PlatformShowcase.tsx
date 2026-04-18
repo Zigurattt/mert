@@ -591,10 +591,23 @@ const LawyerFilePreview = () => (
 // Hukuk alanı + alt alan seçilince ilgili HMK / İİK / CMK / İYUK / HUAK
 // kaynaklı checklist canlı olarak yüklenir.
 const LawyerWorkflowPreview = () => {
-  const [caseType, setCaseType] = useState<string>("civil_case");
-  const [subtype, setSubtype] = useState<string>("divorce");
+  const [specLabel, setSpecLabel] = useState<string>(SPECIALIZATION_MAPPING[0].label);
+  const activeSpec = useMemo(
+    () => SPECIALIZATION_MAPPING.find((s) => s.label === specLabel) ?? SPECIALIZATION_MAPPING[0],
+    [specLabel]
+  );
+  const caseType = activeSpec.caseType;
+  const [subtype, setSubtype] = useState<string>(activeSpec.subtypes[0].value);
 
-  const subtypes = CASE_SUBTYPES[caseType] || [];
+  // Uzmanlık her değiştiğinde alt alanı, o uzmanlığın ilk alt değerine sıfırla
+  const handleSpecChange = (label: string) => {
+    const next = SPECIALIZATION_MAPPING.find((s) => s.label === label);
+    if (!next) return;
+    setSpecLabel(label);
+    setSubtype(next.subtypes[0].value);
+  };
+
+  const subtypes = activeSpec.subtypes;
   const steps = useMemo(() => getWorkflowForCase(caseType, subtype), [caseType, subtype]);
   const source = CASE_TYPE_LEGAL_SOURCE[caseType];
   const visibleSteps = steps.slice(0, 8);
@@ -613,14 +626,11 @@ const LawyerWorkflowPreview = () => {
           </span>
           <div className="flex flex-wrap gap-1">
             {SPECIALIZATION_MAPPING.map((spec) => {
-              const active = caseType === spec.caseType && subtype === spec.subtype;
+              const active = specLabel === spec.label;
               return (
                 <button
                   key={spec.label}
-                  onClick={() => {
-                    setCaseType(spec.caseType);
-                    setSubtype(spec.subtype);
-                  }}
+                  onClick={() => handleSpecChange(spec.label)}
                   className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
                     active
                       ? "bg-primary text-primary-foreground border-primary"
@@ -634,29 +644,38 @@ const LawyerWorkflowPreview = () => {
           </div>
         </div>
 
-        {/* Alt Alan */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20">
+        {/* Alt Alan — seçili uzmanlığa özel */}
+        <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20 sm:pt-1">
             <Filter className="w-3 h-3" /> Alt Alan
           </span>
-          <div className="flex flex-wrap gap-1">
-            {subtypes.map((s) => {
-              const active = subtype === s.value;
-              return (
-                <button
-                  key={s.value}
-                  onClick={() => setSubtype(s.value)}
-                  className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
-                    active
-                      ? "bg-accent/80 text-accent-foreground border-accent"
-                      : "bg-card/40 text-muted-foreground border-border/30 hover:border-accent/40"
-                  }`}
-                >
-                  {s.label}
-                </button>
-              );
-            })}
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={specLabel}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ duration: 0.2 }}
+              className="flex flex-wrap gap-1"
+            >
+              {subtypes.map((s) => {
+                const active = subtype === s.value;
+                return (
+                  <button
+                    key={s.value}
+                    onClick={() => setSubtype(s.value)}
+                    className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
+                      active
+                        ? "bg-accent/80 text-accent-foreground border-accent"
+                        : "bg-card/40 text-muted-foreground border-border/30 hover:border-accent/40"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Kaynak rozeti */}
