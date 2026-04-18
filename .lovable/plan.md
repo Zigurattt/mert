@@ -1,87 +1,108 @@
 
 
-## Tur 2 — İç Sayfa Modernizasyonu (Davalar + Randevular + Müvekkiller)
+## Müvekkil 360° Detay Paneli — Davalarım'dan Açılan Tam Ekran Görünüm
 
-8 hedef sayfayı **modern, sade, mobil-uyumlu, realtime bağlı** standarda taşıyoruz. Önceki turda oluşturulan `PageHeader`, `EmptyState`, `Skeleton` bileşenleri her sayfada kullanılacak.
-
-### Standart Şablon (Her Sayfaya Uygulanır)
-
-1. **PageHeader** — başlık + sayım rozeti + sağda arama/filtre slotu
-2. **Skeleton loading** — `animate-spin` div yerine 3-6 kart skeleton
-3. **EmptyState** — boş listede ikon + başlık + CTA
-4. **Stagger animation** — `framer-motion` ile liste girişi (50ms delay)
-5. **Hover state** — `hover:scale-[1.01]` + shadow
-6. **Mobil compact** — `p-4 md:p-6`, kart padding küçültme
-7. **Realtime** — `useCaseRealtime` hook entegrasyonu (zaten varsa korunur)
+Avukat "Davalarım" sayfasında bir müvekkile tıkladığında **tam sayfa kaplayan, tüm bilgileri gösteren detay paneli** açılacak. Tüm veriler gerçek DB'den çekilecek, demo modundan çıkınca canlı çalışacak.
 
 ---
 
-### Hedef Sayfalar & Özel Düzenlemeler
+### A) Giriş Noktası — `LawyerMyCases.tsx`
 
-**A) Davalar Grubu**
-
-1. `LawyerMyCases.tsx` — Davalarım
-   - Filter chip'leri: Aktif / Tamamlanan / Beklemede
-   - Empty CTA: "Dava İlanlarına Göz At" → ilanlar tab'ı
-
-2. `LawyerClientsGrid.tsx` — Müvekkillerim
-   - Mevcut grid korunur, header sadeleştirilir
-   - Skeleton ekle (mevcut spinner kalkar)
-   - Empty state iyileştirilir
-
-3. `lawyer-case-files/AllCaseFilesList.tsx` — Tüm Dosyalarım
-   - Filter: Açık / Kapalı / Devam Ediyor
-   - İlerleme yüzdesi progress bar (mevcut `progress_percentage`)
-
-4. `CaseListings.tsx` (avukat görünümü) — Dava İlanları
-   - Mevcut filtreler korunur
-   - Kart başına stagger animasyon
-
-5. `MyApplications.tsx` — Tekliflerim
-   - Status chip'leri (Beklemede / Kabul / Red)
-   - Empty CTA: "Yeni İlanlara Başvur"
-
-**B) Randevular Grubu**
-
-6. `LawyerAppointmentsManager.tsx` — Görüşmelerim
-   - Tab: Bugün / Bu Hafta / Tümü
-   - Pending randevulara amber border vurgusu
-   - Realtime: yeni randevu geldiğinde toast + fade-in
-
-7. `LawyerCalendar.tsx` — Takvim
-   - Header sadeleştirme (başlık zaten EventManager içinde, dış başlık compact)
-
-8. `LawyerAvailabilityManager.tsx` — Müsaitlik
-   - Gün kartları compact grid
-   - Hızlı slot ekleme bottom-sheet (mobil)
+- Üst segmented control: **[Randevulara Göre] [Müvekkillere Göre]**
+- "Müvekkillere Göre" seçilince appointments → `client_id` ile grupla
+- Her müvekkil için özet kart: ad, aktif dava türü, aşama, ödeme durumu
+- Sıralama: Aciliyet · Son Güncelleme · Toplam Ödeme
+- Karta tıkla → `selectedClientId` state → tam sayfa `ClientFullDetailView` aç
 
 ---
 
-### Yeni / Güncellenecek Dosyalar (~10)
+### B) Yeni Bileşen — `ClientFullDetailView.tsx` (Tam Sayfa)
 
-**Yeni helper:**
-- `src/components/ui/list-skeleton.tsx` — 3-6 kart skeleton wrapper (tekrar kullanım için)
-- `src/components/ui/stagger-list.tsx` — `framer-motion` stagger wrapper
+Mevcut `ClientDetailPanel` yerine sıfırdan yazılan, scroll'lu, sekmeli tam sayfa görünüm.
 
-**Güncellenecek (8 sayfa):**
-- `LawyerMyCases.tsx`
-- `LawyerClientsGrid.tsx`
-- `lawyer-case-files/AllCaseFilesList.tsx`
-- `CaseListings.tsx`
-- `MyApplications.tsx`
-- `LawyerAppointmentsManager.tsx`
-- `LawyerCalendar.tsx`
-- `LawyerAvailabilityManager.tsx`
+**1. Üst Header Bandı (sticky)**
+- Geri butonu · Avatar · Ad Soyad · Telefon · E-posta
+- Hızlı aksiyon butonları: [Mesaj At] [Randevu Ver] [Video Görüşme] [Not Ekle]
+- Sağda: aciliyet rozeti + son güncelleme
 
-### Teknik Notlar
+**2. KPI Şeridi (4 kart)**
+- Aktif Dava Sayısı
+- Toplam Ödenen Tutar
+- Bekleyen Ödeme
+- Sonraki Görüşme (tarih + countdown)
 
-- **Yeni tablo / migration yok** — tamamen frontend modernizasyonu
-- **Realtime** mevcut `useCaseRealtime` hook'u kullanılır
-- **Demo modu** — mevcut `(Demo)` rozet sistemi korunur, ek değişiklik yok
-- **Dark theme** — mevcut zinc/black palet ile uyumlu, ek renk eklenmez
-- **Animasyon** — minimal (200-300ms fade + stagger), abartı yok
+**3. Sekmeler**
+
+**Sekme 1 — Genel Bakış**
+- Müvekkilin başvuru özeti (`appointments.consultation_type`, `case_subject`)
+- Son 5 aktivite timeline'ı (`case_timeline` + appointments updates)
+- Recharts: Aylık ödeme bar chart
+
+**Sekme 2 — Davalar & Aşama**
+- Her appointment için **CaseStageCard**:
+  - Workflow stage progress bar (Aşama X/6)
+  - Mevcut aşama açıklaması + sonraki aksiyon
+  - Deadline countdown (`lawyer_response_deadline`, `document_upload_deadline`)
+  - Dava türü chip (Hukuki Danışmanlık / Boşanma / Ceza vb.)
+  - Randevu tarihi + saat + "Yeniden Planla" butonu
+- `lawyer_case_files` varsa → Pizza tracker (`case_file_steps` her step için tick)
+
+**Sekme 3 — Ödemeler & Taksitler**
+- **Ödeme Plan Widget** (`lawyer_payment_plans` + `installment_payments`):
+  - Görsel ilerleme: ▓▓▓▓░░░░ 4/8 taksit
+  - Her taksit satırı: Tutar · Vade · Yöntem (EFT/Kredi Kartı) · Durum (Ödendi/Bekliyor/Gecikmiş) · Ödeme tarihi
+  - "EFT dekontunu görüntüle" linki (`bank_transfer_receipts`)
+- Recharts pie: Ödenen vs Kalan
+- Toplam: Ödenen · Kalan · Sonraki vade
+
+**Sekme 4 — Mesajlar**
+- `SecureMessaging` mevcut bileşen embed (en son confirmed+paid appointment için)
+- Mesaj kilidi yoksa bilgilendirme
+
+**Sekme 5 — Belgeler**
+- `shared_documents` listesi (yüklenen UYAP belgeleri vb.)
+- `lawyer_pending_documents` durumu
+
+**Sekme 6 — Notlar**
+- `lawyer_client_notes` — özel not ekleme/düzenleme
+
+---
+
+### C) Veri Çekimi (Tek Hook)
+
+Yeni `src/hooks/useClientFullDetails.ts`:
+- Tek `client_id` alır
+- Paralel sorgular: clients, appointments (workflow + payment), lawyer_payment_plans, installment_payments, lawyer_case_files, case_file_steps, shared_documents, case_timeline, lawyer_client_notes, bank_transfer_receipts
+- `useCaseRealtime` ile 5 tabloya subscription (appointments, installment_payments, case_file_steps, lawyer_case_files, messages)
+- Loading/error states + computed alanlar (kpis, urgencyScore, activeStage)
+
+---
+
+### D) Demo Modu Görünürlüğü
+
+- Tüm sayfada amber `(Demo)` rozeti her veri kartında
+- Demo modundan çıkınca aynı sorgular gerçek DB'ye gidiyor — kod aynı, kaynak değişiyor
+
+---
+
+### E) Dosya Değişiklikleri
+
+**Yeni:**
+- `src/components/lawyer-clients/ClientFullDetailView.tsx` — tam sayfa container
+- `src/components/lawyer-clients/CaseStageCard.tsx` — appointment workflow kartı
+- `src/components/lawyer-clients/PaymentPlanWidget.tsx` — taksit görselleştirme
+- `src/components/lawyer-clients/ClientKPIBar.tsx` — 4 KPI kart
+- `src/components/lawyer-clients/ClientActivityTimeline.tsx` — son aktiviteler
+- `src/hooks/useClientFullDetails.ts` — birleşik veri hook'u
+
+**Güncellenen:**
+- `src/pages/LawyerMyCases.tsx` — segmented control + müvekkil grupları + selectedClientId
+- `src/components/LawyerDashboard.tsx` — selectedClientId state cases-hub için
+- `src/utils/demoDataGenerator.ts` — taksit + payment plan demo verisi
+
+**Migration gerekmez** — tüm tablolar mevcut.
 
 ### Tahmin
 
-Tek iterasyon, 10 dosya. Onayla başlıyorum.
+Tek iterasyon · ~9 dosya · Onayla başlıyorum.
 
