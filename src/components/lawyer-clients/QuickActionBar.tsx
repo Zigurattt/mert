@@ -38,7 +38,6 @@ export const QuickActionBar = ({
   isDemo,
 }: Props) => {
   const [statusOpen, setStatusOpen] = useState(false);
-  const [payOpen, setPayOpen] = useState(false);
   const [docOpen, setDocOpen] = useState(false);
   const [reminding, setReminding] = useState(false);
   const [notifyingPlan, setNotifyingPlan] = useState(false);
