@@ -336,6 +336,697 @@ export const DEFAULT_WORKFLOWS: Record<string, WorkflowStep[]> = {
   ],
 };
 
+// ============================================================================
+// ALT TÜRE ÖZEL İŞ AKIŞLARI (Türk Usul Hukukuna Göre)
+// Kaynak: HMK, İİK, CMK, İYUK, UYAP Avukat Portal akışları, TBB rehberleri
+// ============================================================================
+
+export const SUBTYPE_WORKFLOWS: Record<string, Record<string, WorkflowStep[]>> = {
+  // ---------------------------------------------------------------------------
+  // FAZ 1 — HUKUK DAVALARI (civil_case)
+  // ---------------------------------------------------------------------------
+  civil_case: {
+    // 1) ALACAK DAVASI (HMK genel yargılama usulü)
+    debt: [
+      {
+        title: 'Vekaletname & UYAP Kaydı',
+        description: 'Genel dava vekaletnamesi alınması ve UYAP üzerinden vekalet kaydı',
+        requiredDocuments: ['Vekaletname', 'Baro Pulu', 'Kimlik Fotokopisi'],
+        isOptional: false,
+      },
+      {
+        title: 'Alacak Belgelerinin Toplanması',
+        description: 'Fatura, sözleşme, çek/senet, dekont, e-yazışma vb. delil derlemesi',
+        requiredDocuments: ['Fatura', 'Sözleşme', 'Çek/Senet', 'Banka Dekontu', 'Yazışmalar'],
+        isOptional: false,
+      },
+      {
+        title: 'İhtarname Çekilmesi',
+        description: 'Noter aracılığıyla temerrüt ihtarnamesinin keşidesi (zorunlu olmasa da temerrüt için kritik)',
+        requiredDocuments: ['Noter İhtarnamesi', 'Tebligat Parçası'],
+        isOptional: true,
+      },
+      {
+        title: 'Dava Dilekçesi & Harç Yatırma',
+        description: 'Asliye Hukuk / Asliye Ticaret Mahkemesine dava dilekçesi sunumu, başvurma + nispi karar harcı',
+        requiredDocuments: ['Dava Dilekçesi', 'Harç Makbuzu', 'Delil Listesi', 'Vekalet Sureti'],
+        isOptional: false,
+      },
+      {
+        title: 'Tensip Zaptı',
+        description: 'Mahkemenin tensip kararının UYAP üzerinden takibi',
+        requiredDocuments: ['Tensip Zaptı'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap Dilekçesi (Karşı Taraf)',
+        description: 'Davalının 2 hafta içinde sunması gereken cevap dilekçesinin incelenmesi',
+        requiredDocuments: ['Cevap Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevaba Cevap Dilekçesi',
+        description: 'HMK m.136 — davacının ikinci dilekçesi (2 hafta içinde)',
+        requiredDocuments: ['Cevaba Cevap Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İkinci Cevap Dilekçesi',
+        description: 'Davalının ikinci cevap dilekçesi',
+        requiredDocuments: ['İkinci Cevap Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Ön İnceleme Duruşması',
+        description: 'HMK m.137-142 — uyuşmazlık konularının tespiti, sulh teşviki, delil tespiti',
+        requiredDocuments: ['Ön İnceleme Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tahkikat — Bilirkişi İncelemesi',
+        description: 'Mali bilirkişi raporu (alacak hesabı, faiz hesabı)',
+        requiredDocuments: ['Bilirkişi Raporu', 'Bilirkişi Ücreti Dekontu'],
+        isOptional: true,
+      },
+      {
+        title: 'Tahkikat — Tanık Dinleme',
+        description: 'Tanıkların dinlenmesi (varsa)',
+        requiredDocuments: ['Tanık Listesi', 'Tanık Beyan Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Sözlü Yargılama & Esas Hakkında Beyan',
+        description: 'Tarafların son beyanlarını sunması',
+        requiredDocuments: ['Esas Hakkında Beyan Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Karar (Kısa Karar)',
+        description: 'Hâkimin hüküm fıkrasını açıklaması',
+        requiredDocuments: ['Kısa Karar Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Gerekçeli Karar',
+        description: 'Gerekçeli kararın UYAP\'a yüklenmesi ve tebliği',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf Başvurusu',
+        description: 'BAM\'a istinaf başvurusu (tebliğden itibaren 2 hafta)',
+        requiredDocuments: ['İstinaf Dilekçesi', 'İstinaf Harcı Makbuzu'],
+        isOptional: true,
+      },
+      {
+        title: 'Temyiz / Karar Düzeltme',
+        description: 'Yargıtay temyiz başvurusu (parasal sınır üstünde)',
+        requiredDocuments: ['Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İlamlı İcra Takibi',
+        description: 'Kesinleşen kararla ilamlı icra başlatılması',
+        requiredDocuments: ['İlam', 'İcra Takip Talebi'],
+        isOptional: true,
+      },
+    ],
+
+    // 2) BOŞANMA DAVASI (Aile Mahkemesi)
+    divorce: [
+      {
+        title: 'Aile Mahkemesi Vekaletnamesi',
+        description: 'Boşanma davaları için özel yetkili vekaletname (boşanma yetkisi açıkça yazılmalı)',
+        requiredDocuments: ['Boşanma Vekaletnamesi', 'Nüfus Kayıt Örneği'],
+        isOptional: false,
+      },
+      {
+        title: 'Anlaşmalı / Çekişmeli Tespiti',
+        description: 'Müvekkil ile görüşme: anlaşmalı boşanma protokolü hazırlığı veya çekişmeli dava stratejisi',
+        requiredDocuments: ['Müvekkil Görüşme Notu', 'Anlaşma Protokolü Taslağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Dava Dilekçesi (TMK m.166)',
+        description: 'Aile Mahkemesine boşanma dilekçesi — anlaşmalı (m.166/3) veya çekişmeli (m.166/1, m.161-165)',
+        requiredDocuments: ['Dava Dilekçesi', 'Nüfus Kayıt Örneği', 'Evlilik Cüzdanı Sureti', 'Harç Makbuzu'],
+        isOptional: false,
+      },
+      {
+        title: 'Tedbir Talepleri',
+        description: 'Tedbir nafakası, geçici velayet, kişisel ilişki, mal kaçırmayı önleme tedbirleri',
+        requiredDocuments: ['Tedbir Talep Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Tensip & İlk Duruşma Günü',
+        description: 'Mahkemenin tensip kararı, duruşma gününün UYAP üzerinden takibi',
+        requiredDocuments: ['Tensip Zaptı'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap Dilekçesi',
+        description: 'Davalı eşin cevap dilekçesi (çekişmeli davada)',
+        requiredDocuments: ['Cevap Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Tarafların Bizzat Dinlenmesi',
+        description: 'Anlaşmalı boşanmada tarafların hâkim huzurunda bizzat beyanı zorunlu (TMK m.166/3)',
+        requiredDocuments: ['Tarafların Beyan Tutanağı', 'İmzalı Anlaşma Protokolü'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık Dinleme',
+        description: 'Çekişmeli boşanmada kusur ispatı için tanık beyanları',
+        requiredDocuments: ['Tanık Listesi', 'Tanık Beyan Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Sosyal İnceleme / Pedagog Raporu',
+        description: 'Müşterek çocuk varsa velayet için uzman raporu (psikolog/pedagog/sosyal hizmet uzmanı)',
+        requiredDocuments: ['Sosyal İnceleme Raporu'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar (Boşanma Hükmü)',
+        description: 'Mahkemenin boşanma, velayet, nafaka, mal rejimi kararı',
+        requiredDocuments: ['Kısa Karar', 'Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'Kesinleşme Şerhi',
+        description: 'Karar kesinleştikten sonra mahkemeden kesinleşme şerhi alınması',
+        requiredDocuments: ['Kesinleşme Şerhli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'Nüfusa Tescil',
+        description: 'Boşanma kararının nüfus müdürlüğüne bildirilmesi (mahkemece resen yapılır, takibi avukatın)',
+        requiredDocuments: ['Nüfus Tescil Yazısı', 'Yeni Nüfus Kayıt Örneği'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf (Çekişmeli ise)',
+        description: 'BAM\'a istinaf başvurusu (2 hafta içinde)',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 3) MİRAS DAVASI
+    inheritance: [
+      {
+        title: 'Vekaletname (Veraset Yetkili)',
+        description: 'Veraset işlemlerini içeren özel yetkili vekaletname',
+        requiredDocuments: ['Vekaletname', 'Vekil Edenin Kimlik Sureti'],
+        isOptional: false,
+      },
+      {
+        title: 'Mirasçılık Belgesi (Veraset İlamı)',
+        description: 'Sulh Hukuk Mahkemesi veya noterden mirasçılık belgesi alınması',
+        requiredDocuments: ['Mirasçılık Belgesi', 'Nüfus Kayıt Örneği', 'Ölüm Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Tereke Tespit Davası',
+        description: 'Murisin malvarlığının tespiti için Sulh Hukuk\'ta tereke tespit talebi',
+        requiredDocuments: ['Tereke Tespit Dilekçesi', 'Tereke Defteri'],
+        isOptional: true,
+      },
+      {
+        title: 'Tapu / Banka / Araç Kayıt Araştırması',
+        description: 'Murise ait tapu, banka hesabı, araç, şirket payı vb. mal varlığı araştırması',
+        requiredDocuments: ['Tapu Kayıtları', 'Banka Bakiye Yazıları', 'Araç Tescil Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Veraset ve İntikal Vergisi Beyannamesi',
+        description: 'Vergi dairesine veraset beyannamesi sunumu (zorunlu)',
+        requiredDocuments: ['Veraset Beyannamesi', 'Vergi Tahakkuk Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Dava Dilekçesi',
+        description: 'İzale-i şüyu (ortaklığın giderilmesi) / Tenkis / Mirasta İade / Muris Muvazaası davası',
+        requiredDocuments: ['Dava Dilekçesi', 'Mirasçılık Belgesi', 'Tapu Kayıtları', 'Harç Makbuzu'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap & Ön İnceleme',
+        description: 'Davalı mirasçıların cevap dilekçesi ve ön inceleme duruşması',
+        requiredDocuments: ['Cevap Dilekçesi', 'Ön İnceleme Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Keşif',
+        description: 'Taşınmaz üzerinde mahkeme heyetiyle keşif yapılması',
+        requiredDocuments: ['Keşif Tutanağı', 'Keşif Avansı Dekontu'],
+        isOptional: true,
+      },
+      {
+        title: 'Bilirkişi (Kıymet Takdiri)',
+        description: 'Taşınmazların değerinin tespiti için bilirkişi raporu',
+        requiredDocuments: ['Bilirkişi Raporu', 'Kıymet Takdir Raporu'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar',
+        description: 'Aynen taksim, satış suretiyle paylaşma veya tenkis kararı',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'Satış Memurluğu / İcra (İzale-i Şüyu için)',
+        description: 'Aynen taksim mümkün değilse satış memurluğu üzerinden satış',
+        requiredDocuments: ['Satış İlanı', 'Satış Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Tapu Tescili / Para Paylaşımı',
+        description: 'Kararın tapuya tescili veya satış bedelinin mirasçılara paylaştırılması',
+        requiredDocuments: ['Tescil Yazısı', 'Paylaşım Tutanağı'],
+        isOptional: false,
+      },
+    ],
+
+    // 4) TAPU İPTAL VE TESCİL DAVASI
+    property: [
+      {
+        title: 'Vekaletname',
+        description: 'Tapu işlemlerini içeren özel yetkili vekaletname',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Tapu Kayıt İncelemesi',
+        description: 'Tapu sicil müdürlüğünden taşınmazın takyidat ve tedavül kayıtlarının çıkarılması',
+        requiredDocuments: ['Tapu Kayıt Sureti', 'Tapu Tedavül Kaydı', 'Çap', 'İmar Durumu'],
+        isOptional: false,
+      },
+      {
+        title: 'Hukuki Sebep Tespiti',
+        description: 'Muris muvazaası / hile / inanç sözleşmesi / kazandırıcı zamanaşımı / yolsuz tescil ayrımı',
+        requiredDocuments: ['Hukuki Mütalaa Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'İhtiyati Tedbir Talebi',
+        description: 'Tapuya 3. kişiye devri önlemek için tedbir şerhi konulması',
+        requiredDocuments: ['Tedbir Dilekçesi', 'Teminat Dekontu', 'Tapu Şerh Yazısı'],
+        isOptional: true,
+      },
+      {
+        title: 'Dava Dilekçesi',
+        description: 'Asliye Hukuk Mahkemesine tapu iptal ve tescil dilekçesi (taşınmazın bulunduğu yer)',
+        requiredDocuments: ['Dava Dilekçesi', 'Tapu Kayıtları', 'Harç Makbuzu (nispi)', 'Delil Listesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap Dilekçesi',
+        description: 'Davalının cevap dilekçesi',
+        requiredDocuments: ['Cevap Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Ön İnceleme',
+        description: 'Ön inceleme duruşması ve uyuşmazlık konularının tespiti',
+        requiredDocuments: ['Ön İnceleme Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Keşif (Zorunlu)',
+        description: 'Taşınmaz üzerinde mahkeme keşfi — fen, ziraat, harita bilirkişileriyle',
+        requiredDocuments: ['Keşif Tutanağı', 'Keşif Avansı', 'Bilirkişi Krokisi'],
+        isOptional: false,
+      },
+      {
+        title: 'Bilirkişi Raporu',
+        description: 'Fen + kıymet takdiri + (varsa) ziraat bilirkişisi raporu',
+        requiredDocuments: ['Bilirkişi Raporu', 'Kroki', 'Kıymet Takdir Raporu'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık / Komşu Beyanları',
+        description: 'Zilyetlik ve bilinmezlik konusunda tanık dinleme (özellikle muvazaa davalarında)',
+        requiredDocuments: ['Tanık Beyan Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar',
+        description: 'Tapu iptal ve davacı adına tescil veya red kararı',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'Tapuya Tescil',
+        description: 'Kesinleşen kararın tapu müdürlüğüne yazılarak tescil ettirilmesi',
+        requiredDocuments: ['Kesinleşme Şerhli Karar', 'Tapu Tescil Yazısı', 'Yeni Tapu Senedi'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf',
+        description: 'BAM nezdinde istinaf başvurusu',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 5) TAZMİNAT DAVASI (Maddi/Manevi)
+    compensation: [
+      {
+        title: 'Vekaletname',
+        description: 'Tazminat davası vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Zarar Belgelerinin Toplanması',
+        description: 'Hastane raporu, fatura, ekspertiz raporu, kaza tespit tutanağı, fotoğraflar',
+        requiredDocuments: ['Hastane/Adli Tıp Raporu', 'Faturalar', 'Ekspertiz Raporu', 'Fotoğraf/Video', 'Kaza Tespit Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'İhtarname (Temerrüt için)',
+        description: 'Karşı tarafa noter ihtarnamesi — temerrüt faizi başlangıcı için',
+        requiredDocuments: ['Noter İhtarnamesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Sigorta Şirketine Başvuru',
+        description: 'Trafik kazası vb. zorunlu sigorta kapsamındaki olaylarda sigortaya başvuru (zorunlu ön şart)',
+        requiredDocuments: ['Sigorta Başvuru Dilekçesi', 'Sigorta Yanıtı'],
+        isOptional: true,
+      },
+      {
+        title: 'Dava Dilekçesi',
+        description: 'Asliye Hukuk Mahkemesine maddi/manevi tazminat dilekçesi (belirsiz alacak veya kısmi dava)',
+        requiredDocuments: ['Dava Dilekçesi', 'Harç Makbuzu', 'Delil Listesi', 'Zarar Belgeleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap & Ön İnceleme',
+        description: 'Karşı tarafın cevabı ve ön inceleme duruşması',
+        requiredDocuments: ['Cevap Dilekçesi', 'Ön İnceleme Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Bilirkişi (Kusur & Zarar Hesabı)',
+        description: 'Trafik / aktüer / hekim / makine bilirkişisi raporları',
+        requiredDocuments: ['Kusur Raporu', 'Aktüerya Raporu', 'Bilirkişi Ücreti Dekontu'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık Dinleme',
+        description: 'Olay tanıklarının dinlenmesi',
+        requiredDocuments: ['Tanık Beyan Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Islah (Bedel Artırımı)',
+        description: 'Belirsiz alacak veya kısmi davada bilirkişi raporuna göre talep artırımı',
+        requiredDocuments: ['Islah Dilekçesi', 'Islah Harcı Makbuzu'],
+        isOptional: true,
+      },
+      {
+        title: 'Sözlü Yargılama & Karar',
+        description: 'Esas hakkında beyan ve mahkeme kararı',
+        requiredDocuments: ['Esas Hakkında Beyan', 'Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf',
+        description: 'BAM\'a istinaf başvurusu',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İlamlı İcra Takibi',
+        description: 'Kesinleşen kararla tahsilat için icra takibi',
+        requiredDocuments: ['İlam', 'İcra Takip Talebi'],
+        isOptional: true,
+      },
+    ],
+
+    // 6) SÖZLEŞME DAVASI
+    contract: [
+      {
+        title: 'Vekaletname',
+        description: 'Genel dava vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Sözleşme & Eklerinin İncelenmesi',
+        description: 'Asıl sözleşme, ek protokoller, ifa belgeleri ve yazışmaların hukuki analizi',
+        requiredDocuments: ['Sözleşme Aslı', 'Ek Protokoller', 'İfa Belgeleri', 'E-yazışmalar'],
+        isOptional: false,
+      },
+      {
+        title: 'İhtarname / Fesih Bildirimi',
+        description: 'Temerrüt veya fesih için noter ihtarnamesi',
+        requiredDocuments: ['Noter İhtarnamesi', 'Tebligat Parçası'],
+        isOptional: true,
+      },
+      {
+        title: 'Dava Dilekçesi',
+        description: 'Sözleşmenin niteliğine göre Asliye Hukuk / Asliye Ticaret / Tüketici Mahkemesi',
+        requiredDocuments: ['Dava Dilekçesi', 'Sözleşme Sureti', 'Harç Makbuzu', 'Delil Listesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap Dilekçesi',
+        description: 'Karşı tarafın cevap dilekçesi',
+        requiredDocuments: ['Cevap Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevaba Cevap & İkinci Cevap',
+        description: 'İkinci dilekçeler aşaması',
+        requiredDocuments: ['Cevaba Cevap', 'İkinci Cevap'],
+        isOptional: true,
+      },
+      {
+        title: 'Ön İnceleme',
+        description: 'Uyuşmazlık konularının tespiti, sulh teşviki',
+        requiredDocuments: ['Ön İnceleme Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Bilirkişi (Hesap & Yorum)',
+        description: 'Mali bilirkişi (alacak hesabı) ve/veya teknik bilirkişi (sözleşme yorumu)',
+        requiredDocuments: ['Bilirkişi Raporu'],
+        isOptional: true,
+      },
+      {
+        title: 'Tanık Dinleme',
+        description: 'Sözleşme görüşmeleri ve ifa süreciyle ilgili tanıklar',
+        requiredDocuments: ['Tanık Beyan Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Sözlü Yargılama & Karar',
+        description: 'Esas hakkında beyan ve hüküm',
+        requiredDocuments: ['Esas Hakkında Beyan', 'Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf / Temyiz',
+        description: 'Kanun yolu başvurusu',
+        requiredDocuments: ['İstinaf Dilekçesi', 'Temyiz Dilekçesi'],
+        isOptional: true,
+      },
+    ],
+
+    // 7) İŞ DAVASI (7036 sayılı İş Mahkemeleri Kanunu)
+    labor: [
+      {
+        title: 'Vekaletname',
+        description: 'İş davası vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'İş Belgelerinin Toplanması',
+        description: 'İş sözleşmesi, bordrolar, fesih bildirimi, SGK hizmet cetveli, çalışma süresi belgeleri',
+        requiredDocuments: ['İş Sözleşmesi', 'Bordrolar', 'Fesih Bildirimi', 'SGK Hizmet Dökümü', 'İhbarname'],
+        isOptional: false,
+      },
+      {
+        title: 'ZORUNLU ARABULUCULUK BAŞVURUSU',
+        description: '7036 s.k. m.3 — işçi-işveren uyuşmazlıklarında dava şartı arabuluculuk (e-Arabulucu üzerinden)',
+        requiredDocuments: ['Arabuluculuk Başvuru Formu', 'Görevlendirme Yazısı'],
+        isOptional: false,
+      },
+      {
+        title: 'Arabuluculuk Görüşmesi',
+        description: 'İlk oturumda 3 hafta içinde sonuçlandırma — anlaşma veya anlaşamama',
+        requiredDocuments: ['Arabuluculuk Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Anlaşamama Tutanağı (Asıl)',
+        description: 'Dava açabilmek için ASIL anlaşamama tutanağı dava dilekçesine eklenmeli (HMK m.115/2)',
+        requiredDocuments: ['Anlaşamama Son Tutanağı (Asıl Nüsha)'],
+        isOptional: false,
+      },
+      {
+        title: 'Dava Dilekçesi',
+        description: 'İş Mahkemesine dava dilekçesi — işe iade veya işçilik alacakları (kıdem, ihbar, fazla mesai, yıllık izin vb.)',
+        requiredDocuments: ['Dava Dilekçesi', 'Anlaşamama Tutanağı', 'Harç Makbuzu', 'Delil Listesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap Dilekçesi',
+        description: 'İşverenin cevap dilekçesi (2 hafta)',
+        requiredDocuments: ['Cevap Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Ön İnceleme',
+        description: 'Ön inceleme duruşması',
+        requiredDocuments: ['Ön İnceleme Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'SGK & İş Yeri Kayıtları Celbi',
+        description: 'SGK hizmet dökümü, iş yerinden işçi özlük dosyası, puantaj kayıtları celbi',
+        requiredDocuments: ['SGK Hizmet Cetveli', 'Özlük Dosyası', 'Puantaj Kayıtları'],
+        isOptional: false,
+      },
+      {
+        title: 'Tanık Dinleme',
+        description: 'Mesai arkadaşlarının fazla mesai, çalışma koşulları, fesih hakkında dinlenmesi',
+        requiredDocuments: ['Tanık Beyan Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Bilirkişi (İşçilik Alacakları Hesabı)',
+        description: 'İş hukuku bilirkişisi — kıdem, ihbar, fazla mesai, hafta tatili, ulusal bayram hesabı',
+        requiredDocuments: ['Bilirkişi Raporu', 'Bilirkişi Ücreti Dekontu'],
+        isOptional: false,
+      },
+      {
+        title: 'Bilirkişi Raporuna İtiraz / Islah',
+        description: 'Rapor lehte ise ıslah ile talep artırımı',
+        requiredDocuments: ['İtiraz Dilekçesi', 'Islah Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar',
+        description: 'İş Mahkemesi kararı',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf',
+        description: 'BAM\'a istinaf (kesinlik sınırı üstündeyse)',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İlamlı İcra Takibi',
+        description: 'Kesinleşen ilamla tahsilat',
+        requiredDocuments: ['İlam', 'İcra Takip Talebi'],
+        isOptional: true,
+      },
+    ],
+
+    // 8) TÜKETİCİ DAVASI (6502 sayılı Kanun)
+    consumer: [
+      {
+        title: 'Vekaletname',
+        description: 'Tüketici davası vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Tüketici İşlemi Belgelerinin Toplanması',
+        description: 'Fatura, garanti belgesi, sözleşme, ürün/hizmet bilgileri, fotoğraflar',
+        requiredDocuments: ['Fatura', 'Garanti Belgesi', 'Sözleşme', 'Ürün Fotoğrafı', 'Yazışmalar'],
+        isOptional: false,
+      },
+      {
+        title: 'Parasal Sınır Tespiti',
+        description: '2025 sınırlarına göre Hakem Heyeti zorunluluğu kontrolü (İl/İlçe Hakem Heyeti veya doğrudan Tüketici Mahkemesi)',
+        requiredDocuments: ['Parasal Sınır Notu'],
+        isOptional: false,
+      },
+      {
+        title: 'Tüketici Hakem Heyeti Başvurusu',
+        description: 'Parasal sınır altıysa zorunlu — il/ilçe tüketici hakem heyetine başvuru (e-Devlet üzerinden)',
+        requiredDocuments: ['Hakem Heyeti Başvuru Formu', 'Belge Ekleri'],
+        isOptional: true,
+      },
+      {
+        title: 'Hakem Heyeti Kararı',
+        description: 'Hakem heyeti kararının tebliği (genelde 6 ay içinde)',
+        requiredDocuments: ['Hakem Heyeti Kararı'],
+        isOptional: true,
+      },
+      {
+        title: 'Hakem Heyeti Kararına İtiraz',
+        description: 'Karara karşı 15 gün içinde Tüketici Mahkemesine itiraz davası',
+        requiredDocuments: ['İtiraz Dilekçesi', 'Harç Makbuzu (maktu)'],
+        isOptional: true,
+      },
+      {
+        title: 'Tüketici Mahkemesi Dava Dilekçesi',
+        description: 'Parasal sınır üstündeyse doğrudan Tüketici Mahkemesine dava (harç muaf)',
+        requiredDocuments: ['Dava Dilekçesi', 'Delil Listesi', 'Tüketici İşlem Belgeleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Cevap Dilekçesi',
+        description: 'Davalı satıcı/sağlayıcının cevabı',
+        requiredDocuments: ['Cevap Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Ön İnceleme',
+        description: 'Tüketici Mahkemesi ön inceleme duruşması',
+        requiredDocuments: ['Ön İnceleme Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Bilirkişi İncelemesi',
+        description: 'Ürün/hizmet ayıbı için teknik bilirkişi raporu',
+        requiredDocuments: ['Bilirkişi Raporu'],
+        isOptional: true,
+      },
+      {
+        title: 'Karar',
+        description: 'Tüketici Mahkemesi kararı (ayıplı malın iadesi/değişimi/bedel iadesi/onarım)',
+        requiredDocuments: ['Gerekçeli Karar'],
+        isOptional: false,
+      },
+      {
+        title: 'İstinaf',
+        description: 'BAM\'a istinaf başvurusu (kesinlik sınırı üstünde)',
+        requiredDocuments: ['İstinaf Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İlamlı İcra Takibi',
+        description: 'Kararın icrası',
+        requiredDocuments: ['İlam', 'İcra Takip Talebi'],
+        isOptional: true,
+      },
+    ],
+  },
+};
+
+/**
+ * Dava türü ve alt türüne göre uygun iş akışını döndürür.
+ * Önce alt türe özel workflow aranır, yoksa ana türün varsayılanına düşülür.
+ */
+export const getWorkflowForCase = (caseType: string, subtype?: string | null): WorkflowStep[] => {
+  if (subtype && SUBTYPE_WORKFLOWS[caseType]?.[subtype]) {
+    return SUBTYPE_WORKFLOWS[caseType][subtype];
+  }
+  return DEFAULT_WORKFLOWS[caseType] || [];
+};
+
 export const getCaseTypeLabel = (value: string): string => {
   return CASE_TYPES.find((t) => t.value === value)?.label || value;
 };
