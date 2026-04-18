@@ -364,7 +364,10 @@ export const ClientFullDetailView = ({
           {/* Blok 2 — Yapılacaklar */}
           <UpcomingDeadlines appointments={appointments} hearings={hearings} />
 
-          {/* Blok 3 — Duruşmalar + Randevular timeline */}
+          {/* Blok 3 — Aylık Ödeme Grafiği (üstte, geniş, kümülatif) */}
+          <MonthlyPaymentChart installments={installments} isDemo={isDemo} />
+
+          {/* Blok 4 — Duruşmalar + Belgeler (orta) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card className="bg-card/60 backdrop-blur-sm border-border/60">
               <CardHeader className="pb-3">
@@ -400,16 +403,6 @@ export const ClientFullDetailView = ({
               </CardContent>
             </Card>
 
-            <ClientActivityTimeline
-              appointments={appointments}
-              installments={installments}
-              steps={caseFileSteps}
-              isDemo={isDemo}
-            />
-          </div>
-
-          {/* Blok 4 — Belgeler özeti + Grafik */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card className="bg-card/60 backdrop-blur-sm border-border/60">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -440,8 +433,15 @@ export const ClientFullDetailView = ({
                 )}
               </CardContent>
             </Card>
-            <MonthlyPaymentChart installments={installments} isDemo={isDemo} />
           </div>
+
+          {/* Blok 5 — Son Aktiviteler (en altta) */}
+          <ClientActivityTimeline
+            appointments={appointments}
+            installments={installments}
+            steps={caseFileSteps}
+            isDemo={isDemo}
+          />
         </TabsContent>
 
         {/* DAVALAR & AŞAMA */}
