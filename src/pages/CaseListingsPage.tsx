@@ -341,14 +341,12 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
                 <SelectContent>
                   <SelectItem value="newest">En Yeni</SelectItem>
                   <SelectItem value="oldest">En Eski</SelectItem>
-                  <SelectItem value="budget_high">Bütçe (Yüksek)</SelectItem>
-                  <SelectItem value="budget_low">Bütçe (Düşük)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            {/* Sınıflandırma satırı: Uzmanlık · Bütçe · Aciliyet */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            {/* Sınıflandırma satırı: Uzmanlık · Aciliyet */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
                 <SelectTrigger className="h-9 bg-background/60">
                   <Scale className="w-3.5 h-3.5 mr-1.5 text-muted-foreground" />
@@ -359,19 +357,6 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
                   {specializations.map((spec) => (
                     <SelectItem key={spec} value={spec}>{spec}</SelectItem>
                   ))}
-                </SelectContent>
-              </Select>
-
-              <Select value={budgetTier} onValueChange={(v) => setBudgetTier(v as BudgetTier)}>
-                <SelectTrigger className="h-9 bg-background/60">
-                  <Briefcase className="w-3.5 h-3.5 mr-1.5 text-muted-foreground" />
-                  <SelectValue placeholder="Bütçe Aralığı" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tüm Bütçeler</SelectItem>
-                  <SelectItem value="low">Düşük (&lt; 25.000 ₺)</SelectItem>
-                  <SelectItem value="mid">Orta (25.000 – 75.000 ₺)</SelectItem>
-                  <SelectItem value="high">Yüksek (≥ 75.000 ₺)</SelectItem>
                 </SelectContent>
               </Select>
 
