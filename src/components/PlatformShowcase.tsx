@@ -492,8 +492,8 @@ const LawyerWorkflowPreview = () => {
         </div>
 
         {/* Alt Alan */}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20">
             <Filter className="w-3 h-3" /> Alt Alan
           </span>
           <div className="flex flex-wrap gap-1">
