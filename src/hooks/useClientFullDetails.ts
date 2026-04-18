@@ -64,6 +64,9 @@ export interface CaseFileRow {
   status: string;
   progress_percentage: number | null;
   file_number: string | null;
+  general_notes: string | null;
+  lawyer_role: string | null;
+  description: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -226,7 +229,7 @@ export function useClientFullDetails(
         supabase
           .from("lawyer_case_files")
           .select(
-            "id,title,case_type,case_subtype,status,progress_percentage,file_number,created_at,updated_at",
+            "id,title,case_type,case_subtype,status,progress_percentage,file_number,general_notes,lawyer_role,description,created_at,updated_at",
           )
           .eq("lawyer_id", lawyerId)
           .eq("client_id", clientId)
