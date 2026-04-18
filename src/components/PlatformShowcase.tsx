@@ -1499,9 +1499,10 @@ const PlatformShowcase = () => {
             </motion.div>
           </div>
 
-          {/* Right: Live Activity & Notifications — hidden on mobile */}
+          {/* Right: Live Activity & Notifications — hidden on mobile, role-aware */}
           <div className="hidden sm:block lg:col-span-3 space-y-4">
             <motion.div
+              key={`notif-${activeTab}`}
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
@@ -1509,38 +1510,62 @@ const PlatformShowcase = () => {
             >
               <div className="flex items-center gap-2 mb-3">
                 <Bell className="w-4 h-4 text-primary" />
-                <p className="text-xs font-medium text-foreground">Canlı Bildirimler</p>
+                <p className="text-xs font-medium text-foreground">
+                  {activeTab === "lawyer" ? "Avukat Paneli — Canlı" : "Müvekkil Paneli — Canlı"}
+                </p>
                 <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-auto" />
               </div>
               <div className="space-y-2">
-                <MockNotification icon={CheckCircle2} text="Depozito ödemesi onaylandı" time="2 dk önce" color="bg-emerald-600" />
-                <MockNotification icon={Video} text="Görüntülü görüşme başladı" time="5 dk önce" color="bg-primary" />
-                <MockNotification icon={FileText} text="Yeni dilekçe yüklendi" time="12 dk önce" color="bg-blue-600" />
-                <MockNotification icon={Gavel} text="Dava ilanınıza 3 teklif" time="1 saat önce" color="bg-amber-600" />
-                <MockNotification icon={CreditCard} text="Taksit ödemesi alındı" time="2 saat önce" color="bg-violet-600" />
+                {activeTab === "lawyer" ? (
+                  <>
+                    <MockNotification icon={Gavel} text="Yeni dava ilanı eşleşmesi" time="2 dk önce" color="bg-amber-600" />
+                    <MockNotification icon={CreditCard} text="Müvekkil depozitosu onaylandı" time="8 dk önce" color="bg-emerald-600" />
+                    <MockNotification icon={FileText} text="UYAP belgesi doğrulandı" time="22 dk önce" color="bg-blue-600" />
+                    <MockNotification icon={Video} text="Online görüşme talebi geldi" time="1 saat önce" color="bg-primary" />
+                    <MockNotification icon={Wallet} text="Aylık komisyon ödemesi yatırıldı" time="3 saat önce" color="bg-violet-600" />
+                  </>
+                ) : (
+                  <>
+                    <MockNotification icon={CheckCircle2} text="Avukatınız randevuyu onayladı" time="3 dk önce" color="bg-emerald-600" />
+                    <MockNotification icon={Video} text="Görüntülü görüşme başlıyor" time="9 dk önce" color="bg-primary" />
+                    <MockNotification icon={MessageSquare} text="Avukatınızdan yeni mesaj" time="18 dk önce" color="bg-blue-600" />
+                    <MockNotification icon={Receipt} text="Taksit ödemeniz alındı" time="1 saat önce" color="bg-violet-600" />
+                    <MockNotification icon={ShieldCheck} text="Escrow koruması aktif" time="2 saat önce" color="bg-amber-600" />
+                  </>
+                )}
               </div>
             </motion.div>
 
-            {/* Trust indicators */}
+            {/* Trust indicators — role-aware */}
             <motion.div
+              key={`trust-${activeTab}`}
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.5 }}
               className="bg-card/40  border border-border/20 rounded-2xl p-4 space-y-3"
             >
-              <p className="text-xs font-medium text-foreground mb-2">Neden Avukatımdan?</p>
-              {[
-                { icon: ShieldCheck, text: "Baro Sicil Doğrulaması", color: "text-emerald-400" },
-                { icon: Lock, text: "End-to-End Şifreleme", color: "text-blue-400" },
-                { icon: Scale, text: "AAÜT+ Uyumlu Fiyatlandırma", color: "text-amber-400" },
-                { icon: Eye, text: "7/24 Kesintisiz Erişim", color: "text-violet-400" },
-              ].map((item, i) => (
+              <p className="text-xs font-medium text-foreground mb-2">
+                {activeTab === "lawyer" ? "Avukatlar Neden Tercih Ediyor?" : "Müvekkiller Neden Güveniyor?"}
+              </p>
+              {(activeTab === "lawyer"
+                ? [
+                    { icon: Briefcase, text: "Hazır Müvekkil Akışı", color: "text-emerald-400" },
+                    { icon: Wallet, text: "Otomatik Tahsilat & Faturalandırma", color: "text-blue-400" },
+                    { icon: ListChecks, text: "37+ Hazır Dava Checklist'i", color: "text-amber-400" },
+                    { icon: BarChart3, text: "Gelir & Performans Analitiği", color: "text-violet-400" },
+                  ]
+                : [
+                    { icon: ShieldCheck, text: "Baro Sicil Doğrulaması", color: "text-emerald-400" },
+                    { icon: Lock, text: "Escrow Korumalı Ödeme", color: "text-blue-400" },
+                    { icon: Scale, text: "AAÜT+ Uyumlu Şeffaf Fiyat", color: "text-amber-400" },
+                    { icon: Eye, text: "7/24 Dava Takibi & Bildirim", color: "text-violet-400" },
+                  ]
+              ).map((item, i) => (
                 <motion.div
-                  key={i}
+                  key={`${activeTab}-${i}`}
                   initial={{ opacity: 0, x: 20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.6 + i * 0.1 }}
-                  viewport={{ once: true }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.15 + i * 0.08 }}
                   className="flex items-center gap-2.5"
                 >
                   <item.icon className={`w-4 h-4 ${item.color}`} />
@@ -1549,8 +1574,9 @@ const PlatformShowcase = () => {
               ))}
             </motion.div>
 
-            {/* CTA */}
+            {/* CTA — role-aware */}
             <motion.div
+              key={`cta-${activeTab}`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.7 }}
@@ -1561,7 +1587,7 @@ const PlatformShowcase = () => {
                 size="lg"
               >
                 <Sparkles className="w-4 h-4 mr-2" />
-                Hemen Başlayın
+                {activeTab === "lawyer" ? "Avukat Olarak Katıl" : "Avukat Bul & Randevu Al"}
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
             </motion.div>
