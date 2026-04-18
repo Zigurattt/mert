@@ -1,108 +1,68 @@
 
 
-## Müvekkil 360° Detay Paneli — Davalarım'dan Açılan Tam Ekran Görünüm
+User wants:
+1. Make "Aylık Ödeme Dağılımı" (Monthly Payment Distribution) chart more functional and visually better
+2. Clarification on payment flow: when client pays installment, does full cash go directly to lawyer?
 
-Avukat "Davalarım" sayfasında bir müvekkile tıkladığında **tam sayfa kaplayan, tüm bilgileri gösteren detay paneli** açılacak. Tüm veriler gerçek DB'den çekilecek, demo modundan çıkınca canlı çalışacak.
+Let me check the current chart implementation in ClientFullDetailView.tsx.
 
----
+The escrow model from memory: Payment held until resolution, auto-releases in 48h if no dispute. So NO — money doesn't go directly to lawyer when client pays. It goes to escrow first.
 
-### A) Giriş Noktası — `LawyerMyCases.tsx`
+I need to:
+1. Explain the escrow flow clearly
+2. Improve the monthly payment chart
 
-- Üst segmented control: **[Randevulara Göre] [Müvekkillere Göre]**
-- "Müvekkillere Göre" seçilince appointments → `client_id` ile grupla
-- Her müvekkil için özet kart: ad, aktif dava türü, aşama, ödeme durumu
-- Sıralama: Aciliyet · Son Güncelleme · Toplam Ödeme
-- Karta tıkla → `selectedClientId` state → tam sayfa `ClientFullDetailView` aç
+## Plan — Aylık Ödeme Grafiği İyileştirme + Ödeme Akışı Açıklaması
 
----
+### A) Ödeme Akışı Netleştirmesi (UI'a Eklenecek)
 
-### B) Yeni Bileşen — `ClientFullDetailView.tsx` (Tam Sayfa)
+**Mevcut sistem (escrow modeli):**
+- Müvekkil taksiti öder → Para **Avukatımdan havuzuna** girer (escrow)
+- Bağlı dava aşaması (case_file_step) tamamlanır → Taksit `payable` olur
+- Avukat dava aşamasını "tamamlandı" işaretler + 48 saat itiraz süresi geçer
+- Para avukatın IBAN'ına aktarılır (`transferred_to_lawyer`)
 
-Mevcut `ClientDetailPanel` yerine sıfırdan yazılan, scroll'lu, sekmeli tam sayfa görünüm.
+**Yani:** Taksit ödemesi = anında nakit avukata DEĞİL. Aşama bazlı serbest bırakma var. Bu güven mekanizmasının özü.
 
-**1. Üst Header Bandı (sticky)**
-- Geri butonu · Avatar · Ad Soyad · Telefon · E-posta
-- Hızlı aksiyon butonları: [Mesaj At] [Randevu Ver] [Video Görüşme] [Not Ekle]
-- Sağda: aciliyet rozeti + son güncelleme
+→ Ödemeler sekmesine **"Para Akışı" bilgi kutusu** ekleyeceğim:
+```
+💰 Bu Taksit Nasıl Akar?
+1. Müvekkil öder → Avukatımdan Güvenli Havuzu (escrow)
+2. İlgili dava aşaması tamamlanır → Taksit "Aktarılabilir" olur  
+3. 48 saat itiraz süresi geçer → IBAN'ınıza aktarılır
+```
+Her taksit satırında mevcut durumu gösteren mini akış göstergesi (Havuzda → Onay Bekliyor → Aktarıldı).
 
-**2. KPI Şeridi (4 kart)**
-- Aktif Dava Sayısı
-- Toplam Ödenen Tutar
-- Bekleyen Ödeme
-- Sonraki Görüşme (tarih + countdown)
+### B) Aylık Ödeme Dağılımı Grafiği — Yeniden Tasarım
 
-**3. Sekmeler**
+**Mevcut:** Basit BarChart, tek metrik, az bilgi.
 
-**Sekme 1 — Genel Bakış**
-- Müvekkilin başvuru özeti (`appointments.consultation_type`, `case_subject`)
-- Son 5 aktivite timeline'ı (`case_timeline` + appointments updates)
-- Recharts: Aylık ödeme bar chart
+**Yeni — `MonthlyPaymentChart.tsx`:**
+- **Stacked Bar + Line ComposedChart** (recharts):
+  - Yeşil bar: Tahsil edilen (paid)
+  - Amber bar: Beklenen (pending/payable, vadesi o ayda)
+  - Mavi line: Kümülatif ödenen (cumulative)
+- **Üst KPI mini şerit (3 küçük metrik):**
+  - Bu ay tahsil: X ₺
+  - Bu ay beklenen: Y ₺
+  - Ortalama aylık: Z ₺
+- **İnteraktif tooltip** — ay üstüne gelince: ödenen taksit sayısı + tutar + bekleyen + net avukat payı (escrow'dan çözülen)
+- **Alt legend** — renk kodları + "Aktarılan vs Havuzda" toggle
+- **Boş ay** placeholder yerine son 6 ay sürekli timeline (eksik aylar 0 değerle)
+- **Responsive** — mobilde compact mode (sadece bar, line gizli)
 
-**Sekme 2 — Davalar & Aşama**
-- Her appointment için **CaseStageCard**:
-  - Workflow stage progress bar (Aşama X/6)
-  - Mevcut aşama açıklaması + sonraki aksiyon
-  - Deadline countdown (`lawyer_response_deadline`, `document_upload_deadline`)
-  - Dava türü chip (Hukuki Danışmanlık / Boşanma / Ceza vb.)
-  - Randevu tarihi + saat + "Yeniden Planla" butonu
-- `lawyer_case_files` varsa → Pizza tracker (`case_file_steps` her step için tick)
+Veri kaynağı: mevcut `installments` (paid_at, due_date, grand_total, status) — yeni sorgu yok.
 
-**Sekme 3 — Ödemeler & Taksitler**
-- **Ödeme Plan Widget** (`lawyer_payment_plans` + `installment_payments`):
-  - Görsel ilerleme: ▓▓▓▓░░░░ 4/8 taksit
-  - Her taksit satırı: Tutar · Vade · Yöntem (EFT/Kredi Kartı) · Durum (Ödendi/Bekliyor/Gecikmiş) · Ödeme tarihi
-  - "EFT dekontunu görüntüle" linki (`bank_transfer_receipts`)
-- Recharts pie: Ödenen vs Kalan
-- Toplam: Ödenen · Kalan · Sonraki vade
+### C) Dosya Değişiklikleri
 
-**Sekme 4 — Mesajlar**
-- `SecureMessaging` mevcut bileşen embed (en son confirmed+paid appointment için)
-- Mesaj kilidi yoksa bilgilendirme
+| Dosya | İşlem |
+|---|---|
+| `src/components/lawyer-clients/MonthlyPaymentChart.tsx` | **Yeni** — gelişmiş ComposedChart |
+| `src/components/lawyer-clients/PaymentFlowInfo.tsx` | **Yeni** — escrow akış bilgi kartı + per-installment durum göstergesi |
+| `src/components/lawyer-clients/ClientFullDetailView.tsx` | Mevcut basit BarChart yerine yeni 2 bileşeni embed et |
 
-**Sekme 5 — Belgeler**
-- `shared_documents` listesi (yüklenen UYAP belgeleri vb.)
-- `lawyer_pending_documents` durumu
-
-**Sekme 6 — Notlar**
-- `lawyer_client_notes` — özel not ekleme/düzenleme
-
----
-
-### C) Veri Çekimi (Tek Hook)
-
-Yeni `src/hooks/useClientFullDetails.ts`:
-- Tek `client_id` alır
-- Paralel sorgular: clients, appointments (workflow + payment), lawyer_payment_plans, installment_payments, lawyer_case_files, case_file_steps, shared_documents, case_timeline, lawyer_client_notes, bank_transfer_receipts
-- `useCaseRealtime` ile 5 tabloya subscription (appointments, installment_payments, case_file_steps, lawyer_case_files, messages)
-- Loading/error states + computed alanlar (kpis, urgencyScore, activeStage)
-
----
-
-### D) Demo Modu Görünürlüğü
-
-- Tüm sayfada amber `(Demo)` rozeti her veri kartında
-- Demo modundan çıkınca aynı sorgular gerçek DB'ye gidiyor — kod aynı, kaynak değişiyor
-
----
-
-### E) Dosya Değişiklikleri
-
-**Yeni:**
-- `src/components/lawyer-clients/ClientFullDetailView.tsx` — tam sayfa container
-- `src/components/lawyer-clients/CaseStageCard.tsx` — appointment workflow kartı
-- `src/components/lawyer-clients/PaymentPlanWidget.tsx` — taksit görselleştirme
-- `src/components/lawyer-clients/ClientKPIBar.tsx` — 4 KPI kart
-- `src/components/lawyer-clients/ClientActivityTimeline.tsx` — son aktiviteler
-- `src/hooks/useClientFullDetails.ts` — birleşik veri hook'u
-
-**Güncellenen:**
-- `src/pages/LawyerMyCases.tsx` — segmented control + müvekkil grupları + selectedClientId
-- `src/components/LawyerDashboard.tsx` — selectedClientId state cases-hub için
-- `src/utils/demoDataGenerator.ts` — taksit + payment plan demo verisi
-
-**Migration gerekmez** — tüm tablolar mevcut.
+**DB / migration:** Gerekmez. Mevcut alanlar yeterli.
 
 ### Tahmin
-
-Tek iterasyon · ~9 dosya · Onayla başlıyorum.
+Tek iterasyon · 3 dosya.
 
