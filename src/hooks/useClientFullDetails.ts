@@ -116,11 +116,32 @@ export interface TimelineEventRow {
   created_at: string | null;
 }
 
+export interface HearingRow {
+  id: string;
+  hearing_date: string;
+  court_name: string | null;
+  hearing_type: string | null;
+  notes: string | null;
+  appointment_id: string | null;
+  case_file_id: string | null;
+}
+
+export interface ClientSourceInfo {
+  source: "direct" | "case_listing";
+  listingId: string | null;
+  listingTitle: string | null;
+}
+
 export interface ClientFullKpis {
   activeCases: number;
   totalPaid: number;
   pendingPayment: number;
   nextAppointment: AppointmentRow | null;
+  totalAppointments: number;
+  pastAppointments: number;
+  upcomingAppointments: number;
+  firstContact: string | null;
+  lastContact: string | null;
 }
 
 export interface ClientFullData {
@@ -134,6 +155,8 @@ export interface ClientFullData {
   notes: NoteRow[];
   receipts: ReceiptRow[];
   timeline: TimelineEventRow[];
+  hearings: HearingRow[];
+  sourceInfo: ClientSourceInfo;
   kpis: ClientFullKpis;
   loading: boolean;
   error: string | null;

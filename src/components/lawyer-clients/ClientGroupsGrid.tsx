@@ -1,6 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -18,6 +17,8 @@ import {
   ChevronRight,
   Calendar,
   Users,
+  Mail,
+  Phone,
 } from "lucide-react";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -57,6 +58,20 @@ const STATUS_LABEL: Record<string, string> = {
   cancelled: "İptal",
 };
 
+const STATUS_COLOR: Record<string, string> = {
+  deposit_pending: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+  awaiting_lawyer_response: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  awaiting_payment_plan: "bg-indigo-500/15 text-indigo-400 border-indigo-500/30",
+  awaiting_payment_plan_acceptance: "bg-purple-500/15 text-purple-400 border-purple-500/30",
+  awaiting_payment_plan_revision: "bg-orange-500/15 text-orange-400 border-orange-500/30",
+  awaiting_remaining_payment: "bg-purple-500/15 text-purple-400 border-purple-500/30",
+  awaiting_documents: "bg-orange-500/15 text-orange-400 border-orange-500/30",
+  awaiting_admin_approval: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+  awaiting_document_correction: "bg-destructive/15 text-destructive border-destructive/30",
+  completed: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
+  cancelled: "bg-muted text-muted-foreground border-border",
+};
+
 const formatTRY = (n: number) =>
   Number(n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " ₺";
 
@@ -72,8 +87,8 @@ export const ClientGroupsGrid = ({
   return (
     <div className="space-y-3">
       {/* Toolbar */}
-      <div className="flex flex-col md:flex-row gap-2">
-        <div className="relative flex-1">
+      <div className="flex flex-col md:flex-row gap-2 items-start md:items-center">
+        <div className="relative flex-1 w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Müvekkil adı, e-posta veya dava aşaması ara…"
@@ -83,7 +98,7 @@ export const ClientGroupsGrid = ({
           />
         </div>
         <Select value={sort} onValueChange={(v) => onSort(v as any)}>
-          <SelectTrigger className="md:w-56">
+          <SelectTrigger className="md:w-56 w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -92,6 +107,9 @@ export const ClientGroupsGrid = ({
             <SelectItem value="value">Toplam Tutar</SelectItem>
           </SelectContent>
         </Select>
+        <Badge variant="outline" className="shrink-0">
+          {groups.length} müvekkil
+        </Badge>
       </div>
 
       {groups.length === 0 ? (
@@ -104,23 +122,27 @@ export const ClientGroupsGrid = ({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="space-y-2.5">
           {groups.map((g) => {
             const ws = g.primary?.workflow_status || "";
             const stageLabel = STATUS_LABEL[ws] || ws || "—";
+            const stageColor = STATUS_COLOR[ws] || "bg-muted text-muted-foreground border-border";
             const consult = g.primary?.consultation_type;
-            const isOnly = g.items.length === 1 && (consult === "online" || consult === "video");
+            const isOnly =
+              g.items.length === 1 && (consult === "online" || consult === "video");
             const allPaid = g.paidCount === g.items.length;
+
             return (
               <Card
                 key={g.client.id}
                 onClick={() => onOpen(g.client.id)}
-                className="cursor-pointer bg-card/60 backdrop-blur-sm border-border/60 hover:border-primary/40 transition-all group"
+                className="cursor-pointer bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/40 hover:bg-card/80 transition-all group"
               >
-                <CardContent className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Avatar className="h-11 w-11 ring-2 ring-primary/15">
+                <CardContent className="p-3 md:p-4">
+                  <div className="flex items-center gap-3 md:gap-4">
+                    {/* SOL — Avatar + identity */}
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <Avatar className="h-12 w-12 ring-2 ring-primary/15 shrink-0">
                         <AvatarImage
                           src={`https://api.dicebear.com/7.x/initials/svg?seed=${g.client.name}`}
                         />
@@ -134,79 +156,100 @@ export const ClientGroupsGrid = ({
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="font-semibold truncate flex items-center gap-1.5">
-                          {g.client.name}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="font-semibold truncate text-sm md:text-base">
+                            {g.client.name}
+                          </p>
                           {isDemo && (
-                            <span className="text-[10px] text-amber-500 font-medium">(Demo)</span>
+                            <span className="text-[10px] text-amber-500 font-medium">
+                              (Demo)
+                            </span>
                           )}
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {g.client.email}
-                        </p>
+                          {g.urgentCount > 0 && (
+                            <Badge
+                              variant="outline"
+                              className="bg-destructive/15 text-destructive border-destructive/30 h-5 text-[10px] px-1.5"
+                            >
+                              <AlertTriangle className="w-2.5 h-2.5 mr-0.5" />
+                              {g.urgentCount} acil
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3 text-[11px] text-muted-foreground mt-0.5">
+                          <span className="flex items-center gap-1 truncate max-w-[180px]">
+                            <Mail className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{g.client.email}</span>
+                          </span>
+                          {g.client.phone && (
+                            <span className="hidden sm:flex items-center gap-1">
+                              <Phone className="w-3 h-3" />
+                              {g.client.phone}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                    {g.urgentCount > 0 && (
+
+                    {/* ORTA — Aşama / dava türü chips */}
+                    <div className="hidden md:flex items-center gap-1.5 shrink-0">
+                      <Badge variant="secondary" className="text-[11px] gap-1">
+                        <Briefcase className="w-3 h-3" />
+                        {isOnly ? "Danışmanlık" : `${g.items.length} dava`}
+                      </Badge>
+                      <Badge variant="outline" className={`text-[11px] ${stageColor}`}>
+                        {stageLabel}
+                      </Badge>
                       <Badge
                         variant="outline"
-                        className="bg-destructive/15 text-destructive border-destructive/30 shrink-0"
+                        className={`text-[11px] gap-1 ${
+                          allPaid
+                            ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
+                            : "bg-amber-500/15 text-amber-500 border-amber-500/30"
+                        }`}
                       >
-                        <AlertTriangle className="w-3 h-3 mr-1" />
-                        {g.urgentCount} acil
+                        <CreditCard className="w-3 h-3" />
+                        {allPaid ? "Tam Ödendi" : `${g.paidCount}/${g.items.length}`}
                       </Badge>
-                    )}
+                    </div>
+
+                    {/* SAĞ — Tutar + tarih + chevron */}
+                    <div className="flex items-center gap-2 md:gap-4 shrink-0">
+                      <div className="text-right">
+                        <p className="text-sm md:text-base font-bold text-primary leading-tight">
+                          {formatTRY(g.totalValue)}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground flex items-center gap-1 justify-end mt-0.5">
+                          <Calendar className="w-2.5 h-2.5" />
+                          {g.lastUpdate
+                            ? format(new Date(g.lastUpdate), "d MMM", { locale: tr })
+                            : "—"}
+                        </p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                    </div>
                   </div>
 
-                  {/* Active case info */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge variant="secondary" className="text-[11px]">
-                      <Briefcase className="w-3 h-3 mr-1" />
-                      {isOnly ? "Hukuki Danışmanlık" : `${g.items.length} dava`}
+                  {/* Mobile chips (alt satır) */}
+                  <div className="md:hidden flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-border/40 flex-wrap">
+                    <Badge variant="secondary" className="text-[10px] gap-1 h-5">
+                      <Briefcase className="w-2.5 h-2.5" />
+                      {isOnly ? "Danışmanlık" : `${g.items.length} dava`}
                     </Badge>
-                    <Badge variant="outline" className="text-[11px]">
+                    <Badge variant="outline" className={`text-[10px] h-5 ${stageColor}`}>
                       {stageLabel}
                     </Badge>
-                    {allPaid ? (
-                      <Badge
-                        variant="outline"
-                        className="bg-emerald-500/15 text-emerald-500 border-emerald-500/30 text-[11px]"
-                      >
-                        <CreditCard className="w-3 h-3 mr-1" />
-                        Tam Ödendi
-                      </Badge>
-                    ) : (
-                      <Badge
-                        variant="outline"
-                        className="bg-amber-500/15 text-amber-500 border-amber-500/30 text-[11px]"
-                      >
-                        <CreditCard className="w-3 h-3 mr-1" />
-                        {g.paidCount}/{g.items.length} ödendi
-                      </Badge>
-                    )}
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] h-5 gap-1 ${
+                        allPaid
+                          ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
+                          : "bg-amber-500/15 text-amber-500 border-amber-500/30"
+                      }`}
+                    >
+                      <CreditCard className="w-2.5 h-2.5" />
+                      {allPaid ? "Ödendi" : `${g.paidCount}/${g.items.length}`}
+                    </Badge>
                   </div>
-
-                  {/* Footer */}
-                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
-                    <span className="text-muted-foreground flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
-                      {g.lastUpdate
-                        ? format(new Date(g.lastUpdate), "d MMM yyyy", { locale: tr })
-                        : "—"}
-                    </span>
-                    <span className="font-semibold text-primary">{formatTRY(g.totalValue)}</span>
-                  </div>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full justify-between mt-1 group-hover:bg-primary/10"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpen(g.client.id);
-                    }}
-                  >
-                    Detaylı Görüntüle
-                    <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                  </Button>
                 </CardContent>
               </Card>
             );
