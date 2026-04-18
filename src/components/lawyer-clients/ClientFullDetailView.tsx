@@ -58,7 +58,8 @@ import { DemoAppointmentCreatorModal } from "./DemoAppointmentCreatorModal";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
-import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight } from "lucide-react";
+import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight, Scale } from "lucide-react";
+import { getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
 
 interface Props {
   clientId: string;
@@ -281,6 +282,32 @@ export const ClientFullDetailView = ({
                   </span>
                 )}
               </div>
+              {/* Dava türü & alt türü rozetleri (DB'den) */}
+              {caseFiles.length > 0 && (
+                <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                  {caseFiles.slice(0, 3).map((cf: any) => (
+                    <Badge
+                      key={cf.id}
+                      variant="secondary"
+                      className="gap-1 text-[10px] py-0.5 px-2 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
+                      title={cf.title}
+                    >
+                      <Scale className="h-2.5 w-2.5" />
+                      {getCaseTypeLabel(cf.case_type)}
+                      {cf.case_subtype && (
+                        <span className="opacity-70">
+                          · {getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}
+                        </span>
+                      )}
+                    </Badge>
+                  ))}
+                  {caseFiles.length > 3 && (
+                    <Badge variant="outline" className="text-[10px] py-0.5 px-2">
+                      +{caseFiles.length - 3} dosya
+                    </Badge>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
