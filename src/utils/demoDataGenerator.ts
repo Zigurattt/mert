@@ -596,20 +596,30 @@ export interface DemoClient {
   name: string;
   email: string;
   phone: string;
+  case_type: string;
+  case_subtype: string;
+  case_label: string;
+  case_note: string;
 }
 
 let _demoClients: DemoClient[] | null = null;
 function getDemoClients(): DemoClient[] {
   if (_demoClients) return _demoClients;
-  _demoClients = Array.from({ length: 4 }, (_, idx) => {
-    const isMale = Math.random() > 0.5;
-    const fn = isMale ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
-    const ln = pick(LAST_NAMES);
+  // BENZERSİZ isim+soyisim — duplicate olmasın
+  const names = buildUniqueNames(4);
+  // Her müvekkile FARKLI popüler hukuk alanı ata (workflow checklist'i test edilebilsin)
+  const areas = [...POPULAR_LEGAL_AREAS].sort(() => Math.random() - 0.5).slice(0, 4);
+  _demoClients = names.map((n, idx) => {
+    const area = areas[idx];
     return {
       id: `demo-client-lmc-${idx + 1}`,
-      name: `${fn} ${ln}`,
-      email: `${fn.toLowerCase()}.${ln.toLowerCase()}@example.com`,
+      name: `${n.first} ${n.last}`,
+      email: `${n.first.toLowerCase()}.${n.last.toLowerCase()}@example.com`,
       phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
+      case_type: area.case_type,
+      case_subtype: area.case_subtype,
+      case_label: area.label,
+      case_note: area.note,
     };
   });
   return _demoClients;
