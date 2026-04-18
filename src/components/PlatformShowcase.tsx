@@ -466,6 +466,7 @@ const LawyerWorkflowPreview = () => {
         {/* Ana Hukuk Alanı */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
           <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20">
             <Scale className="w-3 h-3" /> Ana Alan
           </span>
           <div className="flex flex-wrap gap-1">
