@@ -15,10 +15,11 @@ import {
   ChevronRight
 } from "lucide-react";
 import { toast } from "sonner";
-import { useTestMode } from "@/contexts/TestModeContext";
+import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
 import { SecureMessaging } from "./SecureMessaging";
+import { DemoSecureMessaging } from "./DemoSecureMessaging";
 import { VideoCallModal } from "./VideoCallModal";
 
 interface Appointment {
@@ -56,8 +57,13 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
   const [showVideoCall, setShowVideoCall] = useState(false);
 
   useEffect(() => {
+    if (isTestMode) {
+      setAppointments(MOCK_CLIENT_APPOINTMENTS as unknown as Appointment[]);
+      setLoading(false);
+      return;
+    }
     fetchAppointments();
-  }, [clientId]);
+  }, [clientId, isTestMode]);
 
   const fetchAppointments = async () => {
     try {
@@ -154,7 +160,15 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
           )}
         </div>
 
-        <SecureMessaging appointmentId={selectedAppointment.id} />
+        {isTestMode ? (
+          <DemoSecureMessaging
+            lawyerName={selectedAppointment.lawyers?.name || "Demo Avukat"}
+            lawyerImage={selectedAppointment.lawyers?.profile_image}
+            specialization={selectedAppointment.lawyers?.specialization}
+          />
+        ) : (
+          <SecureMessaging appointmentId={selectedAppointment.id} />
+        )}
 
         {showVideoCall && selectedAppointment.lawyers && (
           <VideoCallModal
