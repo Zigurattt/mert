@@ -283,13 +283,14 @@ const LawyerWorkflowPreview = () => {
   const visibleSteps = steps.slice(0, 6);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-5 gap-3" onClick={(e) => e.stopPropagation()}>
-      {/* Sol kolon — Seçim + Kaynak (kompakt) */}
-      <div className="md:col-span-2 space-y-2.5">
-        <div>
-          <p className="text-[10px] font-medium text-muted-foreground mb-1 flex items-center gap-1">
-            <Scale className="w-3 h-3" /> Ana Hukuk Alanı
-          </p>
+    <div className="space-y-3" onClick={(e) => e.stopPropagation()}>
+      {/* ÜST — Yatay Seçim Alanı */}
+      <div className="space-y-2">
+        {/* Ana Hukuk Alanı — yatay tek satır */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0">
+            <Scale className="w-3 h-3" /> Ana Alan:
+          </span>
           <div className="flex flex-wrap gap-1">
             {CASE_TYPES.map((t) => {
               const active = caseType === t.value;
@@ -300,7 +301,7 @@ const LawyerWorkflowPreview = () => {
                     setCaseType(t.value);
                     setSubtype(CASE_SUBTYPES[t.value]?.[0]?.value || "");
                   }}
-                  className={`text-[9px] px-1.5 py-0.5 rounded border transition-all ${
+                  className={`text-[9px] px-2 py-0.5 rounded border transition-all ${
                     active
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-card/40 text-muted-foreground border-border/30 hover:border-primary/40"
@@ -313,10 +314,11 @@ const LawyerWorkflowPreview = () => {
           </div>
         </div>
 
-        <div>
-          <p className="text-[10px] font-medium text-muted-foreground mb-1 flex items-center gap-1">
-            <Filter className="w-3 h-3" /> Alt Alan
-          </p>
+        {/* Alt Alan — yatay tek satır */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0">
+            <Filter className="w-3 h-3" /> Alt Alan:
+          </span>
           <div className="flex flex-wrap gap-1">
             {subtypes.map((s) => {
               const active = subtype === s.value;
@@ -324,7 +326,7 @@ const LawyerWorkflowPreview = () => {
                 <button
                   key={s.value}
                   onClick={() => setSubtype(s.value)}
-                  className={`text-[9px] px-1.5 py-0.5 rounded border transition-all ${
+                  className={`text-[9px] px-2 py-0.5 rounded border transition-all ${
                     active
                       ? "bg-accent/80 text-accent-foreground border-accent"
                       : "bg-card/40 text-muted-foreground border-border/30 hover:border-accent/40"
@@ -337,14 +339,15 @@ const LawyerWorkflowPreview = () => {
           </div>
         </div>
 
+        {/* Kaynak rozeti — yatay bar */}
         <motion.div
           key={`${caseType}-source`}
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-start gap-1.5 p-1.5 rounded-md bg-emerald-500/5 border border-emerald-500/15"
+          className="flex items-center gap-1.5 p-1.5 rounded-md bg-emerald-500/5 border border-emerald-500/15"
         >
-          <BookOpen className="w-3 h-3 text-emerald-400 shrink-0 mt-0.5" />
-          <p className="text-[9px] text-muted-foreground leading-snug">
+          <BookOpen className="w-3 h-3 text-emerald-400 shrink-0" />
+          <p className="text-[9px] text-muted-foreground leading-snug truncate">
             <span className="text-emerald-400 font-semibold">Kaynak: {source?.code}</span> ·{" "}
             <span className="text-foreground">{getCaseTypeLabel(caseType)}</span> /{" "}
             <span className="text-foreground">{getCaseSubtypeLabel(caseType, subtype)}</span> için özelleştirildi.
@@ -352,15 +355,15 @@ const LawyerWorkflowPreview = () => {
         </motion.div>
       </div>
 
-      {/* Sağ kolon — Checklist (kompakt) */}
-      <div className="md:col-span-3 space-y-1.5">
-        <div className="flex items-center justify-between">
+      {/* ALT — Checklist (2 sütun grid, kompakt) */}
+      <div className="space-y-1.5 pt-1 border-t border-border/20">
+        <div className="flex items-center justify-between pt-2">
           <p className="text-[10px] font-semibold text-foreground flex items-center gap-1">
             <ListChecks className="w-3 h-3 text-primary" />
-            İş Akışı ({steps.length} adım)
+            Otomatik İş Akışı ({steps.length} adım)
           </p>
           {steps.length > visibleSteps.length && (
-            <span className="text-[9px] text-muted-foreground">+{steps.length - visibleSteps.length}</span>
+            <span className="text-[9px] text-muted-foreground">+{steps.length - visibleSteps.length} adım daha</span>
           )}
         </div>
 
@@ -371,7 +374,7 @@ const LawyerWorkflowPreview = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="space-y-1"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-1"
           >
             {visibleSteps.map((step, i) => (
               <motion.div
