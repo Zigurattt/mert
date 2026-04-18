@@ -2043,11 +2043,13 @@ export type Database = {
           bar_doc_name: string | null
           bar_doc_path: string | null
           bar_doc_status: string
+          bar_doc_uploaded_at: string | null
           bar_rejection_reason: string | null
           created_at: string
           graduation_doc_name: string | null
           graduation_doc_path: string | null
           graduation_doc_status: string
+          graduation_doc_uploaded_at: string | null
           graduation_rejection_reason: string | null
           id: string
           lawyer_id: string
@@ -2070,11 +2072,13 @@ export type Database = {
           bar_doc_name?: string | null
           bar_doc_path?: string | null
           bar_doc_status?: string
+          bar_doc_uploaded_at?: string | null
           bar_rejection_reason?: string | null
           created_at?: string
           graduation_doc_name?: string | null
           graduation_doc_path?: string | null
           graduation_doc_status?: string
+          graduation_doc_uploaded_at?: string | null
           graduation_rejection_reason?: string | null
           id?: string
           lawyer_id: string
@@ -2097,11 +2101,13 @@ export type Database = {
           bar_doc_name?: string | null
           bar_doc_path?: string | null
           bar_doc_status?: string
+          bar_doc_uploaded_at?: string | null
           bar_rejection_reason?: string | null
           created_at?: string
           graduation_doc_name?: string | null
           graduation_doc_path?: string | null
           graduation_doc_status?: string
+          graduation_doc_uploaded_at?: string | null
           graduation_rejection_reason?: string | null
           id?: string
           lawyer_id?: string
