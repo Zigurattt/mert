@@ -1,15 +1,32 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Scale, Video, FileText, CreditCard, Search, Users,
   MessageSquare, ShieldCheck, BarChart3, Gavel, Bell,
   ArrowRight, Sparkles, CheckCircle2, Clock, Lock,
   ChevronRight, ChevronDown, Star, TrendingUp, Briefcase, Eye,
   Calendar, Filter, DollarSign, Upload, Wallet, Banknote, Receipt,
-  Building2, ArrowDownUp
+  Building2, ArrowDownUp, ListChecks, BookOpen, Circle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import {
+  CASE_TYPES,
+  CASE_SUBTYPES,
+  getWorkflowForCase,
+  getCaseTypeLabel,
+  getCaseSubtypeLabel,
+} from "@/constants/caseWorkflows";
+
+// Hukuk alanı → kaynak mevzuat eşlemesi (checklist'lerin dayandığı kanunlar)
+const CASE_TYPE_LEGAL_SOURCE: Record<string, { code: string; label: string }> = {
+  civil_case: { code: "HMK", label: "Hukuk Muhakemeleri Kanunu (6100 s.k.)" },
+  execution: { code: "İİK", label: "İcra ve İflas Kanunu (2004 s.k.)" },
+  criminal: { code: "CMK", label: "Ceza Muhakemesi Kanunu (5271 s.k.)" },
+  administrative: { code: "İYUK", label: "İdari Yargılama Usulü Kanunu (2577 s.k.)" },
+  mediation: { code: "HUAK", label: "Hukuk Uyuşmazlıklarında Arabuluculuk K. (6325 s.k.)" },
+  reconciliation: { code: "CMK m.253-255", label: "Uzlaştırma Hükümleri (CMK)" },
+};
 
 const containerVariants = {
   hidden: {},
