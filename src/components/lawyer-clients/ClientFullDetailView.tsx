@@ -282,32 +282,7 @@ export const ClientFullDetailView = ({
                   </span>
                 )}
               </div>
-              {/* Dava türü & alt türü rozetleri (DB'den) */}
-              {caseFiles.length > 0 && (
-                <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                  {caseFiles.slice(0, 3).map((cf: any) => (
-                    <Badge
-                      key={cf.id}
-                      variant="secondary"
-                      className="gap-1 text-[10px] py-0.5 px-2 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
-                      title={cf.title}
-                    >
-                      <Scale className="h-2.5 w-2.5" />
-                      {getCaseTypeLabel(cf.case_type)}
-                      {cf.case_subtype && (
-                        <span className="opacity-70">
-                          · {getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}
-                        </span>
-                      )}
-                    </Badge>
-                  ))}
-                  {caseFiles.length > 3 && (
-                    <Badge variant="outline" className="text-[10px] py-0.5 px-2">
-                      +{caseFiles.length - 3} dosya
-                    </Badge>
-                  )}
-                </div>
-              )}
+              {/* (dava türü rozetleri Genel Bakış altında bilet olarak gösterilir) */}
             </div>
           </div>
 
@@ -359,8 +334,47 @@ export const ClientFullDetailView = ({
         <TabsContent value="overview" className="space-y-4 mt-4">
           {/* Blok 1 — Hızlı Bilgiler */}
           <Card className="bg-card/60 backdrop-blur-sm border-border/60">
-            <CardContent className="p-4">
-              <div className="flex flex-wrap items-center gap-2 mb-3">
+            <CardContent className="p-4 space-y-4">
+              {/* Dava biletleri (DB'den) */}
+              {caseFiles.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    <Scale className="w-3.5 h-3.5" />
+                    Aktif Dava Türleri
+                    <Badge variant="outline" className="text-[10px] ml-1">{caseFiles.length}</Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {caseFiles.map((cf: any) => (
+                      <div
+                        key={cf.id}
+                        className="group relative flex items-center gap-2.5 pl-3 pr-4 py-2 rounded-lg bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 hover:border-primary/40 hover:shadow-md transition-all"
+                        title={cf.title}
+                      >
+                        {/* Sol delik (bilet kenarı) */}
+                        <span className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-background border border-primary/20" />
+                        <Scale className="w-4 h-4 text-primary shrink-0" />
+                        <div className="flex flex-col leading-tight">
+                          <span className="text-sm font-semibold text-foreground">
+                            {getCaseTypeLabel(cf.case_type)}
+                          </span>
+                          {cf.case_subtype && (
+                            <span className="text-[11px] text-primary/80 font-medium">
+                              {getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}
+                            </span>
+                          )}
+                        </div>
+                        {cf.file_number && (
+                          <Badge variant="secondary" className="text-[10px] ml-1">
+                            {cf.file_number}
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
                 <ClientSourceBadge source={sourceInfo.source} listingTitle={sourceInfo.listingTitle} />
                 <Badge variant="outline" className="gap-1">
                   <Activity className="w-3 h-3" />
