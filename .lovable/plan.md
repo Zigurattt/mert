@@ -1,117 +1,89 @@
 
+# Müvekkil 360° → "Huzur Paneli" Yükseltmesi
 
-User wants:
-1. Müvekkillere Göre kart tasarımını "Randevulara göre" listesindeki güzel sıralı görünüme çevir
-2. Müvekkil 360° → "Genel Bakış" sekmesini avukat-dostu komut merkezi yap:
-   - Toplam randevu sayısı
-   - Her randevunun transkripti (varsa link)
-   - Yapılacaklar (next actions / hatırlatmalar)
-   - Duruşma tarihi ekle/çıkar
-   - Yeni randevu oluştur butonu (mevcut AppointmentBooking)
-   - Yüklenen belgeler özeti
-   - Müvekkil kaynağı (direct booking vs case_listing application)
-3. Aylık ödeme grafiğini daha dolgun/okunaklı yap (kümülatif alan)
+Türk avukatların gerçek dertlerine (telefon trafiği, ödeme tahsili, çakışan duruşmalar, kayıp belgeler) odaklanan, sayfa içinden çıkmadan iş bitiren bir komut merkezi.
 
-Let me check the relevant files to understand structure.
+## 1) Sayfanın En Üstüne "Hızlı Aksiyon Barı" (sticky)
 
-I need to look at:
-- LawyerMyCases.tsx — the appointments list rendering style
-- ClientFullDetailView.tsx — overview tab
-- MonthlyPaymentChart.tsx — chart improvements
-- DB: hearing_dates / case_listings.id reference on appointments
+Header altında yeni `QuickActionBar` bileşeni — 4 büyük buton:
 
-Let me check schema for hearing dates and case listing source.
+- **📱 Durum Raporu Gönder** → Aktif `case_file_steps`'ten son tamamlanan/aktif aşamayı okur, hazır şablonla WhatsApp/SMS/E-posta seçtirip tek tıkla gönderir. (E-posta = mevcut Resend, WhatsApp = `wa.me/<phone>?text=...` deep link, SMS = `sms:` deep link — Twilio gerekmez, ücretsiz çözüm.)
+- **💳 Hızlı Ödeme Linki Oluştur** → Popup: tutar + açıklama gir → mevcut `iyzico-initialize-checkout` ile link üretir → otomatik WhatsApp/SMS/Mail gönderir + panoya kopyalar.
+- **📎 UYAP Belgesi Ekle** → Drag & drop dropzone → `case-file-documents` bucket'ına yükler, ilgili dava dosyasına bağlar.
+- **🔔 Nazikçe Hatırlat** → Geciken taksit varsa görünür; yumuşak dilli ödeme hatırlatması gönderir.
 
-I'll plan based on what I know — appointments table has case_subject, and case_listings table exists. I'll need a new `client_hearings` table or use existing fields.
+## 2) Finansal Şeffaflık Kartı (Aylık Grafiğin Üstüne)
 
-Plan:
+3 satırlık kompakt tablo: **Tahsil Edilen / Geciken / Gelecek Ödeme** — her satırda renk göstergesi, tutar ve aksiyon butonu (Makbuz Kes, Nazikçe Hatırlat, Vade Görüntüle). Geciken varsa kırmızı pulse animasyonu.
 
-## Plan — Müvekkil 360° "Komut Merkezi" Üst Seviye İyileştirme
+## 3) Duruşma Çakışma Uyarısı
 
-### A) Müvekkillere Göre Kartlar — Liste Stiline Çevir
-`ClientGroupsGrid.tsx` → grid kart yerine `LawyerMyCases.tsx` "Randevulara Göre" listesindeki **yatay sıra** stiline geçir:
-- Sol: Avatar + ad + e-posta + telefon
-- Orta: Aktif dava türü chip + aşama rozeti + aciliyet
-- Sağ: Toplam tutar + son güncelleme + ChevronRight
-- Hover'da hafif vurgu, tıkla → 360° aç
-- Üstte aynı arama + sıralama (Aciliyet / Tarih / Tutar) + sayım rozeti
+`HearingDateModal` içinde tarih+saat seçildiğinde: aynı avukatın `client_hearings` tablosundaki diğer müvekkillerinin duruşmaları kontrol edilir. ±2 saat çakışma varsa kırmızı uyarı: *"Dikkat: Aynı saatte [Müvekkil X] için [Mahkeme] duruşmanız var."*
 
-### B) Genel Bakış Sekmesi — Avukat Komut Merkezi
-`ClientFullDetailView.tsx` Overview tabını sıfırdan kur. 4 yatay blok:
+## 4) "Hizmet Süresi" Sayacı
 
-**Blok 1 — Hızlı Bilgiler Şeridi**
-- Müvekkil kaynağı: "Doğrudan Randevu" / "Dava İlanı: [başlık]" (case_listings.id varsa)
-- Toplam randevu sayısı (geçmiş + gelecek ayrımı)
-- İlk temas tarihi · Son temas tarihi
-- Aktif dava türleri (chips)
+Her dava dosyası kartının başlığında: `created_at`'ten itibaren geçen gün sayısı — "Bu dava **432 gündür** devam ediyor" — müvekkile gecikmenin sistemden kaynaklandığını anlatan görsel ifade.
 
-**Blok 2 — Yapılacaklar & Hatırlatmalar (sticky uyarı kartı)**
-- Yaklaşan deadline'lar: lawyer_response, document_upload, document_correction, remaining_payment, hearing_date
-- Her satır: ikon + açıklama + countdown + "Hallet" CTA
-- Renk kodu: kırmızı (24sa) · amber (3 gün) · normal
+## 5) Vekaletname Bitiş Uyarısı
 
-**Blok 3 — Randevu & Duruşma Yönetimi**
-- "Yeni Randevu Oluştur" butonu → mevcut `AppointmentBooking` modal aç
-- "Duruşma Tarihi Ekle" butonu → küçük modal (tarih + saat + mahkeme + not)
-- Listele: önceki + gelecek randevular kompakt timeline (tarih · tip · durum · transkript varsa link)
-- Her duruşma satırında düzenle/sil
+Yeni alan: `lawyer_case_files.power_of_attorney_expires_at` (nullable date). 30 gün kala dava dosyası kartında ve "Yapılacaklar" bloğunda kırmızı uyarı.
 
-**Blok 4 — Belgeler & Transkriptler Özeti**
-- Müvekkil tarafından yüklenen belgeler sayısı + son 3'ü
-- Avukat tarafından yüklenen UYAP belgeleri sayısı + son 3'ü
-- Görüşme kayıtları + transkriptleri (meeting_recordings + meeting_transcripts varsa)
-- "Tümünü Gör" → Belgeler sekmesine yönlendir
+## 6) AI "Dosya Özetleyici" Widget (Sağ Üst)
 
-### C) Aylık Ödeme Grafiği — Görsel İyileştirme
-`MonthlyPaymentChart.tsx`:
-- ComposedChart yerine **AreaChart + Bar combo**
-- Kümülatif alan dolgun gradient (yeşil → şeffaf), daha kalın stroke
-- Bar daha geniş, yuvarlak köşeler
-- Tooltip büyütülmüş kart formatında: ay · ödenen · bekleyen · kümülatif · net avukat payı
-- Y ekseni format: 1.2K₺ / 15K₺ kısaltma
-- X ekseni: ay adı + yıl kısa
-- Boş aylar daha soluk grid çizgisi
-- Üst chip'ler: Toplam tahsil · Aylık ortalama · En yüksek ay
+Her dava dosyası açıkken sağ üstte küçük "✨ AI Özet" butonu. Tıklayınca `lovable-ai-summary` adında yeni edge function (Lovable AI Gateway, `google/gemini-3-flash-preview`) — dosya başlığı + tip + adımlar + notlar + paylaşılan belge isimlerini özetler: *"Tapu iptal davası, davacı X iddiasında, kritik tarih 22 Nisan."*
 
-### D) DB / Schema Değişiklikleri
+## 7) Hata Düzeltmesi
 
-**Yeni tablo gerekli:**
-```sql
-CREATE TABLE public.client_hearings (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  client_id uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
-  lawyer_id uuid NOT NULL REFERENCES lawyers(id) ON DELETE CASCADE,
-  appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
-  case_file_id uuid REFERENCES lawyer_case_files(id) ON DELETE SET NULL,
-  hearing_date timestamp with time zone NOT NULL,
-  court_name text,
-  hearing_type text, -- 'durusma', 'kesif', 'mutalaa'
-  notes text,
-  created_at timestamp with time zone DEFAULT now(),
-  updated_at timestamp with time zone DEFAULT now()
-);
-```
-+ RLS: avukatın sadece kendi müvekkillerinin duruşmalarını görmesi/yönetmesi.
+Mevcut `goToAvailability` çağrısında `switchTab` event dispatch ediliyor ama biz zaten Müvekkil 360 içindeyiz — randevu modali açılmıyorsa client-360'ta kalmasını sağlayacak şekilde behavior güncellenir (canlı modda da modal aç).
 
-**Mevcut alanlar kullanılacak:**
-- `appointments.case_listing_id` (kaynak tespiti için)
-- `meeting_transcripts` / `meeting_recordings` (varsa)
-- `shared_documents` (yüklenen belgeler)
+---
 
-### E) Dosya Değişiklikleri
+## Backend Değişiklikleri
 
-| Dosya | İşlem |
+**Yeni migration:**
+- `lawyer_case_files` → `power_of_attorney_expires_at TIMESTAMPTZ` kolonu eklenir
+- `lawyer_client_quick_messages` log tablosu (gönderilen WhatsApp/SMS şablonlarını izlemek için, opsiyonel)
+
+**Yeni edge function:**
+- `lovable-ai-summary` → Lovable AI ile dosya özeti üretir (LOVABLE_API_KEY zaten var)
+
+**Mevcut altyapı kullanılacak (yeni secret yok):**
+- WhatsApp: `wa.me` deep link (Twilio gerekmez)
+- SMS: `sms:` URI scheme
+- E-posta: mevcut `send-email-notification` (Resend)
+- Ödeme linki: mevcut `iyzico-initialize-checkout`
+
+---
+
+## Yeni / Düzenlenecek Dosyalar
+
+**Yeni:**
+- `src/components/lawyer-clients/QuickActionBar.tsx` — 4 hızlı aksiyon butonu
+- `src/components/lawyer-clients/QuickStatusReportModal.tsx` — WhatsApp/SMS/Mail seçici + şablon önizleme
+- `src/components/lawyer-clients/QuickPaymentLinkModal.tsx` — Tutar girip iyzico linki üretir
+- `src/components/lawyer-clients/QuickDocumentDropzone.tsx` — UYAP belge yükleme dropzone
+- `src/components/lawyer-clients/FinancialTransparencyCard.tsx` — 3 satırlık tahsil/gecikme/gelecek tablosu
+- `src/components/lawyer-clients/CaseDurationBadge.tsx` — "X gündür devam ediyor"
+- `src/components/lawyer-clients/AISummaryButton.tsx` — Dava özeti çağıran buton
+- `supabase/functions/lovable-ai-summary/index.ts` — AI özetleme edge function
+
+**Düzenlenecek:**
+- `src/components/lawyer-clients/ClientFullDetailView.tsx` — QuickActionBar ekle, FinancialTransparencyCard ekle, dosya kartlarına süre + AI özet butonu ekle
+- `src/components/lawyer-clients/HearingDateModal.tsx` — çakışma kontrolü ekle
+- `src/hooks/useClientFullDetails.ts` — `power_of_attorney_expires_at` ve diğer avukat duruşmaları çek
+- `supabase/migrations/` — yeni kolon
+
+---
+
+## Türk Avukat İçin Net Faydalar
+
+| Özellik | Çözdüğü Sorun |
 |---|---|
-| `src/components/lawyer-clients/ClientGroupsGrid.tsx` | Liste stiline refactor |
-| `src/components/lawyer-clients/ClientFullDetailView.tsx` | Overview tab yeniden yaz, hearing modal entegre |
-| `src/components/lawyer-clients/MonthlyPaymentChart.tsx` | Görsel iyileştirme (AreaChart) |
-| `src/components/lawyer-clients/HearingDateModal.tsx` | **Yeni** — duruşma ekle/düzenle |
-| `src/components/lawyer-clients/UpcomingDeadlines.tsx` | **Yeni** — yapılacaklar şeridi |
-| `src/components/lawyer-clients/ClientSourceBadge.tsx` | **Yeni** — kaynak rozeti |
-| `src/hooks/useClientFullDetails.ts` | hearings + case_listing source ekle |
-| `src/utils/demoDataGenerator.ts` | Demo hearings + transkript verisi |
-| **Migration** | `client_hearings` tablosu + RLS |
+| Tek tık WhatsApp Raporu | "Dosyam ne oldu?" sorusunu önler |
+| Hızlı Ödeme Linki | Para isteme utancını ortadan kaldırır |
+| Çakışma Uyarısı | İki ayrı mahkemede aynı saatte olma rezilliği |
+| Hizmet Süresi | "Avukat tembel" algısını "sistem yavaş" gerçeğine çevirir |
+| AI Özet | 360 sayfalık dosyaya 5 saniyede hakim olmak |
+| Vekalet Uyarısı | Yetkisi bitmiş halde duruşmaya gitme felaketi |
 
-### Tahmin
-1 migration · ~9 dosya · tek iterasyon.
-
+Onaylarsan implementasyona geçeceğim.
