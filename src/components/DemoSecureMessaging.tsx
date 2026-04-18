@@ -1,0 +1,232 @@
+import { useState, useRef, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Send, Paperclip, Lock, AlertCircle, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { format } from "date-fns";
+import { InlineAttachment } from "./InlineAttachment";
+import { FileCard, getFileFormat } from "@/components/ui/file-card-collections";
+
+interface DemoSecureMessagingProps {
+  lawyerName: string;
+  lawyerImage?: string | null;
+  specialization?: string;
+}
+
+interface DemoMessage {
+  id: string;
+  sender: "me" | "lawyer";
+  content: string;
+  created_at: string;
+  attachment?: { url: string; type: string; name: string; size: number };
+}
+
+const DEMO_MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+const formatSize = (bytes: number) => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const seedMessages = (lawyerName: string): DemoMessage[] => {
+  const now = Date.now();
+  const minutesAgo = (m: number) => new Date(now - m * 60_000).toISOString();
+  return [
+    {
+      id: "d1",
+      sender: "lawyer",
+      content: `Merhaba, ben Av. ${lawyerName}. Demo görüşmemize hoş geldiniz. Davayla ilgili belgelerinizi buradan paylaşabilirsiniz.`,
+      created_at: minutesAgo(60),
+    },
+    {
+      id: "d2",
+      sender: "me",
+      content: "Merhaba, teşekkür ederim. Sözleşme örneğini şimdi yüklüyorum.",
+      created_at: minutesAgo(45),
+    },
+    {
+      id: "d3",
+      sender: "lawyer",
+      content: "Harika. İncelemenin ardından geri dönüş yapacağım.",
+      created_at: minutesAgo(30),
+    },
+    {
+      id: "d4",
+      sender: "me",
+      content: "Teşekkürler, bekliyorum.",
+      created_at: minutesAgo(20),
+    },
+  ];
+};
+
+export const DemoSecureMessaging = ({
+  lawyerName,
+  lawyerImage,
+  specialization,
+}: DemoSecureMessagingProps) => {
+  const [messages, setMessages] = useState<DemoMessage[]>(() => seedMessages(lawyerName));
+  const [input, setInput] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages]);
+
+  const handleSend = () => {
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    const msg: DemoMessage = {
+      id: `m-${Date.now()}`,
+      sender: "me",
+      content: trimmed,
+      created_at: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev, msg]);
+    setInput("");
+
+    // Simulate auto-reply
+    setTimeout(() => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `r-${Date.now()}`,
+          sender: "lawyer",
+          content: "Demo modda otomatik yanıt: mesajınız kaydedildi.",
+          created_at: new Date().toISOString(),
+        },
+      ]);
+    }, 1200);
+  };
+
+  const handleFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > DEMO_MAX_FILE_SIZE) {
+      toast.error("Demo modda en fazla 5MB dosya yükleyebilirsiniz.");
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `f-${Date.now()}`,
+        sender: "me",
+        content: "",
+        created_at: new Date().toISOString(),
+        attachment: { url, type: file.type || "application/octet-stream", name: file.name, size: file.size },
+      },
+    ]);
+    toast.success("Dosya eklendi (demo)");
+  };
+
+  return (
+    <div className="space-y-3">
+      <Card className="border-amber-500/40 bg-amber-500/5">
+        <CardContent className="p-3 flex items-start gap-2">
+          <Sparkles className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
+          <p className="text-xs text-muted-foreground">
+            <span className="font-semibold text-amber-600">Demo Modu:</span> Bu konuşma örnek amaçlıdır,
+            sunucuya kaydedilmez. Test için en fazla <span className="font-semibold">5MB</span> dosya yükleyebilirsiniz.
+            Demo modundan çıktığınızda gerçek, uçtan uca şifreli mesajlaşma kullanılır.
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="overflow-hidden">
+        <div className="flex items-center gap-3 p-3 border-b bg-muted/30">
+          <Avatar className="h-9 w-9">
+            <AvatarImage src={lawyerImage || `https://api.dicebear.com/7.x/initials/svg?seed=${lawyerName}`} />
+            <AvatarFallback>{lawyerName.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <p className="font-semibold text-sm truncate">Av. {lawyerName}</p>
+              <Badge variant="outline" className="text-[10px] h-4 border-amber-500/50 text-amber-600">DEMO</Badge>
+            </div>
+            {specialization && <p className="text-xs text-muted-foreground truncate">{specialization}</p>}
+          </div>
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Lock className="h-3 w-3" />
+            E2E
+          </div>
+        </div>
+
+        <ScrollArea className="h-[450px] p-4" ref={scrollRef as any}>
+          <div className="space-y-3">
+            {messages.map((m) => {
+              const mine = m.sender === "me";
+              return (
+                <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[75%] rounded-2xl px-3 py-2 ${
+                    mine ? "bg-primary text-primary-foreground" : "bg-muted"
+                  }`}>
+                    {m.content && <p className="text-sm whitespace-pre-wrap break-words">{m.content}</p>}
+                    {m.attachment && (
+                      <InlineAttachment
+                        url={m.attachment.url}
+                        type={m.attachment.type}
+                        name={m.attachment.name}
+                        isOwnMessage={mine}
+                      />
+                    )}
+                    <p className={`text-[10px] mt-1 ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                      {format(new Date(m.created_at), "HH:mm")}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </ScrollArea>
+
+        <div className="border-t p-3 space-y-2 bg-background">
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+            <AlertCircle className="h-3 w-3" />
+            Demo dosya limiti: 5MB
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              className="hidden"
+              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.xls,.xlsx"
+              onChange={handleFile}
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => fileInputRef.current?.click()}
+              title="Dosya ekle (max 5MB)"
+            >
+              <Paperclip className="h-4 w-4" />
+            </Button>
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+              placeholder="Demo mesajınızı yazın..."
+              className="flex-1"
+            />
+            <Button onClick={handleSend} disabled={!input.trim()} size="icon">
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export default DemoSecureMessaging;
