@@ -73,8 +73,10 @@ interface StepDocument {
 interface CaseFileDetailProps {
   caseFileId: string;
   clientName: string;
-  onBack: () => void;
+  onBack?: () => void;
   demoCaseFile?: CaseFile | null;
+  /** When true, hides the top header/back button — used when embedded inside another panel (e.g. Müvekkil 360°). */
+  embedded?: boolean;
 }
 
 export const CaseFileDetail = ({
@@ -82,6 +84,7 @@ export const CaseFileDetail = ({
   clientName,
   onBack,
   demoCaseFile,
+  embedded = false,
 }: CaseFileDetailProps) => {
   const { isTestMode } = useTestMode();
   const isDemo = isTestMode || caseFileId.startsWith("demo-");
