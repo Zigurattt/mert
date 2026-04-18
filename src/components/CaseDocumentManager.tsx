@@ -216,7 +216,7 @@ export const CaseDocumentManager = ({ caseId }: CaseDocumentManagerProps) => {
             <Card key={doc.id} className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <FileText className="h-8 w-8 text-primary flex-shrink-0" />
+                  <FileCard formatFile={getFileFormat(doc.mime_type, doc.file_name)} size="md" />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium truncate">{doc.file_name}</p>
                     <p className="text-sm text-muted-foreground">
