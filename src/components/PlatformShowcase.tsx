@@ -1494,6 +1494,65 @@ const PlatformShowcase = () => {
                       <p className="text-[10px] text-emerald-400/70">Ödemeniz hizmet tamamlanana kadar güvende</p>
                     </div>
                   </div>
+
+                  {/* Esnek Ödeme Planı */}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1.5">
+                      <CreditCard className="w-3 h-3" /> Esnek Ödeme Planı
+                    </p>
+                    <div className="bg-card/50 rounded-xl border border-border/20 p-3 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-[10px] text-muted-foreground">Toplam Hizmet Bedeli</p>
+                          <p className="text-sm font-semibold text-foreground">₺15.000</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[10px] text-muted-foreground">3 Taksit</p>
+                          <p className="text-xs font-semibold text-primary">₺5.000 / ay</p>
+                        </div>
+                      </div>
+
+                      {/* Progress */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[10px]">
+                          <span className="text-muted-foreground">İlerleme</span>
+                          <span className="font-semibold text-emerald-400">1/3 ödendi</span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-card overflow-hidden">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: "33%" }}
+                            transition={{ duration: 1, delay: 0.4 }}
+                            className="h-full bg-gradient-to-r from-emerald-400 to-primary"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Installments */}
+                      <div className="grid grid-cols-3 gap-1.5 pt-1">
+                        {[
+                          { n: 1, status: "paid", label: "Ödendi", color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+                          { n: 2, status: "due", label: "15 May", color: "bg-sky-500/15 text-sky-400 border-sky-500/30" },
+                          { n: 3, status: "pending", label: "15 Haz", color: "bg-muted/40 text-muted-foreground border-border/40" },
+                        ].map((ins) => (
+                          <div
+                            key={ins.n}
+                            className={`rounded-lg border p-1.5 text-center ${ins.color}`}
+                          >
+                            <p className="text-[9px] opacity-80">Taksit {ins.n}</p>
+                            <p className="text-[10px] font-semibold">{ins.label}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 pt-1 border-t border-border/20">
+                        <Lock className="w-3 h-3 text-emerald-400" />
+                        <p className="text-[9px] text-muted-foreground">
+                          Kredi kartı veya EFT/Havale ile güvenli ödeme
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </motion.div>
