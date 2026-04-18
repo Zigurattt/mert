@@ -104,10 +104,10 @@ export const InlineAttachment = ({ url, type, name, isOwnMessage }: InlineAttach
   if (type === "application/pdf") {
     return (
       <>
-        <div className={`flex items-center gap-2 p-2 rounded-lg mt-2 ${
+        <div className={`flex items-center gap-3 p-2 rounded-lg mt-2 ${
           isOwnMessage ? "bg-primary-foreground/10" : "bg-background/50"
         }`}>
-          <FileText className="h-4 w-4 text-red-500" />
+          <FileCard formatFile="pdf" size="sm" />
           <span className="text-sm flex-1 truncate">{name}</span>
           <Button
             variant="ghost"
@@ -148,10 +148,10 @@ export const InlineAttachment = ({ url, type, name, isOwnMessage }: InlineAttach
 
   // Other Documents (DOCX, DOC, etc.)
   return (
-    <div className={`flex items-center gap-2 p-2 rounded-lg mt-2 ${
+    <div className={`flex items-center gap-3 p-2 rounded-lg mt-2 ${
       isOwnMessage ? "bg-primary-foreground/10" : "bg-background/50"
     }`}>
-      <FileText className="h-4 w-4 text-blue-500" />
+      <FileCard formatFile={getFileFormat(type, name)} size="sm" />
       <span className="text-sm flex-1 truncate">{name}</span>
       <Button
         variant="ghost"
