@@ -63,6 +63,81 @@ const seedMessages = (counterpartyName: string, role: "Avukat" | "Müvekkil"): D
       ];
 };
 
+const FilesDialog = ({ messages }: { messages: DemoMessage[] }) => {
+  const files = messages.filter((m) => m.attachment);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
+          <FolderOpen className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Dosyalar</span>
+          {files.length > 0 && (
+            <Badge variant="secondary" className="h-4 px-1.5 text-[10px] font-semibold">
+              {files.length}
+            </Badge>
+          )}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <FolderOpen className="h-5 w-5 text-primary" />
+            Sohbet Dosyaları
+          </DialogTitle>
+          <DialogDescription>
+            Bu konuşmada paylaşılan tüm dosyalar ({files.length} adet)
+          </DialogDescription>
+        </DialogHeader>
+        {files.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <FileX className="h-12 w-12 text-muted-foreground/40 mb-3" />
+            <p className="text-sm text-muted-foreground">Henüz dosya paylaşılmamış</p>
+            <p className="text-xs text-muted-foreground/70 mt-1">
+              Mesajlaşma sırasında eklenen dosyalar burada listelenecek
+            </p>
+          </div>
+        ) : (
+          <ScrollArea className="max-h-[60vh] pr-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {files.map((m) => {
+                const att = m.attachment!;
+                const fmt = getFileFormat(att.name, att.type);
+                return (
+                  <a
+                    key={m.id}
+                    href={att.url}
+                    download={att.name}
+                    className="group flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-card hover:border-primary/40 hover:bg-accent/30 transition-all"
+                  >
+                    <div className="flex-shrink-0">
+                      <FileCard formatFile={fmt} size="sm" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">
+                        {att.name}
+                      </p>
+                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
+                        <span>{formatSize(att.size)}</span>
+                        <span>·</span>
+                        <span>
+                          {m.sender === "me" ? "Siz" : "Karşı taraf"}
+                        </span>
+                        <span>·</span>
+                        <span>{format(new Date(m.created_at), "d MMM HH:mm", { locale: tr })}</span>
+                      </div>
+                    </div>
+                    <Download className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                  </a>
+                );
+              })}
+            </div>
+          </ScrollArea>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 export const DemoSecureMessaging = ({
   lawyerName,
   lawyerImage,
