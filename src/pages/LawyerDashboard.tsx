@@ -109,7 +109,15 @@ const LawyerDashboardInner = () => {
   // Listen for tab switch events from profile completion component
   useEffect(() => {
     const handleSwitchTab = (event: CustomEvent) => {
-      setActiveTab(event.detail);
+      // Backwards-compat: detail can be a string OR { tab: string }
+      const detail = event.detail;
+      const next =
+        typeof detail === "string"
+          ? detail
+          : detail && typeof detail === "object" && typeof detail.tab === "string"
+            ? detail.tab
+            : null;
+      if (next) setActiveTab(next);
     };
     
     window.addEventListener('switchTab', handleSwitchTab as EventListener);

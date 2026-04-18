@@ -54,6 +54,7 @@ import { PaymentFlowInfo } from "./PaymentFlowInfo";
 import { UpcomingDeadlines } from "./UpcomingDeadlines";
 import { ClientSourceBadge } from "./ClientSourceBadge";
 import { HearingDateModal } from "./HearingDateModal";
+import { DemoAppointmentCreatorModal } from "./DemoAppointmentCreatorModal";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
@@ -84,6 +85,7 @@ export const ClientFullDetailView = ({
   const [savingNote, setSavingNote] = useState(false);
   const [hearingModalOpen, setHearingModalOpen] = useState(false);
   const [editingHearing, setEditingHearing] = useState<any>(null);
+  const [demoApptOpen, setDemoApptOpen] = useState(false);
 
   const data: any =
     isDemo && demoData
@@ -115,7 +117,12 @@ export const ClientFullDetailView = ({
   };
 
   const goToAvailability = async () => {
-    // 1) Avukatın kendi profil/booking URL'sini panoya kopyala (müvekkille paylaşmak için)
+    // Demo modu: hızlı randevu oluşturma sihirbazı (Calendar → Saat → Tip → Onay)
+    if (isDemo) {
+      setDemoApptOpen(true);
+      return;
+    }
+    // Canlı: Avukatın booking link'ini panoya kopyala + müsaitlik sekmesine geç
     try {
       const bookingUrl = `${window.location.origin}/avukatlar/${lawyerId}`;
       await navigator.clipboard.writeText(bookingUrl);
@@ -123,10 +130,9 @@ export const ClientFullDetailView = ({
         description: `${client?.name || "Müvekkil"} e-posta veya WhatsApp ile bu linki gönderebilir.`,
       });
     } catch {
-      toast.info("Randevu sayfasına yönlendiriliyor");
+      toast.info("Müsaitlik sayfasına yönlendiriliyor");
     }
-    // 2) Müsaitlik sekmesine geç (avukat saatlerini ayarlasın)
-    window.dispatchEvent(new CustomEvent("switchTab", { detail: { tab: "availability" } }));
+    window.dispatchEvent(new CustomEvent("switchTab", { detail: "availability" }));
   };
 
   // Find best appointment for messaging (latest confirmed + paid)
@@ -358,7 +364,10 @@ export const ClientFullDetailView = ({
           {/* Blok 2 — Yapılacaklar */}
           <UpcomingDeadlines appointments={appointments} hearings={hearings} />
 
-          {/* Blok 3 — Duruşmalar + Randevular timeline */}
+          {/* Blok 3 — Aylık Ödeme Grafiği (üstte, geniş, kümülatif) */}
+          <MonthlyPaymentChart installments={installments} isDemo={isDemo} />
+
+          {/* Blok 4 — Duruşmalar + Belgeler (orta) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card className="bg-card/60 backdrop-blur-sm border-border/60">
               <CardHeader className="pb-3">
@@ -394,16 +403,6 @@ export const ClientFullDetailView = ({
               </CardContent>
             </Card>
 
-            <ClientActivityTimeline
-              appointments={appointments}
-              installments={installments}
-              steps={caseFileSteps}
-              isDemo={isDemo}
-            />
-          </div>
-
-          {/* Blok 4 — Belgeler özeti + Grafik */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card className="bg-card/60 backdrop-blur-sm border-border/60">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -434,8 +433,15 @@ export const ClientFullDetailView = ({
                 )}
               </CardContent>
             </Card>
-            <MonthlyPaymentChart installments={installments} isDemo={isDemo} />
           </div>
+
+          {/* Blok 5 — Son Aktiviteler (en altta) */}
+          <ClientActivityTimeline
+            appointments={appointments}
+            installments={installments}
+            steps={caseFileSteps}
+            isDemo={isDemo}
+          />
         </TabsContent>
 
         {/* DAVALAR & AŞAMA */}
@@ -673,6 +679,14 @@ export const ClientFullDetailView = ({
         lawyerId={lawyerId}
         initial={editingHearing}
         isDemo={isDemo}
+      />
+
+      {/* Demo modu için hızlı randevu sihirbazı */}
+      <DemoAppointmentCreatorModal
+        open={demoApptOpen}
+        onClose={() => setDemoApptOpen(false)}
+        clientName={client?.name || "Müvekkil"}
+        clientEmail={client?.email || ""}
       />
     </div>
   );
