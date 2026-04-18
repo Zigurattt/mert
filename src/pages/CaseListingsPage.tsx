@@ -413,13 +413,18 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
               const isExpiringSoon = expiresInDays <= 7 && expiresInDays > 0;
               const isOpen = expandedId === listing.id;
 
+              const palette = colorForSpec(listing.specialization);
+
               return (
                 <Card
                   key={listing.id}
-                  className="group border-border/60 bg-card/60 hover:border-border hover:shadow-sm transition-all duration-200 animate-fade-in flex flex-col"
+                  className={`group relative overflow-hidden border-border/60 bg-card/70 hover:border-border hover:-translate-y-0.5 hover:shadow-md ${palette.glow} transition-all duration-300 animate-fade-in flex flex-col`}
                   style={{ animationDelay: `${Math.min(idx * 40, 400)}ms` }}
                 >
-                  <CardContent className="p-4 flex-1 flex flex-col">
+                  {/* Sol renkli vurgu çubuğu */}
+                  <div className={`absolute left-0 top-0 bottom-0 w-1 ${palette.bar} opacity-90 group-hover:opacity-100 transition-opacity`} />
+
+                  <CardContent className="p-4 pl-5 flex-1 flex flex-col">
                     {/* Üst meta */}
                     <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono uppercase tracking-wider mb-2">
                       <Hash className="w-2.5 h-2.5" />
@@ -430,19 +435,19 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
                     </div>
 
                     {/* Başlık */}
-                    <h3 className="font-semibold text-sm leading-snug text-foreground line-clamp-2 mb-2">
+                    <h3 className="font-semibold text-sm leading-snug text-foreground line-clamp-2 mb-2 group-hover:text-foreground/95">
                       {listing.title}
                     </h3>
 
                     {/* Etiketler */}
                     <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                      <Badge variant="outline" className="text-[10px] h-5 px-1.5 font-normal border-border/70">
+                      <Badge variant="outline" className={`text-[10px] h-5 px-1.5 font-normal ${palette.chip}`}>
                         <Scale className="w-2.5 h-2.5 mr-1" />
                         {listing.specialization}
                       </Badge>
                       {isNew && (
-                        <Badge className="text-[10px] h-5 px-1.5 bg-emerald-500/15 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20 font-normal">
-                          Yeni
+                        <Badge className="text-[10px] h-5 px-1.5 bg-emerald-500/15 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20 font-normal animate-pulse">
+                          ● Yeni
                         </Badge>
                       )}
                       {isExpiringSoon && (
@@ -461,8 +466,8 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
                     {/* Kısa açıklama */}
                     {!isOpen && (
                       <p className="text-xs text-muted-foreground line-clamp-2 mb-3 leading-relaxed">
-                        Detayları görüntülemek için kartı genişletin. Bütçe ve içerik bilgileri yalnızca detay
-                        açıldığında görüntülenir.
+                        İlan içeriğini görmek için kartı genişletin. Ücret ve mali konular avukat–müvekkil görüşmesinde
+                        AAÜT esaslarına göre belirlenir.
                       </p>
                     )}
 
@@ -478,23 +483,12 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
                           </p>
                         </div>
 
-                        <div className="rounded-md border border-border/60 bg-background/40 p-2.5">
-                          <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5 font-medium">
-                            Müvekkilin Öngördüğü Bütçe
-                          </div>
-                          <div className="text-sm font-semibold text-foreground">
-                            {listing.budget.toLocaleString("tr-TR")} ₺
-                          </div>
-                          <div className="text-[10px] text-muted-foreground mt-0.5 leading-snug">
-                            Bağlayıcı değildir; nihai ücret AAÜT ve iş yüküne göre kararlaştırılır.
-                          </div>
-                        </div>
-
                         <div className="flex items-start gap-1.5 text-[10px] text-muted-foreground bg-muted/30 border border-border/40 rounded-md p-2 leading-relaxed">
                           <Info className="w-3 h-3 mt-0.5 flex-shrink-0" />
                           <span>
-                            Başvuru vekâlet ilişkisi kurmaz. Müvekkil kimliği, başvurunuz olumlu değerlendirildiğinde
-                            paylaşılır.
+                            Başvuru vekâlet ilişkisi kurmaz. Ücret ve mali şartlar avukat–müvekkil arasında AAÜT
+                            esaslarına uygun şekilde kararlaştırılır. Müvekkil kimliği, başvurunuz olumlu
+                            değerlendirildiğinde paylaşılır.
                           </span>
                         </div>
                       </div>
