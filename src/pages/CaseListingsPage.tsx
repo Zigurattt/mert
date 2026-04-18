@@ -426,7 +426,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
                   {/* Sağ-üst yumuşak parlaklık */}
                   <div className={`pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full ${palette.bar} opacity-[0.08] blur-2xl group-hover:opacity-[0.16] transition-opacity duration-500`} />
 
-                  <CardContent className="p-4 pl-5 flex-1 flex flex-col">
+                  <CardContent className="p-4 pl-5 relative">
                     {/* Üst meta */}
                     <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono uppercase tracking-wider mb-2">
                       <Hash className="w-2.5 h-2.5" />
@@ -497,7 +497,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
                     )}
 
                     {/* Alt meta — son tarih */}
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-3 mt-auto">
+                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-3">
                       <Calendar className="w-2.5 h-2.5" />
                       Son: {format(new Date(listing.expires_at), "d MMM yyyy", { locale: tr })}
                     </div>
