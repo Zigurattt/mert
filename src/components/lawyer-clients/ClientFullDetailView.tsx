@@ -58,8 +58,14 @@ import { DemoAppointmentCreatorModal } from "./DemoAppointmentCreatorModal";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
-import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight, Scale } from "lucide-react";
+import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight, Scale, ChevronDown } from "lucide-react";
 import { getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
+import { CaseFileDetail } from "@/components/lawyer-case-files/CaseFileDetail";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 interface Props {
   clientId: string;
