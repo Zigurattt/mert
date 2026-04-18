@@ -306,6 +306,36 @@ export function useClientFullDetails(
       setDocuments((docRes.data || []) as SharedDocRow[]);
       setReceipts((recRes.data || []) as ReceiptRow[]);
       setTimeline([]);
+
+      // Load hearings + source info in parallel
+      const [hearRes, srcRes] = await Promise.all([
+        supabase
+          .from("client_hearings" as any)
+          .select("id,hearing_date,court_name,hearing_type,notes,appointment_id,case_file_id")
+          .eq("client_id", clientId)
+          .eq("lawyer_id", lawyerId)
+          .order("hearing_date", { ascending: true }),
+        supabase
+          .from("case_applications")
+          .select("case_listing_id, status, case_listings!inner(id,title,client_id)")
+          .eq("lawyer_id", lawyerId)
+          .eq("status", "accepted")
+          .eq("case_listings.client_id", clientId)
+          .limit(1)
+          .maybeSingle(),
+      ]);
+
+      setHearings(((hearRes as any).data || []) as HearingRow[]);
+      const srcRow: any = (srcRes as any).data;
+      if (srcRow?.case_listings) {
+        setSourceInfo({
+          source: "case_listing",
+          listingId: srcRow.case_listings.id,
+          listingTitle: srcRow.case_listings.title,
+        });
+      } else {
+        setSourceInfo({ source: "direct", listingId: null, listingTitle: null });
+      }
     } catch (e: any) {
       console.error("[useClientFullDetails]", e);
       setError(e?.message || "Veriler yüklenemedi");
