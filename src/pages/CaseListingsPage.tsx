@@ -403,7 +403,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
             </CardContent>
           </Card>
         ) : (
-          <div className="columns-1 md:columns-2 xl:columns-3 gap-3 [column-fill:_balance]">
+          <div className="mx-auto grid w-full justify-center gap-3 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))] items-start">
             {filteredListings.map((listing, idx) => {
               const hasApplied = appliedCases.has(listing.id);
               const isNew = new Date(listing.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -418,7 +418,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
               return (
                 <Card
                   key={listing.id}
-                  className={`group relative overflow-hidden border-border/60 bg-card/70 hover:border-border hover:-translate-y-0.5 hover:shadow-md ${palette.glow} transition-all duration-300 animate-fade-in mb-3 break-inside-avoid`}
+                  className={`group relative overflow-hidden border-border/60 bg-card/70 hover:border-border hover:-translate-y-0.5 hover:shadow-md ${palette.glow} transition-all duration-300 animate-fade-in h-full flex flex-col`}
                   style={{ animationDelay: `${Math.min(idx * 40, 400)}ms` }}
                 >
                   {/* Sol renkli vurgu çubuğu */}
