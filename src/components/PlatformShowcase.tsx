@@ -552,43 +552,88 @@ const LawyerWorkflowPreview = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 gap-1.5"
+            transition={{ duration: 0.25 }}
+            className="relative"
           >
-            {visibleSteps.map((step, i) => (
-              <motion.div
-                key={`${caseType}-${subtype}-${i}`}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.04, duration: 0.2 }}
-                className="flex items-start gap-2 p-2 lg:p-2.5 rounded-md bg-card/40 border border-border/20"
-              >
-                <div className="w-4 h-4 lg:w-5 lg:h-5 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 mt-0.5">
-                  <span className="text-[8px] lg:text-[9px] font-bold text-primary">{i + 1}</span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <p className="text-[10px] lg:text-[11px] font-semibold text-foreground leading-tight">
-                      {step.title}
-                    </p>
-                    {step.isOptional && (
-                      <span className="text-[8px] px-1 rounded bg-amber-500/15 text-amber-400 shrink-0">opt</span>
-                    )}
-                  </div>
-                  <p className="text-[9px] lg:text-[10px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">
-                    {step.description}
-                  </p>
-                  {step.requiredDocuments?.length > 0 && (
-                    <div className="flex items-start gap-1 mt-1">
-                      <FileText className="w-2.5 h-2.5 text-primary/60 shrink-0 mt-0.5" />
-                      <span className="text-[9px] lg:text-[10px] text-muted-foreground/80 leading-snug">
-                        {step.requiredDocuments.join(" • ")}
-                      </span>
+            {/* Pathway dikey rail (animasyonlu) */}
+            <motion.span
+              aria-hidden
+              initial={{ scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+              style={{ transformOrigin: "top" }}
+              className="absolute left-[11px] lg:left-[13px] top-2 bottom-2 w-px bg-gradient-to-b from-primary/60 via-primary/30 to-primary/10"
+            />
+
+            <ol className="space-y-2">
+              {visibleSteps.map((step, i) => {
+                const isLast = i === visibleSteps.length - 1;
+                return (
+                  <motion.li
+                    key={`${caseType}-${subtype}-${i}`}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.07, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative flex items-start gap-3 pl-0"
+                  >
+                    {/* Pathway nodu */}
+                    <div className="relative z-10 shrink-0 mt-0.5">
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ delay: i * 0.07 + 0.1, type: "spring", stiffness: 240, damping: 16 }}
+                        className={`w-6 h-6 lg:w-[26px] lg:h-[26px] rounded-full flex items-center justify-center border-2 ${
+                          isLast
+                            ? "bg-emerald-500/20 border-emerald-500/60 shadow-[0_0_0_4px_hsl(var(--background))]"
+                            : "bg-primary/20 border-primary/50 shadow-[0_0_0_4px_hsl(var(--background))]"
+                        }`}
+                      >
+                        <span className={`text-[9px] lg:text-[10px] font-bold ${isLast ? "text-emerald-400" : "text-primary"}`}>
+                          {i + 1}
+                        </span>
+                      </motion.div>
+                      {/* Aktif noda halka pulse */}
+                      {!isLast && (
+                        <motion.span
+                          aria-hidden
+                          animate={{ opacity: [0.6, 0, 0.6], scale: [1, 1.6, 1] }}
+                          transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.2 }}
+                          className="absolute inset-0 rounded-full border border-primary/40"
+                        />
+                      )}
                     </div>
-                  )}
-                </div>
-              </motion.div>
-            ))}
+
+                    {/* İçerik kartı */}
+                    <div className="flex-1 min-w-0 p-2 lg:p-2.5 rounded-md bg-card/40 border border-border/20 hover:border-primary/30 transition-colors">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="text-[10px] lg:text-[11px] font-semibold text-foreground leading-tight">
+                          {step.title}
+                        </p>
+                        {step.isOptional && (
+                          <span className="text-[8px] px-1 rounded bg-amber-500/15 text-amber-400 shrink-0">opt</span>
+                        )}
+                        {isLast && (
+                          <span className="text-[8px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 shrink-0 font-semibold">
+                            Hedef
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[9px] lg:text-[10px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">
+                        {step.description}
+                      </p>
+                      {step.requiredDocuments?.length > 0 && (
+                        <div className="flex items-start gap-1 mt-1">
+                          <FileText className="w-2.5 h-2.5 text-primary/60 shrink-0 mt-0.5" />
+                          <span className="text-[9px] lg:text-[10px] text-muted-foreground/80 leading-snug">
+                            {step.requiredDocuments.join(" • ")}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </motion.li>
+                );
+              })}
+            </ol>
           </motion.div>
         </AnimatePresence>
       </div>
