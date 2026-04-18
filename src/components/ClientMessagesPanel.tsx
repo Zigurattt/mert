@@ -160,7 +160,15 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
           )}
         </div>
 
-        <SecureMessaging appointmentId={selectedAppointment.id} />
+        {isTestMode ? (
+          <DemoSecureMessaging
+            lawyerName={selectedAppointment.lawyers?.name || "Demo Avukat"}
+            lawyerImage={selectedAppointment.lawyers?.profile_image}
+            specialization={selectedAppointment.lawyers?.specialization}
+          />
+        ) : (
+          <SecureMessaging appointmentId={selectedAppointment.id} />
+        )}
 
         {showVideoCall && selectedAppointment.lawyers && (
           <VideoCallModal
