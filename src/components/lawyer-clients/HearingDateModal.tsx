@@ -18,9 +18,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Gavel, Save } from "lucide-react";
+import { Gavel, Save, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { format, parseISO } from "date-fns";
+import { tr } from "date-fns/locale";
 
 interface Hearing {
   id?: string;
@@ -63,6 +65,7 @@ export const HearingDateModal = ({
   const [type, setType] = useState("durusma");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [conflicts, setConflicts] = useState<any[]>([]);
 
   useEffect(() => {
     if (initial?.hearing_date) {
@@ -79,7 +82,34 @@ export const HearingDateModal = ({
       setType("durusma");
       setNotes("");
     }
+    setConflicts([]);
   }, [initial, open]);
+
+  // Check conflicts when date+time changes
+  useEffect(() => {
+    if (!date || !time || isDemo) {
+      setConflicts([]);
+      return;
+    }
+    const target = new Date(`${date}T${time}:00`);
+    const winStart = new Date(target.getTime() - 2 * 60 * 60 * 1000).toISOString();
+    const winEnd = new Date(target.getTime() + 2 * 60 * 60 * 1000).toISOString();
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("client_hearings" as any)
+        .select("id,hearing_date,court_name,client_id,clients(name)")
+        .eq("lawyer_id", lawyerId)
+        .gte("hearing_date", winStart)
+        .lte("hearing_date", winEnd);
+      if (cancelled) return;
+      const list = ((data as any[]) || []).filter((h) => h.id !== initial?.id);
+      setConflicts(list);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [date, time, lawyerId, initial?.id, isDemo, open]);
 
   const save = async () => {
     if (!date) {
@@ -197,6 +227,24 @@ export const HearingDateModal = ({
               onChange={(e) => setNotes(e.target.value)}
             />
           </div>
+
+          {conflicts.length > 0 && (
+            <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2.5 text-xs">
+              <div className="flex items-center gap-1.5 font-semibold text-destructive mb-1">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Çakışma uyarısı ({conflicts.length})
+              </div>
+              <ul className="space-y-0.5 text-foreground/90">
+                {conflicts.map((c: any) => (
+                  <li key={c.id}>
+                    • {format(parseISO(c.hearing_date), "d MMM HH:mm", { locale: tr })} —{" "}
+                    <strong>{c.clients?.name || "Müvekkil"}</strong>
+                    {c.court_name && ` · ${c.court_name}`}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <DialogFooter>

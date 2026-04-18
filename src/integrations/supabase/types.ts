@@ -1726,6 +1726,7 @@ export type Database = {
           id: string
           lawyer_id: string
           lawyer_role: string
+          power_of_attorney_expires_at: string | null
           progress_percentage: number | null
           status: string
           title: string
@@ -1743,6 +1744,7 @@ export type Database = {
           id?: string
           lawyer_id: string
           lawyer_role?: string
+          power_of_attorney_expires_at?: string | null
           progress_percentage?: number | null
           status?: string
           title: string
@@ -1760,6 +1762,7 @@ export type Database = {
           id?: string
           lawyer_id?: string
           lawyer_role?: string
+          power_of_attorney_expires_at?: string | null
           progress_percentage?: number | null
           status?: string
           title?: string
@@ -1831,6 +1834,64 @@ export type Database = {
           },
           {
             foreignKeyName: "lawyer_client_notes_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyer_client_quick_messages: {
+        Row: {
+          body: string
+          channel: string
+          client_id: string
+          created_at: string
+          id: string
+          lawyer_id: string
+          message_type: string
+          metadata: Json
+          subject: string | null
+        }
+        Insert: {
+          body: string
+          channel: string
+          client_id: string
+          created_at?: string
+          id?: string
+          lawyer_id: string
+          message_type: string
+          metadata?: Json
+          subject?: string | null
+        }
+        Update: {
+          body?: string
+          channel?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          lawyer_id?: string
+          message_type?: string
+          metadata?: Json
+          subject?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_client_quick_messages_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_client_quick_messages_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_client_quick_messages_lawyer_id_fkey"
             columns: ["lawyer_id"]
             isOneToOne: false
             referencedRelation: "lawyers"
