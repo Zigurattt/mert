@@ -1029,9 +1029,17 @@ const AppointmentsList = ({
         const stageInfo = WORKFLOW_STAGES[apt.workflow_status || ""];
 
         return (
-          <Card key={apt.id} className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-all">
+          <Card
+            key={apt.id}
+            className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer"
+            onClick={() => apt.client?.id && onOpenClient?.(apt.client.id)}
+            title="Müvekkil 360° → Genel Bakış'ı aç"
+          >
             <CardContent className="p-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div
+                className="flex flex-col md:flex-row md:items-center justify-between gap-4"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {/* Left: Client & Date Info */}
                 <div className="flex items-start gap-4">
                   <button
