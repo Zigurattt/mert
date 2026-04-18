@@ -54,6 +54,7 @@ import { PaymentFlowInfo } from "./PaymentFlowInfo";
 import { UpcomingDeadlines } from "./UpcomingDeadlines";
 import { ClientSourceBadge } from "./ClientSourceBadge";
 import { HearingDateModal } from "./HearingDateModal";
+import { DemoAppointmentCreatorModal } from "./DemoAppointmentCreatorModal";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
@@ -84,6 +85,7 @@ export const ClientFullDetailView = ({
   const [savingNote, setSavingNote] = useState(false);
   const [hearingModalOpen, setHearingModalOpen] = useState(false);
   const [editingHearing, setEditingHearing] = useState<any>(null);
+  const [demoApptOpen, setDemoApptOpen] = useState(false);
 
   const data: any =
     isDemo && demoData
@@ -115,7 +117,12 @@ export const ClientFullDetailView = ({
   };
 
   const goToAvailability = async () => {
-    // 1) Avukatın kendi profil/booking URL'sini panoya kopyala (müvekkille paylaşmak için)
+    // Demo modu: hızlı randevu oluşturma sihirbazı (Calendar → Saat → Tip → Onay)
+    if (isDemo) {
+      setDemoApptOpen(true);
+      return;
+    }
+    // Canlı: Avukatın booking link'ini panoya kopyala + müsaitlik sekmesine geç
     try {
       const bookingUrl = `${window.location.origin}/avukatlar/${lawyerId}`;
       await navigator.clipboard.writeText(bookingUrl);
@@ -123,10 +130,9 @@ export const ClientFullDetailView = ({
         description: `${client?.name || "Müvekkil"} e-posta veya WhatsApp ile bu linki gönderebilir.`,
       });
     } catch {
-      toast.info("Randevu sayfasına yönlendiriliyor");
+      toast.info("Müsaitlik sayfasına yönlendiriliyor");
     }
-    // 2) Müsaitlik sekmesine geç (avukat saatlerini ayarlasın)
-    window.dispatchEvent(new CustomEvent("switchTab", { detail: { tab: "availability" } }));
+    window.dispatchEvent(new CustomEvent("switchTab", { detail: "availability" }));
   };
 
   // Find best appointment for messaging (latest confirmed + paid)
