@@ -1029,7 +1029,12 @@ const AppointmentsList = ({
         const stageInfo = WORKFLOW_STAGES[apt.workflow_status || ""];
 
         return (
-          <Card key={apt.id} className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-all">
+          <Card
+            key={apt.id}
+            className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer"
+            onClick={() => apt.client?.id && onOpenClient?.(apt.client.id)}
+            title="Müvekkil 360° → Genel Bakış'ı aç"
+          >
             <CardContent className="p-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 {/* Left: Client & Date Info */}
@@ -1079,7 +1084,7 @@ const AppointmentsList = ({
                 </div>
 
                 {/* Right: Status & Actions */}
-                <div className="flex flex-col md:items-end gap-2">
+                <div className="flex flex-col md:items-end gap-2" onClick={(e) => e.stopPropagation()}>
                   {/* Status badge with stage label */}
                   <div className="flex flex-col items-end gap-1">
                     <Badge className={`${statusInfo.color} border`}>
