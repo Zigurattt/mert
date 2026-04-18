@@ -57,26 +57,40 @@ export const QuickPaymentLinkModal = ({
     try {
       if (isDemo) {
         await new Promise((r) => setTimeout(r, 600));
-        const fake = `${window.location.origin}/payment-success?demo=1&amount=${amt}`;
+        const fake = `${window.location.origin}/odeme-talebi/demo-${Date.now()}`;
         setGeneratedLink(fake);
         toast.success("Demo ödeme linki oluşturuldu");
       } else {
-        // Log intent — actual checkout init requires appointment context;
-        // for quick links we generate a hosted notification e-mail via send-email-notification.
-        const link = `${window.location.origin}/?quick_pay=1&amount=${encodeURIComponent(
-          String(amt),
-        )}&desc=${encodeURIComponent(description)}&lawyer=${lawyerId}&client=${clientId}`;
+        // Create real payment request in DB
+        const { data: pr, error: insertErr } = await supabase
+          .from("client_payment_requests")
+          .insert({
+            lawyer_id: lawyerId,
+            client_id: clientId,
+            amount: amt,
+            description,
+          })
+          .select("id")
+          .single();
+
+        if (insertErr || !pr) {
+          throw new Error(insertErr?.message || "Talep oluşturulamadı");
+        }
+
+        const link = `${window.location.origin}/odeme-talebi/${pr.id}`;
         setGeneratedLink(link);
+
+        // Log message intent
         await supabase.from("lawyer_client_quick_messages" as any).insert({
           lawyer_id: lawyerId,
           client_id: clientId,
           channel: "copy",
           message_type: "payment_link",
-          subject: "Hızlı Ödeme Linki",
+          subject: "Ödeme Talebi",
           body: link,
-          metadata: { amount: amt, description },
+          metadata: { amount: amt, description, request_id: pr.id },
         });
-        toast.success("Ödeme linki hazır");
+        toast.success("Ödeme linki hazır — müvekkilinize gönderebilirsiniz");
       }
     } catch (e: any) {
       toast.error("Link oluşturulamadı: " + (e?.message || ""));
@@ -86,7 +100,7 @@ export const QuickPaymentLinkModal = ({
   };
 
   const phoneDigits = (clientPhone || "").replace(/\D/g, "");
-  const sharedText = `Sayın ${clientName.split(" ")[0]}, ${description} için ödeme linkiniz:\n${generatedLink}\nTutar: ${amount} ₺`;
+  const sharedText = `Sayın ${clientName.split(" ")[0]}, ${description} için güvenli ödeme bağlantınız:\n${generatedLink}\nTutar: ${amount} ₺\n\nBağlantıyı açtığınızda kendi panelinizden 'Şimdi Öde' butonuna basarak ödemeyi tamamlayabilirsiniz.`;
 
   const sendVia = async (channel: "whatsapp" | "sms" | "email" | "copy") => {
     if (channel === "whatsapp") {
@@ -102,10 +116,11 @@ export const QuickPaymentLinkModal = ({
         const { error } = await supabase.functions.invoke("send-email-notification", {
           body: {
             to: clientEmail,
-            subject: `Ödeme Linki — ${description}`,
-            html: `<p>Sayın ${clientName},</p><p>${description} için ödeme linkiniz:</p>
-              <p><a href="${generatedLink}">${generatedLink}</a></p>
-              <p>Tutar: <strong>${amount} ₺</strong></p>`,
+            subject: `Ödeme Talebi — ${description}`,
+            html: `<p>Sayın ${clientName},</p>
+              <p>${description} için güvenli ödeme bağlantınız hazırlanmıştır:</p>
+              <p><a href="${generatedLink}" style="background:#3B82F6;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;">Ödemeyi Tamamla (${amount} ₺)</a></p>
+              <p style="color:#666;font-size:13px;">Bağlantıyı açtığınızda kendi panelinizden 'Şimdi Öde' butonuna basarak iyzico üzerinden güvenle ödeme yapabilirsiniz.</p>`,
           },
         });
         if (error) toast.error("E-posta gönderilemedi");
@@ -133,7 +148,7 @@ export const QuickPaymentLinkModal = ({
             <CreditCard className="w-4 h-4 text-primary" /> Hızlı Ödeme Linki
           </DialogTitle>
           <DialogDescription>
-            Müvekkille konuşurken anında ödeme bağlantısı üretin ve gönderin.
+            Müvekkil bağlantıyı açar, panelinden iyzico ile güvenle öder. Tahsilat anında bakiyeye yansır.
           </DialogDescription>
         </DialogHeader>
 
@@ -166,11 +181,14 @@ export const QuickPaymentLinkModal = ({
           <div className="space-y-3">
             <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-xs">
               <div className="flex items-center gap-1.5 text-primary font-medium mb-1">
-                <Link2 className="w-3.5 h-3.5" /> Ödeme Bağlantısı Hazır
+                <Link2 className="w-3.5 h-3.5" /> Güvenli Ödeme Bağlantısı Hazır
               </div>
               <p className="font-mono text-[11px] break-all text-foreground">{generatedLink}</p>
               <p className="text-muted-foreground mt-1">
                 {amount} ₺ · {description}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-2 italic">
+                Müvekkil bağlantıya tıkladığında giriş yapar, kendi panelinden iyzico ile öder.
               </p>
             </div>
             <div className="grid grid-cols-4 gap-2">
