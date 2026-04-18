@@ -242,14 +242,12 @@ const CaseApplicationModal = ({
     setStep(1);
     setPriceType('same');
     setProposedPrice(caseListing.budget.toString());
-    setMessage("");
     setUnderstandClientChoice(false);
     setUnderstandNegotiation(false);
     setUnderstandConsultation(false);
   };
 
   const canProceedStep1 = priceType !== undefined;
-  const canProceedStep2 = message.trim().length > 0 || priceType === 'same';
   const canSubmit = understandClientChoice && understandNegotiation && understandConsultation;
 
   const lawyerEstimate = calculateLawyerEstimatedPrice();
