@@ -369,11 +369,18 @@ export const ClientFullDetailView = ({
                             </span>
                           )}
                         </div>
-                        {cf.file_number && (
-                          <Badge variant="secondary" className="text-[10px] ml-1">
-                            {cf.file_number}
-                          </Badge>
-                        )}
+                        <div className="flex items-center gap-1 ml-1">
+                          {cf.case_subtype && (
+                            <Badge variant="secondary" className="text-[10px]">
+                              {getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}
+                            </Badge>
+                          )}
+                          {cf.file_number && (
+                            <Badge variant="outline" className="text-[10px]">
+                              {cf.file_number}
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
