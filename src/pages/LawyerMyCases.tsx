@@ -30,6 +30,7 @@ import { generateLawyerMyCasesAppointments, generateLawyerMyCasesCaseApplication
 import { useCaseRealtime } from "@/hooks/useCaseRealtime";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { ClientFullDetailView } from "@/components/lawyer-clients/ClientFullDetailView";
+import { ClientGroupsGrid } from "@/components/lawyer-clients/ClientGroupsGrid";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Users } from "lucide-react";
 
@@ -121,6 +122,8 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
   const [activeTab, setActiveTab] = useState("all");
   const [viewMode, setViewMode] = useState<"appointments" | "clients">("appointments");
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [clientSort, setClientSort] = useState<"recent" | "urgency" | "value">("recent");
+  const [clientSearch, setClientSearch] = useState("");
   
   // Modal states
   const [showActionModal, setShowActionModal] = useState(false);
@@ -689,7 +692,25 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
     </>
   );
 
-  // Group appointments by client
+  // Group appointments by client (with computed urgency + payment summary)
+  const URGENT_STATUSES = new Set([
+    "awaiting_lawyer_response",
+    "awaiting_document_correction",
+    "awaiting_documents",
+  ]);
+  const ACTIVE_STATUSES = new Set([
+    "deposit_pending",
+    "awaiting_lawyer_response",
+    "awaiting_payment_plan",
+    "awaiting_payment_plan_acceptance",
+    "awaiting_payment_plan_revision",
+    "awaiting_remaining_payment",
+    "awaiting_documents",
+    "awaiting_admin_approval",
+    "awaiting_document_correction",
+  ]);
+
+
   const clientGroups = (() => {
     const map = new Map<string, { client: any; items: Appointment[] }>();
     appointments.forEach((a) => {
@@ -698,11 +719,53 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
       if (existing) existing.items.push(a);
       else map.set(a.client.id, { client: a.client, items: [a] });
     });
-    return Array.from(map.values()).sort(
-      (a, b) =>
-        new Date(b.items[0].appointment_date).getTime() -
-        new Date(a.items[0].appointment_date).getTime(),
-    );
+    let groups = Array.from(map.values()).map((g) => {
+      const active = g.items.filter((a) => ACTIVE_STATUSES.has(a.workflow_status || ""));
+      const urgent = g.items.filter((a) => URGENT_STATUSES.has(a.workflow_status || ""));
+      const paid = g.items.filter((a) => a.payment_status === "paid");
+      const totalValue = g.items.reduce(
+        (s, a) => s + Number(a.grand_total ?? a.lawyer_net_amount ?? 0),
+        0,
+      );
+      const lastUpdate = g.items.reduce(
+        (max, a) =>
+          Math.max(max, new Date(a.appointment_date).getTime()),
+        0,
+      );
+      const primary = g.items[0];
+      return {
+        client: g.client,
+        items: g.items,
+        activeCount: active.length,
+        urgentCount: urgent.length,
+        paidCount: paid.length,
+        totalValue,
+        lastUpdate,
+        primary,
+      };
+    });
+
+    if (clientSearch.trim()) {
+      const q = clientSearch.toLowerCase();
+      groups = groups.filter(
+        (g) =>
+          g.client.name?.toLowerCase().includes(q) ||
+          g.client.email?.toLowerCase().includes(q) ||
+          g.primary?.consultation_type?.toLowerCase().includes(q) ||
+          g.items.some((a) =>
+            (a.workflow_status || "").toLowerCase().includes(q),
+          ),
+      );
+    }
+
+    if (clientSort === "urgency") {
+      groups.sort((a, b) => b.urgentCount - a.urgentCount || b.activeCount - a.activeCount);
+    } else if (clientSort === "value") {
+      groups.sort((a, b) => b.totalValue - a.totalValue);
+    } else {
+      groups.sort((a, b) => b.lastUpdate - a.lastUpdate);
+    }
+    return groups;
   })();
 
   // If a client is selected in clients view, render full detail
@@ -814,7 +877,18 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
         </Card>
       </div>
 
-      {/* Tabs */}
+      {/* Clients view OR Tabs */}
+      {viewMode === "clients" ? (
+        <ClientGroupsGrid
+          groups={clientGroups}
+          search={clientSearch}
+          onSearch={setClientSearch}
+          sort={clientSort}
+          onSort={setClientSort}
+          onOpen={(id) => setSelectedClientId(id)}
+          isDemo={isTestMode}
+        />
+      ) : (
       <Tabs data-tour="lawyer-cases-tabs" value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="all">Tümü ({appointments.length})</TabsTrigger>
@@ -891,6 +965,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
           )}
         </TabsContent>
       </Tabs>
+      )}
     </div>
   );
 
