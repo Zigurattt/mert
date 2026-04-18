@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -83,7 +83,6 @@ const CaseApplicationModal = ({
   // Form states
   const [priceType, setPriceType] = useState<'same' | 'lower' | 'higher'>('same');
   const [proposedPrice, setProposedPrice] = useState<string>(caseListing.budget.toString());
-  const [message, setMessage] = useState<string>("");
   
   // Confirmation states
   const [understandClientChoice, setUnderstandClientChoice] = useState(false);
@@ -186,7 +185,7 @@ const CaseApplicationModal = ({
       const applicationData = {
         case_listing_id: caseListing.id,
         lawyer_id: lawyerId,
-        message: message || `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Nihai ücret ön görüşme sonrasında AAÜT çerçevesinde belirlenecektir.`,
+        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Nihai ücret ön görüşme sonrasında AAÜT çerçevesinde belirlenecektir.`,
         status: 'pending'
       };
 
@@ -243,14 +242,12 @@ const CaseApplicationModal = ({
     setStep(1);
     setPriceType('same');
     setProposedPrice(caseListing.budget.toString());
-    setMessage("");
     setUnderstandClientChoice(false);
     setUnderstandNegotiation(false);
     setUnderstandConsultation(false);
   };
 
   const canProceedStep1 = priceType !== undefined;
-  const canProceedStep2 = message.trim().length > 0 || priceType === 'same';
   const canSubmit = understandClientChoice && understandNegotiation && understandConsultation;
 
   const lawyerEstimate = calculateLawyerEstimatedPrice();
@@ -271,14 +268,14 @@ const CaseApplicationModal = ({
 
         {/* Progress Steps */}
         <div className="flex items-center justify-center gap-2 py-4">
-          {[1, 2, 3].map((s) => (
+          {[1, 2].map((s) => (
             <div key={s} className="flex items-center gap-2">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
                 step >= s ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
               }`}>
                 {s}
               </div>
-              {s < 3 && <div className={`w-12 h-1 rounded ${step > s ? 'bg-primary' : 'bg-muted'}`} />}
+              {s < 2 && <div className={`w-12 h-1 rounded ${step > s ? 'bg-primary' : 'bg-muted'}`} />}
             </div>
           ))}
         </div>
@@ -550,62 +547,8 @@ const CaseApplicationModal = ({
             </div>
           )}
 
-          {/* Step 2: Professional Pre-Application Note */}
+          {/* Step 2: Confirmation */}
           {step === 2 && (
-            <div className="space-y-6 py-4">
-              <div className="space-y-4">
-                <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
-                  <div className="flex items-center gap-2 mb-2">
-                    <DollarSign className="h-5 w-5 text-primary" />
-                    <span className="font-medium">Önerilen Vekâlet Ücreti</span>
-                  </div>
-                  <p className="text-2xl font-bold text-primary">
-                    {parseInt(proposedPrice).toLocaleString('tr-TR')} TL
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Bu tutar bağlayıcı değildir; nihai ücret ön görüşme sonrasında taraflar arasında AAÜT çerçevesinde belirlenir.
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-lg bg-muted/60 border border-border">
-                  <div className="flex items-start gap-2">
-                    <Info className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                    <div className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-foreground">Reklam Yasağı Uyarısı (Av. K. m. 55 / TBB Reklam Yasağı Yön.):</strong>{" "}
-                      Aşağıdaki alana yalnızca <em>mesleki yeterlilik</em> kapsamında nesnel bilgi giriniz.
-                      Övgü, üstünlük iddiası, kazanılmış dava sayısı, müvekkil ismi, başarı oranı, garanti
-                      ifadeleri, fiyat indirimi/promosyon ve karşılaştırmalı reklam içeren beyanlar yasaktır.
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="message" className="text-base font-medium">
-                    Mesleki Ön Bilgi Notu <span className="text-muted-foreground font-normal text-sm">(opsiyonel)</span>
-                  </Label>
-                  <Textarea
-                    id="message"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder={`Örnek (nesnel ifadeler):\n• İlgili uzmanlık alanı: ${caseListing.specialization}\n• Çalışma usulü: yüz yüze / çevrimiçi görüşme\n• Ön görüşme için uygun saat dilimleri\n• Davaya ilişkin teknik soru veya talep edilecek belgeler`}
-                    className="min-h-[140px] text-sm"
-                    maxLength={600}
-                  />
-                  <div className="flex justify-between items-center">
-                    <p className="text-xs text-muted-foreground">
-                      Bu not müvekkile iletilir; pazarlama veya ikna amaçlı kullanılamaz.
-                    </p>
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {message.length}/600
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Step 3: Confirmation */}
-          {step === 3 && (
             <div className="space-y-6 py-4">
               {/* Summary */}
               <div className="p-4 bg-muted rounded-lg space-y-3">
@@ -719,10 +662,10 @@ const CaseApplicationModal = ({
             <Button variant="ghost" onClick={onClose} disabled={loading}>
               İptal
             </Button>
-            {step < 3 ? (
+            {step < 2 ? (
               <Button
                 onClick={() => setStep(step + 1)}
-                disabled={step === 1 ? !canProceedStep1 : !canProceedStep2}
+                disabled={!canProceedStep1}
               >
                 Devam
                 <ArrowRight className="h-4 w-4 ml-2" />
