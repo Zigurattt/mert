@@ -119,6 +119,8 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
   const [caseApplications, setCaseApplications] = useState<CaseApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all");
+  const [viewMode, setViewMode] = useState<"appointments" | "clients">("appointments");
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   
   // Modal states
   const [showActionModal, setShowActionModal] = useState(false);
