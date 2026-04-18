@@ -1014,6 +1014,415 @@ export const SUBTYPE_WORKFLOWS: Record<string, Record<string, WorkflowStep[]>> =
       },
     ],
   },
+
+  // ---------------------------------------------------------------------------
+  // FAZ 2 — İCRA TAKİPLERİ (execution) — İİK uyumlu
+  // ---------------------------------------------------------------------------
+  execution: {
+    // 1) GENEL HACİZ YOLU İLE TAKİP (İİK m.42 vd.) — İlamsız takip
+    general: [
+      {
+        title: 'İcra Vekaletnamesi',
+        description: 'İcra ve iflas takipleri için özel yetkili vekaletname (haciz, satış, tahsilat yetkili)',
+        requiredDocuments: ['İcra Vekaletnamesi', 'Baro Pulu'],
+        isOptional: false,
+      },
+      {
+        title: 'Alacak Belgelerinin Derlenmesi',
+        description: 'Fatura, sözleşme, dekont, e-yazışma — alacağı ispatlayan tüm belgeler',
+        requiredDocuments: ['Fatura', 'Sözleşme', 'Dekont', 'Yazışmalar'],
+        isOptional: false,
+      },
+      {
+        title: 'Borçlu Adres / Mal Varlığı Ön Araştırma',
+        description: 'MERNİS, UYAP sorgu ekranı (tapu, araç, SGK, banka) ön araştırması',
+        requiredDocuments: ['MERNİS Adres Sorgusu', 'UYAP Mal Varlığı Sorgu Çıktıları'],
+        isOptional: true,
+      },
+      {
+        title: 'Takip Talebi Hazırlama (Örnek 7)',
+        description: 'İlamsız takip için Örnek No:7 takip talebi — alacak miktarı, faiz başlangıç tarihi, talep türü',
+        requiredDocuments: ['Takip Talebi (Örnek 7)', 'Dayanak Belge Sureti'],
+        isOptional: false,
+      },
+      {
+        title: 'Harç & Masraf Yatırma',
+        description: 'Başvurma harcı, peşin harç, vekalet harcı, gider avansı, tebligat masrafı',
+        requiredDocuments: ['Harç Makbuzları', 'Gider Avansı Dekontu'],
+        isOptional: false,
+      },
+      {
+        title: 'Takibin Açılması & Dosya No Alımı',
+        description: 'İcra dairesinde dosyanın açılması ve esas numarası alınması',
+        requiredDocuments: ['Dosya Açılış Tutanağı', 'UYAP Dosya Bilgileri'],
+        isOptional: false,
+      },
+      {
+        title: 'Ödeme Emri Tebliği (Örnek 7)',
+        description: 'Borçluya ödeme emri tebliğ ettirilmesi — itiraz süresi 7 gün',
+        requiredDocuments: ['Ödeme Emri', 'Tebligat Parçası', 'Tebliğ Mazbatası'],
+        isOptional: false,
+      },
+      {
+        title: 'İtiraz Süresinin Beklenmesi (7 gün)',
+        description: 'Borçlunun itiraz edip etmediğinin UYAP üzerinden takibi',
+        requiredDocuments: ['İtiraz Dilekçesi (varsa)'],
+        isOptional: false,
+      },
+      {
+        title: 'İtirazın İptali / Kaldırılması Davası',
+        description: 'Borçlu itiraz ettiyse: İtirazın İptali (genel mahkeme, 1 yıl) veya İtirazın Kaldırılması (İcra Hukuk, belge varsa)',
+        requiredDocuments: ['İtirazın İptali Dava Dilekçesi', 'İcra Mahkemesi Karar Sureti'],
+        isOptional: true,
+      },
+      {
+        title: 'Kesinleşme & Mal Varlığı Sorgusu',
+        description: 'İtiraz yoksa veya iptal edildiyse takibin kesinleşmesi → UYAP\'tan tüm sorguların yapılması (banka, tapu, SGK, araç, posta çeki, SGK)',
+        requiredDocuments: ['UYAP Sorgu Çıktıları', 'Banka/Tapu/Araç/SGK Yanıtları'],
+        isOptional: false,
+      },
+      {
+        title: 'Haciz Talepleri',
+        description: 'Maaş haczi, banka haczi, taşınmaz haczi, araç haczi, üçüncü kişi (89/1) haciz ihbarnameleri',
+        requiredDocuments: ['Haciz Talep Dilekçeleri', '89/1 Haciz İhbarnameleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Fiili Haciz / Tutanak',
+        description: 'İcra memuru ile borçlu adresinde fiili haciz, taşınır mal haczi tutanağı',
+        requiredDocuments: ['Haciz Tutanağı', 'Yedieminlik Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Kıymet Takdiri',
+        description: 'Hacizli mallar için bilirkişi kıymet takdir raporu',
+        requiredDocuments: ['Kıymet Takdir Raporu'],
+        isOptional: true,
+      },
+      {
+        title: 'Satış Talebi & İlanı',
+        description: 'Hacizden itibaren 1 yıl içinde satış talebi (taşınmaz: 1 yıl, taşınır: 6 ay) — e-satış portalı üzerinden ilan',
+        requiredDocuments: ['Satış Talep Dilekçesi', 'Satış İlanı', 'e-Satış Bildirimi'],
+        isOptional: true,
+      },
+      {
+        title: 'Açık Artırma & Satış',
+        description: 'Birinci ve ikinci açık artırma, satış tutanağı, ihale kararı',
+        requiredDocuments: ['İhale Tutanağı', 'Satış Bedeli Dekontu'],
+        isOptional: true,
+      },
+      {
+        title: 'Sıra Cetveli & Tahsilat',
+        description: 'Birden fazla alacaklı varsa sıra cetveli, paranın alacaklıya ödenmesi',
+        requiredDocuments: ['Sıra Cetveli', 'Tahsilat Makbuzu', 'Reddiyat Belgesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Dosyanın Kapatılması / İnfazı',
+        description: 'Tahsilat tamamlandıktan sonra dosyanın işlemden kaldırılması',
+        requiredDocuments: ['Kapama Talep Dilekçesi', 'Kapama Tutanağı'],
+        isOptional: false,
+      },
+    ],
+
+    // 2) İPOTEĞİN PARAYA ÇEVRİLMESİ YOLU (İİK m.148 vd.)
+    mortgage: [
+      {
+        title: 'İcra Vekaletnamesi',
+        description: 'Özel yetkili icra vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'İpotek Belgelerinin İncelenmesi',
+        description: 'İpotek akit tablosu, tapu kaydı, ipotek senedi, kredi sözleşmesi (varsa) incelemesi',
+        requiredDocuments: ['İpotek Akit Tablosu', 'Tapu Kayıt Sureti', 'Kredi Sözleşmesi'],
+        isOptional: false,
+      },
+      {
+        title: 'İhtarname (Süreli İpotekte)',
+        description: 'Kesin borç ipoteği değilse veya gerekiyorsa muacceliyet ihtarı',
+        requiredDocuments: ['Noter İhtarnamesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Takip Talebi (Örnek 6 — İlamlı İpotek)',
+        description: 'İpoteğin paraya çevrilmesi yoluyla takip talebi — ilamlı (kayıtsız şartsız para borcu ikrarı içerir) veya ilamsız',
+        requiredDocuments: ['Takip Talebi (Örnek 6)', 'İpotek Akit Tablosu'],
+        isOptional: false,
+      },
+      {
+        title: 'Harç & Masraf',
+        description: 'Başvurma + nispi peşin harç, gider avansı',
+        requiredDocuments: ['Harç Makbuzu'],
+        isOptional: false,
+      },
+      {
+        title: 'İcra Emri Tebliği',
+        description: 'Borçluya ve varsa ipotekli taşınmaz malikine icra emri tebliği — 30 gün ödeme süresi',
+        requiredDocuments: ['İcra Emri', 'Tebligat Parçası'],
+        isOptional: false,
+      },
+      {
+        title: 'İtiraz / Şikayet (İcra Mahkemesi)',
+        description: 'Borçlunun yalnızca İcra Mahkemesinde yapabileceği itirazlar (imza, borcun yokluğu vb.)',
+        requiredDocuments: ['Şikayet/İtiraz Dilekçesi', 'İcra Mahkemesi Kararı'],
+        isOptional: true,
+      },
+      {
+        title: 'Kıymet Takdiri',
+        description: 'İpotekli taşınmazın kıymet takdiri — bilirkişi raporu (itiraz süresi 7 gün)',
+        requiredDocuments: ['Kıymet Takdir Raporu', 'İtiraz Dilekçesi (varsa)'],
+        isOptional: false,
+      },
+      {
+        title: 'Satış Talebi',
+        description: 'İcra emrinin tebliğinden itibaren süresi içinde satış talebi',
+        requiredDocuments: ['Satış Talep Dilekçesi'],
+        isOptional: false,
+      },
+      {
+        title: 'Satış İlanı & Açık Artırma',
+        description: 'e-Satış portalı üzerinden ilan, birinci-ikinci artırma',
+        requiredDocuments: ['Satış İlanı', 'İhale Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'İhalenin Feshi (varsa)',
+        description: 'İhalenin feshi davası — İcra Mahkemesi (7 gün)',
+        requiredDocuments: ['İhalenin Feshi Dilekçesi', 'İcra Mahkemesi Kararı'],
+        isOptional: true,
+      },
+      {
+        title: 'Tescil & Tahsilat',
+        description: 'Alıcı adına tapuya tescil, satış bedelinin alacaklıya ödenmesi',
+        requiredDocuments: ['Tescil Yazısı', 'Reddiyat Belgesi', 'Tahsilat Makbuzu'],
+        isOptional: false,
+      },
+      {
+        title: 'Dosya Kapatma',
+        description: 'Tahsilatın tamamlanması ve dosyanın infazı',
+        requiredDocuments: ['Kapama Tutanağı'],
+        isOptional: false,
+      },
+    ],
+
+    // 3) REHNİN PARAYA ÇEVRİLMESİ YOLU (İİK m.145 vd.) — Taşınır rehni
+    pledge: [
+      {
+        title: 'İcra Vekaletnamesi',
+        description: 'Özel yetkili icra vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Rehin Belgelerinin İncelenmesi',
+        description: 'Rehin sözleşmesi, ticari işletme rehni, taşıt rehni, alacak rehni belgeleri',
+        requiredDocuments: ['Rehin Sözleşmesi', 'Sicil Kayıtları (TİR/Trafik)', 'Rehin Senedi'],
+        isOptional: false,
+      },
+      {
+        title: 'Takip Talebi (Örnek 8 — Rehinli Takip)',
+        description: 'Taşınır rehninin paraya çevrilmesi takibi başlatma',
+        requiredDocuments: ['Takip Talebi (Örnek 8)', 'Rehin Belgeleri'],
+        isOptional: false,
+      },
+      {
+        title: 'Harç & Masraf',
+        description: 'Başvurma + nispi peşin harç, gider avansı',
+        requiredDocuments: ['Harç Makbuzu'],
+        isOptional: false,
+      },
+      {
+        title: 'Ödeme / İcra Emri Tebliği',
+        description: 'Borçluya ve rehin maliki üçüncü kişiye tebliğ',
+        requiredDocuments: ['Ödeme/İcra Emri', 'Tebligat Parçası'],
+        isOptional: false,
+      },
+      {
+        title: 'İtiraz Süreci',
+        description: 'Borçlunun itirazı (rehin hakkına itiraz dahil) — İcra Mahkemesi',
+        requiredDocuments: ['İtiraz Dilekçesi', 'İcra Mahkemesi Kararı'],
+        isOptional: true,
+      },
+      {
+        title: 'Rehnin Muhafaza Altına Alınması',
+        description: 'Taşınır rehinli malın yedieminlikte muhafazası (özellikle araç rehni)',
+        requiredDocuments: ['Muhafaza Tutanağı', 'Yedieminlik Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Kıymet Takdiri',
+        description: 'Rehinli taşınır malın bilirkişi kıymet takdir raporu',
+        requiredDocuments: ['Kıymet Takdir Raporu'],
+        isOptional: false,
+      },
+      {
+        title: 'Satış Talebi & İlanı',
+        description: 'e-Satış portalı üzerinden açık artırma ilanı',
+        requiredDocuments: ['Satış Talep Dilekçesi', 'Satış İlanı'],
+        isOptional: false,
+      },
+      {
+        title: 'Açık Artırma & İhale',
+        description: 'Birinci ve ikinci açık artırma, ihale tutanağı',
+        requiredDocuments: ['İhale Tutanağı', 'Satış Bedeli Dekontu'],
+        isOptional: false,
+      },
+      {
+        title: 'Rehin Açığı Belgesi (varsa)',
+        description: 'Satış bedeli alacağı karşılamazsa rehin açığı belgesi alınması — bakiye için genel haciz takibi',
+        requiredDocuments: ['Rehin Açığı Belgesi'],
+        isOptional: true,
+      },
+      {
+        title: 'Tahsilat & Dosya Kapatma',
+        description: 'Reddiyat ve dosyanın infazı',
+        requiredDocuments: ['Reddiyat Belgesi', 'Kapama Tutanağı'],
+        isOptional: false,
+      },
+    ],
+
+    // 4) KAMBİYO SENETLERİNE ÖZGÜ TAKİP (İİK m.167 vd.) — Çek, Bono, Poliçe
+    bill: [
+      {
+        title: 'İcra Vekaletnamesi',
+        description: 'Özel yetkili icra vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Kambiyo Senedinin İncelenmesi',
+        description: 'Çek/bono/poliçenin kambiyo senedi vasfını taşıdığının kontrolü (TTK m.776, 778) — vade, ciro silsilesi, ihtar',
+        requiredDocuments: ['Çek/Bono/Poliçe Aslı', 'Karşılıksızdır Şerhi (Çek)', 'Protesto Evrakı (Bono/Poliçe)'],
+        isOptional: false,
+      },
+      {
+        title: 'Takip Talebi (Örnek 10 — Kambiyo)',
+        description: 'Kambiyo senetlerine özgü haciz yoluyla takip — Örnek No:10',
+        requiredDocuments: ['Takip Talebi (Örnek 10)', 'Senet Aslı (Dosyaya Eklenecek)'],
+        isOptional: false,
+      },
+      {
+        title: 'Harç & Masraf',
+        description: 'Başvurma + nispi peşin harç, gider avansı',
+        requiredDocuments: ['Harç Makbuzu'],
+        isOptional: false,
+      },
+      {
+        title: 'Ödeme Emri Tebliği (Örnek 10)',
+        description: 'Borçluya ödeme emri — 5 gün ödeme, 5 gün senedin kambiyo vasfına itiraz, 5 gün borca itiraz',
+        requiredDocuments: ['Ödeme Emri', 'Tebligat Parçası'],
+        isOptional: false,
+      },
+      {
+        title: 'İtiraz / Şikayet (İcra Mahkemesi)',
+        description: 'Tüm itirazlar İcra Mahkemesinde — imza inkarı, borcun yokluğu, kambiyo vasfına itiraz',
+        requiredDocuments: ['İtiraz Dilekçesi', 'İcra Mahkemesi Kararı', 'İmza İnceleme Bilirkişi Raporu'],
+        isOptional: true,
+      },
+      {
+        title: 'Mal Varlığı Sorguları',
+        description: 'UYAP üzerinden banka, tapu, araç, SGK, posta çeki sorguları',
+        requiredDocuments: ['UYAP Sorgu Çıktıları'],
+        isOptional: false,
+      },
+      {
+        title: 'Haciz İşlemleri',
+        description: 'Banka, maaş, tapu, araç haczi, 89/1 haciz ihbarnameleri',
+        requiredDocuments: ['Haciz Talep Dilekçeleri', '89/1 İhbarnameleri', 'Haciz Tutanakları'],
+        isOptional: false,
+      },
+      {
+        title: 'Kıymet Takdiri & Satış',
+        description: 'Hacizli malların kıymet takdiri ve e-satış üzerinden satışı',
+        requiredDocuments: ['Kıymet Takdir Raporu', 'Satış İlanı', 'İhale Tutanağı'],
+        isOptional: true,
+      },
+      {
+        title: 'Tahsilat',
+        description: 'Reddiyat ve alacaklıya ödeme',
+        requiredDocuments: ['Reddiyat Belgesi', 'Tahsilat Makbuzu'],
+        isOptional: false,
+      },
+      {
+        title: 'Dosya Kapatma',
+        description: 'Dosyanın işlemden kaldırılması',
+        requiredDocuments: ['Kapama Tutanağı'],
+        isOptional: false,
+      },
+    ],
+
+    // 5) KİRA İCRA TAKİBİ — Tahliye Talepli (İİK m.269 vd.)
+    rental: [
+      {
+        title: 'İcra Vekaletnamesi',
+        description: 'Tahliye yetkili özel icra vekaletnamesi',
+        requiredDocuments: ['Vekaletname'],
+        isOptional: false,
+      },
+      {
+        title: 'Kira Belgelerinin Toplanması',
+        description: 'Kira sözleşmesi, ödenmemiş ay listesi, banka dekontları, yazışmalar',
+        requiredDocuments: ['Kira Sözleşmesi', 'Tapu/Mülkiyet Belgesi', 'Ödenmemiş Kira Listesi', 'Banka Dekontları'],
+        isOptional: false,
+      },
+      {
+        title: 'Takip Talebi (Örnek 13 — Tahliye Talepli)',
+        description: 'Kira alacağı + temerrüt nedeniyle tahliye talepli takip — Örnek No:13',
+        requiredDocuments: ['Takip Talebi (Örnek 13)', 'Kira Sözleşmesi Sureti'],
+        isOptional: false,
+      },
+      {
+        title: 'Harç & Masraf',
+        description: 'Başvurma + nispi peşin harç, gider avansı',
+        requiredDocuments: ['Harç Makbuzu'],
+        isOptional: false,
+      },
+      {
+        title: 'Ödeme Emri Tebliği',
+        description: 'Kiracıya ödeme emri — konut: 30 gün, çatılı işyeri: 30 gün, ürün ve hizmet: 6 gün ödeme süresi (TBK m.315)',
+        requiredDocuments: ['Ödeme Emri', 'Tebligat Parçası'],
+        isOptional: false,
+      },
+      {
+        title: 'İtiraz Süreci (7 gün)',
+        description: 'Kiracının itirazı (kira ilişkisinin yokluğu, kira miktarı vb.) — yazılı kira sözleşmesi varsa imzaya itiraz',
+        requiredDocuments: ['İtiraz Dilekçesi'],
+        isOptional: true,
+      },
+      {
+        title: 'İtirazın Kaldırılması (İcra Mahkemesi)',
+        description: 'Yazılı kira sözleşmesi varsa İcra Mahkemesinden itirazın kaldırılması talebi',
+        requiredDocuments: ['İtirazın Kaldırılması Dilekçesi', 'İcra Mahkemesi Kararı'],
+        isOptional: true,
+      },
+      {
+        title: 'Tahliye Talebi & Kararı',
+        description: 'Ödeme süresi geçtikten sonra Sulh Hukuk veya İcra Mahkemesinden tahliye kararı',
+        requiredDocuments: ['Tahliye Talep Dilekçesi', 'Tahliye Kararı'],
+        isOptional: false,
+      },
+      {
+        title: 'Tahliye İcrası (Fiili Tahliye)',
+        description: 'İcra memuru ile birlikte taşınmazın fiilen boşaltılması, tutanak düzenlenmesi',
+        requiredDocuments: ['Tahliye Tutanağı', 'Anahtar Teslim Tutanağı'],
+        isOptional: false,
+      },
+      {
+        title: 'Birikmiş Kira & Hasar Tahsilatı',
+        description: 'Mal varlığı haczi ile birikmiş kira ve depozito-mahsuplu hasar bedellerinin tahsili',
+        requiredDocuments: ['Haciz Tutanakları', 'Tahsilat Makbuzu'],
+        isOptional: true,
+      },
+      {
+        title: 'Dosya Kapatma',
+        description: 'Tahliye + tahsilat tamamlandıktan sonra dosyanın infazı',
+        requiredDocuments: ['Kapama Tutanağı'],
+        isOptional: false,
+      },
+    ],
+  },
 };
 
 /**
