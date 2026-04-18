@@ -1084,7 +1084,7 @@ const AppointmentsList = ({
                 </div>
 
                 {/* Right: Status & Actions */}
-                <div className="flex flex-col md:items-end gap-2">
+                <div className="flex flex-col md:items-end gap-2" onClick={(e) => e.stopPropagation()}>
                   {/* Status badge with stage label */}
                   <div className="flex flex-col items-end gap-1">
                     <Badge className={`${statusInfo.color} border`}>
