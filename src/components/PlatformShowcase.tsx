@@ -1421,7 +1421,7 @@ const PlatformShowcase = () => {
             </p>
           </div>
 
-          <div className="max-w-3xl mx-auto bg-card/40 border border-border/30 rounded-2xl p-3 sm:p-4 backdrop-blur-sm">
+          <div className="max-w-3xl lg:max-w-6xl xl:max-w-7xl mx-auto bg-card/40 border border-border/30 rounded-2xl p-3 sm:p-4 lg:p-6 backdrop-blur-sm">
             <LawyerWorkflowPreview />
           </div>
         </motion.div>
