@@ -680,6 +680,14 @@ export const ClientFullDetailView = ({
         initial={editingHearing}
         isDemo={isDemo}
       />
+
+      {/* Demo modu için hızlı randevu sihirbazı */}
+      <DemoAppointmentCreatorModal
+        open={demoApptOpen}
+        onClose={() => setDemoApptOpen(false)}
+        clientName={client?.name || "Müvekkil"}
+        clientEmail={client?.email || ""}
+      />
     </div>
   );
 };
