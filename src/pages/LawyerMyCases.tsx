@@ -709,8 +709,6 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
     "awaiting_document_correction",
   ]);
 
-  const [clientSort, setClientSort] = useState<"recent" | "urgency" | "value">("recent");
-  const [clientSearch, setClientSearch] = useState("");
 
   const clientGroups = (() => {
     const map = new Map<string, { client: any; items: Appointment[] }>();
