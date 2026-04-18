@@ -225,30 +225,36 @@ export const CaseFileDetail = ({
     return (
       <div className="text-center py-8">
         <p className="text-muted-foreground">Dosya bulunamadı</p>
-        <Button variant="outline" onClick={onBack} className="mt-4">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Geri Dön
-        </Button>
+        {onBack && (
+          <Button variant="outline" onClick={onBack} className="mt-4">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Geri Dön
+          </Button>
+        )}
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={onBack}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div className="flex-1">
-          <h2 className="text-2xl font-bold">{caseFile.title}</h2>
-          {caseFile.file_number && (
-            <p className="text-muted-foreground">
-              Dosya No: {caseFile.file_number}
-            </p>
+      {/* Header — embedded modunda gizlenir */}
+      {!embedded && (
+        <div className="flex items-center gap-4">
+          {onBack && (
+            <Button variant="ghost" size="icon" onClick={onBack}>
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
           )}
+          <div className="flex-1">
+            <h2 className="text-2xl font-bold">{caseFile.title}</h2>
+            {caseFile.file_number && (
+              <p className="text-muted-foreground">
+                Dosya No: {caseFile.file_number}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Uyarı Banner */}
       <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center gap-2">
