@@ -190,6 +190,12 @@ export function useClientFullDetails(
   const [notes, setNotes] = useState<NoteRow[]>([]);
   const [receipts, setReceipts] = useState<ReceiptRow[]>([]);
   const [timeline, setTimeline] = useState<TimelineEventRow[]>([]);
+  const [hearings, setHearings] = useState<HearingRow[]>([]);
+  const [sourceInfo, setSourceInfo] = useState<ClientSourceInfo>({
+    source: "direct",
+    listingId: null,
+    listingTitle: null,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
