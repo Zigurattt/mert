@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
@@ -11,7 +12,19 @@ import CaseListings from "@/components/CaseListings";
 
 const ClientCases = () => {
   const { isTestMode, toggleTestMode } = useTestMode();
-  const [casesTab, setCasesTab] = useState("aktif");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get("tab") || "aktif";
+  const [casesTab, setCasesTab] = useState(initialTab);
+
+  useEffect(() => {
+    const t = searchParams.get("tab");
+    if (t && t !== casesTab) setCasesTab(t);
+  }, [searchParams]);
+
+  const handleTabChange = (val: string) => {
+    setCasesTab(val);
+    setSearchParams(val === "aktif" ? {} : { tab: val });
+  };
 
   const casesTabItems: TabItem[] = [
     { value: "aktif", label: "Aktif Davalar", icon: <Scale className="h-4 w-4" /> },
@@ -32,11 +45,11 @@ const ClientCases = () => {
             <p className="text-muted-foreground text-sm">Dava ilanlarınızı, ilerleyişinizi ve takip süreçlerinizi yönetin.</p>
           </section>
 
-          <IconTabs value={casesTab} onValueChange={setCasesTab}>
+          <IconTabs value={casesTab} onValueChange={handleTabChange}>
             <IconTabsList
               items={casesTabItems}
               selectedValue={casesTab}
-              onValueChange={setCasesTab}
+              onValueChange={handleTabChange}
             />
 
             <IconTabsContent value="aktif">
