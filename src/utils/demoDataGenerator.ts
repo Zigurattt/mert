@@ -1143,10 +1143,23 @@ const DEMO_DOCS = [
 ];
 
 export function generateDemoCaseFileDetail(caseFileId: string, caseFile: {
-  title: string; case_type: string; lawyer_role: string; progress_percentage: number;
+  title: string; case_type: string; case_subtype?: string | null; lawyer_role: string; progress_percentage: number;
   status: string; file_number: string | null; general_notes?: string;
 }) {
-  const stepSet = DEMO_STEP_SETS[parseInt(caseFileId.replace("demo-all-cf-", ""), 10) % DEMO_STEP_SETS.length] || DEMO_STEP_SETS[0];
+  // ÖNCELİK: caseWorkflows.ts içindeki gerçek SUBTYPE_WORKFLOWS checklist'i kullan (Faz 1-6 testi)
+  // Yoksa eskı statik DEMO_STEP_SETS'e düş
+  let stepSet: { title: string; description: string | null; required_documents: string[]; isOptional?: boolean }[];
+  const realWorkflow = getWorkflowForCase(caseFile.case_type, caseFile.case_subtype || undefined);
+  if (realWorkflow.length > 0) {
+    stepSet = realWorkflow.map((w) => ({
+      title: w.title,
+      description: w.description,
+      required_documents: w.requiredDocuments || [],
+      isOptional: w.isOptional,
+    }));
+  } else {
+    stepSet = DEMO_STEP_SETS[parseInt(caseFileId.replace("demo-all-cf-", ""), 10) % DEMO_STEP_SETS.length] || DEMO_STEP_SETS[0];
+  }
   const completedCount = Math.round((caseFile.progress_percentage / 100) * stepSet.length);
 
   const steps = stepSet.map((s, idx) => ({
@@ -1159,7 +1172,7 @@ export function generateDemoCaseFileDetail(caseFileId: string, caseFile: {
     is_completed: idx < completedCount,
     completed_at: idx < completedCount ? new Date(Date.now() - (completedCount - idx) * 5 * 86400000).toISOString() : null,
     is_manual: false,
-    is_optional: false,
+    is_optional: s.isOptional ?? false,
     lawyer_notes: idx < completedCount ? (Math.random() > 0.6 ? "Tamamlandı, belgeler dosyaya eklendi." : null) : null,
     created_at: new Date(Date.now() - 60 * 86400000).toISOString(),
     updated_at: new Date().toISOString(),
