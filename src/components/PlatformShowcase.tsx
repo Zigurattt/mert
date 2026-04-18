@@ -39,6 +39,26 @@ const CASE_TYPE_LEGAL_SOURCE: Record<string, { code: string; label: string }> = 
   reconciliation: { code: "CMK m.253-255", label: "Uzlaştırma Hükümleri (CMK)" },
 };
 
+// Uzmanlık Alanları → Dava Türü + Alt Tür eşlemesi
+// Her uzmanlık alanı, en uygun dava türü ve alt türüne yönlendirilir
+// böylece mevcut checklist sistemi çalışmaya devam eder.
+const SPECIALIZATION_MAPPING: { label: string; caseType: string; subtype: string }[] = [
+  { label: "Aile Hukuku",         caseType: "civil_case",     subtype: "divorce" },
+  { label: "İş Hukuku",           caseType: "civil_case",     subtype: "labor" },
+  { label: "Miras Hukuku",        caseType: "civil_case",     subtype: "inheritance" },
+  { label: "Gayrimenkul Hukuku",  caseType: "civil_case",     subtype: "property" },
+  { label: "Tazminat Hukuku",     caseType: "civil_case",     subtype: "compensation" },
+  { label: "Sözleşme Hukuku",     caseType: "civil_case",     subtype: "contract" },
+  { label: "Tüketici Hukuku",     caseType: "civil_case",     subtype: "consumer" },
+  { label: "İcra İflas Hukuku",   caseType: "execution",      subtype: "general" },
+  { label: "Ceza Hukuku",         caseType: "criminal",       subtype: "fraud" },
+  { label: "Bilişim Hukuku",      caseType: "criminal",       subtype: "fraud" },
+  { label: "Vergi Hukuku",        caseType: "administrative", subtype: "tax" },
+  { label: "İdare Hukuku",        caseType: "administrative", subtype: "cancellation" },
+  { label: "Ticaret Hukuku",      caseType: "mediation",      subtype: "commercial" },
+  { label: "Sigorta Hukuku",      caseType: "civil_case",     subtype: "compensation" },
+];
+
 const containerVariants = {
   hidden: {},
   visible: {
@@ -463,20 +483,20 @@ const LawyerWorkflowPreview = () => {
     >
       {/* ÜST — Seçim Paneli (yatay) */}
       <div className="space-y-2 lg:space-y-3 lg:border-b lg:border-border/20 lg:pb-4">
-        {/* Ana Hukuk Alanı */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20">
-            <Scale className="w-3 h-3" /> Ana Alan
+        {/* Uzmanlık Alanı */}
+        <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20 sm:pt-1">
+            <Scale className="w-3 h-3" /> Uzmanlık
           </span>
           <div className="flex flex-wrap gap-1">
-            {CASE_TYPES.map((t) => {
-              const active = caseType === t.value;
+            {SPECIALIZATION_MAPPING.map((spec) => {
+              const active = caseType === spec.caseType && subtype === spec.subtype;
               return (
                 <button
-                  key={t.value}
+                  key={spec.label}
                   onClick={() => {
-                    setCaseType(t.value);
-                    setSubtype(CASE_SUBTYPES[t.value]?.[0]?.value || "");
+                    setCaseType(spec.caseType);
+                    setSubtype(spec.subtype);
                   }}
                   className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
                     active
@@ -484,7 +504,7 @@ const LawyerWorkflowPreview = () => {
                       : "bg-card/40 text-muted-foreground border-border/30 hover:border-primary/40"
                   }`}
                 >
-                  {t.label}
+                  {spec.label}
                 </button>
               );
             })}
