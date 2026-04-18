@@ -128,6 +128,7 @@ export const CaseFileDetail = ({
     const { steps: demoSteps, documents: demoDocs } = generateDemoCaseFileDetail(caseFileId, {
       title: demoFileMeta.title,
       case_type: demoFileMeta.case_type,
+      case_subtype: demoFileMeta.case_subtype,
       lawyer_role: demoFileMeta.lawyer_role,
       progress_percentage: demoFileMeta.progress_percentage,
       status: demoFileMeta.status,

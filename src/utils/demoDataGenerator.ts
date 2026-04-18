@@ -1,6 +1,8 @@
 // ─── Randomized Demo Data Generator ──────────────────────────────
 // Generates realistic Turkish lawyer profiles, fees, and mock items
 // for all dashboard modules. Data is re-generated on each app load.
+import { getWorkflowForCase } from "@/constants/caseWorkflows";
+
 
 const FIRST_NAMES_MALE = ["Mehmet", "Ahmet", "Burak", "Can", "Emre", "Oğuz", "Serkan", "Tarık", "Uğur", "Volkan", "Kerem", "Barış", "Deniz", "Hakan", "İlker"];
 const FIRST_NAMES_FEMALE = ["Ayşe", "Elif", "Fatma", "Selin", "Zeynep", "Derya", "Gülşen", "Nihan", "Pınar", "Rana", "Başak", "Ceren", "Damla", "İrem", "Merve"];
@@ -46,6 +48,20 @@ const CASE_TITLES = [
   "Haksız Fesih Davası",
 ];
 
+// ─── Popular Turkish legal practice areas (one per demo client) ──
+// Her demo müvekkili FARKLI ve POPÜLER bir hukuk alanına atanır → iş akışı checklist'leri test edilir.
+// (case_type ve case_subtype, src/constants/caseWorkflows.ts içindeki SUBTYPE_WORKFLOWS anahtarlarıyla birebir eşleşir)
+export const POPULAR_LEGAL_AREAS = [
+  { case_type: "civil_case",     case_subtype: "divorce",      label: "Boşanma Davası",        note: "Çekişmeli boşanma davası takibi" },
+  { case_type: "civil_case",     case_subtype: "labor",        label: "İşçi Alacağı Davası",   note: "Kıdem ve ihbar tazminatı talebi" },
+  { case_type: "execution",      case_subtype: "general",      label: "Genel Haciz Takibi",    note: "İlamsız icra takibi başlatma" },
+  { case_type: "criminal",       case_subtype: "bodily_harm",  label: "Kasten Yaralama",       note: "Basit yaralama suçu savunması" },
+  { case_type: "civil_case",     case_subtype: "compensation", label: "Trafik Tazminat",       note: "Trafik kazası maddi/manevi tazminat" },
+  { case_type: "civil_case",     case_subtype: "consumer",     label: "Tüketici Davası",       note: "Ayıplı mal — bedel iadesi" },
+  { case_type: "execution",      case_subtype: "rental",       label: "Kira Tahliye İcrası",   note: "Kira borcundan kaynaklı tahliye" },
+  { case_type: "civil_case",     case_subtype: "inheritance",  label: "Miras Davası",          note: "Mirasta tenkis ve taksim" },
+] as const;
+
 // ─── Helpers ─────────────────────────────────────────────────────
 
 function pick<T>(arr: T[]): T {
@@ -64,6 +80,24 @@ function randInt(min: number, max: number): number {
 function randPrice(min: number, max: number, step = 500): number {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
+}
+
+// ─── Unique full-name pool (her isim+soyisim kombinasyonu benzersiz) ───
+function buildUniqueNames(count: number): { first: string; last: string; gender: "m" | "f" }[] {
+  const used = new Set<string>();
+  const result: { first: string; last: string; gender: "m" | "f" }[] = [];
+  let safety = 0;
+  while (result.length < count && safety < 500) {
+    safety++;
+    const gender: "m" | "f" = Math.random() > 0.5 ? "m" : "f";
+    const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+    const last = pick(LAST_NAMES);
+    const key = `${first} ${last}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    result.push({ first, last, gender });
+  }
+  return result;
 }
 
 function generateLawyerName(): { name: string; gender: "m" | "f" } {
@@ -564,20 +598,30 @@ export interface DemoClient {
   name: string;
   email: string;
   phone: string;
+  case_type: string;
+  case_subtype: string;
+  case_label: string;
+  case_note: string;
 }
 
 let _demoClients: DemoClient[] | null = null;
 function getDemoClients(): DemoClient[] {
   if (_demoClients) return _demoClients;
-  _demoClients = Array.from({ length: 4 }, (_, idx) => {
-    const isMale = Math.random() > 0.5;
-    const fn = isMale ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
-    const ln = pick(LAST_NAMES);
+  // BENZERSİZ isim+soyisim — duplicate olmasın
+  const names = buildUniqueNames(4);
+  // Her müvekkile FARKLI popüler hukuk alanı ata (workflow checklist'i test edilebilsin)
+  const areas = [...POPULAR_LEGAL_AREAS].sort(() => Math.random() - 0.5).slice(0, 4);
+  _demoClients = names.map((n, idx) => {
+    const area = areas[idx];
     return {
       id: `demo-client-lmc-${idx + 1}`,
-      name: `${fn} ${ln}`,
-      email: `${fn.toLowerCase()}.${ln.toLowerCase()}@example.com`,
+      name: `${n.first} ${n.last}`,
+      email: `${n.first.toLowerCase()}.${n.last.toLowerCase()}@example.com`,
       phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
+      case_type: area.case_type,
+      case_subtype: area.case_subtype,
+      case_label: area.label,
+      case_note: area.note,
     };
   });
   return _demoClients;
@@ -614,7 +658,9 @@ export function generateLawyerMyCasesAppointments() {
       workflow_status: ws,
       payment_status: PAYMENT_FOR_WORKFLOW[ws] || "pending",
       meet_link: ws === "completed" ? "https://meet.test.example/done" : null,
-      notes: pick(CASE_NOTES),
+      notes: client.case_note,
+      case_type: client.case_type,
+      case_subtype: client.case_subtype,
       client: { ...client },
     };
   });
@@ -728,9 +774,9 @@ export function generateDemoClientFullDetails(clientId: string) {
     const cfId = `demo-cf-${clientId}`;
     caseFiles.push({
       id: cfId,
-      title: pick(CASE_TITLES),
-      case_type: pick(SPECIALIZATIONS),
-      case_subtype: null,
+      title: client?.case_label || pick(CASE_TITLES),
+      case_type: client?.case_type || "civil_case",
+      case_subtype: client?.case_subtype || null,
       status: "active",
       progress_percentage: randInt(30, 80),
       file_number: `2026/${randInt(1000, 9999)}`,
@@ -1048,22 +1094,19 @@ export function generateDemoAvailability(lawyerId: string): { date: string; star
 
 // ─── Demo Clients for LawyerClientsGrid ──────────────────────────
 export function generateDemoLawyerClients() {
-  return Array.from({ length: 8 }, (_, i) => {
-    const gender = Math.random() > 0.5 ? "m" : "f";
-    const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
-    const last = pick(LAST_NAMES);
-    return {
-      id: `demo-client-grid-${i + 1}`,
-      name: `${first} ${last}`,
-      email: `${first.toLowerCase()}${i + 1}@ornek.com`,
-      phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
-      appointmentCount: randInt(1, 6),
-      lastAppointment: new Date(Date.now() - randInt(1, 30) * 86400000).toISOString().split("T")[0],
-      totalPaid: randPrice(2000, 25000, 1000),
-      unreadMessageCount: Math.random() > 0.7 ? randInt(1, 4) : 0,
-      __isDemo: true,
-    };
-  });
+  // BENZERSİZ ad/soyad — duplicate olmaz
+  const names = buildUniqueNames(8);
+  return names.map((n, i) => ({
+    id: `demo-client-grid-${i + 1}`,
+    name: `${n.first} ${n.last}`,
+    email: `${n.first.toLowerCase()}${i + 1}@ornek.com`,
+    phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
+    appointmentCount: randInt(1, 6),
+    lastAppointment: new Date(Date.now() - randInt(1, 30) * 86400000).toISOString().split("T")[0],
+    totalPaid: randPrice(2000, 25000, 1000),
+    unreadMessageCount: Math.random() > 0.7 ? randInt(1, 4) : 0,
+    __isDemo: true,
+  }));
 }
 
 // ─── Demo Case File Detail (steps + documents) ───────────────────
@@ -1102,10 +1145,23 @@ const DEMO_DOCS = [
 ];
 
 export function generateDemoCaseFileDetail(caseFileId: string, caseFile: {
-  title: string; case_type: string; lawyer_role: string; progress_percentage: number;
+  title: string; case_type: string; case_subtype?: string | null; lawyer_role: string; progress_percentage: number;
   status: string; file_number: string | null; general_notes?: string;
 }) {
-  const stepSet = DEMO_STEP_SETS[parseInt(caseFileId.replace("demo-all-cf-", ""), 10) % DEMO_STEP_SETS.length] || DEMO_STEP_SETS[0];
+  // ÖNCELİK: caseWorkflows.ts içindeki gerçek SUBTYPE_WORKFLOWS checklist'i kullan (Faz 1-6 testi)
+  // Yoksa eskı statik DEMO_STEP_SETS'e düş
+  let stepSet: { title: string; description: string | null; required_documents: string[]; isOptional?: boolean }[];
+  const realWorkflow = getWorkflowForCase(caseFile.case_type, caseFile.case_subtype || undefined);
+  if (realWorkflow.length > 0) {
+    stepSet = realWorkflow.map((w) => ({
+      title: w.title,
+      description: w.description,
+      required_documents: w.requiredDocuments || [],
+      isOptional: w.isOptional,
+    }));
+  } else {
+    stepSet = DEMO_STEP_SETS[parseInt(caseFileId.replace("demo-all-cf-", ""), 10) % DEMO_STEP_SETS.length] || DEMO_STEP_SETS[0];
+  }
   const completedCount = Math.round((caseFile.progress_percentage / 100) * stepSet.length);
 
   const steps = stepSet.map((s, idx) => ({
@@ -1118,7 +1174,7 @@ export function generateDemoCaseFileDetail(caseFileId: string, caseFile: {
     is_completed: idx < completedCount,
     completed_at: idx < completedCount ? new Date(Date.now() - (completedCount - idx) * 5 * 86400000).toISOString() : null,
     is_manual: false,
-    is_optional: false,
+    is_optional: s.isOptional ?? false,
     lawyer_notes: idx < completedCount ? (Math.random() > 0.6 ? "Tamamlandı, belgeler dosyaya eklendi." : null) : null,
     created_at: new Date(Date.now() - 60 * 86400000).toISOString(),
     updated_at: new Date().toISOString(),
@@ -1148,30 +1204,31 @@ export function generateDemoCaseFileDetail(caseFileId: string, caseFile: {
 // ─── Demo Case Files for AllCaseFilesList ────────────────────────
 const _ALL_FILE_STATUSES = ["active", "active", "active", "closed", "archived"] as const;
 const _LAWYER_ROLES = ["davacı_vekili", "davalı_vekili", "mediator", "reconciler"];
-const _CASE_TYPES_FILES = ["civil", "criminal", "family", "commercial", "administrative", "labor"];
 
 export function generateDemoAllCaseFiles() {
-  return Array.from({ length: 8 }, (_, i) => {
-    const gender = Math.random() > 0.5 ? "m" : "f";
-    const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
-    const last = pick(LAST_NAMES);
+  // BENZERSİZ ad/soyad
+  const names = buildUniqueNames(8);
+  // Her dosyaya FARKLI popüler hukuk alanı ata — workflow checklist'leri test edilir
+  const areas = [...POPULAR_LEGAL_AREAS].sort(() => Math.random() - 0.5);
+  return names.map((n, i) => {
     const status = _ALL_FILE_STATUSES[i % _ALL_FILE_STATUSES.length];
     const progress = status === "closed" ? 100 : randInt(10, 90);
     const createdDaysAgo = randInt(5, 120);
+    const area = areas[i % areas.length];
     return {
       id: `demo-all-cf-${i + 1}`,
-      title: pick(CASE_TITLES),
+      title: area.label,
       file_number: `${2025}/${String(randInt(1, 999)).padStart(3, "0")}`,
       lawyer_role: pick(_LAWYER_ROLES),
-      case_type: pick(_CASE_TYPES_FILES),
-      case_subtype: null,
+      case_type: area.case_type,
+      case_subtype: area.case_subtype,
       status,
       progress_percentage: progress,
       created_at: new Date(Date.now() - createdDaysAgo * 86400000).toISOString(),
       updated_at: new Date(Date.now() - randInt(0, createdDaysAgo) * 86400000).toISOString(),
       closed_at: status === "closed" ? new Date(Date.now() - randInt(1, 30) * 86400000).toISOString() : null,
       client_id: `demo-client-grid-${(i % 8) + 1}`,
-      clients: { id: `demo-client-grid-${(i % 8) + 1}`, name: `${first} ${last}` },
+      clients: { id: `demo-client-grid-${(i % 8) + 1}`, name: `${n.first} ${n.last}` },
       __isDemo: true,
     };
   });
