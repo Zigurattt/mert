@@ -132,14 +132,22 @@ export const DemoSecureMessaging = ({
 
       <Card className="overflow-hidden">
         <div className="flex items-center gap-3 p-3 border-b bg-muted/30">
-          <Avatar className="h-9 w-9">
-            <AvatarImage src={lawyerImage || `https://api.dicebear.com/7.x/initials/svg?seed=${lawyerName}`} />
-            <AvatarFallback>{lawyerName.charAt(0)}</AvatarFallback>
+          <Avatar className="h-9 w-9 ring-1 ring-border">
+            <AvatarFallback className="bg-muted text-muted-foreground font-semibold text-xs">
+              {lawyerName.split(" ").filter(Boolean).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join("")}
+            </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <p className="font-semibold text-sm truncate">Av. {lawyerName}</p>
-              <Badge variant="outline" className="text-[10px] h-4 border-amber-500/50 text-amber-600">DEMO</Badge>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="font-semibold text-sm truncate">
+                {counterpartyRole === "Avukat" ? `Av. ${lawyerName}` : lawyerName}
+              </p>
+              <Badge variant="outline" className="text-[10px] h-4 border-border text-muted-foreground font-normal">
+                {counterpartyRole}
+              </Badge>
+              <Badge variant="outline" className="text-[10px] h-4 border-amber-500/50 text-amber-600 dark:text-amber-400 font-normal">
+                DEMO
+              </Badge>
             </div>
             {specialization && <p className="text-xs text-muted-foreground truncate">{specialization}</p>}
           </div>
