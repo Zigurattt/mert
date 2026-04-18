@@ -185,7 +185,7 @@ const CaseApplicationModal = ({
       const applicationData = {
         case_listing_id: caseListing.id,
         lawyer_id: lawyerId,
-        message: message || `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Nihai ücret ön görüşme sonrasında AAÜT çerçevesinde belirlenecektir.`,
+        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Nihai ücret ön görüşme sonrasında AAÜT çerçevesinde belirlenecektir.`,
         status: 'pending'
       };
 
