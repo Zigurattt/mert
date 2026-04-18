@@ -458,14 +458,14 @@ const LawyerWorkflowPreview = () => {
 
   return (
     <div
-      className="grid grid-cols-1 lg:grid-cols-[minmax(0,340px)_1fr] gap-3 lg:gap-5"
+      className="flex flex-col gap-4 lg:gap-5"
       onClick={(e) => e.stopPropagation()}
     >
-      {/* SOL — Seçim Paneli */}
-      <div className="space-y-2 lg:space-y-3 lg:border-r lg:border-border/20 lg:pr-5">
+      {/* ÜST — Seçim Paneli (yatay) */}
+      <div className="space-y-2 lg:space-y-3 lg:border-b lg:border-border/20 lg:pb-4">
         {/* Ana Hukuk Alanı */}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20">
             <Scale className="w-3 h-3" /> Ana Alan
           </span>
           <div className="flex flex-wrap gap-1">
@@ -492,8 +492,8 @@ const LawyerWorkflowPreview = () => {
         </div>
 
         {/* Alt Alan */}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20">
             <Filter className="w-3 h-3" /> Alt Alan
           </span>
           <div className="flex flex-wrap gap-1">
