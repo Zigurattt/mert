@@ -186,7 +186,7 @@ const CaseApplicationModal = ({
       const applicationData = {
         case_listing_id: caseListing.id,
         lawyer_id: lawyerId,
-        message: message || `Bu davayı ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL karşılığında kabul etmek istiyorum.`,
+        message: message || `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Nihai ücret ön görüşme sonrasında AAÜT çerçevesinde belirlenecektir.`,
         status: 'pending'
       };
 
@@ -197,8 +197,8 @@ const CaseApplicationModal = ({
       if (error) {
         if (error.code === '23505') {
           toast({
-            title: "Zaten Başvurdunuz",
-            description: "Bu davaya zaten başvuru yaptınız",
+            title: "Başvuru Mevcut",
+            description: "Bu ilana daha önce başvuru gönderdiniz.",
             variant: "destructive"
           });
         } else {
@@ -213,15 +213,15 @@ const CaseApplicationModal = ({
         .insert({
           user_id: caseListing.client_id,
           title: 'Yeni Avukat Başvurusu',
-          message: `"${caseListing.title}" ilanınıza bir avukat başvurdu. Teklif: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL`,
+          message: `"${caseListing.title}" ilanınıza bir avukat başvuru iletti. Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL`,
           type: 'case_application',
           related_id: caseListing.id,
           related_type: 'case_listing'
         });
 
       toast({
-        title: "Başvuru Gönderildi",
-        description: "Dava alma isteğiniz müvekkile iletildi. Müvekkil onayladığında bilgilendirileceksiniz.",
+        title: "Başvuru İletildi",
+        description: "Mesleki başvurunuz müvekkile iletilmiştir. Değerlendirme sonrası bilgilendirileceksiniz.",
       });
 
       onSuccess();
