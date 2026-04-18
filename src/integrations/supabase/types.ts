@@ -878,6 +878,91 @@ export type Database = {
           },
         ]
       }
+      client_hearings: {
+        Row: {
+          appointment_id: string | null
+          case_file_id: string | null
+          client_id: string
+          court_name: string | null
+          created_at: string
+          hearing_date: string
+          hearing_type: string | null
+          id: string
+          lawyer_id: string
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          case_file_id?: string | null
+          client_id: string
+          court_name?: string | null
+          created_at?: string
+          hearing_date: string
+          hearing_type?: string | null
+          id?: string
+          lawyer_id: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          case_file_id?: string | null
+          client_id?: string
+          court_name?: string | null
+          created_at?: string
+          hearing_date?: string
+          hearing_type?: string | null
+          id?: string
+          lawyer_id?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_hearings_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_hearings_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "client_hearings_case_file_id_fkey"
+            columns: ["case_file_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_case_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_hearings_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_hearings_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_hearings_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_question_answers: {
         Row: {
           answers: Json

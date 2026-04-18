@@ -51,9 +51,13 @@ import { PaymentPlanWidget } from "./PaymentPlanWidget";
 import { ClientActivityTimeline } from "./ClientActivityTimeline";
 import { MonthlyPaymentChart } from "./MonthlyPaymentChart";
 import { PaymentFlowInfo } from "./PaymentFlowInfo";
+import { UpcomingDeadlines } from "./UpcomingDeadlines";
+import { ClientSourceBadge } from "./ClientSourceBadge";
+import { HearingDateModal } from "./HearingDateModal";
 import { SecureMessaging } from "@/components/SecureMessaging";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
+import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight } from "lucide-react";
 
 interface Props {
   clientId: string;
@@ -78,6 +82,8 @@ export const ClientFullDetailView = ({
   );
   const [newNote, setNewNote] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const [hearingModalOpen, setHearingModalOpen] = useState(false);
+  const [editingHearing, setEditingHearing] = useState<any>(null);
 
   const data: any =
     isDemo && demoData
@@ -94,9 +100,24 @@ export const ClientFullDetailView = ({
     documents,
     notes,
     receipts,
+    hearings = [],
+    sourceInfo = { source: "direct", listingId: null, listingTitle: null },
     kpis,
     loading,
   } = data;
+
+  const deleteHearing = async (id: string) => {
+    if (isDemo) { toast.info("Demo modunda silinemez"); return; }
+    const { error } = await supabase.from("client_hearings" as any).delete().eq("id", id);
+    if (error) { toast.error("Silinemedi"); return; }
+    toast.success("Duruşma silindi");
+    data.refetch();
+  };
+
+  const goToAvailability = () => {
+    window.dispatchEvent(new CustomEvent("switchTab", { detail: { tab: "availability" } }));
+    toast.info("Müsaitlik / randevu yönetimine yönlendiriliyor");
+  };
 
   // Find best appointment for messaging (latest confirmed + paid)
   const messagingAppointment = useMemo(
@@ -291,15 +312,118 @@ export const ClientFullDetailView = ({
           </TabsTrigger>
         </TabsList>
 
-        {/* GENEL BAKIŞ */}
+        {/* GENEL BAKIŞ — Komut Merkezi */}
         <TabsContent value="overview" className="space-y-4 mt-4">
+          {/* Blok 1 — Hızlı Bilgiler */}
+          <Card className="bg-card/60 backdrop-blur-sm border-border/60">
+            <CardContent className="p-4">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <ClientSourceBadge source={sourceInfo.source} listingTitle={sourceInfo.listingTitle} />
+                <Badge variant="outline" className="gap-1">
+                  <Activity className="w-3 h-3" />
+                  {kpis.totalAppointments} randevu ({kpis.pastAppointments} geçmiş · {kpis.upcomingAppointments} gelecek)
+                </Badge>
+                {kpis.firstContact && (
+                  <Badge variant="outline" className="text-[11px]">
+                    İlk: {format(parseISO(kpis.firstContact), "d MMM yyyy", { locale: tr })}
+                  </Badge>
+                )}
+                {kpis.lastContact && (
+                  <Badge variant="outline" className="text-[11px]">
+                    Son: {format(parseISO(kpis.lastContact), "d MMM yyyy", { locale: tr })}
+                  </Badge>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" onClick={goToAvailability}>
+                  <CalIcon className="w-4 h-4 mr-1.5" /> Yeni Randevu Oluştur
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => { setEditingHearing(null); setHearingModalOpen(true); }}>
+                  <Gavel className="w-4 h-4 mr-1.5" /> Duruşma Tarihi Ekle
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Blok 2 — Yapılacaklar */}
+          <UpcomingDeadlines appointments={appointments} hearings={hearings} />
+
+          {/* Blok 3 — Duruşmalar + Randevular timeline */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="bg-card/60 backdrop-blur-sm border-border/60">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Gavel className="w-4 h-4 text-primary" /> Duruşmalar
+                  <Badge variant="outline" className="ml-auto text-[10px]">{hearings.length}</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {hearings.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-4">Henüz duruşma eklenmemiş</p>
+                ) : (
+                  hearings.slice(0, 5).map((h: any) => (
+                    <div key={h.id} className="flex items-center justify-between gap-2 p-2 rounded-md border border-border/40 hover:border-primary/30">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate">{h.court_name || "Duruşma"}</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {format(parseISO(h.hearing_date), "d MMM yyyy HH:mm", { locale: tr })}
+                          {h.hearing_type && h.hearing_type !== "durusma" && ` · ${h.hearing_type}`}
+                        </p>
+                      </div>
+                      <div className="flex gap-1 shrink-0">
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => { setEditingHearing(h); setHearingModalOpen(true); }}>
+                          <Pencil className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => deleteHearing(h.id)}>
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+
             <ClientActivityTimeline
               appointments={appointments}
               installments={installments}
               steps={caseFileSteps}
               isDemo={isDemo}
             />
+          </div>
+
+          {/* Blok 4 — Belgeler özeti + Grafik */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="bg-card/60 backdrop-blur-sm border-border/60">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <FileText className="w-4 h-4 text-primary" /> Belgeler & Transkriptler
+                  <Badge variant="outline" className="ml-auto text-[10px]">{documents.length}</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {documents.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-4">Henüz belge paylaşılmamış</p>
+                ) : (
+                  documents.slice(0, 3).map((d: any) => (
+                    <div key={d.id} className="flex items-center gap-2 p-2 rounded-md border border-border/40">
+                      <FileText className="w-4 h-4 text-primary shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium truncate">{d.file_name}</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {(d.file_size / 1024).toFixed(0)} KB · {format(parseISO(d.created_at), "d MMM", { locale: tr })}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
+                {appointments.filter((a: any) => a.meet_link).length > 0 && (
+                  <div className="text-[11px] text-muted-foreground border-t border-border/40 pt-2">
+                    {appointments.filter((a: any) => a.meet_link).length} görüşme kaydı mevcut
+                  </div>
+                )}
+              </CardContent>
+            </Card>
             <MonthlyPaymentChart installments={installments} isDemo={isDemo} />
           </div>
         </TabsContent>
