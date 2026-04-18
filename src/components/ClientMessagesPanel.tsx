@@ -15,10 +15,11 @@ import {
   ChevronRight
 } from "lucide-react";
 import { toast } from "sonner";
-import { useTestMode } from "@/contexts/TestModeContext";
+import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
 import { SecureMessaging } from "./SecureMessaging";
+import { DemoSecureMessaging } from "./DemoSecureMessaging";
 import { VideoCallModal } from "./VideoCallModal";
 
 interface Appointment {
