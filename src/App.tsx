@@ -54,6 +54,7 @@ import ClientHelp from "./pages/ClientHelp";
 import ClientLawyerSearch from "./pages/ClientLawyerSearch";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+import PaymentRequest from "./pages/PaymentRequest";
 import { CookiePanel } from "./components/ui/cookie-banner";
 
 const queryClient = new QueryClient();
@@ -114,6 +115,7 @@ const App = () => (
                   <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
                   <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="/payment/failed" element={<PaymentFailed />} />
+                  <Route path="/odeme-talebi/:id" element={<PaymentRequest />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
