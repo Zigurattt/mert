@@ -482,7 +482,62 @@ export const ClientFullDetailView = ({
             </Card>
           </div>
 
-          {/* Blok 5 — Son Aktiviteler (en altta) */}
+          {/* Blok 5 — Dava Dosyaları (özet + notlar + iş akışı) */}
+          {caseFiles.length > 0 && (
+            <Card className="bg-card/60 backdrop-blur-sm border-border/60">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Briefcase className="w-4 h-4 text-primary" /> Dava Dosyaları
+                  <Badge variant="outline" className="ml-auto text-[10px]">
+                    {caseFiles.length}
+                  </Badge>
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Her dosyanın özeti, genel notları ve iş akışı tek yerde
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {caseFiles.map((cf: any, idx: number) => (
+                  <Collapsible key={cf.id} defaultOpen={idx === 0}>
+                    <CollapsibleTrigger className="w-full flex items-center justify-between gap-2 p-3 rounded-lg border border-border/50 hover:border-primary/40 hover:bg-muted/40 transition-all group">
+                      <div className="flex items-center gap-3 min-w-0 text-left">
+                        <Scale className="w-4 h-4 text-primary shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">
+                            {cf.title}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            {getCaseTypeLabel(cf.case_type)}
+                            {cf.case_subtype &&
+                              ` · ${getCaseSubtypeLabel(cf.case_type, cf.case_subtype)}`}
+                            {cf.file_number && ` · ${cf.file_number}`}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Badge variant="secondary" className="text-[10px]">
+                          {cf.progress_percentage ?? 0}%
+                        </Badge>
+                        <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+                      </div>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="pt-3">
+                      <div className="rounded-lg border border-border/40 bg-background/40 p-3">
+                        <CaseFileDetail
+                          caseFileId={cf.id}
+                          clientName={client.name}
+                          embedded
+                          demoCaseFile={isDemo ? cf : undefined}
+                        />
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Blok 6 — Son Aktiviteler (en altta) */}
           <ClientActivityTimeline
             appointments={appointments}
             installments={installments}
