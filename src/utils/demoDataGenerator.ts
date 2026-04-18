@@ -46,6 +46,20 @@ const CASE_TITLES = [
   "Haksız Fesih Davası",
 ];
 
+// ─── Popular Turkish legal practice areas (one per demo client) ──
+// Her demo müvekkili FARKLI ve POPÜLER bir hukuk alanına atanır → iş akışı checklist'leri test edilir.
+// (case_type ve case_subtype, src/constants/caseWorkflows.ts içindeki SUBTYPE_WORKFLOWS anahtarlarıyla birebir eşleşir)
+export const POPULAR_LEGAL_AREAS = [
+  { case_type: "civil_case",     case_subtype: "divorce",      label: "Boşanma Davası",        note: "Çekişmeli boşanma davası takibi" },
+  { case_type: "civil_case",     case_subtype: "labor",        label: "İşçi Alacağı Davası",   note: "Kıdem ve ihbar tazminatı talebi" },
+  { case_type: "execution",      case_subtype: "general",      label: "Genel Haciz Takibi",    note: "İlamsız icra takibi başlatma" },
+  { case_type: "criminal",       case_subtype: "bodily_harm",  label: "Kasten Yaralama",       note: "Basit yaralama suçu savunması" },
+  { case_type: "civil_case",     case_subtype: "compensation", label: "Trafik Tazminat",       note: "Trafik kazası maddi/manevi tazminat" },
+  { case_type: "civil_case",     case_subtype: "consumer",     label: "Tüketici Davası",       note: "Ayıplı mal — bedel iadesi" },
+  { case_type: "execution",      case_subtype: "rental",       label: "Kira Tahliye İcrası",   note: "Kira borcundan kaynaklı tahliye" },
+  { case_type: "civil_case",     case_subtype: "inheritance",  label: "Miras Davası",          note: "Mirasta tenkis ve taksim" },
+] as const;
+
 // ─── Helpers ─────────────────────────────────────────────────────
 
 function pick<T>(arr: T[]): T {
@@ -64,6 +78,24 @@ function randInt(min: number, max: number): number {
 function randPrice(min: number, max: number, step = 500): number {
   const steps = Math.floor((max - min) / step);
   return min + Math.floor(Math.random() * (steps + 1)) * step;
+}
+
+// ─── Unique full-name pool (her isim+soyisim kombinasyonu benzersiz) ───
+function buildUniqueNames(count: number): { first: string; last: string; gender: "m" | "f" }[] {
+  const used = new Set<string>();
+  const result: { first: string; last: string; gender: "m" | "f" }[] = [];
+  let safety = 0;
+  while (result.length < count && safety < 500) {
+    safety++;
+    const gender: "m" | "f" = Math.random() > 0.5 ? "m" : "f";
+    const first = gender === "m" ? pick(FIRST_NAMES_MALE) : pick(FIRST_NAMES_FEMALE);
+    const last = pick(LAST_NAMES);
+    const key = `${first} ${last}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    result.push({ first, last, gender });
+  }
+  return result;
 }
 
 function generateLawyerName(): { name: string; gender: "m" | "f" } {
