@@ -39,24 +39,147 @@ const CASE_TYPE_LEGAL_SOURCE: Record<string, { code: string; label: string }> = 
   reconciliation: { code: "CMK m.253-255", label: "Uzlaştırma Hükümleri (CMK)" },
 };
 
-// Uzmanlık Alanları → Dava Türü + Alt Tür eşlemesi
-// Her uzmanlık alanı, en uygun dava türü ve alt türüne yönlendirilir
-// böylece mevcut checklist sistemi çalışmaya devam eder.
-const SPECIALIZATION_MAPPING: { label: string; caseType: string; subtype: string }[] = [
-  { label: "Aile Hukuku",         caseType: "civil_case",     subtype: "divorce" },
-  { label: "İş Hukuku",           caseType: "civil_case",     subtype: "labor" },
-  { label: "Miras Hukuku",        caseType: "civil_case",     subtype: "inheritance" },
-  { label: "Gayrimenkul Hukuku",  caseType: "civil_case",     subtype: "property" },
-  { label: "Tazminat Hukuku",     caseType: "civil_case",     subtype: "compensation" },
-  { label: "Sözleşme Hukuku",     caseType: "civil_case",     subtype: "contract" },
-  { label: "Tüketici Hukuku",     caseType: "civil_case",     subtype: "consumer" },
-  { label: "İcra İflas Hukuku",   caseType: "execution",      subtype: "general" },
-  { label: "Ceza Hukuku",         caseType: "criminal",       subtype: "fraud" },
-  { label: "Bilişim Hukuku",      caseType: "criminal",       subtype: "fraud" },
-  { label: "Vergi Hukuku",        caseType: "administrative", subtype: "tax" },
-  { label: "İdare Hukuku",        caseType: "administrative", subtype: "cancellation" },
-  { label: "Ticaret Hukuku",      caseType: "mediation",      subtype: "commercial" },
-  { label: "Sigorta Hukuku",      caseType: "civil_case",     subtype: "compensation" },
+// Uzmanlık Alanları → Dava Türü + İlgili Alt Tür Listesi eşlemesi
+// Her uzmanlık alanı, en uygun dava türüne ve sadece o uzmanlıkla ilgili
+// alt türlere yönlendirilir. Böylece "Aile Hukuku" seçildiğinde alt alanda
+// sadece aile hukuku konuları (boşanma, nafaka, velayet vb.) görünür.
+interface SpecializationDef {
+  label: string;
+  caseType: string;
+  subtypes: { value: string; label: string }[]; // o uzmanlığa özel alt alanlar
+}
+
+const SPECIALIZATION_MAPPING: SpecializationDef[] = [
+  {
+    label: "Aile Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "divorce", label: "Boşanma Davası" },
+      { value: "alimony", label: "Nafaka Davası" },
+      { value: "custody", label: "Velayet Davası" },
+      { value: "property_division", label: "Mal Rejimi Tasfiyesi" },
+      { value: "paternity", label: "Soybağı Davası" },
+    ],
+  },
+  {
+    label: "İş Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "labor", label: "İşe İade Davası" },
+      { value: "severance", label: "Kıdem Tazminatı" },
+      { value: "notice", label: "İhbar Tazminatı" },
+      { value: "overtime", label: "Fazla Mesai Alacağı" },
+      { value: "work_accident", label: "İş Kazası Tazminatı" },
+    ],
+  },
+  {
+    label: "Miras Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "inheritance", label: "Mirasçılık Belgesi" },
+      { value: "inheritance_division", label: "Miras Paylaşımı" },
+      { value: "reserved_share", label: "Tenkis Davası" },
+      { value: "inheritance_rejection", label: "Mirasın Reddi" },
+    ],
+  },
+  {
+    label: "Gayrimenkul Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "property", label: "Tapu İptal ve Tescil" },
+      { value: "preemption", label: "Önalım (Şuf'a) Davası" },
+      { value: "partition", label: "Ortaklığın Giderilmesi" },
+      { value: "easement", label: "İrtifak Hakkı" },
+    ],
+  },
+  {
+    label: "Tazminat Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "compensation", label: "Maddi Tazminat" },
+      { value: "moral_damage", label: "Manevi Tazminat" },
+      { value: "traffic_accident", label: "Trafik Kazası Tazminatı" },
+      { value: "malpractice", label: "Tıbbi Malpraktis" },
+    ],
+  },
+  {
+    label: "Sözleşme Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "contract", label: "Sözleşmeye Aykırılık" },
+      { value: "rescission", label: "Sözleşme Feshi" },
+      { value: "rental", label: "Kira Uyuşmazlığı" },
+      { value: "sales", label: "Satış Sözleşmesi" },
+    ],
+  },
+  {
+    label: "Tüketici Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "consumer", label: "Tüketici Hakem Heyeti" },
+      { value: "defective_product", label: "Ayıplı Mal" },
+      { value: "defective_service", label: "Ayıplı Hizmet" },
+      { value: "withdrawal", label: "Cayma Hakkı" },
+    ],
+  },
+  {
+    label: "İcra İflas Hukuku", caseType: "execution",
+    subtypes: [
+      { value: "general", label: "Genel Haciz Yolu" },
+      { value: "mortgage", label: "İpoteğin Paraya Çevrilmesi" },
+      { value: "pledge", label: "Rehnin Paraya Çevrilmesi" },
+      { value: "bill", label: "Kambiyo Senetleri Takibi" },
+      { value: "rental", label: "Kira İcra Takibi" },
+    ],
+  },
+  {
+    label: "Ceza Hukuku", caseType: "criminal",
+    subtypes: [
+      { value: "bodily_harm", label: "Yaralama" },
+      { value: "threat", label: "Tehdit" },
+      { value: "insult", label: "Hakaret" },
+      { value: "theft", label: "Hırsızlık" },
+      { value: "fraud", label: "Dolandırıcılık" },
+    ],
+  },
+  {
+    label: "Bilişim Hukuku", caseType: "criminal",
+    subtypes: [
+      { value: "cyber_fraud", label: "Bilişim Dolandırıcılığı" },
+      { value: "data_breach", label: "Verilere Hukuka Aykırı Erişim" },
+      { value: "online_insult", label: "Sosyal Medya Hakaret" },
+      { value: "kvkk", label: "KVKK İhlali" },
+    ],
+  },
+  {
+    label: "Vergi Hukuku", caseType: "administrative",
+    subtypes: [
+      { value: "tax", label: "Vergi/Ceza İhbarnamesi İptali" },
+      { value: "tax_penalty", label: "Vergi Cezası İtirazı" },
+      { value: "vat_refund", label: "KDV İadesi" },
+      { value: "tax_objection", label: "Tarhiyat İtirazı" },
+    ],
+  },
+  {
+    label: "İdare Hukuku", caseType: "administrative",
+    subtypes: [
+      { value: "cancellation", label: "İptal Davası" },
+      { value: "full_remedy", label: "Tam Yargı Davası" },
+      { value: "disciplinary", label: "Disiplin Cezası İptali" },
+      { value: "zoning", label: "İmar İşlemi İptali" },
+    ],
+  },
+  {
+    label: "Ticaret Hukuku", caseType: "mediation",
+    subtypes: [
+      { value: "commercial", label: "Ticari Alacak" },
+      { value: "company_law", label: "Şirketler Hukuku" },
+      { value: "check_objection", label: "Çek İtirazı" },
+      { value: "unfair_competition", label: "Haksız Rekabet" },
+    ],
+  },
+  {
+    label: "Sigorta Hukuku", caseType: "civil_case",
+    subtypes: [
+      { value: "insurance_claim", label: "Sigorta Tazminat Talebi" },
+      { value: "traffic_insurance", label: "Trafik Sigortası" },
+      { value: "life_insurance", label: "Hayat Sigortası" },
+      { value: "health_insurance", label: "Sağlık Sigortası" },
+    ],
+  },
 ];
 
 const containerVariants = {
@@ -468,10 +591,23 @@ const LawyerFilePreview = () => (
 // Hukuk alanı + alt alan seçilince ilgili HMK / İİK / CMK / İYUK / HUAK
 // kaynaklı checklist canlı olarak yüklenir.
 const LawyerWorkflowPreview = () => {
-  const [caseType, setCaseType] = useState<string>("civil_case");
-  const [subtype, setSubtype] = useState<string>("divorce");
+  const [specLabel, setSpecLabel] = useState<string>(SPECIALIZATION_MAPPING[0].label);
+  const activeSpec = useMemo(
+    () => SPECIALIZATION_MAPPING.find((s) => s.label === specLabel) ?? SPECIALIZATION_MAPPING[0],
+    [specLabel]
+  );
+  const caseType = activeSpec.caseType;
+  const [subtype, setSubtype] = useState<string>(activeSpec.subtypes[0].value);
 
-  const subtypes = CASE_SUBTYPES[caseType] || [];
+  // Uzmanlık her değiştiğinde alt alanı, o uzmanlığın ilk alt değerine sıfırla
+  const handleSpecChange = (label: string) => {
+    const next = SPECIALIZATION_MAPPING.find((s) => s.label === label);
+    if (!next) return;
+    setSpecLabel(label);
+    setSubtype(next.subtypes[0].value);
+  };
+
+  const subtypes = activeSpec.subtypes;
   const steps = useMemo(() => getWorkflowForCase(caseType, subtype), [caseType, subtype]);
   const source = CASE_TYPE_LEGAL_SOURCE[caseType];
   const visibleSteps = steps.slice(0, 8);
@@ -490,14 +626,11 @@ const LawyerWorkflowPreview = () => {
           </span>
           <div className="flex flex-wrap gap-1">
             {SPECIALIZATION_MAPPING.map((spec) => {
-              const active = caseType === spec.caseType && subtype === spec.subtype;
+              const active = specLabel === spec.label;
               return (
                 <button
                   key={spec.label}
-                  onClick={() => {
-                    setCaseType(spec.caseType);
-                    setSubtype(spec.subtype);
-                  }}
+                  onClick={() => handleSpecChange(spec.label)}
                   className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
                     active
                       ? "bg-primary text-primary-foreground border-primary"
@@ -511,29 +644,38 @@ const LawyerWorkflowPreview = () => {
           </div>
         </div>
 
-        {/* Alt Alan */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20">
+        {/* Alt Alan — seçili uzmanlığa özel */}
+        <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2">
+          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 shrink-0 sm:w-20 sm:pt-1">
             <Filter className="w-3 h-3" /> Alt Alan
           </span>
-          <div className="flex flex-wrap gap-1">
-            {subtypes.map((s) => {
-              const active = subtype === s.value;
-              return (
-                <button
-                  key={s.value}
-                  onClick={() => setSubtype(s.value)}
-                  className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
-                    active
-                      ? "bg-accent/80 text-accent-foreground border-accent"
-                      : "bg-card/40 text-muted-foreground border-border/30 hover:border-accent/40"
-                  }`}
-                >
-                  {s.label}
-                </button>
-              );
-            })}
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={specLabel}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ duration: 0.2 }}
+              className="flex flex-wrap gap-1"
+            >
+              {subtypes.map((s) => {
+                const active = subtype === s.value;
+                return (
+                  <button
+                    key={s.value}
+                    onClick={() => setSubtype(s.value)}
+                    className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
+                      active
+                        ? "bg-accent/80 text-accent-foreground border-accent"
+                        : "bg-card/40 text-muted-foreground border-border/30 hover:border-accent/40"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Kaynak rozeti */}
