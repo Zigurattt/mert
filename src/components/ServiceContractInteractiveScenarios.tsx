@@ -32,7 +32,6 @@ interface Scenario {
   bgGradient: string;
   borderColor: string;
   iconBg: string;
-  emoji: string;
   outcome: string;
   details: { icon: typeof Shield; title: string; desc: string }[];
   protection: string;
@@ -48,7 +47,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-amber-500/15 via-amber-500/5 to-transparent",
     borderColor: "border-amber-500/40",
     iconBg: "bg-amber-500/20",
-    emoji: "⏳",
     outcome: "%100 İade Garantisi",
     details: [
       {
@@ -78,7 +76,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-emerald-500/20 via-emerald-500/5 to-transparent",
     borderColor: "border-emerald-500/40",
     iconBg: "bg-emerald-500/20",
-    emoji: "🤝",
     outcome: "Ön Görüşme Bedeli Mahsup Edilir",
     details: [
       {
@@ -108,7 +105,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-blue-500/15 via-blue-500/5 to-transparent",
     borderColor: "border-blue-500/40",
     iconBg: "bg-blue-500/20",
-    emoji: "↩️",
     outcome: "Ön Görüşme Payı Tam İade",
     details: [
       {
@@ -138,7 +134,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-orange-500/15 via-orange-500/5 to-transparent",
     borderColor: "border-orange-500/40",
     iconBg: "bg-orange-500/20",
-    emoji: "⚖️",
     outcome: "Avukata Danışmanlık Ücreti",
     details: [
       {
@@ -168,7 +163,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-purple-500/15 via-purple-500/5 to-transparent",
     borderColor: "border-purple-500/40",
     iconBg: "bg-purple-500/20",
-    emoji: "🛡️",
     outcome: "Platform Arabuluculuğu Devrede",
     details: [
       {
@@ -270,11 +264,11 @@ export const ServiceContractInteractiveScenarios = () => {
             >
               <div
                 className={cn(
-                  "h-12 w-12 rounded-full flex items-center justify-center text-2xl shadow-lg",
+                  "h-12 w-12 rounded-full flex items-center justify-center shadow-lg",
                   current.iconBg
                 )}
               >
-                {current.emoji}
+                <current.icon className={cn("h-6 w-6", current.color)} />
               </div>
               <div className="flex-1">
                 <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
