@@ -145,26 +145,46 @@ const LawyerUrgentRequestsPanel = () => {
 
   return (
     <div className="space-y-4">
+      {/* Nöbet Toggle - panel içinde de erişilebilir (özellikle mobilde) */}
+      <div className="lg:hidden">
+        <LawyerEmergencyToggle />
+      </div>
+
       <Card className="border-destructive/30 bg-destructive/5">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Zap className="w-5 h-5 text-destructive" />
               <div>
-                <CardTitle className="text-destructive">Acil Danışmanlık Talepleri</CardTitle>
+                <CardTitle className="text-destructive">Canlı Acil Talepler</CardTitle>
                 <CardDescription>
-                  30 dakikalık zaman penceresi · İlk kabul eden talebi alır
+                  {isEmergencyReady
+                    ? "Nöbettesiniz · İlk tıklayan talebi kilitler · 30 dk içinde görüşme"
+                    : "Talepleri görmek için Acil Danışmanlık Modu'nu açın"}
                 </CardDescription>
               </div>
             </div>
-            <Badge variant="destructive" className="text-base px-3 py-1">
-              {requests.length}
-            </Badge>
+            {isEmergencyReady && (
+              <Badge variant="destructive" className="text-base px-3 py-1">
+                {requests.length}
+              </Badge>
+            )}
           </div>
         </CardHeader>
       </Card>
 
-      {requests.length === 0 ? (
+      {!isEmergencyReady ? (
+        <Card className="border-dashed">
+          <CardContent className="p-8 text-center text-muted-foreground">
+            <ShieldOff className="w-12 h-12 mx-auto mb-3 opacity-40" />
+            <p className="font-medium text-foreground">Acil Danışmanlık Modu Kapalı</p>
+            <p className="text-xs mt-1 max-w-md mx-auto">
+              Müvekkil acil talepleri yalnızca o an "nöbette" olan avukatlara iletilir.
+              Yukarıdaki şalteri açarak nöbet havuzuna katılabilirsiniz.
+            </p>
+          </CardContent>
+        </Card>
+      ) : requests.length === 0 ? (
         <Card>
           <CardContent className="p-8 text-center text-muted-foreground">
             <Zap className="w-12 h-12 mx-auto mb-3 opacity-30" />
@@ -175,6 +195,9 @@ const LawyerUrgentRequestsPanel = () => {
           </CardContent>
         </Card>
       ) : (
+        <div className="space-y-3">
+          {requests.map((r) => {
+            const remaining = differenceInSeconds(parseISO(r.expires_at), new Date(now));
         <div className="space-y-3">
           {requests.map((r) => {
             const remaining = differenceInSeconds(parseISO(r.expires_at), new Date(now));
