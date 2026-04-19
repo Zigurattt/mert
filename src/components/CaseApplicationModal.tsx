@@ -83,7 +83,11 @@ const CaseApplicationModal = ({
   // Form states
   const [priceType, setPriceType] = useState<'same' | 'lower' | 'higher'>('same');
   const [proposedPrice, setProposedPrice] = useState<string>(caseListing.budget.toString());
-  
+
+  // Ön Görüşme (Mahsup Edilebilir)
+  const [requestConsultationFee, setRequestConsultationFee] = useState<boolean>(true);
+  const [consultationFee, setConsultationFee] = useState<string>("");
+
   // Confirmation states
   const [understandClientChoice, setUnderstandClientChoice] = useState(false);
   const [understandNegotiation, setUnderstandNegotiation] = useState(false);
@@ -157,6 +161,15 @@ const CaseApplicationModal = ({
 
   const aautMinimum = getAAUTMinimum();
 
+  // Varsayılan ön görüşme tutarı önerisi (AAÜT minimumun %20'si, 1000-8000 TL arası)
+  useEffect(() => {
+    if (!consultationFee) {
+      const suggested = Math.min(Math.max(Math.round(aautMinimum * 0.2), 1000), 8000);
+      setConsultationFee(suggested.toString());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aautMinimum]);
+
   const handlePriceTypeChange = (value: 'same' | 'lower' | 'higher') => {
     setPriceType(value);
     if (value === 'same') {
@@ -182,11 +195,31 @@ const CaseApplicationModal = ({
 
     setLoading(true);
     try {
-      const applicationData = {
+      const consultationAmount = requestConsultationFee
+        ? parseInt(consultationFee || "0", 10)
+        : 0;
+
+      if (requestConsultationFee && (!consultationAmount || consultationAmount < 500)) {
+        toast({
+          title: "Ön Görüşme Bedeli Geçersiz",
+          description: "Lütfen en az 500 TL'lik bir ön görüşme bedeli giriniz.",
+          variant: "destructive",
+        });
+        setLoading(false);
+        return;
+      }
+
+      const consultationLine = requestConsultationFee
+        ? ` Ön görüşme bedeli: ${consultationAmount.toLocaleString('tr-TR')} TL (anlaşma sağlanırsa toplam ücretten mahsup edilir).`
+        : "";
+
+      const applicationData: any = {
         case_listing_id: caseListing.id,
         lawyer_id: lawyerId,
-        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Tutar bağlayıcı değildir; nihai ücret ön görüşme sonrasında taraflar arasında AAÜT çerçevesinde kararlaştırılacaktır.`,
-        status: 'pending'
+        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL.${consultationLine} Tutar bağlayıcı değildir; nihai ücret ön görüşme sonrasında taraflar arasında AAÜT çerçevesinde kararlaştırılacaktır.`,
+        status: 'pending',
+        consultation_fee_proposed: requestConsultationFee ? consultationAmount : null,
+        consultation_status: requestConsultationFee ? 'proposed' : 'not_required',
       };
 
       const { error } = await supabase
@@ -544,6 +577,50 @@ const CaseApplicationModal = ({
                   </div>
                 )}
               </div>
+
+              {/* Mahsup Edilebilir Ön Görüşme Bedeli */}
+              <div className="space-y-3 p-4 rounded-lg border-2 border-primary/30 bg-primary/5">
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="requestConsultation"
+                    checked={requestConsultationFee}
+                    onCheckedChange={(c) => setRequestConsultationFee(c as boolean)}
+                    className="mt-1"
+                  />
+                  <Label htmlFor="requestConsultation" className="flex-1 cursor-pointer leading-relaxed">
+                    <span className="font-semibold flex items-center gap-2">
+                      <UserCheck className="h-4 w-4 text-primary" />
+                      Ön Görüşme Bedeli Talep Ediyorum
+                      <Badge variant="outline" className="border-primary text-primary text-xs">Önerilen</Badge>
+                    </span>
+                    <span className="text-sm text-muted-foreground block mt-1">
+                      Müvekkil ile dosya analizi ve görüşme yapmak için bedel talep edin. <strong>Anlaşma sağlanırsa</strong> bu tutar toplam vekâlet ücretinden mahsup edilir; <strong>anlaşma olmazsa</strong> 48 saat sonra emeğinizin karşılığı olarak hesabınıza geçer.
+                    </span>
+                  </Label>
+                </div>
+
+                {requestConsultationFee && (
+                  <div className="space-y-2 pl-7">
+                    <Label htmlFor="consultationFee" className="text-sm">Ön Görüşme Bedeli (TL)</Label>
+                    <div className="relative">
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="consultationFee"
+                        type="number"
+                        value={consultationFee}
+                        onChange={(e) => setConsultationFee(e.target.value)}
+                        className="pl-10"
+                        min={500}
+                        step={100}
+                        placeholder="Örn: 4000"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Müvekkile gösterilecek toplam: <strong>{consultationFee ? (parseInt(consultationFee) + 499).toLocaleString('tr-TR') : 0} TL</strong> (sizin payınız + 499 TL platform bedeli, banka komisyonu hariç).
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -576,6 +653,17 @@ const CaseApplicationModal = ({
                         {lawyerEstimate.min.toLocaleString('tr-TR')} - {lawyerEstimate.max.toLocaleString('tr-TR')} TL
                       </span>
                     </div>
+                  )}
+                  {requestConsultationFee && consultationFee && (
+                    <>
+                      <div className="flex justify-between border-t pt-2 mt-2">
+                        <span className="text-muted-foreground">Talep Edilen Ön Görüşme:</span>
+                        <span className="font-medium text-primary">{parseInt(consultationFee).toLocaleString('tr-TR')} TL</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground italic">
+                        Anlaşma sağlanırsa toplam vekâlet ücretinden mahsup edilir.
+                      </p>
+                    </>
                   )}
                 </div>
               </div>

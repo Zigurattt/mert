@@ -458,6 +458,8 @@ export type Database = {
       case_applications: {
         Row: {
           case_listing_id: string
+          consultation_fee_proposed: number | null
+          consultation_status: string
           created_at: string
           id: string
           lawyer_id: string
@@ -467,6 +469,8 @@ export type Database = {
         }
         Insert: {
           case_listing_id: string
+          consultation_fee_proposed?: number | null
+          consultation_status?: string
           created_at?: string
           id?: string
           lawyer_id: string
@@ -476,6 +480,8 @@ export type Database = {
         }
         Update: {
           case_listing_id?: string
+          consultation_fee_proposed?: number | null
+          consultation_status?: string
           created_at?: string
           id?: string
           lawyer_id?: string
@@ -1227,6 +1233,131 @@ export type Database = {
         }
         Relationships: []
       }
+      consultation_deposits: {
+        Row: {
+          auto_release_date: string | null
+          bank_fee: number
+          case_application_id: string
+          case_listing_id: string
+          client_id: string
+          consultation_amount: number
+          consulted_at: string | null
+          created_at: string
+          credited_appointment_id: string | null
+          credited_at: string | null
+          grand_total: number
+          id: string
+          iyzico_token: string | null
+          lawyer_id: string
+          metadata: Json | null
+          paid_at: string | null
+          payment_status: string
+          platform_fee: number
+          refund_reason: string | null
+          refunded_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          auto_release_date?: string | null
+          bank_fee?: number
+          case_application_id: string
+          case_listing_id: string
+          client_id: string
+          consultation_amount: number
+          consulted_at?: string | null
+          created_at?: string
+          credited_appointment_id?: string | null
+          credited_at?: string | null
+          grand_total: number
+          id?: string
+          iyzico_token?: string | null
+          lawyer_id: string
+          metadata?: Json | null
+          paid_at?: string | null
+          payment_status?: string
+          platform_fee?: number
+          refund_reason?: string | null
+          refunded_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          auto_release_date?: string | null
+          bank_fee?: number
+          case_application_id?: string
+          case_listing_id?: string
+          client_id?: string
+          consultation_amount?: number
+          consulted_at?: string | null
+          created_at?: string
+          credited_appointment_id?: string | null
+          credited_at?: string | null
+          grand_total?: number
+          id?: string
+          iyzico_token?: string | null
+          lawyer_id?: string
+          metadata?: Json | null
+          paid_at?: string | null
+          payment_status?: string
+          platform_fee?: number
+          refund_reason?: string | null
+          refunded_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultation_deposits_case_application_id_fkey"
+            columns: ["case_application_id"]
+            isOneToOne: true
+            referencedRelation: "case_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_deposits_case_listing_id_fkey"
+            columns: ["case_listing_id"]
+            isOneToOne: false
+            referencedRelation: "case_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_deposits_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_deposits_credited_appointment_id_fkey"
+            columns: ["credited_appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_deposits_credited_appointment_id_fkey"
+            columns: ["credited_appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "consultation_deposits_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_deposits_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       data_retention_policies: {
         Row: {
           created_at: string
@@ -1649,7 +1780,9 @@ export type Database = {
           bank_fee: number
           client_id: string
           client_platform_fee: number
+          consultation_deposit_id: string | null
           created_at: string
+          credit_from_consultation: number
           due_date: string
           eft_receipt_url: string | null
           grand_total: number
@@ -1677,7 +1810,9 @@ export type Database = {
           bank_fee?: number
           client_id: string
           client_platform_fee?: number
+          consultation_deposit_id?: string | null
           created_at?: string
+          credit_from_consultation?: number
           due_date: string
           eft_receipt_url?: string | null
           grand_total?: number
@@ -1705,7 +1840,9 @@ export type Database = {
           bank_fee?: number
           client_id?: string
           client_platform_fee?: number
+          consultation_deposit_id?: string | null
           created_at?: string
+          credit_from_consultation?: number
           due_date?: string
           eft_receipt_url?: string | null
           grand_total?: number
@@ -1741,6 +1878,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lawyer_client_appointments"
             referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "installment_payments_consultation_deposit_fk"
+            columns: ["consultation_deposit_id"]
+            isOneToOne: false
+            referencedRelation: "consultation_deposits"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "installment_payments_linked_step_id_fkey"
@@ -4582,6 +4726,17 @@ export type Database = {
           fee_label: string
         }[]
       }
+      calculate_consultation_total: {
+        Args: { p_consultation_amount: number }
+        Returns: {
+          bank_fee: number
+          consultation_amount: number
+          fee_label: string
+          grand_total: number
+          platform_fee: number
+          subtotal: number
+        }[]
+      }
       calculate_hybrid_fees: {
         Args: { p_lawyer_net: number; p_service_type?: string }
         Returns: {
@@ -4636,6 +4791,14 @@ export type Database = {
         Returns: boolean
       }
       cleanup_rate_limits: { Args: never; Returns: undefined }
+      credit_consultation_to_case: {
+        Args: { p_appointment_id: string; p_deposit_id: string }
+        Returns: {
+          credit_amount: number
+          message: string
+          success: boolean
+        }[]
+      }
       decrypt_field: { Args: { encrypted_text: string }; Returns: string }
       decrypt_token: { Args: { encrypted_token: string }; Returns: string }
       encrypt_field: { Args: { plain_text: string }; Returns: string }
@@ -4767,6 +4930,14 @@ export type Database = {
         Returns: boolean
       }
       owns_storage_path: { Args: { _path: string }; Returns: boolean }
+      propose_consultation_fee: {
+        Args: { p_amount: number; p_application_id: string }
+        Returns: {
+          application_id: string
+          message: string
+          success: boolean
+        }[]
+      }
       read_encrypted_field: {
         Args: {
           p_field_name: string

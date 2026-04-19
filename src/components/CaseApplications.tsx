@@ -25,6 +25,8 @@ interface CaseApplication {
   created_at: string;
   case_listing_id: string;
   lawyer_id: string;
+  consultation_fee_proposed?: number | null;
+  consultation_status?: string | null;
   lawyers?: {
     id: string;
     name: string;
