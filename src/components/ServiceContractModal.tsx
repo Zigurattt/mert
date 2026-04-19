@@ -22,7 +22,6 @@ import {
   FileCheck,
   Gavel,
 } from "lucide-react";
-import jsPDF from "jspdf";
 import { useToast } from "@/hooks/use-toast";
 
 interface ServiceContractModalProps {
@@ -330,38 +329,118 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 
   const handleDownloadPdf = () => {
     try {
-      const pdf = new jsPDF({ unit: "pt", format: "a4" });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 40;
-      const maxWidth = pageWidth - margin * 2;
+      const escapeHtml = (str: string) =>
+        str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
 
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(14);
-      pdf.text("AVUKATIMDAN PLATFORM HİZMET SÖZLEŞMESİ", pageWidth / 2, margin, {
-        align: "center",
-      });
+      const htmlBody = escapeHtml(contractText)
+        .split(/\n{2,}/)
+        .map((block) => {
+          const trimmed = block.trim();
+          if (!trimmed) return "";
+          if (/^MADDE\s|^EK\s|^TARAFLAR:|^HİZMET DETAYLARI:|^KABUL EDEN/i.test(trimmed)) {
+            return `<h2>${trimmed.replace(/\n/g, "<br/>")}</h2>`;
+          }
+          if (/^─+$/.test(trimmed)) {
+            return `<hr/>`;
+          }
+          return `<p>${trimmed.replace(/\n/g, "<br/>")}</p>`;
+        })
+        .join("\n");
 
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(9);
+      const html = `<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>Avukatımdan - Hizmet Sözleşmesi</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: #111827;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  header {
+    text-align: center;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 16pt;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+  }
+  header .meta {
+    font-size: 9pt;
+    color: #475569;
+    margin-top: 4px;
+  }
+  h2 {
+    font-size: 11pt;
+    color: #0f172a;
+    margin: 16px 0 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #e2e8f0;
+    page-break-after: avoid;
+  }
+  p { margin: 6px 0; text-align: justify; }
+  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 14px 0; }
+  footer {
+    margin-top: 22px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 8.5pt;
+    color: #64748b;
+    text-align: center;
+  }
+  @media print {
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>AVUKATIMDAN — PLATFORM HİZMET SÖZLEŞMESİ</h1>
+    <div class="meta">Sözleşme Tarihi: ${escapeHtml(today)} • Teknoloji ve Altyapı Hizmet Sağlayıcısı</div>
+  </header>
+  <main>${htmlBody}</main>
+  <footer>
+    Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur.<br/>
+    Avukatımdan; TBB Reklam Yasağı Yönetmeliği uyarınca yalnızca teknoloji ve altyapı hizmet sağlayıcısıdır.
+  </footer>
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () { window.focus(); window.print(); }, 250);
+    });
+  </script>
+</body>
+</html>`;
 
-      const lines = pdf.splitTextToSize(contractText, maxWidth);
-      let y = margin + 30;
-      const lineHeight = 11;
+      const printWindow = window.open("", "_blank", "width=900,height=1000");
+      if (!printWindow) {
+        toast({
+          title: "Pop-up engellendi",
+          description: "PDF indirmek için tarayıcı pop-up engelini kaldırın.",
+          variant: "destructive",
+        });
+        return;
+      }
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
 
-      lines.forEach((line: string) => {
-        if (y + lineHeight > pageHeight - margin) {
-          pdf.addPage();
-          y = margin;
-        }
-        pdf.text(line, margin, y);
-        y += lineHeight;
-      });
-
-      pdf.save(`hizmet-sozlesmesi-${today.replace(/\./g, "-")}.pdf`);
       toast({
-        title: "PDF indirildi",
-        description: "Sözleşme PDF olarak başarıyla indirildi.",
+        title: "Yazdırma penceresi açıldı",
+        description: "Hedef olarak 'PDF olarak kaydet' seçeneğini kullanın.",
       });
     } catch (e) {
       console.error("PDF generation failed", e);
