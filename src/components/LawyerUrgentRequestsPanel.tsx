@@ -5,9 +5,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Zap, Clock, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
+import { Zap, Clock, CheckCircle2, AlertTriangle, Loader2, ShieldOff } from "lucide-react";
 import { format, parseISO, differenceInSeconds } from "date-fns";
 import { tr } from "date-fns/locale";
+import LawyerEmergencyToggle from "./LawyerEmergencyToggle";
 
 interface UrgentRequest {
   id: string;
@@ -30,6 +31,7 @@ const LawyerUrgentRequestsPanel = () => {
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [isEmergencyReady, setIsEmergencyReady] = useState(false);
 
   useEffect(() => {
     if (user) load();
@@ -37,13 +39,18 @@ const LawyerUrgentRequestsPanel = () => {
     return () => clearInterval(t);
   }, [user]);
 
-  // Realtime: listen for new broadcasts
+  // Realtime: listen for new broadcasts + lawyer ready status changes
   useEffect(() => {
     const channel = supabase
       .channel("urgent-broadcast")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "urgent_consultations" },
+        () => load(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "lawyers" },
         () => load(),
       )
       .subscribe();
@@ -57,11 +64,20 @@ const LawyerUrgentRequestsPanel = () => {
     try {
       const { data: lawyer } = await supabase
         .from("lawyers")
-        .select("id, specialization")
+        .select("id, specialization, is_emergency_ready")
         .eq("user_id", user!.id)
         .maybeSingle();
 
       if (!lawyer) {
+        setLoading(false);
+        return;
+      }
+
+      setIsEmergencyReady(!!lawyer.is_emergency_ready);
+
+      // Sadece nöbetçiyken broadcast göster
+      if (!lawyer.is_emergency_ready) {
+        setRequests([]);
         setLoading(false);
         return;
       }
@@ -129,26 +145,46 @@ const LawyerUrgentRequestsPanel = () => {
 
   return (
     <div className="space-y-4">
+      {/* Nöbet Toggle - panel içinde de erişilebilir (özellikle mobilde) */}
+      <div className="lg:hidden">
+        <LawyerEmergencyToggle />
+      </div>
+
       <Card className="border-destructive/30 bg-destructive/5">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Zap className="w-5 h-5 text-destructive" />
               <div>
-                <CardTitle className="text-destructive">Acil Danışmanlık Talepleri</CardTitle>
+                <CardTitle className="text-destructive">Canlı Acil Talepler</CardTitle>
                 <CardDescription>
-                  30 dakikalık zaman penceresi · İlk kabul eden talebi alır
+                  {isEmergencyReady
+                    ? "Nöbettesiniz · İlk tıklayan talebi kilitler · 30 dk içinde görüşme"
+                    : "Talepleri görmek için Acil Danışmanlık Modu'nu açın"}
                 </CardDescription>
               </div>
             </div>
-            <Badge variant="destructive" className="text-base px-3 py-1">
-              {requests.length}
-            </Badge>
+            {isEmergencyReady && (
+              <Badge variant="destructive" className="text-base px-3 py-1">
+                {requests.length}
+              </Badge>
+            )}
           </div>
         </CardHeader>
       </Card>
 
-      {requests.length === 0 ? (
+      {!isEmergencyReady ? (
+        <Card className="border-dashed">
+          <CardContent className="p-8 text-center text-muted-foreground">
+            <ShieldOff className="w-12 h-12 mx-auto mb-3 opacity-40" />
+            <p className="font-medium text-foreground">Acil Danışmanlık Modu Kapalı</p>
+            <p className="text-xs mt-1 max-w-md mx-auto">
+              Müvekkil acil talepleri yalnızca o an "nöbette" olan avukatlara iletilir.
+              Yukarıdaki şalteri açarak nöbet havuzuna katılabilirsiniz.
+            </p>
+          </CardContent>
+        </Card>
+      ) : requests.length === 0 ? (
         <Card>
           <CardContent className="p-8 text-center text-muted-foreground">
             <Zap className="w-12 h-12 mx-auto mb-3 opacity-30" />
