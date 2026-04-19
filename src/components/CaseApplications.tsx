@@ -440,6 +440,7 @@ const CaseApplications = () => {
         lawyerName={selectedApplication?.lawyers?.name || ""}
         clientName={clientName}
         price={selectedApplication?.case_listings?.budget || 0}
+        consultationFeeProposed={Number(selectedApplication?.consultation_fee_proposed) || 0}
         isLoading={isProcessing}
       />
     </div>
