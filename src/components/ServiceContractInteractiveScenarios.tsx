@@ -48,7 +48,7 @@ const scenarios: Scenario[] = [
     bgGradient: "from-amber-500/15 via-amber-500/5 to-transparent",
     borderColor: "border-amber-500/40",
     iconBg: "bg-amber-500/20",
-    emoji: "⏳",
+    emoji: "",
     outcome: "%100 İade Garantisi",
     details: [
       {
