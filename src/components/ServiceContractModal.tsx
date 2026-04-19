@@ -341,16 +341,19 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 EK-1: BU İŞLEME ÖZEL ÜCRET DAĞILIMI (HESAPLANMIŞ)
 
-Hizmet Bedeli (Vekâlet Ücreti)        : ${fmt(price)} ₺
-Müvekkil Platform İşletim Bedeli (%5) : ${fmt(fees.clientPlatformFee)} ₺
-Banka/POS Bedeli (%2,5)               : ${fmt(fees.bankFee)} ₺
+Avukatın Talep Ettiği Hukuki Hizmet Bedeli : ${fmt(price)} ₺
+Müvekkil Platform İşletim Bedeli (%5)      : ${fmt(fees.clientPlatformFee)} ₺
+Banka/POS Bedeli (%2,5)                    : ${fmt(fees.bankFee)} ₺
 ─────────────────────────────────────────────────────
-MÜVEKKİLİN ÖDEYECEĞİ TOPLAM           : ${fmt(fees.grandTotal)} ₺
+MÜVEKKİLİN ÖDEYECEĞİ TOPLAM                : ${fmt(fees.grandTotal)} ₺
 
-Avukat Komisyonu (%5, brüt'ten kesinti): ${fmt(fees.lawyerCommission)} ₺
-AVUKATIN NET ALACAĞI                   : ${fmt(fees.lawyerNet)} ₺
+AVUKATIN BRÜT GELİRİ (SABİT, KESİNTİSİZ)   : ${fmt(fees.lawyerNet)} ₺
 
-Not: Yukarıdaki tutar, "ön görüşme bedeli" haricindeki ana hizmet ücretidir. Anlaşma sağlanırsa ön görüşmede ödenen avukat payı, ilk taksitten otomatik mahsup edilir; yani müvekkil aynı tutarı iki kez ödemez. Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
+Önemli: Avukatın talep ettiği hizmet bedeli (${fmt(price)} ₺) sabittir; Platform avukatın bu gelirinden hiçbir kesinti yapmaz. Komisyonlar yalnızca müvekkil tarafından ana bedelin üzerine eklenir.
+
+ÖDEME KOLAYLIĞI: Bu toplam tutarı tek seferde ödemek zorunda değilsiniz. Avukatla anlaşılan ödeme planı çerçevesinde Kredi Kartı (taksitli), EFT/Havale veya kısmi ödeme seçeneklerini birlikte kullanabilirsiniz; süreç müvekkilin nakit akışına uyacak şekilde esnek tasarlanmıştır.
+
+ÖN GÖRÜŞME MAHSUBU (varsa): Daha önce bu avukata ödediğiniz "ön görüşme bedelinin avukat payı" anlaşma sağlanırsa toplam hizmet bedelinden eksiltilir; aynı tutarı iki kez ödemezsiniz. Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
 
 ────────────────────────────────────────────────────────────────
 
