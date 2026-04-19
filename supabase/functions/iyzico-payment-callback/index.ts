@@ -427,6 +427,108 @@ serve(async (req) => {
       return new Response("OK", { status: 200 });
     }
 
+    /* 7.5 · Try consultation_deposits (Mahsup Edilebilir Ön Görüşme) */
+    const { data: cd } = await admin
+      .from("consultation_deposits")
+      .select("id, client_id, lawyer_id, case_application_id, case_listing_id, grand_total, consultation_amount, payment_status, status")
+      .eq("iyzico_token", token)
+      .maybeSingle();
+
+    if (cd) {
+      if (cd.payment_status === "paid") {
+        return new Response("Already processed", { status: 200 });
+      }
+
+      if (result.status === "success" && result.paymentStatus === "SUCCESS") {
+        const paidAmount = parseFloat(result.paidPrice);
+        const expectedAmount = Number(cd.grand_total);
+        if (Math.abs(paidAmount - expectedAmount) > 0.02) {
+          await admin.from("audit_logs").insert({
+            action: "payment_amount_mismatch",
+            resource_type: "consultation_deposit",
+            resource_id: cd.id,
+            metadata: { expected: expectedAmount, paid: paidAmount, token },
+          });
+          return new Response("Amount mismatch", { status: 400 });
+        }
+
+        await admin
+          .from("consultation_deposits")
+          .update({
+            payment_status: "paid",
+            status: "paid",
+            paid_at: new Date().toISOString(),
+          })
+          .eq("id", cd.id);
+
+        await admin.from("payment_transactions").insert({
+          client_id: cd.client_id,
+          amount: paidAmount,
+          transaction_type: "deposit",
+          status: "completed",
+          description: "Ön Analiz ve Görüşme Bedeli (mahsup edilebilir)",
+          metadata: {
+            consultation_deposit_id: cd.id,
+            case_application_id: cd.case_application_id,
+            case_listing_id: cd.case_listing_id,
+            iyzico_payment_id: result.paymentId,
+            method: "credit_card",
+          },
+        }).catch((e) => console.error("payment_transactions insert", e));
+
+        // Notify lawyer
+        const { data: lawyer } = await admin
+          .from("lawyers")
+          .select("user_id")
+          .eq("id", cd.lawyer_id)
+          .single();
+
+        if (lawyer) {
+          await admin.from("notifications").insert({
+            user_id: lawyer.user_id,
+            title: "💚 Ön Görüşme Bedeli Ödendi",
+            message: `Müvekkil ön görüşme bedelini (${cd.consultation_amount} TL + platform payı) ödedi. Görüşme planlayabilirsiniz.`,
+            type: "consultation_deposit_paid",
+            related_id: cd.id,
+            related_type: "consultation_deposit",
+          }).catch(() => {});
+        }
+
+        await admin.from("notifications").insert({
+          user_id: cd.client_id,
+          title: "✅ Ön Görüşme Bedeli Alındı",
+          message: `Ödemeniz başarıyla alındı. Anlaşma sağlanırsa ${cd.consultation_amount} TL toplam dava ücretinizden mahsup edilecektir.`,
+          type: "consultation_deposit_paid",
+          related_id: cd.id,
+          related_type: "consultation_deposit",
+        }).catch(() => {});
+
+        await admin.from("audit_logs").insert({
+          action: "consultation_deposit_paid",
+          resource_type: "consultation_deposit",
+          resource_id: cd.id,
+          metadata: {
+            amount: paidAmount,
+            iyzico_payment_id: result.paymentId,
+            token,
+            case_application_id: cd.case_application_id,
+          },
+        });
+      } else {
+        await admin.from("audit_logs").insert({
+          action: "payment_failed",
+          resource_type: "consultation_deposit",
+          resource_id: cd.id,
+          metadata: {
+            error_message: result.errorMessage,
+            error_code: result.errorCode,
+            token,
+          },
+        });
+      }
+      return new Response("OK", { status: 200 });
+    }
+
     /* 8 · Try micro_service_requests (Phase 5B — fixed-fee fast services) */
     const { data: ms } = await admin
       .from("micro_service_requests")

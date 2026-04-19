@@ -124,11 +124,78 @@ Deno.serve(async (req) => {
 
     console.log(`Auto-released ${releasedCount}/${releasable.length} appointments`);
 
+    /* === Consultation deposits: 48h auto-release if no agreement === */
+    let depositReleased = 0;
+    const depositErrors: string[] = [];
+
+    const { data: depositsToRelease } = await admin
+      .from("consultation_deposits")
+      .select("id, lawyer_id, client_id, consultation_amount, auto_release_date, credited_appointment_id")
+      .lte("auto_release_date", new Date().toISOString())
+      .eq("status", "consulted")
+      .is("credited_appointment_id", null);
+
+    if (depositsToRelease && depositsToRelease.length > 0) {
+      for (const dep of depositsToRelease) {
+        try {
+          const { error: updErr } = await admin
+            .from("consultation_deposits")
+            .update({
+              status: "released_to_lawyer",
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", dep.id);
+
+          if (updErr) {
+            depositErrors.push(`${dep.id}: ${updErr.message}`);
+            continue;
+          }
+
+          await admin.from("audit_logs").insert({
+            action: "consultation_deposit_auto_released",
+            resource_type: "consultation_deposit",
+            resource_id: dep.id,
+            metadata: {
+              auto_release_date: dep.auto_release_date,
+              consultation_amount: dep.consultation_amount,
+              lawyer_id: dep.lawyer_id,
+              release_type: "auto_48h_no_agreement",
+            },
+          });
+
+          const { data: lawyer } = await admin
+            .from("lawyers")
+            .select("user_id")
+            .eq("id", dep.lawyer_id)
+            .single();
+
+          if (lawyer) {
+            await admin.from("notifications").insert({
+              user_id: lawyer.user_id,
+              title: "💰 Ön Görüşme Bedeli Hesabınıza Eklendi",
+              message: `Görüşme sonrası 48 saatlik itiraz süresi doldu. ${dep.consultation_amount} TL kazancınız haftalık hakediş havuzuna eklendi.`,
+              type: "consultation_deposit_released",
+              related_id: dep.id,
+              related_type: "consultation_deposit",
+            });
+          }
+
+          depositReleased++;
+        } catch (e) {
+          depositErrors.push(`${dep.id}: ${(e as Error).message}`);
+        }
+      }
+    }
+
+    console.log(`Consultation deposits auto-released: ${depositReleased}`);
+
     return new Response(
       JSON.stringify({
         released: releasedCount,
         total: releasable.length,
+        deposits_released: depositReleased,
         errors: errors.length > 0 ? errors : undefined,
+        deposit_errors: depositErrors.length > 0 ? depositErrors : undefined,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
