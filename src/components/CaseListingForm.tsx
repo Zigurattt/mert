@@ -18,6 +18,7 @@ import { PRICE_MODIFIERS, calculateFinalPrice, NISPI_BRACKETS } from "@/constant
 import { caseListingSchema } from "@/lib/validations/case-listing";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import CaseListingFeeModal from "@/components/CaseListingFeeModal";
 import type { ZodError } from "zod";
 
 // Dil seçenekleri
@@ -80,6 +81,9 @@ const CaseListingForm = () => {
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['tr']);
   const [selectedService, setSelectedService] = useState<SelectedService | null>(null);
   const [nispiAmount, setNispiAmount] = useState<number>(0);
+  const [feeModalOpen, setFeeModalOpen] = useState(false);
+  const [createdListingId, setCreatedListingId] = useState<string | null>(null);
+  const [createdSpecialization, setCreatedSpecialization] = useState<string>("");
 
   const specializations = SPECIALIZATIONS;
 
@@ -315,7 +319,7 @@ const CaseListingForm = () => {
         estimatedPriceRange: calculateEstimatedPrice()
       };
 
-      const { error } = await supabase
+      const { data: inserted, error } = await supabase
         .from('case_listings')
         .insert([{
           client_id: clientId,
@@ -323,17 +327,26 @@ const CaseListingForm = () => {
           description: validatedData.description,
           specialization: validatedData.subSpecialization || validatedData.specialization,
           budget: budget,
+          status: 'draft',
           metadata: metadata as any
-        }]);
+        }])
+        .select('id, specialization')
+        .single();
 
       if (error) throw error;
+      if (!inserted) throw new Error("İlan oluşturulamadı");
+
+      // Open fee modal — listing stays 'draft' until payment completes
+      setCreatedListingId(inserted.id);
+      setCreatedSpecialization(inserted.specialization);
+      setFeeModalOpen(true);
 
       toast({
-        title: "Başarılı",
-        description: "Danışmanlık talebiniz oluşturuldu"
+        title: "Taslak Oluşturuldu",
+        description: "İlanınızın aktive olması için sistem giriş bedelini ödeyin."
       });
 
-      // Reset form
+      // Reset form (modal stays open)
       setFormData({
         title: "",
         description: "",
@@ -346,8 +359,6 @@ const CaseListingForm = () => {
       setSelectedLanguages(['tr']);
       setSelectedService(null);
       setNispiAmount(0);
-
-      setCanCreateToday(false);
     } catch (error) {
       if ((error as any)?.issues) {
         const zodError = error as ZodError;
@@ -390,6 +401,7 @@ const CaseListingForm = () => {
   const estimatedPrice = calculateEstimatedPrice();
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
@@ -839,6 +851,20 @@ const CaseListingForm = () => {
         </form>
       </CardContent>
     </Card>
+    <CaseListingFeeModal
+      open={feeModalOpen}
+      onClose={() => {
+        setFeeModalOpen(false);
+        setCanCreateToday(false);
+      }}
+      caseListingId={createdListingId}
+      specialization={createdSpecialization}
+      onPaid={() => {
+        setFeeModalOpen(false);
+        setCanCreateToday(false);
+      }}
+    />
+    </>
   );
 };
 

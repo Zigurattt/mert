@@ -4171,6 +4171,7 @@ export type Database = {
           subtotal: number
         }[]
       }
+      check_case_listing_refund_eligibility: { Args: never; Returns: undefined }
       check_daily_listing_limit: {
         Args: { client_uuid: string }
         Returns: boolean
