@@ -767,7 +767,7 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
         <Button
           size="lg"
           onClick={handleSave}
-          disabled={loading || uploadingImage || uploadingCV}
+          disabled={loading || uploadingImage || uploadingCV || !!bioComplianceError || !!nameComplianceError}
           className="min-w-[200px]"
         >
           {loading ? (
