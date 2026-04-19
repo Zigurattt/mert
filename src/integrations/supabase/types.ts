@@ -3910,6 +3910,114 @@ export type Database = {
         }
         Relationships: []
       }
+      urgent_consultations: {
+        Row: {
+          appointment_id: string | null
+          bank_fee: number
+          broadcast_started_at: string | null
+          client_id: string
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          grand_total: number
+          id: string
+          iyzico_token: string | null
+          lawyer_net_amount: number
+          matched_at: string | null
+          matched_lawyer_id: string | null
+          paid_at: string | null
+          payment_status: string
+          platform_fee: number
+          refund_reason: string | null
+          refunded_at: string | null
+          specialization: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          bank_fee?: number
+          broadcast_started_at?: string | null
+          client_id: string
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          grand_total: number
+          id?: string
+          iyzico_token?: string | null
+          lawyer_net_amount?: number
+          matched_at?: string | null
+          matched_lawyer_id?: string | null
+          paid_at?: string | null
+          payment_status?: string
+          platform_fee?: number
+          refund_reason?: string | null
+          refunded_at?: string | null
+          specialization: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          bank_fee?: number
+          broadcast_started_at?: string | null
+          client_id?: string
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          grand_total?: number
+          id?: string
+          iyzico_token?: string | null
+          lawyer_net_amount?: number
+          matched_at?: string | null
+          matched_lawyer_id?: string | null
+          paid_at?: string | null
+          payment_status?: string
+          platform_fee?: number
+          refund_reason?: string | null
+          refunded_at?: string | null
+          specialization?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "urgent_consultations_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "urgent_consultations_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "urgent_consultations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "urgent_consultations_matched_lawyer_id_fkey"
+            columns: ["matched_lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "urgent_consultations_matched_lawyer_id_fkey"
+            columns: ["matched_lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -4130,6 +4238,14 @@ export type Database = {
       }
     }
     Functions: {
+      accept_urgent_consultation: {
+        Args: { p_urgent_id: string }
+        Returns: {
+          message: string
+          success: boolean
+          urgent_id: string
+        }[]
+      }
       assess_payment_risk: {
         Args: { p_amount: number; p_client_id: string }
         Returns: {
@@ -4203,6 +4319,7 @@ export type Database = {
       decrypt_token: { Args: { encrypted_token: string }; Returns: string }
       encrypt_field: { Args: { plain_text: string }; Returns: string }
       encrypt_token: { Args: { token: string }; Returns: string }
+      expire_urgent_consultations: { Args: never; Returns: number }
       generate_admin_otp: {
         Args: { p_email: string; p_user_id: string }
         Returns: string
