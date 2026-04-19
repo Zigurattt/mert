@@ -325,60 +325,58 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
 <meta charset="utf-8" />
 <title>Avukatımdan - Hizmet Sözleşmesi</title>
 <style>
-  @page { size: A4; margin: 25mm 22mm 25mm 22mm; }
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #ffffff; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
-    font-size: 10.5pt;
-    line-height: 1.7;
-    color: #111827;
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.55;
+    color: #000000;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .page { padding: 4mm 2mm; }
-  header {
+  .page { padding: 0; }
+  h1.doc-title {
     text-align: center;
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 14px;
-    margin-bottom: 24px;
-  }
-  header h1 {
-    margin: 0;
     font-size: 16pt;
-    letter-spacing: 0.5px;
-    color: #0f172a;
+    font-weight: bold;
+    margin: 0 0 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #000;
   }
-  header .meta {
-    font-size: 9pt;
-    color: #475569;
-    margin-top: 6px;
-  }
-  main { padding: 0 2mm; }
   h2 {
-    font-size: 11.5pt;
-    color: #0f172a;
-    margin: 22px 0 10px;
-    padding-bottom: 5px;
-    border-bottom: 1px solid #e2e8f0;
+    font-size: 12pt;
+    font-weight: bold;
+    color: #000;
+    margin: 18px 0 8px;
+    text-transform: uppercase;
     page-break-after: avoid;
   }
+  h2.annex {
+    margin-top: 24px;
+    text-align: center;
+    border-top: 1px solid #000;
+    padding-top: 12px;
+  }
   p {
-    margin: 9px 0;
+    margin: 6px 0;
     text-align: justify;
     text-justify: inter-word;
     orphans: 3;
     widows: 3;
+    white-space: pre-wrap;
   }
-  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 18px 0; }
+  hr { border: 0; border-top: 1px solid #000; margin: 14px 0; }
   footer {
-    margin-top: 30px;
-    padding-top: 14px;
-    border-top: 1px solid #e2e8f0;
+    margin-top: 24px;
+    padding-top: 10px;
+    border-top: 1px solid #000;
     font-size: 8.5pt;
-    color: #64748b;
+    color: #000;
     text-align: center;
-    line-height: 1.5;
+    line-height: 1.4;
   }
   @media print {
     .no-print { display: none !important; }
@@ -389,13 +387,9 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
 </head>
 <body>
   <div class="page">
-    <header>
-      <h1>AVUKATIMDAN — PLATFORM HİZMET SÖZLEŞMESİ</h1>
-      <div class="meta">Sözleşme Tarihi: ${escapeHtml(today)} • Teknoloji ve Altyapı Hizmet Sağlayıcısı</div>
-    </header>
     <main>${htmlBody}</main>
     <footer>
-      Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur.<br/>
+      Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur ve 5070 sayılı Elektronik İmza Kanunu kapsamında ıslak imza yerine geçer.<br/>
       Avukatımdan; TBB Reklam Yasağı Yönetmeliği uyarınca yalnızca teknoloji ve altyapı hizmet sağlayıcısıdır.
     </footer>
   </div>
