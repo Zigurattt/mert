@@ -1,17 +1,13 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
 import { Scale, FileText } from "lucide-react";
 import { CaseTracker } from "@/components/DashboardExtensions";
 import CaseListings from "@/components/CaseListings";
-import { ClientSidebar } from "@/components/ClientSidebar";
 
 const ClientCases = () => {
-  const { isTestMode, toggleTestMode } = useTestMode();
+  const { isTestMode } = useTestMode();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get("tab") || "aktif";
   const [casesTab, setCasesTab] = useState(initialTab);
@@ -32,44 +28,33 @@ const ClientCases = () => {
   ];
 
   return (
-    <MeshGradientBackground className="min-h-screen">
-      <div className="min-h-screen bg-transparent flex flex-col pt-16">
-        <Header />
-        <div className="flex min-h-screen w-full">
-          <div><ClientSidebar /></div>
-          <div className="flex-1 flex flex-col w-full min-w-0">
-            <div className="container mx-auto px-4 pt-6 pb-20 lg:pb-8">
-              <div className="max-w-5xl mx-auto">
-                <section className="mb-6 text-center">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
-                    <Scale className="w-6 h-6 text-primary" />
-                    Davalarım
-                  </h1>
-                  <p className="text-muted-foreground text-sm">Dava ilanlarınızı, ilerleyişinizi ve takip süreçlerinizi yönetin.</p>
-                </section>
+    <div className="container mx-auto px-4 pt-6 pb-20 lg:pb-8">
+      <div className="max-w-5xl mx-auto">
+        <section className="mb-6 text-center">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
+            <Scale className="w-6 h-6 text-primary" />
+            Davalarım
+          </h1>
+          <p className="text-muted-foreground text-sm">Dava ilanlarınızı, ilerleyişinizi ve takip süreçlerinizi yönetin.</p>
+        </section>
 
-                <IconTabs value={casesTab} onValueChange={handleTabChange}>
-                  <IconTabsList
-                    items={casesTabItems}
-                    selectedValue={casesTab}
-                    onValueChange={handleTabChange}
-                  />
+        <IconTabs value={casesTab} onValueChange={handleTabChange}>
+          <IconTabsList
+            items={casesTabItems}
+            selectedValue={casesTab}
+            onValueChange={handleTabChange}
+          />
 
-                  <IconTabsContent value="aktif">
-                    <CaseTracker />
-                  </IconTabsContent>
+          <IconTabsContent value="aktif">
+            <CaseTracker />
+          </IconTabsContent>
 
-                  <IconTabsContent value="ilanlarim">
-                    <CaseListings userType="client" />
-                  </IconTabsContent>
-                </IconTabs>
-              </div>
-            </div>
-          </div>
-        </div>
-        <Footer />
+          <IconTabsContent value="ilanlarim">
+            <CaseListings userType="client" />
+          </IconTabsContent>
+        </IconTabs>
       </div>
-    </MeshGradientBackground>
+    </div>
   );
 };
 
