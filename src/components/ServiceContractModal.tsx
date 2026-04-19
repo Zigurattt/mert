@@ -52,6 +52,18 @@ const ServiceContractModal = ({
 
   const today = useMemo(() => new Date().toLocaleDateString("tr-TR"), []);
 
+  // Komisyon hesaplaması (5% + 5% model: müvekkil platform fee + lawyer commission)
+  const fees = useMemo(() => {
+    const clientPlatformFee = Math.round(price * 0.05);
+    const lawyerCommission = Math.round(price * 0.05);
+    const bankFee = Math.round(price * 0.025);
+    const grandTotal = price + clientPlatformFee + bankFee;
+    const lawyerNet = price - lawyerCommission;
+    return { clientPlatformFee, lawyerCommission, bankFee, grandTotal, lawyerNet };
+  }, [price]);
+
+  const fmt = (n: number) => n.toLocaleString("tr-TR");
+
   const handleAccept = () => {
     if (accepted) onAccept();
   };
@@ -255,19 +267,26 @@ MADDE 6/A - ÖN GÖRÜŞME BEDELİ VE MAHSUP MADDESİ
 
 6/A.2. Bedelin Bileşenleri: Tahsil edilen toplam tutar; (a) Avukatın ön görüşme payı, (b) Sabit Sistem İşletim Bedeli (499 TL) ve (c) %2,5 oranındaki Banka/POS Bedelinden oluşur. Bu bileşenler ödeme ekranında ayrı ayrı gösterilir; müvekkil onaylamadan tahsilat yapılmaz.
 
-6/A.3. Mahsup (Anlaşma Sağlanması) Senaryosu: Müvekkil ile avukat ön görüşme sonrasında dava/dosya için anlaşmaya varır ve ödeme planı oluşturulursa; avukat ön görüşme payı tutarı (örn. 4.000 TL) toplam vekâlet ücretinin ilk taksitinden eksiltilerek mahsup edilir. Bu mahsup işlemi sistem tarafından otomatik olarak ilk taksit kaydındaki "ön görüşme mahsubu" alanına işlenir; avukatın ilk taksitten alacağı net bedel mahsup tutarı kadar azalır. Müvekkil aynı tutarı iki kez ödemez.
+6/A.3. Mahsup (ANLAŞMA SAĞLANIRSA) Senaryosu: Müvekkil ile avukat ön görüşme sonrasında dava/dosya için anlaşmaya varır ve ödeme planı oluşturulursa; avukatın ön görüşme payı tutarı, toplam vekâlet ücretinin ilk taksitinden eksiltilerek otomatik mahsup edilir. İlk taksit kaydındaki "ön görüşme mahsubu" alanına işlenir; avukatın ilk taksitten alacağı net bedel mahsup tutarı kadar azalır. MÜVEKKİL AYNI TUTARI İKİ KEZ ÖDEMEZ. Sistem İşletim Bedeli (499 TL) ve Banka payı Platforma kalır; bu bileşenler hizmet bedeli toplamına eklenmez.
 
-6/A.4. Mahsup Yapılmaması (Anlaşma Sağlanmaması) Senaryosu: Ön görüşme tamamlandığı halde taraflar anlaşmaya varamazsa; avukatın 1 (bir) saatlik mesleki emeği karşılığı olarak ön görüşme payı, görüşme bitiminden itibaren 48 (kırk sekiz) saat boyunca emanet hesabında tutulur. Bu süre içinde müvekkilin itiraz hakkı saklıdır. 48 saat sonunda itiraz olmaması halinde tutar avukata serbest bırakılır; Sistem İşletim Bedeli (499 TL) ve Banka/POS payı Platforma kalır ve iade edilmez.
+6/A.4. AVUKAT İPTAL EDERSE / ANLAŞMA YAPMAK İSTEMEZSE: Avukatın ön görüşmeden sonra dosyayı almaktan vazgeçmesi, müvekkille anlaşmamayı tercih etmesi veya kendisinden kaynaklı sebeple süreci sonlandırması halinde; ön görüşme payının TAMAMI MÜVEKKİLE İADE EDİLİR ("müvekkilin kendi parası geri verilir"). Sistem İşletim Bedeli (499 TL) ve Banka payı, Platformun fiilen sunduğu tahsilat ve emanet hizmeti karşılığı olduğundan iade edilmez. İade işlemi, avukatın iptal beyanından itibaren 5 iş günü içinde aynı ödeme yöntemine yapılır.
 
-6/A.5. İtiraz Hakkı: Müvekkil; ön görüşmenin (i) avukatın katılmaması, (ii) avukatın görüşmeyi 10 dakikadan az sürede tek taraflı sonlandırması, (iii) avukatın talep edilen uzmanlık alanı dışında bilgi vermesi gibi haklı sebeplerle yapılmadığını ileri sürerse, 48 saatlik pencere içinde Platform Uyuşmazlık Merkezine başvurabilir. Başvuru sonucu Platform tarafından 5 iş günü içinde karara bağlanır; haklı bulunması halinde avukat payı müvekkile iade edilir, Sistem İşletim Bedeli ve Banka payı yine iade edilmez.
+6/A.5. MÜVEKKİL İPTAL EDERSE / ANLAŞMAYA VARMAK İSTEMEZSE: Müvekkilin ön görüşmeden sonra avukatla anlaşmamayı tercih etmesi halinde; ön görüşme payı, avukatın 1 (bir) saatlik mesleki emeği ve hukuki ön analizi karşılığı olarak "HUKUKİ DANIŞMANLIK ÜCRETİ" sıfatıyla AVUKATA ÖDENİR. Müvekkil bu durumda iade talep edemez; çünkü hizmet (görüşme + ön analiz) fiilen ifa edilmiştir (TKHK m. 15/1-ğ). Sistem İşletim Bedeli ve Banka payı yine iade edilmez.
 
-6/A.6. Mahsup Tek Yönlüdür: Mahsup yalnızca aynı ilan başvurusu (case application) kapsamında ve müvekkilin söz konusu avukatla anlaşması halinde uygulanır. Müvekkil ön görüşmeyi yapan avukatla anlaşmayıp başka bir avukatı seçerse, ön görüşme bedeli mahsup edilmez; 6/A.4 hükmü uygulanır.
+6/A.6. EMANETTE TUTMA (Çift Taraflı Koruma): Ödeme yapıldığı anda tutar, doğrudan avukata veya müvekkile aktarılmaz; PLATFORMUN EMANET (ESCROW) HESABINDA güvenle muhafaza edilir ve bekletilir. Bu mekanizma her iki tarafı da korur: (i) Müvekkil, görüşme yapılmadan paranın avukata gitmediğinden emin olur. (ii) Avukat, görüşmeyi yaptıktan sonra emeğinin karşılıksız kalmayacağından emin olur. (iii) Anlaşmazlık halinde Platform, emanetteki tutarı haklı tarafa aktarır.
 
-6/A.7. İade Edilmezlik: Müvekkil; Madde 6/A.3, 6/A.4 ve 6/A.5'te belirtilen durumlar haricinde ön görüşme bedelinin geri ödenmesini Platformdan veya avukattan talep edemez. Sistem İşletim Bedeli ve Banka/POS payı her hâlükârda iade kapsamı dışındadır; bu durum 6502 sayılı Tüketicinin Korunması Hakkında Kanun'un cayma hakkı istisnaları (m. 15/1-ğ — derhal ifa edilmeye başlanan hizmetler) kapsamında değerlendirilir.
+6/A.7. OTOMATİK SERBEST BIRAKMA: Görüşme tamamlandıktan sonra 48 (kırk sekiz) saatlik itiraz penceresi başlar. Bu süre içinde:
+  - Anlaşma raporlanırsa → Madde 6/A.3 uygulanır (ilk taksite mahsup).
+  - Müvekkil itirazsız bekletirse → Madde 6/A.5 uygulanır (avukata danışmanlık ücreti olarak serbest bırakılır).
+  - Müvekkil 6/A.8'deki haklı sebeplerle itiraz ederse → uyuşmazlık süreci başlar, tutar emanette kalmaya devam eder.
 
-6/A.8. Platform Sorumluluk Sınırı: Platform; ön görüşmenin içeriği, kalitesi veya sonucundan sorumlu değildir. Avukatın TBB Meslek Kuralları ve Avukatlık Kanunu'na uygun davranma yükümlülüğü kendisine aittir. Platform yalnızca tahsilat, emanet ve serbest bırakma süreçlerinin teknik işleyişini sağlar.
+6/A.8. İTİRAZ HAKKI: Müvekkil; ön görüşmenin (i) avukatın katılmaması, (ii) avukatın görüşmeyi 10 dakikadan az sürede tek taraflı sonlandırması, (iii) avukatın talep edilen uzmanlık alanı dışında bilgi vermesi gibi haklı sebeplerle yapılmadığını ileri sürerse, 48 saatlik pencere içinde Platform Uyuşmazlık Merkezine başvurabilir. Başvuru sonucu Platform tarafından 5 iş günü içinde karara bağlanır; haklı bulunması halinde avukat payı müvekkile iade edilir, Sistem İşletim Bedeli ve Banka payı yine iade edilmez.
 
-6/A.9. Onay: Müvekkil bu maddeyi açık şekilde okuduğunu, mahsup mantığını ve 48 saatlik itiraz penceresini kabul ettiğini, ön görüşme bedelinin ödenmesi için Iyzico ödeme ekranında ayrıca onay vereceğini beyan eder. Bu maddeye ilişkin uyuşmazlıklarda Platform iç kayıtları (audit_logs) kesin delil sayılır (HMK m. 193).
+6/A.9. Mahsup Tek Yönlüdür: Mahsup yalnızca aynı ilan başvurusu kapsamında ve müvekkilin söz konusu avukatla anlaşması halinde uygulanır. Müvekkil ön görüşmeyi yapan avukatla anlaşmayıp başka bir avukatı seçerse, ön görüşme bedeli mahsup edilmez; 6/A.5 hükmü uygulanır (avukat hak eder).
+
+6/A.10. Platform Sorumluluk Sınırı: Platform; ön görüşmenin içeriği, kalitesi veya sonucundan sorumlu değildir. Avukatın TBB Meslek Kuralları ve Avukatlık Kanunu'na uygun davranma yükümlülüğü kendisine aittir. Platform yalnızca tahsilat, emanet ve serbest bırakma süreçlerinin teknik işleyişini sağlar.
+
+6/A.11. Onay: Müvekkil bu maddeyi açık şekilde okuduğunu, mahsup mantığını, anlaşma sağlanmazsa avukatın iptaline göre iade veya müvekkilin iptaline göre danışmanlık ücreti olarak avukata ödeneceğini ve 48 saatlik itiraz penceresini kabul ettiğini, ödeme ekranında ayrıca onay vereceğini beyan eder. Bu maddeye ilişkin uyuşmazlıklarda Platform iç kayıtları (audit_logs) kesin delil sayılır (HMK m. 193).
 
 ────────────────────────────────────────────────────────────────
 
@@ -320,7 +339,22 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 ────────────────────────────────────────────────────────────────
 
-İşbu sözleşme 11 madde, 1 ek madde (6/A) ve 1 ekten oluşmakta olup, ${today} tarihinde elektronik ortamda kabul edilmiştir.
+EK-1: BU İŞLEME ÖZEL ÜCRET DAĞILIMI (HESAPLANMIŞ)
+
+Hizmet Bedeli (Vekâlet Ücreti)        : ${fmt(price)} ₺
+Müvekkil Platform İşletim Bedeli (%5) : ${fmt(fees.clientPlatformFee)} ₺
+Banka/POS Bedeli (%2,5)               : ${fmt(fees.bankFee)} ₺
+─────────────────────────────────────────────────────
+MÜVEKKİLİN ÖDEYECEĞİ TOPLAM           : ${fmt(fees.grandTotal)} ₺
+
+Avukat Komisyonu (%5, brüt'ten kesinti): ${fmt(fees.lawyerCommission)} ₺
+AVUKATIN NET ALACAĞI                   : ${fmt(fees.lawyerNet)} ₺
+
+Not: Yukarıdaki tutar, "ön görüşme bedeli" haricindeki ana hizmet ücretidir. Anlaşma sağlanırsa ön görüşmede ödenen avukat payı, ilk taksitten otomatik mahsup edilir; yani müvekkil aynı tutarı iki kez ödemez. Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
+
+────────────────────────────────────────────────────────────────
+
+İşbu sözleşme 11 madde, 1 ek madde (6/A) ve 1 ek (EK-1: Ücret Dağılımı) içermekte olup, ${today} tarihinde elektronik ortamda kabul edilmiştir.
 
 KABUL EDEN MÜVEKKİL: ${clientName || "[Müvekkil Adı]"}
 KABUL EDEN AVUKAT: ${lawyerName || "[Avukat Adı]"}
@@ -356,22 +390,23 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 <meta charset="utf-8" />
 <title>Avukatımdan - Hizmet Sözleşmesi</title>
 <style>
-  @page { size: A4; margin: 18mm 16mm; }
+  @page { size: A4; margin: 25mm 22mm 25mm 22mm; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
     font-size: 10.5pt;
-    line-height: 1.55;
+    line-height: 1.7;
     color: #111827;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  .page { padding: 4mm 2mm; }
   header {
     text-align: center;
     border-bottom: 2px solid #0f172a;
-    padding-bottom: 10px;
-    margin-bottom: 18px;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
   }
   header h1 {
     margin: 0;
@@ -382,41 +417,53 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
   header .meta {
     font-size: 9pt;
     color: #475569;
-    margin-top: 4px;
+    margin-top: 6px;
   }
+  main { padding: 0 2mm; }
   h2 {
-    font-size: 11pt;
+    font-size: 11.5pt;
     color: #0f172a;
-    margin: 16px 0 6px;
-    padding-bottom: 3px;
+    margin: 22px 0 10px;
+    padding-bottom: 5px;
     border-bottom: 1px solid #e2e8f0;
     page-break-after: avoid;
   }
-  p { margin: 6px 0; text-align: justify; }
-  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 14px 0; }
+  p {
+    margin: 9px 0;
+    text-align: justify;
+    text-justify: inter-word;
+    orphans: 3;
+    widows: 3;
+  }
+  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 18px 0; }
   footer {
-    margin-top: 22px;
-    padding-top: 10px;
+    margin-top: 30px;
+    padding-top: 14px;
     border-top: 1px solid #e2e8f0;
     font-size: 8.5pt;
     color: #64748b;
     text-align: center;
+    line-height: 1.5;
   }
   @media print {
     .no-print { display: none !important; }
+    h2 { break-after: avoid; }
+    p { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
-  <header>
-    <h1>AVUKATIMDAN — PLATFORM HİZMET SÖZLEŞMESİ</h1>
-    <div class="meta">Sözleşme Tarihi: ${escapeHtml(today)} • Teknoloji ve Altyapı Hizmet Sağlayıcısı</div>
-  </header>
-  <main>${htmlBody}</main>
-  <footer>
-    Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur.<br/>
-    Avukatımdan; TBB Reklam Yasağı Yönetmeliği uyarınca yalnızca teknoloji ve altyapı hizmet sağlayıcısıdır.
-  </footer>
+  <div class="page">
+    <header>
+      <h1>AVUKATIMDAN — PLATFORM HİZMET SÖZLEŞMESİ</h1>
+      <div class="meta">Sözleşme Tarihi: ${escapeHtml(today)} • Teknoloji ve Altyapı Hizmet Sağlayıcısı</div>
+    </header>
+    <main>${htmlBody}</main>
+    <footer>
+      Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur.<br/>
+      Avukatımdan; TBB Reklam Yasağı Yönetmeliği uyarınca yalnızca teknoloji ve altyapı hizmet sağlayıcısıdır.
+    </footer>
+  </div>
   <script>
     window.addEventListener('load', function () {
       setTimeout(function () { window.focus(); window.print(); }, 250);
@@ -568,6 +615,42 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
                     Platform arabuluculuğu ücretsizdir. Tüketici Hakem Heyetine başvurabilirsiniz.
                   </p>
                 </div>
+                <div className="p-2 rounded border border-primary/30 bg-primary/5 md:col-span-2">
+                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
+                    <Shield className="h-3.5 w-3.5 text-primary" />
+                    G. Ön Görüşme Bedeli Ödendi → Anlaşma Sağlanırsa
+                  </div>
+                  <p className="text-muted-foreground">
+                    Ödediğiniz avukat payı, dava toplam ücretinin <strong>ilk taksitinden otomatik mahsup</strong> edilir. Aynı tutarı iki kez ödemezsiniz.
+                  </p>
+                </div>
+                <div className="p-2 rounded border border-amber-500/30 bg-amber-500/5">
+                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
+                    <RefreshCw className="h-3.5 w-3.5 text-amber-500" />
+                    H. Avukat İptal Ederse
+                  </div>
+                  <p className="text-muted-foreground">
+                    Ön görüşme payının <strong>tamamı size iade</strong> edilir (kendi paranız geri verilir). Sistem ücreti (499 TL) ve banka payı iade edilmez.
+                  </p>
+                </div>
+                <div className="p-2 rounded border border-amber-500/30 bg-amber-500/5">
+                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
+                    <Gavel className="h-3.5 w-3.5 text-amber-500" />
+                    I. Müvekkil İptal Ederse
+                  </div>
+                  <p className="text-muted-foreground">
+                    Ön görüşme payı, avukatın 1 saatlik emeği için <strong>"hukuki danışmanlık ücreti"</strong> olarak avukata ödenir.
+                  </p>
+                </div>
+                <div className="p-2 rounded border border-blue-500/30 bg-blue-500/5 md:col-span-2">
+                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
+                    <Shield className="h-3.5 w-3.5 text-blue-500" />
+                    J. Çift Taraflı Koruma — Emanette Tutma
+                  </div>
+                  <p className="text-muted-foreground">
+                    Ödediğiniz tutar doğrudan avukata gitmez; <strong>Platformun emanet hesabında muhafaza edilip bekletilir</strong>. Görüşme + 48 saatlik itiraz penceresi sonunda haklı tarafa aktarılır. Hem siz hem avukat aynı anda korunursunuz.
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -619,6 +702,34 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
               {contractText}
             </pre>
           </ScrollArea>
+
+          {/* Hesaplanmış Ücret Dağılımı */}
+          {price > 0 && (
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <FileCheck className="h-4 w-4 text-primary" />
+                <span className="font-semibold text-sm">Bu İşleme Özel Hesaplanmış Ücret Dağılımı</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div className="space-y-1.5">
+                  <div className="font-medium text-foreground mb-1">Müvekkil Ödemesi</div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Hizmet Bedeli</span><span className="font-medium">{fmt(price)} ₺</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Platform İşletim Bedeli (%5)</span><span className="font-medium">{fmt(fees.clientPlatformFee)} ₺</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Banka/POS Bedeli (%2,5)</span><span className="font-medium">{fmt(fees.bankFee)} ₺</span></div>
+                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Toplam Ödeme</span><span className="font-bold text-primary">{fmt(fees.grandTotal)} ₺</span></div>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="font-medium text-foreground mb-1">Avukat Geliri</div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Brüt Hizmet Bedeli</span><span className="font-medium">{fmt(price)} ₺</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Avukat Komisyonu (%5)</span><span className="font-medium">- {fmt(fees.lawyerCommission)} ₺</span></div>
+                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Avukat Net</span><span className="font-bold text-primary">{fmt(fees.lawyerNet)} ₺</span></div>
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-3 pt-3 border-t border-border leading-relaxed">
+                <strong>Not:</strong> Bu tutarlar ana hizmet ücretidir. Daha önce ödediğiniz "ön görüşme bedeli" anlaşma sağlanırsa <strong>ilk taksitten otomatik mahsup</strong> edilir; aynı tutarı iki kez ödemezsiniz. Anlaşma sağlanmazsa: avukat iptal ederse ön görüşme payı size iade edilir, müvekkil iptal ederse avukata danışmanlık ücreti olarak ödenir. Tüm tutarlar onaya kadar emanet hesabında muhafaza edilir.
+              </p>
+            </div>
+          )}
 
           {/* Platform güvence notu */}
           <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20">
