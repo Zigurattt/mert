@@ -624,7 +624,7 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
                     G. Ön Görüşme Bedeli Ödendi → Anlaşma Sağlanırsa
                   </div>
                   <p className="text-muted-foreground">
-                    Ödediğiniz avukat payı, dava toplam ücretinin <strong>ilk taksitinden otomatik mahsup</strong> edilir. Aynı tutarı iki kez ödemezsiniz.
+                    Ödediğiniz avukat payı, avukatın talep ettiği <strong>toplam hizmet bedelinden eksiltilir</strong> (avukatın geliri sabittir, bu mahsup avukatın gelirinden düşmez). Aynı tutarı iki kez ödemezsiniz. Kalan tutarı <strong>kredi kartı taksiti, EFT veya kısmi ödeme</strong> ile esnek şekilde ödeyebilirsiniz — gözünüz korkmasın.
                   </p>
                 </div>
                 <div className="p-2 rounded border border-amber-500/30 bg-amber-500/5">
