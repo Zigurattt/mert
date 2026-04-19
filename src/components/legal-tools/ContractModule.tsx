@@ -20,10 +20,12 @@ import {
   Loader2,
   Eye,
   Download,
-  MessageSquare
+  MessageSquare,
+  FilePlus2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { generateHizmetSozlesmesi } from "./contractTemplates";
 
 const CONTRACT_TYPES = [
   { value: "is", label: "İş Sözleşmesi" },
