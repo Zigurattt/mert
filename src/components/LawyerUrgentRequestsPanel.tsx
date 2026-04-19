@@ -5,9 +5,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Zap, Clock, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
+import { Zap, Clock, CheckCircle2, AlertTriangle, Loader2, ShieldOff } from "lucide-react";
 import { format, parseISO, differenceInSeconds } from "date-fns";
 import { tr } from "date-fns/locale";
+import LawyerEmergencyToggle from "./LawyerEmergencyToggle";
 
 interface UrgentRequest {
   id: string;
@@ -30,6 +31,7 @@ const LawyerUrgentRequestsPanel = () => {
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [isEmergencyReady, setIsEmergencyReady] = useState(false);
 
   useEffect(() => {
     if (user) load();
@@ -37,13 +39,18 @@ const LawyerUrgentRequestsPanel = () => {
     return () => clearInterval(t);
   }, [user]);
 
-  // Realtime: listen for new broadcasts
+  // Realtime: listen for new broadcasts + lawyer ready status changes
   useEffect(() => {
     const channel = supabase
       .channel("urgent-broadcast")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "urgent_consultations" },
+        () => load(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "lawyers" },
         () => load(),
       )
       .subscribe();
@@ -57,11 +64,20 @@ const LawyerUrgentRequestsPanel = () => {
     try {
       const { data: lawyer } = await supabase
         .from("lawyers")
-        .select("id, specialization")
+        .select("id, specialization, is_emergency_ready")
         .eq("user_id", user!.id)
         .maybeSingle();
 
       if (!lawyer) {
+        setLoading(false);
+        return;
+      }
+
+      setIsEmergencyReady(!!lawyer.is_emergency_ready);
+
+      // Sadece nöbetçiyken broadcast göster
+      if (!lawyer.is_emergency_ready) {
+        setRequests([]);
         setLoading(false);
         return;
       }
