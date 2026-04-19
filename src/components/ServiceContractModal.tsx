@@ -453,15 +453,17 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 </style>
 </head>
 <body>
-  <header>
-    <h1>AVUKATIMDAN — PLATFORM HİZMET SÖZLEŞMESİ</h1>
-    <div class="meta">Sözleşme Tarihi: ${escapeHtml(today)} • Teknoloji ve Altyapı Hizmet Sağlayıcısı</div>
-  </header>
-  <main>${htmlBody}</main>
-  <footer>
-    Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur.<br/>
-    Avukatımdan; TBB Reklam Yasağı Yönetmeliği uyarınca yalnızca teknoloji ve altyapı hizmet sağlayıcısıdır.
-  </footer>
+  <div class="page">
+    <header>
+      <h1>AVUKATIMDAN — PLATFORM HİZMET SÖZLEŞMESİ</h1>
+      <div class="meta">Sözleşme Tarihi: ${escapeHtml(today)} • Teknoloji ve Altyapı Hizmet Sağlayıcısı</div>
+    </header>
+    <main>${htmlBody}</main>
+    <footer>
+      Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur.<br/>
+      Avukatımdan; TBB Reklam Yasağı Yönetmeliği uyarınca yalnızca teknoloji ve altyapı hizmet sağlayıcısıdır.
+    </footer>
+  </div>
   <script>
     window.addEventListener('load', function () {
       setTimeout(function () { window.focus(); window.print(); }, 250);
