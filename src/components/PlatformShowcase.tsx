@@ -1654,7 +1654,7 @@ const PlatformShowcase = () => {
                     <MockNotification icon={CreditCard} text="Müvekkil depozitosu onaylandı" time="8 dk önce" color="bg-emerald-600" />
                     <MockNotification icon={FileText} text="UYAP belgesi doğrulandı" time="22 dk önce" color="bg-blue-600" />
                     <MockNotification icon={Video} text="Online görüşme talebi geldi" time="1 saat önce" color="bg-primary" />
-                    <MockNotification icon={Wallet} text="Aylık komisyon ödemesi yatırıldı" time="3 saat önce" color="bg-violet-600" />
+                    <MockNotification icon={Wallet} text="Aylık tahsilat IBAN'ınıza aktarıldı" time="3 saat önce" color="bg-violet-600" />
                   </>
                 ) : (
                   <>

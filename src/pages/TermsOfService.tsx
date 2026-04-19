@@ -39,24 +39,27 @@ const TermsOfService = () => {
                 <ul className="list-disc pl-6 space-y-2">
                   <li><strong>Platform:</strong> www.avukatimdan.com alan adı üzerinden erişilebilen web uygulaması, mobil uygulamalar ve tüm alt hizmetler.</li>
                   <li><strong>Avukat Kullanıcı:</strong> Türkiye Barolar Birliği'ne kayıtlı, aktif baro üyeliği bulunan ve Platform üzerinden hukuki hizmet sunan avukatlar.</li>
-                  <li><strong>Müvekkil Kullanıcı:</strong> Platform üzerinden hukuki danışmanlık ve/veya avukatlık hizmeti talep eden gerçek veya tüzel kişiler.</li>
-                  <li><strong>Escrow Sistemi:</strong> Hizmet bedelinin, işin tamamlanmasına kadar Platform'un güvencesinde tutulduğu güvenli ödeme mekanizması.</li>
-                  <li><strong>Hizmet Bedeli:</strong> Tamamlanan işlemler üzerinden Platform tarafından tahsil edilen %15 oranındaki komisyon.</li>
+                  <li><strong>Müvekkil Kullanıcı:</strong> Platform üzerinden bir avukata erişmek isteyen ve dijital ofis araçlarını kullanan gerçek veya tüzel kişiler.</li>
+                  <li><strong>Escrow Sistemi:</strong> Avukatın talimatıyla müvekkilden tahsil edilen ücretin, iş tamamlanana kadar güvenli ödeme altyapısında tutulduğu teknik mekanizma.</li>
+                  <li><strong>Yazılım ve Güvenli Ödeme Hizmet Bedeli:</strong> Platform tarafından sunulan dijital ofis yazılımı, güvenli ödeme altyapısı ve sunucu hizmetleri karşılığında tahsil edilen %12 oranındaki teknik hizmet bedelidir. Bu bedel, 1136 sayılı Avukatlık Kanunu m.48 anlamında bir "iş getirme/aracılık ücreti" değildir.</li>
                 </ul>
               </section>
 
               <section>
                 <h2 className="text-2xl font-semibold text-foreground mb-4">3. Platform'un Hukuki Niteliği</h2>
                 <p>
-                  Avukatımdan, 1136 sayılı Avukatlık Kanunu uyarınca avukatlık hizmeti sunmamakta olup,
-                  yalnızca avukatlar ile hukuki danışmanlık arayan kişileri bir araya getiren bir
-                  <strong> aracı platform</strong> niteliğindedir. Platform:
+                  Avukatımdan, 1136 sayılı Avukatlık Kanunu, TBB Meslek Kuralları ve Avukatlık Reklam Yasağı
+                  Yönetmeliği çerçevesinde avukatlık hizmeti sunmaz, avukat–müvekkil arasında <strong>aracılık etmez</strong>
+                  ve hiçbir avukatı diğerinin önüne geçirecek şekilde tanıtmaz. Platform; avukatlara yönelik bir
+                  <strong> dijital ofis ve hukuki yazılım (SaaS) hizmeti</strong> ile, müvekkillere yönelik bir
+                  <strong> bilgilendirme ve iletişim altyapısı</strong> sunar. Bu kapsamda Platform:
                 </p>
                 <ul className="list-disc pl-6 space-y-2 mt-3">
-                  <li>Doğrudan hukuki danışmanlık veya avukatlık hizmeti vermez.</li>
-                  <li>Avukat-müvekkil ilişkisinin tarafı değildir.</li>
-                  <li>Avukatların sundukları hizmetlerin kalitesi, doğruluğu veya sonuçları hakkında garanti vermez.</li>
-                  <li>Avukatların mesleki yükümlülüklerinden sorumlu tutulamaz.</li>
+                  <li>Hukuki danışmanlık veya avukatlık hizmeti vermez; hukuki görüş üretmez.</li>
+                  <li>Avukat–müvekkil sözleşmesinin tarafı değildir; vekâlet ilişkisi yalnızca taraflar arasında AAÜT çerçevesinde kurulur.</li>
+                  <li>Avukatların mesleki performansı, davanın kabulü veya sonuçlarından sorumlu tutulamaz.</li>
+                  <li>Avukatları listelemede tarafsızlık esastır; ücretli "öne çıkarma", "premium sıralama" veya sponsorlu yerleştirme uygulanmaz. Premium abonelikler yalnızca yazılım özelliklerini (AI kullanımı, depolama vb.) genişletir.</li>
+                  <li>Müvekkil ücretinden pay/komisyon almaz; yalnızca yazılım ve güvenli ödeme altyapısı için sabit oranlı teknik hizmet bedeli tahsil eder.</li>
                 </ul>
               </section>
 
@@ -124,11 +127,13 @@ const TermsOfService = () => {
                   Uyuşmazlık halinde Platform arabuluculuk yapar.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">6.3. Platform Komisyonu</h3>
+                <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">6.3. Yazılım ve Güvenli Ödeme Hizmet Bedeli</h3>
                 <p>
-                  Platform, tamamlanan her işlem üzerinden <strong>%15 oranında</strong> hizmet bedeli
-                  tahsil eder. Bu oran önceden bildirilmeksizin değiştirilemez; değişiklikler en az
-                  30 gün öncesinden duyurulur.
+                  Platform, müvekkilden tahsil edilen tutar üzerinden <strong>%12 oranında</strong> "Yazılım ve Güvenli
+                  Ödeme Hizmet Bedeli" alır. Bu bedel; dijital ofis yazılımı kullanımı, güvenli ödeme (escrow)
+                  altyapısı, sunucu, KVKK uyumlu veri saklama ve teknik destek karşılığıdır. Avukatlık Kanunu m.48
+                  anlamında "iş getirme" ya da "aracılık" payı değildir; avukatın kazancından kesilen bir komisyon
+                  niteliği taşımaz. Oran değişiklikleri en az 30 gün öncesinden duyurulur.
                 </p>
               </section>
 

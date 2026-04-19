@@ -671,7 +671,7 @@ const LawyerDashboardInner = () => {
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-lg font-semibold">Aylık Finans Özeti</CardTitle>
-                      <CardDescription>Bu ayki ödeme, kazanç ve komisyon detayları</CardDescription>
+                      <CardDescription>Bu ayki tahsilat, net kazanç ve yazılım hizmet bedeli detayları</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

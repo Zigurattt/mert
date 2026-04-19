@@ -51,13 +51,13 @@ const FAQ_DATA: FAQItem[] = [
     id: '1',
     category: 'platform',
     question: 'Bu platform nasıl çalışıyor?',
-    answer: 'Platform, müvekkilleri baro sicil kayıtlarıyla doğrulanmış avukatlarla buluşturan bir aracı hizmet sağlayıcısıdır. Müvekkiller avukat arayabilir, randevu alabilir veya dava ilanı oluşturabilir. Avukatlar ise profillerini yönetebilir ve müvekkil taleplerini değerlendirebilir.'
+    answer: 'Avukatımdan bir hukuki yazılım ve dijital ofis (SaaS) platformudur. Avukatlar dosya, randevu, takvim, taksit ve müvekkil yönetimini tek bir dijital ofis üzerinden yürütür; müvekkiller ise baro sicilinden doğrulanmış avukatlara ulaşmak için bilgilendirme ve iletişim altyapısını kullanır. Platform avukat–müvekkil arasında aracılık etmez; vekâlet ilişkisi yalnızca taraflar arasında AAÜT çerçevesinde kurulur.'
   },
   {
     id: '2',
     category: 'platform',
     question: 'Platform avukatlık hizmeti veriyor mu?',
-    answer: 'Hayır, platform sadece aracı hizmet sağlar. Hukuki danışmanlık ve avukatlık hizmetleri doğrudan avukatlar tarafından verilir. Platform, avukat ile müvekkil arasındaki iletişimi, randevu ve ödeme süreçlerini kolaylaştırır.'
+    answer: 'Hayır. Platform yalnızca yazılım, güvenli ödeme ve iletişim altyapısı sunar; hukuki görüş üretmez, danışmanlık vermez ve hiçbir avukatın yerine geçmez. Tüm hukuki hizmetler doğrudan ilgili avukat tarafından, kendi mesleki sorumluluğu altında verilir.'
   },
   {
     id: '3',
@@ -126,18 +126,18 @@ const FAQ_DATA: FAQItem[] = [
     answer: 'Evet, randevu saatinden en az 24 saat önce iptal edebilirsiniz. Bu süre içindeki iptallerde kapora iadesi yapılır. 24 saatten kısa sürede iptal durumlarında kapora iade edilmez.'
   },
   
-  // Dava İlanı
+  // Danışmanlık Talepleri
   {
     id: '13',
     category: 'case',
-    question: 'Dava ilanı nasıl oluşturulur?',
-    answer: 'Müvekkil panelinden "Dava İlanı Oluştur" seçeneğini kullanın. Hukuki sorununuzu, beklentilerinizi ve bütçenizi belirtin. İlgili avukatlar tekliflerini gönderecektir.'
+    question: 'Hukuki danışmanlık talebi nasıl oluşturulur?',
+    answer: 'Müvekkil panelinden "Danışmanlık Talebi Oluştur" seçeneğini kullanın. Hukuki sorununuzu, öngördüğünüz bütçeyi (bağlayıcı değildir) ve uzmanlık alanını belirtin. Talebiniz ilgili alandaki avukatlara dosya inceleme amacıyla görüntülenir; nihai vekâlet ücreti ön görüşme sonrasında AAÜT çerçevesinde sizinle avukat arasında serbestçe kararlaştırılır.'
   },
   {
     id: '14',
     category: 'case',
-    question: 'Günde kaç ilan verebilirim?',
-    answer: 'Her müvekkil günde en fazla 1 adet dava ilanı oluşturabilir. Bu sınırlama, platform kalitesini korumak için uygulanmaktadır.'
+    question: 'Günde kaç danışmanlık talebi oluşturabilirim?',
+    answer: 'Her müvekkil günde en fazla 1 adet danışmanlık talebi oluşturabilir. Bu sınırlama, talep kalitesini ve avukatların inceleme süresini korumak içindir.'
   }
 ];
 
@@ -146,7 +146,7 @@ const CATEGORY_LABELS: Record<string, { label: string; icon: React.ReactNode }> 
   security: { label: 'Güvenlik & Gizlilik', icon: <Shield className="h-4 w-4" /> },
   payment: { label: 'Ödeme & Faturalama', icon: <CreditCard className="h-4 w-4" /> },
   appointment: { label: 'Randevu & Görüşme', icon: <Calendar className="h-4 w-4" /> },
-  case: { label: 'Dava İlanları', icon: <Scale className="h-4 w-4" /> }
+  case: { label: 'Danışmanlık Talepleri', icon: <Scale className="h-4 w-4" /> }
 };
 
 export const HelpCenter = () => {

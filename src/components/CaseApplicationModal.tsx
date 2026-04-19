@@ -614,10 +614,10 @@ const CaseApplicationModal = ({
                     />
                     <Label htmlFor="negotiation" className="text-sm cursor-pointer leading-relaxed">
                       <MessageSquare className="h-4 w-4 inline mr-1 text-primary" />
-                      <strong>Aracılık Rolü:</strong> avukatımdan.com'un yalnızca avukat ve müvekkili
-                      buluşturan bir aracı platform olduğunu; vekâlet ilişkisinin, ücretin ve davanın
-                      yürütülmesine ilişkin tüm kararların doğrudan tarafımla müvekkil arasında
-                      kurulacağını anlıyorum.
+                      <strong>Platformun Niteliği:</strong> avukatımdan.com'un bir dijital ofis ve hukuki
+                      yazılım (SaaS) platformu olduğunu, avukat–müvekkil arasında aracılık etmediğini;
+                      vekâlet ilişkisinin, ücretin ve davanın yürütülmesine ilişkin tüm kararların
+                      doğrudan tarafımla müvekkil arasında AAÜT çerçevesinde kurulacağını anlıyorum.
                     </Label>
                   </div>
 
