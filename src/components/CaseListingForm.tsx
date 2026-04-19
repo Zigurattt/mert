@@ -851,6 +851,20 @@ const CaseListingForm = () => {
         </form>
       </CardContent>
     </Card>
+    <CaseListingFeeModal
+      open={feeModalOpen}
+      onClose={() => {
+        setFeeModalOpen(false);
+        setCanCreateToday(false);
+      }}
+      caseListingId={createdListingId}
+      specialization={createdSpecialization}
+      onPaid={() => {
+        setFeeModalOpen(false);
+        setCanCreateToday(false);
+      }}
+    />
+    </>
   );
 };
 
