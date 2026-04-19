@@ -2303,6 +2303,137 @@ export type Database = {
           },
         ]
       }
+      lawyer_payout_batch_items: {
+        Row: {
+          amount: number
+          appointment_id: string | null
+          batch_id: string
+          created_at: string
+          description: string | null
+          id: string
+          released_at: string | null
+          source_id: string
+          source_type: string
+        }
+        Insert: {
+          amount: number
+          appointment_id?: string | null
+          batch_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          released_at?: string | null
+          source_id: string
+          source_type: string
+        }
+        Update: {
+          amount?: number
+          appointment_id?: string | null
+          batch_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          released_at?: string | null
+          source_id?: string
+          source_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_payout_batch_items_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_payout_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyer_payout_batches: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          bank_fee_total: number
+          bank_name: string | null
+          created_at: string
+          gross_amount: number
+          iban: string | null
+          id: string
+          item_count: number
+          lawyer_id: string
+          metadata: Json | null
+          net_payout_amount: number
+          notes: string | null
+          platform_fee_total: number
+          status: string
+          transfer_receipt_path: string | null
+          transfer_reference: string | null
+          transferred_at: string | null
+          updated_at: string
+          week_end: string
+          week_start: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          bank_fee_total?: number
+          bank_name?: string | null
+          created_at?: string
+          gross_amount?: number
+          iban?: string | null
+          id?: string
+          item_count?: number
+          lawyer_id: string
+          metadata?: Json | null
+          net_payout_amount?: number
+          notes?: string | null
+          platform_fee_total?: number
+          status?: string
+          transfer_receipt_path?: string | null
+          transfer_reference?: string | null
+          transferred_at?: string | null
+          updated_at?: string
+          week_end: string
+          week_start: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          bank_fee_total?: number
+          bank_name?: string | null
+          created_at?: string
+          gross_amount?: number
+          iban?: string | null
+          id?: string
+          item_count?: number
+          lawyer_id?: string
+          metadata?: Json | null
+          net_payout_amount?: number
+          notes?: string | null
+          platform_fee_total?: number
+          status?: string
+          transfer_receipt_path?: string | null
+          transfer_reference?: string | null
+          transferred_at?: string | null
+          updated_at?: string
+          week_end?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_payout_batches_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_payout_batches_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lawyer_rejection_limits: {
         Row: {
           created_at: string
@@ -4253,6 +4384,15 @@ export type Database = {
           risk_score: number
         }[]
       }
+      build_weekly_payout_batches: {
+        Args: { p_week_start?: string }
+        Returns: {
+          batch_id: string
+          item_count: number
+          lawyer_id: string
+          net_payout_amount: number
+        }[]
+      }
       calculate_case_listing_opening_fee: {
         Args: { p_specialization: string }
         Returns: {
@@ -4434,6 +4574,15 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      mark_payout_transferred: {
+        Args: {
+          p_batch_id: string
+          p_notes?: string
+          p_receipt_path?: string
+          p_transfer_reference: string
+        }
+        Returns: boolean
       }
       owns_storage_path: { Args: { _path: string }; Returns: boolean }
       read_encrypted_field: {
