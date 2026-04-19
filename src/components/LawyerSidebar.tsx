@@ -269,6 +269,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               onToggle={() => toggleGroup("finance")}
               children={[
                 { label: "Gelir & Kazanç", icon: <CreditCard className={subIconClass} />, action: () => setActiveTab("finance") },
+                { label: "Haftalık Hakediş", icon: <Send className={subIconClass} />, action: () => setActiveTab("finance-payouts") },
                 { label: "Hizmetlerim", icon: <Briefcase className={subIconClass} />, action: () => setActiveTab("services") },
                 { label: "KYC / Finansal Profil", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("finance-kyc") },
                 { label: "Abonelik & Paketler", icon: <Zap className={subIconClass} />, action: () => setActiveTab("finance-subscription") },

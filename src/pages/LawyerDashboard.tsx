@@ -68,6 +68,7 @@ import { useMFAStatus } from "@/hooks/useMFAStatus";
 
 import LawyerFinancialProfile from "@/components/LawyerFinancialProfile";
 import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
+import LawyerPayoutPanel from "@/components/LawyerPayoutPanel";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
@@ -385,6 +386,7 @@ const LawyerDashboardInner = () => {
             "tools-hub-transcript": { title: "Transkript Doğrulama", description: "Görüşme transkriptlerini doğrulayın ve arşivleyin" },
             clients: { title: "Mesajlar", description: "Müvekkillerinizle güvenli mesajlaşın" },
             finance: { title: "Finans", description: "Kazanç, kesinti ve ödeme geçmişinizi görüntüleyin" },
+            "finance-payouts": { title: "Haftalık Hakediş", description: "Cuma günleri otomatik IBAN transferleriniz" },
             "finance-kyc": { title: "KYC / Finansal Profil", description: "IBAN, vergi ve şirket bilgilerinizi güvenle kaydedin" },
             "finance-subscription": { title: "Abonelik & Paketler", description: "Mevcut planınızı yönetin ve yükseltme yapın" },
             services: { title: "Hizmetlerim", description: "Sunduğunuz hukuki hizmetleri düzenleyin ve fiyatlandırın" },
@@ -656,11 +658,12 @@ const LawyerDashboardInner = () => {
             </div>
           )}
 
-          {(activeTab === "finance" || activeTab === "finance-kyc" || activeTab === "finance-subscription") && (
+          {(activeTab === "finance" || activeTab === "finance-payouts" || activeTab === "finance-kyc" || activeTab === "finance-subscription") && (
             <div className="mt-3 md:mt-6">
               <SectionTabs
                 items={[
                   { value: "finance", label: "Gelir & Kazanç", icon: <CreditCard className="w-4 h-4" /> },
+                  { value: "finance-payouts", label: "Haftalık Hakediş", icon: <Send className="w-4 h-4" /> },
                   { value: "finance-kyc", label: "KYC / Finansal Profil", icon: <ShieldCheck className="w-4 h-4" /> },
                   { value: "finance-subscription", label: "Abonelik", icon: <Zap className="w-4 h-4" /> },
                 ]}
@@ -690,6 +693,9 @@ const LawyerDashboardInner = () => {
                       </div>
                     </CardContent>
                   </Card>
+                </SectionTabPanel>
+                <SectionTabPanel value="finance-payouts">
+                  <LawyerPayoutPanel />
                 </SectionTabPanel>
                 <SectionTabPanel value="finance-kyc">
                   {lawyerData?.id && <LawyerFinancialProfile lawyerId={lawyerData.id} />}
