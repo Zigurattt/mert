@@ -52,12 +52,16 @@ const DistanceSalesAgreement = () => {
               <h2 className="text-2xl font-semibold text-foreground mb-4">3. Hizmet Bilgileri</h2>
               
               <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">3.1. Hizmet Türleri</h3>
+              <p className="text-sm mb-3">
+                Satıcı, bir <strong>dijital hukuk ofisi yazılımı (SaaS)</strong> ve güvenli ödeme altyapısı sağlar.
+                Hukuki danışmanlık ve avukatlık hizmetleri doğrudan ilgili avukat tarafından verilir; Satıcı bu hizmetlerin
+                tarafı değildir ve hukuki içerik üretmez.
+              </p>
               <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Online Hukuki Danışmanlık:</strong> Video görüşme veya mesajlaşma yoluyla hukuki danışmanlık hizmeti</li>
-                <li><strong>Randevu Sistemi:</strong> Avukat ile müvekkil buluşturma platformu hizmeti</li>
-                <li><strong>Abonelik Paketleri:</strong> Aylık veya yıllık abonelik bazlı premium hizmetler</li>
-                <li><strong>Belge İnceleme Hizmeti:</strong> Hukuki belgelerin incelenmesi ve görüş verilmesi</li>
-                <li><strong>Dava Dosyası Takibi:</strong> Dava süreçlerinin takip ve yönetim hizmeti</li>
+                <li><strong>Dijital Ofis Yazılımı:</strong> Dosya, randevu, takvim, taksit ve müvekkil yönetim modülleri (avukat aboneliği).</li>
+                <li><strong>Güvenli Ödeme (Escrow) Altyapısı:</strong> Müvekkil ödemelerinin iş tamamlanana kadar güvenli havuzda tutulduğu teknik altyapı.</li>
+                <li><strong>İletişim Altyapısı:</strong> Şifreli mesajlaşma, video görüşme ve belge paylaşım araçları.</li>
+                <li><strong>Yazılım Aboneliği:</strong> Avukatlar için aylık/yıllık SaaS paketleri (yalnızca yazılım özelliklerini genişletir; sıralamada öncelik sağlamaz).</li>
               </ul>
 
               <h3 className="text-xl font-semibold text-foreground mb-3 mt-4">3.2. Hizmet Özellikleri</h3>

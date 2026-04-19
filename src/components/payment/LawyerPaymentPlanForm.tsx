@@ -269,7 +269,7 @@ function PaymentRowCard({
           {breakdown && (
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/15 space-y-1.5">
               <p className="text-xs font-semibold flex items-center gap-1.5 text-primary mb-2">
-                <Info className="h-3.5 w-3.5" /> Komisyon Önizlemesi
+                <Info className="h-3.5 w-3.5" /> Hizmet Bedeli Önizlemesi
               </p>
 
               <FeeRow

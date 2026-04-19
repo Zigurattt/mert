@@ -30,7 +30,7 @@ export const PaymentFlowInfo = () => {
     {
       icon: Landmark,
       title: "4. IBAN'a Aktarım",
-      desc: "Net tutar (komisyon düşülmüş) finansal profilinizdeki IBAN'a yatırılır.",
+      desc: "Net tutar (yazılım ve güvenli ödeme hizmet bedeli düşülmüş) finansal profilinizdeki IBAN'a yatırılır.",
       color: "text-emerald-500",
       bg: "bg-emerald-500/10",
       border: "border-emerald-500/30",
@@ -76,9 +76,9 @@ export const PaymentFlowInfo = () => {
         <div className="mt-3 flex items-start gap-2 text-[11px] text-muted-foreground bg-muted/30 rounded-md p-2">
           <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
           <p>
-            <strong className="text-foreground">Komisyon:</strong> Platform her
-            taksitten %12 "Güvenli Ödeme & Dijital Hizmet Bedeli" alır. Net
-            tutar her taksit kartında ayrıca gösterilir.
+            <strong className="text-foreground">Yazılım ve Güvenli Ödeme Hizmet Bedeli:</strong> Platform
+            her taksitten %12 oranında teknik hizmet bedeli alır (iş getirme/aracılık komisyonu değildir).
+            Net tutar her taksit kartında ayrıca gösterilir.
           </p>
         </div>
       </CardContent>

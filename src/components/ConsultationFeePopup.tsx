@@ -333,7 +333,7 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
 
             <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1">
               <AlertCircle className="h-3 w-3" />
-              Platform sadece teknik aracıdır. Hukuki sorumluluk taraflara aittir.
+              Platform yalnızca dijital ofis yazılımı ve güvenli ödeme altyapısı sağlar; aracılık etmez. Hukuki sorumluluk taraflara aittir.
             </p>
           </div>
         </div>
