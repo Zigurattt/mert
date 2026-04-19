@@ -198,9 +198,6 @@ const LawyerUrgentRequestsPanel = () => {
         <div className="space-y-3">
           {requests.map((r) => {
             const remaining = differenceInSeconds(parseISO(r.expires_at), new Date(now));
-        <div className="space-y-3">
-          {requests.map((r) => {
-            const remaining = differenceInSeconds(parseISO(r.expires_at), new Date(now));
             const urgent = remaining < 600; // < 10 min
             return (
               <Card
