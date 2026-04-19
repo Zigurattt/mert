@@ -722,15 +722,23 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
                   <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Toplam Ödeme</span><span className="font-bold text-primary">{fmt(fees.grandTotal)} ₺</span></div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="font-medium text-foreground mb-1">Avukat Geliri</div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Brüt Hizmet Bedeli</span><span className="font-medium">{fmt(price)} ₺</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Avukat Komisyonu (%5)</span><span className="font-medium">- {fmt(fees.lawyerCommission)} ₺</span></div>
-                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Avukat Net</span><span className="font-bold text-primary">{fmt(fees.lawyerNet)} ₺</span></div>
+                  <div className="font-medium text-foreground mb-1">Avukat Geliri (Sabit)</div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Avukatın Talep Ettiği Bedel</span><span className="font-medium">{fmt(price)} ₺</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Platform Kesintisi</span><span className="font-medium text-emerald-600">Yok</span></div>
+                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Avukat Brüt Geliri</span><span className="font-bold text-primary">{fmt(fees.lawyerNet)} ₺</span></div>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-3 pt-3 border-t border-border leading-relaxed">
-                <strong>Not:</strong> Bu tutarlar ana hizmet ücretidir. Daha önce ödediğiniz "ön görüşme bedeli" anlaşma sağlanırsa <strong>ilk taksitten otomatik mahsup</strong> edilir; aynı tutarı iki kez ödemezsiniz. Anlaşma sağlanmazsa: avukat iptal ederse ön görüşme payı size iade edilir, müvekkil iptal ederse avukata danışmanlık ücreti olarak ödenir. Tüm tutarlar onaya kadar emanet hesabında muhafaza edilir.
-              </p>
+              <div className="mt-3 pt-3 border-t border-border space-y-2">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">Avukatın geliri sabittir:</strong> Platform, avukatın talep ettiği bedelden hiçbir kesinti yapmaz. Komisyonlar yalnızca müvekkil tarafından ana bedelin üzerine eklenir.
+                </p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">💳 Ödeme Esnekliği:</strong> Bu tutarı tek seferde ödemek zorunda değilsiniz. Avukatla birlikte oluşturacağınız ödeme planı ile <strong>kredi kartı taksiti, EFT/Havale veya kısmi ödemeleri</strong> birleştirebilirsiniz. Süreç sizin nakit akışınıza göre tasarlanır — gözünüz korkmasın.
+                </p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">Ön görüşme mahsubu:</strong> Daha önce bu avukata ödediğiniz "ön görüşme bedelinin avukat payı" anlaşma sağlanırsa toplam hizmet bedelinden eksiltilir; aynı tutarı iki kez ödemezsiniz. Tüm tutarlar emanet (escrow) hesabında muhafaza edilir.
+                </p>
+              </div>
             </div>
           )}
 
