@@ -250,6 +250,28 @@ MADDE 6 - PLATFORMUN SORUMLULUĞU VE SORUMLULUK SINIRLARI (Platform Güvencesi)
 
 ────────────────────────────────────────────────────────────────
 
+MADDE 6/A - ÖN GÖRÜŞME BEDELİ VE MAHSUP MADDESİ
+
+6/A.1. Tanım: Avukatın ilan başvurusunda talep ettiği "Ön Analiz ve Görüşme Bedeli", müvekkilin avukatla yüz yüze veya çevrim içi ön görüşmeye başlamadan önce Platform üzerinden tahsil edilen ve emanet (escrow) hesabında tutulan bir bedeldir. Bu bedel, vekâlet ücretinin bağımsız bir parçası değil; aşağıdaki kurallara göre ya toplam vekâlet ücretine mahsup edilen ya da avukatın ön görüşme emeği karşılığı olarak hak edilen bir avans niteliğindedir.
+
+6/A.2. Bedelin Bileşenleri: Tahsil edilen toplam tutar; (a) Avukatın ön görüşme payı, (b) Sabit Sistem İşletim Bedeli (499 TL) ve (c) %2,5 oranındaki Banka/POS Bedelinden oluşur. Bu bileşenler ödeme ekranında ayrı ayrı gösterilir; müvekkil onaylamadan tahsilat yapılmaz.
+
+6/A.3. Mahsup (Anlaşma Sağlanması) Senaryosu: Müvekkil ile avukat ön görüşme sonrasında dava/dosya için anlaşmaya varır ve ödeme planı oluşturulursa; avukat ön görüşme payı tutarı (örn. 4.000 TL) toplam vekâlet ücretinin ilk taksitinden eksiltilerek mahsup edilir. Bu mahsup işlemi sistem tarafından otomatik olarak `installment_payments.credit_from_consultation` alanına kaydedilir; avukatın ilk taksitten alacağı net bedel mahsup tutarı kadar azalır. Müvekkil aynı tutarı iki kez ödemez.
+
+6/A.4. Mahsup Yapılmaması (Anlaşma Sağlanmaması) Senaryosu: Ön görüşme tamamlandığı halde taraflar anlaşmaya varamazsa; avukatın 1 (bir) saatlik mesleki emeği karşılığı olarak ön görüşme payı, görüşme bitiminden itibaren 48 (kırk sekiz) saat boyunca emanet hesabında tutulur. Bu süre içinde müvekkilin itiraz hakkı saklıdır. 48 saat sonunda itiraz olmaması halinde tutar avukata serbest bırakılır; Sistem İşletim Bedeli (499 TL) ve Banka/POS payı Platforma kalır ve iade edilmez.
+
+6/A.5. İtiraz Hakkı: Müvekkil; ön görüşmenin (i) avukatın katılmaması, (ii) avukatın görüşmeyi 10 dakikadan az sürede tek taraflı sonlandırması, (iii) avukatın talep edilen uzmanlık alanı dışında bilgi vermesi gibi haklı sebeplerle yapılmadığını ileri sürerse, 48 saatlik pencere içinde Platform Uyuşmazlık Merkezine başvurabilir. Başvuru sonucu Platform tarafından 5 iş günü içinde karara bağlanır; haklı bulunması halinde avukat payı müvekkile iade edilir, Sistem İşletim Bedeli ve Banka payı yine iade edilmez.
+
+6/A.6. Mahsup Tek Yönlüdür: Mahsup yalnızca aynı `case_application` (ilan başvurusu) kapsamında ve müvekkilin söz konusu avukatla anlaşması halinde uygulanır. Müvekkil ön görüşmeyi yapan avukatla anlaşmayıp başka bir avukatı seçerse, ön görüşme bedeli mahsup edilmez; 6/A.4 hükmü uygulanır.
+
+6/A.7. İade Edilmezlik: Müvekkil; Madde 6/A.3, 6/A.4 ve 6/A.5'te belirtilen durumlar haricinde ön görüşme bedelinin geri ödenmesini Platformdan veya avukattan talep edemez. Sistem İşletim Bedeli ve Banka/POS payı her hâlükârda iade kapsamı dışındadır; bu durum 6502 sayılı Tüketicinin Korunması Hakkında Kanun'un cayma hakkı istisnaları (m. 15/1-ğ — derhal ifa edilmeye başlanan hizmetler) kapsamında değerlendirilir.
+
+6/A.8. Platform Sorumluluk Sınırı: Platform; ön görüşmenin içeriği, kalitesi veya sonucundan sorumlu değildir. Avukatın TBB Meslek Kuralları ve Avukatlık Kanunu'na uygun davranma yükümlülüğü kendisine aittir. Platform yalnızca tahsilat, emanet ve serbest bırakma süreçlerinin teknik işleyişini sağlar.
+
+6/A.9. Onay: Müvekkil bu maddeyi açık şekilde okuduğunu, mahsup mantığını ve 48 saatlik itiraz penceresini kabul ettiğini, ön görüşme bedelinin ödenmesi için Iyzico ödeme ekranında ayrıca onay vereceğini beyan eder. Bu maddeye ilişkin uyuşmazlıklarda Platform iç kayıtları (audit_logs) kesin delil sayılır (HMK m. 193).
+
+────────────────────────────────────────────────────────────────
+
 MADDE 7 - SÜRELİ İŞLEMLER VE BİLDİRİMLER
 
 7.1. Süre Tablosu:
