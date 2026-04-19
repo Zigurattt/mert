@@ -11,6 +11,7 @@ import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import ServiceContractModal from "./ServiceContractModal";
 import LawyerProfilePopup, { LawyerProfileData } from "./LawyerProfilePopup";
+import ConsultationDepositCard from "./payment/ConsultationDepositCard";
 import { useTestMode, MOCK_CASE_APPLICATIONS } from "@/contexts/TestModeContext";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
