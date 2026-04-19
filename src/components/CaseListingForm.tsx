@@ -319,7 +319,7 @@ const CaseListingForm = () => {
         estimatedPriceRange: calculateEstimatedPrice()
       };
 
-      const { error } = await supabase
+      const { data: inserted, error } = await supabase
         .from('case_listings')
         .insert([{
           client_id: clientId,
@@ -327,17 +327,26 @@ const CaseListingForm = () => {
           description: validatedData.description,
           specialization: validatedData.subSpecialization || validatedData.specialization,
           budget: budget,
+          status: 'draft',
           metadata: metadata as any
-        }]);
+        }])
+        .select('id, specialization')
+        .single();
 
       if (error) throw error;
+      if (!inserted) throw new Error("İlan oluşturulamadı");
+
+      // Open fee modal — listing stays 'draft' until payment completes
+      setCreatedListingId(inserted.id);
+      setCreatedSpecialization(inserted.specialization);
+      setFeeModalOpen(true);
 
       toast({
-        title: "Başarılı",
-        description: "Danışmanlık talebiniz oluşturuldu"
+        title: "Taslak Oluşturuldu",
+        description: "İlanınızın aktive olması için sistem giriş bedelini ödeyin."
       });
 
-      // Reset form
+      // Reset form (modal stays open)
       setFormData({
         title: "",
         description: "",
@@ -350,8 +359,6 @@ const CaseListingForm = () => {
       setSelectedLanguages(['tr']);
       setSelectedService(null);
       setNispiAmount(0);
-
-      setCanCreateToday(false);
     } catch (error) {
       if ((error as any)?.issues) {
         const zodError = error as ZodError;
