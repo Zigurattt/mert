@@ -18,6 +18,7 @@ import { PRICE_MODIFIERS, calculateFinalPrice, NISPI_BRACKETS } from "@/constant
 import { caseListingSchema } from "@/lib/validations/case-listing";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import CaseListingFeeModal from "@/components/CaseListingFeeModal";
 import type { ZodError } from "zod";
 
 // Dil seçenekleri
