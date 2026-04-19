@@ -390,22 +390,23 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 <meta charset="utf-8" />
 <title>Avukatımdan - Hizmet Sözleşmesi</title>
 <style>
-  @page { size: A4; margin: 18mm 16mm; }
+  @page { size: A4; margin: 25mm 22mm 25mm 22mm; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
     font-size: 10.5pt;
-    line-height: 1.55;
+    line-height: 1.7;
     color: #111827;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  .page { padding: 4mm 2mm; }
   header {
     text-align: center;
     border-bottom: 2px solid #0f172a;
-    padding-bottom: 10px;
-    margin-bottom: 18px;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
   }
   header h1 {
     margin: 0;
@@ -416,28 +417,38 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
   header .meta {
     font-size: 9pt;
     color: #475569;
-    margin-top: 4px;
+    margin-top: 6px;
   }
+  main { padding: 0 2mm; }
   h2 {
-    font-size: 11pt;
+    font-size: 11.5pt;
     color: #0f172a;
-    margin: 16px 0 6px;
-    padding-bottom: 3px;
+    margin: 22px 0 10px;
+    padding-bottom: 5px;
     border-bottom: 1px solid #e2e8f0;
     page-break-after: avoid;
   }
-  p { margin: 6px 0; text-align: justify; }
-  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 14px 0; }
+  p {
+    margin: 9px 0;
+    text-align: justify;
+    text-justify: inter-word;
+    orphans: 3;
+    widows: 3;
+  }
+  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 18px 0; }
   footer {
-    margin-top: 22px;
-    padding-top: 10px;
+    margin-top: 30px;
+    padding-top: 14px;
     border-top: 1px solid #e2e8f0;
     font-size: 8.5pt;
     color: #64748b;
     text-align: center;
+    line-height: 1.5;
   }
   @media print {
     .no-print { display: none !important; }
+    h2 { break-after: avoid; }
+    p { break-inside: avoid; }
   }
 </style>
 </head>
