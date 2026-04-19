@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, Clock, Video } from "lucide-react";
 import ClientAppointmentWorkflow from "@/components/ClientAppointmentWorkflow";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
+import { ClientSidebar } from "@/components/ClientSidebar";
 
 const ClientAppointments = () => {
   const { user } = useAuth();
@@ -55,61 +56,68 @@ const ClientAppointments = () => {
   const past = appointments.filter(a => a.status === "completed" || a.status === "cancelled");
 
   return (
-    <MeshGradientBackground>
-      <Header />
-      <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
-        <div className="max-w-5xl mx-auto">
-          <section className="mb-6 text-center">
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
-              <Calendar className="w-6 h-6 text-rose-500" />
-              Randevular
-            </h1>
-            <p className="text-muted-foreground text-sm">Randevularınızı ve görüşmelerinizi tek yerden yönetin.</p>
-          </section>
+    <MeshGradientBackground className="min-h-screen">
+      <div className="min-h-screen bg-transparent flex flex-col pt-16">
+        <Header />
+        <div className="flex min-h-screen w-full">
+          <div><ClientSidebar /></div>
+          <div className="flex-1 flex flex-col w-full min-w-0">
+            <div className="container mx-auto px-4 pt-6 pb-20 lg:pb-8">
+              <div className="max-w-5xl mx-auto">
+                <section className="mb-6 text-center">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
+                    <Calendar className="w-6 h-6 text-rose-500" />
+                    Randevular
+                  </h1>
+                  <p className="text-muted-foreground text-sm">Randevularınızı ve görüşmelerinizi tek yerden yönetin.</p>
+                </section>
 
-          <IconTabs value={appointTab} onValueChange={setAppointTab}>
-            <IconTabsList
-              items={appointTabItems}
-              selectedValue={appointTab}
-              onValueChange={setAppointTab}
-            />
+                <IconTabs value={appointTab} onValueChange={setAppointTab}>
+                  <IconTabsList
+                    items={appointTabItems}
+                    selectedValue={appointTab}
+                    onValueChange={setAppointTab}
+                  />
 
-            <IconTabsContent value="yaklasan">
-              {loading ? (
-                <Card><CardContent className="p-6 text-center animate-pulse">Yükleniyor...</CardContent></Card>
-              ) : upcoming.length === 0 ? (
-                <Card><CardContent className="p-8 text-center text-muted-foreground">Yaklaşan randevunuz bulunmamaktadır.</CardContent></Card>
-              ) : (
-                <ClientAppointmentWorkflow appointments={upcoming} clientId={clientId} onRefresh={fetchData} />
-              )}
-            </IconTabsContent>
+                  <IconTabsContent value="yaklasan">
+                    {loading ? (
+                      <Card><CardContent className="p-6 text-center animate-pulse">Yükleniyor...</CardContent></Card>
+                    ) : upcoming.length === 0 ? (
+                      <Card><CardContent className="p-8 text-center text-muted-foreground">Yaklaşan randevunuz bulunmamaktadır.</CardContent></Card>
+                    ) : (
+                      <ClientAppointmentWorkflow appointments={upcoming} clientId={clientId} onRefresh={fetchData} />
+                    )}
+                  </IconTabsContent>
 
-            <IconTabsContent value="gecmis">
-              {past.length === 0 ? (
-                <Card><CardContent className="p-8 text-center text-muted-foreground">Geçmiş randevu bulunmamaktadır.</CardContent></Card>
-              ) : (
-                <ClientAppointmentWorkflow appointments={past} clientId={clientId} onRefresh={fetchData} />
-              )}
-            </IconTabsContent>
+                  <IconTabsContent value="gecmis">
+                    {past.length === 0 ? (
+                      <Card><CardContent className="p-8 text-center text-muted-foreground">Geçmiş randevu bulunmamaktadır.</CardContent></Card>
+                    ) : (
+                      <ClientAppointmentWorkflow appointments={past} clientId={clientId} onRefresh={fetchData} />
+                    )}
+                  </IconTabsContent>
 
-            <IconTabsContent value="gorusmeler">
-              {(clientId || isTestMode) ? (
-                <MeetingsPanel
-                  userRole="client"
-                  userId={isTestMode ? "test-client-1" : clientId}
-                  displayName={isTestMode ? "Test Müvekkil" : clientName}
-                  demoMeetings={demoMeetings.current.meetings as any}
-                  demoAppointments={demoMeetings.current.appointments as any}
-                  isDemo={isTestMode}
-                />
-              ) : (
-                <Card><CardContent className="p-8 text-center text-muted-foreground">Yükleniyor...</CardContent></Card>
-              )}
-            </IconTabsContent>
-          </IconTabs>
+                  <IconTabsContent value="gorusmeler">
+                    {(clientId || isTestMode) ? (
+                      <MeetingsPanel
+                        userRole="client"
+                        userId={isTestMode ? "test-client-1" : clientId}
+                        displayName={isTestMode ? "Test Müvekkil" : clientName}
+                        demoMeetings={demoMeetings.current.meetings as any}
+                        demoAppointments={demoMeetings.current.appointments as any}
+                        isDemo={isTestMode}
+                      />
+                    ) : (
+                      <Card><CardContent className="p-8 text-center text-muted-foreground">Yükleniyor...</CardContent></Card>
+                    )}
+                  </IconTabsContent>
+                </IconTabs>
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
-      <Footer />
+        <Footer />
+      </div>
     </MeshGradientBackground>
   );
 };
