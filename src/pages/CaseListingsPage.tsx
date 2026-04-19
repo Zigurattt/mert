@@ -53,7 +53,7 @@ interface CaseListing {
   clients?: { name: string } | null;
 }
 
-const maskReference = (id: string) => `İLN-${id.slice(0, 8).toUpperCase()}`;
+const maskReference = (id: string) => `TLP-${id.slice(0, 8).toUpperCase()}`;
 
 type UrgencyTier = "all" | "new" | "soon";
 
@@ -246,7 +246,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
           <div className="flex items-center justify-center min-h-[40vh]">
             <div className="animate-pulse flex flex-col items-center">
               <Scale className="w-12 h-12 text-primary mb-3" />
-              <p className="text-sm text-muted-foreground">Dava ilanları yükleniyor...</p>
+              <p className="text-sm text-muted-foreground">Danışmanlık talepleri yükleniyor...</p>
             </div>
           </div>
         </div>
@@ -265,31 +265,32 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
       <main className={`flex-1 container mx-auto px-4 ${embedded ? "py-2" : "pt-20 pb-8"} animate-fade-in`}>
         {!embedded && (
           <div className="mb-6">
-            <h1 className="text-3xl font-semibold text-foreground mb-1.5">Dava İlanları</h1>
+            <h1 className="text-3xl font-semibold text-foreground mb-1.5">Danışmanlık Talepleri</h1>
             <p className="text-sm text-muted-foreground max-w-2xl">
-              Müvekkillerin yayımladığı ilanları inceleyip uzmanlığınıza uygun olanlara başvuru yapabilirsiniz.
+              Müvekkillerin ilettiği danışmanlık taleplerini inceleyip uzmanlığınıza uygun dosyalar için ön değerlendirme sunabilirsiniz.
             </p>
           </div>
         )}
 
-        {/* Yasal uyarı bandı */}
+        {/* SaaS pozisyonu + TBB Reklam Yasağı bandı */}
         <Alert className="mb-4 border-border/60 bg-muted/40">
           <ShieldAlert className="h-4 w-4 text-muted-foreground" />
           <AlertDescription className="text-xs leading-relaxed text-muted-foreground">
-            <strong className="text-foreground">Mesleki Bilgilendirme:</strong> İlanlar yalnızca ön inceleme amaçlıdır;
-            doğrudan vekâlet ilişkisi doğurmaz. Başvurularınız{" "}
-            <span className="whitespace-nowrap">TBB Meslek Kuralları (m.7–8)</span> ve{" "}
-            <span className="whitespace-nowrap">Avukatlık Asgari Ücret Tarifesi (AAÜT)</span> hükümlerine uygun olmalıdır.
-            AAÜT altında ücret teklif edilemez.
+            <strong className="text-foreground">avukatımdan.com</strong> bir hukuki yazılım ve dijital ofis platformudur;
+            avukat–müvekkil arasında aracılık etmez, iş getirme/komisyon sistemi uygulamaz. Bu alandaki danışmanlık
+            talepleri, avukatın dosya inceleme ve mesleki değerlendirme yapması amacıyla görüntülenir. Vekâlet ilişkisi
+            yalnızca taraflar arasında, <span className="whitespace-nowrap">Avukatlık Kanunu</span> ve{" "}
+            <span className="whitespace-nowrap">AAÜT</span> çerçevesinde kurulur. Platform hiçbir avukatı öne çıkarmaz;
+            sıralamada eşitlik esastır.
           </AlertDescription>
         </Alert>
 
         {/* Üst özet & sınıflandırma */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">
           {[
-            { label: "Aktif İlan", value: listings.length, icon: Briefcase },
+            { label: "Aktif Talep", value: listings.length, icon: Briefcase },
             { label: "Açık", value: openCount, icon: Eye },
-            { label: "Başvurduğum", value: appliedCases.size, icon: Check },
+            { label: "Ön Değerlendirdiğim", value: appliedCases.size, icon: Check },
             { label: "Görüntülenen", value: filteredListings.length, icon: Sparkles },
           ].map((s, i) => (
             <Card
@@ -318,7 +319,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
               <TabsList className="h-8 bg-muted/40">
                 <TabsTrigger value="all" className="text-xs h-6 px-3">Tümü</TabsTrigger>
                 <TabsTrigger value="open" className="text-xs h-6 px-3">Açık</TabsTrigger>
-                <TabsTrigger value="applied" className="text-xs h-6 px-3">Başvurduğum</TabsTrigger>
+                <TabsTrigger value="applied" className="text-xs h-6 px-3">Ön Değerlendirdiğim</TabsTrigger>
               </TabsList>
             </Tabs>
 
@@ -327,7 +328,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="İlan başlığı veya içerikte ara..."
+                  placeholder="Talep başlığı veya içerikte ara..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9 h-9 bg-background/60"
@@ -391,11 +392,11 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
           <Card className="border-border/60 bg-card/60">
             <CardContent className="p-10 text-center">
               <FileText className="w-12 h-12 mx-auto text-muted-foreground/60 mb-3" />
-              <h3 className="text-base font-semibold mb-1">İlan bulunamadı</h3>
+              <h3 className="text-base font-semibold mb-1">Talep bulunamadı</h3>
               <p className="text-sm text-muted-foreground mb-4">
                 {activeFiltersCount > 0
-                  ? "Filtre kriterlerinize uygun ilan yok."
-                  : "Şu anda yayında aktif ilan bulunmuyor."}
+                  ? "Filtre kriterlerinize uygun talep yok."
+                  : "Şu anda görüntülenebilir aktif talep bulunmuyor."}
               </p>
               {activeFiltersCount > 0 && (
                 <Button variant="outline" size="sm" onClick={clearFilters}>Filtreleri Temizle</Button>
