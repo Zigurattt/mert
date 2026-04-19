@@ -1,147 +1,76 @@
-## Anladığım
 
-Gerekirse cok olmayacak sekilde faz lara böl ve o sekilde ksuursuz ve eksiksiz bir sekilde uygulanacak:
 
-Üç senaryolu yeni "yasal kalkanlı" ücretlendirme mimarisi:
+## Mahsup Edilebilir Ön Görüşme (Deposit) Modeli
 
-- Harika! Tüm stratejik kararlarını (AAÜT bazlı %5 peşin kâr, %5+%5 işlem payı, 999 TL Ekspres Danışmanlık ve Iyzico Otomatik EFT/FAST) birleştirerek, Lovable'ın bu "Para Makinesi"ni inşa etmesi için gerekli olan **nihai ve teknik düzenlemeyi** aşağıda hazırladım.
-  Bu metin, platformun hem yasal güvenliğini (TBB Reklam Yasağı) hem de finansal kârlılığını maksimize edecek şekilde revize edilmiştir.
-  ---
-  # Hibrit Kâr Modeli ve Otomatik Finansal Altyapı
-  ## 1. Merkezi Ücret Motoru Güncellemesi (Hibrit Model)
-  `src/lib/marketplace/feeCalculator.ts` modülü ve DB fonksiyonları tamamen şu "Kâr Odaklı" modele çevrilecektir:
-  - **Barem 1: Mikro Hizmetler (Sabit Pay):**
-    - **Normal Danışmanlık (1 Saat):** Sabit **499 TL** Platform Payı.
-    - **Ekspres Danışmanlık (30 dk'da bulma garantili / 1 saat görüşme):** Sabit **999 TL** Platform Payı.
-    - **Dilekçe / İhtarname:** Sabit **599 TL** Platform Payı.
-  - **Barem 2: Dava Dosyaları (%5 + %5 + AAÜT Peşin):**
-    - Mevcut %6+%6+%2.5 modelini sil. Yeni model: **%5 Müvekkil Hizmet Bedeli (Eklenir) + %5 Avukat Yazılım Lisans Bedeli (Kesilir)**.
-    - Minimum Platform Payı: İşlem başına **500 TL** (Düşük tutarlı işleri korumak için).
-  ## 2. Senaryo A: AAÜT Bazlı Dava Talebi Açma Bedeli
-  `CaseListingForm.tsx` ve backend akışına "Dosya Arşivleme ve Sistem Giriş Bedeli" entegre edilir:
-  - **Hesaplama:** Seçilen uzmanlık alanının **AAÜT 2025-2026 alt sınırı × %5** (Örn: Asliye Hukuk 45.000 TL × %5 = **2.250 TL**).
-  - **Lookup Table:** AAÜT PDF'indeki değerler (Sulh: 30k, Asliye: 45k, Ağır Ceza: 65k vb.) sisteme birer sabit değer olarak girilir.
-  - **İade Garantisi:** "48 saat içinde hiçbir avukat teklif vermezse %100 otomatik iade" kuralı `pg_cron` veya Edge Function ile işletilir.
-  - **Akış:** Ödeme tamamlanmadan talep `draft` statüsünde kalır; onaylanınca `active` olup avukatlara bildirim gider.
-  ## 3. Senaryo C: 999 TL Ekspres Danışmanlık (Urgent/VIP)
-  `UrgentConsultationCTA` bileşeni "30 Dakikada Avukat Garantisi" modeline yükseltilir:
-  - **Fiyat:** Avukat Ücreti + 999 TL Sabit Platform Payı.
-  - **Countdown:** Ödeme sonrası müvekkil ekranında **30 dakikalık geri sayım** başlar.
-  - **Broadcasting:** Havuzdaki aktif avukatlara "Anlık İş" bildirimi gider. İlk kabul eden işi alır.
-  - **Fail-Safe:** 30 dakikada eşleşme olmazsa sistem 999 TL dahil tüm ücreti anında iade eder.
-  ---
-  **Bu düzenlenmiş plan senin için uygun mu?** "Evet" dersen, Lovable'a bu karmaşık ama kârlı finansal motoru hemen inşa ettirmeye başlayabiliriz. Özellikle o "30 dakikalık geri sayım" ve "EFT referans kodu" ekranları platformun profesyonelliğini zirveye taşıyacak.
+Mevcut sistemde 3 ödeme katmanı zaten var:
+1. **Dava Talebi Açma Bedeli** (AAÜT × %5) — `case_listing_fees` tablosu, çalışıyor
+2. **Standart Dava Komisyonu** (%5 + %5) — `installment_payments`, çalışıyor
+3. **Mikro Hizmetler** (sabit ücret 499/599/750 TL) — `micro_service_requests`, çalışıyor
 
-TBB diline tam uyum: hiçbir yerde "komisyon / aracılık" geçmez.
+Eksik olan: **2. ile 3. arasında köprü**. Avukat case listing'e başvurduğunda müvekkil ön görüşme bedelini ödeyecek; bu bedel ya avukatta kalacak (anlaşma yok) ya da toplam ücretten düşülecek (anlaşma var).
 
-&nbsp;
+### Akış (kazan-kazan)
 
-- Bunlarda ivedilikle uygulansin:
-  ## Iyzico Otomatik EFT/FAST ve Haftalık Payout (Zero-Touch)
-  Emanet para riskini sıfırlayan ve nakit akışını yöneten altyapı:
-  - **Dinamik EFT:** Müvekkil EFT seçtiğinde Iyzico'dan dönen **Referans Kodu** ve IBAN gösterilir.
-  - **Webhook Otomasyonu:** `iyzico-webhook` Edge Function, referans koduyla eşleşen transferi yakaladığı an sistemi saniyeler içinde "Ödenmiş" (`paid`) statüsüne çeker. Manuel kontrole gerek kalmaz.
-  - **Cuma Payouts:** Tüm hakedişler `pending_payouts` tablosunda birikir. Her Cuma, platform payları ve banka masrafları düşüldükten sonra kalan tutar avukat IBAN'larına otomatik transfer kuyruğuna alınır.
-  ## TBB Uyumluluk ve Dil Filtresi
-  Yönetmelik (9 Ağustos 2024) uyarınca "Teknik Kalkan" devreye alınır:
-  - **Terminoloji:** Hiçbir UI veya faturada "Komisyon, Aracılık, Kâr Payı" geçmez.
-  - **Yerine:** "Sistem İşletim Bedeli", "Dijital Arşivleme Hizmeti", "Yazılım Kullanım Lisans Bedeli" kullanılır.
-  - **Filtre:** Avukat bio ve mesajlarında "En iyi, garanti, eski savcı, başarı oranı" gibi ifadeler hem frontend hem DB (Trigger) seviyesinde engellenir.
-  - **Sıralama:** Avukatlar listelenirken "Günlük Deterministik Rotasyon" (Her gün rastgele ama adil sıra) uygulanır.
-  ## Veritabanı ve Memory Güncellemesi
-  - `mem://business-rules/marketplace-monetization-and-pricing-v2` oluşturulur.
-  - Yeni tablolar: `case_listing_fees`, `pending_payouts`, `aaut_lookup_table`.
-  - `mem://index.md` Core kuralları bu yeni modele göre revize edilir.
+```text
+[1] Müvekkil ilan açar           → AAÜT×%5 öder (case_listing_fees)
+[2] Avukat başvurur "Görüşelim"  → case_application + consultation_fee_proposed
+[3] Müvekkil kabul eder          → ön görüşme bedeli öder (4000 + 499 platform)
+                                   → status: "consultation_paid"
+[4] Görüşme yapılır
+       ├── Anlaşma OLURSA → consultation_amount, ilk taksite "credit" olarak işlenir
+       │                   → installment_payments.credit_from_consultation = 4000
+       │                   → grand_total - 4000 kalır
+       └── Anlaşma OLMAZSA → escrow 48 saat sonra avukata serbest bırakılır
+                            → platform 499 TL'yi cebe koyar
+```
 
-## Yapilacak Gereken Mimari Kararlar
+### Yapılacaklar
 
-Bu plan, mevcut `calculate_installment_fees` DB fonksiyonu, `feeCalculator.ts` modülü ve tüm taksit/ödeme akışlarını etkilediği için, devam etmeden önce 4 kritik karara ihtiyacım var:
+**1. DB Migration** — Yeni tablo `consultation_deposits`:
+- `id`, `case_application_id` (FK), `case_listing_id`, `client_id`, `lawyer_id`
+- `consultation_amount` (avukat payı, örn 4000), `platform_fee` (sabit 499), `bank_fee`, `grand_total`
+- `status`: `proposed` | `paid` | `consulted` | `credited_to_case` | `released_to_lawyer` | `refunded`
+- `payment_status`, `iyzico_token`, `paid_at`, `consulted_at`
+- `auto_release_date` (görüşme + 48 saat → avukata serbest)
+- `credited_appointment_id` (anlaşma olursa hangi randevuya mahsup edildi)
 
-### Merkezi Ücret Motoru Güncellemesi (Hibrit Model)
+**2. `case_applications` tablosuna kolonlar**:
+- `consultation_fee_proposed` (numeric) — avukat başvuruda önerir
+- `consultation_status` (text) — `not_required` | `proposed` | `paid` | `completed`
 
-`src/lib/marketplace/feeCalculator.ts` modülü ve DB fonksiyonları tamamen şu "Kâr Odaklı" modele çevrilecektir:
+**3. `installment_payments` tablosuna kolon**:
+- `credit_from_consultation` (numeric, default 0) — ilk taksitten düşülen ön görüşme tutarı
 
-- **Barem 1: Mikro Hizmetler (Sabit Pay):**
-  - **Normal Danışmanlık (1 Saat):** Sabit **499 TL** Platform Payı.
-  - **Ekspres Danışmanlık (30 dk'da bulma garantili / 1 saat görüşme):** Sabit **999 TL** Platform Payı.
-  - **Dilekçe / İhtarname:** Sabit **599 TL** Platform Payı.
-- **Barem 2: Dava Dosyaları (%5 + %5 + AAÜT Peşin):**
-  - Mevcut %6+%6+%2.5 modelini sil. Yeni model: **%5 Müvekkil Hizmet Bedeli (Eklenir) + %5 Avukat Yazılım Lisans Bedeli (Kesilir)**.
-  - Minimum Platform Payı: İşlem başına **500 TL** (Düşük tutarlı işleri korumak için).
+**4. RPC Fonksiyonları**:
+- `propose_consultation_fee(application_id, amount)` — avukat çağırır
+- `calculate_consultation_total(amount)` — sabit 499 platform + %2.5 banka hesaplar
+- `credit_consultation_to_case(deposit_id, appointment_id)` — anlaşma olduğunda mahsup eder, ilk taksitin `lawyer_net_amount`'ından düşer
 
-## 2. Senaryo A: AAÜT Bazlı Dava Talebi Açma Bedeli
+**5. Edge Function**: `consultation-deposit-checkout`
+- `case-listing-opening-fee-checkout` şablonunu kopyala
+- Iyzico CheckoutForm başlatır, `conversationId: cd_<deposit_id>`
+- Webhook geldiğinde `consultation_deposits.status = 'paid'` olur
 
-`CaseListingForm.tsx` ve backend akışına "Dosya Arşivleme ve Sistem Giriş Bedeli" entegre edilir:
+**6. UI Bileşenleri**:
+- `LawyerCaseApplicationModal` (mevcut `CaseApplicationModal`'a alan ekle): "Ön Görüşme Bedeli Talep Ediyorum" toggle + tutar inputu (varsayılan AAÜT'ten %20)
+- `ClientApplicationDetailModal` (yeni): müvekkil avukatın başvurusunu görür, ön görüşme bedelini ödemek için CTA → `consultation-deposit-checkout` çağrısı
+- `ConsultationDepositInfo` kartı: "Bu tutar anlaşma sağlanırsa toplam dava ücretinden mahsup edilecektir" açıklaması ve iki senaryo özeti
+- Avukatın `LawyerPaymentPlanForm`'unda mahsup gösterimi: "Müvekkil zaten 4.000 TL ön görüşme ödedi, ilk taksitten düşüldü"
 
-- **Hesaplama:** Seçilen uzmanlık alanının **AAÜT 2025-2026 alt sınırı × %5** (Örn: Asliye Hukuk 45.000 TL × %5 = **2.250 TL**).
-- **Lookup Table:** AAÜT PDF'indeki değerler (Sulh: 30k, Asliye: 45k, Ağır Ceza: 65k vb.) sisteme birer sabit değer olarak girilir.
-- **İade Garantisi:** "48 saat içinde hiçbir avukat teklif vermezse %100 otomatik iade" kuralı `pg_cron` veya Edge Function ile işletilir.
-- **Akış:** Ödeme tamamlanmadan talep `draft` statüsünde kalır; onaylanınca `active` olup avukatlara bildirim gider.
+**7. Otomatik mahsup (trigger)**:
+- `installment_payments` INSERT olduğunda, ilgili case için `credited_to_case` statüsünde deposit varsa otomatik `credit_from_consultation` doldurulur, ilk taksit tutarından düşülür
 
-## 3. Senaryo C: 999 TL Ekspres Danışmanlık (Urgent/VIP)
+**8. 48 saat auto-release** (anlaşma olmazsa):
+- `escrow-auto-release` edge function'ına `consultation_deposits` desteği eklenir
+- `status = 'consulted' AND auto_release_date < now() AND credited_appointment_id IS NULL` → avukata serbest bırakılır
 
-`UrgentConsultationCTA` bileşeni "30 Dakikada Avukat Garantisi" modeline yükseltilir:
+**9. Sözleşme ekleri** — `ServiceContractModal.tsx` G bölümü:
+- "Ön Görüşme Bedeli Mahsup Maddesi" — anlaşma şartları, mahsup mantığı, 48 saat itiraz penceresi
+- Müvekkil onaylamadan ödeyemesin
 
-- **Fiyat:** Avukat Ücreti + 999 TL Sabit Platform Payı.
-- **Countdown:** Ödeme sonrası müvekkil ekranında **30 dakikalık geri sayım** başlar.
-- **Broadcasting:** Havuzdaki aktif avukatlara "Anlık İş" bildirimi gider. İlk kabul eden işi alır.
-- **Fail-Safe:** 30 dakikada eşleşme olmazsa sistem 999 TL dahil tüm ücreti anında iade eder.
+**10. Memory** — `mem://features/payment/consultation-deposit-credit-model.md` oluştur
 
----
+### Onay sonrası uygulanacak akış
 
-## Onaylama Sonrası Yapılacaklar (Yön Belli Olunca Detaylandıracağım)
+Faz A (DB + RPC) → Faz B (Edge function + Iyzico) → Faz C (Avukat tarafı UI başvuru) → Faz D (Müvekkil tarafı UI ödeme + bilgilendirme) → Faz E (Mahsup trigger + auto-release entegrasyonu) → Faz F (Sözleşme metni + memory)
 
-### Plan iskeleti
-
-**1. Merkezi ücret motoru güncellenir**
-
-- `src/lib/marketplace/feeCalculator.ts` → 3 senaryolu `calculateProjectFees(baseAmount, type)` fonksiyonu
-- Yeni etiketler: `SOFTWARE_FEE_LABEL`, `SYSTEM_OPERATION_LABEL`, `INFRASTRUCTURE_LABEL` — her yerde ortak kullanım
-- DB'de `calculate_installment_fees` fonksiyonu seçilen modele göre güncellenir veya yanına `calculate_case_listing_opening_fee` ve `calculate_quick_consultation_fee` eklenir
-
-**2. Senaryo A — Dava Talebi Açma Bedeli**
-
-- `CaseListingForm.tsx` son adımına "Sistem Hizmet Bedeli" özet kartı:
-  - Tahmini dosya değeri × %5
-  - "Bu nedir?" açılır kutusu: "Dosyanızın incelenmesi, dijital arşivlenmesi, uygun avukat profillerine yönlendirilmesi için gereken sistem operasyon bedelidir. Bu, vekâlet ücretiniz değildir."
-- Submit → İyzico checkout (yeni edge function: `case-listing-opening-fee-checkout`)
-- Ödeme tamamlanmadan `case_listings` row'u `status='draft'` kalır; webhook tamamlanınca `status='active'` olur
-- Yeni tablo: `case_listing_fees` (case_listing_id, amount, paid_at, iyzico_token)
-
-**3. Senaryo B — Standart Hizmet (eğer 1A/1C seçilirse)**
-
-- `feeCalculator.ts` ve DB fonksiyonu %5+%5 modeline çevrilir
-- Tüm UI özet kartları (`PaymentFlowInfo`, `SessionPaymentModal`, `LawyerSubscriptionPanel`, payment plan) güncel oranları gösterir
-- Memory: `mem://business-rules/financial-calculation-details` revize edilir
-
-**4. Senaryo C — 499 TL Hızlı Danışmanlık**
-
-- Yeni hizmet kartı: "30 Dakikalık Hızlı Danışmanlık"
-- Avukat fiyatı + sabit 499 TL platform bedeli, müvekkile şeffaf gösterim
-- `quick-consultation-checkout` edge function veya mevcut iyzico akışına `transaction_type='quick_consultation'` eklenir
-
-**5. EFT haftalık toplu ödeme (eğer 3A seçilirse)**
-
-- Yeni tablo: `lawyer_payout_batches` (lawyer_id, week_start, total_amount, status, transferred_at)
-- pg_cron job: her Cuma 14:00 → o hafta `auto_release_date` geçmiş tüm tamamlanan işleri toplar, batch oluşturur
-- Admin panelinde "Hakediş Onay" ekranı (tek tıkla toplu havale dekontu yükleme)
-
-**6. TBB uyumlu dil filtresi**
-
-- Tüm yeni UI metinlerinde "komisyon, aracılık, kâr" kelimeleri yasaklı; yerine onaylı etiket sözlüğü
-- `mem://business-rules/marketplace-monetization-and-pricing` revize edilir
-
-**7. Memory güncellemesi**
-
-- `mem://business-rules/marketplace-monetization-and-pricing-v2` (yeni model)
-- `mem://index.md` Core kuralı güncellenir
-
----
-
-## Kapsam Dışı (Bu Tur Hariç)
-
-- Teknopark Kurumlar Vergisi muafiyeti (operasyonel/hukuki, kod değil)
-- Gerçek banka hesabı entegrasyonu (mevcut iyzico + manuel EFT akışı yeterli)
-- Avukat haftalık hakediş PDF e-mail otomasyonu (sonraki turda)
-
----
