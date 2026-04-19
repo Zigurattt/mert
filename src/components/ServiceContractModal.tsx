@@ -339,7 +339,22 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 ────────────────────────────────────────────────────────────────
 
-İşbu sözleşme 11 madde, 1 ek madde (6/A) ve 1 ekten oluşmakta olup, ${today} tarihinde elektronik ortamda kabul edilmiştir.
+EK-1: BU İŞLEME ÖZEL ÜCRET DAĞILIMI (HESAPLANMIŞ)
+
+Hizmet Bedeli (Vekâlet Ücreti)        : ${fmt(price)} ₺
+Müvekkil Platform İşletim Bedeli (%5) : ${fmt(fees.clientPlatformFee)} ₺
+Banka/POS Bedeli (%2,5)               : ${fmt(fees.bankFee)} ₺
+─────────────────────────────────────────────────────
+MÜVEKKİLİN ÖDEYECEĞİ TOPLAM           : ${fmt(fees.grandTotal)} ₺
+
+Avukat Komisyonu (%5, brüt'ten kesinti): ${fmt(fees.lawyerCommission)} ₺
+AVUKATIN NET ALACAĞI                   : ${fmt(fees.lawyerNet)} ₺
+
+Not: Yukarıdaki tutar, "ön görüşme bedeli" haricindeki ana hizmet ücretidir. Anlaşma sağlanırsa ön görüşmede ödenen avukat payı, ilk taksitten otomatik mahsup edilir; yani müvekkil aynı tutarı iki kez ödemez. Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
+
+────────────────────────────────────────────────────────────────
+
+İşbu sözleşme 11 madde, 1 ek madde (6/A) ve 1 ek (EK-1: Ücret Dağılımı) içermekte olup, ${today} tarihinde elektronik ortamda kabul edilmiştir.
 
 KABUL EDEN MÜVEKKİL: ${clientName || "[Müvekkil Adı]"}
 KABUL EDEN AVUKAT: ${lawyerName || "[Avukat Adı]"}
