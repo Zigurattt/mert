@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { Zap, ShieldCheck, Clock, AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { specializations } from "@/constants/specializations";
+import { SPECIALIZATIONS } from "@/constants/specializations";
 import { startUrgentConsultationCheckout, useActiveUrgentConsultation } from "@/hooks/useUrgentConsultation";
 import UrgentCountdownCard from "@/components/UrgentCountdownCard";
 import { supabase } from "@/integrations/supabase/client";
