@@ -59,7 +59,7 @@ const scenarios: Scenario[] = [
       {
         icon: RefreshCw,
         title: "İstediğiniz Zaman İptal",
-        desc: "48 saat içinde avukat yanıt vermezse otomatik %100 iade alırsınız.",
+        desc: "48 saat sonra avukat yanıt vermezse otomatik %100 iade alırsınız.",
       },
       {
         icon: CheckCircle2,
