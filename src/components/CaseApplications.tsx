@@ -369,6 +369,18 @@ const CaseApplications = () => {
               </button>
             </div>
 
+            {application.consultation_fee_proposed && application.consultation_status !== 'paid' && application.consultation_status !== 'completed' && (
+              <div className="mb-4">
+                <ConsultationDepositCard
+                  applicationId={application.id}
+                  consultationFee={Number(application.consultation_fee_proposed)}
+                  lawyerName={application.lawyers?.name || "Avukat"}
+                  caseTitle={application.case_listings?.title || "Talep"}
+                  onPaid={fetchApplications}
+                />
+              </div>
+            )}
+
             <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-4">
               <div className="flex items-center gap-2 text-sm">
                 <FileText className="h-4 w-4 text-amber-500" />
