@@ -216,6 +216,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               onToggle={() => toggleGroup("appointments")}
               children={[
                 { label: "Görüşmelerim", icon: <Video className={subIconClass} />, action: () => setActiveTab("appointments-hub") },
+                { label: "Acil Talepler", icon: <Zap className={subIconClass} />, action: () => setActiveTab("appointments-hub-urgent") },
                 { label: "Takvim", icon: <CalendarCheck className={subIconClass} />, action: () => setActiveTab("appointments-hub-calendar") },
                 { label: "Müsaitlik", icon: <Clock className={subIconClass} />, action: () => setActiveTab("appointments-hub-availability") },
               ]}

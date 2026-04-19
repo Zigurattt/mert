@@ -69,6 +69,7 @@ import { useMFAStatus } from "@/hooks/useMFAStatus";
 import LawyerFinancialProfile from "@/components/LawyerFinancialProfile";
 import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
 import LawyerPayoutPanel from "@/components/LawyerPayoutPanel";
+import LawyerUrgentRequestsPanel from "@/components/LawyerUrgentRequestsPanel";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
@@ -369,6 +370,7 @@ const LawyerDashboardInner = () => {
             overview: { title: `Hoş geldin, ${userName}`, description: "Avukat panelinize genel bir bakış" },
             appointments: { title: "Randevular", description: "Danışmanlık randevularınızı takip edin ve yönetin" },
             "appointments-hub": { title: "Görüşmelerim", description: "Aktif ve geçmiş görüşmelerinizi buradan yönetin" },
+            "appointments-hub-urgent": { title: "Acil Talepler", description: "30 dakikalık acil danışmanlık taleplerini buradan kabul edin" },
             "appointments-hub-calendar": { title: "Takvim", description: "Randevu takviminizi görüntüleyin ve düzenleyin" },
             "appointments-hub-gcal": { title: "Google Takvim", description: "Google Takvim entegrasyonunuzu yönetin" },
             "appointments-hub-availability": { title: "Müsaitlik Ayarları", description: "Çalışma saatlerinizi ve müsaitliğinizi düzenleyin" },
@@ -447,13 +449,14 @@ const LawyerDashboardInner = () => {
           )}
 
           {/* ===== RANDEVULAR HUB ===== */}
-          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (() => {
+          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-urgent" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (() => {
             const demoMeetData = isTestMode ? generateDemoMeetingsForPanel("lawyer") : null;
             return (
             <div className="mt-3 md:mt-6">
               <SectionTabs
                 items={[
                   { value: "appointments-hub", label: "Görüşmelerim", icon: <Video className="w-4 h-4" /> },
+                  { value: "appointments-hub-urgent", label: "Acil Talepler", icon: <Zap className="w-4 h-4" /> },
                   { value: "appointments-hub-calendar", label: "Takvim", icon: <Calendar className="w-4 h-4" /> },
                   { value: "appointments-hub-gcal", label: "Google Takvim", icon: <CalendarCheck className="w-4 h-4" /> },
                   { value: "appointments-hub-availability", label: "Müsaitlik", icon: <Clock className="w-4 h-4" /> },
@@ -470,6 +473,9 @@ const LawyerDashboardInner = () => {
                     demoMeetings={demoMeetData?.meetings}
                     demoAppointments={demoMeetData?.appointments}
                   />
+                </SectionTabPanel>
+                <SectionTabPanel value="appointments-hub-urgent">
+                  <LawyerUrgentRequestsPanel />
                 </SectionTabPanel>
                 <SectionTabPanel value="appointments-hub-calendar">
                   <LawyerCalendar isDemo={isTestMode} />
