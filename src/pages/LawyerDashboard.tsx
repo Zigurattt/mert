@@ -70,6 +70,7 @@ import LawyerFinancialProfile from "@/components/LawyerFinancialProfile";
 import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
 import LawyerPayoutPanel from "@/components/LawyerPayoutPanel";
 import LawyerUrgentRequestsPanel from "@/components/LawyerUrgentRequestsPanel";
+import LawyerEmergencyToggle from "@/components/LawyerEmergencyToggle";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
@@ -414,17 +415,22 @@ const LawyerDashboardInner = () => {
                   {meta.description}
                 </p>
               </div>
-              <button
-                onClick={handleDemoToggle}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all flex-shrink-0 h-7 ${
-                  isTestMode
-                    ? "bg-primary/10 text-primary border-primary/30"
-                    : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
-                {isTestMode ? "Demo" : "Demo Modu"}
-              </button>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="hidden md:block">
+                  <LawyerEmergencyToggle />
+                </div>
+                <button
+                  onClick={handleDemoToggle}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all flex-shrink-0 h-7 ${
+                    isTestMode
+                      ? "bg-primary/10 text-primary border-primary/30"
+                      : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isTestMode ? "bg-primary animate-pulse" : "bg-muted-foreground/40"}`} />
+                  {isTestMode ? "Demo" : "Demo Modu"}
+                </button>
+              </div>
             </div>
           );
         })()}
