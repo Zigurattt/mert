@@ -354,7 +354,80 @@ serve(async (req) => {
       return new Response("OK", { status: 200 });
     }
 
-    console.error("No installment, case_listing_fee, or payment request for token:", token);
+    /* 7 · Try urgent_consultations (Phase 3 — 999 TL Express) */
+    const { data: urg } = await admin
+      .from("urgent_consultations")
+      .select("id, client_id, grand_total, payment_status, status, specialization")
+      .eq("iyzico_token", token)
+      .maybeSingle();
+
+    if (urg) {
+      if (urg.payment_status === "paid") {
+        return new Response("Already processed", { status: 200 });
+      }
+
+      if (result.status === "success" && result.paymentStatus === "SUCCESS") {
+        const paidAmount = parseFloat(result.paidPrice);
+        const expectedAmount = Number(urg.grand_total);
+        if (Math.abs(paidAmount - expectedAmount) > 0.02) {
+          await admin.from("audit_logs").insert({
+            action: "payment_amount_mismatch",
+            resource_type: "urgent_consultation",
+            resource_id: urg.id,
+            metadata: { expected: expectedAmount, paid: paidAmount, token },
+          });
+          return new Response("Amount mismatch", { status: 400 });
+        }
+
+        // Mark paid; trigger start_urgent_broadcast_on_paid will start the 30-min countdown
+        await admin
+          .from("urgent_consultations")
+          .update({
+            payment_status: "paid",
+            paid_at: new Date().toISOString(),
+          })
+          .eq("id", urg.id);
+
+        await admin.from("payment_transactions").insert({
+          client_id: urg.client_id,
+          amount: paidAmount,
+          transaction_type: "deposit",
+          status: "completed",
+          description: "Hızlı Erişim ve Teknoloji Bedeli (Acil Danışmanlık)",
+          metadata: {
+            urgent_consultation_id: urg.id,
+            iyzico_payment_id: result.paymentId,
+            method: "credit_card",
+          },
+        }).catch((e) => console.error("payment_transactions insert", e));
+
+        await admin.from("audit_logs").insert({
+          action: "urgent_consultation_paid",
+          resource_type: "urgent_consultation",
+          resource_id: urg.id,
+          metadata: {
+            amount: paidAmount,
+            iyzico_payment_id: result.paymentId,
+            token,
+            specialization: urg.specialization,
+          },
+        });
+      } else {
+        await admin.from("audit_logs").insert({
+          action: "payment_failed",
+          resource_type: "urgent_consultation",
+          resource_id: urg.id,
+          metadata: {
+            error_message: result.errorMessage,
+            error_code: result.errorCode,
+            token,
+          },
+        });
+      }
+      return new Response("OK", { status: 200 });
+    }
+
+    console.error("No matching record for token:", token);
     return new Response("Not found", { status: 404 });
   } catch (err: any) {
     console.error("iyzico-payment-callback error:", err);
