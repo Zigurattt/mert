@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      aaut_lookup_table: {
+        Row: {
+          base_fee: number
+          court_type: string | null
+          created_at: string
+          description: string | null
+          id: string
+          specialization: string
+          updated_at: string
+        }
+        Insert: {
+          base_fee: number
+          court_type?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          specialization: string
+          updated_at?: string
+        }
+        Update: {
+          base_fee?: number
+          court_type?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          specialization?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admin_ip_whitelist: {
         Row: {
           added_by: string | null
@@ -639,6 +669,68 @@ export type Database = {
             columns: ["case_file_id"]
             isOneToOne: false
             referencedRelation: "lawyer_case_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_listing_fees: {
+        Row: {
+          aaut_base_fee: number
+          case_listing_id: string | null
+          client_id: string
+          created_at: string
+          expires_at: string
+          fee_amount: number
+          fee_label: string
+          id: string
+          iyzico_token: string | null
+          paid_at: string | null
+          refund_reason: string | null
+          refunded_at: string | null
+          specialization: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          aaut_base_fee: number
+          case_listing_id?: string | null
+          client_id: string
+          created_at?: string
+          expires_at?: string
+          fee_amount: number
+          fee_label?: string
+          id?: string
+          iyzico_token?: string | null
+          paid_at?: string | null
+          refund_reason?: string | null
+          refunded_at?: string | null
+          specialization: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          aaut_base_fee?: number
+          case_listing_id?: string | null
+          client_id?: string
+          created_at?: string
+          expires_at?: string
+          fee_amount?: number
+          fee_label?: string
+          id?: string
+          iyzico_token?: string | null
+          paid_at?: string | null
+          refund_reason?: string | null
+          refunded_at?: string | null
+          specialization?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_listing_fees_case_listing_id_fkey"
+            columns: ["case_listing_id"]
+            isOneToOne: false
+            referencedRelation: "case_listings"
             referencedColumns: ["id"]
           },
         ]
@@ -3227,6 +3319,57 @@ export type Database = {
           },
         ]
       }
+      pending_payouts: {
+        Row: {
+          batch_id: string | null
+          created_at: string
+          earned_at: string
+          id: string
+          lawyer_id: string
+          net_amount: number
+          notes: string | null
+          platform_fee: number
+          scheduled_payout_at: string | null
+          source_id: string
+          source_type: string
+          status: string
+          transferred_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          batch_id?: string | null
+          created_at?: string
+          earned_at?: string
+          id?: string
+          lawyer_id: string
+          net_amount: number
+          notes?: string | null
+          platform_fee?: number
+          scheduled_payout_at?: string | null
+          source_id: string
+          source_type: string
+          status?: string
+          transferred_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          batch_id?: string | null
+          created_at?: string
+          earned_at?: string
+          id?: string
+          lawyer_id?: string
+          net_amount?: number
+          notes?: string | null
+          platform_fee?: number
+          scheduled_payout_at?: string | null
+          source_id?: string
+          source_type?: string
+          status?: string
+          transferred_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       qr_scan_logs: {
         Row: {
           created_at: string
@@ -3992,6 +4135,28 @@ export type Database = {
         Returns: {
           risk_flags: Json
           risk_score: number
+        }[]
+      }
+      calculate_case_listing_opening_fee: {
+        Args: { p_specialization: string }
+        Returns: {
+          aaut_base_fee: number
+          fee_amount: number
+          fee_label: string
+        }[]
+      }
+      calculate_hybrid_fees: {
+        Args: { p_lawyer_net: number; p_service_type?: string }
+        Returns: {
+          bank_fee: number
+          client_platform_fee: number
+          fee_label_client: string
+          fee_label_lawyer: string
+          grand_total: number
+          lawyer_gross_amount: number
+          lawyer_net_amount: number
+          lawyer_platform_fee: number
+          subtotal: number
         }[]
       }
       calculate_installment_fees: {
