@@ -161,6 +161,15 @@ const CaseApplicationModal = ({
 
   const aautMinimum = getAAUTMinimum();
 
+  // Varsayılan ön görüşme tutarı önerisi (AAÜT minimumun %20'si, 1000-8000 TL arası)
+  useEffect(() => {
+    if (!consultationFee) {
+      const suggested = Math.min(Math.max(Math.round(aautMinimum * 0.2), 1000), 8000);
+      setConsultationFee(suggested.toString());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aautMinimum]);
+
   const handlePriceTypeChange = (value: 'same' | 'lower' | 'higher') => {
     setPriceType(value);
     if (value === 'same') {
