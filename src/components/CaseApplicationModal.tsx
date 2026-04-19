@@ -83,7 +83,11 @@ const CaseApplicationModal = ({
   // Form states
   const [priceType, setPriceType] = useState<'same' | 'lower' | 'higher'>('same');
   const [proposedPrice, setProposedPrice] = useState<string>(caseListing.budget.toString());
-  
+
+  // Ön Görüşme (Mahsup Edilebilir)
+  const [requestConsultationFee, setRequestConsultationFee] = useState<boolean>(true);
+  const [consultationFee, setConsultationFee] = useState<string>("");
+
   // Confirmation states
   const [understandClientChoice, setUnderstandClientChoice] = useState(false);
   const [understandNegotiation, setUnderstandNegotiation] = useState(false);
@@ -182,11 +186,31 @@ const CaseApplicationModal = ({
 
     setLoading(true);
     try {
-      const applicationData = {
+      const consultationAmount = requestConsultationFee
+        ? parseInt(consultationFee || "0", 10)
+        : 0;
+
+      if (requestConsultationFee && (!consultationAmount || consultationAmount < 500)) {
+        toast({
+          title: "Ön Görüşme Bedeli Geçersiz",
+          description: "Lütfen en az 500 TL'lik bir ön görüşme bedeli giriniz.",
+          variant: "destructive",
+        });
+        setLoading(false);
+        return;
+      }
+
+      const consultationLine = requestConsultationFee
+        ? ` Ön görüşme bedeli: ${consultationAmount.toLocaleString('tr-TR')} TL (anlaşma sağlanırsa toplam ücretten mahsup edilir).`
+        : "";
+
+      const applicationData: any = {
         case_listing_id: caseListing.id,
         lawyer_id: lawyerId,
-        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Tutar bağlayıcı değildir; nihai ücret ön görüşme sonrasında taraflar arasında AAÜT çerçevesinde kararlaştırılacaktır.`,
-        status: 'pending'
+        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL.${consultationLine} Tutar bağlayıcı değildir; nihai ücret ön görüşme sonrasında taraflar arasında AAÜT çerçevesinde kararlaştırılacaktır.`,
+        status: 'pending',
+        consultation_fee_proposed: requestConsultationFee ? consultationAmount : null,
+        consultation_status: requestConsultationFee ? 'proposed' : 'not_required',
       };
 
       const { error } = await supabase
