@@ -23,6 +23,7 @@ import {
   Gavel,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import ServiceContractInteractiveScenarios from "./ServiceContractInteractiveScenarios";
 
 interface ServiceContractModalProps {
   isOpen: boolean;
@@ -482,107 +483,8 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
             </div>
           </div>
 
-          {/* Talep durumlarına göre haklar — özet kartlar */}
-          {userType === "client" && (
-            <div className="rounded-lg border border-border bg-muted/20 p-3">
-              <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1.5">
-                <FileCheck className="h-4 w-4 text-primary" />
-                Talep Durumunuza Göre Haklarınız
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                <div className="p-2 rounded border border-border bg-card">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <Clock className="h-3.5 w-3.5 text-amber-500" />
-                    A. Avukat Yanıtı Bekleniyor
-                  </div>
-                  <p className="text-muted-foreground">
-                    %100 iade ile iptal edebilirsiniz. 48 saat sonunda yanıt yoksa otomatik iade.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-border bg-card">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
-                    B. Avukat Kabul Etti
-                  </div>
-                  <p className="text-muted-foreground">
-                    Kalan ödemeyi 72 saat içinde yapın. İptalde %50 iade.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-border bg-card">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <RefreshCw className="h-3.5 w-3.5 text-blue-500" />
-                    C. Belge Yükleme Sürecinde
-                  </div>
-                  <p className="text-muted-foreground">
-                    Avukat 5 gün içinde belge yüklemezse %100 iade. İptalde %70 iade.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-border bg-card">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <FileCheck className="h-3.5 w-3.5 text-primary" />
-                    D. Admin Onay Aşamasında
-                  </div>
-                  <p className="text-muted-foreground">
-                    Belgelere itiraz edebilirsiniz. Bu aşamadan sonra iptal hakkı sona erer.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-border bg-card">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <Shield className="h-3.5 w-3.5 text-green-500" />
-                    E. Hizmet Tamamlandı
-                  </div>
-                  <p className="text-muted-foreground">
-                    48 saat itiraz pencereniz var. Memnun değilseniz uyuşmazlık açabilirsiniz.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-border bg-card">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <Gavel className="h-3.5 w-3.5 text-destructive" />
-                    F. Uyuşmazlık Açık
-                  </div>
-                  <p className="text-muted-foreground">
-                    Platform arabuluculuğu ücretsizdir. Tüketici Hakem Heyetine başvurabilirsiniz.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-primary/30 bg-primary/5 md:col-span-2">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <Shield className="h-3.5 w-3.5 text-primary" />
-                    G. Ön Görüşme Bedeli Ödendi → Anlaşma Sağlanırsa
-                  </div>
-                  <p className="text-muted-foreground">
-                    Ödediğiniz avukat payı, avukatın talep ettiği <strong>toplam hizmet bedelinden eksiltilir</strong> (avukatın geliri sabittir, bu mahsup avukatın gelirinden düşmez). Aynı tutarı iki kez ödemezsiniz. Kalan tutarı <strong>kredi kartı taksiti, EFT veya kısmi ödeme</strong> ile esnek şekilde ödeyebilirsiniz — gözünüz korkmasın.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-amber-500/30 bg-amber-500/5">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <RefreshCw className="h-3.5 w-3.5 text-amber-500" />
-                    H. Avukat İptal Ederse
-                  </div>
-                  <p className="text-muted-foreground">
-                    Ön görüşme payının <strong>tamamı size iade</strong> edilir (kendi paranız geri verilir). Sistem ücreti (499 TL) ve banka payı iade edilmez.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-amber-500/30 bg-amber-500/5">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <Gavel className="h-3.5 w-3.5 text-amber-500" />
-                    I. Müvekkil İptal Ederse
-                  </div>
-                  <p className="text-muted-foreground">
-                    Ön görüşme payı, avukatın 1 saatlik emeği için <strong>"hukuki danışmanlık ücreti"</strong> olarak avukata ödenir.
-                  </p>
-                </div>
-                <div className="p-2 rounded border border-blue-500/30 bg-blue-500/5 md:col-span-2">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
-                    <Shield className="h-3.5 w-3.5 text-blue-500" />
-                    J. Çift Taraflı Koruma — Emanette Tutma
-                  </div>
-                  <p className="text-muted-foreground">
-                    Ödediğiniz tutar doğrudan avukata gitmez; <strong>Platformun emanet hesabında muhafaza edilip bekletilir</strong>. Görüşme + 48 saatlik itiraz penceresi sonunda haklı tarafa aktarılır. Hem siz hem avukat aynı anda korunursunuz.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Talep durumlarına göre haklar — interaktif animasyonlu senaryo seçici */}
+          {userType === "client" && <ServiceContractInteractiveScenarios />}
 
           {userType === "lawyer" && (
             <div className="rounded-lg border border-border bg-muted/20 p-3">
