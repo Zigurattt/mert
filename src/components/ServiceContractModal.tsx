@@ -364,24 +364,35 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 EK-1: BU İŞLEME ÖZEL ÜCRET DAĞILIMI (HESAPLANMIŞ)
 
-— MÜVEKKİL ÖDEMESİ —
+— ÜCRET MODELİ —
+${fees.isBelowThreshold
+  ? `Bu hizmet için talep edilen bedel (${fmt(price)} ₺), AAÜT 45.000 ₺ baremi altında olduğundan SABİT 500 ₺ "Sistem Kullanım Bedeli" uygulanır. Yüzdelik komisyon kesilmez.`
+  : `Bu hizmet için talep edilen bedel (${fmt(price)} ₺), AAÜT 45.000 ₺ baremi üstünde olduğundan %5 oranında "Sistem Kullanım Bedeli" uygulanır.`}
+
+— ÖN GÖRÜŞME BEDELİ (BU AVUKAT İÇİN) —
+Başvurduğunuz Avukatın Ön Görüşme Bedeli   : ${fmt(consultationFeeProposed)} ₺
+► Bu bedel ÖDENDİĞİ AN doğrudan avukata gitmez; PLATFORMUN EMANET HESABINDA bekletilir.
+► İKİ TARAF DA ANLAŞIRSA: Bu tutar, avukatın talep ettiği toplam hizmet bedelinden DOĞRUDAN DÜŞÜLÜR. Aynı parayı iki kez ödemezsiniz.
+► AVUKAT ANLAŞMAYI REDDEDERSE: Tamamı SİZE İADE edilir (kendi paranız geri verilir).
+► SİZ ANLAŞMAYI REDDEDERSENİZ: Avukatın 1 saatlik mesleki emeği için "hukuki danışmanlık ücreti" olarak avukata ödenir.
+
+— MÜVEKKİL ÖDEMESİ (ÖN GÖRÜŞME SONRASI KALAN) —
 Avukatın Talep Ettiği Hizmet Bedeli         : ${fmt(price)} ₺
 Ön Görüşmede Ödenen Mahsup                  : - ${fmt(fees.consultationCredit)} ₺
 Mahsup Sonrası Kalan Hizmet Bedeli          : ${fmt(fees.remainingServiceFee)} ₺
-Sistem Kullanım Bedeli (Müvekkil, %5)       : ${fmt(fees.clientSystemFee)} ₺
-Banka/POS Bedeli (%2,5)                     : ${fmt(fees.bankFee)} ₺
+Sistem Kullanım Bedeli ${fees.isBelowThreshold ? "(Sabit)" : "(%5)"}      : ${fmt(fees.clientSystemFee)} ₺
 ─────────────────────────────────────────────────────
 MÜVEKKİLİN ÖDEYECEĞİ TOPLAM                 : ${fmt(fees.grandTotal)} ₺
 
+NOT: Yukarıdaki toplamda kalan hizmet bedelinin yaklaşık %5'i kadar fazla bir tutar görüyorsunuz. Bu fark, avukatın aldığı bedelden ayrıca platform tarafından kesilen "Sistem Kullanım Bedeli"dir; avukatın bu hizmet için sürekli kullanmak zorunda olduğu yazılım altyapısının ve emanet/güvenlik sisteminin karşılığıdır. Avukatın geliri sabittir; bu kalem avukatın size talep ettiği bedelin İÇİNDEN değil, ek olarak yansıtılır.
+
 — AVUKAT GELİRİ —
 Avukatın Talep Ettiği Hizmet Bedeli         : ${fmt(price)} ₺
-Sistem Kullanım Bedeli (Avukat, %5)         : - ${fmt(fees.lawyerSystemFee)} ₺
+Sistem Kullanım Bedeli (Avukat) ${fees.isBelowThreshold ? "(Sabit)" : "(%5)"} : - ${fmt(fees.lawyerSystemFee)} ₺
 ─────────────────────────────────────────────────────
 AVUKATIN NET GELİRİ                          : ${fmt(fees.lawyerNet)} ₺
 
 ÖDEME KOLAYLIĞI: Bu toplam tutarı tek seferde ödemek zorunda değilsiniz. Avukatla anlaşılan ödeme planı çerçevesinde Kredi Kartı (taksitli), EFT/Havale veya kısmi ödeme seçeneklerini birlikte kullanabilirsiniz; süreç müvekkilin nakit akışına uyacak şekilde esnek tasarlanmıştır.
-
-ÖN GÖRÜŞME MAHSUBU: Daha önce bu avukata ödediğiniz ön görüşme bedeli, avukatın talep ettiği hizmet bedelinden DOĞRUDAN DÜŞÜLDÜ; aynı tutarı iki kez ödemezsiniz. Ön görüşme aşamasındaki Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
 
 ────────────────────────────────────────────────────────────────
 
