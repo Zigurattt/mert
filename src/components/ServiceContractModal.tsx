@@ -747,38 +747,70 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 
           {/* Hesaplanmış Ücret Dağılımı */}
           {price > 0 && (
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
-              <div className="flex items-center gap-2 mb-3">
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-4">
+              <div className="flex items-center gap-2">
                 <FileCheck className="h-4 w-4 text-primary" />
                 <span className="font-semibold text-sm">Bu İşleme Özel Hesaplanmış Ücret Dağılımı</span>
               </div>
+
+              {/* Ücret Modeli Açıklaması */}
+              <div className="p-3 rounded-md bg-card border border-border text-xs">
+                <div className="font-semibold text-foreground mb-1">📊 Ücret Modeli (AAÜT Baremi)</div>
+                <p className="text-muted-foreground leading-relaxed">
+                  {fees.isBelowThreshold ? (
+                    <>Talep edilen bedel <strong className="text-foreground">{fmt(price)} ₺</strong>, AAÜT <strong>45.000 ₺</strong> baremi <strong>altında</strong> olduğundan <strong className="text-foreground">SABİT 500 ₺ Sistem Kullanım Bedeli</strong> uygulanır. Yüzdelik komisyon kesilmez.</>
+                  ) : (
+                    <>Talep edilen bedel <strong className="text-foreground">{fmt(price)} ₺</strong>, AAÜT <strong>45.000 ₺</strong> baremi <strong>üstünde</strong> olduğundan <strong className="text-foreground">%5 oranında Sistem Kullanım Bedeli</strong> uygulanır.</>
+                  )}
+                </p>
+              </div>
+
+              {/* Ön Görüşme Bedeli — Vurgulu */}
+              {consultationFeeProposed > 0 && (
+                <div className="p-4 rounded-md border-2 border-amber-500/50 bg-amber-500/5">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-bold text-foreground">🎯 Bu Avukatın Ön Görüşme Bedeli</span>
+                    <span className="text-2xl font-extrabold text-amber-600">{fmt(consultationFeeProposed)} ₺</span>
+                  </div>
+                  <div className="space-y-2 text-xs leading-relaxed mt-3 pt-3 border-t border-amber-500/30">
+                    <p className="text-foreground"><strong>► Bu bedel ödendiği an doğrudan avukata gitmez;</strong> Platformun <strong>EMANET HESABINDA</strong> bekletilir.</p>
+                    <p className="text-emerald-700 dark:text-emerald-400"><strong>✅ İKİ TARAF DA ANLAŞIRSA:</strong> Bu tutar avukatın talep ettiği toplam hizmet bedelinden <strong>DOĞRUDAN DÜŞÜLÜR</strong> — aynı parayı iki kez ödemezsiniz.</p>
+                    <p className="text-blue-700 dark:text-blue-400"><strong>↩️ AVUKAT REDDEDERSE:</strong> Tamamı <strong>SİZE İADE</strong> edilir (kendi paranız geri verilir).</p>
+                    <p className="text-muted-foreground"><strong>📋 SİZ REDDEDERSENİZ:</strong> Avukatın 1 saatlik mesleki emeği için "<strong>hukuki danışmanlık ücreti</strong>" olarak avukata ödenir.</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Müvekkil & Avukat Tabloları */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div className="space-y-1.5">
-                  <div className="font-medium text-foreground mb-1">Müvekkil Ödemesi</div>
+                  <div className="font-semibold text-foreground mb-1">💳 Müvekkil Ödemesi (Ön Görüşme Sonrası Kalan)</div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Avukatın Talep Ettiği Bedel</span><span className="font-medium">{fmt(price)} ₺</span></div>
                   {fees.consultationCredit > 0 && (
                     <>
                       <div className="flex justify-between"><span className="text-muted-foreground">Ön Görüşmede Ödenen Mahsup</span><span className="font-medium text-emerald-600">- {fmt(fees.consultationCredit)} ₺</span></div>
-                      <div className="flex justify-between"><span className="text-muted-foreground">Mahsup Sonrası Kalan Hizmet Bedeli</span><span className="font-medium">{fmt(fees.remainingServiceFee)} ₺</span></div>
+                      <div className="flex justify-between"><span className="text-muted-foreground">Mahsup Sonrası Kalan</span><span className="font-medium">{fmt(fees.remainingServiceFee)} ₺</span></div>
                     </>
                   )}
-                  <div className="flex justify-between"><span className="text-muted-foreground">Sistem Kullanım Bedeli (%5)</span><span className="font-medium">{fmt(fees.clientSystemFee)} ₺</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Banka/POS Bedeli (%2,5)</span><span className="font-medium">{fmt(fees.bankFee)} ₺</span></div>
-                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Şimdi Ödenecek Toplam</span><span className="font-bold text-primary">{fmt(fees.grandTotal)} ₺</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Sistem Kullanım Bedeli {fees.isBelowThreshold ? "(Sabit)" : "(%5)"}</span><span className="font-medium">+ {fmt(fees.clientSystemFee)} ₺</span></div>
+                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Şimdi Ödenecek Toplam</span><span className="font-bold text-primary text-base">{fmt(fees.grandTotal)} ₺</span></div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="font-medium text-foreground mb-1">Avukat Geliri</div>
+                  <div className="font-semibold text-foreground mb-1">⚖️ Avukat Geliri</div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Avukatın Talep Ettiği Bedel</span><span className="font-medium">{fmt(price)} ₺</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Sistem Kullanım Bedeli (%5)</span><span className="font-medium text-destructive">- {fmt(fees.lawyerSystemFee)} ₺</span></div>
-                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Avukat Net Geliri</span><span className="font-bold text-primary">{fmt(fees.lawyerNet)} ₺</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Sistem Kullanım Bedeli {fees.isBelowThreshold ? "(Sabit)" : "(%5)"}</span><span className="font-medium text-destructive">- {fmt(fees.lawyerSystemFee)} ₺</span></div>
+                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Avukat Net Geliri</span><span className="font-bold text-primary text-base">{fmt(fees.lawyerNet)} ₺</span></div>
                 </div>
               </div>
-              <div className="mt-3 pt-3 border-t border-border space-y-2">
-                {fees.consultationCredit > 0 && (
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    <strong className="text-foreground">✅ Ön görüşme mahsubu uygulandı:</strong> Daha önce ödediğiniz {fmt(fees.consultationCredit)} ₺ tutarındaki ön görüşme bedeli, avukatın talep ettiği hizmet bedelinden doğrudan düşüldü. Aynı tutarı iki kez ödemezsiniz.
-                  </p>
-                )}
+
+              {/* %5 Fazla Açıklama Notu — Vurgulu */}
+              <div className="p-3 rounded-md border-l-4 border-primary bg-primary/10 text-xs leading-relaxed">
+                <p className="text-foreground">
+                  <strong>ℹ️ Toplamda neden ~%5 fazla görüyorsunuz?</strong> Avukatın talep ettiği bedele ek olarak bir <strong>"Sistem Kullanım Bedeli"</strong> yansıtılır. Bu kalem; avukatın bu hizmeti yürütürken sürekli kullanmak zorunda olduğu <strong>yazılım altyapısı, emanet (escrow) güvenliği ve dijital arşiv</strong> sisteminin karşılığıdır. Avukatın geliri sabittir; bu tutar avukatın talep ettiği bedelin İÇİNDEN değil, ek olarak alınır — böylece avukat hak ettiği geliri tam olarak alır, siz de ne için ödeme yaptığınızı net görürsünüz.
+                </p>
+              </div>
+
+              <div className="space-y-2 pt-2 border-t border-border">
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">💳 Ödeme Esnekliği:</strong> Bu tutarı tek seferde ödemek zorunda değilsiniz. Avukatla birlikte oluşturacağınız ödeme planı ile <strong>kredi kartı taksiti, EFT/Havale veya kısmi ödemeleri</strong> birleştirebilirsiniz. Süreç sizin nakit akışınıza göre tasarlanır — gözünüz korkmasın.
                 </p>
