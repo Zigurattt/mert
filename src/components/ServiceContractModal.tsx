@@ -303,8 +303,14 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
         .map((block) => {
           const trimmed = block.trim();
           if (!trimmed) return "";
-          if (/^MADDE\s|^EK\s|^TARAFLAR:|^HİZMET DETAYLARI:|^KABUL EDEN/i.test(trimmed)) {
+          if (/^HİZMET SÖZLEŞMESİ$/i.test(trimmed)) {
+            return `<h1 class="doc-title">${trimmed}</h1>`;
+          }
+          if (/^MADDE\s\d+/i.test(trimmed)) {
             return `<h2>${trimmed.replace(/\n/g, "<br/>")}</h2>`;
+          }
+          if (/^EK-?\d+:/i.test(trimmed) || /^İmza Bölümü:/i.test(trimmed)) {
+            return `<h2 class="annex">${trimmed.replace(/\n/g, "<br/>")}</h2>`;
           }
           if (/^─+$/.test(trimmed)) {
             return `<hr/>`;
