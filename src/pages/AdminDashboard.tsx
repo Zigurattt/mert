@@ -16,7 +16,7 @@ import {
   Users, Briefcase, FileText, Calendar, Activity, Shield, FileCheck,
   Mail, Search, RefreshCw, AlertCircle, Check, GraduationCap,
   UserPlus, Lock, Eye, EyeOff, TrendingUp, ServerCrash, LogOut,
-  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock, Wallet
+  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock, Wallet, Banknote
 } from "lucide-react";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
