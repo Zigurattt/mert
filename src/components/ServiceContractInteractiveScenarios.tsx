@@ -47,7 +47,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-amber-500/15 via-amber-500/5 to-transparent",
     borderColor: "border-amber-500/40",
     iconBg: "bg-amber-500/20",
-    emoji: "",
     outcome: "%100 İade Garantisi",
     details: [
       {
@@ -77,7 +76,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-emerald-500/20 via-emerald-500/5 to-transparent",
     borderColor: "border-emerald-500/40",
     iconBg: "bg-emerald-500/20",
-    emoji: "🤝",
     outcome: "Ön Görüşme Bedeli Mahsup Edilir",
     details: [
       {
@@ -107,7 +105,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-blue-500/15 via-blue-500/5 to-transparent",
     borderColor: "border-blue-500/40",
     iconBg: "bg-blue-500/20",
-    emoji: "↩️",
     outcome: "Ön Görüşme Payı Tam İade",
     details: [
       {
@@ -137,7 +134,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-orange-500/15 via-orange-500/5 to-transparent",
     borderColor: "border-orange-500/40",
     iconBg: "bg-orange-500/20",
-    emoji: "⚖️",
     outcome: "Avukata Danışmanlık Ücreti",
     details: [
       {
@@ -167,7 +163,6 @@ const scenarios: Scenario[] = [
     bgGradient: "from-purple-500/15 via-purple-500/5 to-transparent",
     borderColor: "border-purple-500/40",
     iconBg: "bg-purple-500/20",
-    emoji: "🛡️",
     outcome: "Platform Arabuluculuğu Devrede",
     details: [
       {
