@@ -76,9 +76,10 @@ export const PaymentFlowInfo = () => {
         <div className="mt-3 flex items-start gap-2 text-[11px] text-muted-foreground bg-muted/30 rounded-md p-2">
           <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
           <p>
-            <strong className="text-foreground">Yazılım ve Güvenli Ödeme Hizmet Bedeli:</strong> Platform
-            her taksitten %12 oranında teknik hizmet bedeli alır (iş getirme/aracılık komisyonu değildir).
-            Net tutar her taksit kartında ayrıca gösterilir.
+            <strong className="text-foreground">Yazılım Lisans ve Sistem İşletim Bedeli:</strong> Platform,
+            her taksitte avukattan %5 "Yazılım Lisans ve Altyapı Kullanım Bedeli" keser; müvekkilden ayrıca
+            %5 "Sistem İşletim ve Arşivleme Hizmet Bedeli" tahsil eder. Bu bedeller iş getirme veya aracılık
+            komisyonu değildir; SaaS yazılım lisans ve dijital altyapı kullanım karşılığıdır.
           </p>
         </div>
       </CardContent>

@@ -1,25 +1,73 @@
 /**
- * Marketplace Fee Calculator
- * 
- * Commission split:
- *   - Lawyer side: 6% of lawyer_gross (platform takes from lawyer)
- *   - Client side: 6% of lawyer_gross (client pays on top)
- *   - Total platform fee: ~12% effective
- * 
- * Bank/POS fee: 2.5% on ALL payment methods (credit card & EFT alike)
- * 
- * Example (lawyer_net = 10,000 TL, credit card):
- *   lawyer_gross       = 10,000 / 0.94 = 10,638.30 TL
- *   lawyer_platform_fee = 10,638.30 - 10,000 = 638.30 TL
- *   client_platform_fee = 10,638.30 × 0.06 = 638.30 TL
- *   subtotal           = 10,638.30 + 638.30 = 11,276.60 TL
- *   grand_total        = 11,276.60 / 0.975 = 11,565.74 TL
- *   bank_fee           = 11,565.74 - 11,276.60 = 289.14 TL
+ * Hibrit Ücret Motoru — TBB Reklam Yasağı Uyumlu (9 Ağustos 2024)
+ *
+ * MODEL:
+ *   Barem 1 — Mikro Hizmetler (sabit platform payı):
+ *     • Sözlü Danışmanlık (1 saat) ......... 499 TL
+ *     • Ekspres Danışmanlık (30 dk garantili) 999 TL
+ *     • Dilekçe / İhtarname / Protesto ..... 599 TL
+ *     • Kira Sözleşmesi Hazırlama .......... 750 TL
+ *
+ *   Barem 2 — Dava Dosyaları (yüzdelik):
+ *     • %5 Müvekkil "Sistem İşletim ve Arşivleme Hizmet Bedeli" (eklenir)
+ *     • %5 Avukat "Yazılım Lisans ve Altyapı Kullanım Bedeli" (kesilir)
+ *     • Minimum 500 TL platform payı (toplam)
+ *
+ *   Tüm ödeme yöntemlerinde %2.5 banka/POS bedeli müvekkil tarafına eklenir.
+ *
+ * TBB UYUM:
+ *   "Komisyon", "aracılık", "kâr payı" terimleri yasaktır.
+ *   Yerine "Sistem İşletim Bedeli", "Yazılım Lisans Bedeli", "Dijital
+ *   Arşivleme Hizmeti" kullanılır.
  */
+
+// ============================================================================
+// TBB ONAYLI ETİKET SÖZLÜĞÜ — UI'da bu sabitleri kullan, hardcode yazma
+// ============================================================================
+export const FEE_LABELS = {
+  CLIENT_SIDE:        "Sistem İşletim ve Arşivleme Hizmet Bedeli",
+  LAWYER_SIDE:        "Yazılım Lisans ve Altyapı Kullanım Bedeli",
+  CASE_LISTING_FEE:   "Dosya Arşivleme ve Sistem Giriş Bedeli",
+  CONSULTATION_FEE:   "Hukuki Danışmanlık Altyapı ve Güvenli Bağlantı Ücreti",
+  EXPRESS_FEE:        "Öncelikli Yazılım Altyapı Erişimi ve Dijital Randevu Yönetim Bedeli",
+  PETITION_FEE:       "Belge Üretimi ve Dijital Saklama Bedeli",
+  BANK_FEE:           "Güvenli Ödeme İşlem Bedeli",
+  PLATFORM_GENERIC:   "Platform Hizmet Bedeli",
+} as const;
+
+// Eski koddaki uyumluluk
+export const PLATFORM_FEE_LABEL = FEE_LABELS.PLATFORM_GENERIC;
+
+// ============================================================================
+// HİZMET TÜRLERİ
+// ============================================================================
+export type ServiceType =
+  | "STANDARD"               // Standart dava dosyası (%5+%5)
+  | "CONSULTATION_BASIC"     // Sözlü danışmanlık 499 TL
+  | "CONSULTATION_EXPRESS"   // Ekspres 30 dk 999 TL
+  | "PETITION"               // Dilekçe / ihtarname 599 TL
+  | "CONTRACT_LEASE";        // Kira sözleşmesi 750 TL
 
 export type PaymentMethodType = "credit_card" | "eft_havale";
 
-export interface InstallmentFeeBreakdown {
+export const FIXED_PLATFORM_FEES: Record<Exclude<ServiceType, "STANDARD">, number> = {
+  CONSULTATION_BASIC:   499,
+  CONSULTATION_EXPRESS: 999,
+  PETITION:             599,
+  CONTRACT_LEASE:       750,
+};
+
+export const MIN_STANDARD_PLATFORM_FEE = 500;
+export const STANDARD_CLIENT_RATE = 0.05;
+export const STANDARD_LAWYER_RATE = 0.05;
+export const BANK_FEE_RATE        = 0.025;
+export const CASE_LISTING_OPENING_RATE = 0.05; // AAÜT × %5
+
+// ============================================================================
+// HESAPLAMA SONUÇ TİPİ
+// ============================================================================
+export interface FeeBreakdown {
+  serviceType:        ServiceType;
   lawyerNetAmount:    number;
   lawyerGrossAmount:  number;
   lawyerPlatformFee:  number;
@@ -28,71 +76,139 @@ export interface InstallmentFeeBreakdown {
   bankFee:            number;
   grandTotal:         number;
   paymentMethod:      PaymentMethodType;
+  labelClient:        string;
+  labelLawyer:        string;
 }
 
-/** Precise 2-decimal rounding */
+// Eski koddaki backward-compat alias
+export type InstallmentFeeBreakdown = FeeBreakdown;
+
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-/**
- * Calculate full fee breakdown from the lawyer's net amount.
- * This mirrors the DB function `calculate_installment_fees`.
- */
-export function calculateInstallmentFees(
+// ============================================================================
+// ANA HESAPLAMA — TÜM SENARYOLAR
+// ============================================================================
+export function calculateProjectFees(
   lawyerNet: number,
+  serviceType: ServiceType = "STANDARD",
   paymentMethod: PaymentMethodType = "credit_card"
-): InstallmentFeeBreakdown {
-  const lawyerGross      = r2(lawyerNet / 0.94);
-  const lawyerPlatFee    = r2(lawyerGross - lawyerNet);       // 6% of gross
-  const clientPlatFee    = r2(lawyerGross * 0.06);             // 6% of gross
-  const subtotal         = r2(lawyerGross + clientPlatFee);
+): FeeBreakdown {
+  let lawyerGross: number;
+  let lawyerFee:   number;
+  let clientFee:   number;
 
-  // Always apply 2.5% transaction fee regardless of payment method
-  const grandTotal = r2(subtotal / 0.975);
-  const bankFee = r2(grandTotal - subtotal);
+  if (serviceType !== "STANDARD") {
+    // Sabit platform payı modeli
+    lawyerGross = lawyerNet;
+    lawyerFee   = 0;
+    clientFee   = FIXED_PLATFORM_FEES[serviceType];
+  } else {
+    // Standart dava: %5 + %5, minimum 500 TL toplam
+    lawyerGross = r2(lawyerNet / (1 - STANDARD_LAWYER_RATE));
+    lawyerFee   = r2(lawyerGross - lawyerNet);
+    clientFee   = r2(lawyerGross * STANDARD_CLIENT_RATE);
+
+    const totalPlatform = lawyerFee + clientFee;
+    if (totalPlatform < MIN_STANDARD_PLATFORM_FEE) {
+      clientFee = r2(MIN_STANDARD_PLATFORM_FEE - lawyerFee);
+    }
+  }
+
+  const subtotal   = r2(lawyerGross + clientFee);
+  const grandTotal = r2(subtotal / (1 - BANK_FEE_RATE));
+  const bankFee    = r2(grandTotal - subtotal);
 
   return {
-    lawyerNetAmount:    lawyerNet,
-    lawyerGrossAmount:  lawyerGross,
-    lawyerPlatformFee:  lawyerPlatFee,
-    clientPlatformFee:  clientPlatFee,
+    serviceType,
+    lawyerNetAmount:   lawyerNet,
+    lawyerGrossAmount: lawyerGross,
+    lawyerPlatformFee: lawyerFee,
+    clientPlatformFee: clientFee,
     subtotal,
     bankFee,
     grandTotal,
     paymentMethod,
+    labelClient: serviceType === "CONSULTATION_BASIC"
+      ? FEE_LABELS.CONSULTATION_FEE
+      : serviceType === "CONSULTATION_EXPRESS"
+        ? FEE_LABELS.EXPRESS_FEE
+        : serviceType === "PETITION"
+          ? FEE_LABELS.PETITION_FEE
+          : FEE_LABELS.CLIENT_SIDE,
+    labelLawyer: FEE_LABELS.LAWYER_SIDE,
   };
 }
 
-/**
- * Split a total case fee into N installments,
- * calculating fee breakdown per installment.
- */
+// ============================================================================
+// GERİYE UYUMLU API — ESKİ KODA DOKUNMADAN ÇALIŞIR
+// ============================================================================
+export function calculateInstallmentFees(
+  lawyerNet: number,
+  paymentMethod: PaymentMethodType = "credit_card"
+): FeeBreakdown {
+  return calculateProjectFees(lawyerNet, "STANDARD", paymentMethod);
+}
+
 export function splitIntoInstallments(
   totalLawyerNet: number,
   count: number,
   paymentMethod: PaymentMethodType = "credit_card"
-): InstallmentFeeBreakdown[] {
+): FeeBreakdown[] {
   if (count <= 0) return [];
   const perInstallmentNet = r2(totalLawyerNet / count);
 
   return Array.from({ length: count }, (_, i) => {
-    // Last installment absorbs rounding difference
     const net = i === count - 1
       ? r2(totalLawyerNet - perInstallmentNet * (count - 1))
       : perInstallmentNet;
-    return calculateInstallmentFees(net, paymentMethod);
+    return calculateProjectFees(net, "STANDARD", paymentMethod);
   });
 }
 
-/** Format TL currency */
-export function formatTRY(amount: number): string {
-  return amount.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+// ============================================================================
+// SENARYO A — Dava Talebi Açma Bedeli (AAÜT × %5)
+// ============================================================================
+export interface CaseListingFeeBreakdown {
+  aautBaseFee:  number;
+  feeAmount:    number;
+  feeLabel:     string;
+  bankFee:      number;
+  grandTotal:   number;
 }
 
-/** Installment status label map */
+export function calculateCaseListingOpeningFee(
+  aautBaseFee: number
+): CaseListingFeeBreakdown {
+  const feeAmount  = Math.max(r2(aautBaseFee * CASE_LISTING_OPENING_RATE), MIN_STANDARD_PLATFORM_FEE);
+  const grandTotal = r2(feeAmount / (1 - BANK_FEE_RATE));
+  const bankFee    = r2(grandTotal - feeAmount);
+
+  return {
+    aautBaseFee,
+    feeAmount,
+    feeLabel: FEE_LABELS.CASE_LISTING_FEE,
+    bankFee,
+    grandTotal,
+  };
+}
+
+// ============================================================================
+// FORMAT YARDIMCILARI
+// ============================================================================
+export function formatTRY(amount: number): string {
+  return amount.toLocaleString("tr-TR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }) + " ₺";
+}
+
+// ============================================================================
+// TAKSİT DURUM ETİKETLERİ (eski sistem ile uyumlu)
+// ============================================================================
 export const INSTALLMENT_STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  pending:              { label: "Bekliyor",               color: "bg-amber-500/20 text-amber-600" },
-  payable:              { label: "Ödeme Yapılabilir",      color: "bg-emerald-500/20 text-emerald-600" },
-  paid_to_pool:         { label: "Havuza Ödendi",          color: "bg-blue-500/20 text-blue-600" },
-  transferred_to_lawyer:{ label: "Avukata Aktarıldı",     color: "bg-green-500/20 text-green-600" },
-  eft_confirmed:        { label: "EFT Onaylandı",          color: "bg-teal-500/20 text-teal-600" },
+  pending:               { label: "Bekliyor",              color: "bg-amber-500/20 text-amber-600" },
+  payable:               { label: "Ödeme Yapılabilir",     color: "bg-emerald-500/20 text-emerald-600" },
+  paid_to_pool:          { label: "Havuza Ödendi",         color: "bg-blue-500/20 text-blue-600" },
+  transferred_to_lawyer: { label: "Avukata Aktarıldı",     color: "bg-green-500/20 text-green-600" },
+  eft_confirmed:         { label: "EFT Onaylandı",         color: "bg-teal-500/20 text-teal-600" },
 };

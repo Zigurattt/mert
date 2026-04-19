@@ -1,17 +1,24 @@
 /**
- * Güvenli Ödeme ve Dijital Dosya Hizmet Bedeli
- *
- * Müvekkil ödemelerine eklenen platform hizmet bedeli.
- * Avukatın belirlediği tutara dokunulmaz — ek bedel müvekkil tarafından karşılanır.
- *
- * Örnek: Avukat 10.000 TL belirledi → Müvekkil 11.200 TL öder → Avukat 10.000 TL alır.
+ * (Geriye Uyumluluk Katmanı)
+ * Yeni hibrit ücret motoru `src/lib/marketplace/feeCalculator.ts` içindedir.
+ * Bu dosya, eski %12 modelini import eden yerlerin kırılmaması için
+ * köprü görevi görür ve yeni %5+%5 modelini uygular.
  */
 
-export const PLATFORM_FEE_RATE = 0.12; // %12
-export const PLATFORM_FEE_LABEL = "Güvenli Ödeme ve Dijital Dosya Hizmet Bedeli";
+import {
+  calculateProjectFees,
+  STANDARD_CLIENT_RATE,
+  STANDARD_LAWYER_RATE,
+  FEE_LABELS,
+} from "@/lib/marketplace/feeCalculator";
+
+// Eski oran isimleri — yeni modelde toplam ~%10 (5+5)
+export const PLATFORM_FEE_RATE = STANDARD_CLIENT_RATE + STANDARD_LAWYER_RATE; // 0.10
+export const PLATFORM_FEE_LABEL = FEE_LABELS.CLIENT_SIDE;
 
 /**
  * Avukatın net tutarından müvekkil için toplam tutarı hesaplar.
+ * Yeni model: %5 müvekkil + %5 avukat (avukat kesinti).
  */
 export function calculateClientTotal(lawyerAmount: number): {
   lawyerAmount: number;
@@ -19,12 +26,11 @@ export function calculateClientTotal(lawyerAmount: number): {
   clientTotal: number;
   feeRate: number;
 } {
-  const platformFee = Math.round(lawyerAmount * PLATFORM_FEE_RATE);
-  const clientTotal = lawyerAmount + platformFee;
+  const breakdown = calculateProjectFees(lawyerAmount, "STANDARD");
   return {
     lawyerAmount,
-    platformFee,
-    clientTotal,
+    platformFee: breakdown.lawyerPlatformFee + breakdown.clientPlatformFee,
+    clientTotal: breakdown.subtotal,
     feeRate: PLATFORM_FEE_RATE,
   };
 }
@@ -33,12 +39,13 @@ export function calculateClientTotal(lawyerAmount: number): {
  * Müvekkil toplam tutarından avukata aktarılacak tutarı hesaplar.
  */
 export function extractLawyerAmount(clientTotal: number): number {
-  return Math.round(clientTotal / (1 + PLATFORM_FEE_RATE));
+  // clientTotal = lawyerGross + lawyerGross * 0.05 → lawyerGross = clientTotal / 1.05
+  // lawyerNet = lawyerGross * 0.95
+  const lawyerGross = clientTotal / (1 + STANDARD_CLIENT_RATE);
+  return Math.round(lawyerGross * (1 - STANDARD_LAWYER_RATE));
 }
 
-/**
- * TL formatında para birimi gösterimi
- */
+/** TL formatında para birimi gösterimi */
 export function formatTRY(amount: number): string {
   return amount.toLocaleString("tr-TR") + " ₺";
 }
