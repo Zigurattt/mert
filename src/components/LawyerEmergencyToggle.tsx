@@ -127,7 +127,7 @@ const LawyerEmergencyToggle = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-500" />
+              <AlertTriangle className="w-5 h-5 text-destructive" />
               ÖNEMLİ BİLGİLENDİRME
             </AlertDialogTitle>
             <AlertDialogDescription className="text-foreground/90 leading-relaxed pt-2">
