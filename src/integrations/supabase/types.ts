@@ -2777,10 +2777,15 @@ export type Database = {
           consultation_type: string
           created_at: string
           cv_file: string | null
+          emergency_acceptance_deadline_minutes: number
+          emergency_no_show_count: number
+          emergency_ready_since: string | null
+          emergency_suspended_until: string | null
           experience: number
           id: string
           is_active: boolean | null
           is_banned: boolean
+          is_emergency_ready: boolean
           location: string
           name: string
           office_lat: number | null
@@ -2818,10 +2823,15 @@ export type Database = {
           consultation_type: string
           created_at?: string
           cv_file?: string | null
+          emergency_acceptance_deadline_minutes?: number
+          emergency_no_show_count?: number
+          emergency_ready_since?: string | null
+          emergency_suspended_until?: string | null
           experience: number
           id?: string
           is_active?: boolean | null
           is_banned?: boolean
+          is_emergency_ready?: boolean
           location: string
           name: string
           office_lat?: number | null
@@ -2859,10 +2869,15 @@ export type Database = {
           consultation_type?: string
           created_at?: string
           cv_file?: string | null
+          emergency_acceptance_deadline_minutes?: number
+          emergency_no_show_count?: number
+          emergency_ready_since?: string | null
+          emergency_suspended_until?: string | null
           experience?: number
           id?: string
           is_active?: boolean | null
           is_banned?: boolean
+          is_emergency_ready?: boolean
           location?: string
           name?: string
           office_lat?: number | null
@@ -4200,6 +4215,7 @@ export type Database = {
       }
       urgent_consultations: {
         Row: {
+          accepted_at: string | null
           appointment_id: string | null
           bank_fee: number
           broadcast_started_at: string | null
@@ -4213,6 +4229,8 @@ export type Database = {
           lawyer_net_amount: number
           matched_at: string | null
           matched_lawyer_id: string | null
+          meeting_must_start_by: string | null
+          meeting_started_at: string | null
           paid_at: string | null
           payment_status: string
           platform_fee: number
@@ -4223,6 +4241,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          accepted_at?: string | null
           appointment_id?: string | null
           bank_fee?: number
           broadcast_started_at?: string | null
@@ -4236,6 +4255,8 @@ export type Database = {
           lawyer_net_amount?: number
           matched_at?: string | null
           matched_lawyer_id?: string | null
+          meeting_must_start_by?: string | null
+          meeting_started_at?: string | null
           paid_at?: string | null
           payment_status?: string
           platform_fee?: number
@@ -4246,6 +4267,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          accepted_at?: string | null
           appointment_id?: string | null
           bank_fee?: number
           broadcast_started_at?: string | null
@@ -4259,6 +4281,8 @@ export type Database = {
           lawyer_net_amount?: number
           matched_at?: string | null
           matched_lawyer_id?: string | null
+          meeting_must_start_by?: string | null
+          meeting_started_at?: string | null
           paid_at?: string | null
           payment_status?: string
           platform_fee?: number
@@ -4617,6 +4641,7 @@ export type Database = {
       encrypt_field: { Args: { plain_text: string }; Returns: string }
       encrypt_token: { Args: { token: string }; Returns: string }
       expire_urgent_consultations: { Args: never; Returns: number }
+      expire_urgent_no_show: { Args: never; Returns: number }
       generate_admin_otp: {
         Args: { p_email: string; p_user_id: string }
         Returns: string
@@ -4753,6 +4778,15 @@ export type Database = {
       record_lawyer_rejection: {
         Args: { p_lawyer_id: string }
         Returns: number
+      }
+      toggle_emergency_ready: {
+        Args: { p_enabled: boolean }
+        Returns: {
+          is_ready: boolean
+          message: string
+          success: boolean
+          suspended_until: string
+        }[]
       }
       update_encrypted_google_token: {
         Args: {
