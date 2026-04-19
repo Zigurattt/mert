@@ -615,6 +615,42 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
                     Platform arabuluculuğu ücretsizdir. Tüketici Hakem Heyetine başvurabilirsiniz.
                   </p>
                 </div>
+                <div className="p-2 rounded border border-primary/30 bg-primary/5 md:col-span-2">
+                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
+                    <Shield className="h-3.5 w-3.5 text-primary" />
+                    G. Ön Görüşme Bedeli Ödendi → Anlaşma Sağlanırsa
+                  </div>
+                  <p className="text-muted-foreground">
+                    Ödediğiniz avukat payı, dava toplam ücretinin <strong>ilk taksitinden otomatik mahsup</strong> edilir. Aynı tutarı iki kez ödemezsiniz.
+                  </p>
+                </div>
+                <div className="p-2 rounded border border-amber-500/30 bg-amber-500/5">
+                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
+                    <RefreshCw className="h-3.5 w-3.5 text-amber-500" />
+                    H. Avukat İptal Ederse
+                  </div>
+                  <p className="text-muted-foreground">
+                    Ön görüşme payının <strong>tamamı size iade</strong> edilir (kendi paranız geri verilir). Sistem ücreti (499 TL) ve banka payı iade edilmez.
+                  </p>
+                </div>
+                <div className="p-2 rounded border border-amber-500/30 bg-amber-500/5">
+                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
+                    <Gavel className="h-3.5 w-3.5 text-amber-500" />
+                    I. Müvekkil İptal Ederse
+                  </div>
+                  <p className="text-muted-foreground">
+                    Ön görüşme payı, avukatın 1 saatlik emeği için <strong>"hukuki danışmanlık ücreti"</strong> olarak avukata ödenir.
+                  </p>
+                </div>
+                <div className="p-2 rounded border border-blue-500/30 bg-blue-500/5 md:col-span-2">
+                  <div className="flex items-center gap-1.5 font-medium text-foreground mb-0.5">
+                    <Shield className="h-3.5 w-3.5 text-blue-500" />
+                    J. Çift Taraflı Koruma — Emanette Tutma
+                  </div>
+                  <p className="text-muted-foreground">
+                    Ödediğiniz tutar doğrudan avukata gitmez; <strong>Platformun emanet hesabında muhafaza edilip bekletilir</strong>. Görüşme + 48 saatlik itiraz penceresi sonunda haklı tarafa aktarılır. Hem siz hem avukat aynı anda korunursunuz.
+                  </p>
+                </div>
               </div>
             </div>
           )}
