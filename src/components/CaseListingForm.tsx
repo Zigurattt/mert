@@ -401,6 +401,7 @@ const CaseListingForm = () => {
   const estimatedPrice = calculateEstimatedPrice();
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
