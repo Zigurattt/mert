@@ -52,14 +52,14 @@ const ServiceContractModal = ({
 
   const today = useMemo(() => new Date().toLocaleDateString("tr-TR"), []);
 
-  // Komisyon hesaplaması (5% + 5% model: müvekkil platform fee + lawyer commission)
+  // Komisyon hesaplaması — AVUKATIN GELİRİ SABİTTİR (price). Komisyonlar müvekkil tarafından üzerine eklenir.
+  // Müvekkil = price + %5 platform + %2,5 banka  |  Avukat brüt geliri = price (kesinti yok)
   const fees = useMemo(() => {
     const clientPlatformFee = Math.round(price * 0.05);
-    const lawyerCommission = Math.round(price * 0.05);
     const bankFee = Math.round(price * 0.025);
     const grandTotal = price + clientPlatformFee + bankFee;
-    const lawyerNet = price - lawyerCommission;
-    return { clientPlatformFee, lawyerCommission, bankFee, grandTotal, lawyerNet };
+    const lawyerNet = price; // Avukatın geliri sabittir, kesinti yapılmaz
+    return { clientPlatformFee, bankFee, grandTotal, lawyerNet };
   }, [price]);
 
   const fmt = (n: number) => n.toLocaleString("tr-TR");
@@ -267,7 +267,7 @@ MADDE 6/A - ÖN GÖRÜŞME BEDELİ VE MAHSUP MADDESİ
 
 6/A.2. Bedelin Bileşenleri: Tahsil edilen toplam tutar; (a) Avukatın ön görüşme payı, (b) Sabit Sistem İşletim Bedeli (499 TL) ve (c) %2,5 oranındaki Banka/POS Bedelinden oluşur. Bu bileşenler ödeme ekranında ayrı ayrı gösterilir; müvekkil onaylamadan tahsilat yapılmaz.
 
-6/A.3. Mahsup (ANLAŞMA SAĞLANIRSA) Senaryosu: Müvekkil ile avukat ön görüşme sonrasında dava/dosya için anlaşmaya varır ve ödeme planı oluşturulursa; avukatın ön görüşme payı tutarı, toplam vekâlet ücretinin ilk taksitinden eksiltilerek otomatik mahsup edilir. İlk taksit kaydındaki "ön görüşme mahsubu" alanına işlenir; avukatın ilk taksitten alacağı net bedel mahsup tutarı kadar azalır. MÜVEKKİL AYNI TUTARI İKİ KEZ ÖDEMEZ. Sistem İşletim Bedeli (499 TL) ve Banka payı Platforma kalır; bu bileşenler hizmet bedeli toplamına eklenmez.
+6/A.3. Mahsup (ANLAŞMA SAĞLANIRSA) Senaryosu: Müvekkil ile avukat ön görüşme sonrasında dosya için anlaşmaya varır ve ödeme planı oluşturulursa; avukatın ön görüşme payı tutarı, AVUKATIN TALEP ETTİĞİ TOPLAM HİZMET BEDELİNDEN doğrudan eksiltilir. Avukatın geliri sabit olduğundan bu mahsup avukatın gelirinden düşmez; mahsup edilen tutar avukata zaten ön görüşme aşamasında ödenmiş sayılır. Müvekkil, kalan tutarı avukatla anlaşılan ödeme planına göre (peşin, kredi kartı taksiti, EFT veya kısmi ödeme yöntemleriyle) öder. MÜVEKKİL AYNI TUTARI İKİ KEZ ÖDEMEZ. Sistem İşletim Bedeli (499 TL) ve Banka payı Platforma kalır; bu bileşenler hizmet bedeli toplamına eklenmez.
 
 6/A.4. AVUKAT İPTAL EDERSE / ANLAŞMA YAPMAK İSTEMEZSE: Avukatın ön görüşmeden sonra dosyayı almaktan vazgeçmesi, müvekkille anlaşmamayı tercih etmesi veya kendisinden kaynaklı sebeple süreci sonlandırması halinde; ön görüşme payının TAMAMI MÜVEKKİLE İADE EDİLİR ("müvekkilin kendi parası geri verilir"). Sistem İşletim Bedeli (499 TL) ve Banka payı, Platformun fiilen sunduğu tahsilat ve emanet hizmeti karşılığı olduğundan iade edilmez. İade işlemi, avukatın iptal beyanından itibaren 5 iş günü içinde aynı ödeme yöntemine yapılır.
 
@@ -341,16 +341,19 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 EK-1: BU İŞLEME ÖZEL ÜCRET DAĞILIMI (HESAPLANMIŞ)
 
-Hizmet Bedeli (Vekâlet Ücreti)        : ${fmt(price)} ₺
-Müvekkil Platform İşletim Bedeli (%5) : ${fmt(fees.clientPlatformFee)} ₺
-Banka/POS Bedeli (%2,5)               : ${fmt(fees.bankFee)} ₺
+Avukatın Talep Ettiği Hukuki Hizmet Bedeli : ${fmt(price)} ₺
+Müvekkil Platform İşletim Bedeli (%5)      : ${fmt(fees.clientPlatformFee)} ₺
+Banka/POS Bedeli (%2,5)                    : ${fmt(fees.bankFee)} ₺
 ─────────────────────────────────────────────────────
-MÜVEKKİLİN ÖDEYECEĞİ TOPLAM           : ${fmt(fees.grandTotal)} ₺
+MÜVEKKİLİN ÖDEYECEĞİ TOPLAM                : ${fmt(fees.grandTotal)} ₺
 
-Avukat Komisyonu (%5, brüt'ten kesinti): ${fmt(fees.lawyerCommission)} ₺
-AVUKATIN NET ALACAĞI                   : ${fmt(fees.lawyerNet)} ₺
+AVUKATIN BRÜT GELİRİ (SABİT, KESİNTİSİZ)   : ${fmt(fees.lawyerNet)} ₺
 
-Not: Yukarıdaki tutar, "ön görüşme bedeli" haricindeki ana hizmet ücretidir. Anlaşma sağlanırsa ön görüşmede ödenen avukat payı, ilk taksitten otomatik mahsup edilir; yani müvekkil aynı tutarı iki kez ödemez. Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
+Önemli: Avukatın talep ettiği hizmet bedeli (${fmt(price)} ₺) sabittir; Platform avukatın bu gelirinden hiçbir kesinti yapmaz. Komisyonlar yalnızca müvekkil tarafından ana bedelin üzerine eklenir.
+
+ÖDEME KOLAYLIĞI: Bu toplam tutarı tek seferde ödemek zorunda değilsiniz. Avukatla anlaşılan ödeme planı çerçevesinde Kredi Kartı (taksitli), EFT/Havale veya kısmi ödeme seçeneklerini birlikte kullanabilirsiniz; süreç müvekkilin nakit akışına uyacak şekilde esnek tasarlanmıştır.
+
+ÖN GÖRÜŞME MAHSUBU (varsa): Daha önce bu avukata ödediğiniz "ön görüşme bedelinin avukat payı" anlaşma sağlanırsa toplam hizmet bedelinden eksiltilir; aynı tutarı iki kez ödemezsiniz. Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
 
 ────────────────────────────────────────────────────────────────
 
@@ -621,7 +624,7 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
                     G. Ön Görüşme Bedeli Ödendi → Anlaşma Sağlanırsa
                   </div>
                   <p className="text-muted-foreground">
-                    Ödediğiniz avukat payı, dava toplam ücretinin <strong>ilk taksitinden otomatik mahsup</strong> edilir. Aynı tutarı iki kez ödemezsiniz.
+                    Ödediğiniz avukat payı, avukatın talep ettiği <strong>toplam hizmet bedelinden eksiltilir</strong> (avukatın geliri sabittir, bu mahsup avukatın gelirinden düşmez). Aynı tutarı iki kez ödemezsiniz. Kalan tutarı <strong>kredi kartı taksiti, EFT veya kısmi ödeme</strong> ile esnek şekilde ödeyebilirsiniz — gözünüz korkmasın.
                   </p>
                 </div>
                 <div className="p-2 rounded border border-amber-500/30 bg-amber-500/5">
@@ -719,15 +722,23 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
                   <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Toplam Ödeme</span><span className="font-bold text-primary">{fmt(fees.grandTotal)} ₺</span></div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="font-medium text-foreground mb-1">Avukat Geliri</div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Brüt Hizmet Bedeli</span><span className="font-medium">{fmt(price)} ₺</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Avukat Komisyonu (%5)</span><span className="font-medium">- {fmt(fees.lawyerCommission)} ₺</span></div>
-                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Avukat Net</span><span className="font-bold text-primary">{fmt(fees.lawyerNet)} ₺</span></div>
+                  <div className="font-medium text-foreground mb-1">Avukat Geliri (Sabit)</div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Avukatın Talep Ettiği Bedel</span><span className="font-medium">{fmt(price)} ₺</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Platform Kesintisi</span><span className="font-medium text-emerald-600">Yok</span></div>
+                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Avukat Brüt Geliri</span><span className="font-bold text-primary">{fmt(fees.lawyerNet)} ₺</span></div>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-3 pt-3 border-t border-border leading-relaxed">
-                <strong>Not:</strong> Bu tutarlar ana hizmet ücretidir. Daha önce ödediğiniz "ön görüşme bedeli" anlaşma sağlanırsa <strong>ilk taksitten otomatik mahsup</strong> edilir; aynı tutarı iki kez ödemezsiniz. Anlaşma sağlanmazsa: avukat iptal ederse ön görüşme payı size iade edilir, müvekkil iptal ederse avukata danışmanlık ücreti olarak ödenir. Tüm tutarlar onaya kadar emanet hesabında muhafaza edilir.
-              </p>
+              <div className="mt-3 pt-3 border-t border-border space-y-2">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">Avukatın geliri sabittir:</strong> Platform, avukatın talep ettiği bedelden hiçbir kesinti yapmaz. Komisyonlar yalnızca müvekkil tarafından ana bedelin üzerine eklenir.
+                </p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">💳 Ödeme Esnekliği:</strong> Bu tutarı tek seferde ödemek zorunda değilsiniz. Avukatla birlikte oluşturacağınız ödeme planı ile <strong>kredi kartı taksiti, EFT/Havale veya kısmi ödemeleri</strong> birleştirebilirsiniz. Süreç sizin nakit akışınıza göre tasarlanır — gözünüz korkmasın.
+                </p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">Ön görüşme mahsubu:</strong> Daha önce bu avukata ödediğiniz "ön görüşme bedelinin avukat payı" anlaşma sağlanırsa toplam hizmet bedelinden eksiltilir; aynı tutarı iki kez ödemezsiniz. Tüm tutarlar emanet (escrow) hesabında muhafaza edilir.
+                </p>
+              </div>
             </div>
           )}
 
