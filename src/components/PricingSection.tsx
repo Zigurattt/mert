@@ -16,9 +16,9 @@ const PricingSection = () => {
         "Maks. 3 aktif müvekkil dosyası",
         "500 MB şifreli dosya alanı",
         "Platform içi temel mesajlaşma",
-        "Müvekkil buluşturma listesinde yer alma"
+        "Tüm avukatlarla eşit listeleme"
       ],
-      description: "Sisteme ücretsiz girin, platformun kalitesini bizzat görün.",
+      description: "Sisteme ücretsiz girin, yazılımın kalitesini bizzat görün.",
       buttonText: "Ücretsiz Başla",
       href: "/auth",
       isPopular: false,
@@ -32,12 +32,12 @@ const PricingSection = () => {
         "Sınırsız aktif müvekkil dosyası",
         "50 GB ultra güvenli şifreli alan",
         "İyzico / PayTR ile taksitli ödeme alma",
-        "Müvekkil buluşturma algoritmasında öncelik",
         "Gelişmiş dava takvimi ve hatırlatıcılar",
         "Doküman Oluşturucu & Emsal Karar Arama",
+        "AI destekli özetleme araçları",
         "Öncelikli müşteri desteği"
       ],
-      description: "Platformun değerini görür görmez geçeceğiniz, ana gelir paketimiz.",
+      description: "Yazılımın tam gücünü kullanmak isteyen avukatlar için.",
       buttonText: "Profesyonel Başla",
       href: "/auth",
       isPopular: true,
@@ -67,8 +67,8 @@ const PricingSection = () => {
     <section id="pricing" className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
       <Pricing
         plans={pricingPlans}
-        title="Avukat Abonelik Paketleri"
-        description="Platforma ücretsiz girin. Değerini görünce yükseltin.&#10;Müvekkil ödemelerinden komisyon kesilmez — avukatın cebinden 1 kuruş çıkmaz."
+        title="Avukat Yazılım Abonelikleri"
+        description="Bu paketler bir dijital ofis yazılımı kullanım bedelidir; iş getirme veya aracılık ücreti değildir.&#10;Müvekkil ödemelerinden komisyon kesilmez. Tüm avukatlar listelemede eşittir; ücretli öne çıkarma yoktur."
       />
     </section>
   );

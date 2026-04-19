@@ -146,7 +146,7 @@ const CaseApplications = () => {
       console.error('Error fetching applications:', error);
       toast({
         title: "Hata",
-        description: "Başvurular yüklenemedi",
+        description: "Ön değerlendirmeler yüklenemedi",
         variant: "destructive"
       });
     } finally {
@@ -228,7 +228,7 @@ const CaseApplications = () => {
 
       toast({
         title: "Başarılı",
-        description: "Başvuru kabul edildi. Avukat şimdi sözleşmeyi onaylamalıdır."
+        description: "Ön değerlendirme kabul edildi. Avukat şimdi sözleşmeyi onaylamalıdır."
       });
 
       setShowContractModal(false);
@@ -257,7 +257,7 @@ const CaseApplications = () => {
 
       toast({
         title: "Başarılı",
-        description: "Başvuru reddedildi"
+        description: "Ön değerlendirme reddedildi"
       });
 
       fetchApplications();
@@ -280,7 +280,7 @@ const CaseApplications = () => {
   if (!isTestMode && loading) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Başvurular" icon={<Inbox className="h-4 w-4" />} />
+        <PageHeader title="Ön Değerlendirmeler" icon={<Inbox className="h-4 w-4" />} />
         <ListSkeleton count={3} />
       </div>
     );
@@ -289,11 +289,11 @@ const CaseApplications = () => {
   if (displayApplications.length === 0) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Başvurular" icon={<Inbox className="h-4 w-4" />} />
+        <PageHeader title="Ön Değerlendirmeler" icon={<Inbox className="h-4 w-4" />} />
         <EmptyState
           icon={Clock}
-          title="Henüz Başvuru Yok"
-          description="Dava ilanlarınıza henüz avukat başvurusu gelmedi. Aktif ilanlarınız avukatlar tarafından görüntülenince bildirim alacaksınız."
+          title="Henüz Ön Değerlendirme Yok"
+          description="Danışmanlık taleplerinize henüz avukat ön değerlendirmesi gelmedi. Aktif talepleriniz avukatlar tarafından görüntülenince bildirim alacaksınız."
         />
       </div>
     );
@@ -302,11 +302,11 @@ const CaseApplications = () => {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Başvurular"
-        description="Dava ilanlarınıza gelen avukat tekliflerini inceleyin"
+        title="Ön Değerlendirmeler"
+        description="Danışmanlık taleplerinize gelen avukat ön değerlendirmelerini inceleyin"
         icon={<Inbox className="h-4 w-4" />}
         count={displayApplications.length}
-        countLabel="başvuru"
+        countLabel="ön değerlendirme"
       />
       <StaggerList className="space-y-3">
         {displayApplications.map((application) => (
@@ -315,13 +315,13 @@ const CaseApplications = () => {
             <div className="flex justify-between items-start">
               <div>
                 <CardTitle className="text-lg">
-                  {application.case_listings?.title || 'Bilinmeyen Dava'}
+                  {application.case_listings?.title || 'Bilinmeyen Talep'}
                 </CardTitle>
                 <CardDescription className="flex items-center gap-2 mt-1">
                   <Badge variant="secondary">
                     {application.case_listings?.specialization || 'Bilinmeyen'}
                   </Badge>
-                  <span>Bütçe: {application.case_listings?.budget?.toLocaleString('tr-TR') || '0'} TL</span>
+                  <span>Öngörülen Bütçe: {application.case_listings?.budget?.toLocaleString('tr-TR') || '0'} TL</span>
                 </CardDescription>
               </div>
               <Badge variant="outline">

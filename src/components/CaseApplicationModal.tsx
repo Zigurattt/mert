@@ -185,7 +185,7 @@ const CaseApplicationModal = ({
       const applicationData = {
         case_listing_id: caseListing.id,
         lawyer_id: lawyerId,
-        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Nihai ücret ön görüşme sonrasında AAÜT çerçevesinde belirlenecektir.`,
+        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL. Tutar bağlayıcı değildir; nihai ücret ön görüşme sonrasında taraflar arasında AAÜT çerçevesinde kararlaştırılacaktır.`,
         status: 'pending'
       };
 
@@ -196,8 +196,8 @@ const CaseApplicationModal = ({
       if (error) {
         if (error.code === '23505') {
           toast({
-            title: "Başvuru Mevcut",
-            description: "Bu ilana daha önce başvuru gönderdiniz.",
+            title: "Ön Değerlendirme Mevcut",
+            description: "Bu talep için daha önce ön değerlendirme ilettiniz.",
             variant: "destructive"
           });
         } else {
@@ -211,16 +211,16 @@ const CaseApplicationModal = ({
         .from('notifications')
         .insert({
           user_id: caseListing.client_id,
-          title: 'Yeni Avukat Başvurusu',
-          message: `"${caseListing.title}" ilanınıza bir avukat başvuru iletti. Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL`,
+          title: 'Yeni Ön Değerlendirme',
+          message: `"${caseListing.title}" talebiniz için bir avukat ön değerlendirme iletti. Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL`,
           type: 'case_application',
           related_id: caseListing.id,
           related_type: 'case_listing'
         });
 
       toast({
-        title: "Başvuru İletildi",
-        description: "Mesleki başvurunuz müvekkile iletilmiştir. Değerlendirme sonrası bilgilendirileceksiniz.",
+        title: "Ön Değerlendirme İletildi",
+        description: "Mesleki ön değerlendirmeniz müvekkile iletilmiştir.",
       });
 
       onSuccess();
@@ -230,7 +230,7 @@ const CaseApplicationModal = ({
       console.error('Error submitting application:', error);
       toast({
         title: "Hata",
-        description: "Başvuru gönderilemedi. Lütfen tekrar deneyin.",
+        description: "Ön değerlendirme gönderilemedi. Lütfen tekrar deneyin.",
         variant: "destructive"
       });
     } finally {
@@ -259,10 +259,10 @@ const CaseApplicationModal = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Briefcase className="h-5 w-5 text-primary" />
-            Dava Başvurusu Oluştur
+            Ön Değerlendirme Sun
           </DialogTitle>
           <DialogDescription>
-            "{caseListing.title}" ilanı için mesleki başvuru formu — TBB Meslek Kuralları ve Avukatlık Kanunu m. 55 (Reklam Yasağı) çerçevesinde
+            "{caseListing.title}" talebi için mesleki ön değerlendirme — Avukatlık Kanunu m. 55 (Reklam Yasağı) ve TBB Meslek Kuralları çerçevesinde
           </DialogDescription>
         </DialogHeader>
 

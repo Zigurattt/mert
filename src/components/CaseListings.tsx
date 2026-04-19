@@ -40,7 +40,7 @@ interface CaseListingsProps {
   userType: "client" | "lawyer";
 }
 
-const maskReference = (id: string) => `İLN-${id.slice(0, 8).toUpperCase()}`;
+const maskReference = (id: string) => `TLP-${id.slice(0, 8).toUpperCase()}`;
 
 const CaseListings = ({ userType }: CaseListingsProps) => {
   const { user } = useAuth();
@@ -112,21 +112,21 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
       const { error } = await supabase.from("case_applications").insert({
         case_listing_id: caseId,
         lawyer_id: lawyerId,
-        message: "İlana ön inceleme amacıyla başvuru yapılmıştır.",
+        message: "Danışmanlık talebi, dosya inceleme amacıyla değerlendirmeye alınmıştır.",
       });
       if (error) {
         if (error.code === "23505") {
           toast({
-            title: "Daha önce başvuru yapıldı",
-            description: "Bu ilana zaten başvurunuz mevcut.",
+            title: "Daha önce ön değerlendirme iletildi",
+            description: "Bu talep için kaydınız mevcut.",
             variant: "destructive",
           });
         } else throw error;
         return;
       }
       toast({
-        title: "Başvuru iletildi",
-        description: "Başvurunuz müvekkilin değerlendirmesine sunuldu.",
+        title: "Ön değerlendirme iletildi",
+        description: "Talebiniz, müvekkilin görüşüne sunulmuştur.",
       });
       fetchListings();
     } catch (error) {
@@ -139,11 +139,11 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
     }
   };
 
-  const title = userType === "client" ? "Dava İlanlarım" : "Dava İlanları";
+  const title = userType === "client" ? "Danışmanlık Taleplerim" : "Danışmanlık Talepleri";
   const description =
     userType === "client"
-      ? "Yayındaki ilanlarınız ve gelen başvurular."
-      : "Müvekkiller tarafından yayımlanan ilanları inceleyin ve başvurunuzu iletin.";
+      ? "Yayındaki danışmanlık talepleriniz ve gelen ön değerlendirmeler."
+      : "Müvekkiller tarafından iletilen danışmanlık taleplerini inceleyebilirsiniz.";
 
   if (loading) {
     return (
@@ -162,13 +162,13 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
           icon={FileText}
           title={
             userType === "client"
-              ? "Henüz yayımlanmış ilanınız bulunmuyor"
-              : "Şu anda yayında ilan bulunmuyor"
+              ? "Henüz iletilmiş danışmanlık talebiniz bulunmuyor"
+              : "Şu anda görüntülenebilir danışmanlık talebi bulunmuyor"
           }
           description={
             userType === "client"
-              ? "Yeni bir dava ilanı yayımlayarak avukat değerlendirme sürecini başlatabilirsiniz."
-              : "Yeni ilanlar yayımlandığında bu alanda listelenecektir."
+              ? "Yeni bir danışmanlık talebi oluşturarak avukatların dosya incelemesini başlatabilirsiniz."
+              : "Yeni talepler iletildiğinde bu alanda listelenecektir."
           }
         />
       </div>
@@ -182,34 +182,21 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
         description={description}
         icon={<Scale className="h-4 w-4" />}
         count={listings.length}
-        countLabel="ilan"
+        countLabel="talep"
       />
 
-      {/* Mesleki uyarı bandı — TBB Meslek Kuralları & AAÜT */}
+      {/* SaaS pozisyonu + TBB Reklam Yasağı bandı */}
       <Alert className="border-border/60 bg-muted/40">
         <ShieldAlert className="h-4 w-4 text-muted-foreground" />
         <AlertDescription className="text-xs leading-relaxed text-muted-foreground">
-          {userType === "lawyer" ? (
-            <>
-              <strong className="text-foreground">Mesleki Bilgilendirme:</strong>{" "}
-              İlanlar yalnızca ön inceleme ve değerlendirme amaçlıdır; doğrudan
-              vekâlet ilişkisi doğurmaz. Başvurularınızda Türkiye Barolar Birliği{" "}
-              <span className="whitespace-nowrap">Meslek Kuralları (m.7–8)</span>{" "}
-              kapsamındaki reklam yasağına ve{" "}
-              <span className="whitespace-nowrap">Avukatlık Asgari Ücret Tarifesi (AAÜT)</span>{" "}
-              hükümlerine uyulması zorunludur. AAÜT altında ücret teklif
-              edilemez.
-            </>
-          ) : (
-            <>
-              <strong className="text-foreground">Bilgilendirme:</strong> Yayımlanan
-              ilanlar avukat–müvekkil arasında doğrudan sözleşme oluşturmaz.
-              Ücretler{" "}
-              <span className="whitespace-nowrap">Avukatlık Asgari Ücret Tarifesi (AAÜT)</span>{" "}
-              ve serbest tarife esaslarına göre belirlenir; nihai ücret avukatın
-              değerlendirmesi sonrasında kesinleşir.
-            </>
-          )}
+          <strong className="text-foreground">avukatımdan.com</strong> bir hukuki
+          yazılım ve dijital ofis platformudur; avukat–müvekkil arasında
+          aracılık etmez, iş getirme/komisyon sistemi uygulamaz. Bu alandaki
+          danışmanlık talepleri, avukatın dosya inceleme ve mesleki
+          değerlendirme yapması amacıyla görüntülenir. Vekâlet ilişkisi yalnızca
+          taraflar arasında, <span className="whitespace-nowrap">Avukatlık Kanunu</span> ve{" "}
+          <span className="whitespace-nowrap">AAÜT</span> çerçevesinde kurulur.
+          Platform hiçbir avukatı öne çıkarmaz; sıralamada eşitlik esastır.
         </AlertDescription>
       </Alert>
 
@@ -251,7 +238,7 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
                 {/* Kısa özet — bütçe yok, kişisel bilgi yok */}
                 {!isOpen && (
                   <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                    İlanın tam içeriğini ve değerlendirme kriterlerini görmek
+                    Talebin tam içeriğini ve değerlendirme kriterlerini görmek
                     için detayları açın. Müvekkil kimliği ve mali bilgiler
                     yalnızca içerik incelendikten sonra görüntülenir.
                   </p>
@@ -261,7 +248,7 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
                   <div className="space-y-4 mb-4">
                     <div>
                       <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5 font-medium">
-                        İlan İçeriği
+                        Talep İçeriği
                       </div>
                       <p className="text-sm text-foreground/90 whitespace-pre-line leading-relaxed">
                         {listing.description}
@@ -289,7 +276,7 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
                           {listing.specialization}
                         </div>
                         <div className="text-[11px] text-muted-foreground mt-1 leading-snug">
-                          Yalnızca ilgili alanda kayıtlı avukatlar başvurabilir.
+                          Yalnızca ilgili alanda kayıtlı avukatlar dosya inceleme yapabilir.
                         </div>
                       </div>
                     </div>
@@ -297,11 +284,10 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
                     <div className="flex items-start gap-2 text-[11px] text-muted-foreground bg-muted/30 border border-border/40 rounded-md p-2.5 leading-relaxed">
                       <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
                       <span>
-                        Başvuru yapmak vekâlet ilişkisi kurmaz. Müvekkil
-                        kimliği, başvurunuz olumlu değerlendirildiğinde
-                        paylaşılır. İlan içeriğinde paylaşılan bilgiler
-                        mahremiyet kapsamındadır; üçüncü kişilerle paylaşımı
-                        yasaktır.
+                        Ön değerlendirme iletmek vekâlet ilişkisi kurmaz.
+                        Müvekkil kimliği, talebiniz olumlu değerlendirildiğinde
+                        paylaşılır. Talep içeriğindeki bilgiler mahremiyet
+                        kapsamındadır; üçüncü kişilerle paylaşımı yasaktır.
                       </span>
                     </div>
                   </div>
@@ -333,7 +319,7 @@ const CaseListings = ({ userType }: CaseListingsProps) => {
                       className="border-primary/40 text-foreground hover:bg-primary/10"
                     >
                       <Send className="w-4 h-4 mr-1.5" />
-                      İlana Başvur
+                      Dosyayı İncele
                     </Button>
                   )}
                 </div>

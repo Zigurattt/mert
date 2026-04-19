@@ -270,7 +270,7 @@ const CaseListingForm = () => {
     if (!canCreateToday) {
       toast({
         title: "Günlük Limit",
-        description: "Günde sadece bir dava ilanı oluşturabilirsiniz",
+        description: "Günde sadece bir danışmanlık talebi oluşturabilirsiniz",
         variant: "destructive"
       });
       return;
@@ -330,7 +330,7 @@ const CaseListingForm = () => {
 
       toast({
         title: "Başarılı",
-        description: "Dava ilanınız oluşturuldu"
+        description: "Danışmanlık talebiniz oluşturuldu"
       });
 
       // Reset form
@@ -360,7 +360,7 @@ const CaseListingForm = () => {
         console.error('Error creating case listing');
         toast({
           title: "Hata",
-          description: "Dava ilanı oluşturulamadı",
+          description: "Danışmanlık talebi oluşturulamadı",
           variant: "destructive"
         });
       }
@@ -376,7 +376,7 @@ const CaseListingForm = () => {
           <AlertCircle className="w-12 h-12 mx-auto text-yellow-500 mb-4" />
           <h3 className="text-lg font-semibold mb-2">Günlük Limit Aşıldı</h3>
           <p className="text-muted-foreground">
-            Günde sadece bir dava ilanı oluşturabilirsiniz. Yarın tekrar deneyebilirsiniz.
+            Günde sadece bir danışmanlık talebi oluşturabilirsiniz. Yarın tekrar deneyebilirsiniz.
           </p>
         </CardContent>
       </Card>
@@ -394,17 +394,17 @@ const CaseListingForm = () => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <PlusCircle className="w-5 h-5" />
-          Dava İlanı Oluştur
+          Danışmanlık Talebi Oluştur
         </CardTitle>
         <CardDescription>
-          Hukuki sorununuz için avukat bulmak üzere ilan oluşturun. Fiyatlar 2025-2026 AAÜT tarifesine uygundur.
+          Hukuki sorununuz için dosya inceleme talebinizi iletin. Belirttiğiniz bütçe bağlayıcı değildir; nihai vekâlet ücreti taraflar arasında 2025-2026 AAÜT çerçevesinde kararlaştırılır.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Başlık */}
           <div className="space-y-2">
-            <Label htmlFor="title">İlan Başlığı</Label>
+            <Label htmlFor="title">Talep Başlığı</Label>
             <Input
               id="title"
               placeholder="Uzmanlık ve hizmet alanı seçince otomatik oluşturulur"
