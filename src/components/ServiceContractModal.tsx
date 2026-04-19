@@ -54,26 +54,34 @@ const ServiceContractModal = ({
 
   const today = useMemo(() => new Date().toLocaleDateString("tr-TR"), []);
 
-  // Ücret hesaplaması:
-  // - Avukatın talep ettiği bedel (price) sabittir; ön görüşme bedeli bu tutardan düşülür (mahsup).
-  // - Müvekkil ödemesi: kalan hizmet bedeli + %5 sistem kullanım bedeli + %2,5 banka payı
-  // - Avukat tarafında %5 sistem kullanım bedeli avukatın brüt gelirinden kesilir.
+  // AAÜT bareme göre ücret modeli:
+  // - 45.000 TL altı dosyalar için sabit sistem ücreti, üstü için yüzdelik
+  // - Müvekkil tarafında %5 sistem kullanım bedeli kalan tutara eklenir (gösterim olarak %5 fazla)
+  // - Avukatın geliri SABİTTİR (price); platform avukat payını ayrıca avukat tarafından %5 olarak hesaplar
+  // - Ön görüşme bedeli kalan hizmet bedelinden mahsup edilir
+  const AAUT_THRESHOLD = 45000;
   const fees = useMemo(() => {
     const consultationCredit = Math.min(consultationFeeProposed, price);
     const remainingServiceFee = Math.max(price - consultationCredit, 0);
-    const clientSystemFee = Math.round(remainingServiceFee * 0.05);
-    const bankFee = Math.round(remainingServiceFee * 0.025);
-    const grandTotal = remainingServiceFee + clientSystemFee + bankFee;
-    const lawyerSystemFee = Math.round(price * 0.05);
+
+    // 45k altı: sabit 500 TL sistem ücreti / üstü: %5
+    const isBelowThreshold = price < AAUT_THRESHOLD;
+    const clientSystemFee = isBelowThreshold
+      ? 500
+      : Math.round(remainingServiceFee * 0.05);
+
+    const grandTotal = remainingServiceFee + clientSystemFee;
+    const lawyerSystemFee = isBelowThreshold ? 500 : Math.round(price * 0.05);
     const lawyerNet = price - lawyerSystemFee;
     return {
       consultationCredit,
       remainingServiceFee,
       clientSystemFee,
-      bankFee,
       grandTotal,
       lawyerSystemFee,
       lawyerNet,
+      isBelowThreshold,
+      threshold: AAUT_THRESHOLD,
     };
   }, [price, consultationFeeProposed]);
 
