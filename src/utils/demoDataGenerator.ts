@@ -405,9 +405,9 @@ export function generateCaseApplications() {
   const lawyers = Array.from({ length: 3 }, (_, i) => generateDemoLawyerProfile(`test-lawyer-app-${i + 1}`));
   const titles = pickN(CASE_TITLES, 2);
   const messages = [
-    "Bu dava için uzun yıllık deneyimimle en iyi sonucu alacağımdan eminim. Benzer davaları başarıyla sonuçlandırdım.",
-    "Alanında uzmanlaşmış bir avukat olarak, yüksek başarı oranım bulunmaktadır.",
-    "Titizlikle takip edeceğim. Geniş tecrübemle davanızı en iyi şekilde yürüteceğim.",
+    "Bu konuda mesleki tecrübem bulunmaktadır. Dosyayı detaylı inceleyip mesleki değerlendirmemi sunabilirim.",
+    "İlgili hukuk dalında çalışmalarım mevcuttur. Süreç hakkında bilgi vermekten memnuniyet duyarım.",
+    "Dosyanızı titizlikle inceleyip mesleki yükümlülüklerim çerçevesinde takip edeceğim.",
   ];
 
   return lawyers.map((lawyer, i) => ({

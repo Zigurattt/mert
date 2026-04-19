@@ -1526,7 +1526,7 @@ const PlatformShowcase = () => {
                   <div className="space-y-2">
                     <MockCaseCard title="Boşanma Davası" status="Aktif" statusColor="bg-emerald-500/20 text-emerald-400" amount="₺15.000" date="3 teklif alındı" />
                     <MockCaseCard title="İş Hukuku Uyuşmazlığı" status="İnceleniyor" statusColor="bg-yellow-500/20 text-yellow-400" amount="₺8.500" date="5 teklif alındı" />
-                    <MockCaseCard title="Gayrimenkul Anlaşmazlığı" status="Tamamlandı" statusColor="bg-blue-500/20 text-blue-400" amount="₺22.000" date="Başarıyla sonuçlandı" />
+                    <MockCaseCard title="Gayrimenkul Anlaşmazlığı" status="Tamamlandı" statusColor="bg-blue-500/20 text-blue-400" amount="₺22.000" date="Süreç tamamlandı" />
                   </div>
 
                   {/* Mock Search Results */}

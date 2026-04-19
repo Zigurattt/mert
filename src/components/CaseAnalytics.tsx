@@ -145,13 +145,18 @@ export const CaseAnalytics = () => {
         })}
       </div>
 
-      <Card>
+      <Card data-private="true">
         <CardHeader>
-          <CardTitle className="text-base">Tamamlanma Oranı</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2">
+            🔒 Tamamlanma Oranı
+            <span className="text-xs font-normal text-muted-foreground">
+              (Operasyonel metrik — yalnızca size özel, müvekkillere gösterilmez)
+            </span>
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Başarı Oranı</span>
+            <span className="text-muted-foreground">Tamamlanma Oranı</span>
             <span className="font-semibold">{completionRate.toFixed(1)}%</span>
           </div>
           <Progress value={completionRate} className="h-2" />
@@ -169,6 +174,9 @@ export const CaseAnalytics = () => {
               <p className="text-sm font-semibold text-red-600">{analytics.cancelled}</p>
             </div>
           </div>
+          <p className="text-[10px] text-muted-foreground italic mt-3 leading-relaxed">
+            TBB Reklam Yasağı (Madde 7/c) gereği bu metrik public profilde, arama sonuçlarında veya pazarlama materyalinde paylaşılamaz. Yalnızca kendi iş yükünüzü takip etmeniz içindir.
+          </p>
         </CardContent>
       </Card>
     </div>

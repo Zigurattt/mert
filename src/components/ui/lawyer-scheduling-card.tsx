@@ -309,8 +309,6 @@ export function LawyerSchedulingCard({
                 <span className="font-medium">{lawyer.experience} yıl deneyim</span>
               </div>
               <span>•</span>
-              <span>{lawyer.completed_cases} tamamlanan dava</span>
-              <span>•</span>
               <span>{lawyer.location}</span>
             </div>
             
