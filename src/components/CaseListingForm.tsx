@@ -81,6 +81,9 @@ const CaseListingForm = () => {
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['tr']);
   const [selectedService, setSelectedService] = useState<SelectedService | null>(null);
   const [nispiAmount, setNispiAmount] = useState<number>(0);
+  const [feeModalOpen, setFeeModalOpen] = useState(false);
+  const [createdListingId, setCreatedListingId] = useState<string | null>(null);
+  const [createdSpecialization, setCreatedSpecialization] = useState<string>("");
 
   const specializations = SPECIALIZATIONS;
 
