@@ -673,6 +673,17 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const sendMessage = async (attachmentData?: { url: string; type: string; name: string }) => {
     if ((!newMessage.trim() && !attachmentData) || !user) return;
 
+    // TBB Reklam Yasağı (Madde 7/c, 11) — mesaj içerik filtresi.
+    // Avukat, müvekkile garanti / "kazanırız" / "en iyi" gibi taahhütlerde bulunamaz.
+    if (newMessage.trim()) {
+      const { validateLawyerText } = await import("@/lib/compliance/advertisingBan");
+      const check = validateLawyerText(newMessage);
+      if (!check.ok) {
+        toast.error(check.reason || "TBB Reklam Yasağı: Mesajda yasaklı ifade var.");
+        return;
+      }
+    }
+
     try {
       const { error } = await supabase.from("messages").insert({
         appointment_id: appointmentId,

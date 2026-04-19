@@ -231,6 +231,30 @@ const TermsOfService = () => {
               </section>
 
               <section>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">12.A TBB Reklam Yasağı Uyumluluğu (Avukat Kullanıcılar)</h2>
+                <p>
+                  Avukat Kullanıcı, Platform'a yüklediği tüm metinlerin (profil, biyografi, isim,
+                  mesajlar, başvuru/ön değerlendirme yazışmaları) <strong>Türkiye Barolar Birliği
+                  Meslek Kuralları</strong> ve <strong>Avukatlık Reklam Yasağı Yönetmeliği
+                  (9 Ağustos 2024 güncel)</strong>'ne uygun olduğunu kabul ve taahhüt eder.
+                </p>
+                <p className="mt-3">
+                  Avukat Kullanıcı; "eski savcı / emekli hakim / eski noter / eski milletvekili"
+                  gibi geçmiş kamu görevi unvanlarını, "referanslar / başarı oranı / kazandığı dava
+                  istatistikleri", "en iyi / garanti / %100 kazanç / lider avukat" türü iddiaları
+                  ve müvekkil isim/bilgilerini paylaşamaz.
+                </p>
+                <p className="mt-3">
+                  Platform; bu yasakları ihlal eden ifadeleri otomatik filtreler (client + server
+                  düzeyinde regex tabanlı engelleme) aracılığıyla engelleme hakkına sahiptir. Bu
+                  teknik filtreler, Avukat Kullanıcı'nın kendi disiplin sorumluluğunu ortadan
+                  kaldırmaz; nihai sorumluluk Avukat Kullanıcı'ya aittir. Platform ayrıca avukat
+                  sıralamasında ücretli öne çıkarma uygulamaz; sıralama tarafsız (günlük rotasyon
+                  / alfabetik / mesafe) kriterlerle yapılır.
+                </p>
+              </section>
+
+              <section>
                 <h2 className="text-2xl font-semibold text-foreground mb-4">13. Sözleşme Değişiklikleri</h2>
                 <p>
                   Şirket, işbu Sözleşme'yi tek taraflı olarak değiştirme hakkını saklı tutar.

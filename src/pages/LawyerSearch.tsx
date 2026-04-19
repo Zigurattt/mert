@@ -584,6 +584,22 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
       setLoadingSlots(false);
     }
   };
+  // TBB Reklam Yasağı (Madde 7/e) — Sıralama tarafsızlığı:
+  // Avukatları her gün deterministik olarak rotasyona sokarız. Hiçbir avukat
+  // ücretli olarak öne çıkarılmaz; aynı gün içinde sıralama tutarlıdır,
+  // gün değiştiğinde herkes adil rotasyonla farklı sıraya gelir.
+  const getNeutralRotationKey = (lawyerId: string): number => {
+    const today = new Date();
+    const dayOfYear = Math.floor(
+      (today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 86400000
+    );
+    let hash = dayOfYear;
+    for (let i = 0; i < lawyerId.length; i++) {
+      hash = ((hash << 5) - hash + lawyerId.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash);
+  };
+
   const filterLawyers = () => {
     let filtered = lawyers;
     if (searchTerm) {
@@ -616,6 +632,12 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
         return minLawyerPrice <= max && maxLawyerPrice >= min;
       });
     }
+
+    // Tarafsız günlük rotasyon: TBB Reklam Yasağı uyumu
+    filtered = [...filtered].sort(
+      (a, b) => getNeutralRotationKey(a.id) - getNeutralRotationKey(b.id)
+    );
+
     setFilteredLawyers(filtered);
   };
   const handleAppointmentClick = (lawyer: Lawyer) => {
