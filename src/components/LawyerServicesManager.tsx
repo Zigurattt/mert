@@ -549,6 +549,19 @@ const LawyerServicesManager: React.FC = () => {
                 AAÜT uyumlu hizmetlerinizi yönetin. Maks. {MAX_LAWYER_SPECIALIZATIONS} alan.
               </CardDescription>
             </div>
+
+            {/* Mikro Hizmet (Hızlı Hizmet) bilgi kartı — Faz 5B */}
+            <div className="w-full sm:w-auto rounded-lg border border-primary/20 bg-primary/5 p-2.5 text-[11px] sm:text-xs">
+              <div className="flex items-center gap-1.5 font-semibold text-primary">
+                <Zap className="w-3.5 h-3.5" />
+                Hızlı Hizmet (Sabit Ücret)
+              </div>
+              <p className="text-muted-foreground mt-1 leading-snug">
+                Müvekkiller AAÜT'nin altında dosya açabilir:{" "}
+                <strong>Danışmanlık 499₺ · Dilekçe 599₺ · Kira Sözl. 750₺</strong>.
+                Talepler "Acil Talepler" panelinde anında belirir.
+              </p>
+            </div>
             
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
