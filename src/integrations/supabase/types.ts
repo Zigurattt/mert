@@ -1257,6 +1257,72 @@ export type Database = {
         }
         Relationships: []
       }
+      eft_payment_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          expires_at: string
+          id: string
+          metadata: Json | null
+          paid_at: string | null
+          recipient_bank: string | null
+          recipient_iban: string | null
+          recipient_name: string | null
+          reference_code: string
+          sender_iban: string | null
+          sender_name: string | null
+          status: string
+          target_id: string
+          target_type: string
+          transfer_reference: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string | null
+          expires_at?: string
+          id?: string
+          metadata?: Json | null
+          paid_at?: string | null
+          recipient_bank?: string | null
+          recipient_iban?: string | null
+          recipient_name?: string | null
+          reference_code: string
+          sender_iban?: string | null
+          sender_name?: string | null
+          status?: string
+          target_id: string
+          target_type: string
+          transfer_reference?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          expires_at?: string
+          id?: string
+          metadata?: Json | null
+          paid_at?: string | null
+          recipient_bank?: string | null
+          recipient_iban?: string | null
+          recipient_name?: string | null
+          reference_code?: string
+          sender_iban?: string | null
+          sender_name?: string | null
+          status?: string
+          target_id?: string
+          target_type?: string
+          transfer_reference?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       encrypted_sensitive_data: {
         Row: {
           created_at: string
@@ -3152,6 +3218,97 @@ export type Database = {
             columns: ["reply_to_id"]
             isOneToOne: false
             referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      micro_service_requests: {
+        Row: {
+          bank_fee: number
+          client_id: string
+          completed_at: string | null
+          created_at: string
+          delivered_at: string | null
+          delivery_file_path: string | null
+          delivery_notes: string | null
+          description: string | null
+          grand_total: number
+          id: string
+          iyzico_token: string | null
+          lawyer_id: string
+          lawyer_net_amount: number
+          metadata: Json | null
+          paid_at: string | null
+          payment_status: string
+          platform_fee: number
+          service_type: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          bank_fee: number
+          client_id: string
+          completed_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          delivery_file_path?: string | null
+          delivery_notes?: string | null
+          description?: string | null
+          grand_total: number
+          id?: string
+          iyzico_token?: string | null
+          lawyer_id: string
+          lawyer_net_amount: number
+          metadata?: Json | null
+          paid_at?: string | null
+          payment_status?: string
+          platform_fee: number
+          service_type: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          bank_fee?: number
+          client_id?: string
+          completed_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          delivery_file_path?: string | null
+          delivery_notes?: string | null
+          description?: string | null
+          grand_total?: number
+          id?: string
+          iyzico_token?: string | null
+          lawyer_id?: string
+          lawyer_net_amount?: number
+          metadata?: Json | null
+          paid_at?: string | null
+          payment_status?: string
+          platform_fee?: number
+          service_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "micro_service_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "micro_service_requests_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "micro_service_requests_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
             referencedColumns: ["id"]
           },
         ]
