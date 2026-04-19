@@ -427,6 +427,77 @@ serve(async (req) => {
       return new Response("OK", { status: 200 });
     }
 
+    /* 8 · Try micro_service_requests (Phase 5B — fixed-fee fast services) */
+    const { data: ms } = await admin
+      .from("micro_service_requests")
+      .select("id, client_id, lawyer_id, grand_total, payment_status, status, service_type")
+      .eq("iyzico_token", token)
+      .maybeSingle();
+
+    if (ms) {
+      if (ms.payment_status === "paid") {
+        return new Response("Already processed", { status: 200 });
+      }
+
+      if (result.status === "success" && result.paymentStatus === "SUCCESS") {
+        const paidAmount = parseFloat(result.paidPrice);
+        const expectedAmount = Number(ms.grand_total);
+        if (Math.abs(paidAmount - expectedAmount) > 0.02) {
+          await admin.from("audit_logs").insert({
+            action: "payment_amount_mismatch",
+            resource_type: "micro_service_request",
+            resource_id: ms.id,
+            metadata: { expected: expectedAmount, paid: paidAmount, token },
+          });
+          return new Response("Amount mismatch", { status: 400 });
+        }
+
+        // Trigger notify_lawyer_on_micro_service_paid will fire on this update
+        await admin
+          .from("micro_service_requests")
+          .update({ payment_status: "paid" })
+          .eq("id", ms.id);
+
+        await admin.from("payment_transactions").insert({
+          client_id: ms.client_id,
+          amount: paidAmount,
+          transaction_type: "session_payment",
+          status: "completed",
+          description: `Hızlı Hizmet (${ms.service_type})`,
+          metadata: {
+            micro_service_id: ms.id,
+            iyzico_payment_id: result.paymentId,
+            method: "credit_card",
+          },
+        }).catch((e) => console.error("payment_transactions insert", e));
+
+        await admin.from("audit_logs").insert({
+          action: "micro_service_paid",
+          resource_type: "micro_service_request",
+          resource_id: ms.id,
+          metadata: {
+            amount: paidAmount,
+            iyzico_payment_id: result.paymentId,
+            token,
+            service_type: ms.service_type,
+            lawyer_id: ms.lawyer_id,
+          },
+        });
+      } else {
+        await admin.from("audit_logs").insert({
+          action: "payment_failed",
+          resource_type: "micro_service_request",
+          resource_id: ms.id,
+          metadata: {
+            error_message: result.errorMessage,
+            error_code: result.errorCode,
+            token,
+          },
+        });
+      }
+      return new Response("OK", { status: 200 });
+    }
+
     console.error("No matching record for token:", token);
     return new Response("Not found", { status: 404 });
   } catch (err: any) {

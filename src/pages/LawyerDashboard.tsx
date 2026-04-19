@@ -69,6 +69,7 @@ import { useMFAStatus } from "@/hooks/useMFAStatus";
 import LawyerFinancialProfile from "@/components/LawyerFinancialProfile";
 import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
 import LawyerPayoutPanel from "@/components/LawyerPayoutPanel";
+import LawyerUrgentRequestsPanel from "@/components/LawyerUrgentRequestsPanel";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
@@ -369,6 +370,7 @@ const LawyerDashboardInner = () => {
             overview: { title: `Hoş geldin, ${userName}`, description: "Avukat panelinize genel bir bakış" },
             appointments: { title: "Randevular", description: "Danışmanlık randevularınızı takip edin ve yönetin" },
             "appointments-hub": { title: "Görüşmelerim", description: "Aktif ve geçmiş görüşmelerinizi buradan yönetin" },
+            "appointments-hub-urgent": { title: "Acil Talepler", description: "30 dakikalık acil danışmanlık taleplerini buradan kabul edin" },
             "appointments-hub-calendar": { title: "Takvim", description: "Randevu takviminizi görüntüleyin ve düzenleyin" },
             "appointments-hub-gcal": { title: "Google Takvim", description: "Google Takvim entegrasyonunuzu yönetin" },
             "appointments-hub-availability": { title: "Müsaitlik Ayarları", description: "Çalışma saatlerinizi ve müsaitliğinizi düzenleyin" },
