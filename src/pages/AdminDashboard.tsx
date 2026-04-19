@@ -16,7 +16,7 @@ import {
   Users, Briefcase, FileText, Calendar, Activity, Shield, FileCheck,
   Mail, Search, RefreshCw, AlertCircle, Check, GraduationCap,
   UserPlus, Lock, Eye, EyeOff, TrendingUp, ServerCrash, LogOut,
-  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock
+  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock, Wallet
 } from "lucide-react";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +24,7 @@ import { AuditLogViewer } from "@/components/AuditLogViewer";
 import AdminDocumentVerification from "@/components/AdminDocumentVerification";
 import AdminLawyerVerificationPanel from "@/components/AdminLawyerVerificationPanel";
 import AdminDisputeCenter from "@/components/AdminDisputeCenter";
+import AdminPayoutBatchManager from "@/components/AdminPayoutBatchManager";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { MFASetupModal } from "@/components/MFASetupModal";
 import { MFAVerificationGate } from "@/components/MFAVerificationGate";
@@ -850,6 +851,9 @@ const AdminDashboard = () => {
               <TabsTrigger value="disputes" className="rounded-lg text-xs md:text-sm">
                 <AlertCircle className="h-4 w-4 mr-1.5" /> Uyuşmazlıklar
               </TabsTrigger>
+              <TabsTrigger value="payouts" className="rounded-lg text-xs md:text-sm">
+                <Wallet className="h-4 w-4 mr-1.5" /> Hakediş
+              </TabsTrigger>
               <TabsTrigger value="ip-whitelist" className="rounded-lg text-xs md:text-sm">
                 <Lock className="h-4 w-4 mr-1.5" /> IP Güvenliği
               </TabsTrigger>
@@ -1238,6 +1242,11 @@ const AdminDashboard = () => {
           {/* DISPUTES */}
           <TabsContent value="disputes">
             <AdminDisputeCenter />
+          </TabsContent>
+
+          {/* PAYOUTS */}
+          <TabsContent value="payouts">
+            <AdminPayoutBatchManager />
           </TabsContent>
 
           {/* IP WHITELIST */}
