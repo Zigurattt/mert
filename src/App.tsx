@@ -57,6 +57,7 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 import PaymentRequest from "./pages/PaymentRequest";
 import { CookiePanel } from "./components/ui/cookie-banner";
+import ClientLayout from "./components/ClientLayout";
 
 const queryClient = new QueryClient();
 
@@ -107,14 +108,17 @@ const App = () => (
                   <Route path="/basvurularim" element={<MyApplications />} />
                   <Route path="/dava-takip" element={<MyCaseTracker />} />
                   <Route path="/randevularim" element={<MyAppointments />} />
-                  <Route path="/musvekkil-davalarim" element={<ClientCases />} />
-                  <Route path="/musvekkil-dava-talebi" element={<ClientNewCaseListing />} />
-                  <Route path="/musvekkil-randevular" element={<ClientAppointments />} />
-                  <Route path="/musvekkil-mesajlar" element={<ClientMessages />} />
-                  <Route path="/musvekkil-finans" element={<ClientFinance />} />
-                  <Route path="/musvekkil-takvim" element={<ClientCalendarPage />} />
-                  <Route path="/musvekkil-yardim" element={<ClientHelp />} />
-                  <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
+                  {/* Client (Müvekkil) routes share a persistent layout for smooth transitions */}
+                  <Route element={<ClientLayout />}>
+                    <Route path="/musvekkil-davalarim" element={<ClientCases />} />
+                    <Route path="/musvekkil-dava-talebi" element={<ClientNewCaseListing />} />
+                    <Route path="/musvekkil-randevular" element={<ClientAppointments />} />
+                    <Route path="/musvekkil-mesajlar" element={<ClientMessages />} />
+                    <Route path="/musvekkil-finans" element={<ClientFinance />} />
+                    <Route path="/musvekkil-takvim" element={<ClientCalendarPage />} />
+                    <Route path="/musvekkil-yardim" element={<ClientHelp />} />
+                    <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
+                  </Route>
                   <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="/payment/failed" element={<PaymentFailed />} />
                   <Route path="/odeme-talebi/:id" element={<PaymentRequest />} />
