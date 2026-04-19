@@ -356,19 +356,24 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 EK-1: BU İŞLEME ÖZEL ÜCRET DAĞILIMI (HESAPLANMIŞ)
 
-Avukatın Talep Ettiği Hukuki Hizmet Bedeli : ${fmt(price)} ₺
-Müvekkil Platform İşletim Bedeli (%5)      : ${fmt(fees.clientPlatformFee)} ₺
-Banka/POS Bedeli (%2,5)                    : ${fmt(fees.bankFee)} ₺
+— MÜVEKKİL ÖDEMESİ —
+Avukatın Talep Ettiği Hizmet Bedeli         : ${fmt(price)} ₺
+Ön Görüşmede Ödenen Mahsup                  : - ${fmt(fees.consultationCredit)} ₺
+Mahsup Sonrası Kalan Hizmet Bedeli          : ${fmt(fees.remainingServiceFee)} ₺
+Sistem Kullanım Bedeli (Müvekkil, %5)       : ${fmt(fees.clientSystemFee)} ₺
+Banka/POS Bedeli (%2,5)                     : ${fmt(fees.bankFee)} ₺
 ─────────────────────────────────────────────────────
-MÜVEKKİLİN ÖDEYECEĞİ TOPLAM                : ${fmt(fees.grandTotal)} ₺
+MÜVEKKİLİN ÖDEYECEĞİ TOPLAM                 : ${fmt(fees.grandTotal)} ₺
 
-AVUKATIN BRÜT GELİRİ (SABİT, KESİNTİSİZ)   : ${fmt(fees.lawyerNet)} ₺
-
-Önemli: Avukatın talep ettiği hizmet bedeli (${fmt(price)} ₺) sabittir; Platform avukatın bu gelirinden hiçbir kesinti yapmaz. Komisyonlar yalnızca müvekkil tarafından ana bedelin üzerine eklenir.
+— AVUKAT GELİRİ —
+Avukatın Talep Ettiği Hizmet Bedeli         : ${fmt(price)} ₺
+Sistem Kullanım Bedeli (Avukat, %5)         : - ${fmt(fees.lawyerSystemFee)} ₺
+─────────────────────────────────────────────────────
+AVUKATIN NET GELİRİ                          : ${fmt(fees.lawyerNet)} ₺
 
 ÖDEME KOLAYLIĞI: Bu toplam tutarı tek seferde ödemek zorunda değilsiniz. Avukatla anlaşılan ödeme planı çerçevesinde Kredi Kartı (taksitli), EFT/Havale veya kısmi ödeme seçeneklerini birlikte kullanabilirsiniz; süreç müvekkilin nakit akışına uyacak şekilde esnek tasarlanmıştır.
 
-ÖN GÖRÜŞME MAHSUBU (varsa): Daha önce bu avukata ödediğiniz "ön görüşme bedelinin avukat payı" anlaşma sağlanırsa toplam hizmet bedelinden eksiltilir; aynı tutarı iki kez ödemezsiniz. Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
+ÖN GÖRÜŞME MAHSUBU: Daha önce bu avukata ödediğiniz ön görüşme bedeli, avukatın talep ettiği hizmet bedelinden DOĞRUDAN DÜŞÜLDÜ; aynı tutarı iki kez ödemezsiniz. Ön görüşme aşamasındaki Sistem İşletim Bedeli (499 TL) ve Banka payı her hâlükârda Platforma kalır ve iade edilmez.
 
 ────────────────────────────────────────────────────────────────
 
