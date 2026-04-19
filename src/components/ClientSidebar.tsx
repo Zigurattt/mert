@@ -115,8 +115,8 @@ export function ClientSidebar() {
               onToggle={() => toggleGroup("cases")}
               children={[
                 { label: "Davalarım", icon: <Scale className={subIconClass} />, action: () => navigate("/musvekkil-davalarim") },
-                { label: "Dava İlanları", icon: <FileText className={subIconClass} />, action: () => navigate("/musvekkil-davalarim?tab=ilanlarim") },
-                { label: "Başvurularım", icon: <Briefcase className={subIconClass} />, action: () => navigate("/basvurularim") },
+                { label: "Danışmanlık Taleplerim", icon: <FileText className={subIconClass} />, action: () => navigate("/musvekkil-davalarim?tab=ilanlarim") },
+                { label: "Ön Değerlendirmeler", icon: <Briefcase className={subIconClass} />, action: () => navigate("/basvurularim") },
               ]}
             />
 

@@ -196,15 +196,15 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               ]}
             />
 
-            {/* 3. Dava İlanları (ana başlık) */}
+            {/* 3. Danışmanlık Talepleri (ana başlık) */}
             <SidebarGroup
-              label="Dava İlanları"
+              label="Danışmanlık Talepleri"
               icon={<FileText className={iconClass} />}
               isOpen={!!openGroups["listings"]}
               onToggle={() => toggleGroup("listings")}
               children={[
-                { label: "İlanlar", icon: <FileText className={subIconClass} />, action: () => setActiveTab("listings-hub") },
-                { label: "Tekliflerim", icon: <Send className={subIconClass} />, action: () => setActiveTab("listings-hub-offers") },
+                { label: "Talepler", icon: <FileText className={subIconClass} />, action: () => setActiveTab("listings-hub") },
+                { label: "Ön Değerlendirmelerim", icon: <Send className={subIconClass} />, action: () => setActiveTab("listings-hub-offers") },
               ]}
             />
 

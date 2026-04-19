@@ -8,21 +8,21 @@ const CaseListingHero = () => {
   const steps = [
     {
       icon: <Gavel className="w-6 h-6" />,
-      title: "Davanızı Açıklayın",
-      desc: "Hukuki sürecinizi ve beklentilerinizi detaylı şekilde paylaşın",
+      title: "Talebinizi Açıklayın",
+      desc: "Hukuki sorununuzu ve beklentilerinizi detaylı şekilde paylaşın",
       highlight: "Ücretsiz & Kolay",
     },
     {
       icon: <Users className="w-6 h-6" />,
-      title: "Uzman Avukatlar Başvursun",
-      desc: "Baro sicilli, doğrulanmış avukatlar davanıza teklif versin",
-      highlight: "Rekabetçi Teklifler",
+      title: "Avukatlar Dosyanızı İncelesin",
+      desc: "Baro sicilli, doğrulanmış avukatlar dosyanızı değerlendirip ön bilgi sunsun",
+      highlight: "Mesleki Değerlendirme",
     },
     {
       icon: <DollarSign className="w-6 h-6" />,
-      title: "En İyi Teklifi Seçin",
-      desc: "AAÜT uyumlu fiyatlarla en doğru avukatı belirleyin",
-      highlight: "Şeffaf Fiyatlar",
+      title: "Avukatınızı Belirleyin",
+      desc: "Ön görüşme sonrasında AAÜT çerçevesinde vekâlet ücretini taraflar belirler",
+      highlight: "Şeffaf & Bağımsız",
     },
   ];
 
@@ -36,14 +36,14 @@ const CaseListingHero = () => {
   const features = [
     {
       icon: <Scale className="w-6 h-6" />,
-      title: "Serbest Piyasa & AAÜT Uyumlu",
-      desc: "Avukatlarımız, Avukatlık Asgari Ücret Tarifesi'ne (AAÜT) uygun veya üzerinde teklif sunar. Serbest piyasa koşullarında en rekabetçi fiyatı alırken, yasal asgari ücret güvencesinden yararlanırsınız.",
+      title: "Avukat–Müvekkil Arasında Aracı Değiliz",
+      desc: "avukatımdan.com bir hukuki yazılım ve dijital ofis platformudur. İş getirme veya komisyon sistemi uygulamaz; vekâlet ilişkisi ve ücret yalnızca taraflar arasında, AAÜT çerçevesinde kararlaştırılır.",
       gradient: "from-primary/10 to-primary/5",
     },
     {
       icon: <Shield className="w-6 h-6" />,
       title: "Baro Sicilli & Doğrulanmış Avukatlar",
-      desc: "Platformdaki tüm avukatlar baro sicil kontrolünden geçer, kimlik ve mesleki belgeleri doğrulanır. Escrow ödeme sistemi ile hizmet bedeliniz iş tamamlanana kadar koruma altındadır.",
+      desc: "Platformdaki tüm avukatlar baro sicil kontrolünden geçer, kimlik ve mesleki belgeleri doğrulanır. Güvenli Ödeme altyapısı ile hizmet bedeliniz iş tamamlanana kadar koruma altındadır.",
       gradient: "from-accent/20 to-accent/5",
     },
   ];
@@ -87,7 +87,7 @@ const CaseListingHero = () => {
           <motion.div variants={itemVariants}>
             <Badge variant="secondary" className="mb-5 text-xs sm:text-sm border-primary/20 bg-primary/5 px-4 py-1.5">
               <Sparkles className="w-3.5 h-3.5 mr-1.5 inline-block" />
-              Dava İlan Sistemi
+              Hukuki Danışmanlık Talebi
             </Badge>
           </motion.div>
 
@@ -95,17 +95,17 @@ const CaseListingHero = () => {
             variants={itemVariants}
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-5 sm:mb-6 leading-tight text-foreground"
           >
-            Davanızı İlan Açın,{" "}
+            Danışmanlık Talebinizi İletin,{" "}
             <br className="hidden sm:block" />
-            <span className="text-primary">En İyi Teklifi Alın</span>
+            <span className="text-primary">Avukatlar Dosyanızı İncelesin</span>
           </motion.h2>
 
           <motion.p
             variants={itemVariants}
             className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed"
           >
-            Davanızı ilan olarak yayınlayın, baro sicilli tüm avukatlarımız size başvuru yapsın.
-            Serbest piyasa koşullarında AAÜT uyumlu en uygun teklifi değerlendirin.
+            Hukuki dosyanızı dijital olarak açın; baro sicilli avukatlar talebinizi inceleyip
+            mesleki ön değerlendirme sunsun. Vekâlet ilişkisi ve ücret yalnızca taraflar arasında, AAÜT çerçevesinde kararlaştırılır.
           </motion.p>
 
           {/* Trust points row */}
@@ -216,7 +216,7 @@ const CaseListingHero = () => {
             <Link to="/auth">
               <Button size="lg" className="group font-semibold text-sm sm:text-base px-10 py-6 text-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-shadow duration-300">
                 <Sparkles className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform duration-300" />
-                Hemen Dava İlanı Ver
+                Hemen Danışmanlık Talebi Oluştur
                 <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1.5 transition-transform duration-300" />
               </Button>
             </Link>
@@ -228,7 +228,7 @@ const CaseListingHero = () => {
             transition={{ delay: 0.8, duration: 0.5 }}
             className="text-xs sm:text-sm text-muted-foreground mt-4"
           >
-            Kayıt ücretsiz • İlan vermek 2 dakika sürer • Escrow güvencesiyle ödeyin
+            Kayıt ücretsiz • Talep oluşturmak 2 dakika sürer • Güvenli Ödeme altyapısıyla koruma
           </motion.p>
         </motion.div>
       </motion.div>
