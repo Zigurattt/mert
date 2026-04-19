@@ -100,7 +100,7 @@ export default function UrgentConsultationModal({ open, onOpenChange }: Props) {
                   <SelectValue placeholder="Hukuki konunuza uygun alanı seçin" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
-                  {specializations.map((s) => (
+                  {SPECIALIZATIONS.map((s: string) => (
                     <SelectItem key={s} value={s}>{s}</SelectItem>
                   ))}
                 </SelectContent>
