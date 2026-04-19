@@ -52,6 +52,18 @@ const ServiceContractModal = ({
 
   const today = useMemo(() => new Date().toLocaleDateString("tr-TR"), []);
 
+  // Komisyon hesaplaması (5% + 5% model: müvekkil platform fee + lawyer commission)
+  const fees = useMemo(() => {
+    const clientPlatformFee = Math.round(price * 0.05);
+    const lawyerCommission = Math.round(price * 0.05);
+    const bankFee = Math.round(price * 0.025);
+    const grandTotal = price + clientPlatformFee + bankFee;
+    const lawyerNet = price - lawyerCommission;
+    return { clientPlatformFee, lawyerCommission, bankFee, grandTotal, lawyerNet };
+  }, [price]);
+
+  const fmt = (n: number) => n.toLocaleString("tr-TR");
+
   const handleAccept = () => {
     if (accepted) onAccept();
   };
