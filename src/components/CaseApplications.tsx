@@ -11,6 +11,7 @@ import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import ServiceContractModal from "./ServiceContractModal";
 import LawyerProfilePopup, { LawyerProfileData } from "./LawyerProfilePopup";
+import ConsultationDepositCard from "./payment/ConsultationDepositCard";
 import { useTestMode, MOCK_CASE_APPLICATIONS } from "@/contexts/TestModeContext";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -367,6 +368,18 @@ const CaseApplications = () => {
                 </div>
               </button>
             </div>
+
+            {application.consultation_fee_proposed && application.consultation_status !== 'paid' && application.consultation_status !== 'completed' && (
+              <div className="mb-4">
+                <ConsultationDepositCard
+                  applicationId={application.id}
+                  consultationFee={Number(application.consultation_fee_proposed)}
+                  lawyerName={application.lawyers?.name || "Avukat"}
+                  caseTitle={application.case_listings?.title || "Talep"}
+                  onPaid={fetchApplications}
+                />
+              </div>
+            )}
 
             <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-4">
               <div className="flex items-center gap-2 text-sm">
