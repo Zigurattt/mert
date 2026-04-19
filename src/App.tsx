@@ -46,6 +46,7 @@ import MyAppointments from "./pages/MyAppointments";
 import MyApplications from "./pages/MyApplications";
 import MyCaseTracker from "./pages/MyCaseTracker";
 import ClientCases from "./pages/ClientCases";
+import ClientNewCaseListing from "./pages/ClientNewCaseListing";
 import ClientAppointments from "./pages/ClientAppointments";
 import ClientMessages from "./pages/ClientMessages";
 import ClientFinance from "./pages/ClientFinance";
@@ -107,6 +108,7 @@ const App = () => (
                   <Route path="/dava-takip" element={<MyCaseTracker />} />
                   <Route path="/randevularim" element={<MyAppointments />} />
                   <Route path="/musvekkil-davalarim" element={<ClientCases />} />
+                  <Route path="/musvekkil-dava-talebi" element={<ClientNewCaseListing />} />
                   <Route path="/musvekkil-randevular" element={<ClientAppointments />} />
                   <Route path="/musvekkil-mesajlar" element={<ClientMessages />} />
                   <Route path="/musvekkil-finans" element={<ClientFinance />} />
