@@ -23,6 +23,7 @@ import {
   Gavel,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import ServiceContractInteractiveScenarios from "./ServiceContractInteractiveScenarios";
 
 interface ServiceContractModalProps {
   isOpen: boolean;
