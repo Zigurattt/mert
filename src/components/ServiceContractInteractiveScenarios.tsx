@@ -32,7 +32,6 @@ interface Scenario {
   bgGradient: string;
   borderColor: string;
   iconBg: string;
-  emoji: string;
   outcome: string;
   details: { icon: typeof Shield; title: string; desc: string }[];
   protection: string;
