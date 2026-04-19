@@ -262,7 +262,7 @@ MADDE 6/A - ÖN GÖRÜŞME BEDELİ VE MAHSUP MADDESİ
 
 6/A.5. İtiraz Hakkı: Müvekkil; ön görüşmenin (i) avukatın katılmaması, (ii) avukatın görüşmeyi 10 dakikadan az sürede tek taraflı sonlandırması, (iii) avukatın talep edilen uzmanlık alanı dışında bilgi vermesi gibi haklı sebeplerle yapılmadığını ileri sürerse, 48 saatlik pencere içinde Platform Uyuşmazlık Merkezine başvurabilir. Başvuru sonucu Platform tarafından 5 iş günü içinde karara bağlanır; haklı bulunması halinde avukat payı müvekkile iade edilir, Sistem İşletim Bedeli ve Banka payı yine iade edilmez.
 
-6/A.6. Mahsup Tek Yönlüdür: Mahsup yalnızca aynı `case_application` (ilan başvurusu) kapsamında ve müvekkilin söz konusu avukatla anlaşması halinde uygulanır. Müvekkil ön görüşmeyi yapan avukatla anlaşmayıp başka bir avukatı seçerse, ön görüşme bedeli mahsup edilmez; 6/A.4 hükmü uygulanır.
+6/A.6. Mahsup Tek Yönlüdür: Mahsup yalnızca aynı ilan başvurusu (case application) kapsamında ve müvekkilin söz konusu avukatla anlaşması halinde uygulanır. Müvekkil ön görüşmeyi yapan avukatla anlaşmayıp başka bir avukatı seçerse, ön görüşme bedeli mahsup edilmez; 6/A.4 hükmü uygulanır.
 
 6/A.7. İade Edilmezlik: Müvekkil; Madde 6/A.3, 6/A.4 ve 6/A.5'te belirtilen durumlar haricinde ön görüşme bedelinin geri ödenmesini Platformdan veya avukattan talep edemez. Sistem İşletim Bedeli ve Banka/POS payı her hâlükârda iade kapsamı dışındadır; bu durum 6502 sayılı Tüketicinin Korunması Hakkında Kanun'un cayma hakkı istisnaları (m. 15/1-ğ — derhal ifa edilmeye başlanan hizmetler) kapsamında değerlendirilir.
 
