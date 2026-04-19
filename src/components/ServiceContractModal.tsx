@@ -91,278 +91,164 @@ const ServiceContractModal = ({
     if (accepted) onAccept();
   };
 
-  const contractText = `AVUKATIMDAN PLATFORM HİZMET SÖZLEŞMESİ
+  const contractText = `HİZMET SÖZLEŞMESİ
 
-Sözleşme Tarihi: ${today}
+MADDE 1 - SÖZLEŞMENİN TARAFLARI
 
-TARAFLAR:
-1. HİZMET ALAN (MÜVEKKİL): ${clientName || "[Müvekkil Adı]"}
-2. HİZMET VEREN (AVUKAT): ${lawyerName || "[Avukat Adı]"}
-3. PLATFORM (TEKNOLOJİ VE ALTYAPI SAĞLAYICI): Avukatımdan ("Platform")
+(1) İşbu Sözleşme; bir tarafta hukuki hizmet alan ${clientName || "...................."} (bundan sonra "Müvekkil" olarak anılacaktır), hizmeti sunacak avukat ${lawyerName || "...................."} (bundan sonra "Avukat" olarak anılacaktır) ile diğer tarafta yalnızca teknoloji ve altyapı hizmet sağlayıcısı sıfatıyla Avukatımdan dijital platformu (bundan sonra "Platform" olarak anılacaktır) arasında aşağıdaki hususlarda mutabakata varılarak, dijital ortamda tanzim ve elektronik onay yoluyla imza edilmiştir.
 
-HİZMET DETAYLARI:
-- Hizmet Türü: ${serviceName}
-- Hizmet Bedeli: ${price.toLocaleString("tr-TR")} ₺
-- Depozito Tutarı: 1.000 ₺
+MADDE 2 – TARAFLARA İLİŞKİN BİLGİLER
 
-────────────────────────────────────────────────────────────────
+(1) Taraf Bilgileri
 
-MADDE 1 - SÖZLEŞMENİN KONUSU VE NİTELİĞİ
+Müvekkil
+Adı Soyadı / Unvanı : ${clientName || "...................."}
+Tebligat Adresi     : Platform üyelik kayıtlarındaki adres
+E-posta             : Platform üyelik kayıtlarındaki e-posta
+Telefon             : Platform üyelik kayıtlarındaki telefon
 
-1.1. İşbu sözleşme, Avukatımdan platformu üzerinden müvekkil ile avukat arasında kurulacak hukuki hizmet ilişkisinin tüm aşamalarını, ödeme koşullarını, tarafların hak ve yükümlülüklerini, iptal/cayma şartlarını ve uyuşmazlık çözüm yollarını düzenler.
+Avukat
+Unvan Adı Soyadı    : Av. ${lawyerName || "...................."}
+Baro / Sicil No     : Avukat profil sayfasındaki bilgiler
+Tebligat Adresi     : Avukat profil sayfasındaki büro adresi
+E-posta             : Platform üyelik kayıtlarındaki e-posta
 
-1.2. Platform; Türk Borçlar Kanunu, 6502 sayılı Tüketicinin Korunması Hakkında Kanun, 6098 sayılı Borçlar Kanunu, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun ve 6698 sayılı KVKK kapsamında yalnızca teknoloji ve altyapı hizmet sağlayıcısı (yer sağlayıcı) konumundadır. Hukuki hizmetin tarafı değildir; vekâlet ilişkisi yalnızca müvekkil ile avukat arasında doğar. TBB Reklam Yasağı Yönetmeliği uyarınca Platform; avukatlık hizmeti sunmaz, yönlendirmez veya pazarlamaz.
+Platform (Teknoloji ve Altyapı Sağlayıcısı)
+Ticari Unvan        : Avukatımdan
+Niteliği            : 6563 sayılı Kanun kapsamında yer sağlayıcı / SaaS hizmet sağlayıcı
+Tebligat Adresi     : Platform Künye sayfasında yayımlanan adres
+E-posta             : info@avukatimdan.com
 
-1.3. Bu sözleşme; Kullanım Sözleşmesi, Gizlilik Politikası, Çerez Politikası ve Mesafeli Satış Sözleşmesi ile birlikte bütünlük arz eder. Çelişki halinde tarafların aleyhine yorum yapılamaz; ancak Platformun teknoloji ve altyapı sağlayıcı sıfatından kaynaklanan sorumluluk sınırlamaları her halükârda geçerlidir.
+(2) Her üç taraf, (1). fıkrada belirtilen adresleri tebligat adresi olarak kabul etmişlerdir. Adres değişikliği usulüne uygun şekilde Platform üzerinden veya yazılı olarak diğer tarafa tebliğ edilmedikçe, en son bildirilen adrese yapılacak tebliğ ilgili tarafa yapılmış sayılır.
 
-────────────────────────────────────────────────────────────────
+(3) Taraflar; yazılı tebligat süresi içinde olmak kaydıyla Platform içi mesajlaşma, e-posta veya noter aracılığıyla bildirim yapabilirler. 5070 sayılı Elektronik İmza Kanunu uyarınca elektronik onay ıslak imza yerine geçer.
 
-MADDE 2 - HİZMET İŞ AKIŞI VE AŞAMALARI
+MADDE 3 – İŞİN TANIMI
 
-2.1. AŞAMA 1 — DEPOZİTO ÖDEMESİ
-- Müvekkil, hizmet talebinde bulunurken 1.000 ₺ depozito öder.
-- Depozito, avukat yanıtı beklenirken Platformun emanet (escrow) hesabında tutulur.
-- Avukatın yanıt süresi: 48 saat.
+(1) Sözleşme konusu iş; Müvekkil tarafından talep edilen ve Avukat tarafından Platform üzerinden kabul edilen "${serviceName}" kapsamında; ön analiz / hukuki danışmanlık / dilekçe hazırlama / dava takibi / uzlaşma / belge inceleme hizmetlerinden Avukatın ilan / başvuru kapsamında belirlediklerini sunmasıdır.
 
-2.2. AŞAMA 2 — AVUKAT YANITI
-a) Kabul: Dava hizmetinde süreç kalan ödeme aşamasına geçer; danışmanlıkta hizmet doğrudan aktifleşir.
-b) Ret: Depozito tam olarak müvekkile iade edilir; avukatın aylık ret hakkından (azami 3/ay) bir hak düşülür; müvekkil başka bir avukata başvurabilir.
+(2) Vekâlet ilişkisi yalnızca Müvekkil ile Avukat arasında doğar. Platform; Avukatlık Kanunu ve TBB Reklam Yasağı Yönetmeliği uyarınca hukuki hizmetin tarafı değildir, hukuki tavsiye sunmaz, Avukat yönlendirmesi yapmaz; yalnızca tarafları buluşturan dijital altyapıyı, ödeme/emanet (escrow) işleyişini ve belge arşivini sağlar.
 
-2.3. AŞAMA 3 — KALAN ÖDEME (Yalnızca Dava Hizmeti)
-- Avukatın kabulünden sonra müvekkil kalan tutarı öder.
-- Ödeme süresi: 72 saat.
-- Süre dolduğunda işlem otomatik iptal edilir; depozitodan %50 ceza kesilir.
+MADDE 4 - SÖZLEŞMENİN BEDELİ
 
-2.4. AŞAMA 4 — BELGE YÜKLEME (Yalnızca Dava Hizmeti)
-- Avukat 5 gün (120 saat) içinde aşağıdaki zorunlu belgeleri yükler:
-  • Vekâlet Kaydı (UYAP QR kodlu)
-  • Tensip Tutanağı veya Dava Açma Belgesi
-  • Taraf Bilgileri Sorgusu
-- Süre dolduğunda işlem otomatik iptal edilir ve müvekkile tam iade yapılır.
+(1) Sözleşme konusu işin Avukat tarafından talep edilen brüt hizmet bedeli ${fmt(price)} ₺'dir. Bu bedel, Avukatın geliri olarak sabit kabul edilmiştir; aşağıdaki kalemler Avukatın gelirinin İÇİNDEN değil, ek olarak veya ayrıca hesaplanır.
 
-2.5. AŞAMA 5 — ADMİN ONAYI
-- Platform yönetimi belgeleri 72 saat içinde inceler.
-- Onay halinde ödeme avukata aktarılır ve hizmet tamamlanır.
-- Red halinde avukata 48 saat düzeltme süresi verilir.
+(2) Ücret Modeli (AAÜT Baremi):
+${fees.isBelowThreshold
+  ? `   Talep edilen bedel ${fmt(price)} ₺, AAÜT 45.000 ₺ baremi ALTINDA olduğundan SABİT 500 ₺ "Sistem Kullanım Bedeli" uygulanır. Yüzdelik komisyon kesilmez.`
+  : `   Talep edilen bedel ${fmt(price)} ₺, AAÜT 45.000 ₺ baremi ÜSTÜNDE olduğundan %5 oranında "Sistem Kullanım Bedeli" uygulanır.`}
 
-2.6. AŞAMA 6 — BELGE DÜZELTME (Gerekirse)
-- Avukat 48 saat içinde belgeleri düzeltir.
-- Azami 3 düzeltme hakkı vardır.
-- Üçüncü retten sonra müvekkile tam iade yapılır; avukata yazılı uyarı verilir.
+(3) Ön Görüşme Bedeli: Avukatın bu işlem için belirlediği ön görüşme bedeli ${fmt(consultationFeeProposed)} ₺'dir. Tahsil edildiği anda doğrudan Avukata aktarılmaz; Platformun emanet (escrow) hesabında bekletilir.
 
-────────────────────────────────────────────────────────────────
+(4) Bedelin Akıbeti — Üç Senaryo:
+   a) ANLAŞMA SAĞLANIRSA: Ön görüşme bedeli, Avukatın talep ettiği toplam hizmet bedelinden DOĞRUDAN MAHSUP EDİLİR; Müvekkil aynı tutarı iki kez ödemez. Avukatın geliri sabit olduğundan bu mahsup Avukatın gelirinden düşmez.
+   b) AVUKAT ANLAŞMAYI REDDEDERSE: Ön görüşme payının tamamı Müvekkile İADE edilir. Sistem Kullanım Bedeli ve banka payları Platformun fiilen sunduğu hizmetin karşılığı olduğundan iade edilmez.
+   c) MÜVEKKİL ANLAŞMAYI REDDEDERSE: Ön görüşme payı, Avukatın bir saatlik mesleki emeği ve hukuki ön analizi karşılığı "hukuki danışmanlık ücreti" sıfatıyla Avukata ödenir (TKHK m. 15/1-ğ).
 
-MADDE 3 - TALEP DURUMUNA GÖRE MÜVEKKİLİN HAKLARI
+(5) Sözleşme bedeli ve tüm ek kalemler; Iyzico Ödeme Sistemi üzerinden Kredi Kartı (taksitli), EFT/Havale veya kısmi/taksitli ödeme yöntemleriyle, Müvekkilin nakit akışına uygun şekilde ödenebilir. İşbu sözleşmeden doğacak Damga Vergisi ve diğer mali yükümlülükler ilgili tarafa aittir.
 
-Aşağıdaki tablo, talebinizin bulunduğu duruma göre sahip olduğunuz tüm haklar ve yapabileceğiniz işlemleri ayrıntılı olarak açıklar. Hiçbir aşamada haklarınızdan habersiz bırakılmazsınız.
+MADDE 5 - GEÇERLİLİK, YER, SÜRE VE FESİH
 
-3.1. DURUM A — DEPOZİTO ÖDENDİ, AVUKAT HENÜZ YANIT VERMEDİ
-Haklarınız:
-- Talebinizi koşulsuz iptal edebilir, depozitonuzun %100'ünü geri alabilirsiniz.
-- Avukatla mesajlaşma talep edebilirsiniz (avukat kabul ederse).
-- 48 saat sonunda avukat yanıt vermezse otomatik iade hakkınız doğar.
-İlerleyebileceğiniz Yollar:
-- Beklemeyi sürdürmek
-- Talebi iptal edip başka bir avukata başvurmak
-- Acil danışmanlık moduna geçerek nöbetçi avukata yönlenmek
+(1) Hizmetin İfa Yeri: Çevrim içi (Platformun video konferans altyapısı, dahili mesajlaşma ve dosya yönetim sistemi) veya Avukatın bildirdiği fiziki büro adresi.
 
-3.2. DURUM B — AVUKAT KABUL ETTİ, KALAN ÖDEME YAPILMADI
-Haklarınız:
-- Hizmeti iptal edebilirsiniz; bu durumda depozitonun %50'si (500 ₺) iade edilir, %50'si avukatın hazırlık zamanı için ceza olarak kesilir.
-- Hizmet sözleşmesinin tüm detaylarını talep etme hakkınız vardır.
-- Avukatla güvenli mesajlaşma kanalı açılır.
-İlerleyebileceğiniz Yollar:
-- Kalan ödemeyi yaparak Aşama 4'e geçmek
-- 72 saat içinde ödeme yapmazsanız sistem otomatik iptal eder
-- Açıklayarak iptal etmek (cezai kesinti uygulanır)
+(2) Hizmet Süresi: Avukatın iş tanımında belirttiği veya tarafların ödeme planı kapsamında mutabık kaldığı takvim süresi olup, sürelerin işleyişinde aşağıdaki Platform süre tablosu esas alınır:
+   - Avukatın ilk yanıt süresi: 48 saat
+   - Müvekkilin kalan ödeme süresi (dava): 72 saat
+   - Avukatın belge yükleme süresi: 5 gün (120 saat)
+   - Platform belge onayı süresi: 72 saat
+   - Belge düzeltme süresi: 48 saat
+   - Müvekkilin itiraz penceresi: 48 saat
 
-3.3. DURUM C — KALAN ÖDEME YAPILDI, AVUKAT BELGE YÜKLEMEDİ
-Haklarınız:
-- 5 gün dolmadan iptal halinde toplam ödemenin %70'i iade edilir, %30'u avukatın hazırlık masrafları için kesilir.
-- Avukat 5 gün içinde belge yüklemezse toplam ödemenin %100'ü iade edilir.
-- Avukatın belge yükleme ilerleyişini panelden gerçek zamanlı takip edebilirsiniz.
-İlerleyebileceğiniz Yollar:
-- Belgelerin yüklenmesini beklemek
-- Süre dolarsa otomatik tam iade almak
-- Açıklayarak iptal etmek (kısmi iade uygulanır)
+(3) Sözleşmenin uzatılması, tarafların Platform üzerinden karşılıklı yazılı (elektronik) onayı ile mümkündür.
 
-3.4. DURUM D — BELGELER YÜKLENDİ, ADMİN ONAYI BEKLENİYOR
-Haklarınız:
-- Belgeleri inceleme ve itiraz etme hakkınız vardır.
-- Sahte/eksik belge tespitinde Platforma şikayet sunabilirsiniz.
-- Admin reddi halinde tam iade alabilirsiniz.
-- Bu aşamada müvekkil iptal hakkı sona erer; çünkü hizmet fiilen başlamıştır.
-İlerleyebileceğiniz Yollar:
-- Onayı bekleyip hizmeti devam ettirmek
-- Belgelere itiraz dilekçesi sunmak (Platform 5 iş günü içinde inceler)
-- Onay sonrası avukatla aktif çalışmaya başlamak
+(4) Sözleşme ücreti veya kalan taksitler öngörülen sürede ödenmediği takdirde Platform, ilgili işlemi otomatik olarak askıya alır veya iptal eder; depozito üzerinden Madde 9'da belirlenen ceza/iade oranları uygulanır.
 
-3.5. DURUM E — HİZMET TAMAMLANDI, EMANET SERBEST BIRAKILMA AŞAMASINDA
-Haklarınız:
-- 48 saatlik itiraz penceresi vardır; itiraz etmezseniz ödeme avukata aktarılır.
-- Hizmetten memnun değilseniz dispute (uyuşmazlık) talebi açabilirsiniz.
-- Yorum bırakma ve değerlendirme hakkınız vardır (TBB reklam yasağına uygun).
-İlerleyebileceğiniz Yollar:
-- Onaylayıp süreci kapatmak
-- Uyuşmazlık talebi açmak (Platform arabuluculuğa başlar)
-- Yorum yazarak deneyimi paylaşmak
+MADDE 6 - DEĞİŞİKLİK
 
-3.6. DURUM F — UYUŞMAZLIK / İPTAL TALEBİ AÇIK
-Haklarınız:
-- Platformun arabuluculuğundan ücretsiz yararlanma hakkınız vardır.
-- 5 iş günü içinde Platform kararı bildirilir.
-- Karara 3 iş günü içinde itiraz edebilirsiniz.
-- İtiraz reddedilirse Tüketici Hakem Heyetine başvurma hakkınız saklıdır.
-İlerleyebileceğiniz Yollar:
-- Platform arabuluculuğunu kabul etmek
-- Tüketici Hakem Heyetine başvurmak
-- İstanbul Mahkemelerinde dava açmak
+(1) Bu sözleşme hükümlerinde taraflar, Platform üzerinden karşılıklı olarak elektronik onay vermek suretiyle değişiklikler (örn. ödeme planı revizyonu, ek hizmet kapsamı, süre uzatımı) yapabilirler.
 
-────────────────────────────────────────────────────────────────
+(2) Değişikliği gösterir kayıt, Platformun audit_logs sistemine zaman damgası ile kaydedildiği anda yürürlüğe girer; ayrıca ek bir sözleşme metnine ihtiyaç duyulmaksızın işbu sözleşmenin ayrılmaz parçası sayılır (HMK m. 193).
 
-MADDE 4 - TALEP DURUMUNA GÖRE AVUKATIN HAKLARI
+MADDE 7 - SORUMLULUKLAR
 
-4.1. DURUM A — TALEBİ İNCELEME (48 saat)
-- Talebi kabul veya reddetme hakkı (ret aylık 3 hak ile sınırlı).
-- Müvekkilden ek bilgi talep etme hakkı.
-- Yanıt vermezse otomatik ret işlenir; ret hakkından düşülür.
+(1) Bu sözleşmede tarafların yükümlülükleri:
 
-4.2. DURUM B — KABUL SONRASI KALAN ÖDEME BEKLENİYOR
-- Müvekkilin ödeme yapmaması halinde tazminat hakkı (depozitonun %50'si).
-- Ödeme yapılana kadar belge çalışmasına başlamama hakkı.
-- 72 saat sonunda otomatik iptalde performans puanı etkilenmez.
+   a) Platform, sunulan hukuki hizmetin içeriği, kalitesi veya sonucu açısından herhangi bir sorumluluk üstlenmemekte ve hiçbir taahhütte bulunmuş sayılmamaktadır. Platform; yer sağlayıcı, ödeme işlemcisi ve emanet koruyucusu sıfatıyla yalnızca teknolojik altyapı sağlar.
 
-4.3. DURUM C — KALAN ÖDEME ALINDI, BELGE YÜKLEME (5 gün)
-- Belgeleri sırasıyla yükleme hakkı.
-- Belge yükleme süresinin uzatılmasını talep etme (Platform onayına tabi).
-- Süre dolarsa müvekkile tam iade yapılır; avukata ciddi uyarı verilir.
+   b) Müvekkil ve Avukat aralarında bu sözleşmeden doğacak ihtilaflarda Platformun taraf olmadığını kabul etmişlerdir. Taraflar işbu Sözleşmeden ve olası sonuçlarından dolayı Platformdan herhangi bir tazminat veya ifa talebinde bulunamaz. Üçüncü şahısların Platformdan talep edeceği her türlü zarar ve ziyanı, ihlali yapan taraf tazmin etmekle yükümlüdür.
 
-4.4. DURUM D — BELGELER YÜKLENDİ, ADMİN ONAYI
-- Düzeltme talebine 48 saat içinde 3 kez yanıt verme hakkı.
-- Onay sonrası ödeme talebi hakkı (haftalık Cuma 14:00 EFT).
-- Üçüncü retten sonra ödeme alamaz; performans puanı düşer.
+   c) Avukatın birincil ve doğrudan sorumluluğu Müvekkile karşıdır. İşbu sözleşme kapsamında yüklenilen hukuki hizmetin TBB Meslek Kuralları, Avukatlık Kanunu ve ilgili mevzuata uygun olarak ifa edilmesi tamamen Avukata aittir.
 
-4.5. DURUM E — HİZMET TAMAMLANDI
-- 48 saat itiraz penceresi sonunda otomatik ödeme alma hakkı.
-- Müşteri yorumuna yanıt verme hakkı.
-- Uyuşmazlık halinde Platform arabuluculuğunda savunma sunma hakkı.
+   d) Avukat, taahhüt ettiği görev ve sorumluluklarını Platform süre tablosuna uygun olarak eksiksiz yerine getirir; UYAP QR kodlu vekâletname, tensip tutanağı ve taraf bilgileri sorgusu gibi zorunlu belgeleri Platforma yükler.
 
-────────────────────────────────────────────────────────────────
+   e) İşbu sözleşme; her iki tarafın elektronik onayı ve Platformun kayıt sistemine işlenmesi ile yürürlüğe girer.
 
-MADDE 5 - İPTAL VE İADE TABLOSU (ÖZET)
+   f) Müvekkil; hizmetin gereği gibi ifa edilebilmesi için talep edilen bilgi ve belgeleri 15 gün içinde Avukata sağlamakla yükümlüdür. Zamanında temin edilmeyen bilgi ve belgelerden doğacak gecikme ve zararlardan Müvekkil sorumludur.
 
-| Aşama                         | Müvekkil İptali       | Avukat İptali        |
-| Depozito sonrası (Aşama 1)    | %100 iade             | %100 iade            |
-| Avukat kabulü sonrası (A.2-3) | %50 iade (%50 ceza)   | %100 iade            |
-| Kalan ödeme sonrası (Aşama 4) | %70 iade (%30 ceza)   | %100 iade            |
-| Belge yüklendikten sonra      | İade yok              | %100 iade            |
+   g) Avukatın hizmet ifası için zorunlu yol gideri, harç, vergi ve resmî masraflar Müvekkile aittir; bu kalemler hizmet bedelinin DIŞINDA kalır.
 
-Avukat tarafından iptaller: müvekkile her halükârda tam iade; avukata uyarı, performans düşüşü veya geçici askıya alma uygulanır.
+   h) Müvekkil, Platform üzerinden oluşturulan ödeme planına uygun şekilde, kredi kartı taksiti / EFT / kısmi ödeme yöntemleri arasından seçeceği yolla zamanında ve eksiksiz ödeme yapacaktır.
+
+   i) Taraflar, işbu sözleşme kapsamında hazırlanan dilekçe, mütalaa ve diğer belgeler üzerinde sözleşmeden kaynaklanan haklar dışında üçüncü şahıslara karşı hak talep edemez.
+
+   j) Taraflar, işbu sözleşmeden kaynaklanan hak ve yükümlülüklerini diğer tarafın yazılı muvafakati ve Platformun onayı olmaksızın üçüncü şahıslara devir/temlik edemez.
+
+   k) Hizmet konusu dışında Müvekkil için yapılacak ek işler (örn. ek dilekçe, yeni dava, ek danışmanlık) Platform üzerinden ayrıca ücretlendirilir ve ayrı bir hizmet sözleşmesine konu olur.
+
+MADDE 8 - GİZLİLİK
+
+(1) Taraflar; bu hizmet kapsamında paylaşılan, açıkça "gizli" olarak tanımlanmış veya niteliği gereği gizli sayılan dosya bilgilerini, dilekçeleri, kişisel verileri ve mali bilgileri; gizlilik ve karşılıklı güven ilkelerine sadık kalarak muhafaza edecek, taraflar arasında karşılıklı yazılı bir anlaşmaya varılmadıkça bu bilgileri üçüncü kişilere iletmeyecek, yayınlamayacaktır.
+
+(2) Bu düzenlemede belirtilen durumlar dışında taraflar; sözleşmenin varlığı, şartları ve aralarında paylaşılan bilgilerin güvenliğini sağlamakla yükümlü olduklarını kabul ederler. Tüm hassas belgeler Platform tarafından AES-256 ile şifrelenerek saklanır; erişim audit_logs sistemine kaydedilir.
+
+(3) Hukuksal ve bürokratik süreçler ile diğer yasal düzenlemelerin (KVKK m. 28, CMK, mahkeme talepleri) ifşayı zorunlu kıldığı durumlar hariç; tarafların sağladığı tüm bildirimler, bilgiler, belgeler ve üçüncü şahıslarla ilgili her türlü husus, önceden alınmış yazılı izne tabi olacaktır. Veri işleme faaliyetleri Platformun Gizlilik Politikası ve KVKK Aydınlatma Metni çerçevesinde yürütülür.
+
+MADDE 9 – SÖZLEŞMENİN FESHİ
+
+(1) Taraflardan biri, bu Sözleşme kapsamındaki yükümlülüklerinden herhangi birini yerine getirmezse; diğer taraf durumu Platform üzerinden veya yazılı olarak bildirecek ve 15 gün içinde gerekli düzeltmenin yapılmasını talep edecektir. Bu süre zarfında düzeltme yapılmazsa ilgili taraf, Sözleşmeyi haklı nedenle feshetme hakkını kullanabilir. Fesih bildirimi Platform üzerinden ve ayrıca taahhütlü mektup veya noter aracılığıyla karşı tarafa tebliğ edilir.
+
+(2) İptal/Fesih halinde aşağıdaki iade tablosu uygulanır:
+   - Depozito sonrası, Avukat henüz yanıt vermedi : Müvekkile %100 iade
+   - Avukat kabul etti, kalan ödeme yapılmadı     : Müvekkile %50 iade (%50 ceza)
+   - Kalan ödeme yapıldı, belge yüklenmedi        : Müvekkile %70 iade (%30 ceza)
+   - Belge yüklendi, admin onayında               : Müvekkile iade hakkı yok (hizmet fiilen başlamıştır)
+   Avukatın haklı sebep olmaksızın iptali halinde her aşamada Müvekkile %100 iade yapılır; Avukata Platform tarafından ihtar / performans puanı düşüşü / geçici askıya alma yaptırımı uygulanır.
+
+(3) Sözleşmeyi haklı nedenle fesheden taraf, fesih işlemi nedeniyle bakiye hak ve alacaklarını talep etme hakkını saklı tutar. Emanet hesabında bekletilen tutarlar, fesih sebebine göre Platform tarafından haklı tarafa aktarılır.
+
+MADDE 10 - ANLAŞMAZLIKLARIN ÇÖZÜMÜ
+
+(1) Taraflar arasında meydana gelebilecek herhangi bir anlaşmazlık durumunda öncelikle Platform Uyuşmazlık Merkezi'ne (5 iş günü içinde inceleme, ücretsiz arabuluculuk) başvurulur.
+
+(2) Platform kararının tatmin edici bulunmaması halinde 6502 sayılı Tüketicinin Korunması Hakkında Kanun kapsamındaki uyuşmazlıklarda yetkili Tüketici Hakem Heyeti veya Tüketici Mahkemesi'ne başvurulabilir.
+
+(3) Diğer tüm anlaşmazlıklarda yetkili merci, İstanbul (Anadolu) Mahkemeleri, İstanbul Anadolu Arabuluculuk Bürosu ve İcra Daireleri olacaktır. Türk Hukuku uygulanır.
+
+MADDE 11 – MÜCBİR SEBEPLER
+
+(1) İşbu sözleşme kapsamında mücbir sebep; tarafların iradesi dışında gelişen veya meydana gelen, önceden öngörülemeyen ve engellenmesi mümkün olmayan, kaçınılmaz nitelikteki dışsal olayları (doğal afet, salgın hastalık, savaş, siber saldırı, ülke çapında elektrik / internet kesintisi, üçüncü taraf altyapı sağlayıcılarının (Iyzico, Supabase, UYAP vb.) hizmet kesintileri) ifade eder. Bu tür olaylar, tarafların yükümlülüklerini yerine getirmesini tamamen veya kısmen engelleyebilir.
+
+(2) Kanunda belirtilen mücbir sebep halleri nedeniyle sözleşme ve/veya sözleşmeden doğan yükümlülüklerin belirlenen süre içinde yerine getirilememesi durumunda taraflar, sözleşmeyi ve süreleri gerektiği şekilde uzatmayı peşinen kabul ederler. İşin gereği süre uzatımının fayda sağlamayacağını gösteriyorsa, sözleşme karşılıklı olarak feshedilmiş sayılır ve emanet hesabındaki tutar ilgili tarafa iade edilir.
+
+(3) Sözleşmenin feshi durumunda, mücbir sebebin ortaya çıkmasına kadar geçen sürede oluşan yükümlülükler geçerliliğini sürdürür. Taraflar mücbir sebebi gerekçe göstererek önceki yükümlülüklerinden kaçınamazlar.
+
+MADDE 12 - YASAL İKAMETGÂHLAR
+
+(1) Bu sözleşme kapsamında yapılacak ihbar ve tebligatlar; Madde 2'de belirtilen adreslere Platform içi mesajlaşma, e-posta, imza karşılığı elden teslim, iadeli taahhütlü posta veya noter aracılığıyla gerçekleştirilecektir. Taraflar, sözleşme süresi boyunca adres değişikliği yapmaları halinde diğer tarafı Platform üzerinden veya yazılı olarak bilgilendirecektir. Aksi takdirde sözleşmede belirtilen adreslere yapılan tebligat geçerli sayılacaktır.
+
+MADDE 13 - SÖZLEŞME KAYNAKLI VERGİ ÖDEMELERİ
+
+(1) Bu sözleşmeden doğacak Damga Vergisi, KDV ve diğer harçlar; ilgili vergiyi doğuran tarafın yasal yükümlülüğü olup Platform bu kalemlerden sorumlu değildir. Platform; sunduğu Sistem Kullanım Bedeli ve emanet/işlem hizmeti karşılığında düzenleyeceği faturalarda yasal KDV oranını uygular.
+
+MADDE 14 - YÜRÜRLÜK
+
+(1) Ondört maddeden ve EK-1 (Bu İşleme Özel Hesaplanmış Ücret Dağılımı) ekinden oluşan işbu sözleşme; taraflarca ${today} tarihinde elektronik ortamda tanzim ve Platformun audit_logs sistemine işlenmek suretiyle imza edilmiş olup, sözleşmenin bir nüshası Müvekkilin, bir nüshası Avukatın Platform paneline kalıcı olarak arşivlenir.
+
+(2) İşbu sözleşme her iki tarafın elektronik onayı ile yürürlüğe girer (5070 sayılı Elektronik İmza Kanunu m. 5).
 
 ────────────────────────────────────────────────────────────────
 
-MADDE 6 - PLATFORMUN SORUMLULUĞU VE SORUMLULUK SINIRLARI (Platform Güvencesi)
-
-6.1. Platform; 6563 sayılı E-Ticaret Kanunu ve 5651 sayılı Kanun kapsamında yer sağlayıcı ve teknoloji/altyapı hizmet sağlayıcısıdır. Vekâlet ilişkisinin tarafı değildir; hukuki hizmet sunmaz, avukatlık faaliyeti yürütmez.
-
-6.2. Platform aşağıdaki konulardan SORUMLU DEĞİLDİR:
-- Avukatın hukuki tavsiyelerinin doğruluğu, isabeti ve sonuçları.
-- Mahkemelerin verdiği kararlar veya dava sonuçları.
-- Avukat-müvekkil arasındaki kişisel anlaşmazlıklar.
-- Avukatın Baro nezdindeki disiplin durumu (yalnızca kayıt doğrulaması yapılır).
-- Tarafların birbirine verdiği yanlış/eksik bilgilerden doğan zararlar.
-- Üçüncü taraf entegrasyonlarının (UYAP, Iyzico, Resend vb.) kesintilerinden doğan dolaylı zararlar.
-- Mücbir sebep (force majeure), siber saldırı, doğal afet, salgın hastalık vb. olağanüstü durumlardan doğan gecikmeler.
-
-6.3. Platformun sorumluluğu her halükârda; ilgili işlem için tahsil edilen platform işletim ve teknoloji hizmet bedeli ile sınırlıdır. Dolaylı zarar, kâr kaybı, itibar kaybı, manevi tazminat gibi taleplerden Platform sorumlu tutulamaz.
-
-6.4. Platform; kullanıcı tarafından sağlanan bilgilerin doğruluğunu garanti etmez. Sahte bilgi, sahte belge veya kötüye kullanım durumunda Platform; hesabı askıya alma, kapatma ve adli mercilere bildirme hakkını saklı tutar.
-
-6.5. Müvekkil ve avukat; Platforma karşı doğrudan veya dolaylı bir tazminat, iade veya zarar talebi öne süremez. Tüm talepler ilgili tarafa yöneltilir; Platform yalnızca arabulucu sıfatıyla destek sağlar.
-
-6.6. Platform; teknik altyapının %99,5 erişilebilirlik (uptime) hedefini taahhüt eder; ancak hedefin altında kalınması tek başına tazminat sebebi sayılmaz.
-
-────────────────────────────────────────────────────────────────
-
-MADDE 6/A - ÖN GÖRÜŞME BEDELİ VE MAHSUP MADDESİ
-
-6/A.1. Tanım: Avukatın ilan başvurusunda talep ettiği "Ön Analiz ve Görüşme Bedeli", müvekkilin avukatla yüz yüze veya çevrim içi ön görüşmeye başlamadan önce Platform üzerinden tahsil edilen ve emanet (escrow) hesabında tutulan bir bedeldir. Bu bedel, vekâlet ücretinin bağımsız bir parçası değil; aşağıdaki kurallara göre ya toplam vekâlet ücretine mahsup edilen ya da avukatın ön görüşme emeği karşılığı olarak hak edilen bir avans niteliğindedir.
-
-6/A.2. Bedelin Bileşenleri: Tahsil edilen toplam tutar; (a) Avukatın ön görüşme payı, (b) Sabit Sistem İşletim Bedeli (499 TL) ve (c) %2,5 oranındaki Banka/POS Bedelinden oluşur. Bu bileşenler ödeme ekranında ayrı ayrı gösterilir; müvekkil onaylamadan tahsilat yapılmaz.
-
-6/A.3. Mahsup (ANLAŞMA SAĞLANIRSA) Senaryosu: Müvekkil ile avukat ön görüşme sonrasında dosya için anlaşmaya varır ve ödeme planı oluşturulursa; avukatın ön görüşme payı tutarı, AVUKATIN TALEP ETTİĞİ TOPLAM HİZMET BEDELİNDEN doğrudan eksiltilir. Avukatın geliri sabit olduğundan bu mahsup avukatın gelirinden düşmez; mahsup edilen tutar avukata zaten ön görüşme aşamasında ödenmiş sayılır. Müvekkil, kalan tutarı avukatla anlaşılan ödeme planına göre (peşin, kredi kartı taksiti, EFT veya kısmi ödeme yöntemleriyle) öder. MÜVEKKİL AYNI TUTARI İKİ KEZ ÖDEMEZ. Sistem İşletim Bedeli (499 TL) ve Banka payı Platforma kalır; bu bileşenler hizmet bedeli toplamına eklenmez.
-
-6/A.4. AVUKAT İPTAL EDERSE / ANLAŞMA YAPMAK İSTEMEZSE: Avukatın ön görüşmeden sonra dosyayı almaktan vazgeçmesi, müvekkille anlaşmamayı tercih etmesi veya kendisinden kaynaklı sebeple süreci sonlandırması halinde; ön görüşme payının TAMAMI MÜVEKKİLE İADE EDİLİR ("müvekkilin kendi parası geri verilir"). Sistem İşletim Bedeli (499 TL) ve Banka payı, Platformun fiilen sunduğu tahsilat ve emanet hizmeti karşılığı olduğundan iade edilmez. İade işlemi, avukatın iptal beyanından itibaren 5 iş günü içinde aynı ödeme yöntemine yapılır.
-
-6/A.5. MÜVEKKİL İPTAL EDERSE / ANLAŞMAYA VARMAK İSTEMEZSE: Müvekkilin ön görüşmeden sonra avukatla anlaşmamayı tercih etmesi halinde; ön görüşme payı, avukatın 1 (bir) saatlik mesleki emeği ve hukuki ön analizi karşılığı olarak "HUKUKİ DANIŞMANLIK ÜCRETİ" sıfatıyla AVUKATA ÖDENİR. Müvekkil bu durumda iade talep edemez; çünkü hizmet (görüşme + ön analiz) fiilen ifa edilmiştir (TKHK m. 15/1-ğ). Sistem İşletim Bedeli ve Banka payı yine iade edilmez.
-
-6/A.6. EMANETTE TUTMA (Çift Taraflı Koruma): Ödeme yapıldığı anda tutar, doğrudan avukata veya müvekkile aktarılmaz; PLATFORMUN EMANET (ESCROW) HESABINDA güvenle muhafaza edilir ve bekletilir. Bu mekanizma her iki tarafı da korur: (i) Müvekkil, görüşme yapılmadan paranın avukata gitmediğinden emin olur. (ii) Avukat, görüşmeyi yaptıktan sonra emeğinin karşılıksız kalmayacağından emin olur. (iii) Anlaşmazlık halinde Platform, emanetteki tutarı haklı tarafa aktarır.
-
-6/A.7. OTOMATİK SERBEST BIRAKMA: Görüşme tamamlandıktan sonra 48 (kırk sekiz) saatlik itiraz penceresi başlar. Bu süre içinde:
-  - Anlaşma raporlanırsa → Madde 6/A.3 uygulanır (ilk taksite mahsup).
-  - Müvekkil itirazsız bekletirse → Madde 6/A.5 uygulanır (avukata danışmanlık ücreti olarak serbest bırakılır).
-  - Müvekkil 6/A.8'deki haklı sebeplerle itiraz ederse → uyuşmazlık süreci başlar, tutar emanette kalmaya devam eder.
-
-6/A.8. İTİRAZ HAKKI: Müvekkil; ön görüşmenin (i) avukatın katılmaması, (ii) avukatın görüşmeyi 10 dakikadan az sürede tek taraflı sonlandırması, (iii) avukatın talep edilen uzmanlık alanı dışında bilgi vermesi gibi haklı sebeplerle yapılmadığını ileri sürerse, 48 saatlik pencere içinde Platform Uyuşmazlık Merkezine başvurabilir. Başvuru sonucu Platform tarafından 5 iş günü içinde karara bağlanır; haklı bulunması halinde avukat payı müvekkile iade edilir, Sistem İşletim Bedeli ve Banka payı yine iade edilmez.
-
-6/A.9. Mahsup Tek Yönlüdür: Mahsup yalnızca aynı ilan başvurusu kapsamında ve müvekkilin söz konusu avukatla anlaşması halinde uygulanır. Müvekkil ön görüşmeyi yapan avukatla anlaşmayıp başka bir avukatı seçerse, ön görüşme bedeli mahsup edilmez; 6/A.5 hükmü uygulanır (avukat hak eder).
-
-6/A.10. Platform Sorumluluk Sınırı: Platform; ön görüşmenin içeriği, kalitesi veya sonucundan sorumlu değildir. Avukatın TBB Meslek Kuralları ve Avukatlık Kanunu'na uygun davranma yükümlülüğü kendisine aittir. Platform yalnızca tahsilat, emanet ve serbest bırakma süreçlerinin teknik işleyişini sağlar.
-
-6/A.11. Onay: Müvekkil bu maddeyi açık şekilde okuduğunu, mahsup mantığını, anlaşma sağlanmazsa avukatın iptaline göre iade veya müvekkilin iptaline göre danışmanlık ücreti olarak avukata ödeneceğini ve 48 saatlik itiraz penceresini kabul ettiğini, ödeme ekranında ayrıca onay vereceğini beyan eder. Bu maddeye ilişkin uyuşmazlıklarda Platform iç kayıtları (audit_logs) kesin delil sayılır (HMK m. 193).
-
-────────────────────────────────────────────────────────────────
-
-MADDE 7 - SÜRELİ İŞLEMLER VE BİLDİRİMLER
-
-7.1. Süre Tablosu:
-- Avukat yanıt süresi: 48 saat
-- Müvekkil kalan ödeme süresi: 72 saat
-- Avukat belge yükleme süresi: 5 gün (120 saat)
-- Admin onay süresi: 72 saat
-- Belge düzeltme süresi: 48 saat
-- Müvekkil itiraz penceresi: 48 saat
-
-7.2. Tüm süreler saat bazında, kesintisiz işler. Hafta sonu ve resmi tatiller dahildir. Sistem saati Europe/Istanbul (UTC+3) esas alınır.
-
-7.3. Bildirim Politikası: Süre dolmadan 24 saat önce e-posta, 6 saat önce uygulama içi bildirim gönderilir. Bildirim alamamak süre işleyişini durdurmaz.
-
-────────────────────────────────────────────────────────────────
-
-MADDE 8 - UYUŞMAZLIK ÇÖZÜMÜ
-
-8.1. Birinci Aşama — Platform Arabuluculuğu (5 iş günü, ücretsiz).
-8.2. İkinci Aşama — Tüketici Hakem Heyeti veya Tüketici Mahkemesi (yasal limitler dahilinde).
-8.3. Son Aşama — İstanbul Mahkemeleri ve İcra Daireleri münhasıran yetkilidir. Türk Hukuku uygulanır.
-
-────────────────────────────────────────────────────────────────
-
-MADDE 9 - YAPTIRIMLAR
-
-9.1. Avukat için: Aylık 3'ten fazla ret → 30 gün geçici askıya alma. Sahte belge → kalıcı kapatma + Baro bildirimi. Süre aşımı → performans puanı düşürme.
-9.2. Müvekkil için: Süre aşımı → depozito cezası. Sahte bilgi → hesap kapatma. Kötüye kullanım → kalıcı yasak.
-
-────────────────────────────────────────────────────────────────
-
-MADDE 10 - GİZLİLİK VE KVKK
-
-10.1. Tarafların paylaştığı tüm bilgiler gizlidir ve KVKK uyarınca işlenir.
-10.2. Belgeler AES-256 ile şifreli olarak saklanır.
-10.3. Üçüncü taraflara veri aktarımı yalnızca yasal zorunluluk halinde yapılır.
-10.4. Detaylar Gizlilik Politikası ve Çerez Politikasında düzenlenmiştir.
-
-────────────────────────────────────────────────────────────────
-
-MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
-
-11.1. Platform sözleşme şartlarını güncelleme hakkını saklı tutar; değişiklikler yalnızca yeni işlemler için geçerlidir.
-11.2. Mevcut işlemler başlangıç tarihindeki şartlara tabidir.
-11.3. İşbu sözleşme her iki tarafın elektronik onayı ile yürürlüğe girer; ıslak imza yerine geçer (5070 sayılı Elektronik İmza Kanunu).
-11.4. Sözleşme; hizmetin tamamlanması veya iptali ile sona erer.
-
-────────────────────────────────────────────────────────────────
-
-EK-1: BU İŞLEME ÖZEL ÜCRET DAĞILIMI (HESAPLANMIŞ)
+EK-1: BU İŞLEME ÖZEL HESAPLANMIŞ ÜCRET DAĞILIMI
 
 — ÜCRET MODELİ —
 ${fees.isBelowThreshold
@@ -371,36 +257,37 @@ ${fees.isBelowThreshold
 
 — ÖN GÖRÜŞME BEDELİ (BU AVUKAT İÇİN) —
 Başvurduğunuz Avukatın Ön Görüşme Bedeli   : ${fmt(consultationFeeProposed)} ₺
-► Bu bedel ÖDENDİĞİ AN doğrudan avukata gitmez; PLATFORMUN EMANET HESABINDA bekletilir.
-► İKİ TARAF DA ANLAŞIRSA: Bu tutar, avukatın talep ettiği toplam hizmet bedelinden DOĞRUDAN DÜŞÜLÜR. Aynı parayı iki kez ödemezsiniz.
-► AVUKAT ANLAŞMAYI REDDEDERSE: Tamamı SİZE İADE edilir (kendi paranız geri verilir).
-► SİZ ANLAŞMAYI REDDEDERSENİZ: Avukatın 1 saatlik mesleki emeği için "hukuki danışmanlık ücreti" olarak avukata ödenir.
+► Bu bedel ödendiği an doğrudan Avukata gitmez; PLATFORMUN EMANET HESABINDA bekletilir.
+► İKİ TARAF DA ANLAŞIRSA: Avukatın talep ettiği toplam hizmet bedelinden DOĞRUDAN DÜŞÜLÜR. Aynı tutarı iki kez ödemezsiniz.
+► AVUKAT ANLAŞMAYI REDDEDERSE: Tamamı SİZE İADE edilir.
+► SİZ ANLAŞMAYI REDDEDERSENİZ: Avukatın 1 saatlik mesleki emeği için "hukuki danışmanlık ücreti" olarak Avukata ödenir.
 
 — MÜVEKKİL ÖDEMESİ (ÖN GÖRÜŞME SONRASI KALAN) —
 Avukatın Talep Ettiği Hizmet Bedeli         : ${fmt(price)} ₺
 Ön Görüşmede Ödenen Mahsup                  : - ${fmt(fees.consultationCredit)} ₺
 Mahsup Sonrası Kalan Hizmet Bedeli          : ${fmt(fees.remainingServiceFee)} ₺
-Sistem Kullanım Bedeli ${fees.isBelowThreshold ? "(Sabit)" : "(%5)"}      : ${fmt(fees.clientSystemFee)} ₺
+Sistem Kullanım Bedeli ${fees.isBelowThreshold ? "(Sabit)" : "(%5)"}        : ${fmt(fees.clientSystemFee)} ₺
 ─────────────────────────────────────────────────────
 MÜVEKKİLİN ÖDEYECEĞİ TOPLAM                 : ${fmt(fees.grandTotal)} ₺
 
-NOT: Yukarıdaki toplamda kalan hizmet bedelinin yaklaşık %5'i kadar fazla bir tutar görüyorsunuz. Bu fark, avukatın aldığı bedelden ayrıca platform tarafından kesilen "Sistem Kullanım Bedeli"dir; avukatın bu hizmet için sürekli kullanmak zorunda olduğu yazılım altyapısının ve emanet/güvenlik sisteminin karşılığıdır. Avukatın geliri sabittir; bu kalem avukatın size talep ettiği bedelin İÇİNDEN değil, ek olarak yansıtılır.
+NOT: Yukarıdaki toplamda kalan hizmet bedelinin yaklaşık %5'i kadar fazla bir tutar görüyorsunuz. Bu fark, Avukatın aldığı bedelden ayrıca Platform tarafından kesilen "Sistem Kullanım Bedeli"dir; yazılım altyapısının ve emanet/güvenlik sisteminin karşılığıdır. Avukatın geliri sabittir; bu kalem Avukatın talep ettiği bedelin İÇİNDEN değil, ek olarak yansıtılır.
 
 — AVUKAT GELİRİ —
 Avukatın Talep Ettiği Hizmet Bedeli         : ${fmt(price)} ₺
-Sistem Kullanım Bedeli (Avukat) ${fees.isBelowThreshold ? "(Sabit)" : "(%5)"} : - ${fmt(fees.lawyerSystemFee)} ₺
+Sistem Kullanım Bedeli (Avukat) ${fees.isBelowThreshold ? "(Sabit)" : "(%5)"}: - ${fmt(fees.lawyerSystemFee)} ₺
 ─────────────────────────────────────────────────────
 AVUKATIN NET GELİRİ                          : ${fmt(fees.lawyerNet)} ₺
 
-ÖDEME KOLAYLIĞI: Bu toplam tutarı tek seferde ödemek zorunda değilsiniz. Avukatla anlaşılan ödeme planı çerçevesinde Kredi Kartı (taksitli), EFT/Havale veya kısmi ödeme seçeneklerini birlikte kullanabilirsiniz; süreç müvekkilin nakit akışına uyacak şekilde esnek tasarlanmıştır.
+ÖDEME KOLAYLIĞI: Bu toplam tutarı tek seferde ödemek zorunda değilsiniz. Avukatla anlaşılan ödeme planı çerçevesinde Kredi Kartı (taksitli), EFT/Havale veya kısmi ödeme seçeneklerini birlikte kullanabilirsiniz; süreç Müvekkilin nakit akışına uyacak şekilde esnek tasarlanmıştır.
 
 ────────────────────────────────────────────────────────────────
 
-İşbu sözleşme 11 madde, 1 ek madde (6/A) ve 1 ek (EK-1: Ücret Dağılımı) içermekte olup, ${today} tarihinde elektronik ortamda kabul edilmiştir.
+İmza Bölümü:
 
-KABUL EDEN MÜVEKKİL: ${clientName || "[Müvekkil Adı]"}
-KABUL EDEN AVUKAT: ${lawyerName || "[Avukat Adı]"}
-PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
+Müvekkil                    Avukat                    Platform
+${(clientName || "....................").padEnd(28)}Av. ${(lawyerName || "....................").padEnd(25)}Avukatımdan
+Elektronik Onay             Elektronik Onay           Teknoloji ve Altyapı Sağlayıcısı
+Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
 `;
 
   const handleDownloadPdf = () => {
@@ -416,8 +303,14 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
         .map((block) => {
           const trimmed = block.trim();
           if (!trimmed) return "";
-          if (/^MADDE\s|^EK\s|^TARAFLAR:|^HİZMET DETAYLARI:|^KABUL EDEN/i.test(trimmed)) {
+          if (/^HİZMET SÖZLEŞMESİ$/i.test(trimmed)) {
+            return `<h1 class="doc-title">${trimmed}</h1>`;
+          }
+          if (/^MADDE\s\d+/i.test(trimmed)) {
             return `<h2>${trimmed.replace(/\n/g, "<br/>")}</h2>`;
+          }
+          if (/^EK-?\d+:/i.test(trimmed) || /^İmza Bölümü:/i.test(trimmed)) {
+            return `<h2 class="annex">${trimmed.replace(/\n/g, "<br/>")}</h2>`;
           }
           if (/^─+$/.test(trimmed)) {
             return `<hr/>`;
@@ -432,60 +325,58 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 <meta charset="utf-8" />
 <title>Avukatımdan - Hizmet Sözleşmesi</title>
 <style>
-  @page { size: A4; margin: 25mm 22mm 25mm 22mm; }
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #ffffff; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
-    font-size: 10.5pt;
-    line-height: 1.7;
-    color: #111827;
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.55;
+    color: #000000;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .page { padding: 4mm 2mm; }
-  header {
+  .page { padding: 0; }
+  h1.doc-title {
     text-align: center;
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 14px;
-    margin-bottom: 24px;
-  }
-  header h1 {
-    margin: 0;
     font-size: 16pt;
-    letter-spacing: 0.5px;
-    color: #0f172a;
+    font-weight: bold;
+    margin: 0 0 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #000;
   }
-  header .meta {
-    font-size: 9pt;
-    color: #475569;
-    margin-top: 6px;
-  }
-  main { padding: 0 2mm; }
   h2 {
-    font-size: 11.5pt;
-    color: #0f172a;
-    margin: 22px 0 10px;
-    padding-bottom: 5px;
-    border-bottom: 1px solid #e2e8f0;
+    font-size: 12pt;
+    font-weight: bold;
+    color: #000;
+    margin: 18px 0 8px;
+    text-transform: uppercase;
     page-break-after: avoid;
   }
+  h2.annex {
+    margin-top: 24px;
+    text-align: center;
+    border-top: 1px solid #000;
+    padding-top: 12px;
+  }
   p {
-    margin: 9px 0;
+    margin: 6px 0;
     text-align: justify;
     text-justify: inter-word;
     orphans: 3;
     widows: 3;
+    white-space: pre-wrap;
   }
-  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 18px 0; }
+  hr { border: 0; border-top: 1px solid #000; margin: 14px 0; }
   footer {
-    margin-top: 30px;
-    padding-top: 14px;
-    border-top: 1px solid #e2e8f0;
+    margin-top: 24px;
+    padding-top: 10px;
+    border-top: 1px solid #000;
     font-size: 8.5pt;
-    color: #64748b;
+    color: #000;
     text-align: center;
-    line-height: 1.5;
+    line-height: 1.4;
   }
   @media print {
     .no-print { display: none !important; }
@@ -496,13 +387,9 @@ PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 </head>
 <body>
   <div class="page">
-    <header>
-      <h1>AVUKATIMDAN — PLATFORM HİZMET SÖZLEŞMESİ</h1>
-      <div class="meta">Sözleşme Tarihi: ${escapeHtml(today)} • Teknoloji ve Altyapı Hizmet Sağlayıcısı</div>
-    </header>
     <main>${htmlBody}</main>
     <footer>
-      Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur.<br/>
+      Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur ve 5070 sayılı Elektronik İmza Kanunu kapsamında ıslak imza yerine geçer.<br/>
       Avukatımdan; TBB Reklam Yasağı Yönetmeliği uyarınca yalnızca teknoloji ve altyapı hizmet sağlayıcısıdır.
     </footer>
   </div>

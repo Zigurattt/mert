@@ -20,10 +20,12 @@ import {
   Loader2,
   Eye,
   Download,
-  MessageSquare
+  MessageSquare,
+  FilePlus2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { generateHizmetSozlesmesi } from "./contractTemplates";
 
 const CONTRACT_TYPES = [
   { value: "is", label: "İş Sözleşmesi" },
@@ -200,9 +202,26 @@ const ContractModule = () => {
           </div>
 
           <div className="space-y-2">
-            <Label>Sözleşme Metni *</Label>
+            <div className="flex items-center justify-between">
+              <Label>Sözleşme Metni *</Label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setContractText(generateHizmetSozlesmesi());
+                  toast({
+                    title: "Şablon yüklendi",
+                    description: "Resmi 14-madde Hizmet Sözleşmesi şablonu metin alanına eklendi. Boşlukları doldurabilirsiniz.",
+                  });
+                }}
+              >
+                <FilePlus2 className="h-4 w-4 mr-1.5" />
+                Hizmet Sözleşmesi Şablonu Yükle
+              </Button>
+            </div>
             <Textarea
-              placeholder="Sözleşme metnini buraya yapıştırın..."
+              placeholder="Sözleşme metnini buraya yapıştırın veya yukarıdan resmi şablonu yükleyin..."
               className="min-h-[300px] font-mono text-sm"
               value={contractText}
               onChange={(e) => setContractText(e.target.value)}
