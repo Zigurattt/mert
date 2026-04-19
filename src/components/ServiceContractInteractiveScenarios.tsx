@@ -269,11 +269,11 @@ export const ServiceContractInteractiveScenarios = () => {
             >
               <div
                 className={cn(
-                  "h-12 w-12 rounded-full flex items-center justify-center text-2xl shadow-lg",
+                  "h-12 w-12 rounded-full flex items-center justify-center shadow-lg",
                   current.iconBg
                 )}
               >
-                {current.emoji}
+                <current.icon className={cn("h-6 w-6", current.color)} />
               </div>
               <div className="flex-1">
                 <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
