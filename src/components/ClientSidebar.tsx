@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
 import { 
-  Search, Calendar, User, LogOut, MessageSquare, Scale, HelpCircle, CreditCard, Briefcase, CalendarDays, ChevronDown, ChevronRight, FileText
+  Search, Calendar, User, LogOut, MessageSquare, Scale, HelpCircle, CreditCard, Briefcase, CalendarDays, ChevronDown, ChevronRight, FileText, PlusCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -115,6 +115,7 @@ export function ClientSidebar() {
               onToggle={() => toggleGroup("cases")}
               children={[
                 { label: "Davalarım", icon: <Scale className={subIconClass} />, action: () => navigate("/musvekkil-davalarim") },
+                { label: "Dava Talebi Oluştur", icon: <PlusCircle className={subIconClass} />, action: () => navigate("/musvekkil-dava-talebi") },
                 { label: "Danışmanlık Taleplerim", icon: <FileText className={subIconClass} />, action: () => navigate("/musvekkil-davalarim?tab=ilanlarim") },
                 { label: "Ön Değerlendirmeler", icon: <Briefcase className={subIconClass} />, action: () => navigate("/basvurularim") },
               ]}

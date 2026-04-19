@@ -5,9 +5,8 @@ import Footer from "@/components/Footer";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
-import { Scale, PlusCircle, FileText } from "lucide-react";
+import { Scale, FileText } from "lucide-react";
 import { CaseTracker } from "@/components/DashboardExtensions";
-import CaseListingForm from "@/components/CaseListingForm";
 import CaseListings from "@/components/CaseListings";
 import { ClientSidebar } from "@/components/ClientSidebar";
 
@@ -29,7 +28,6 @@ const ClientCases = () => {
 
   const casesTabItems: TabItem[] = [
     { value: "aktif", label: "Aktif Davalar", icon: <Scale className="h-4 w-4" /> },
-    { value: "yeni-ilan", label: "Yeni İlan", icon: <PlusCircle className="h-4 w-4" /> },
     { value: "ilanlarim", label: "İlanlarım", icon: <FileText className="h-4 w-4" /> },
   ];
 
@@ -59,10 +57,6 @@ const ClientCases = () => {
 
                   <IconTabsContent value="aktif">
                     <CaseTracker />
-                  </IconTabsContent>
-
-                  <IconTabsContent value="yeni-ilan">
-                    <CaseListingForm />
                   </IconTabsContent>
 
                   <IconTabsContent value="ilanlarim">

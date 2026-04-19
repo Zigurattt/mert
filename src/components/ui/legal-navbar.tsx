@@ -101,6 +101,7 @@ const lawyerDashboardItems: { title: string; action?: string; url?: string; icon
 // Client dashboard navigation items - All routes
 const clientDashboardItems: { title: string; action?: string; url?: string; icon: JSX.Element }[] = [
   { title: "Davalarım", url: "/musvekkil-davalarim", icon: <Scale className="size-5 shrink-0" /> },
+  { title: "Dava Talebi", url: "/musvekkil-dava-talebi", icon: <PlusCircle className="size-5 shrink-0" /> },
   { title: "Randevular", url: "/musvekkil-randevular", icon: <Calendar className="size-5 shrink-0" /> },
   { title: "Mesajlar", url: "/musvekkil-mesajlar", icon: <MessageSquare className="size-5 shrink-0" /> },
   { title: "Avukat Ara", url: "/musvekkil-avukat-ara", icon: <Search className="size-5 shrink-0" /> },
@@ -353,6 +354,11 @@ const LegalNavbar = ({
         title: "Davalarım",
         url: "/musvekkil-davalarim",
         icon: <Scale className="size-5 shrink-0" />,
+      },
+      {
+        title: "Dava Talebi",
+        url: "/musvekkil-dava-talebi",
+        icon: <PlusCircle className="size-5 shrink-0" />,
       },
       {
         title: "Ön Değerlendirmeler",
