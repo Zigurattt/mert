@@ -64,7 +64,7 @@ Sözleşme Tarihi: ${today}
 TARAFLAR:
 1. HİZMET ALAN (MÜVEKKİL): ${clientName || "[Müvekkil Adı]"}
 2. HİZMET VEREN (AVUKAT): ${lawyerName || "[Avukat Adı]"}
-3. PLATFORM (ARACI): Avukatımdan ("Platform")
+3. PLATFORM (TEKNOLOJİ VE ALTYAPI SAĞLAYICI): Avukatımdan ("Platform")
 
 HİZMET DETAYLARI:
 - Hizmet Türü: ${serviceName}
@@ -77,9 +77,9 @@ MADDE 1 - SÖZLEŞMENİN KONUSU VE NİTELİĞİ
 
 1.1. İşbu sözleşme, Avukatımdan platformu üzerinden müvekkil ile avukat arasında kurulacak hukuki hizmet ilişkisinin tüm aşamalarını, ödeme koşullarını, tarafların hak ve yükümlülüklerini, iptal/cayma şartlarını ve uyuşmazlık çözüm yollarını düzenler.
 
-1.2. Platform; Türk Borçlar Kanunu, 6502 sayılı Tüketicinin Korunması Hakkında Kanun, 6098 sayılı Borçlar Kanunu, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun ve 6698 sayılı KVKK kapsamında yalnızca aracı (platform sağlayıcı) konumundadır. Hukuki hizmetin tarafı değildir; vekâlet ilişkisi yalnızca müvekkil ile avukat arasında doğar.
+1.2. Platform; Türk Borçlar Kanunu, 6502 sayılı Tüketicinin Korunması Hakkında Kanun, 6098 sayılı Borçlar Kanunu, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun ve 6698 sayılı KVKK kapsamında yalnızca teknoloji ve altyapı hizmet sağlayıcısı (yer sağlayıcı) konumundadır. Hukuki hizmetin tarafı değildir; vekâlet ilişkisi yalnızca müvekkil ile avukat arasında doğar. TBB Reklam Yasağı Yönetmeliği uyarınca Platform; avukatlık hizmeti sunmaz, yönlendirmez veya pazarlamaz.
 
-1.3. Bu sözleşme; Kullanım Sözleşmesi, Gizlilik Politikası, Çerez Politikası ve Mesafeli Satış Sözleşmesi ile birlikte bütünlük arz eder. Çelişki halinde tarafların aleyhine yorum yapılamaz; ancak Platformun aracı sıfatından kaynaklanan sorumluluk sınırlamaları her halükârda geçerlidir.
+1.3. Bu sözleşme; Kullanım Sözleşmesi, Gizlilik Politikası, Çerez Politikası ve Mesafeli Satış Sözleşmesi ile birlikte bütünlük arz eder. Çelişki halinde tarafların aleyhine yorum yapılamaz; ancak Platformun teknoloji ve altyapı sağlayıcı sıfatından kaynaklanan sorumluluk sınırlamaları her halükârda geçerlidir.
 
 ────────────────────────────────────────────────────────────────
 
@@ -229,7 +229,7 @@ Avukat tarafından iptaller: müvekkile her halükârda tam iade; avukata uyarı
 
 MADDE 6 - PLATFORMUN SORUMLULUĞU VE SORUMLULUK SINIRLARI (Platform Güvencesi)
 
-6.1. Platform; 6563 sayılı E-Ticaret Kanunu ve 5651 sayılı Kanun kapsamında yer sağlayıcı ve aracı hizmet sağlayıcısıdır. Vekâlet ilişkisinin tarafı değildir.
+6.1. Platform; 6563 sayılı E-Ticaret Kanunu ve 5651 sayılı Kanun kapsamında yer sağlayıcı ve teknoloji/altyapı hizmet sağlayıcısıdır. Vekâlet ilişkisinin tarafı değildir; hukuki hizmet sunmaz, avukatlık faaliyeti yürütmez.
 
 6.2. Platform aşağıdaki konulardan SORUMLU DEĞİLDİR:
 - Avukatın hukuki tavsiyelerinin doğruluğu, isabeti ve sonuçları.
@@ -240,7 +240,7 @@ MADDE 6 - PLATFORMUN SORUMLULUĞU VE SORUMLULUK SINIRLARI (Platform Güvencesi)
 - Üçüncü taraf entegrasyonlarının (UYAP, Iyzico, Resend vb.) kesintilerinden doğan dolaylı zararlar.
 - Mücbir sebep (force majeure), siber saldırı, doğal afet, salgın hastalık vb. olağanüstü durumlardan doğan gecikmeler.
 
-6.3. Platformun sorumluluğu her halükârda; ilgili işlem için tahsil edilen aracılık komisyonu ile sınırlıdır. Dolaylı zarar, kâr kaybı, itibar kaybı, manevi tazminat gibi taleplerden Platform sorumlu tutulamaz.
+6.3. Platformun sorumluluğu her halükârda; ilgili işlem için tahsil edilen platform işletim ve teknoloji hizmet bedeli ile sınırlıdır. Dolaylı zarar, kâr kaybı, itibar kaybı, manevi tazminat gibi taleplerden Platform sorumlu tutulamaz.
 
 6.4. Platform; kullanıcı tarafından sağlanan bilgilerin doğruluğunu garanti etmez. Sahte bilgi, sahte belge veya kötüye kullanım durumunda Platform; hesabı askıya alma, kapatma ve adli mercilere bildirme hakkını saklı tutar.
 
@@ -325,7 +325,7 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 KABUL EDEN MÜVEKKİL: ${clientName || "[Müvekkil Adı]"}
 KABUL EDEN AVUKAT: ${lawyerName || "[Avukat Adı]"}
-PLATFORM: Avukatımdan (Aracı Hizmet Sağlayıcısı)
+PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 `;
 
   const handleDownloadPdf = () => {
@@ -548,10 +548,10 @@ PLATFORM: Avukatımdan (Aracı Hizmet Sağlayıcısı)
               <span className="font-medium text-sm">Platform Sorumluluk Sınırı</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Avukatımdan; aracı hizmet sağlayıcı olup vekâlet ilişkisinin tarafı değildir.
+              Avukatımdan; teknoloji ve altyapı hizmet sağlayıcısı olup vekâlet ilişkisinin tarafı değildir.
               Hukuki tavsiyelerin doğruluğu, dava sonuçları ve taraflar arası anlaşmazlıklardan
-              sorumlu tutulamaz. Platform sorumluluğu, ilgili işlem için tahsil edilen aracılık
-              komisyonu ile sınırlıdır (Madde 6).
+              sorumlu tutulamaz. Platform sorumluluğu, ilgili işlem için tahsil edilen platform işletim
+              ve teknoloji hizmet bedeli ile sınırlıdır (Madde 6).
             </p>
           </div>
 
