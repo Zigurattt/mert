@@ -33,6 +33,7 @@ interface ServiceContractModalProps {
   lawyerName?: string;
   clientName?: string;
   price?: number;
+  consultationFeeProposed?: number;
   isLoading?: boolean;
 }
 
@@ -45,6 +46,7 @@ const ServiceContractModal = ({
   lawyerName = "",
   clientName = "",
   price = 0,
+  consultationFeeProposed = 0,
   isLoading = false,
 }: ServiceContractModalProps) => {
   const [accepted, setAccepted] = useState(false);
@@ -52,15 +54,28 @@ const ServiceContractModal = ({
 
   const today = useMemo(() => new Date().toLocaleDateString("tr-TR"), []);
 
-  // Komisyon hesaplaması — AVUKATIN GELİRİ SABİTTİR (price). Komisyonlar müvekkil tarafından üzerine eklenir.
-  // Müvekkil = price + %5 platform + %2,5 banka  |  Avukat brüt geliri = price (kesinti yok)
+  // Ücret hesaplaması:
+  // - Avukatın talep ettiği bedel (price) sabittir; ön görüşme bedeli bu tutardan düşülür (mahsup).
+  // - Müvekkil ödemesi: kalan hizmet bedeli + %5 sistem kullanım bedeli + %2,5 banka payı
+  // - Avukat tarafında %5 sistem kullanım bedeli avukatın brüt gelirinden kesilir.
   const fees = useMemo(() => {
-    const clientPlatformFee = Math.round(price * 0.05);
-    const bankFee = Math.round(price * 0.025);
-    const grandTotal = price + clientPlatformFee + bankFee;
-    const lawyerNet = price; // Avukatın geliri sabittir, kesinti yapılmaz
-    return { clientPlatformFee, bankFee, grandTotal, lawyerNet };
-  }, [price]);
+    const consultationCredit = Math.min(consultationFeeProposed, price);
+    const remainingServiceFee = Math.max(price - consultationCredit, 0);
+    const clientSystemFee = Math.round(remainingServiceFee * 0.05);
+    const bankFee = Math.round(remainingServiceFee * 0.025);
+    const grandTotal = remainingServiceFee + clientSystemFee + bankFee;
+    const lawyerSystemFee = Math.round(price * 0.05);
+    const lawyerNet = price - lawyerSystemFee;
+    return {
+      consultationCredit,
+      remainingServiceFee,
+      clientSystemFee,
+      bankFee,
+      grandTotal,
+      lawyerSystemFee,
+      lawyerNet,
+    };
+  }, [price, consultationFeeProposed]);
 
   const fmt = (n: number) => n.toLocaleString("tr-TR");
 
