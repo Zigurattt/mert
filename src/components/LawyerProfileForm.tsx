@@ -15,6 +15,11 @@ import { uploadImage, uploadDocument, deleteFile } from "@/utils/fileUpload";
 import { TURKISH_PROVINCES, PROVINCE_LIST } from "@/constants/turkishLocations";
 import { TURKISH_LAW_FACULTIES, getBarEntryYears } from "@/constants/turkishLawFaculties";
 import LawyerWorkModeAddress, { type AddressData } from "@/components/LawyerWorkModeAddress";
+import { validateLawyerText, COMPLIANCE_NOTICE } from "@/lib/compliance/advertisingBan";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ShieldAlert } from "lucide-react";
+
+const BIO_MAX_LENGTH = 500;
 
 interface LawyerProfileFormProps {
   onSave?: () => void;
@@ -107,11 +112,27 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
     }
   }, [user]);
 
+  const [bioComplianceError, setBioComplianceError] = useState<string | null>(null);
+  const [nameComplianceError, setNameComplianceError] = useState<string | null>(null);
+
   const handleInputChange = (field: string, value: any) => {
     setProfileData(prev => ({
       ...prev,
       [field]: value
     }));
+
+    // TBB Reklam Yasağı uyumluluk kontrolü
+    if (field === "bio") {
+      const limited = (value as string).slice(0, BIO_MAX_LENGTH);
+      if (limited !== value) {
+        setProfileData(prev => ({ ...prev, bio: limited }));
+      }
+      const result = validateLawyerText(limited);
+      setBioComplianceError(result.ok ? null : result.reason || "Yasaklı ifade tespit edildi.");
+    } else if (field === "name") {
+      const result = validateLawyerText(value as string);
+      setNameComplianceError(result.ok ? null : result.reason || "Yasaklı ifade tespit edildi.");
+    }
   };
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -215,6 +236,18 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
   };
 
   const handleSave = async () => {
+    // TBB Reklam Yasağı uyumluluk kontrolü (son savunma)
+    const bioCheck = validateLawyerText(profileData.bio || "");
+    const nameCheck = validateLawyerText(profileData.name || "");
+    if (!bioCheck.ok || !nameCheck.ok) {
+      toast({
+        title: "Reklam Yasağı İhlali",
+        description: (bioCheck.reason || nameCheck.reason) ?? "Profilinizde yasaklı ifade var.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Validation
     if (!profileData.name?.trim()) {
       toast({
