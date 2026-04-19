@@ -16,7 +16,7 @@ import {
   Users, Briefcase, FileText, Calendar, Activity, Shield, FileCheck,
   Mail, Search, RefreshCw, AlertCircle, Check, GraduationCap,
   UserPlus, Lock, Eye, EyeOff, TrendingUp, ServerCrash, LogOut,
-  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock, Wallet
+  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock, Wallet, Banknote
 } from "lucide-react";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
@@ -25,6 +25,7 @@ import AdminDocumentVerification from "@/components/AdminDocumentVerification";
 import AdminLawyerVerificationPanel from "@/components/AdminLawyerVerificationPanel";
 import AdminDisputeCenter from "@/components/AdminDisputeCenter";
 import AdminPayoutBatchManager from "@/components/AdminPayoutBatchManager";
+import AdminEftMatchingPanel from "@/components/AdminEftMatchingPanel";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { MFASetupModal } from "@/components/MFASetupModal";
 import { MFAVerificationGate } from "@/components/MFAVerificationGate";
@@ -854,6 +855,9 @@ const AdminDashboard = () => {
               <TabsTrigger value="payouts" className="rounded-lg text-xs md:text-sm">
                 <Wallet className="h-4 w-4 mr-1.5" /> Hakediş
               </TabsTrigger>
+              <TabsTrigger value="eft-matching" className="rounded-lg text-xs md:text-sm">
+                <Banknote className="h-4 w-4 mr-1.5" /> EFT Eşleştirme
+              </TabsTrigger>
               <TabsTrigger value="ip-whitelist" className="rounded-lg text-xs md:text-sm">
                 <Lock className="h-4 w-4 mr-1.5" /> IP Güvenliği
               </TabsTrigger>
@@ -1247,6 +1251,11 @@ const AdminDashboard = () => {
           {/* PAYOUTS */}
           <TabsContent value="payouts">
             <AdminPayoutBatchManager />
+          </TabsContent>
+
+          {/* EFT MATCHING */}
+          <TabsContent value="eft-matching">
+            <AdminEftMatchingPanel />
           </TabsContent>
 
           {/* IP WHITELIST */}

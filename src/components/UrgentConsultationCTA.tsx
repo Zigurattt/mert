@@ -5,18 +5,20 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Zap, Clock, ShieldCheck, Phone, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import UrgentConsultationModal from "@/components/UrgentConsultationModal";
 
 const UrgentConsultationCTA = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useLanguage();
   const [isHovered, setIsHovered] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const handleClick = () => {
     if (!user) {
       navigate("/auth");
     } else {
-      navigate("/avukat-ara?urgent=true");
+      setModalOpen(true);
     }
   };
 
@@ -130,6 +132,8 @@ const UrgentConsultationCTA = () => {
           </div>
         </motion.div>
       </div>
+
+      <UrgentConsultationModal open={modalOpen} onOpenChange={setModalOpen} />
     </section>
   );
 };
