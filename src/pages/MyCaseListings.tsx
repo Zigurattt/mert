@@ -154,7 +154,7 @@ const MyCaseListings = () => {
       console.error('Error fetching listings:', error);
       toast({
         title: "Hata",
-        description: "İlanlar yüklenemedi",
+        description: "Talepler yüklenemedi",
         variant: "destructive"
       });
     } finally {
@@ -212,15 +212,15 @@ const MyCaseListings = () => {
           {/* Page Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Dava İlanlarım</h1>
+              <h1 className="text-3xl font-bold text-foreground">Danışmanlık Taleplerim</h1>
               <p className="text-muted-foreground mt-1">
-                Oluşturduğunuz dava ilanlarını ve başvuruları yönetin
+                Oluşturduğunuz danışmanlık taleplerini ve gelen ön değerlendirmeleri yönetin
               </p>
             </div>
             <div className="flex items-center gap-3">
               <Button onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
                 <PlusCircle className="w-4 h-4" />
-                Yeni İlan Oluştur
+                Yeni Talep Oluştur
               </Button>
             </div>
           </div>
@@ -234,7 +234,7 @@ const MyCaseListings = () => {
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{allListings.length}</p>
-                  <p className="text-xs text-muted-foreground">Toplam İlan</p>
+                  <p className="text-xs text-muted-foreground">Toplam Talep</p>
                 </div>
               </CardContent>
             </Card>
@@ -245,7 +245,7 @@ const MyCaseListings = () => {
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{activeListings.length}</p>
-                  <p className="text-xs text-muted-foreground">Aktif İlan</p>
+                  <p className="text-xs text-muted-foreground">Aktif Talep</p>
                 </div>
               </CardContent>
             </Card>
@@ -258,7 +258,7 @@ const MyCaseListings = () => {
                   <p className="text-2xl font-bold">
                     {Object.values(allApplications).flat().length}
                   </p>
-                  <p className="text-xs text-muted-foreground">Toplam Başvuru</p>
+                  <p className="text-xs text-muted-foreground">Toplam Ön Değerlendirme</p>
                 </div>
               </CardContent>
             </Card>
@@ -271,7 +271,7 @@ const MyCaseListings = () => {
                   <p className="text-2xl font-bold">
                     {Object.values(allApplications).flat().filter(a => a.status === 'pending').length}
                   </p>
-                  <p className="text-xs text-muted-foreground">Bekleyen Başvuru</p>
+                  <p className="text-xs text-muted-foreground">Bekleyen Ön Değerlendirme</p>
                 </div>
               </CardContent>
             </Card>
@@ -282,11 +282,11 @@ const MyCaseListings = () => {
             <TabsList className="mb-4">
               <TabsTrigger value="active" className="gap-2">
                 <CheckCircle className="w-4 h-4" />
-                Aktif İlanlar ({activeListings.length})
+                Aktif Talepler ({activeListings.length})
               </TabsTrigger>
               <TabsTrigger value="closed" className="gap-2">
                 <XCircle className="w-4 h-4" />
-                Kapatılan İlanlar ({closedListings.length})
+                Kapatılan Talepler ({closedListings.length})
               </TabsTrigger>
             </TabsList>
 
@@ -300,13 +300,13 @@ const MyCaseListings = () => {
                 <Card className="bg-card/80 backdrop-blur-sm border-border/50">
                   <CardContent className="p-12 text-center">
                     <FileText className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">Henüz aktif ilanınız yok</h3>
+                    <h3 className="text-lg font-semibold mb-2">Henüz aktif talebiniz yok</h3>
                     <p className="text-muted-foreground mb-4">
-                      Hukuki sorununuz için avukat bulmak üzere bir ilan oluşturun.
+                      Hukuki sorununuz için bir danışmanlık talebi oluşturun.
                     </p>
                     <Button onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
                       <PlusCircle className="w-4 h-4" />
-                      İlan Oluştur
+                      Talep Oluştur
                     </Button>
                   </CardContent>
                 </Card>
@@ -340,7 +340,7 @@ const MyCaseListings = () => {
                               </span>
                               <span className="flex items-center gap-1">
                                 <Scale className="w-3 h-3" />
-                                Bütçe: {listing.budget.toLocaleString('tr-TR')} TL
+                                Öngörülen Bütçe: {listing.budget.toLocaleString('tr-TR')} TL
                               </span>
                               {listing.metadata?.estimatedPriceRange && (
                                 <span className="flex items-center gap-1 text-primary">
@@ -350,7 +350,7 @@ const MyCaseListings = () => {
                               )}
                               <span className="flex items-center gap-1">
                                 <Users className="w-3 h-3" />
-                                {allApplications[listing.id]?.length || 0} başvuru
+                                {allApplications[listing.id]?.length || 0} ön değerlendirme
                               </span>
                             </div>
                           </div>
@@ -372,7 +372,7 @@ const MyCaseListings = () => {
                                 className="gap-2"
                               >
                                 <Briefcase className="w-4 h-4" />
-                                Başvuruları Gör
+                                Ön Değerlendirmeleri Gör
                                 <ArrowRight className="w-3 h-3" />
                               </Button>
                             )}
@@ -390,9 +390,9 @@ const MyCaseListings = () => {
                 <Card className="bg-card/80 backdrop-blur-sm border-border/50">
                   <CardContent className="p-12 text-center">
                     <XCircle className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">Kapatılan ilan yok</h3>
+                    <h3 className="text-lg font-semibold mb-2">Kapatılan talep yok</h3>
                     <p className="text-muted-foreground">
-                      Kapatılan veya süresi dolan ilanlarınız burada görünecek.
+                      Kapatılan veya süresi dolan talepleriniz burada görünecek.
                     </p>
                   </CardContent>
                 </Card>
