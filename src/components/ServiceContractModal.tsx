@@ -321,7 +321,7 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 ────────────────────────────────────────────────────────────────
 
-İşbu sözleşme 11 madde ve 1 ekten oluşmakta olup, ${today} tarihinde elektronik ortamda kabul edilmiştir.
+İşbu sözleşme 11 madde, 1 ek madde (6/A) ve 1 ekten oluşmakta olup, ${today} tarihinde elektronik ortamda kabul edilmiştir.
 
 KABUL EDEN MÜVEKKİL: ${clientName || "[Müvekkil Adı]"}
 KABUL EDEN AVUKAT: ${lawyerName || "[Avukat Adı]"}
