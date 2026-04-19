@@ -22,7 +22,6 @@ import {
   FileCheck,
   Gavel,
 } from "lucide-react";
-import jsPDF from "jspdf";
 import { useToast } from "@/hooks/use-toast";
 
 interface ServiceContractModalProps {
@@ -64,7 +63,7 @@ Sözleşme Tarihi: ${today}
 TARAFLAR:
 1. HİZMET ALAN (MÜVEKKİL): ${clientName || "[Müvekkil Adı]"}
 2. HİZMET VEREN (AVUKAT): ${lawyerName || "[Avukat Adı]"}
-3. PLATFORM (ARACI): Avukatımdan ("Platform")
+3. PLATFORM (TEKNOLOJİ VE ALTYAPI SAĞLAYICI): Avukatımdan ("Platform")
 
 HİZMET DETAYLARI:
 - Hizmet Türü: ${serviceName}
@@ -77,9 +76,9 @@ MADDE 1 - SÖZLEŞMENİN KONUSU VE NİTELİĞİ
 
 1.1. İşbu sözleşme, Avukatımdan platformu üzerinden müvekkil ile avukat arasında kurulacak hukuki hizmet ilişkisinin tüm aşamalarını, ödeme koşullarını, tarafların hak ve yükümlülüklerini, iptal/cayma şartlarını ve uyuşmazlık çözüm yollarını düzenler.
 
-1.2. Platform; Türk Borçlar Kanunu, 6502 sayılı Tüketicinin Korunması Hakkında Kanun, 6098 sayılı Borçlar Kanunu, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun ve 6698 sayılı KVKK kapsamında yalnızca aracı (platform sağlayıcı) konumundadır. Hukuki hizmetin tarafı değildir; vekâlet ilişkisi yalnızca müvekkil ile avukat arasında doğar.
+1.2. Platform; Türk Borçlar Kanunu, 6502 sayılı Tüketicinin Korunması Hakkında Kanun, 6098 sayılı Borçlar Kanunu, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun ve 6698 sayılı KVKK kapsamında yalnızca teknoloji ve altyapı hizmet sağlayıcısı (yer sağlayıcı) konumundadır. Hukuki hizmetin tarafı değildir; vekâlet ilişkisi yalnızca müvekkil ile avukat arasında doğar. TBB Reklam Yasağı Yönetmeliği uyarınca Platform; avukatlık hizmeti sunmaz, yönlendirmez veya pazarlamaz.
 
-1.3. Bu sözleşme; Kullanım Sözleşmesi, Gizlilik Politikası, Çerez Politikası ve Mesafeli Satış Sözleşmesi ile birlikte bütünlük arz eder. Çelişki halinde tarafların aleyhine yorum yapılamaz; ancak Platformun aracı sıfatından kaynaklanan sorumluluk sınırlamaları her halükârda geçerlidir.
+1.3. Bu sözleşme; Kullanım Sözleşmesi, Gizlilik Politikası, Çerez Politikası ve Mesafeli Satış Sözleşmesi ile birlikte bütünlük arz eder. Çelişki halinde tarafların aleyhine yorum yapılamaz; ancak Platformun teknoloji ve altyapı sağlayıcı sıfatından kaynaklanan sorumluluk sınırlamaları her halükârda geçerlidir.
 
 ────────────────────────────────────────────────────────────────
 
@@ -229,7 +228,7 @@ Avukat tarafından iptaller: müvekkile her halükârda tam iade; avukata uyarı
 
 MADDE 6 - PLATFORMUN SORUMLULUĞU VE SORUMLULUK SINIRLARI (Platform Güvencesi)
 
-6.1. Platform; 6563 sayılı E-Ticaret Kanunu ve 5651 sayılı Kanun kapsamında yer sağlayıcı ve aracı hizmet sağlayıcısıdır. Vekâlet ilişkisinin tarafı değildir.
+6.1. Platform; 6563 sayılı E-Ticaret Kanunu ve 5651 sayılı Kanun kapsamında yer sağlayıcı ve teknoloji/altyapı hizmet sağlayıcısıdır. Vekâlet ilişkisinin tarafı değildir; hukuki hizmet sunmaz, avukatlık faaliyeti yürütmez.
 
 6.2. Platform aşağıdaki konulardan SORUMLU DEĞİLDİR:
 - Avukatın hukuki tavsiyelerinin doğruluğu, isabeti ve sonuçları.
@@ -240,7 +239,7 @@ MADDE 6 - PLATFORMUN SORUMLULUĞU VE SORUMLULUK SINIRLARI (Platform Güvencesi)
 - Üçüncü taraf entegrasyonlarının (UYAP, Iyzico, Resend vb.) kesintilerinden doğan dolaylı zararlar.
 - Mücbir sebep (force majeure), siber saldırı, doğal afet, salgın hastalık vb. olağanüstü durumlardan doğan gecikmeler.
 
-6.3. Platformun sorumluluğu her halükârda; ilgili işlem için tahsil edilen aracılık komisyonu ile sınırlıdır. Dolaylı zarar, kâr kaybı, itibar kaybı, manevi tazminat gibi taleplerden Platform sorumlu tutulamaz.
+6.3. Platformun sorumluluğu her halükârda; ilgili işlem için tahsil edilen platform işletim ve teknoloji hizmet bedeli ile sınırlıdır. Dolaylı zarar, kâr kaybı, itibar kaybı, manevi tazminat gibi taleplerden Platform sorumlu tutulamaz.
 
 6.4. Platform; kullanıcı tarafından sağlanan bilgilerin doğruluğunu garanti etmez. Sahte bilgi, sahte belge veya kötüye kullanım durumunda Platform; hesabı askıya alma, kapatma ve adli mercilere bildirme hakkını saklı tutar.
 
@@ -325,43 +324,123 @@ MADDE 11 - DEĞİŞİKLİKLER VE YÜRÜRLÜK
 
 KABUL EDEN MÜVEKKİL: ${clientName || "[Müvekkil Adı]"}
 KABUL EDEN AVUKAT: ${lawyerName || "[Avukat Adı]"}
-PLATFORM: Avukatımdan (Aracı Hizmet Sağlayıcısı)
+PLATFORM: Avukatımdan (Teknoloji ve Altyapı Hizmet Sağlayıcısı)
 `;
 
   const handleDownloadPdf = () => {
     try {
-      const pdf = new jsPDF({ unit: "pt", format: "a4" });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 40;
-      const maxWidth = pageWidth - margin * 2;
+      const escapeHtml = (str: string) =>
+        str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
 
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(14);
-      pdf.text("AVUKATIMDAN PLATFORM HİZMET SÖZLEŞMESİ", pageWidth / 2, margin, {
-        align: "center",
-      });
+      const htmlBody = escapeHtml(contractText)
+        .split(/\n{2,}/)
+        .map((block) => {
+          const trimmed = block.trim();
+          if (!trimmed) return "";
+          if (/^MADDE\s|^EK\s|^TARAFLAR:|^HİZMET DETAYLARI:|^KABUL EDEN/i.test(trimmed)) {
+            return `<h2>${trimmed.replace(/\n/g, "<br/>")}</h2>`;
+          }
+          if (/^─+$/.test(trimmed)) {
+            return `<hr/>`;
+          }
+          return `<p>${trimmed.replace(/\n/g, "<br/>")}</p>`;
+        })
+        .join("\n");
 
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(9);
+      const html = `<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>Avukatımdan - Hizmet Sözleşmesi</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: #111827;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  header {
+    text-align: center;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 16pt;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+  }
+  header .meta {
+    font-size: 9pt;
+    color: #475569;
+    margin-top: 4px;
+  }
+  h2 {
+    font-size: 11pt;
+    color: #0f172a;
+    margin: 16px 0 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #e2e8f0;
+    page-break-after: avoid;
+  }
+  p { margin: 6px 0; text-align: justify; }
+  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 14px 0; }
+  footer {
+    margin-top: 22px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 8.5pt;
+    color: #64748b;
+    text-align: center;
+  }
+  @media print {
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>AVUKATIMDAN — PLATFORM HİZMET SÖZLEŞMESİ</h1>
+    <div class="meta">Sözleşme Tarihi: ${escapeHtml(today)} • Teknoloji ve Altyapı Hizmet Sağlayıcısı</div>
+  </header>
+  <main>${htmlBody}</main>
+  <footer>
+    Bu belge, Avukatımdan platformu üzerinden elektronik olarak oluşturulmuştur.<br/>
+    Avukatımdan; TBB Reklam Yasağı Yönetmeliği uyarınca yalnızca teknoloji ve altyapı hizmet sağlayıcısıdır.
+  </footer>
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () { window.focus(); window.print(); }, 250);
+    });
+  </script>
+</body>
+</html>`;
 
-      const lines = pdf.splitTextToSize(contractText, maxWidth);
-      let y = margin + 30;
-      const lineHeight = 11;
+      const printWindow = window.open("", "_blank", "width=900,height=1000");
+      if (!printWindow) {
+        toast({
+          title: "Pop-up engellendi",
+          description: "PDF indirmek için tarayıcı pop-up engelini kaldırın.",
+          variant: "destructive",
+        });
+        return;
+      }
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
 
-      lines.forEach((line: string) => {
-        if (y + lineHeight > pageHeight - margin) {
-          pdf.addPage();
-          y = margin;
-        }
-        pdf.text(line, margin, y);
-        y += lineHeight;
-      });
-
-      pdf.save(`hizmet-sozlesmesi-${today.replace(/\./g, "-")}.pdf`);
       toast({
-        title: "PDF indirildi",
-        description: "Sözleşme PDF olarak başarıyla indirildi.",
+        title: "Yazdırma penceresi açıldı",
+        description: "Hedef olarak 'PDF olarak kaydet' seçeneğini kullanın.",
       });
     } catch (e) {
       console.error("PDF generation failed", e);
@@ -548,10 +627,10 @@ PLATFORM: Avukatımdan (Aracı Hizmet Sağlayıcısı)
               <span className="font-medium text-sm">Platform Sorumluluk Sınırı</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Avukatımdan; aracı hizmet sağlayıcı olup vekâlet ilişkisinin tarafı değildir.
+              Avukatımdan; teknoloji ve altyapı hizmet sağlayıcısı olup vekâlet ilişkisinin tarafı değildir.
               Hukuki tavsiyelerin doğruluğu, dava sonuçları ve taraflar arası anlaşmazlıklardan
-              sorumlu tutulamaz. Platform sorumluluğu, ilgili işlem için tahsil edilen aracılık
-              komisyonu ile sınırlıdır (Madde 6).
+              sorumlu tutulamaz. Platform sorumluluğu, ilgili işlem için tahsil edilen platform işletim
+              ve teknoloji hizmet bedeli ile sınırlıdır (Madde 6).
             </p>
           </div>
 
