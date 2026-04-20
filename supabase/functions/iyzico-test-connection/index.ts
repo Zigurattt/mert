@@ -95,14 +95,13 @@ Deno.serve(async (req) => {
       });
     }
 
-    /* 3 · Call Iyzico installment-info — minimal & cheap call */
-    const rndKey = crypto.randomUUID().replace(/-/g, "");
-    const uriPath = "/payment/iyzipos/installment";
+    /* 3 · Call Iyzico BIN check — minimal & auth-focused */
+    const rndKey = `${Date.now()}123456789`;
+    const uriPath = "/payment/bin/check";
     const payload = JSON.stringify({
       locale: "tr",
       conversationId: `test_${Date.now()}`,
       binNumber: "552879",
-      price: "1.0",
     });
     const iyzicoAuth = await iyzicoAuthHeader(
       apiKey,
