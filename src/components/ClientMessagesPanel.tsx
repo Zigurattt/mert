@@ -1,18 +1,20 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { 
-  MessageSquare, 
-  FileText, 
-  Calendar, 
+import {
+  MessageSquare,
+  FileText,
+  Calendar,
   Video,
   Lock,
-  ChevronRight
+  ChevronRight,
+  Briefcase,
+  Scale,
+  Clock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
@@ -29,12 +31,12 @@ interface Appointment {
   end_time: string;
   status: string;
   payment_status: string;
-  grand_total: number | null;
-  lawyer_net_amount: number;
   consultation_type: string;
   lawyer_id: string;
   client_id: string;
   meet_link: string | null;
+  specialization?: string;
+  case_subject?: string;
   lawyers: {
     id: string;
     name: string;
@@ -48,11 +50,19 @@ interface ClientMessagesPanelProps {
   clientName: string;
 }
 
+const getInitials = (name: string) =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toUpperCase())
+    .join("");
+
 export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPanelProps) => {
   const { user } = useAuth();
   const { isTestMode } = useTestMode();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  const [selected, setSelected] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(true);
   const [showVideoCall, setShowVideoCall] = useState(false);
 
@@ -69,20 +79,12 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
     try {
       const { data, error } = await supabase
         .from("appointments")
-        .select(`
-          *,
-          lawyers (
-            id,
-            name,
-            specialization,
-            profile_image
-          )
-        `)
+        .select(`*, lawyers (id, name, specialization, profile_image)`)
         .eq("client_id", clientId)
         .order("appointment_date", { ascending: false });
 
       if (error) throw error;
-      setAppointments(data || []);
+      setAppointments((data || []) as any);
     } catch (error) {
       console.error("Error fetching appointments:", error);
       toast.error("Randevular yüklenirken hata oluştu");
@@ -91,95 +93,125 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending": return "bg-yellow-500";
-      case "confirmed": return "bg-blue-500";
-      case "completed": return "bg-green-500";
-      case "cancelled": return "bg-red-500";
-      default: return "bg-gray-500";
-    }
-  };
+  // Aligned with lawyer-side: mesajlaşma randevu onaylandıktan ve depozito alındıktan sonra açılır
+  const canMessage = (a: Appointment) =>
+    a.status === "confirmed" ||
+    a.status === "completed" ||
+    a.payment_status === "deposit_paid" ||
+    a.payment_status === "paid" ||
+    a.payment_status === "completed";
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "pending": return "Bekliyor";
-      case "confirmed": return "Onaylandı";
-      case "completed": return "Tamamlandı";
-      case "cancelled": return "İptal";
-      default: return "Bilinmiyor";
-    }
-  };
+  const canStartVideoCall = (a: Appointment) =>
+    canMessage(a) && a.consultation_type === "online" && a.status !== "cancelled";
 
-  const canAccessMessaging = (apt: Appointment) => {
-    return apt.status === "confirmed" && apt.payment_status === "paid";
-  };
-
-  const canStartVideoCall = (apt: Appointment) => {
-    return apt.status === "confirmed" && apt.payment_status === "paid" && apt.consultation_type === "online";
-  };
+  const statusConfig = (s: string) =>
+    (
+      {
+        pending: {
+          color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
+          label: "Bekliyor",
+        },
+        confirmed: {
+          color: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30",
+          label: "Onaylandı",
+        },
+        completed: {
+          color:
+            "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+          label: "Tamamlandı",
+        },
+        cancelled: {
+          color: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30",
+          label: "İptal",
+        },
+      } as Record<string, { color: string; label: string }>
+    )[s] || { color: "bg-muted text-muted-foreground border-border", label: s };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
 
-  if (selectedAppointment) {
+  if (selected) {
+    const lawyerName = selected.lawyers?.name || "Avukat";
+    const spec =
+      [selected.specialization || selected.lawyers?.specialization, selected.case_subject]
+        .filter(Boolean)
+        .join(" · ") || "Avukat";
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={() => setSelectedAppointment(null)}>
+          <Button variant="ghost" onClick={() => setSelected(null)}>
             ← Geri
           </Button>
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarImage
-                  src={selectedAppointment.lawyers?.profile_image || `https://api.dicebear.com/7.x/initials/svg?seed=${selectedAppointment.lawyers?.name}`}
-                />
-                <AvatarFallback>
-                  {selectedAppointment.lawyers?.name?.charAt(0)}
+              <Avatar className="h-11 w-11 ring-1 ring-border">
+                <AvatarImage src={selected.lawyers?.profile_image || undefined} />
+                <AvatarFallback className="bg-muted text-muted-foreground font-semibold text-sm">
+                  {getInitials(lawyerName)}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <h3 className="font-semibold">{selectedAppointment.lawyers?.name} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {format(parseISO(selectedAppointment.appointment_date), "dd MMMM yyyy", { locale: tr })}
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-semibold">Av. {lawyerName}</h3>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] h-5 border-border text-muted-foreground"
+                  >
+                    Avukat
+                  </Badge>
+                  {isTestMode && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] h-5 border-amber-500/40 text-amber-600 dark:text-amber-400"
+                    >
+                      DEMO
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                  {selected.specialization || selected.lawyers?.specialization} ·{" "}
+                  {format(parseISO(selected.appointment_date), "dd MMMM yyyy", { locale: tr })}
                 </p>
               </div>
             </div>
           </div>
-          {canStartVideoCall(selectedAppointment) && (
-            <Button onClick={() => setShowVideoCall(true)} className="bg-green-600 hover:bg-green-700">
+          {canStartVideoCall(selected) && !isTestMode && (
+            <Button
+              onClick={() => setShowVideoCall(true)}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
               <Video className="h-4 w-4 mr-2" />
-              Video Görüşme Başlat
+              Video Görüşme
             </Button>
           )}
         </div>
 
         {isTestMode ? (
           <DemoSecureMessaging
-            lawyerName={selectedAppointment.lawyers?.name || "Demo Avukat"}
-            lawyerImage={selectedAppointment.lawyers?.profile_image}
-            specialization={selectedAppointment.lawyers?.specialization}
+            lawyerName={lawyerName}
+            lawyerImage={selected.lawyers?.profile_image}
+            specialization={spec}
+            counterpartyRole="Avukat"
           />
         ) : (
-          <SecureMessaging appointmentId={selectedAppointment.id} />
+          <SecureMessaging appointmentId={selected.id} />
         )}
 
-        {showVideoCall && selectedAppointment.lawyers && (
+        {showVideoCall && selected.lawyers && (
           <VideoCallModal
             isOpen={showVideoCall}
             onClose={() => setShowVideoCall(false)}
-            appointmentId={selectedAppointment.id}
-            lawyerId={selectedAppointment.lawyer_id}
+            appointmentId={selected.id}
+            lawyerId={selected.lawyer_id}
             clientId={clientId}
             displayName={clientName}
             userRole="client"
-            appointmentDate={selectedAppointment.appointment_date}
+            appointmentDate={selected.appointment_date}
           />
         )}
       </div>
@@ -190,7 +222,7 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold">Mesajlar & Belgeler</h2>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Avukatlarınızla güvenli mesajlaşma ve belge paylaşımı
         </p>
       </div>
@@ -200,87 +232,123 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
           <CardContent className="flex flex-col items-center justify-center py-12">
             <MessageSquare className="h-12 w-12 text-muted-foreground mb-4" />
             <p className="text-muted-foreground text-center">
-              Henüz randevunuz bulunmamaktadır.<br />
+              Henüz randevunuz bulunmamaktadır.
+              <br />
               Mesajlaşmak için önce bir avukat ile randevu almanız gerekmektedir.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4">
-          {appointments.map((apt) => (
-            <Card
-              key={apt.id}
-              className={`transition-all duration-200 ${
-                canAccessMessaging(apt)
-                  ? "hover:shadow-md cursor-pointer hover:border-primary/50"
-                  : "opacity-70"
-              }`}
-              onClick={() => canAccessMessaging(apt) && setSelectedAppointment(apt)}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-14 w-14 ring-2 ring-primary/10">
-                    <AvatarImage
-                      src={apt.lawyers?.profile_image || `https://api.dicebear.com/7.x/initials/svg?seed=${apt.lawyers?.name}`}
-                    />
-                    <AvatarFallback>
-                      {apt.lawyers?.name?.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
+        <div className="grid gap-3">
+          {appointments.map((apt) => {
+            const name = apt.lawyers?.name || "Avukat";
+            const enabled = canMessage(apt);
+            const sc = statusConfig(apt.status);
+            const spec = apt.specialization || apt.lawyers?.specialization;
+            return (
+              <Card
+                key={apt.id}
+                className={`group relative overflow-hidden border-border/60 bg-card/70 backdrop-blur-sm transition-all duration-200 ${
+                  enabled
+                    ? "cursor-pointer hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5"
+                    : "opacity-60"
+                }`}
+                onClick={() => enabled && setSelected(apt)}
+              >
+                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-primary/40 via-primary/10 to-transparent opacity-70" />
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold truncate">{apt.lawyers?.name} {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</h3>
-                      <Badge className={`${getStatusColor(apt.status)} text-white`}>
-                        {getStatusText(apt.status)}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      {apt.lawyers?.specialization}
-                    </p>
-                    <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        {format(parseISO(apt.appointment_date), "dd MMM yyyy", { locale: tr })}
-                      </span>
-                      <span>
-                        {apt.start_time?.slice(0, 5)} - {apt.end_time?.slice(0, 5)}
-                      </span>
-                    </div>
-                  </div>
+                <CardContent className="p-4 pl-5">
+                  <div className="flex items-start gap-4">
+                    <Avatar className="h-12 w-12 ring-1 ring-border flex-shrink-0">
+                      <AvatarImage src={apt.lawyers?.profile_image || undefined} />
+                      <AvatarFallback className="bg-muted text-muted-foreground font-semibold text-sm tracking-wide">
+                        {getInitials(name)}
+                      </AvatarFallback>
+                    </Avatar>
 
-                  <div className="flex items-center gap-2">
-                    {!canAccessMessaging(apt) ? (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Lock className="h-4 w-4" />
-                        <span className="text-sm">
-                          {apt.status !== "confirmed" ? "Onay bekleniyor" : "Ödeme bekleniyor"}
-                        </span>
-                      </div>
-                    ) : (
-                      <>
-                        <Badge variant="outline" className="flex items-center gap-1">
-                          <MessageSquare className="h-3 w-3" />
-                          Mesaj
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-semibold truncate text-foreground">Av. {name}</h3>
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] h-4 px-1.5 border-border/60 text-muted-foreground font-normal"
+                        >
+                          Avukat
                         </Badge>
-                        <Badge variant="outline" className="flex items-center gap-1">
-                          <FileText className="h-3 w-3" />
-                          Belgeler
-                        </Badge>
-                        {apt.consultation_type === "online" && (
-                          <Badge variant="outline" className="flex items-center gap-1 text-green-600 border-green-600">
-                            <Video className="h-3 w-3" />
-                            Video
+                        {isTestMode && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] h-4 px-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 font-normal"
+                          >
+                            DEMO
                           </Badge>
                         )}
-                        <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                      </>
-                    )}
+                      </div>
+
+                      <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                        {spec && (
+                          <Badge
+                            variant="secondary"
+                            className="text-[10px] h-5 px-2 font-medium gap-1 bg-secondary/60"
+                          >
+                            <Scale className="h-2.5 w-2.5" />
+                            {spec}
+                          </Badge>
+                        )}
+                        {apt.case_subject && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] h-5 px-2 font-normal gap-1 border-border/60"
+                          >
+                            <Briefcase className="h-2.5 w-2.5" />
+                            {apt.case_subject}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {format(parseISO(apt.appointment_date), "dd MMM yyyy", { locale: tr })}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {apt.start_time?.slice(0, 5)} – {apt.end_time?.slice(0, 5)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                      <Badge variant="outline" className={`${sc.color} text-[10px] h-5`}>
+                        {sc.label}
+                      </Badge>
+                      {!enabled ? (
+                        <div className="flex items-center gap-1 text-muted-foreground text-xs">
+                          <Lock className="h-3 w-3" />
+                          {apt.status === "cancelled" ? "İptal edildi" : "Onay bekleniyor"}
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <span className="hidden md:flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <MessageSquare className="h-3 w-3" /> Mesaj
+                          </span>
+                          <span className="hidden md:flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <FileText className="h-3 w-3" /> Belge
+                          </span>
+                          {apt.consultation_type === "online" && (
+                            <span className="hidden md:flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400">
+                              <Video className="h-3 w-3" /> Video
+                            </span>
+                          )}
+                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>
