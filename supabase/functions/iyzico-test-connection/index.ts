@@ -132,8 +132,9 @@ Deno.serve(async (req) => {
           ? "✅ Iyzico Sandbox bağlantısı başarılı."
           : "✅ Iyzico Canlı bağlantı başarılı.",
         api_key_prefix: apiKey.slice(0, 12) + "...",
-        installment_count:
-          data.installmentDetails?.[0]?.installmentPrices?.length ?? 0,
+        installment_count: 0,
+        card_family: data.cardFamilyName ?? null,
+        card_association: data.cardAssociation ?? null,
       });
     }
 

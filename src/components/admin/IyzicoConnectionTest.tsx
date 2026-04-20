@@ -16,6 +16,8 @@ interface TestResult {
   api_key_prefix?: string;
   installment_count?: number;
   iyzico_status?: string;
+  card_family?: string | null;
+  card_association?: string | null;
 }
 
 const TEST_CARDS: { label: string; number: string; scenario: string; tone: "success" | "warning" | "destructive" }[] = [
