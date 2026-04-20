@@ -1,76 +1,83 @@
 
 
-## Mahsup Edilebilir Ön Görüşme (Deposit) Modeli
+## Iyzico Sandbox API + 3DS Entegrasyonu (Gerçek API Bağlantısı)
 
-Mevcut sistemde 3 ödeme katmanı zaten var:
-1. **Dava Talebi Açma Bedeli** (AAÜT × %5) — `case_listing_fees` tablosu, çalışıyor
-2. **Standart Dava Komisyonu** (%5 + %5) — `installment_payments`, çalışıyor
-3. **Mikro Hizmetler** (sabit ücret 499/599/750 TL) — `micro_service_requests`, çalışıyor
-
-Eksik olan: **2. ile 3. arasında köprü**. Avukat case listing'e başvurduğunda müvekkil ön görüşme bedelini ödeyecek; bu bedel ya avukatta kalacak (anlaşma yok) ya da toplam ücretten düşülecek (anlaşma var).
-
-### Akış (kazan-kazan)
-
-```text
-[1] Müvekkil ilan açar           → AAÜT×%5 öder (case_listing_fees)
-[2] Avukat başvurur "Görüşelim"  → case_application + consultation_fee_proposed
-[3] Müvekkil kabul eder          → ön görüşme bedeli öder (4000 + 499 platform)
-                                   → status: "consultation_paid"
-[4] Görüşme yapılır
-       ├── Anlaşma OLURSA → consultation_amount, ilk taksite "credit" olarak işlenir
-       │                   → installment_payments.credit_from_consultation = 4000
-       │                   → grand_total - 4000 kalır
-       └── Anlaşma OLMAZSA → escrow 48 saat sonra avukata serbest bırakılır
-                            → platform 499 TL'yi cebe koyar
-```
+### Mevcut Durum
+Projede zaten Iyzico HMAC-SHA256 imzalama, `forceThreeDS: 1` ile CheckoutForm başlatma, callback ile sunucu-tarafı sonuç doğrulama, idempotency lock ve tutar-uyuşmazlığı koruması var. Ancak:
+- API anahtarları **belirsiz isimle** (`CLIENT_ID`, `CLIENT_SECRET`) kayıtlı — Iyzico anahtarlarıyla karışıyor
+- `IYZICO_BASE_URL` ortam değişkeni yok → her zaman sandbox'a düşüyor (fallback)
+- Sandbox/production geçişi belirsiz
+- 3DS ödeme akışı uçtan uca test edilmemiş
 
 ### Yapılacaklar
 
-**1. DB Migration** — Yeni tablo `consultation_deposits`:
-- `id`, `case_application_id` (FK), `case_listing_id`, `client_id`, `lawyer_id`
-- `consultation_amount` (avukat payı, örn 4000), `platform_fee` (sabit 499), `bank_fee`, `grand_total`
-- `status`: `proposed` | `paid` | `consulted` | `credited_to_case` | `released_to_lawyer` | `refunded`
-- `payment_status`, `iyzico_token`, `paid_at`, `consulted_at`
-- `auto_release_date` (görüşme + 48 saat → avukata serbest)
-- `credited_appointment_id` (anlaşma olursa hangi randevuya mahsup edildi)
+**1. Secret'ları Iyzico için netleştir**
+Üç yeni Edge Function secret'ı isteyeceğim:
+- `IYZICO_API_KEY` → Sandbox API anahtarı (sizin verdiğiniz)
+- `IYZICO_SECRET_KEY` → Sandbox Secret anahtarı (sizin verdiğiniz)
+- `IYZICO_BASE_URL` → `https://sandbox-api.iyzipay.com` (sandbox) veya `https://api.iyzipay.com` (canlı)
 
-**2. `case_applications` tablosuna kolonlar**:
-- `consultation_fee_proposed` (numeric) — avukat başvuruda önerir
-- `consultation_status` (text) — `not_required` | `proposed` | `paid` | `completed`
+Tüm Edge Function'lardaki `Deno.env.get("CLIENT_ID")` → `IYZICO_API_KEY`, `CLIENT_SECRET` → `IYZICO_SECRET_KEY` olarak değiştirilecek (5 dosya: `iyzico-initialize-checkout`, `iyzico-payment-callback`, `iyzico-checkout`, `iyzico-eft-init`, `iyzico-eft-webhook`, `consultation-deposit-checkout`, `urgent-consultation-checkout`, `case-listing-opening-fee-checkout`, `quick-payment-checkout`, `micro-service-checkout`).
 
-**3. `installment_payments` tablosuna kolon**:
-- `credit_from_consultation` (numeric, default 0) — ilk taksitten düşülen ön görüşme tutarı
+**2. CheckoutForm + 3DS akışını sağlamlaştır**
+- `forceThreeDS: 1` zaten var → onaylandı
+- `callbackUrl` her function'da Supabase Edge Function URL'i → onaylandı
+- Iyzico'ya gönderilen `buyer.ip` artık `x-forwarded-for` zincirinin **ilk** IP'sini alacak (cloudflare/proxy uyumlu)
+- TC kimlik no (`identityNumber`) sandbox için `74300864791` (Iyzico test TC) olarak set edilecek; canlıda KYC'den alınacak yorumla işaretli
+- Sandbox test kartları için kullanıcıya kısa not: `5528790000000008 / 12-30 / 123` (3DS başarılı senaryo)
 
-**4. RPC Fonksiyonları**:
-- `propose_consultation_fee(application_id, amount)` — avukat çağırır
-- `calculate_consultation_total(amount)` — sabit 499 platform + %2.5 banka hesaplar
-- `credit_consultation_to_case(deposit_id, appointment_id)` — anlaşma olduğunda mahsup eder, ilk taksitin `lawyer_net_amount`'ından düşer
+**3. Yeni Edge Function: `iyzico-test-connection`**
+Iyzico API'ye basit bir `installment-info` isteği yapıp cevabı dönecek. Admin panelinden "Iyzico bağlantısını test et" butonuyla çağrılacak; secret'ların doğru girildiğini ve sandbox/canlı modu doğrular.
 
-**5. Edge Function**: `consultation-deposit-checkout`
-- `case-listing-opening-fee-checkout` şablonunu kopyala
-- Iyzico CheckoutForm başlatır, `conversationId: cd_<deposit_id>`
-- Webhook geldiğinde `consultation_deposits.status = 'paid'` olur
+**4. Frontend: Sandbox/Canlı modu rozet**
+`SessionPaymentModal`, `ClientPaymentPlanView`, `ConsultationDepositCard` ve `MicroServiceCheckoutDialog` üzerine `IYZICO_BASE_URL` sandbox ise küçük bir **"Test Modu — Gerçek Ödeme Yapılmaz"** rozeti eklenecek (env var üzerinden değil, Edge Function yanıtındaki `is_sandbox: true` flag'i ile).
 
-**6. UI Bileşenleri**:
-- `LawyerCaseApplicationModal` (mevcut `CaseApplicationModal`'a alan ekle): "Ön Görüşme Bedeli Talep Ediyorum" toggle + tutar inputu (varsayılan AAÜT'ten %20)
-- `ClientApplicationDetailModal` (yeni): müvekkil avukatın başvurusunu görür, ön görüşme bedelini ödemek için CTA → `consultation-deposit-checkout` çağrısı
-- `ConsultationDepositInfo` kartı: "Bu tutar anlaşma sağlanırsa toplam dava ücretinden mahsup edilecektir" açıklaması ve iki senaryo özeti
-- Avukatın `LawyerPaymentPlanForm`'unda mahsup gösterimi: "Müvekkil zaten 4.000 TL ön görüşme ödedi, ilk taksitten düşüldü"
+**5. 3DS Akış Doğrulaması**
+- `iyzico-payment-callback` zaten `paymentStatus === "SUCCESS"` ve `mdStatus === 1` (3DS onayı) kontrolü içeriyor → onaylanacak ve eksikse eklenecek
+- Başarısız 3DS senaryosunda audit log ve müvekkile bildirim akışı netleştirilecek
 
-**7. Otomatik mahsup (trigger)**:
-- `installment_payments` INSERT olduğunda, ilgili case için `credited_to_case` statüsünde deposit varsa otomatik `credit_from_consultation` doldurulur, ilk taksit tutarından düşülür
+**6. Admin Paneli — Iyzico Test Sekmesi**
+`AdminDashboard`'a yeni bir **"Iyzico Bağlantı Testi"** kartı:
+- "Bağlantıyı Test Et" butonu → `iyzico-test-connection` çağırır
+- Sonuç: ✅ Bağlandı (sandbox/canlı) / ❌ Hata mesajı
+- Sandbox test kartları listesi (başarılı, başarısız, 3DS, yetersiz bakiye)
 
-**8. 48 saat auto-release** (anlaşma olmazsa):
-- `escrow-auto-release` edge function'ına `consultation_deposits` desteği eklenir
-- `status = 'consulted' AND auto_release_date < now() AND credited_appointment_id IS NULL` → avukata serbest bırakılır
+### Akış (Müvekkil bakış açısı)
 
-**9. Sözleşme ekleri** — `ServiceContractModal.tsx` G bölümü:
-- "Ön Görüşme Bedeli Mahsup Maddesi" — anlaşma şartları, mahsup mantığı, 48 saat itiraz penceresi
-- Müvekkil onaylamadan ödeyemesin
+```text
+1. Müvekkil "Öde" butonuna basar (örn. ConsultationDepositCard)
+   ↓
+2. Frontend → consultation-deposit-checkout edge function
+   ↓
+3. Edge function → Iyzico /checkoutform/initialize/auth/ecom (HMAC + forceThreeDS:1)
+   ↓
+4. Iyzico → checkoutFormContent (HTML) döner
+   ↓
+5. Frontend → yeni pencerede checkout form'u açar
+   ↓
+6. Müvekkil kart bilgisi girer → 3DS SMS doğrulaması
+   ↓
+7. Iyzico → callbackUrl'e POST (token ile)
+   ↓
+8. iyzico-payment-callback → server-to-server retrieve → tutar doğrula → DB güncelle → bildirim
+```
 
-**10. Memory** — `mem://features/payment/consultation-deposit-credit-model.md` oluştur
+### Teknik Notlar
+- Secret isimleri değiştirilirken tüm Edge Function'larda **eski isimler fallback olarak kalacak** (`Deno.env.get("IYZICO_API_KEY") ?? Deno.env.get("CLIENT_ID")`) → kesintisiz geçiş
+- Sandbox base URL: `https://sandbox-api.iyzipay.com`, canlı: `https://api.iyzipay.com`
+- 3DS test senaryoları için Iyzico'nun resmi test kart listesi kullanılacak
+- MCP server kurulumu (`claude mcp add iyzico ...`) sadece Claude Desktop için geliştirici dokümantasyon erişimi sağlar — runtime entegrasyon REST API üzerinden yapılır, MCP ile değil
 
-### Onay sonrası uygulanacak akış
+### Dosyalar
+- **Düzenlenecek**: 10 Edge Function (secret isim güncellemesi + `is_sandbox` flag dönüşü)
+- **Yeni**: `supabase/functions/iyzico-test-connection/index.ts`
+- **Yeni**: `src/components/admin/IyzicoConnectionTest.tsx`
+- **Düzenlenecek**: `src/pages/AdminDashboard.tsx` (yeni kart eklenecek)
+- **Düzenlenecek**: 4 ödeme modal'ı (sandbox rozet)
 
-Faz A (DB + RPC) → Faz B (Edge function + Iyzico) → Faz C (Avukat tarafı UI başvuru) → Faz D (Müvekkil tarafı UI ödeme + bilgilendirme) → Faz E (Mahsup trigger + auto-release entegrasyonu) → Faz F (Sözleşme metni + memory)
+### Sizden İstenecek (Onay Sonrası)
+Üç secret'ı eklemenizi isteyeceğim:
+1. `IYZICO_API_KEY` — Iyzico Sandbox panelden aldığınız API Key
+2. `IYZICO_SECRET_KEY` — Iyzico Sandbox panelden aldığınız Secret Key
+3. `IYZICO_BASE_URL` — `https://sandbox-api.iyzipay.com`
 
