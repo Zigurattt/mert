@@ -6,7 +6,7 @@
 // MOCK MODE: This skips the real Iyzico EFT API call. In production, replace
 // the `iyzicoEftPayload` block with a real `POST /payment/iyzipos/eft/init` call.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
