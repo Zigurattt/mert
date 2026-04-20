@@ -13,7 +13,9 @@ const corsHeaders = {
 const IYZICO_BASE_URL =
   Deno.env.get("IYZICO_BASE_URL") ?? "https://sandbox-api.iyzipay.com";
 
-async function iyzicoSignature(
+// Iyzico v2 PKI authorization (legacy installment endpoint)
+// Format: IYZWS <apiKey>:<base64(HMAC-SHA1(secretKey, apiKey + rndKey + payload))>
+async function iyzicoAuthHeader(
   apiKey: string,
   secretKey: string,
   rndKey: string,
@@ -23,7 +25,7 @@ async function iyzicoSignature(
   const key = await crypto.subtle.importKey(
     "raw",
     enc.encode(secretKey),
-    { name: "HMAC", hash: "SHA-256" },
+    { name: "HMAC", hash: "SHA-1" },
     false,
     ["sign"],
   );
@@ -32,7 +34,8 @@ async function iyzicoSignature(
     key,
     enc.encode(apiKey + rndKey + payload),
   );
-  return btoa(String.fromCharCode(...new Uint8Array(sig)));
+  const b64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
+  return `IYZWS ${apiKey}:${b64}`;
 }
 
 Deno.serve(async (req) => {
