@@ -2,7 +2,7 @@
 // CONSULTATION_BASIC (499 TL), CONSULTATION_EXPRESS (999 TL), PETITION (599 TL),
 // CONTRACT_LEASE (750 TL). Creates a record + initializes Iyzico 3DS checkout.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
