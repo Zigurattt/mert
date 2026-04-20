@@ -88,14 +88,14 @@ Deno.serve(async (req) => {
     }
 
     /* 3 · Call Iyzico installment-info — minimal & cheap call */
-    const rndKey = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+    const rndKey = crypto.randomUUID().replace(/-/g, "");
     const payload = JSON.stringify({
       locale: "tr",
       conversationId: `test_${Date.now()}`,
       binNumber: "552879",
       price: "1.0",
     });
-    const sig = await iyzicoSignature(apiKey, secretKey, rndKey, payload);
+    const authHeader = await iyzicoAuthHeader(apiKey, secretKey, rndKey, payload);
 
     const res = await fetch(
       `${IYZICO_BASE_URL}/payment/iyzipos/installment`,
@@ -103,7 +103,8 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `IYZWS apikey="${apiKey}", rndkey="${rndKey}", signature="${sig}"`,
+          Authorization: authHeader,
+          "x-iyzi-rnd": rndKey,
         },
         body: payload,
       },
