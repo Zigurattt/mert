@@ -116,6 +116,9 @@ const IyzicoConnectionTest = () => {
               {result.api_key_prefix && (
                 <p className="font-mono opacity-70">API Key: {result.api_key_prefix}</p>
               )}
+              {result.card_association && (
+                <p className="font-mono opacity-70">Card: {result.card_association}{result.card_family ? ` / ${result.card_family}` : ""}</p>
+              )}
             </AlertDescription>
           </Alert>
         )}
