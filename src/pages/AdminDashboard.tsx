@@ -1266,6 +1266,11 @@ const AdminDashboard = () => {
           <TabsContent value="ip-whitelist">
             <AdminIPWhitelistPanel currentIp={ipAddress} setupMode={ipSetupMode} />
           </TabsContent>
+
+          {/* IYZICO CONNECTION TEST */}
+          <TabsContent value="iyzico">
+            <IyzicoConnectionTest />
+          </TabsContent>
         </Tabs>
       </div>
 
