@@ -13,29 +13,34 @@ const corsHeaders = {
 const IYZICO_BASE_URL =
   Deno.env.get("IYZICO_BASE_URL") ?? "https://sandbox-api.iyzipay.com";
 
-// Iyzico v2 PKI authorization (legacy installment endpoint)
-// Format: IYZWS <apiKey>:<base64(HMAC-SHA1(secretKey, apiKey + rndKey + payload))>
 async function iyzicoAuthHeader(
   apiKey: string,
   secretKey: string,
   rndKey: string,
+  uriPath: string,
   payload: string,
 ): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
     enc.encode(secretKey),
-    { name: "HMAC", hash: "SHA-1" },
+    { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
   );
   const sig = await crypto.subtle.sign(
     "HMAC",
     key,
-    enc.encode(apiKey + rndKey + payload),
+    enc.encode(rndKey + uriPath + payload),
   );
-  const b64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
-  return `IYZWS ${apiKey}:${b64}`;
+  const signatureHex = Array.from(new Uint8Array(sig))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  const authorization = btoa(
+    `apiKey:${apiKey}&randomKey:${rndKey}&signature:${signatureHex}`,
+  );
+
+  return `IYZWSv2 ${authorization}`;
 }
 
 Deno.serve(async (req) => {
@@ -62,7 +67,10 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: authHeader } } },
     );
 
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    const {
+      data: { user },
+      error: authErr,
+    } = await supabase.auth.getUser();
     if (authErr || !user) return json({ error: "Geçersiz oturum." }, 401);
 
     const { data: isAdmin } = await supabase.rpc("has_role", {
@@ -87,28 +95,31 @@ Deno.serve(async (req) => {
       });
     }
 
-    /* 3 · Call Iyzico installment-info — minimal & cheap call */
-    const rndKey = crypto.randomUUID().replace(/-/g, "");
+    /* 3 · Call Iyzico BIN check — minimal & auth-focused */
+    const rndKey = `${Date.now()}123456789`;
+    const uriPath = "/payment/bin/check";
     const payload = JSON.stringify({
       locale: "tr",
       conversationId: `test_${Date.now()}`,
       binNumber: "552879",
-      price: "1.0",
     });
-    const iyzicoAuth = await iyzicoAuthHeader(apiKey, secretKey, rndKey, payload);
-
-    const res = await fetch(
-      `${IYZICO_BASE_URL}/payment/iyzipos/installment`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: iyzicoAuth,
-          "x-iyzi-rnd": rndKey,
-        },
-        body: payload,
-      },
+    const iyzicoAuth = await iyzicoAuthHeader(
+      apiKey,
+      secretKey,
+      rndKey,
+      uriPath,
+      payload,
     );
+
+    const res = await fetch(`${IYZICO_BASE_URL}${uriPath}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: iyzicoAuth,
+        "x-iyzi-rnd": rndKey,
+      },
+      body: payload,
+    });
 
     const data = await res.json();
 
@@ -121,8 +132,9 @@ Deno.serve(async (req) => {
           ? "✅ Iyzico Sandbox bağlantısı başarılı."
           : "✅ Iyzico Canlı bağlantı başarılı.",
         api_key_prefix: apiKey.slice(0, 12) + "...",
-        installment_count:
-          data.installmentDetails?.[0]?.installmentPrices?.length ?? 0,
+        installment_count: 0,
+        card_family: data.cardFamilyName ?? null,
+        card_association: data.cardAssociation ?? null,
       });
     }
 

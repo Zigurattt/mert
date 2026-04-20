@@ -16,6 +16,8 @@ interface TestResult {
   api_key_prefix?: string;
   installment_count?: number;
   iyzico_status?: string;
+  card_family?: string | null;
+  card_association?: string | null;
 }
 
 const TEST_CARDS: { label: string; number: string; scenario: string; tone: "success" | "warning" | "destructive" }[] = [
@@ -113,6 +115,9 @@ const IyzicoConnectionTest = () => {
               )}
               {result.api_key_prefix && (
                 <p className="font-mono opacity-70">API Key: {result.api_key_prefix}</p>
+              )}
+              {result.card_association && (
+                <p className="font-mono opacity-70">Card: {result.card_association}{result.card_family ? ` / ${result.card_family}` : ""}</p>
               )}
             </AlertDescription>
           </Alert>
