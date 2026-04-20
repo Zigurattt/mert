@@ -862,6 +862,9 @@ const AdminDashboard = () => {
               <TabsTrigger value="ip-whitelist" className="rounded-lg text-xs md:text-sm">
                 <Lock className="h-4 w-4 mr-1.5" /> IP Güvenliği
               </TabsTrigger>
+              <TabsTrigger value="iyzico" className="rounded-lg text-xs md:text-sm">
+                <CreditCard className="h-4 w-4 mr-1.5" /> Iyzico
+              </TabsTrigger>
             </TabsList>
           </div>
 
