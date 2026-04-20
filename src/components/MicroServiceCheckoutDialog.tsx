@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FileText, MessageCircle, Sparkles, Loader2 } from "lucide-react";
+import { FileText, MessageCircle, Sparkles, Loader2, FlaskConical } from "lucide-react";
 import {
   calculateProjectFees,
   formatTRY,
@@ -66,6 +66,7 @@ const MicroServiceCheckoutDialog = ({
   const [serviceType, setServiceType] = useState<MicroServiceType>("CONSULTATION_BASIC");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isSandbox, setIsSandbox] = useState(false);
 
   const breakdown = calculateProjectFees(lawyerNetAmount, serviceType);
   const platformFee = FIXED_PLATFORM_FEES[serviceType];
@@ -90,6 +91,7 @@ const MicroServiceCheckoutDialog = ({
         },
       });
       if (error) throw error;
+      if (data?.is_sandbox) setIsSandbox(true);
 
       if (data?.checkout_url) {
         window.location.href = data.checkout_url;
@@ -119,6 +121,11 @@ const MicroServiceCheckoutDialog = ({
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
             Hızlı Hizmet Talep Et
+            {isSandbox && (
+              <Badge variant="secondary" className="ml-auto text-[10px] gap-1">
+                <FlaskConical className="h-3 w-3" /> Test Modu
+              </Badge>
+            )}
           </DialogTitle>
           <DialogDescription>
             Av. {lawyerName} ile sabit fiyatlı hızlı bir hukuki hizmet alın.

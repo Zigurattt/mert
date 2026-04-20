@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { trackCriticalOperation } from "@/lib/sentry";
-import { CreditCard, CheckCircle, Wallet, Video, AlertCircle } from "lucide-react";
+import { CreditCard, CheckCircle, Wallet, Video, AlertCircle, FlaskConical } from "lucide-react";
 import {
   Dialog,
   DialogContent,

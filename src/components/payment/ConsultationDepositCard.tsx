@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { UserCheck, Info, ShieldCheck, ArrowRight, Loader2 } from "lucide-react";
+import { UserCheck, Info, ShieldCheck, ArrowRight, Loader2, FlaskConical } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -36,6 +36,7 @@ const ConsultationDepositCard = ({
   const [breakdown, setBreakdown] = useState<FeeBreakdown | null>(null);
   const [loading, setLoading] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [isSandbox, setIsSandbox] = useState(false);
 
   useEffect(() => {
     const calc = async () => {
@@ -70,6 +71,7 @@ const ConsultationDepositCard = ({
         { body: { case_application_id: applicationId } }
       );
       if (error) throw error;
+      if (data?.is_sandbox) setIsSandbox(true);
       if (data?.checkout_form_content) {
         // Open Iyzico checkout in new window
         const w = window.open("", "_blank", "width=480,height=700");
@@ -106,9 +108,16 @@ const ConsultationDepositCard = ({
         <CardTitle className="flex items-center gap-2 text-base">
           <UserCheck className="h-5 w-5 text-primary" />
           Ön Görüşme Bedeli
-          <Badge variant="outline" className="ml-auto border-primary text-primary">
-            Mahsup Edilebilir
-          </Badge>
+          <div className="ml-auto flex gap-1">
+            {isSandbox && (
+              <Badge variant="secondary" className="text-[10px] gap-1">
+                <FlaskConical className="h-3 w-3" /> Test
+              </Badge>
+            )}
+            <Badge variant="outline" className="border-primary text-primary">
+              Mahsup Edilebilir
+            </Badge>
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
