@@ -22,8 +22,8 @@ const IYZICO_BASE_URL = Deno.env.get("IYZICO_BASE_URL") ?? "https://sandbox-api.
 function r2(n: number) { return Math.round(n * 100) / 100; }
 
 async function iyzicoCheckoutInit(payload: any) {
-  const apiKey = Deno.env.get("CLIENT_ID")!;
-  const secretKey = Deno.env.get("CLIENT_SECRET")!;
+  const apiKey = (Deno.env.get("IYZICO_API_KEY") ?? Deno.env.get("CLIENT_ID"))!;
+  const secretKey = (Deno.env.get("IYZICO_SECRET_KEY") ?? Deno.env.get("CLIENT_SECRET"))!;
   const randomKey = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
   const json = JSON.stringify(payload);
 
@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
     if (insertError) throw insertError;
 
     const conversationId = serviceReq.id;
-    const callbackBase = req.headers.get("origin") ?? Deno.env.get("APP_URL") ?? "https://crlseucbcjeqpgrvlnzl.supabase.co";
+    const isSandbox = IYZICO_BASE_URL.includes("sandbox");
 
     const iyzicoRes = await iyzicoCheckoutInit({
       locale: "tr",
@@ -140,14 +140,16 @@ Deno.serve(async (req) => {
       basketId: conversationId,
       paymentGroup: "PRODUCT",
       callbackUrl: `https://crlseucbcjeqpgrvlnzl.supabase.co/functions/v1/iyzico-payment-callback`,
+      forceThreeDS: 1,
       buyer: {
         id: client.id,
         name: (client.name ?? "Müvekkil").split(" ")[0] ?? "Müvekkil",
         surname: (client.name ?? "").split(" ").slice(1).join(" ") || "Müvekkil",
         email: client.email ?? user.email ?? "noreply@avukatimdan.com",
         gsmNumber: client.phone ?? "+905555555555",
-        identityNumber: "11111111111",
-        registrationAddress: "Online", city: "Istanbul", country: "Turkey", ip: "85.34.78.112",
+        identityNumber: isSandbox ? "74300864791" : "11111111111",
+        registrationAddress: "Online", city: "Istanbul", country: "Turkey",
+        ip: (req.headers.get("x-forwarded-for") ?? "85.34.78.112").split(",")[0].trim(),
       },
       shippingAddress: {
         contactName: client.name ?? "Müvekkil",
@@ -183,6 +185,7 @@ Deno.serve(async (req) => {
       checkout_url: iyzicoRes.paymentPageUrl,
       token: iyzicoRes.token,
       service_request_id: serviceReq.id,
+      is_sandbox: isSandbox,
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (err) {
     console.error("micro-service-checkout error:", err);

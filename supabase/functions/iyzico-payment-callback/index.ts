@@ -18,8 +18,8 @@ const IYZICO_BASE_URL =
   Deno.env.get("IYZICO_BASE_URL") ?? "https://sandbox-api.iyzipay.com";
 
 async function retrievePaymentResult(token: string) {
-  const apiKey = Deno.env.get("CLIENT_ID")!;
-  const secretKey = Deno.env.get("CLIENT_SECRET")!;
+  const apiKey = (Deno.env.get("IYZICO_API_KEY") ?? Deno.env.get("CLIENT_ID"))!;
+  const secretKey = (Deno.env.get("IYZICO_SECRET_KEY") ?? Deno.env.get("CLIENT_SECRET"))!;
   const randomKey = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
   const retrievePayload = JSON.stringify({
     locale: "tr",
