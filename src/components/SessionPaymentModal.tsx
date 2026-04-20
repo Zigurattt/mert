@@ -39,6 +39,7 @@ const SessionPaymentModal = ({
 }: SessionPaymentModalProps) => {
   const { toast } = useToast();
   const [processing, setProcessing] = useState(false);
+  const [isSandbox, setIsSandbox] = useState(false);
 
   const remainingAmount = Math.max(0, appointment.grand_total - depositPaid);
 
@@ -54,6 +55,8 @@ const SessionPaymentModal = ({
           });
 
           if (error) throw error;
+
+          if (data?.is_sandbox) setIsSandbox(true);
 
           if (data?.payment_page_url) {
             // İyzico ödeme sayfasına yönlendir
