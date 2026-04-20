@@ -2,7 +2,7 @@
 // Calls Iyzico's installment-info endpoint with a tiny payload to verify
 // that the API key + secret + base URL are correctly configured.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
