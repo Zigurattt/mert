@@ -124,8 +124,9 @@ serve(async (req) => {
     }
 
     // İyzico checkout
-    const apiKey = Deno.env.get("CLIENT_ID")!;
-    const secretKey = Deno.env.get("CLIENT_SECRET")!;
+    const apiKey = (Deno.env.get("IYZICO_API_KEY") ?? Deno.env.get("CLIENT_ID"))!;
+    const secretKey = (Deno.env.get("IYZICO_SECRET_KEY") ?? Deno.env.get("CLIENT_SECRET"))!;
+    const isSandbox = IYZICO_BASE_URL.includes("sandbox");
     const rKey = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
     const priceStr = grandTotal.toFixed(2);
     const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/iyzico-payment-callback`;
@@ -147,9 +148,9 @@ serve(async (req) => {
         surname: client.name?.split(" ").slice(1).join(" ") || "-",
         gsmNumber: client.phone ?? "+905000000000",
         email: client.email ?? "musteri@avukatimdan.com",
-        identityNumber: "00000000000",
+        identityNumber: isSandbox ? "74300864791" : "00000000000",
         registrationAddress: "Türkiye",
-        ip: req.headers.get("x-forwarded-for") ?? "127.0.0.1",
+        ip: (req.headers.get("x-forwarded-for") ?? "127.0.0.1").split(",")[0].trim(),
         city: "Istanbul",
         country: "Turkey",
       },
@@ -204,6 +205,7 @@ serve(async (req) => {
       platform_fee: PLATFORM_FEE_FIXED,
       lawyer_net: lawyerNet,
       bank_fee: bankFee,
+      is_sandbox: isSandbox,
     }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   } catch (err: any) {

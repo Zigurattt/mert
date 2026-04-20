@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { trackCriticalOperation } from "@/lib/sentry";
-import { CreditCard, CheckCircle, Wallet, Video, AlertCircle } from "lucide-react";
+import { CreditCard, CheckCircle, Wallet, Video, AlertCircle, FlaskConical } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -39,6 +39,7 @@ const SessionPaymentModal = ({
 }: SessionPaymentModalProps) => {
   const { toast } = useToast();
   const [processing, setProcessing] = useState(false);
+  const [isSandbox, setIsSandbox] = useState(false);
 
   const remainingAmount = Math.max(0, appointment.grand_total - depositPaid);
 
@@ -54,6 +55,9 @@ const SessionPaymentModal = ({
           });
 
           if (error) throw error;
+          if (data?.is_sandbox) setIsSandbox(true);
+
+          if (data?.is_sandbox) setIsSandbox(true);
 
           if (data?.payment_page_url) {
             // İyzico ödeme sayfasına yönlendir
@@ -98,9 +102,15 @@ const SessionPaymentModal = ({
           <DialogTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-primary" />
             Seans Ödemesi
+            {isSandbox && (
+              <Badge variant="secondary" className="ml-auto text-[10px] gap-1">
+                <FlaskConical className="h-3 w-3" /> Test Modu
+              </Badge>
+            )}
           </DialogTitle>
           <DialogDescription>
             Toplantı linkinin aktif edilmesi için kalan tutarı ödemeniz gerekmektedir.
+            {isSandbox && " (Test modunda gerçek ödeme alınmaz.)"}
           </DialogDescription>
         </DialogHeader>
 

@@ -125,8 +125,9 @@ serve(async (req) => {
       .single();
 
     /* 7 · Build iyzico CheckoutFormInitialize payload ───────────── */
-    const apiKey = Deno.env.get("CLIENT_ID")!;
-    const secretKey = Deno.env.get("CLIENT_SECRET")!;
+    const apiKey = (Deno.env.get("IYZICO_API_KEY") ?? Deno.env.get("CLIENT_ID"))!;
+    const secretKey = (Deno.env.get("IYZICO_SECRET_KEY") ?? Deno.env.get("CLIENT_SECRET"))!;
+    const isSandbox = IYZICO_BASE_URL.includes("sandbox");
     const rKey = randomKey();
 
     // Grand total is fetched from DB — never trusted from client
@@ -154,9 +155,10 @@ serve(async (req) => {
         surname: profile?.name?.split(" ").slice(1).join(" ") || "-",
         gsmNumber: profile?.phone ?? "+905000000000",
         email: profile?.email ?? "musteri@avukatimdan.com",
-        identityNumber: "00000000000", // filled from KYC in prod
+        // Sandbox: Iyzico's official test TC. In live, replace from KYC.
+        identityNumber: isSandbox ? "74300864791" : "00000000000",
         registrationAddress: "Türkiye",
-        ip: req.headers.get("x-forwarded-for") ?? "127.0.0.1",
+        ip: (req.headers.get("x-forwarded-for") ?? "127.0.0.1").split(",")[0].trim(),
         city: "Istanbul",
         country: "Turkey",
       },
@@ -223,6 +225,7 @@ serve(async (req) => {
         checkout_form_content: iyzicoData.checkoutFormContent,
         token: iyzicoData.token,
         payment_page_url: iyzicoData.paymentPageUrl,
+        is_sandbox: isSandbox,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

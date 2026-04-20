@@ -151,8 +151,9 @@ serve(async (req) => {
     }
 
     /* 6 · Build iyzico CheckoutForm payload */
-    const apiKey = Deno.env.get("CLIENT_ID")!;
-    const secretKey = Deno.env.get("CLIENT_SECRET")!;
+    const apiKey = (Deno.env.get("IYZICO_API_KEY") ?? Deno.env.get("CLIENT_ID"))!;
+    const secretKey = (Deno.env.get("IYZICO_SECRET_KEY") ?? Deno.env.get("CLIENT_SECRET"))!;
+    const isSandbox = IYZICO_BASE_URL.includes("sandbox");
     const rndKey = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
 
     const priceStr = feeAmount.toFixed(2);
@@ -173,15 +174,16 @@ serve(async (req) => {
       paymentGroup: "PRODUCT",
       callbackUrl: webhookCallbackUrl,
       enabledInstallments: [1],
+      forceThreeDS: 1,
       buyer: {
         id: listing.client_id,
         name: buyerName,
         surname: buyerSurname,
         gsmNumber: clientRow.phone ?? "+905000000000",
         email: clientRow.email ?? "musteri@avukatimdan.com",
-        identityNumber: "00000000000",
+        identityNumber: isSandbox ? "74300864791" : "00000000000",
         registrationAddress: "Türkiye",
-        ip: req.headers.get("x-forwarded-for") ?? "127.0.0.1",
+        ip: (req.headers.get("x-forwarded-for") ?? "127.0.0.1").split(",")[0].trim(),
         city: "Istanbul",
         country: "Turkey",
       },
@@ -263,6 +265,7 @@ serve(async (req) => {
       fee_id: feeId,
       amount: feeAmount,
       label: feeLabel,
+      is_sandbox: isSandbox,
     });
   } catch (err: any) {
     console.error("case-listing-opening-fee-checkout error:", err);
