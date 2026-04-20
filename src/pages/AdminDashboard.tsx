@@ -16,7 +16,7 @@ import {
   Users, Briefcase, FileText, Calendar, Activity, Shield, FileCheck,
   Mail, Search, RefreshCw, AlertCircle, Check, GraduationCap,
   UserPlus, Lock, Eye, EyeOff, TrendingUp, ServerCrash, LogOut,
-  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock, Wallet, Banknote
+  ShieldCheck, Zap, BarChart3, CheckCircle2, XCircle, Clock, Wallet, Banknote, CreditCard
 } from "lucide-react";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +26,7 @@ import AdminLawyerVerificationPanel from "@/components/AdminLawyerVerificationPa
 import AdminDisputeCenter from "@/components/AdminDisputeCenter";
 import AdminPayoutBatchManager from "@/components/AdminPayoutBatchManager";
 import AdminEftMatchingPanel from "@/components/AdminEftMatchingPanel";
+import IyzicoConnectionTest from "@/components/admin/IyzicoConnectionTest";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { MFASetupModal } from "@/components/MFASetupModal";
 import { MFAVerificationGate } from "@/components/MFAVerificationGate";
