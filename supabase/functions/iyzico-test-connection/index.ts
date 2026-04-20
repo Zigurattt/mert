@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
       binNumber: "552879",
       price: "1.0",
     });
-    const authHeader = await iyzicoAuthHeader(apiKey, secretKey, rndKey, payload);
+    const iyzicoAuth = await iyzicoAuthHeader(apiKey, secretKey, rndKey, payload);
 
     const res = await fetch(
       `${IYZICO_BASE_URL}/payment/iyzipos/installment`,
@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: authHeader,
+          Authorization: iyzicoAuth,
           "x-iyzi-rnd": rndKey,
         },
         body: payload,
