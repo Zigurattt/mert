@@ -111,7 +111,7 @@ const SubscriptionCheckoutDialog = ({
               }`}
               onClick={() => setBillingPeriod("yearly")}
             >
-              <Badge className="absolute -top-2 right-1 bg-green-600 text-white text-[10px] px-1.5">
+              <Badge className="absolute -top-2 right-1 bg-success text-success-foreground text-[10px] px-1.5">
                 %16 İndirim
               </Badge>
               <p className="text-xs text-muted-foreground">Yıllık</p>
