@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
     const amount = billingPeriod === "yearly" ? planDef.yearly : planDef.monthly;
     const idempotencyKey = `${lawyer.id}_${planId}_${billingPeriod}_${Date.now()}`;
 
-    let subscriptionId: string | null = null;
+    let subscriptionId: string;
     const { data: existingSubscription, error: subLookupErr } = await admin
       .from("lawyer_subscriptions")
       .select("id")
@@ -125,28 +125,7 @@ Deno.serve(async (req) => {
       return json(false, { error: "Abonelik kaydı kontrol edilemedi.", diagnostics: { error_stage: "subscription_lookup_failed" } });
     }
 
-    subscriptionId = (existingSubscription as any)?.id ?? null;
-
-    if (!subscriptionId) {
-      const { data: createdSubscription, error: subCreateErr } = await admin
-        .from("lawyer_subscriptions")
-        .insert({
-          lawyer_id: lawyer.id,
-          plan_type: planId,
-          status: "pending",
-          auto_renew: autoRenew,
-          billing_period: billingPeriod,
-        } as any)
-        .select("id")
-        .single();
-
-      if (subCreateErr || !createdSubscription) {
-        console.error("Subscription create error:", subCreateErr);
-        return json(false, { error: "Abonelik kaydı oluşturulamadı.", diagnostics: { error_stage: "subscription_create_failed" } });
-      }
-
-      subscriptionId = (createdSubscription as any).id;
-    }
+    subscriptionId = (existingSubscription as any)?.id ?? crypto.randomUUID();
 
     /* 5 · Create pending invoice */
     const periodStart = new Date();
