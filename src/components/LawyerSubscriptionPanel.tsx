@@ -23,127 +23,30 @@ interface Invoice {
   id: string;
   amount: number;
   status: string;
-  payment_method: string | null;
-  invoice_period_start: string | null;
-  invoice_period_end: string | null;
-  paid_at: string | null;
-  failure_reason: string | null;
+  billing_period_start: string | null;
+  billing_period_end: string | null;
+  error_message: string | null;
   created_at: string;
 }
-
-const PLANS = [
-  {
-    id: "free",
-    name: "Stajyer / Başlangıç",
-    price: 0,
-    icon: Star,
-    features: [
-      "3 aktif müvekkil dosyası",
-      "500 MB şifreli dosya alanı",
-      "Temel mesajlaşma",
-      "Avukat profil sayfası",
-    ],
-    badge: null,
-    highlight: false,
-  },
-  {
-    id: "pro",
-    name: "Profesyonel Avukat",
-    price: 1490,
-    icon: Zap,
-    features: [
-      "Sınırsız müvekkil dosyası",
-      "50 GB ultra güvenli şifreli alan",
-      "İyzico / PayTR taksitli ödeme alma",
-      "Gelişmiş AI özetleme araçları",
-      "Gelişmiş dava takvimi & hatırlatıcılar",
-      "Doküman Oluşturucu & Emsal Arama",
-      "Öncelikli teknik destek",
-    ],
-    badge: "En Popüler",
-    highlight: true,
-  },
-  {
-    id: "enterprise",
-    name: "Kurumsal Büro",
-    price: 4990,
-    icon: Building2,
-    features: [
-      "5 avukat hesabı",
-      "Sekreter hesabı (kısıtlı yetki)",
-      "200 GB ortak alan",
-      "Çoklu kullanıcı yönetimi",
-      "API entegrasyonu",
-      "Özel müşteri temsilcisi",
-    ],
-    badge: null,
-    highlight: false,
-  },
-];
-
-const INVOICE_STATUS: Record<string, { label: string; icon: typeof CheckCircle; color: string }> = {
-  paid:    { label: "Ödendi",   icon: CheckCircle, color: "text-green-600" },
-  pending: { label: "Bekliyor", icon: Clock,        color: "text-amber-600" },
-  failed:  { label: "Başarısız",icon: AlertCircle,  color: "text-destructive" },
-};
-
-const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => {
-  const { toast } = useToast();
-  const [currentPlan, setCurrentPlan] = useState<string>("free");
-  const [status, setStatus]           = useState<string>("active");
-  const [expiresAt, setExpiresAt]     = useState<string | null>(null);
-  const [invoices, setInvoices]       = useState<Invoice[]>([]);
-  const [loading, setLoading]         = useState(true);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<{ id: "pro" | "enterprise"; name: string; price: number } | null>(null);
-
-  useEffect(() => { fetchData(); }, [lawyerId]);
-
-  // URL param: callback'ten dönüş
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const sub = params.get("subscription");
-    if (sub === "success") {
-      sonnerToast.success("✅ Aboneliğiniz Aktif!", {
-        description: "Profesyonel pakete geçişiniz tamamlandı.",
-      });
-      fetchData();
-      params.delete("subscription");
-      params.delete("reason");
-      const newUrl = window.location.pathname + (params.toString() ? `?${params}` : "");
-      window.history.replaceState({}, "", newUrl);
-    } else if (sub === "failed") {
-      const reason = params.get("reason") ?? "Bilinmeyen hata";
-      sonnerToast.error("Ödeme Başarısız", {
-        description: `Detay: ${reason}. Lütfen tekrar deneyin.`,
-      });
-      params.delete("subscription");
-      params.delete("reason");
-      const newUrl = window.location.pathname + (params.toString() ? `?${params}` : "");
-      window.history.replaceState({}, "", newUrl);
-    }
-  }, []);
-
-  const fetchData = async () => {
-    try {
+...
       const [subRes, invRes] = await Promise.all([
         (supabase
           .from("lawyer_subscriptions" as any)
-          .select("plan, status, expires_at")
+          .select("plan_type, status, current_period_end")
           .eq("lawyer_id", lawyerId)
           .maybeSingle() as unknown) as Promise<{ data: any; error: any }>,
         (supabase
           .from("subscription_invoices" as any)
-          .select("id, amount, status, payment_method, invoice_period_start, invoice_period_end, paid_at, failure_reason, created_at")
+          .select("id, amount, status, billing_period_start, billing_period_end, error_message, created_at")
           .eq("lawyer_id", lawyerId)
           .order("created_at", { ascending: false })
           .limit(10) as unknown) as Promise<{ data: any; error: any }>,
       ]);
 
       if (subRes.data) {
-        setCurrentPlan(subRes.data.plan);
+        setCurrentPlan(subRes.data.plan_type);
         setStatus(subRes.data.status);
-        setExpiresAt(subRes.data.expires_at);
+        setExpiresAt(subRes.data.current_period_end);
       }
       if (invRes.data) setInvoices(invRes.data);
     } catch (e) {
@@ -272,16 +175,16 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
                         <p className="text-sm font-medium">
                           {formatTRY(inv.amount)}
                           <span className="text-xs text-muted-foreground ml-2">
-                            {inv.payment_method === "credit_card" ? "Kredi Kartı" : "EFT/Havale"}
+                            İyzico 3D Secure
                           </span>
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {inv.invoice_period_start && inv.invoice_period_end
-                            ? `${format(new Date(inv.invoice_period_start), "d MMM yyyy", { locale: tr })} – ${format(new Date(inv.invoice_period_end), "d MMM yyyy", { locale: tr })}`
+                          {inv.billing_period_start && inv.billing_period_end
+                            ? `${format(new Date(inv.billing_period_start), "d MMM yyyy", { locale: tr })} – ${format(new Date(inv.billing_period_end), "d MMM yyyy", { locale: tr })}`
                             : format(new Date(inv.created_at), "d MMMM yyyy", { locale: tr })}
                         </p>
-                        {inv.failure_reason && (
-                          <p className="text-xs text-destructive mt-0.5">{inv.failure_reason}</p>
+                        {inv.error_message && (
+                          <p className="text-xs text-destructive mt-0.5">{inv.error_message}</p>
                         )}
                       </div>
                     </div>
