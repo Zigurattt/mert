@@ -305,10 +305,20 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
       <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg border">
         <Lock className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
         <p className="text-xs text-muted-foreground">
-          Abonelik ödemeleri İyzico veya PayTR güvenli ödeme altyapısı üzerinden işlenir.
-          Kredi kartı bilgileriniz platformumuzda saklanmaz. İstediğiniz zaman iptal edebilirsiniz.
+          Abonelik ödemeleri İyzico 3D Secure güvenli ödeme altyapısı üzerinden işlenir.
+          Kart bilgileriniz platformumuzda saklanmaz. İstediğiniz zaman iptal edebilirsiniz.
         </p>
       </div>
+
+      {selectedPlan && (
+        <SubscriptionCheckoutDialog
+          open={checkoutOpen}
+          onOpenChange={setCheckoutOpen}
+          planId={selectedPlan.id}
+          planName={selectedPlan.name}
+          monthlyPrice={selectedPlan.price}
+        />
+      )}
     </div>
   );
 };
