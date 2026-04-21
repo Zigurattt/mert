@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
         .from("subscription_invoices")
         .update({
           status: "failed",
-          failure_reason: reason,
+          error_message: reason,
         } as any)
         .eq("id", (invoice as any).id);
       return redirect("failed", reason);
@@ -155,7 +155,7 @@ Deno.serve(async (req) => {
         .from("subscription_invoices")
         .update({
           status: "failed",
-          failure_reason: `Tutar uyuşmazlığı: ${dbAmount} ≠ ${paidPrice}`,
+          error_message: `Tutar uyuşmazlığı: ${dbAmount} ≠ ${paidPrice}`,
         } as any)
         .eq("id", (invoice as any).id);
       return redirect("failed", "amount_mismatch");
@@ -179,27 +179,28 @@ Deno.serve(async (req) => {
       .from("subscription_invoices")
       .update({
         status: "paid",
-        paid_at: new Date().toISOString(),
         iyzico_payment_id: iyzicoPaymentId,
       } as any)
       .eq("id", (invoice as any).id);
 
     /* 9 · Upsert lawyer_subscriptions */
     const inv = invoice as any;
-    const expiresAt = new Date();
+    const periodStart = new Date();
+    const periodEnd = new Date();
     if (inv.billing_period === "yearly") {
-      expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+      periodEnd.setFullYear(periodEnd.getFullYear() + 1);
     } else {
-      expiresAt.setMonth(expiresAt.getMonth() + 1);
+      periodEnd.setMonth(periodEnd.getMonth() + 1);
     }
 
     await admin
       .from("lawyer_subscriptions")
       .upsert({
         lawyer_id: inv.lawyer_id,
-        plan: inv.plan ?? "pro",
+        plan_type: inv.plan ?? "pro",
         status: "active",
-        expires_at: expiresAt.toISOString(),
+        current_period_start: periodStart.toISOString(),
+        current_period_end: periodEnd.toISOString(),
         auto_renew: !!inv.auto_renew,
         last_invoice_id: inv.id,
         billing_period: inv.billing_period ?? "monthly",
