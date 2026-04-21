@@ -4,11 +4,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
-  CheckCircle, Zap, Crown, Building2, Lock, Star, ArrowUpCircle,
-  Receipt, AlertCircle, Clock,
+  CheckCircle,
+  Zap,
+  Building2,
+  Lock,
+  Star,
+  ArrowUpCircle,
+  Receipt,
+  AlertCircle,
+  Clock,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
 import { toast as sonnerToast } from "sonner";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -28,7 +34,117 @@ interface Invoice {
   error_message: string | null;
   created_at: string;
 }
-...
+
+const PLANS = [
+  {
+    id: "free",
+    name: "Stajyer / Başlangıç",
+    price: 0,
+    icon: Star,
+    features: [
+      "3 aktif müvekkil dosyası",
+      "500 MB şifreli dosya alanı",
+      "Temel mesajlaşma",
+      "Avukat profil sayfası",
+    ],
+    badge: null,
+    highlight: false,
+  },
+  {
+    id: "pro",
+    name: "Profesyonel Avukat",
+    price: 1490,
+    icon: Zap,
+    features: [
+      "Sınırsız müvekkil dosyası",
+      "50 GB ultra güvenli şifreli alan",
+      "İyzico / PayTR taksitli ödeme alma",
+      "Gelişmiş AI özetleme araçları",
+      "Gelişmiş dava takvimi & hatırlatıcılar",
+      "Doküman Oluşturucu & Emsal Arama",
+      "Öncelikli teknik destek",
+    ],
+    badge: "En Popüler",
+    highlight: true,
+  },
+  {
+    id: "enterprise",
+    name: "Kurumsal Büro",
+    price: 4990,
+    icon: Building2,
+    features: [
+      "5 avukat hesabı",
+      "Sekreter hesabı (kısıtlı yetki)",
+      "200 GB ortak alan",
+      "Çoklu kullanıcı yönetimi",
+      "API entegrasyonu",
+      "Özel müşteri temsilcisi",
+    ],
+    badge: null,
+    highlight: false,
+  },
+] as const;
+
+const INVOICE_STATUS: Record<string, { label: string; icon: typeof CheckCircle; iconClassName: string; badgeClassName: string }> = {
+  paid: {
+    label: "Ödendi",
+    icon: CheckCircle,
+    iconClassName: "text-primary",
+    badgeClassName: "bg-primary/10 text-primary border-primary/20",
+  },
+  pending: {
+    label: "Bekliyor",
+    icon: Clock,
+    iconClassName: "text-muted-foreground",
+    badgeClassName: "bg-muted text-muted-foreground border-border",
+  },
+  failed: {
+    label: "Başarısız",
+    icon: AlertCircle,
+    iconClassName: "text-destructive",
+    badgeClassName: "bg-destructive/10 text-destructive border-destructive/20",
+  },
+};
+
+const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => {
+  const [currentPlan, setCurrentPlan] = useState<string>("free");
+  const [status, setStatus] = useState<string>("active");
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<{ id: "pro" | "enterprise"; name: string; price: number } | null>(null);
+
+  useEffect(() => {
+    void fetchData();
+  }, [lawyerId]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sub = params.get("subscription");
+
+    if (sub === "success") {
+      sonnerToast.success("✅ Aboneliğiniz Aktif!", {
+        description: "Profesyonel pakete geçişiniz tamamlandı.",
+      });
+      void fetchData();
+    } else if (sub === "failed") {
+      const reason = params.get("reason") ?? "Bilinmeyen hata";
+      sonnerToast.error("Ödeme Başarısız", {
+        description: `Detay: ${reason}. Lütfen tekrar deneyin.`,
+      });
+    }
+
+    if (sub) {
+      params.delete("subscription");
+      params.delete("reason");
+      const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+      window.history.replaceState({}, "", newUrl);
+    }
+  }, []);
+
+  const fetchData = async () => {
+    try {
       const [subRes, invRes] = await Promise.all([
         (supabase
           .from("lawyer_subscriptions" as any)
@@ -43,44 +159,52 @@ interface Invoice {
           .limit(10) as unknown) as Promise<{ data: any; error: any }>,
       ]);
 
+      if (subRes.error) throw subRes.error;
+      if (invRes.error) throw invRes.error;
+
       if (subRes.data) {
-        setCurrentPlan(subRes.data.plan_type);
-        setStatus(subRes.data.status);
-        setExpiresAt(subRes.data.current_period_end);
+        setCurrentPlan(subRes.data.plan_type ?? "free");
+        setStatus(subRes.data.status ?? "active");
+        setExpiresAt(subRes.data.current_period_end ?? null);
+      } else {
+        setCurrentPlan("free");
+        setStatus("active");
+        setExpiresAt(null);
       }
-      if (invRes.data) setInvoices(invRes.data);
-    } catch (e) {
-      console.error(e);
+
+      setInvoices(invRes.data ?? []);
+    } catch (error) {
+      console.error("Subscription panel fetch error:", error);
     } finally {
       setLoading(false);
     }
   };
 
   const handleUpgrade = (planId: string) => {
-    const plan = PLANS.find(p => p.id === planId);
+    const plan = PLANS.find((item) => item.id === planId);
     if (!plan || (planId !== "pro" && planId !== "enterprise")) return;
+
     setSelectedPlan({ id: planId, name: plan.name, price: plan.price });
     setCheckoutOpen(true);
   };
 
-  if (loading) return <div className="animate-pulse h-96 bg-muted rounded-xl" />;
+  if (loading) return <div className="animate-pulse h-96 rounded-xl bg-muted" />;
 
-  const currentPlanDef = PLANS.find(p => p.id === currentPlan) ?? PLANS[0];
+  const currentPlanDef = PLANS.find((plan) => plan.id === currentPlan) ?? PLANS[0];
   const CurrentIcon = currentPlanDef.icon;
 
   return (
     <div className="space-y-8">
-      {/* Current plan banner */}
       <Card className="border-primary/30 bg-primary/5">
-        <CardContent className="p-5 flex items-center justify-between gap-4">
+        <CardContent className="flex items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-primary/10 rounded-full">
+            <div className="rounded-full bg-primary/10 p-2.5">
               <CurrentIcon className="h-5 w-5 text-primary" />
             </div>
             <div>
               <p className="font-semibold">Mevcut Plan: {currentPlanDef.name}</p>
               <p className="text-xs text-muted-foreground">
-                Durum: <span className="text-primary font-medium">{status === "active" ? "Aktif" : status}</span>
+                Durum: <span className="font-medium text-primary">{status === "active" ? "Aktif" : status}</span>
                 {expiresAt && ` · ${format(new Date(expiresAt), "d MMMM yyyy", { locale: tr })} tarihine kadar`}
               </p>
             </div>
@@ -91,20 +215,21 @@ interface Invoice {
         </CardContent>
       </Card>
 
-      {/* Plan cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {PLANS.map((plan) => {
           const isActive = plan.id === currentPlan;
           const PlanIcon = plan.icon;
+
           return (
-            <Card key={plan.id} className={`relative flex flex-col ${plan.highlight ? "border-primary border-2" : ""} ${isActive ? "opacity-80" : ""}`}>
+            <Card key={plan.id} className={`relative flex flex-col ${plan.highlight ? "border-2 border-primary" : ""} ${isActive ? "opacity-80" : ""}`}>
               {plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge className="bg-primary text-primary-foreground text-xs px-3">⭐ {plan.badge}</Badge>
+                  <Badge className="bg-primary px-3 text-xs text-primary-foreground">⭐ {plan.badge}</Badge>
                 </div>
               )}
-              <CardHeader className="pt-8 pb-3 text-center">
-                <div className={`w-11 h-11 rounded-full flex items-center justify-center mx-auto mb-2 ${plan.highlight ? "bg-primary/10" : "bg-muted"}`}>
+
+              <CardHeader className="pb-3 pt-8 text-center">
+                <div className={`mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full ${plan.highlight ? "bg-primary/10" : "bg-muted"}`}>
                   <PlanIcon className={`h-5 w-5 ${plan.highlight ? "text-primary" : "text-muted-foreground"}`} />
                 </div>
                 <CardTitle className="text-base">{plan.name}</CardTitle>
@@ -119,28 +244,26 @@ interface Invoice {
                   )}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col flex-1 pt-0">
-                <ul className="space-y-2 flex-1">
-                  {plan.features.map((f, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm">
-                      <CheckCircle className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
-                      <span className="text-muted-foreground">{f}</span>
+
+              <CardContent className="flex flex-1 flex-col pt-0">
+                <ul className="flex-1 space-y-2">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2 text-sm">
+                      <CheckCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-primary" />
+                      <span className="text-muted-foreground">{feature}</span>
                     </li>
                   ))}
                 </ul>
+
                 <div className="mt-5">
                   {isActive ? (
                     <Button disabled className="w-full" variant="outline">
-                      <CheckCircle className="h-4 w-4 mr-2" /> Mevcut Plan
+                      <CheckCircle className="mr-2 h-4 w-4" /> Mevcut Plan
                     </Button>
                   ) : plan.id === "free" ? (
                     <Button disabled className="w-full" variant="ghost">Başlangıç Planı</Button>
                   ) : (
-                    <Button
-                      className="w-full gap-2"
-                      variant={plan.highlight ? "default" : "outline"}
-                      onClick={() => handleUpgrade(plan.id)}
-                    >
+                    <Button className="w-full gap-2" variant={plan.highlight ? "default" : "outline"} onClick={() => handleUpgrade(plan.id)}>
                       <ArrowUpCircle className="h-4 w-4" />
                       {plan.id === "pro" ? "Pro Pakete Geç" : "Kurumsal Pakete Geç"}
                     </Button>
@@ -152,7 +275,6 @@ interface Invoice {
         })}
       </div>
 
-      {/* Invoice history */}
       {invoices.length > 0 && (
         <Card>
           <CardHeader>
@@ -164,19 +286,18 @@ interface Invoice {
           </CardHeader>
           <CardContent className="space-y-2">
             {invoices.map((inv, i) => {
-              const si = INVOICE_STATUS[inv.status] ?? INVOICE_STATUS.pending;
-              const InvIcon = si.icon;
+              const invoiceStatus = INVOICE_STATUS[inv.status] ?? INVOICE_STATUS.pending;
+              const InvIcon = invoiceStatus.icon;
+
               return (
                 <div key={inv.id}>
                   <div className="flex items-center justify-between py-2">
                     <div className="flex items-center gap-3">
-                      <InvIcon className={`h-4 w-4 ${si.color}`} />
+                      <InvIcon className={`h-4 w-4 ${invoiceStatus.iconClassName}`} />
                       <div>
                         <p className="text-sm font-medium">
                           {formatTRY(inv.amount)}
-                          <span className="text-xs text-muted-foreground ml-2">
-                            İyzico 3D Secure
-                          </span>
+                          <span className="ml-2 text-xs text-muted-foreground">İyzico 3D Secure</span>
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {inv.billing_period_start && inv.billing_period_end
@@ -184,17 +305,11 @@ interface Invoice {
                             : format(new Date(inv.created_at), "d MMMM yyyy", { locale: tr })}
                         </p>
                         {inv.error_message && (
-                          <p className="text-xs text-destructive mt-0.5">{inv.error_message}</p>
+                          <p className="mt-0.5 text-xs text-destructive">{inv.error_message}</p>
                         )}
                       </div>
                     </div>
-                    <Badge className={`${
-                      inv.status === "paid"    ? "bg-green-500/20 text-green-700 border-0" :
-                      inv.status === "failed"  ? "bg-destructive/20 text-destructive border-0" :
-                      "bg-amber-500/20 text-amber-700 border-0"
-                    } text-xs`}>
-                      {si.label}
-                    </Badge>
+                    <Badge className={invoiceStatus.badgeClassName}>{invoiceStatus.label}</Badge>
                   </div>
                   {i < invoices.length - 1 && <Separator />}
                 </div>
@@ -204,9 +319,8 @@ interface Invoice {
         </Card>
       )}
 
-      {/* Security note */}
-      <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg border">
-        <Lock className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+      <div className="flex items-start gap-2 rounded-lg border bg-muted/50 p-3">
+        <Lock className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground" />
         <p className="text-xs text-muted-foreground">
           Abonelik ödemeleri İyzico 3D Secure güvenli ödeme altyapısı üzerinden işlenir.
           Kart bilgileriniz platformumuzda saklanmaz. İstediğiniz zaman iptal edebilirsiniz.
