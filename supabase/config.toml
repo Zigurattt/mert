@@ -74,3 +74,7 @@ verify_jwt = false
 
 [functions.transit-route]
 verify_jwt = false
+
+[functions.iyzico-subscription-callback]
+verify_jwt = false
+
