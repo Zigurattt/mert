@@ -196,6 +196,7 @@ Deno.serve(async (req) => {
     await admin
       .from("lawyer_subscriptions")
       .upsert({
+        id: inv.subscription_id,
         lawyer_id: inv.lawyer_id,
         plan_type: inv.plan ?? "pro",
         status: "active",
