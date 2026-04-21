@@ -45,21 +45,30 @@ async function iyzicoAuthHeader(
 }
 
 Deno.serve(async (req) => {
+  const startedAt = Date.now();
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
+  const json = (ok: boolean, payload: Record<string, unknown> = {}) => {
+    const diagnostics = {
+      domain: "iyzico-subscription-checkout",
+      processing_time_ms: Date.now() - startedAt,
+      ...(payload.diagnostics && typeof payload.diagnostics === "object" ? payload.diagnostics as Record<string, unknown> : {}),
+    };
+
+    return new Response(JSON.stringify({ ok, ...payload, diagnostics }), {
+      status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+  };
 
   try {
     /* 1 · Auth */
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      return json({ error: "Yetkisiz." }, 401);
+      return json(false, { error: "Yetkisiz.", diagnostics: { error_stage: "auth_header_missing" } });
     }
 
     const supabase = createClient(
@@ -69,7 +78,9 @@ Deno.serve(async (req) => {
     );
 
     const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) return json({ error: "Geçersiz oturum." }, 401);
+    if (authErr || !user) {
+      return json(false, { error: "Geçersiz oturum.", diagnostics: { error_stage: "auth_user_invalid" } });
+    }
 
     /* 2 · Body */
     const body = await req.json().catch(() => ({}));
@@ -78,7 +89,7 @@ Deno.serve(async (req) => {
     const autoRenew = !!body.auto_renew;
 
     if (!PRICING[planId]) {
-      return json({ error: "Geçersiz plan." }, 400);
+      return json(false, { error: "Geçersiz plan.", diagnostics: { error_stage: "plan_invalid" } });
     }
 
     /* 3 · Lawyer profile */
@@ -94,13 +105,48 @@ Deno.serve(async (req) => {
       .single();
 
     if (!lawyer) {
-      return json({ error: "Avukat profili bulunamadı." }, 403);
+      return json(false, { error: "Avukat profili bulunamadı.", diagnostics: { error_stage: "lawyer_not_found" } });
     }
 
     /* 4 · Pricing — server-side */
     const planDef = PRICING[planId];
     const amount = billingPeriod === "yearly" ? planDef.yearly : planDef.monthly;
     const idempotencyKey = `${lawyer.id}_${planId}_${billingPeriod}_${Date.now()}`;
+
+    let subscriptionId: string | null = null;
+    const { data: existingSubscription, error: subLookupErr } = await admin
+      .from("lawyer_subscriptions")
+      .select("id")
+      .eq("lawyer_id", lawyer.id)
+      .maybeSingle();
+
+    if (subLookupErr) {
+      console.error("Subscription lookup error:", subLookupErr);
+      return json(false, { error: "Abonelik kaydı kontrol edilemedi.", diagnostics: { error_stage: "subscription_lookup_failed" } });
+    }
+
+    subscriptionId = (existingSubscription as any)?.id ?? null;
+
+    if (!subscriptionId) {
+      const { data: createdSubscription, error: subCreateErr } = await admin
+        .from("lawyer_subscriptions")
+        .insert({
+          lawyer_id: lawyer.id,
+          plan_type: planId,
+          status: "pending",
+          auto_renew: autoRenew,
+          billing_period: billingPeriod,
+        } as any)
+        .select("id")
+        .single();
+
+      if (subCreateErr || !createdSubscription) {
+        console.error("Subscription create error:", subCreateErr);
+        return json(false, { error: "Abonelik kaydı oluşturulamadı.", diagnostics: { error_stage: "subscription_create_failed" } });
+      }
+
+      subscriptionId = (createdSubscription as any).id;
+    }
 
     /* 5 · Create pending invoice */
     const periodStart = new Date();
@@ -114,6 +160,7 @@ Deno.serve(async (req) => {
     const { data: invoice, error: invErr } = await admin
       .from("subscription_invoices")
       .insert({
+        subscription_id: subscriptionId,
         lawyer_id: lawyer.id,
         amount,
         status: "pending",
@@ -129,7 +176,7 @@ Deno.serve(async (req) => {
 
     if (invErr || !invoice) {
       console.error("Invoice insert error:", invErr);
-      return json({ error: "Fatura kaydı oluşturulamadı." }, 500);
+      return json(false, { error: "Fatura kaydı oluşturulamadı.", diagnostics: { error_stage: "invoice_insert_failed" } });
     }
 
     /* 6 · Iyzico secrets */
@@ -138,17 +185,13 @@ Deno.serve(async (req) => {
     const isSandbox = IYZICO_BASE_URL.includes("sandbox");
 
     if (!apiKey || !secretKey) {
-      return json({ error: "İyzico anahtarları yapılandırılmamış." }, 500);
+      return json(false, { error: "İyzico anahtarları yapılandırılmamış.", diagnostics: { error_stage: "missing_keys" } });
     }
 
     /* 7 · Build payload */
     const priceStr = amount.toFixed(2);
     const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/iyzico-subscription-callback`;
-
-    // Yıllıkta taksit aç, aylıkta tek çekim
-    const enabledInstallments = billingPeriod === "yearly"
-      ? [1, 2, 3, 6, 9, 12]
-      : [1];
+    const enabledInstallments = billingPeriod === "yearly" ? [1, 2, 3, 6, 9, 12] : [1];
 
     const nameParts = (lawyer.name ?? "Avukat").split(" ");
     const iyzicoPayload = {
@@ -186,15 +229,13 @@ Deno.serve(async (req) => {
         country: "Turkey",
         address: "Türkiye",
       },
-      basketItems: [
-        {
-          id: invoice.id,
-          name: `${planDef.label} Aboneliği (${billingPeriod === "yearly" ? "Yıllık" : "Aylık"})`,
-          category1: "SaaS",
-          itemType: "VIRTUAL",
-          price: priceStr,
-        },
-      ],
+      basketItems: [{
+        id: invoice.id,
+        name: `${planDef.label} Aboneliği (${billingPeriod === "yearly" ? "Yıllık" : "Aylık"})`,
+        category1: "SaaS",
+        itemType: "VIRTUAL",
+        price: priceStr,
+      }],
     };
 
     const payloadStr = JSON.stringify(iyzicoPayload);
@@ -225,10 +266,11 @@ Deno.serve(async (req) => {
         } as any)
         .eq("id", invoice.id);
 
-      return json({
+      return json(false, {
         error: `İyzico hatası: ${iyzicoData.errorMessage ?? iyzicoData.status}`,
         iyzico_code: iyzicoData.errorCode,
-      }, 502);
+        diagnostics: { error_stage: "iyzico_initialize_failed" },
+      });
     }
 
     /* 9 · Save token */
@@ -237,7 +279,7 @@ Deno.serve(async (req) => {
       .update({ iyzico_token: iyzicoData.token } as any)
       .eq("id", invoice.id);
 
-    return json({
+    return json(true, {
       invoice_id: invoice.id,
       token: iyzicoData.token,
       payment_page_url: iyzicoData.paymentPageUrl,
@@ -246,12 +288,13 @@ Deno.serve(async (req) => {
       amount,
       plan: planId,
       billing_period: billingPeriod,
+      subscription_id: subscriptionId,
     });
   } catch (err: any) {
     console.error("iyzico-subscription-checkout error:", err);
-    return new Response(
-      JSON.stringify({ error: err.message ?? "Sunucu hatası." }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return json(false, {
+      error: err.message ?? "Sunucu hatası.",
+      diagnostics: { error_stage: "unhandled_exception" },
+    });
   }
 });

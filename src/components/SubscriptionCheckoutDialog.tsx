@@ -44,11 +44,14 @@ const SubscriptionCheckoutDialog = ({
       });
 
       if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (data?.ok === false) {
+        const stage = data?.diagnostics?.error_stage ? ` (${data.diagnostics.error_stage})` : "";
+        throw new Error(`${data.error ?? "Ödeme başlatılamadı."}${stage}`);
+      }
 
-      if (data?.payment_page_url) {
-        // Yeni sekmede İyzico'ya
-        window.open(data.payment_page_url, "_blank", "noopener");
+      const payload = data?.data ?? data;
+      if (payload?.payment_page_url) {
+        window.open(payload.payment_page_url, "_blank", "noopener");
         toast.success("Ödeme sayfası açıldı", {
           description: "İşlem tamamlandığında otomatik olarak güncellenecektir.",
         });
