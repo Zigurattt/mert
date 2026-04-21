@@ -1,83 +1,104 @@
 
 
-## Iyzico Sandbox API + 3DS Entegrasyonu (Gerçek API Bağlantısı)
+## Avukat Abonelik Sistemi → İyzico 3DS Ödeme Akışı
 
-### Mevcut Durum
-Projede zaten Iyzico HMAC-SHA256 imzalama, `forceThreeDS: 1` ile CheckoutForm başlatma, callback ile sunucu-tarafı sonuç doğrulama, idempotency lock ve tutar-uyuşmazlığı koruması var. Ancak:
-- API anahtarları **belirsiz isimle** (`CLIENT_ID`, `CLIENT_SECRET`) kayıtlı — Iyzico anahtarlarıyla karışıyor
-- `IYZICO_BASE_URL` ortam değişkeni yok → her zaman sandbox'a düşüyor (fallback)
-- Sandbox/production geçişi belirsiz
-- 3DS ödeme akışı uçtan uca test edilmemiş
+İyzico bağlantısı (sandbox) doğrulandı. Şimdi avukat abonelik (Pro / Kurumsal) ödemelerini, `LawyerSubscriptionPanel`'deki "Pro Pakete Geç" butonunun gerçekten İyzico CheckoutForm + 3DS akışını başlatacak şekilde uçtan uca bağlayacağız. Müvekkil ödeme akışı (taksit, depozito, mikro hizmet, dava ilanı, urgent) zaten kurulu ve çalışır halde — bu plan **sadece avukat aboneliği** için yeni bir akış ekliyor; mevcut hiçbir akış bozulmayacak.
+
+### Akış (Avukat bakış açısı)
+
+```text
+1. Avukat → "Avukat Paneli > Abonelik" sekmesi
+2. "Pro Pakete Geç" butonuna basar (1.490 ₺ / ay)
+   ↓
+3. SubscriptionCheckoutDialog açılır:
+   - Plan özeti (Pro / Kurumsal)
+   - Aylık / Yıllık seçimi (yıllık %16 indirim)
+   - Otomatik yenileme kutusu
+   - Toplam ödeme + KDV bilgisi
+   ↓
+4. "Öde ve Aktive Et" → iyzico-subscription-checkout edge function
+   ↓
+5. Edge function:
+   - subscription_invoices'a 'pending' kayıt açar
+   - İyzico /checkoutform/initialize/auth/ecom (forceThreeDS:1)
+   - HMAC imza, x-iyzi-rnd header
+   ↓
+6. Yeni sekmede İyzico ödeme sayfası → kart + 3DS SMS
+   ↓
+7. İyzico → callbackUrl'e POST (token)
+   ↓
+8. iyzico-subscription-callback:
+   - Server-to-server retrieve (HMAC ile)
+   - paymentStatus=SUCCESS + mdStatus=1 doğrula
+   - Tutar uyuşmazlığı koruması (DB'deki amount ile karşılaştır)
+   - subscription_invoices.status = 'paid', paid_at = now()
+   - lawyer_subscriptions UPSERT (plan, status='active', expires_at = now() + 1 ay/yıl)
+   - Notification: "✅ Profesyonel Pakete Geçtiniz"
+   ↓
+9. Frontend → /lawyer-dashboard?subscription=success → toast + panel yenilenir
+   Hata durumunda → /lawyer-dashboard?subscription=failed → kırmızı toast + retry butonu
+```
 
 ### Yapılacaklar
 
-**1. Secret'ları Iyzico için netleştir**
-Üç yeni Edge Function secret'ı isteyeceğim:
-- `IYZICO_API_KEY` → Sandbox API anahtarı (sizin verdiğiniz)
-- `IYZICO_SECRET_KEY` → Sandbox Secret anahtarı (sizin verdiğiniz)
-- `IYZICO_BASE_URL` → `https://sandbox-api.iyzipay.com` (sandbox) veya `https://api.iyzipay.com` (canlı)
+**1. Yeni Edge Function: `iyzico-subscription-checkout`**
+- Auth: avukat JWT doğrula, `lawyers` tablosundan `lawyer_id` al
+- Body: `{ plan_id: 'pro' | 'enterprise', billing_period: 'monthly' | 'yearly', auto_renew: boolean }`
+- Server-side fiyat tablosu (client'tan asla fiyat kabul etme): pro=1490/14900, enterprise=4990/49900
+- `subscription_invoices` insert (pending)
+- İyzico CheckoutForm initialize (HMAC-SHA256, `forceThreeDS:1`, TR locale, kuruş cinsinden tutar)
+- `is_sandbox` flag dön (frontend rozet için)
+- `payment_page_url` veya `checkout_form_content` döndür
 
-Tüm Edge Function'lardaki `Deno.env.get("CLIENT_ID")` → `IYZICO_API_KEY`, `CLIENT_SECRET` → `IYZICO_SECRET_KEY` olarak değiştirilecek (5 dosya: `iyzico-initialize-checkout`, `iyzico-payment-callback`, `iyzico-checkout`, `iyzico-eft-init`, `iyzico-eft-webhook`, `consultation-deposit-checkout`, `urgent-consultation-checkout`, `case-listing-opening-fee-checkout`, `quick-payment-checkout`, `micro-service-checkout`).
+**2. Yeni Edge Function: `iyzico-subscription-callback`**
+- İyzico'nun POST'ladığı `token` ile `/payment/iyzipos/checkoutform/auth/ecom/detail` çağrısı (server-to-server retrieve)
+- HMAC imza doğrulaması
+- `paymentStatus === "SUCCESS"` AND `mdStatus === 1` (3DS başarılı) kontrolü
+- DB'deki `amount` ile İyzico'nun döndürdüğü `paidPrice` karşılaştırması (manipülasyon koruması)
+- Idempotency: `iyzico_payment_id` zaten varsa skip (çift POST koruması)
+- Başarılı: `subscription_invoices` update + `lawyer_subscriptions` upsert + notification
+- Başarısız: `subscription_invoices.status='failed'`, `failure_reason` doldur
+- HTML response ile avukatı `/lawyer-dashboard?subscription=success|failed` adresine yönlendir
 
-**2. CheckoutForm + 3DS akışını sağlamlaştır**
-- `forceThreeDS: 1` zaten var → onaylandı
-- `callbackUrl` her function'da Supabase Edge Function URL'i → onaylandı
-- Iyzico'ya gönderilen `buyer.ip` artık `x-forwarded-for` zincirinin **ilk** IP'sini alacak (cloudflare/proxy uyumlu)
-- TC kimlik no (`identityNumber`) sandbox için `74300864791` (Iyzico test TC) olarak set edilecek; canlıda KYC'den alınacak yorumla işaretli
-- Sandbox test kartları için kullanıcıya kısa not: `5528790000000008 / 12-30 / 123` (3DS başarılı senaryo)
+**3. Yeni Frontend Komponent: `SubscriptionCheckoutDialog.tsx`**
+- Plan özeti, aylık/yıllık toggle (yıllıkta %16 indirim rozeti)
+- Otomatik yenileme switch
+- Sandbox modda "Test Modu — Gerçek Ödeme Yapılmaz" rozeti
+- Test kartı bilgisi: `5528 7900 0000 0008 / 12-30 / 123` (yalnızca sandbox'ta görünür)
+- "Öde" butonu → `iyzico-subscription-checkout` çağrısı → `payment_page_url` yeni sekmede aç
 
-**3. Yeni Edge Function: `iyzico-test-connection`**
-Iyzico API'ye basit bir `installment-info` isteği yapıp cevabı dönecek. Admin panelinden "Iyzico bağlantısını test et" butonuyla çağrılacak; secret'ların doğru girildiğini ve sandbox/canlı modu doğrular.
+**4. `LawyerSubscriptionPanel.tsx` güncellemesi**
+- `handleUpgrade` artık dialog açar (mock invoice insert kaldırılacak)
+- Dialog kapandıktan sonra polling: `subscription_invoices` son kayıt status değiştiyse panel yenilenir
+- URL parametresi `?subscription=success` ile gelirse otomatik refresh + toast
 
-**4. Frontend: Sandbox/Canlı modu rozet**
-`SessionPaymentModal`, `ClientPaymentPlanView`, `ConsultationDepositCard` ve `MicroServiceCheckoutDialog` üzerine `IYZICO_BASE_URL` sandbox ise küçük bir **"Test Modu — Gerçek Ödeme Yapılmaz"** rozeti eklenecek (env var üzerinden değil, Edge Function yanıtındaki `is_sandbox: true` flag'i ile).
+**5. DB Migrasyonu (küçük)**
+- `subscription_invoices`'a `billing_period TEXT`, `auto_renew BOOLEAN DEFAULT false`, `idempotency_key TEXT UNIQUE` kolonları ekle
+- `lawyer_subscriptions`'a `auto_renew BOOLEAN DEFAULT false`, `last_invoice_id UUID` kolonları ekle
 
-**5. 3DS Akış Doğrulaması**
-- `iyzico-payment-callback` zaten `paymentStatus === "SUCCESS"` ve `mdStatus === 1` (3DS onayı) kontrolü içeriyor → onaylanacak ve eksikse eklenecek
-- Başarısız 3DS senaryosunda audit log ve müvekkile bildirim akışı netleştirilecek
-
-**6. Admin Paneli — Iyzico Test Sekmesi**
-`AdminDashboard`'a yeni bir **"Iyzico Bağlantı Testi"** kartı:
-- "Bağlantıyı Test Et" butonu → `iyzico-test-connection` çağırır
-- Sonuç: ✅ Bağlandı (sandbox/canlı) / ❌ Hata mesajı
-- Sandbox test kartları listesi (başarılı, başarısız, 3DS, yetersiz bakiye)
-
-### Akış (Müvekkil bakış açısı)
-
-```text
-1. Müvekkil "Öde" butonuna basar (örn. ConsultationDepositCard)
-   ↓
-2. Frontend → consultation-deposit-checkout edge function
-   ↓
-3. Edge function → Iyzico /checkoutform/initialize/auth/ecom (HMAC + forceThreeDS:1)
-   ↓
-4. Iyzico → checkoutFormContent (HTML) döner
-   ↓
-5. Frontend → yeni pencerede checkout form'u açar
-   ↓
-6. Müvekkil kart bilgisi girer → 3DS SMS doğrulaması
-   ↓
-7. Iyzico → callbackUrl'e POST (token ile)
-   ↓
-8. iyzico-payment-callback → server-to-server retrieve → tutar doğrula → DB güncelle → bildirim
-```
+**6. Sandbox → Canlı geçiş**
+- Tek değişiklik: Edge Function secret `IYZICO_BASE_URL`'i `https://api.iyzipay.com` yap, `IYZICO_API_KEY` + `IYZICO_SECRET_KEY` canlı anahtarlarla güncelle. Kod tarafında hiçbir değişiklik gerekmez. 
 
 ### Teknik Notlar
-- Secret isimleri değiştirilirken tüm Edge Function'larda **eski isimler fallback olarak kalacak** (`Deno.env.get("IYZICO_API_KEY") ?? Deno.env.get("CLIENT_ID")`) → kesintisiz geçiş
-- Sandbox base URL: `https://sandbox-api.iyzipay.com`, canlı: `https://api.iyzipay.com`
-- 3DS test senaryoları için Iyzico'nun resmi test kart listesi kullanılacak
-- MCP server kurulumu (`claude mcp add iyzico ...`) sadece Claude Desktop için geliştirici dokümantasyon erişimi sağlar — runtime entegrasyon REST API üzerinden yapılır, MCP ile değil
+
+- HMAC-SHA256 imza formatı `apiKey + randomKey + payload` zaten kurulu olan `iyzico-initialize-checkout` ile aynı; aynı util fonksiyonu yeniden kullanılacak
+- `forceThreeDS:1` ile 3DS akışı zorunlu — sandbox kart `5528790000000008` başarılı 3DS senaryosu, `4111111111111111` başarısız
+- Otomatik yenileme şimdilik `auto_renew=true` olarak işaretlenecek; cron job ile aylık tetikleme **bu plan dışında** (Phase 2 olarak ileride eklenecek). İlk implementasyonda sadece tek seferlik ödeme + 1 aylık/yıllık aktivasyon var
+- Kurumsal paket (4.990 ₺) > 5.000 ₺ değil, tek seferde tahsil edilebilir; yıllık (49.900 ₺) için İyzico'nun `enabledInstallments: [1,2,3,6,9,12]` opsiyonu açık olacak
+- `is_sandbox` flag'i Edge Function yanıtında dönecek; frontend env değişkenine bağımlı olmayacak (mevcut payment modal'larıyla aynı pattern)
+- TBB Reklam Yasağı uyumu: paket isimleri "Profesyonel Avukat / Kurumsal Büro" olarak korunacak; "en iyi", "lider" gibi ifadeler kullanılmayacak
 
 ### Dosyalar
-- **Düzenlenecek**: 10 Edge Function (secret isim güncellemesi + `is_sandbox` flag dönüşü)
-- **Yeni**: `supabase/functions/iyzico-test-connection/index.ts`
-- **Yeni**: `src/components/admin/IyzicoConnectionTest.tsx`
-- **Düzenlenecek**: `src/pages/AdminDashboard.tsx` (yeni kart eklenecek)
-- **Düzenlenecek**: 4 ödeme modal'ı (sandbox rozet)
 
-### Sizden İstenecek (Onay Sonrası)
-Üç secret'ı eklemenizi isteyeceğim:
-1. `IYZICO_API_KEY` — Iyzico Sandbox panelden aldığınız API Key
-2. `IYZICO_SECRET_KEY` — Iyzico Sandbox panelden aldığınız Secret Key
-3. `IYZICO_BASE_URL` — `https://sandbox-api.iyzipay.com`
+- **Yeni**: `supabase/functions/iyzico-subscription-checkout/index.ts`
+- **Yeni**: `supabase/functions/iyzico-subscription-callback/index.ts`
+- **Yeni**: `src/components/SubscriptionCheckoutDialog.tsx`
+- **Düzenlenecek**: `src/components/LawyerSubscriptionPanel.tsx` (handleUpgrade → dialog açar, URL param polling)
+- **Yeni migrasyon**: `subscription_invoices` ve `lawyer_subscriptions` ek kolonlar
+
+### Risk & Geri Alınabilirlik
+
+- Mevcut müvekkil ödeme akışlarına (taksit, depozito, mikro hizmet, dava ilanı, urgent) **hiç dokunulmuyor**
+- Yeni akış tamamen izole; bir hata durumunda sadece avukat abonelik geçişi etkilenir
+- Sandbox'tan canlıya geçiş 3 secret değişikliği ile yapılır, kod deploy gerekmez
 
