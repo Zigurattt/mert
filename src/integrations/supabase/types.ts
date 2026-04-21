@@ -2850,10 +2850,13 @@ export type Database = {
       }
       lawyer_subscriptions: {
         Row: {
+          auto_renew: boolean | null
+          billing_period: string | null
           created_at: string
           current_period_end: string | null
           current_period_start: string | null
           id: string
+          last_invoice_id: string | null
           lawyer_id: string
           plan_type: string
           status: string
@@ -2861,10 +2864,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          auto_renew?: boolean | null
+          billing_period?: string | null
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
           id?: string
+          last_invoice_id?: string | null
           lawyer_id: string
           plan_type?: string
           status?: string
@@ -2872,10 +2878,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          auto_renew?: boolean | null
+          billing_period?: string | null
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
           id?: string
+          last_invoice_id?: string | null
           lawyer_id?: string
           plan_type?: string
           status?: string
@@ -4257,39 +4266,54 @@ export type Database = {
       subscription_invoices: {
         Row: {
           amount: number
+          auto_renew: boolean | null
+          billing_period: string | null
           billing_period_end: string | null
           billing_period_start: string | null
           created_at: string
           error_message: string | null
           id: string
+          idempotency_key: string | null
           iyzico_payment_id: string | null
+          iyzico_token: string | null
           lawyer_id: string
+          plan: string | null
           status: string
           subscription_id: string
           updated_at: string
         }
         Insert: {
           amount?: number
+          auto_renew?: boolean | null
+          billing_period?: string | null
           billing_period_end?: string | null
           billing_period_start?: string | null
           created_at?: string
           error_message?: string | null
           id?: string
+          idempotency_key?: string | null
           iyzico_payment_id?: string | null
+          iyzico_token?: string | null
           lawyer_id: string
+          plan?: string | null
           status?: string
           subscription_id: string
           updated_at?: string
         }
         Update: {
           amount?: number
+          auto_renew?: boolean | null
+          billing_period?: string | null
           billing_period_end?: string | null
           billing_period_start?: string | null
           created_at?: string
           error_message?: string | null
           id?: string
+          idempotency_key?: string | null
           iyzico_payment_id?: string | null
+          iyzico_token?: string | null
           lawyer_id?: string
+          plan?: string | null
           status?: string
           subscription_id?: string
           updated_at?: string
