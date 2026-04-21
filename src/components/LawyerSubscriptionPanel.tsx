@@ -94,8 +94,35 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
   const [expiresAt, setExpiresAt]     = useState<string | null>(null);
   const [invoices, setInvoices]       = useState<Invoice[]>([]);
   const [loading, setLoading]         = useState(true);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<{ id: "pro" | "enterprise"; name: string; price: number } | null>(null);
 
   useEffect(() => { fetchData(); }, [lawyerId]);
+
+  // URL param: callback'ten dönüş
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sub = params.get("subscription");
+    if (sub === "success") {
+      sonnerToast.success("✅ Aboneliğiniz Aktif!", {
+        description: "Profesyonel pakete geçişiniz tamamlandı.",
+      });
+      fetchData();
+      params.delete("subscription");
+      params.delete("reason");
+      const newUrl = window.location.pathname + (params.toString() ? `?${params}` : "");
+      window.history.replaceState({}, "", newUrl);
+    } else if (sub === "failed") {
+      const reason = params.get("reason") ?? "Bilinmeyen hata";
+      sonnerToast.error("Ödeme Başarısız", {
+        description: `Detay: ${reason}. Lütfen tekrar deneyin.`,
+      });
+      params.delete("subscription");
+      params.delete("reason");
+      const newUrl = window.location.pathname + (params.toString() ? `?${params}` : "");
+      window.history.replaceState({}, "", newUrl);
+    }
+  }, []);
 
   const fetchData = async () => {
     try {
@@ -126,29 +153,11 @@ const LawyerSubscriptionPanel = ({ lawyerId }: LawyerSubscriptionPanelProps) => 
     }
   };
 
-  const handleUpgrade = async (planId: string) => {
-    // Record a pending invoice
-    try {
-      const plan = PLANS.find(p => p.id === planId);
-      await supabase
-        .from("subscription_invoices" as any)
-        .insert({
-          lawyer_id: lawyerId,
-          amount: plan?.price ?? 1490,
-          status: "pending",
-          payment_method: "credit_card",
-          invoice_period_start: new Date().toISOString(),
-          invoice_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        });
-
-      toast({
-        title: "Abonelik Talebi Alındı",
-        description: `${planId === "pro" ? "Pro" : "Kurumsal"} pakete geçiş için ödeme altyapısı (İyzico/PayTR) bağlantısı yakında tamamlanacak.`,
-      });
-      fetchData();
-    } catch (e) {
-      console.error(e);
-    }
+  const handleUpgrade = (planId: string) => {
+    const plan = PLANS.find(p => p.id === planId);
+    if (!plan || (planId !== "pro" && planId !== "enterprise")) return;
+    setSelectedPlan({ id: planId, name: plan.name, price: plan.price });
+    setCheckoutOpen(true);
   };
 
   if (loading) return <div className="animate-pulse h-96 bg-muted rounded-xl" />;
