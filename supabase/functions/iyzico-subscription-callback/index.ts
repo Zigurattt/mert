@@ -219,7 +219,7 @@ Deno.serve(async (req) => {
       await admin.from("notifications").insert({
         user_id: (lawyer as any).user_id,
         title: "✅ Aboneliğiniz Aktif",
-        message: `${planLabel} paketine geçiş tamamlandı. Bitiş: ${expiresAt.toLocaleDateString("tr-TR")}`,
+        message: `${planLabel} paketine geçiş tamamlandı. Bitiş: ${periodEnd.toLocaleDateString("tr-TR")}`,
         type: "subscription_activated",
         related_id: inv.id,
         related_type: "subscription_invoice",
