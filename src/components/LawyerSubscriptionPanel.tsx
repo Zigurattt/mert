@@ -9,9 +9,11 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { toast as sonnerToast } from "sonner";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { formatTRY } from "@/lib/marketplace/feeCalculator";
+import SubscriptionCheckoutDialog from "./SubscriptionCheckoutDialog";
 
 interface LawyerSubscriptionPanelProps {
   lawyerId: string;
