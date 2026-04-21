@@ -80,10 +80,10 @@ const SubscriptionCheckoutDialog = ({
         </DialogHeader>
 
         {/* Sandbox uyarısı */}
-        <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
-          <FlaskConical className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
+        <div className="flex items-start gap-2 p-3 rounded-lg bg-warning/10 border border-warning/30">
+          <FlaskConical className="h-4 w-4 text-warning mt-0.5 flex-shrink-0" />
           <div className="text-xs">
-            <p className="font-semibold text-amber-700 dark:text-amber-400">Sandbox Test Modu</p>
+            <p className="font-semibold text-warning-foreground">Sandbox Test Modu</p>
             <p className="text-muted-foreground mt-1">
               Test kartı: <code className="font-mono">5528 7900 0000 0008</code> · 12/30 · 123
               <br />Gerçek ödeme yapılmaz.
