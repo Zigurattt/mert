@@ -221,7 +221,7 @@ Deno.serve(async (req) => {
         .from("subscription_invoices")
         .update({
           status: "failed",
-          failure_reason: iyzicoData.errorMessage ?? "İyzico başlatma hatası",
+          error_message: iyzicoData.errorMessage ?? "İyzico başlatma hatası",
         } as any)
         .eq("id", invoice.id);
 
