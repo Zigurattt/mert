@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
     let subscriptionId: string;
     const { data: existingSubscription, error: subLookupErr } = await admin
       .from("lawyer_subscriptions")
-      .select("id")
+      .select("id, plan_type, status, auto_renew, billing_period")
       .eq("lawyer_id", lawyer.id)
       .maybeSingle();
 
@@ -125,7 +125,38 @@ Deno.serve(async (req) => {
       return json(false, { error: "Abonelik kaydı kontrol edilemedi.", diagnostics: { error_stage: "subscription_lookup_failed" } });
     }
 
-    subscriptionId = (existingSubscription as any)?.id ?? crypto.randomUUID();
+    if (existingSubscription?.id) {
+      subscriptionId = existingSubscription.id;
+    } else {
+      const { data: createdSubscription, error: subCreateErr } = await admin
+        .from("lawyer_subscriptions")
+        .insert({
+          lawyer_id: lawyer.id,
+          plan_type: "free",
+          status: "active",
+          auto_renew: false,
+          billing_period: "monthly",
+          current_period_start: new Date().toISOString(),
+        } as any)
+        .select("id")
+        .single();
+
+      if (subCreateErr || !createdSubscription?.id) {
+        console.error("Subscription bootstrap error:", subCreateErr);
+        return json(false, {
+          error: "Abonelik altyapısı hazırlanamadı.",
+          diagnostics: {
+            error_stage: "subscription_bootstrap_failed",
+            db_message: subCreateErr?.message,
+            db_details: subCreateErr?.details,
+            db_hint: subCreateErr?.hint,
+            db_code: subCreateErr?.code,
+          },
+        });
+      }
+
+      subscriptionId = createdSubscription.id;
+    }
 
     /* 5 · Create pending invoice */
     const periodStart = new Date();
@@ -155,7 +186,16 @@ Deno.serve(async (req) => {
 
     if (invErr || !invoice) {
       console.error("Invoice insert error:", invErr);
-      return json(false, { error: "Fatura kaydı oluşturulamadı.", diagnostics: { error_stage: "invoice_insert_failed" } });
+      return json(false, {
+        error: "Fatura kaydı oluşturulamadı.",
+        diagnostics: {
+          error_stage: "invoice_insert_failed",
+          db_message: invErr?.message,
+          db_details: invErr?.details,
+          db_hint: invErr?.hint,
+          db_code: invErr?.code,
+        },
+      });
     }
 
     /* 6 · Iyzico secrets */
