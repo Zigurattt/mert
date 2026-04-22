@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
 import {
-  Loader2, Lock, ShieldCheck, Sparkles, CreditCard, FlaskConical, ArrowLeft,
+  Loader2, Lock, ShieldCheck, Sparkles, CreditCard, FlaskConical,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -27,40 +27,10 @@ const SubscriptionCheckoutDialog = ({
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly");
   const [autoRenew, setAutoRenew] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [checkoutHtml, setCheckoutHtml] = useState<string | null>(null);
-  const [paymentPageUrl, setPaymentPageUrl] = useState<string | null>(null);
-  const checkoutRef = useRef<HTMLDivElement>(null);
 
   const yearlyPrice = monthlyPrice * 10;
   const total = billingPeriod === "yearly" ? yearlyPrice : monthlyPrice;
   const monthlyEquivalent = billingPeriod === "yearly" ? yearlyPrice / 12 : monthlyPrice;
-
-  // Reset checkout state when dialog closes
-  useEffect(() => {
-    if (!open) {
-      setCheckoutHtml(null);
-      setPaymentPageUrl(null);
-    }
-  }, [open]);
-
-  // Inject Iyzico checkout form HTML + execute its scripts
-  useEffect(() => {
-    if (!checkoutHtml || !checkoutRef.current) return;
-
-    const container = checkoutRef.current;
-    container.innerHTML = checkoutHtml;
-
-    // Manually execute <script> tags (innerHTML doesn't run them)
-    const scripts = container.querySelectorAll("script");
-    scripts.forEach((oldScript) => {
-      const newScript = document.createElement("script");
-      Array.from(oldScript.attributes).forEach((attr) =>
-        newScript.setAttribute(attr.name, attr.value),
-      );
-      newScript.text = oldScript.text;
-      oldScript.parentNode?.replaceChild(newScript, oldScript);
-    });
-  }, [checkoutHtml]);
 
   const handleCheckout = async () => {
     setLoading(true);
@@ -81,15 +51,27 @@ const SubscriptionCheckoutDialog = ({
 
       const payload = data?.data ?? data;
 
-      // Prefer embedded checkout form (more reliable than redirect)
-      if (payload?.checkout_form_content) {
-        setCheckoutHtml(payload.checkout_form_content);
-        setPaymentPageUrl(payload.payment_page_url ?? null);
-      } else if (payload?.payment_page_url) {
-        // Fallback: open hosted page in new tab
-        setPaymentPageUrl(payload.payment_page_url);
-        window.open(payload.payment_page_url, "_blank", "noopener");
+      if (payload?.payment_page_url) {
+        const popup = window.open(payload.payment_page_url, "_blank", "noopener,noreferrer");
+
+        if (!popup) {
+          window.location.href = payload.payment_page_url;
+        }
+
+        onOpenChange(false);
         toast.success("Ödeme sayfası açıldı");
+      } else if (payload?.checkout_form_content) {
+        const popup = window.open("", "_blank", "noopener,noreferrer");
+
+        if (popup) {
+          popup.document.open();
+          popup.document.write(payload.checkout_form_content);
+          popup.document.close();
+          onOpenChange(false);
+          toast.success("Ödeme sayfası açıldı");
+        } else {
+          throw new Error("Tarayıcı yeni sekmeyi engelledi. Lütfen popup engelini kapatıp tekrar deneyin.");
+        }
       } else {
         throw new Error("Ödeme formu alınamadı.");
       }
@@ -103,54 +85,6 @@ const SubscriptionCheckoutDialog = ({
     }
   };
 
-  // ── Embedded checkout view ───────────────────────────────────────────
-  if (checkoutHtml) {
-    return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden p-0">
-          <DialogHeader className="p-4 border-b">
-            <div className="flex items-center justify-between">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setCheckoutHtml(null)}
-                className="gap-1"
-              >
-                <ArrowLeft className="h-4 w-4" /> Geri
-              </Button>
-              <DialogTitle className="flex items-center gap-2 text-base">
-                <Lock className="h-4 w-4 text-primary" />
-                Güvenli Ödeme · {total.toLocaleString("tr-TR")} ₺
-              </DialogTitle>
-              <div className="w-16" />
-            </div>
-            <DialogDescription className="sr-only">
-              İyzico 3D Secure ödeme formu
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="overflow-y-auto max-h-[calc(90vh-80px)] p-4">
-            {paymentPageUrl && (
-              <div className="mb-3 text-center text-xs text-muted-foreground">
-                Form yüklenmiyor mu?{" "}
-                <a
-                  href={paymentPageUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary underline"
-                >
-                  Yeni sekmede aç
-                </a>
-              </div>
-            )}
-            <div ref={checkoutRef} id="iyzipay-checkout-form" className="responsive" />
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
-
-  // ── Plan selection view ──────────────────────────────────────────────
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
