@@ -208,9 +208,18 @@ Deno.serve(async (req) => {
     }
 
     /* 7 · Build payload */
-    const priceStr = amount.toFixed(2);
+    // İyzico ondalık formatı: trailing zeros kabul edilir ama "1490.00" güvenli
+    const priceStr = Number(amount).toFixed(2);
     const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/iyzico-subscription-callback`;
     const enabledInstallments = billingPeriod === "yearly" ? [1, 2, 3, 6, 9, 12] : [1];
+
+    console.log("[iyzico-subscription-checkout] Building payload", {
+      invoice_id: invoice.id,
+      amount,
+      priceStr,
+      planId,
+      billingPeriod,
+    });
 
     const nameParts = (lawyer.name ?? "Avukat").split(" ");
     const iyzicoPayload = {
@@ -274,6 +283,17 @@ Deno.serve(async (req) => {
     });
 
     const iyzicoData = await iyzicoRes.json();
+
+    console.log("[iyzico-subscription-checkout] Iyzico response", {
+      status: iyzicoData.status,
+      errorCode: iyzicoData.errorCode,
+      errorMessage: iyzicoData.errorMessage,
+      hasToken: !!iyzicoData.token,
+      hasPaymentPageUrl: !!iyzicoData.paymentPageUrl,
+      hasCheckoutFormContent: !!iyzicoData.checkoutFormContent,
+      paymentPageUrl: iyzicoData.paymentPageUrl,
+      tokenExpireTime: iyzicoData.tokenExpireTime,
+    });
 
     if (iyzicoData.status !== "success") {
       console.error("iyzico error:", iyzicoData);

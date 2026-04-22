@@ -52,17 +52,15 @@ const SubscriptionCheckoutDialog = ({
       const payload = data?.data ?? data;
 
       if (payload?.payment_page_url) {
-        const popup = window.open(payload.payment_page_url, "_blank", "noopener,noreferrer");
-
-        if (!popup) {
-          window.location.href = payload.payment_page_url;
-        }
-
+        // İyzico Ortak Ödeme Sayfası en güvenli şekilde aynı sekmede açılır.
+        // Popup'ta açıldığında 3DS yönlendirmeleri, cookie ve referer politikaları
+        // yüzünden form içeriği boş kalabiliyor.
+        toast.success("Ödeme sayfasına yönlendiriliyorsunuz...");
         onOpenChange(false);
-        toast.success("Ödeme sayfası açıldı");
+        window.location.href = payload.payment_page_url;
       } else if (payload?.checkout_form_content) {
+        // Fallback: yalnızca paymentPageUrl yoksa popup'a HTML enjekte et
         const popup = window.open("", "_blank", "noopener,noreferrer");
-
         if (popup) {
           popup.document.open();
           popup.document.write(payload.checkout_form_content);
