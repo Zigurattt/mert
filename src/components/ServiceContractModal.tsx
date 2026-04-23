@@ -534,78 +534,134 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
             </pre>
           </ScrollArea>
 
-          {/* Hesaplanmış Ücret Dağılımı */}
-          {price > 0 && (
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-4">
-              <div className="flex items-center gap-2">
-                <FileCheck className="h-4 w-4 text-primary" />
-                <span className="font-semibold text-sm">Bu İşleme Özel Hesaplanmış Ücret Dağılımı</span>
+          {/* Şimdi Ödenecek — Sadeleştirilmiş, Müvekkil Odaklı */}
+          {price > 0 && consultationFeeProposed > 0 && (
+            <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-card p-5 space-y-5 animate-fade-in">
+              {/* Başlık */}
+              <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: "60ms", animationFillMode: "backwards" }}>
+                <div className="h-8 w-8 rounded-full bg-primary/15 flex items-center justify-center">
+                  <Shield className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <div className="font-semibold text-sm text-foreground">Şu An Sadece Ön Görüşme Ücretini Ödüyorsunuz</div>
+                  <div className="text-[11px] text-muted-foreground">Asıl dava ücreti bu görüşmeden sonra netleşir.</div>
+                </div>
               </div>
 
-              {/* Ücret Modeli Açıklaması */}
-              <div className="p-3 rounded-md bg-card border border-border text-xs">
-                <div className="font-semibold text-foreground mb-1">📊 Ücret Modeli (AAÜT Baremi)</div>
-                <p className="text-muted-foreground leading-relaxed">
-                  {fees.isBelowThreshold ? (
-                    <>Talep edilen bedel <strong className="text-foreground">{fmt(price)} ₺</strong>, AAÜT <strong>45.000 ₺</strong> baremi <strong>altında</strong> olduğundan <strong className="text-foreground">SABİT 500 ₺ Sistem Kullanım Bedeli</strong> uygulanır. Yüzdelik komisyon kesilmez.</>
-                  ) : (
-                    <>Talep edilen bedel <strong className="text-foreground">{fmt(price)} ₺</strong>, AAÜT <strong>45.000 ₺</strong> baremi <strong>üstünde</strong> olduğundan <strong className="text-foreground">%5 oranında Sistem Kullanım Bedeli</strong> uygulanır.</>
-                  )}
-                </p>
-              </div>
-
-              {/* Ön Görüşme Bedeli — Vurgulu */}
-              {consultationFeeProposed > 0 && (
-                <div className="p-4 rounded-md border-2 border-amber-500/50 bg-amber-500/5">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-bold text-foreground">🎯 Bu Avukatın Ön Görüşme Bedeli</span>
-                    <span className="text-2xl font-extrabold text-amber-600">{fmt(consultationFeeProposed)} ₺</span>
+              {/* Ana Tutar Kartı — Sadece Ön Görüşme */}
+              <div
+                className="relative overflow-hidden rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 p-5 animate-scale-in"
+                style={{ animationDelay: "120ms", animationFillMode: "backwards" }}
+              >
+                <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl pointer-events-none" />
+                <div className="relative">
+                  <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
+                    Şimdi ödenecek
                   </div>
-                  <div className="space-y-2 text-xs leading-relaxed mt-3 pt-3 border-t border-amber-500/30">
-                    <p className="text-foreground"><strong>► Bu bedel ödendiği an doğrudan avukata gitmez;</strong> Platformun <strong>EMANET HESABINDA</strong> bekletilir.</p>
-                    <p className="text-emerald-700 dark:text-emerald-400"><strong>✅ İKİ TARAF DA ANLAŞIRSA:</strong> Bu tutar avukatın talep ettiği toplam hizmet bedelinden <strong>DOĞRUDAN DÜŞÜLÜR</strong> — aynı parayı iki kez ödemezsiniz.</p>
-                    <p className="text-blue-700 dark:text-blue-400"><strong>↩️ AVUKAT REDDEDERSE:</strong> Tamamı <strong>SİZE İADE</strong> edilir (kendi paranız geri verilir).</p>
-                    <p className="text-muted-foreground"><strong>📋 SİZ REDDEDERSENİZ:</strong> Avukatın 1 saatlik mesleki emeği için "<strong>hukuki danışmanlık ücreti</strong>" olarak avukata ödenir.</p>
+                  <div className="flex items-baseline gap-2 mb-1">
+                    <span className="text-4xl font-extrabold text-primary tabular-nums">
+                      {fmt(consultationFeeProposed)}
+                    </span>
+                    <span className="text-xl font-bold text-primary">₺</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    Ön görüşme bedeli — tek seferlik
                   </div>
                 </div>
-              )}
+              </div>
 
-              {/* Müvekkil & Avukat Tabloları */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div className="space-y-1.5">
-                  <div className="font-semibold text-foreground mb-1">💳 Müvekkil Ödemesi (Ön Görüşme Sonrası Kalan)</div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Avukatın Talep Ettiği Bedel</span><span className="font-medium">{fmt(price)} ₺</span></div>
-                  {fees.consultationCredit > 0 && (
-                    <>
-                      <div className="flex justify-between"><span className="text-muted-foreground">Ön Görüşmede Ödenen Mahsup</span><span className="font-medium text-emerald-600">- {fmt(fees.consultationCredit)} ₺</span></div>
-                      <div className="flex justify-between"><span className="text-muted-foreground">Mahsup Sonrası Kalan</span><span className="font-medium">{fmt(fees.remainingServiceFee)} ₺</span></div>
-                    </>
-                  )}
-                  <div className="flex justify-between"><span className="text-muted-foreground">Sistem Kullanım Bedeli {fees.isBelowThreshold ? "(Sabit)" : "(%5)"}</span><span className="font-medium">+ {fmt(fees.clientSystemFee)} ₺</span></div>
-                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Şimdi Ödenecek Toplam</span><span className="font-bold text-primary text-base">{fmt(fees.grandTotal)} ₺</span></div>
-                </div>
-                <div className="space-y-1.5">
-                  <div className="font-semibold text-foreground mb-1">⚖️ Avukat Geliri</div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Avukatın Talep Ettiği Bedel</span><span className="font-medium">{fmt(price)} ₺</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Sistem Kullanım Bedeli {fees.isBelowThreshold ? "(Sabit)" : "(%5)"}</span><span className="font-medium text-destructive">- {fmt(fees.lawyerSystemFee)} ₺</span></div>
-                  <div className="flex justify-between border-t border-border pt-1.5 mt-1.5"><span className="font-semibold text-foreground">Avukat Net Geliri</span><span className="font-bold text-primary text-base">{fmt(fees.lawyerNet)} ₺</span></div>
+              {/* Üç Güvence Rozeti */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {[
+                  {
+                    icon: Shield,
+                    title: "Emanet Hesapta",
+                    desc: "Avukata anında geçmez, Platformda bekler.",
+                    delay: 180,
+                  },
+                  {
+                    icon: RefreshCw,
+                    title: "Avukat reddederse",
+                    desc: "Tamamı size iade edilir.",
+                    delay: 240,
+                  },
+                  {
+                    icon: CheckCircle2,
+                    title: "Anlaşırsanız",
+                    desc: "Asıl ücretten doğrudan düşülür.",
+                    delay: 300,
+                  },
+                ].map((item, i) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={i}
+                      className="rounded-lg border border-border bg-card p-3 hover-scale animate-fade-in"
+                      style={{ animationDelay: `${item.delay}ms`, animationFillMode: "backwards" }}
+                    >
+                      <Icon className="h-4 w-4 text-primary mb-1.5" />
+                      <div className="text-xs font-semibold text-foreground mb-0.5">{item.title}</div>
+                      <div className="text-[11px] text-muted-foreground leading-snug">{item.desc}</div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Asıl Dava Ücreti — Sonra */}
+              <div
+                className="rounded-xl border border-dashed border-border bg-muted/30 p-4 animate-fade-in"
+                style={{ animationDelay: "360ms", animationFillMode: "backwards" }}
+              >
+                <div className="flex items-start gap-3">
+                  <div className="h-9 w-9 rounded-full bg-amber-500/15 flex items-center justify-center shrink-0">
+                    <Clock className="h-4 w-4 text-amber-600" />
+                  </div>
+                  <div className="space-y-1.5 flex-1">
+                    <div className="text-sm font-semibold text-foreground">
+                      Asıl dava ücreti bu görüşmeden sonra belirlenir
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Avukatınızla durumunuzu konuşmadan kesin bir ücret ödemenizi istemiyoruz.
+                      Görüşme sonunda; iş kapsamı, süresi ve emek karşılığı <strong className="text-foreground">birlikte</strong> netleştirilir.
+                      Anlaşırsanız bugün ödediğiniz <strong className="text-foreground">{fmt(consultationFeeProposed)} ₺</strong> bu tutardan düşülür.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* %5 Fazla Açıklama Notu — Vurgulu */}
-              <div className="p-3 rounded-md border-l-4 border-primary bg-primary/10 text-xs leading-relaxed">
-                <p className="text-foreground">
-                  <strong>ℹ️ Toplamda neden ~%5 fazla görüyorsunuz?</strong> Avukatın talep ettiği bedele ek olarak bir <strong>"Sistem Kullanım Bedeli"</strong> yansıtılır. Bu kalem; avukatın bu hizmeti yürütürken sürekli kullanmak zorunda olduğu <strong>yazılım altyapısı, emanet (escrow) güvenliği ve dijital arşiv</strong> sisteminin karşılığıdır. Avukatın geliri sabittir; bu tutar avukatın talep ettiği bedelin İÇİNDEN değil, ek olarak alınır — böylece avukat hak ettiği geliri tam olarak alır, siz de ne için ödeme yaptığınızı net görürsünüz.
-                </p>
-              </div>
-
-              <div className="space-y-2 pt-2 border-t border-border">
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">💳 Ödeme Esnekliği:</strong> Bu tutarı tek seferde ödemek zorunda değilsiniz. Avukatla birlikte oluşturacağınız ödeme planı ile <strong>kredi kartı taksiti, EFT/Havale veya kısmi ödemeleri</strong> birleştirebilirsiniz. Süreç sizin nakit akışınıza göre tasarlanır — gözünüz korkmasın.
-                </p>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">🛡️ Emanet Koruması:</strong> Tüm tutarlar, hizmet tamamlanıp 48 saatlik itiraz penceresi geçene kadar Platformun emanet (escrow) hesabında muhafaza edilir.
-                </p>
+              {/* Ödeme Esnekliği — Rahatlatıcı */}
+              <div
+                className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 animate-fade-in"
+                style={{ animationDelay: "420ms", animationFillMode: "backwards" }}
+              >
+                <div className="flex items-start gap-3">
+                  <div className="h-9 w-9 rounded-full bg-emerald-500/15 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  </div>
+                  <div className="space-y-2 flex-1">
+                    <div className="text-sm font-semibold text-foreground">
+                      Asıl ücreti tek seferde ödemek zorunda değilsiniz
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-muted-foreground leading-relaxed">
+                      <li className="flex items-start gap-2">
+                        <span className="text-emerald-600 font-bold mt-0.5">•</span>
+                        <span>Sistem üzerinden <strong className="text-foreground">istediğiniz sayıda taksite</strong> bölebilirsiniz.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-emerald-600 font-bold mt-0.5">•</span>
+                        <span><strong className="text-foreground">Kredi kartı taksiti, EFT/Havale</strong> veya ikisinin karması kullanılabilir.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-emerald-600 font-bold mt-0.5">•</span>
+                        <span>Bir taksit yerine <strong className="text-foreground">istediğiniz tutar kadar EFT</strong> gönderebilirsiniz; sistem kalanı otomatik düşer.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-emerald-600 font-bold mt-0.5">•</span>
+                        <span>Plan sizin nakit akışınıza göre avukatla <strong className="text-foreground">birlikte</strong> oluşturulur.</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           )}
