@@ -461,23 +461,40 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] bg-card border-border">
+      <DialogContent
+        className="max-w-4xl max-h-[90vh] bg-card border-border overflow-y-auto"
+        data-reduce-motion={reduceMotion ? "true" : undefined}
+      >
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between gap-2 text-xl">
+          <DialogTitle className="flex items-center justify-between gap-2 text-xl flex-wrap">
             <div className="flex items-center gap-2">
               <FileText className="h-6 w-6 text-primary" />
               Hizmet Sözleşmesi
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadPdf}
-              className="mr-6"
-            >
-              <Download className="h-4 w-4 mr-1.5" />
-              PDF İndir
-            </Button>
+            <div className="flex items-center gap-3 mr-6">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="reduce-motion"
+                  checked={reduceMotion}
+                  onCheckedChange={setReduceMotion}
+                />
+                <Label
+                  htmlFor="reduce-motion"
+                  className="text-xs font-normal text-muted-foreground cursor-pointer select-none"
+                >
+                  Hareketi azalt
+                </Label>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadPdf}
+              >
+                <Download className="h-4 w-4 mr-1.5" />
+                PDF İndir
+              </Button>
+            </div>
           </DialogTitle>
         </DialogHeader>
 
