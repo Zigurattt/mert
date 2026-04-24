@@ -646,26 +646,26 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
                     icon: Shield,
                     title: "Emanet Hesapta",
                     desc: "Avukata anında geçmez, Platformda bekler.",
-                    delay: 180,
+                    delay: 240,
                   },
                   {
                     icon: RefreshCw,
                     title: "Avukat reddederse",
                     desc: "Tamamı size iade edilir.",
-                    delay: 240,
+                    delay: 300,
                   },
                   {
                     icon: CheckCircle2,
                     title: "Anlaşırsanız",
                     desc: "Asıl ücretten doğrudan düşülür.",
-                    delay: 300,
+                    delay: 360,
                   },
                 ].map((item, i) => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={i}
-                      className="rounded-lg border border-border bg-card p-3 hover-scale animate-fade-in"
+                      className="rounded-lg border border-border bg-card p-3 hover-scale animate-fade-in transition-[transform,opacity] duration-500 ease-out"
                       style={{ animationDelay: `${item.delay}ms`, animationFillMode: "backwards" }}
                     >
                       <Icon className="h-4 w-4 text-primary mb-1.5" />
@@ -676,10 +676,60 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
                 })}
               </div>
 
+              {/* Ön Görüşme Bedeli Yaşam Döngüsü — 4 adımlı dikey timeline */}
+              <div
+                className="rounded-xl border border-border bg-muted/20 p-4 animate-fade-in transition-[transform,opacity] duration-500 ease-out"
+                style={{ animationDelay: "420ms", animationFillMode: "backwards" }}
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <Clock className="h-4 w-4 text-primary" />
+                  <div className="text-sm font-semibold text-foreground">Bedelinizin Yolculuğu</div>
+                </div>
+                <ol className="relative border-l-2 border-border ml-2 space-y-3">
+                  {[
+                    {
+                      icon: Wallet,
+                      title: "Ödeme alınır",
+                      desc: "Tutar Platformun emanet hesabına geçer; avukata aktarılmaz.",
+                    },
+                    {
+                      icon: HandCoins,
+                      title: "Ön görüşme yapılır",
+                      desc: "Belirlenen tarih ve saatte avukatla görüşürsünüz.",
+                    },
+                    {
+                      icon: Sparkles,
+                      title: "Karar verilir",
+                      desc: "Anlaşırsanız asıl ücrete mahsup; anlaşmazsanız iade veya danışmanlık ücreti.",
+                    },
+                    {
+                      icon: CheckCircle2,
+                      title: "Aktarım veya iade",
+                      desc: "48 saatlik itiraz penceresi sonunda hak sahibine tutar geçer.",
+                    },
+                  ].map((step, idx) => {
+                    const Icon = step.icon;
+                    return (
+                      <li
+                        key={idx}
+                        className="ml-4 animate-fade-in"
+                        style={{ animationDelay: `${480 + idx * 60}ms`, animationFillMode: "backwards" }}
+                      >
+                        <span className="absolute -left-[11px] flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 ring-2 ring-card">
+                          <Icon className="h-3 w-3 text-primary" />
+                        </span>
+                        <div className="text-xs font-semibold text-foreground">{step.title}</div>
+                        <div className="text-[11px] text-muted-foreground leading-snug">{step.desc}</div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+
               {/* Asıl Dava Ücreti — Sonra */}
               <div
-                className="rounded-xl border border-dashed border-border bg-muted/30 p-4 animate-fade-in"
-                style={{ animationDelay: "360ms", animationFillMode: "backwards" }}
+                className="rounded-xl border border-dashed border-border bg-muted/30 p-4 animate-fade-in transition-[transform,opacity] duration-500 ease-out"
+                style={{ animationDelay: "720ms", animationFillMode: "backwards" }}
               >
                 <div className="flex items-start gap-3">
                   <div className="h-9 w-9 rounded-full bg-amber-500/15 flex items-center justify-center shrink-0">
@@ -700,8 +750,8 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
 
               {/* Ödeme Esnekliği — Rahatlatıcı */}
               <div
-                className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 animate-fade-in"
-                style={{ animationDelay: "420ms", animationFillMode: "backwards" }}
+                className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 animate-fade-in transition-[transform,opacity] duration-500 ease-out"
+                style={{ animationDelay: "780ms", animationFillMode: "backwards" }}
               >
                 <div className="flex items-start gap-3">
                   <div className="h-9 w-9 rounded-full bg-emerald-500/15 flex items-center justify-center shrink-0">
@@ -729,6 +779,16 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
                         <span>Plan sizin nakit akışınıza göre avukatla <strong className="text-foreground">birlikte</strong> oluşturulur.</span>
                       </li>
                     </ul>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowPlanDraft(true)}
+                      className="mt-2 gap-2"
+                    >
+                      <Calculator className="h-4 w-4" />
+                      Asıl ücret için ödeme planı oluştur
+                    </Button>
                   </div>
                 </div>
               </div>
