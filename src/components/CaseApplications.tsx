@@ -64,6 +64,7 @@ const CaseApplications = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [showLawyerProfile, setShowLawyerProfile] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
+  const [planDraftApp, setPlanDraftApp] = useState<CaseApplication | null>(null);
 
   useEffect(() => {
     if (user) {
