@@ -6,12 +6,13 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { User, Star, MapPin, Check, X, Clock, FileText } from "lucide-react";
+import { User, Star, MapPin, Check, X, Clock, FileText, Calculator } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import ServiceContractModal from "./ServiceContractModal";
 import LawyerProfilePopup, { LawyerProfileData } from "./LawyerProfilePopup";
 import ConsultationDepositCard from "./payment/ConsultationDepositCard";
+import ClientPaymentPlanDraft from "./payment/ClientPaymentPlanDraft";
 import { useTestMode, MOCK_CASE_APPLICATIONS } from "@/contexts/TestModeContext";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -63,6 +64,7 @@ const CaseApplications = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [showLawyerProfile, setShowLawyerProfile] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState<LawyerProfileData | null>(null);
+  const [planDraftApp, setPlanDraftApp] = useState<CaseApplication | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -390,7 +392,16 @@ const CaseApplications = () => {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setPlanDraftApp(application)}
+                className="flex items-center gap-2"
+              >
+                <Calculator className="w-4 h-4" />
+                Ödeme planı taslağı
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -442,6 +453,15 @@ const CaseApplications = () => {
         price={selectedApplication?.case_listings?.budget || 0}
         consultationFeeProposed={Number(selectedApplication?.consultation_fee_proposed) || 0}
         isLoading={isProcessing}
+      />
+
+      {/* Ödeme Planı Taslağı (kart üstünden) */}
+      <ClientPaymentPlanDraft
+        isOpen={!!planDraftApp}
+        onClose={() => setPlanDraftApp(null)}
+        estimatedFee={planDraftApp?.case_listings?.budget || 0}
+        caseTitle={planDraftApp?.case_listings?.title || ""}
+        applicationId={planDraftApp?.id}
       />
     </div>
   );

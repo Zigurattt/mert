@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,6 +9,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   FileText,
   Shield,
@@ -21,9 +28,16 @@ import {
   RefreshCw,
   FileCheck,
   Gavel,
+  Info,
+  Sparkles,
+  Calculator,
+  Wallet,
+  HandCoins,
+  Eye,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ServiceContractInteractiveScenarios from "./ServiceContractInteractiveScenarios";
+import ClientPaymentPlanDraft from "./payment/ClientPaymentPlanDraft";
 
 interface ServiceContractModalProps {
   isOpen: boolean;
@@ -51,7 +65,23 @@ const ServiceContractModal = ({
   isLoading = false,
 }: ServiceContractModalProps) => {
   const [accepted, setAccepted] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("avd:reduceMotion") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [showPlanDraft, setShowPlanDraft] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("avd:reduceMotion", reduceMotion ? "1" : "0");
+    } catch {
+      /* noop */
+    }
+  }, [reduceMotion]);
 
   const today = useMemo(() => new Date().toLocaleDateString("tr-TR"), []);
 
@@ -431,23 +461,40 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] bg-card border-border">
+      <DialogContent
+        className="max-w-4xl max-h-[90vh] bg-card border-border overflow-y-auto"
+        data-reduce-motion={reduceMotion ? "true" : undefined}
+      >
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between gap-2 text-xl">
+          <DialogTitle className="flex items-center justify-between gap-2 text-xl flex-wrap">
             <div className="flex items-center gap-2">
               <FileText className="h-6 w-6 text-primary" />
               Hizmet Sözleşmesi
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadPdf}
-              className="mr-6"
-            >
-              <Download className="h-4 w-4 mr-1.5" />
-              PDF İndir
-            </Button>
+            <div className="flex items-center gap-3 mr-6">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="reduce-motion"
+                  checked={reduceMotion}
+                  onCheckedChange={setReduceMotion}
+                />
+                <Label
+                  htmlFor="reduce-motion"
+                  className="text-xs font-normal text-muted-foreground cursor-pointer select-none"
+                >
+                  Hareketi azalt
+                </Label>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadPdf}
+              >
+                <Download className="h-4 w-4 mr-1.5" />
+                PDF İndir
+              </Button>
+            </div>
           </DialogTitle>
         </DialogHeader>
 
@@ -535,23 +582,45 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
           </ScrollArea>
 
           {/* Şimdi Ödenecek — Sadeleştirilmiş, Müvekkil Odaklı */}
-          {price > 0 && consultationFeeProposed > 0 && (
+          {userType === "client" && consultationFeeProposed > 0 && (
             <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-card p-5 space-y-5 animate-fade-in">
               {/* Başlık */}
-              <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: "60ms", animationFillMode: "backwards" }}>
+              <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: "90ms", animationFillMode: "backwards" }}>
                 <div className="h-8 w-8 rounded-full bg-primary/15 flex items-center justify-center">
                   <Shield className="h-4 w-4 text-primary" />
                 </div>
-                <div>
+                <div className="flex-1">
                   <div className="font-semibold text-sm text-foreground">Şu An Sadece Ön Görüşme Ücretini Ödüyorsunuz</div>
                   <div className="text-[11px] text-muted-foreground">Asıl dava ücreti bu görüşmeden sonra netleşir.</div>
                 </div>
+                {/* AAÜT bilgi pop-over — yalnızca anlamlı koşulda */}
+                {price > 0 && (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px] gap-1">
+                        <Info className="h-3 w-3" />
+                        Detayları gör
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-80 text-xs space-y-2">
+                      <div className="font-semibold text-sm">AAÜT Baremi & Sistem Bedeli</div>
+                      <p className="text-muted-foreground leading-relaxed">
+                        {fees.isBelowThreshold
+                          ? `Avukatın talep ettiği bedel (${fmt(price)} ₺) AAÜT 45.000 ₺ baremi altında olduğundan sabit 500 ₺ sistem kullanım bedeli uygulanır.`
+                          : `Avukatın talep ettiği bedel (${fmt(price)} ₺) AAÜT 45.000 ₺ baremi üstünde olduğundan kalan tutar üzerinden %5 sistem kullanım bedeli uygulanır.`}
+                      </p>
+                      <p className="text-muted-foreground leading-relaxed">
+                        Bu kalem avukatın gelirinin <strong className="text-foreground">içinden</strong> değil, ek olarak hesaplanır. Tam dağılım sözleşme metninin EK-1 bölümünde yer alır.
+                      </p>
+                    </PopoverContent>
+                  </Popover>
+                )}
               </div>
 
               {/* Ana Tutar Kartı — Sadece Ön Görüşme */}
               <div
-                className="relative overflow-hidden rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 p-5 animate-scale-in"
-                style={{ animationDelay: "120ms", animationFillMode: "backwards" }}
+                className="relative overflow-hidden rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 p-5 animate-scale-in transition-[transform,opacity] duration-500 ease-out"
+                style={{ animationDelay: "180ms", animationFillMode: "backwards" }}
               >
                 <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl pointer-events-none" />
                 <div className="relative">
@@ -577,26 +646,26 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
                     icon: Shield,
                     title: "Emanet Hesapta",
                     desc: "Avukata anında geçmez, Platformda bekler.",
-                    delay: 180,
+                    delay: 240,
                   },
                   {
                     icon: RefreshCw,
                     title: "Avukat reddederse",
                     desc: "Tamamı size iade edilir.",
-                    delay: 240,
+                    delay: 300,
                   },
                   {
                     icon: CheckCircle2,
                     title: "Anlaşırsanız",
                     desc: "Asıl ücretten doğrudan düşülür.",
-                    delay: 300,
+                    delay: 360,
                   },
                 ].map((item, i) => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={i}
-                      className="rounded-lg border border-border bg-card p-3 hover-scale animate-fade-in"
+                      className="rounded-lg border border-border bg-card p-3 hover-scale animate-fade-in transition-[transform,opacity] duration-500 ease-out"
                       style={{ animationDelay: `${item.delay}ms`, animationFillMode: "backwards" }}
                     >
                       <Icon className="h-4 w-4 text-primary mb-1.5" />
@@ -607,10 +676,60 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
                 })}
               </div>
 
+              {/* Ön Görüşme Bedeli Yaşam Döngüsü — 4 adımlı dikey timeline */}
+              <div
+                className="rounded-xl border border-border bg-muted/20 p-4 animate-fade-in transition-[transform,opacity] duration-500 ease-out"
+                style={{ animationDelay: "420ms", animationFillMode: "backwards" }}
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <Clock className="h-4 w-4 text-primary" />
+                  <div className="text-sm font-semibold text-foreground">Bedelinizin Yolculuğu</div>
+                </div>
+                <ol className="relative border-l-2 border-border ml-2 space-y-3">
+                  {[
+                    {
+                      icon: Wallet,
+                      title: "Ödeme alınır",
+                      desc: "Tutar Platformun emanet hesabına geçer; avukata aktarılmaz.",
+                    },
+                    {
+                      icon: HandCoins,
+                      title: "Ön görüşme yapılır",
+                      desc: "Belirlenen tarih ve saatte avukatla görüşürsünüz.",
+                    },
+                    {
+                      icon: Sparkles,
+                      title: "Karar verilir",
+                      desc: "Anlaşırsanız asıl ücrete mahsup; anlaşmazsanız iade veya danışmanlık ücreti.",
+                    },
+                    {
+                      icon: CheckCircle2,
+                      title: "Aktarım veya iade",
+                      desc: "48 saatlik itiraz penceresi sonunda hak sahibine tutar geçer.",
+                    },
+                  ].map((step, idx) => {
+                    const Icon = step.icon;
+                    return (
+                      <li
+                        key={idx}
+                        className="ml-4 animate-fade-in"
+                        style={{ animationDelay: `${480 + idx * 60}ms`, animationFillMode: "backwards" }}
+                      >
+                        <span className="absolute -left-[11px] flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 ring-2 ring-card">
+                          <Icon className="h-3 w-3 text-primary" />
+                        </span>
+                        <div className="text-xs font-semibold text-foreground">{step.title}</div>
+                        <div className="text-[11px] text-muted-foreground leading-snug">{step.desc}</div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+
               {/* Asıl Dava Ücreti — Sonra */}
               <div
-                className="rounded-xl border border-dashed border-border bg-muted/30 p-4 animate-fade-in"
-                style={{ animationDelay: "360ms", animationFillMode: "backwards" }}
+                className="rounded-xl border border-dashed border-border bg-muted/30 p-4 animate-fade-in transition-[transform,opacity] duration-500 ease-out"
+                style={{ animationDelay: "720ms", animationFillMode: "backwards" }}
               >
                 <div className="flex items-start gap-3">
                   <div className="h-9 w-9 rounded-full bg-amber-500/15 flex items-center justify-center shrink-0">
@@ -631,8 +750,8 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
 
               {/* Ödeme Esnekliği — Rahatlatıcı */}
               <div
-                className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 animate-fade-in"
-                style={{ animationDelay: "420ms", animationFillMode: "backwards" }}
+                className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 animate-fade-in transition-[transform,opacity] duration-500 ease-out"
+                style={{ animationDelay: "780ms", animationFillMode: "backwards" }}
               >
                 <div className="flex items-start gap-3">
                   <div className="h-9 w-9 rounded-full bg-emerald-500/15 flex items-center justify-center shrink-0">
@@ -660,6 +779,16 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
                         <span>Plan sizin nakit akışınıza göre avukatla <strong className="text-foreground">birlikte</strong> oluşturulur.</span>
                       </li>
                     </ul>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowPlanDraft(true)}
+                      className="mt-2 gap-2"
+                    >
+                      <Calculator className="h-4 w-4" />
+                      Asıl ücret için ödeme planı oluştur
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -718,6 +847,14 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      {/* Ödeme Planı Taslağı (Bağlayıcı değil) */}
+      <ClientPaymentPlanDraft
+        isOpen={showPlanDraft}
+        onClose={() => setShowPlanDraft(false)}
+        estimatedFee={price}
+        caseTitle={serviceName}
+      />
     </Dialog>
   );
 };
