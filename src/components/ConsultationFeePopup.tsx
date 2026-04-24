@@ -248,9 +248,9 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
               <Badge variant="outline">Görüşme sonrası netleşir</Badge>
             </div>
 
-            {/* Ödeme Detayı — %12 hizmet bedeli satırı */}
-            <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg space-y-2">
-              <div className="flex items-center gap-3 mb-3">
+            {/* Ödeme Detayı — Şimdi Ödenecek odaklı */}
+            <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg space-y-3">
+              <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/20 rounded-full">
                   <CreditCard className="h-5 w-5 text-primary" />
                 </div>
@@ -262,24 +262,35 @@ const ConsultationFeePopup: React.FC<ConsultationFeePopupProps> = ({
                   </p>
                 </div>
               </div>
-              <div className="space-y-1.5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Avukata giden tutar</span>
-                  <span>{consultationFee.toLocaleString('tr-TR')} ₺</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground flex items-center gap-1">
-                    <Shield className="h-3 w-3 text-primary" />
-                    {PLATFORM_FEE_LABEL} (%12)
+
+              <div className="flex items-baseline justify-between pt-1">
+                <span className="text-base font-bold">Şimdi Ödenecek</span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-3xl font-extrabold text-primary tabular-nums">
+                    {fee.clientTotal.toLocaleString('tr-TR')}
                   </span>
-                  <span className="text-primary">+{fee.platformFee.toLocaleString('tr-TR')} ₺</span>
-                </div>
-                <hr className="border-primary/20" />
-                <div className="flex justify-between font-bold text-base">
-                  <span>Şimdi Ödenecek</span>
-                  <span className="text-primary">{fee.clientTotal.toLocaleString('tr-TR')} ₺</span>
+                  <span className="text-lg font-bold text-primary">₺</span>
                 </div>
               </div>
+
+              <details className="text-xs text-muted-foreground">
+                <summary className="cursor-pointer hover:text-foreground transition-colors">
+                  Tutar dökümünü göster
+                </summary>
+                <div className="mt-2 space-y-1 pl-2">
+                  <div className="flex justify-between">
+                    <span>Avukata giden tutar</span>
+                    <span>{consultationFee.toLocaleString('tr-TR')} ₺</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="flex items-center gap-1">
+                      <Shield className="h-3 w-3" />
+                      {PLATFORM_FEE_LABEL} (%12)
+                    </span>
+                    <span>+{fee.platformFee.toLocaleString('tr-TR')} ₺</span>
+                  </div>
+                </div>
+              </details>
             </div>
           </div>
 
