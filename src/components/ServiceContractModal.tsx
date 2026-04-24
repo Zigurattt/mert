@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,6 +9,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   FileText,
   Shield,
@@ -21,9 +28,16 @@ import {
   RefreshCw,
   FileCheck,
   Gavel,
+  Info,
+  Sparkles,
+  Calculator,
+  Wallet,
+  HandCoins,
+  Eye,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ServiceContractInteractiveScenarios from "./ServiceContractInteractiveScenarios";
+import ClientPaymentPlanDraft from "./payment/ClientPaymentPlanDraft";
 
 interface ServiceContractModalProps {
   isOpen: boolean;
