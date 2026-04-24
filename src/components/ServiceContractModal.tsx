@@ -582,23 +582,45 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
           </ScrollArea>
 
           {/* Şimdi Ödenecek — Sadeleştirilmiş, Müvekkil Odaklı */}
-          {price > 0 && consultationFeeProposed > 0 && (
+          {userType === "client" && consultationFeeProposed > 0 && (
             <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-card p-5 space-y-5 animate-fade-in">
               {/* Başlık */}
-              <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: "60ms", animationFillMode: "backwards" }}>
+              <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: "90ms", animationFillMode: "backwards" }}>
                 <div className="h-8 w-8 rounded-full bg-primary/15 flex items-center justify-center">
                   <Shield className="h-4 w-4 text-primary" />
                 </div>
-                <div>
+                <div className="flex-1">
                   <div className="font-semibold text-sm text-foreground">Şu An Sadece Ön Görüşme Ücretini Ödüyorsunuz</div>
                   <div className="text-[11px] text-muted-foreground">Asıl dava ücreti bu görüşmeden sonra netleşir.</div>
                 </div>
+                {/* AAÜT bilgi pop-over — yalnızca anlamlı koşulda */}
+                {price > 0 && (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px] gap-1">
+                        <Info className="h-3 w-3" />
+                        Detayları gör
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-80 text-xs space-y-2">
+                      <div className="font-semibold text-sm">AAÜT Baremi & Sistem Bedeli</div>
+                      <p className="text-muted-foreground leading-relaxed">
+                        {fees.isBelowThreshold
+                          ? `Avukatın talep ettiği bedel (${fmt(price)} ₺) AAÜT 45.000 ₺ baremi altında olduğundan sabit 500 ₺ sistem kullanım bedeli uygulanır.`
+                          : `Avukatın talep ettiği bedel (${fmt(price)} ₺) AAÜT 45.000 ₺ baremi üstünde olduğundan kalan tutar üzerinden %5 sistem kullanım bedeli uygulanır.`}
+                      </p>
+                      <p className="text-muted-foreground leading-relaxed">
+                        Bu kalem avukatın gelirinin <strong className="text-foreground">içinden</strong> değil, ek olarak hesaplanır. Tam dağılım sözleşme metninin EK-1 bölümünde yer alır.
+                      </p>
+                    </PopoverContent>
+                  </Popover>
+                )}
               </div>
 
               {/* Ana Tutar Kartı — Sadece Ön Görüşme */}
               <div
-                className="relative overflow-hidden rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 p-5 animate-scale-in"
-                style={{ animationDelay: "120ms", animationFillMode: "backwards" }}
+                className="relative overflow-hidden rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 p-5 animate-scale-in transition-[transform,opacity] duration-500 ease-out"
+                style={{ animationDelay: "180ms", animationFillMode: "backwards" }}
               >
                 <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl pointer-events-none" />
                 <div className="relative">
