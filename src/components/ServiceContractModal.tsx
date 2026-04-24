@@ -847,6 +847,14 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      {/* Ödeme Planı Taslağı (Bağlayıcı değil) */}
+      <ClientPaymentPlanDraft
+        isOpen={showPlanDraft}
+        onClose={() => setShowPlanDraft(false)}
+        estimatedFee={price}
+        caseTitle={serviceName}
+      />
     </Dialog>
   );
 };
