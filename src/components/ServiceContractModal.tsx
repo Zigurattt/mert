@@ -65,7 +65,23 @@ const ServiceContractModal = ({
   isLoading = false,
 }: ServiceContractModalProps) => {
   const [accepted, setAccepted] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("avd:reduceMotion") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [showPlanDraft, setShowPlanDraft] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("avd:reduceMotion", reduceMotion ? "1" : "0");
+    } catch {
+      /* noop */
+    }
+  }, [reduceMotion]);
 
   const today = useMemo(() => new Date().toLocaleDateString("tr-TR"), []);
 
