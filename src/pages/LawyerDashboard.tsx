@@ -71,6 +71,7 @@ import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
 import LawyerPayoutPanel from "@/components/LawyerPayoutPanel";
 import LawyerUrgentRequestsPanel from "@/components/LawyerUrgentRequestsPanel";
 import LawyerEmergencyToggle from "@/components/LawyerEmergencyToggle";
+import LawyerPaymentPlanProposalsPanel from "@/components/payment/LawyerPaymentPlanProposalsPanel";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
@@ -605,12 +606,13 @@ const LawyerDashboardInner = () => {
           )}
 
           {/* ===== İLANLAR & TEKLİFLER HUB ===== */}
-          {(activeTab === "listings-hub" || activeTab === "listings-hub-offers") && (
+          {(activeTab === "listings-hub" || activeTab === "listings-hub-offers" || activeTab === "listings-hub-plans") && (
             <div className="mt-3 md:mt-6">
               <SectionTabs
                 items={[
                   { value: "listings-hub", label: "Dava İlanları", icon: <Gavel className="w-4 h-4" /> },
                   { value: "listings-hub-offers", label: "Tekliflerim", icon: <Send className="w-4 h-4" /> },
+                  { value: "listings-hub-plans", label: "Plan Önerileri", icon: <CreditCard className="w-4 h-4" /> },
                 ]}
                 value={activeTab}
                 onValueChange={(val) => setActiveTab(val)}
@@ -622,6 +624,9 @@ const LawyerDashboardInner = () => {
                 </SectionTabPanel>
                 <SectionTabPanel value="listings-hub-offers">
                   <LawyerAppointmentsManager />
+                </SectionTabPanel>
+                <SectionTabPanel value="listings-hub-plans">
+                  <LawyerPaymentPlanProposalsPanel />
                 </SectionTabPanel>
               </SectionTabs>
             </div>

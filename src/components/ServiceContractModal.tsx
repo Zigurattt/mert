@@ -50,6 +50,10 @@ interface ServiceContractModalProps {
   price?: number;
   consultationFeeProposed?: number;
   isLoading?: boolean;
+  /** Optional context to wire payment plan draft to the right application */
+  applicationId?: string;
+  caseListingId?: string;
+  lawyerId?: string;
 }
 
 const ServiceContractModal = ({
@@ -63,6 +67,9 @@ const ServiceContractModal = ({
   price = 0,
   consultationFeeProposed = 0,
   isLoading = false,
+  applicationId,
+  caseListingId,
+  lawyerId,
 }: ServiceContractModalProps) => {
   const [accepted, setAccepted] = useState(false);
   const [reduceMotion, setReduceMotion] = useState<boolean>(() => {
@@ -854,6 +861,9 @@ Tarih: ${today}            Tarih: ${today}          Tarih: ${today}
         onClose={() => setShowPlanDraft(false)}
         estimatedFee={price}
         caseTitle={serviceName}
+        applicationId={applicationId}
+        caseListingId={caseListingId}
+        lawyerId={lawyerId}
       />
     </Dialog>
   );
