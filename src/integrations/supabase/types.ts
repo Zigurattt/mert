@@ -3623,6 +3623,114 @@ export type Database = {
           },
         ]
       }
+      payment_plan_proposals: {
+        Row: {
+          application_id: string | null
+          case_listing_id: string | null
+          case_title: string | null
+          client_id: string
+          client_note: string | null
+          created_at: string
+          custom_eft_amount: number
+          down_payment: number
+          down_payment_mode: string
+          down_payment_value: number
+          id: string
+          installments: number
+          lawyer_id: string | null
+          lawyer_response_note: string | null
+          payment_method: string
+          plan_rows: Json
+          proposed_at: string | null
+          responded_at: string | null
+          status: string
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          application_id?: string | null
+          case_listing_id?: string | null
+          case_title?: string | null
+          client_id: string
+          client_note?: string | null
+          created_at?: string
+          custom_eft_amount?: number
+          down_payment?: number
+          down_payment_mode?: string
+          down_payment_value?: number
+          id?: string
+          installments?: number
+          lawyer_id?: string | null
+          lawyer_response_note?: string | null
+          payment_method?: string
+          plan_rows?: Json
+          proposed_at?: string | null
+          responded_at?: string | null
+          status?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string | null
+          case_listing_id?: string | null
+          case_title?: string | null
+          client_id?: string
+          client_note?: string | null
+          created_at?: string
+          custom_eft_amount?: number
+          down_payment?: number
+          down_payment_mode?: string
+          down_payment_value?: number
+          id?: string
+          installments?: number
+          lawyer_id?: string | null
+          lawyer_response_note?: string | null
+          payment_method?: string
+          plan_rows?: Json
+          proposed_at?: string | null
+          responded_at?: string | null
+          status?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_plan_proposals_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "case_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_plan_proposals_case_listing_id_fkey"
+            columns: ["case_listing_id"]
+            isOneToOne: false
+            referencedRelation: "case_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_plan_proposals_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_plan_proposals_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_plan_proposals_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_plans: {
         Row: {
           appointment_id: string
