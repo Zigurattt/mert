@@ -469,6 +469,9 @@ const CaseApplications = () => {
         price={selectedApplication?.case_listings?.budget || 0}
         consultationFeeProposed={Number(selectedApplication?.consultation_fee_proposed) || 0}
         isLoading={isProcessing}
+        applicationId={selectedApplication?.id}
+        caseListingId={selectedApplication?.case_listing_id}
+        lawyerId={selectedApplication?.lawyer_id}
       />
 
       {/* Ödeme Planı Taslağı (kart üstünden) */}
@@ -478,6 +481,8 @@ const CaseApplications = () => {
         estimatedFee={planDraftApp?.case_listings?.budget || 0}
         caseTitle={planDraftApp?.case_listings?.title || ""}
         applicationId={planDraftApp?.id}
+        caseListingId={planDraftApp?.case_listing_id}
+        lawyerId={planDraftApp?.lawyer_id}
       />
     </div>
   );
