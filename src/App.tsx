@@ -56,6 +56,7 @@ import ClientLawyerSearch from "./pages/ClientLawyerSearch";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 import PaymentRequest from "./pages/PaymentRequest";
+import ClientPaymentPlans from "./pages/ClientPaymentPlans";
 import { CookiePanel } from "./components/ui/cookie-banner";
 import ClientLayout from "./components/ClientLayout";
 
@@ -106,6 +107,7 @@ const App = () => (
                   <Route path="/arabuluculuk" element={<Mediation />} />
                   <Route path="/transkript-dogrula" element={<TranscriptVerification />} />
                   <Route path="/basvurularim" element={<MyApplications />} />
+                  <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
                   <Route path="/dava-takip" element={<MyCaseTracker />} />
                   <Route path="/randevularim" element={<MyAppointments />} />
                   {/* Client (Müvekkil) routes share a persistent layout for smooth transitions */}
