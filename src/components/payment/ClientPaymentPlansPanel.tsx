@@ -169,7 +169,7 @@ const ClientPaymentPlansPanel = () => {
         </div>
       ) : items.length === 0 ? (
         <EmptyState
-          icon={<Wallet className="h-10 w-10" />}
+          icon={Wallet}
           title="Henüz ödeme planı yok"
           description="Bir başvuru üzerinden 'Ödeme planı taslağı' seçeneğiyle ilk planınızı oluşturabilirsiniz."
         />
