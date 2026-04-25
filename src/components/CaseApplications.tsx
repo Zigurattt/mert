@@ -13,12 +13,14 @@ import ServiceContractModal from "./ServiceContractModal";
 import LawyerProfilePopup, { LawyerProfileData } from "./LawyerProfilePopup";
 import ConsultationDepositCard from "./payment/ConsultationDepositCard";
 import ClientPaymentPlanDraft from "./payment/ClientPaymentPlanDraft";
+import ApplicationPlanStatusInline from "./payment/ApplicationPlanStatusInline";
 import { useTestMode, MOCK_CASE_APPLICATIONS } from "@/contexts/TestModeContext";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { StaggerList } from "@/components/ui/stagger-list";
-import { Inbox } from "lucide-react";
+import { Inbox, Wallet, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface CaseApplication {
   id: string;
@@ -313,6 +315,15 @@ const CaseApplications = () => {
         count={displayApplications.length}
         countLabel="ön değerlendirme"
       />
+      <div className="flex justify-end">
+        <Button asChild variant="ghost" size="sm" className="gap-2 text-xs">
+          <Link to="/odeme-planlarim" aria-label="Ödeme Planlarım sayfasını aç">
+            <Wallet className="h-3.5 w-3.5" />
+            Ödeme Planlarım
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </Button>
+      </div>
       <StaggerList className="space-y-3">
         {displayApplications.map((application) => (
           <Card key={application.id} className="hover:shadow-md hover:border-primary/40 transition-all duration-200">
@@ -420,6 +431,11 @@ const CaseApplications = () => {
                 Sözleşmeyi Görüntüle ve Kabul Et
               </Button>
             </div>
+
+            {/* Plan durum bildirim paneli — bu başvuruya ait planlar varsa */}
+            {!isTestMode && (
+              <ApplicationPlanStatusInline applicationId={application.id} />
+            )}
           </CardContent>
         </Card>
       ))}
