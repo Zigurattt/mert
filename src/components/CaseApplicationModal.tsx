@@ -203,31 +203,25 @@ const CaseApplicationModal = ({
 
     setLoading(true);
     try {
-      const consultationAmount = requestConsultationFee
-        ? parseInt(consultationFee || "0", 10)
-        : 0;
+      // AAÜT 2026 sabit tutar — avukatın belirleyeceği bir miktar yok
+      const consultationAmount = requestConsultationFee ? aautRate : 0;
 
-      if (requestConsultationFee && (!consultationAmount || consultationAmount < 500)) {
-        toast({
-          title: "Ön Görüşme Bedeli Geçersiz",
-          description: "Lütfen en az 500 TL'lik bir ön görüşme bedeli giriniz.",
-          variant: "destructive",
-        });
-        setLoading(false);
-        return;
-      }
+      const modeLabel = sessionMode === 'with_credit_option'
+        ? 'dava açılması halinde toplam vekâlet ücretinden mahsup edilir'
+        : 'tek seferlik danışmanlık — mahsup uygulanmaz';
 
       const consultationLine = requestConsultationFee
-        ? ` Ön görüşme bedeli: ${consultationAmount.toLocaleString('tr-TR')} TL (anlaşma sağlanırsa toplam ücretten mahsup edilir).`
+        ? ` Stratejik Görüşme Bedeli: ${consultationAmount.toLocaleString('tr-TR')} TL (2026 AAÜT Madde 2 - sabit; ${modeLabel}).`
         : "";
 
       const applicationData: any = {
         case_listing_id: caseListing.id,
         lawyer_id: lawyerId,
-        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL.${consultationLine} Tutar bağlayıcı değildir; nihai ücret ön görüşme sonrasında taraflar arasında AAÜT çerçevesinde kararlaştırılacaktır.`,
+        message: `Önerilen vekâlet ücreti: ${parseInt(proposedPrice).toLocaleString('tr-TR')} TL.${consultationLine} Nihai ücret stratejik görüşme sonrasında taraflar arasında AAÜT çerçevesinde kararlaştırılacaktır.`,
         status: 'pending',
         consultation_fee_proposed: requestConsultationFee ? consultationAmount : null,
         consultation_status: requestConsultationFee ? 'proposed' : 'not_required',
+        metadata: requestConsultationFee ? { session_mode: sessionMode } : null,
       };
 
       const { error } = await supabase
