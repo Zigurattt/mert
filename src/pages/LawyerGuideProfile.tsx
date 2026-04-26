@@ -12,6 +12,7 @@ import {
   detectMobilePlatform,
   getRehberHint,
 } from "@/lib/vcard";
+import { generateLawyerAutoBio } from "@/lib/lawyer/autoBio";
 import {
   ArrowLeft,
   Building,
@@ -24,6 +25,10 @@ import {
   BookOpen,
   ScrollText,
   ChevronRight,
+  FileText,
+  Sparkles,
+  Briefcase,
+  ShieldCheck,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -36,9 +41,11 @@ interface LawyerRow {
   bar_association: string | null;
   bar_registry_number: string | null;
   university: string | null;
+  experience: number | null;
   foreign_languages: string[] | null;
   phone: string | null;
   profile_image: string | null;
+  cv_file: string | null;
   work_mode: string | null;
   address_city: string | null;
   address_district: string | null;
@@ -77,7 +84,7 @@ const LawyerGuideProfile = () => {
       const { data, error } = await supabase
         .from("lawyers")
         .select(
-          "id, name, slug, specialization, bar_association, bar_registry_number, university, foreign_languages, phone, profile_image, work_mode, address_city, address_district, address_full, office_lat, office_lng"
+          "id, name, slug, specialization, bar_association, bar_registry_number, university, experience, foreign_languages, phone, profile_image, cv_file, work_mode, address_city, address_district, address_full, office_lat, office_lng"
         )
         .eq("slug", slug)
         .eq("approval_status", "approved")
