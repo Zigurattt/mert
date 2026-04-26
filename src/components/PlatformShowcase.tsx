@@ -872,41 +872,39 @@ const ClientMessagingPreview = () => (
   </div>
 );
 
-// Acil/VIP Anlık Danışmanlık Preview (for clients)
-const ClientUrgentConsultPreview = () => {
-  const onlineLawyers = [
-    { name: "Av. Selin K.", spec: "Ceza Hukuku", price: "₺850 / 30dk" },
-    { name: "Av. Burak T.", spec: "İş Hukuku", price: "₺720 / 30dk" },
-    { name: "Av. Elif R.", spec: "Aile Hukuku", price: "₺680 / 30dk" },
+// Faz 4: Hukuk Bilgi Portalı Preview — TBB uyumlu, "doğrudan yönlendirme" yerine bilgilendirme odaklı
+const ClientLegalLibraryPreview = () => {
+  const articles = [
+    { title: "Kira Artış Oranı 2026: Yargıtay Yaklaşımı", spec: "Borçlar Hukuku", time: "8 dk okuma" },
+    { title: "Boşanmada Mal Paylaşımı: 12 Soruda Rehber", spec: "Aile Hukuku", time: "12 dk okuma" },
+    { title: "İşten Çıkarmada Tazminat Hakları", spec: "İş Hukuku", time: "6 dk okuma" },
   ];
   return (
     <div className="space-y-2.5 pt-3">
-      {/* Hot banner */}
+      {/* Header banner */}
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ type: "spring", stiffness: 200 }}
-        className="flex items-center gap-2 p-2.5 rounded-lg bg-gradient-to-r from-rose-500/15 to-amber-500/10 border border-rose-500/30"
+        className="flex items-center gap-2 p-2.5 rounded-lg bg-gradient-to-r from-primary/15 to-accent/10 border border-primary/30"
       >
         <motion.div
-          animate={{ scale: [1, 1.15, 1] }}
-          transition={{ repeat: Infinity, duration: 1.4 }}
-          className="relative"
+          animate={{ rotate: [0, 5, -5, 0] }}
+          transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
         >
-          <Zap className="w-5 h-5 text-rose-400" />
-          <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping" />
+          <BookOpen className="w-5 h-5 text-primary" />
         </motion.div>
         <div className="flex-1">
-          <p className="text-[10px] font-semibold text-rose-400">Hemen Şimdi Görüş</p>
-          <p className="text-[9px] text-rose-400/70">Ortalama yanıt süresi: 90 saniye</p>
+          <p className="text-[10px] font-semibold text-primary">Bilgi Önce, Karar Sonra</p>
+          <p className="text-[9px] text-primary/70">Avukatların kaleme aldığı 30+ uzun formlu makale</p>
         </div>
-        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400">
-          CANLI
+        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary">
+          ÜCRETSİZ
         </span>
       </motion.div>
 
-      {/* Online lawyers list */}
-      {onlineLawyers.map((l, i) => (
+      {/* Article list */}
+      {articles.map((a, i) => (
         <motion.div
           key={i}
           initial={{ opacity: 0, x: -15 }}
@@ -914,30 +912,19 @@ const ClientUrgentConsultPreview = () => {
           transition={{ delay: 0.2 + i * 0.12 }}
           className="flex items-center gap-2 p-1.5 rounded-lg bg-card/50 border border-border/20"
         >
-          <div className="relative">
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
-              <Users className="w-3.5 h-3.5 text-primary" />
-            </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-background" />
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary/25 to-accent/25 flex items-center justify-center shrink-0">
+            <FileText className="w-3.5 h-3.5 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-medium text-foreground truncate">{l.name}</p>
-            <p className="text-[9px] text-muted-foreground truncate">{l.spec}</p>
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="text-[9px] font-semibold text-primary">{l.price}</span>
-            <motion.div
-              whileHover={{ scale: 1.1 }}
-              className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center"
-            >
-              <PhoneCall className="w-3 h-3 text-white" />
-            </motion.div>
+            <p className="text-[10px] font-medium text-foreground truncate">{a.title}</p>
+            <p className="text-[9px] text-muted-foreground truncate">{a.spec} • {a.time}</p>
           </div>
         </motion.div>
       ))}
     </div>
   );
 };
+
 
 const ClientEscrowPreview = () => (
   <div className="space-y-2 pt-3">
@@ -1240,10 +1227,12 @@ const clientFeatures = [
     preview: ClientPaymentPlanPreview,
   },
   {
-    icon: Zap,
-    title: "Acil & VIP Anlık Danışmanlık",
-    desc: "Online avukatlarla 90 saniye içinde görüntülü görüşme başlatın. 7/24 hukuki acil hat.",
-    preview: ClientUrgentConsultPreview,
+    // Faz 4: Acil & VIP doğrudan yönlendirme TBB yasağı kapsamında kaldırıldı.
+    // Yerine bilgi portalı vurgusu (BlogSection ile uyumlu) eklendi.
+    icon: BookOpen,
+    title: "Hukuk Bilgi Portalı",
+    desc: "Avukatların kaleme aldığı uzun formlu makaleler, içtihat özetleri ve hak rehberleriyle hukuki farkındalığınızı artırın.",
+    preview: ClientLegalLibraryPreview,
   },
   {
     icon: MessageSquare,
