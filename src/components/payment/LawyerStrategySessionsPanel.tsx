@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,9 +17,13 @@ import {
   CreditCard,
   Gavel,
   Info,
+  XCircle,
+  Repeat,
+  Sparkle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import PostConsultationDecisionModal from "@/components/PostConsultationDecisionModal";
 
 /**
  * Avukat tarafı stratejik görüşme yaşam döngüsü:
