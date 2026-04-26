@@ -7,7 +7,7 @@ import { MapPin, GraduationCap, Building, Briefcase, User, Navigation, Clock, Ey
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import LawyerServiceDetailsModal from "./LawyerServiceDetailsModal";
-import { downloadLawyerVCard } from "@/lib/vcard";
+import { downloadLawyerVCard, detectMobilePlatform, getRehberHint } from "@/lib/vcard";
 
 const LocationMapModal = lazy(() => import("./LocationMapModal"));
 
@@ -269,9 +269,10 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
               <Button
                 variant="outline"
                 size="sm"
+                title="Avukatın kişi kartını rehberinize ekleyin (telefon, e-posta, adres, baro, uzmanlık)"
                 onClick={async () => {
                   try {
-                    await downloadLawyerVCard({
+                    const result = await downloadLawyerVCard({
                       name: lawyer.name,
                       title: "Avukat",
                       organization: lawyer.barAssociation,
@@ -283,9 +284,22 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
                       photoUrl: lawyer.profileImage,
                       note: lawyer.specialization,
                     });
-                    toast({ title: "Kişi kartı indirildi", description: `${lawyer.name}.vcf` });
+                    const hint = getRehberHint(detectMobilePlatform());
+                    toast({
+                      title: `✅ ${result.fileName} indirildi${isDemo ? " (Demo)" : ""}`,
+                      description:
+                        `Eklenen: ${result.includedFields.join(", ")}` +
+                        (result.missingFields.length
+                          ? ` · Boş bırakılan: ${result.missingFields.join(", ")}. `
+                          : ". ") +
+                        hint,
+                    });
                   } catch {
-                    toast({ title: "vCard indirilemedi", variant: "destructive" });
+                    toast({
+                      title: "❌ vCard indirilemedi",
+                      description: "Lütfen tekrar deneyin.",
+                      variant: "destructive",
+                    });
                   }
                 }}
               >
