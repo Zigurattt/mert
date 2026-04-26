@@ -71,6 +71,7 @@ import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
 import LawyerPayoutPanel from "@/components/LawyerPayoutPanel";
 // Faz 3: LawyerUrgentRequestsPanel & LawyerEmergencyToggle import'ları TBB uyumu için kaldırıldı
 import LawyerPaymentPlanProposalsPanel from "@/components/payment/LawyerPaymentPlanProposalsPanel";
+import LawyerStrategySessionsPanel from "@/components/payment/LawyerStrategySessionsPanel";
 
 // Lazy load embedded page components
 const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
@@ -599,12 +600,13 @@ const LawyerDashboardInner = () => {
           )}
 
           {/* ===== İLANLAR & TEKLİFLER HUB ===== */}
-          {(activeTab === "listings-hub" || activeTab === "listings-hub-offers" || activeTab === "listings-hub-plans") && (
+          {(activeTab === "listings-hub" || activeTab === "listings-hub-offers" || activeTab === "listings-hub-plans" || activeTab === "listings-hub-strategy") && (
             <div className="mt-3 md:mt-6">
               <SectionTabs
                 items={[
                   { value: "listings-hub", label: "Dava İlanları", icon: <Gavel className="w-4 h-4" /> },
                   { value: "listings-hub-offers", label: "Tekliflerim", icon: <Send className="w-4 h-4" /> },
+                  { value: "listings-hub-strategy", label: "Strateji Görüşmeleri", icon: <Scale className="w-4 h-4" /> },
                   { value: "listings-hub-plans", label: "Plan Önerileri", icon: <CreditCard className="w-4 h-4" /> },
                 ]}
                 value={activeTab}
@@ -617,6 +619,9 @@ const LawyerDashboardInner = () => {
                 </SectionTabPanel>
                 <SectionTabPanel value="listings-hub-offers">
                   <LawyerAppointmentsManager />
+                </SectionTabPanel>
+                <SectionTabPanel value="listings-hub-strategy">
+                  <LawyerStrategySessionsPanel />
                 </SectionTabPanel>
                 <SectionTabPanel value="listings-hub-plans">
                   <LawyerPaymentPlanProposalsPanel />
