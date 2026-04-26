@@ -14,6 +14,11 @@ import {
   Sparkles,
   ArrowRight,
   Info,
+  Map,
+  CreditCard,
+  MessageSquare,
+  Gavel,
+  RotateCcw,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,16 +48,65 @@ interface StrategySession {
   } | null;
 }
 
+/**
+ * Mahsup / iade durumlarının her biri için müvekkil ve avukat tarafına ayrı net etiket.
+ * UI'de iki sütun olarak gösterilir; böylece her kullanıcı kendi açısından ne anlama
+ * geldiğini netçe görür.
+ */
 const statusMeta: Record<
   string,
-  { label: string; icon: typeof Clock; tone: string }
+  {
+    icon: typeof Clock;
+    tone: string;
+    clientLabel: string;
+    lawyerLabel: string;
+  }
 > = {
-  pending: { label: "Ödeme Bekleniyor", icon: Clock, tone: "bg-amber-500/15 text-amber-600 border-amber-500/30" },
-  paid: { label: "Ödeme Tamamlandı", icon: CheckCircle2, tone: "bg-blue-500/15 text-blue-600 border-blue-500/30" },
-  consulted: { label: "Görüşme Tamamlandı", icon: CheckCircle2, tone: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" },
-  credited_to_case: { label: "Davaya Mahsup Edildi", icon: Sparkles, tone: "bg-primary/15 text-primary border-primary/30" },
-  refunded: { label: "İade Edildi", icon: XCircle, tone: "bg-rose-500/15 text-rose-600 border-rose-500/30" },
-  expired: { label: "Süresi Doldu", icon: AlertCircle, tone: "bg-muted text-muted-foreground border-border" },
+  pending: {
+    icon: Clock,
+    tone: "bg-amber-500/15 text-amber-600 border-amber-500/30",
+    clientLabel: "Ödeme Bekleniyor",
+    lawyerLabel: "Müvekkil Ödemesi Bekleniyor",
+  },
+  paid: {
+    icon: CheckCircle2,
+    tone: "bg-blue-500/15 text-blue-600 border-blue-500/30",
+    clientLabel: "Ödeme Tamamlandı · Görüşme Planlanıyor",
+    lawyerLabel: "Tahsilat Onaylandı · Görüşme Planlayın",
+  },
+  consulted: {
+    icon: CheckCircle2,
+    tone: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30",
+    clientLabel: "Görüşme Tamamlandı · Mahsup Bekleniyor",
+    lawyerLabel: "Görüşme Yapıldı · İş Kabul Kararı Bekleniyor",
+  },
+  credited_to_case: {
+    icon: Sparkles,
+    tone: "bg-primary/15 text-primary border-primary/30",
+    clientLabel: "✅ Davaya Mahsup Edildi (Param Yanmadı)",
+    lawyerLabel: "✅ Davaya Mahsup Edildi (İlk Taksitten Düşüldü)",
+  },
+  refunded: {
+    icon: RotateCcw,
+    tone: "bg-rose-500/15 text-rose-600 border-rose-500/30",
+    clientLabel: "💸 İade Edildi",
+    lawyerLabel: "İade Tamamlandı (Müvekkile Ödendi)",
+  },
+  expired: {
+    icon: AlertCircle,
+    tone: "bg-muted text-muted-foreground border-border",
+    clientLabel: "Süresi Doldu",
+    lawyerLabel: "Talep Süresi Doldu",
+  },
+};
+
+type TimelineStep = {
+  key: string;
+  icon: typeof Clock;
+  title: string;
+  description: string;
+  state: "completed" | "active" | "pending" | "skipped";
+  date?: string | null;
 };
 
 const ClientStrategySessions = () => {
@@ -100,6 +154,122 @@ const ClientStrategySessions = () => {
   const formatDate = (d: string | null) =>
     d ? new Date(d).toLocaleDateString("tr-TR", { day: "2-digit", month: "long", year: "numeric" }) : "-";
 
+  /**
+   * Müvekkilin uçtan uca süreci görmesi için strateji görüşmesinin yaşam döngüsü.
+   * Her aşama, talebin oluşturulması → ödeme → görüşme → mahsup/iade biçiminde net adımlar
+   * gösterir.
+   */
+  const buildTimeline = (s: StrategySession): TimelineStep[] => {
+    const isCreditOption = s.session_mode === "with_credit_option";
+    const isCredited = s.status === "credited_to_case";
+    const isRefunded = s.status === "refunded";
+    const isConsulted = s.status === "consulted" || isCredited;
+    const isPaid = !!s.paid_at;
+
+    const steps: TimelineStep[] = [
+      {
+        key: "created",
+        icon: MessageSquare,
+        title: "1. Talep Oluşturuldu",
+        description: "Avukat ön değerlendirme bedeli önerdi, talebiniz sisteme kaydedildi.",
+        state: "completed",
+        date: s.created_at,
+      },
+      {
+        key: "paid",
+        icon: CreditCard,
+        title: "2. Strateji Bedeli Ödendi",
+        description: `${formatTl(s.consultation_amount)} ödendi · emanet (escrow) altına alındı.`,
+        state: isPaid ? "completed" : s.status === "expired" ? "skipped" : "active",
+        date: s.paid_at,
+      },
+      {
+        key: "consulted",
+        icon: Gavel,
+        title: "3. Stratejik Görüşme Yapıldı",
+        description: "Avukat dosyanızı değerlendirdi ve hukuki yol haritası verildi.",
+        state: isConsulted ? "completed" : isPaid ? "active" : "pending",
+        date: s.consulted_at,
+      },
+      isCreditOption
+        ? {
+            key: "credited",
+            icon: Sparkles,
+            title: "4. Davaya Mahsup",
+            description: isCredited
+              ? `${formatTl(s.consultation_amount)} ilk taksitinizden otomatik düşüldü.`
+              : isConsulted
+              ? "Avukat işi kabul ederse strateji bedeli ilk taksitten otomatik düşülecektir (30 gün)."
+              : "Görüşme sonrası avukat işi kabul ederse otomatik mahsup uygulanır.",
+            state: isCredited ? "completed" : isConsulted ? "active" : "pending",
+            date: s.credited_at,
+          }
+        : {
+            key: "consultation_only",
+            icon: Info,
+            title: "4. Yalnızca Danışmanlık (Mahsup Yok)",
+            description:
+              "Bu mod 'sadece soru sormak istiyorum' tercihinizle başlatıldı; mahsup uygulanmaz.",
+            state: isConsulted ? "completed" : "pending",
+            date: s.consulted_at,
+          },
+    ];
+
+    if (isRefunded) {
+      steps.push({
+        key: "refunded",
+        icon: RotateCcw,
+        title: "5. İade Edildi",
+        description: `${formatTl(s.consultation_amount)} hesabınıza geri iade edildi.`,
+        state: "completed",
+        date: s.refunded_at,
+      });
+    }
+
+    return steps;
+  };
+
+  const renderTimeline = (steps: TimelineStep[]) => (
+    <div className="relative pl-6 space-y-3 mt-3">
+      <div className="absolute left-[11px] top-1 bottom-1 w-px bg-border" aria-hidden />
+      {steps.map((step) => {
+        const Icon = step.icon;
+        const dot =
+          step.state === "completed"
+            ? "bg-primary border-primary text-primary-foreground"
+            : step.state === "active"
+            ? "bg-amber-500 border-amber-500 text-white animate-pulse"
+            : step.state === "skipped"
+            ? "bg-muted border-border text-muted-foreground line-through"
+            : "bg-background border-border text-muted-foreground";
+        return (
+          <div key={step.key} className="relative">
+            <div
+              className={`absolute -left-6 top-0.5 w-[22px] h-[22px] rounded-full border-2 flex items-center justify-center ${dot}`}
+            >
+              <Icon className="h-3 w-3" />
+            </div>
+            <div
+              className={`text-sm leading-snug ${
+                step.state === "pending" ? "text-muted-foreground" : ""
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-medium">{step.title}</span>
+                {step.date && (
+                  <span className="text-[10px] text-muted-foreground tabular-nums">
+                    {formatDate(step.date)}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">{step.description}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="container mx-auto px-4 pt-6 pb-20 lg:pb-8 max-w-5xl">
       <div className="mb-6">
@@ -108,14 +278,14 @@ const ClientStrategySessions = () => {
           Stratejik Görüşmelerim
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Dava Ön Değerlendirme ve Strateji Danışmanlığı kayıtlarınız.
+          Dava Ön Değerlendirme ve Strateji Danışmanlığı kayıtlarınız — talep, ödeme, görüşme, mahsup adımları.
         </p>
       </div>
 
       <Alert className="mb-6 border-primary/30 bg-primary/5">
         <Info className="h-4 w-4 text-primary" />
         <AlertDescription className="text-sm leading-relaxed">
-          <strong>Hibrit Mahsup Modeli:</strong> Avukat davayı kabul ederse ödediğiniz strateji bedeli ilk taksitinize otomatik olarak <strong>mahsup edilir</strong>. Aksi durumda bu bedel, avukatın yasal asgari danışmanlık (AAÜT) emeği olarak kalır.
+          <strong>Hibrit Mahsup Modeli:</strong> Avukat davayı kabul ederse ödediğiniz strateji bedeli ilk taksitinize otomatik <strong>mahsup edilir</strong> (param yanmadı). Aksi halde bu bedel, avukatın yasal asgari danışmanlık (AAÜT) emeği olarak kalır.
         </AlertDescription>
       </Alert>
 
@@ -136,6 +306,7 @@ const ClientStrategySessions = () => {
             <div className="flex gap-2 justify-center flex-wrap">
               <Button asChild variant="outline">
                 <Link to="/hukuki-yol-haritasi">
+                  <Map className="h-4 w-4 mr-1" />
                   Önce Yol Haritası Oluştur
                 </Link>
               </Button>
@@ -153,6 +324,7 @@ const ClientStrategySessions = () => {
             const meta = statusMeta[s.status] ?? statusMeta.pending;
             const Icon = meta.icon;
             const isCreditOption = s.session_mode === "with_credit_option";
+            const timeline = buildTimeline(s);
             return (
               <Card key={s.id} className="hover:shadow-md transition-shadow">
                 <CardHeader className="pb-3">
@@ -163,16 +335,28 @@ const ClientStrategySessions = () => {
                         {s.case_listings?.title ?? "Strateji Görüşmesi"}
                       </CardTitle>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Avukat: <strong>{s.lawyers?.name ?? "—"}</strong> · {s.case_listings?.specialization ?? ""}
+                        Avukat: <strong>{s.lawyers?.name ?? "—"}</strong>
+                        {s.case_listings?.specialization ? ` · ${s.case_listings.specialization}` : ""}
                       </p>
                     </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <Badge variant="outline" className={meta.tone}>
-                        {meta.label}
-                      </Badge>
-                      <Badge variant="secondary" className="text-[10px]">
-                        {isCreditOption ? "Mahsup Hakkı Var" : "Yalnızca Danışmanlık"}
-                      </Badge>
+                    <Badge variant="secondary" className="text-[10px]">
+                      {isCreditOption ? "🔄 Mahsup Hakkı Var" : "💬 Yalnızca Danışmanlık"}
+                    </Badge>
+                  </div>
+
+                  {/* Müvekkil & Avukat ayrı net etiketler */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                    <div className={`rounded-md border px-3 py-2 ${meta.tone}`}>
+                      <p className="text-[10px] font-semibold uppercase tracking-wide opacity-80">
+                        Müvekkil Görünümü
+                      </p>
+                      <p className="text-xs font-semibold mt-0.5">{meta.clientLabel}</p>
+                    </div>
+                    <div className={`rounded-md border px-3 py-2 ${meta.tone}`}>
+                      <p className="text-[10px] font-semibold uppercase tracking-wide opacity-80">
+                        Avukat Görünümü
+                      </p>
+                      <p className="text-xs font-semibold mt-0.5">{meta.lawyerLabel}</p>
                     </div>
                   </div>
                 </CardHeader>
@@ -196,17 +380,15 @@ const ClientStrategySessions = () => {
                     </div>
                   </div>
 
-                  {s.status === "credited_to_case" && (
-                    <>
-                      <Separator />
-                      <div className="flex items-center gap-2 text-xs p-2 rounded-md bg-primary/10 text-primary">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>
-                          Bu bedel <strong>{formatDate(s.credited_at)}</strong> tarihinde davanızın ilk taksitine mahsup edildi.
-                        </span>
-                      </div>
-                    </>
-                  )}
+                  <Separator />
+
+                  {/* Uçtan uca süreç timeline */}
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                      Süreç Adımları
+                    </p>
+                    {renderTimeline(timeline)}
+                  </div>
 
                   {s.status === "consulted" && isCreditOption && (
                     <Alert className="border-primary/30 bg-primary/5">
