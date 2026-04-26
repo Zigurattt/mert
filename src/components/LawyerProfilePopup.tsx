@@ -253,18 +253,46 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
               </div>
             )}
 
-            {/* Action button */}
-            <Button className="w-full" size="sm" onClick={() => {
-              if (onOpenServiceModal) {
-                onOpenServiceModal();
-              } else {
-                onClose();
-                setIsServiceModalOpen(true);
-              }
-            }}>
-              <Eye className="w-4 h-4 mr-2" />
-              Hizmet Detaylarını Gör
-            </Button>
+            {/* Action buttons */}
+            <div className="flex gap-2">
+              <Button className="flex-1" size="sm" onClick={() => {
+                if (onOpenServiceModal) {
+                  onOpenServiceModal();
+                } else {
+                  onClose();
+                  setIsServiceModalOpen(true);
+                }
+              }}>
+                <Eye className="w-4 h-4 mr-2" />
+                Hizmet Detayları
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    await downloadLawyerVCard({
+                      name: lawyer.name,
+                      title: "Avukat",
+                      organization: lawyer.barAssociation,
+                      phone: lawyer.phone,
+                      email: lawyer.email,
+                      addressFull: lawyer.addressFull ?? lawyer.location,
+                      city: lawyer.city,
+                      district: lawyer.district,
+                      photoUrl: lawyer.profileImage,
+                      note: lawyer.specialization,
+                    });
+                    toast({ title: "Kişi kartı indirildi", description: `${lawyer.name}.vcf` });
+                  } catch {
+                    toast({ title: "vCard indirilemedi", variant: "destructive" });
+                  }
+                }}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                vCard
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
