@@ -205,6 +205,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
               children={[
                 { label: "Talepler", icon: <FileText className={subIconClass} />, action: () => setActiveTab("listings-hub") },
                 { label: "Ön Değerlendirmelerim", icon: <Send className={subIconClass} />, action: () => setActiveTab("listings-hub-offers") },
+                { label: "Strateji Görüşmeleri", icon: <Scale className={subIconClass} />, action: () => setActiveTab("listings-hub-strategy") },
                 { label: "Plan Önerileri", icon: <CreditCard className={subIconClass} />, action: () => setActiveTab("listings-hub-plans") },
               ]}
             />
