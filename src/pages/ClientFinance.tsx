@@ -1,6 +1,7 @@
 import { CreditCard } from "lucide-react";
 import ClientBalancePanel from "@/components/ClientBalancePanel";
 import PendingPaymentRequests from "@/components/PendingPaymentRequests";
+import ClientFinanceOverview from "@/components/finance/ClientFinanceOverview";
 
 const ClientFinance = () => {
   return (
@@ -11,11 +12,14 @@ const ClientFinance = () => {
             <CreditCard className="w-6 h-6 text-green-500" />
             Finans
           </h1>
-          <p className="text-muted-foreground text-sm">Bakiyenizi ve ödeme geçmişinizi görüntüleyin.</p>
+          <p className="text-muted-foreground text-sm">
+            Bakiyenizi, ödeme planlarınızı ve geçmişinizi görüntüleyin.
+          </p>
         </section>
         <div className="space-y-6">
           <PendingPaymentRequests />
           <ClientBalancePanel />
+          <ClientFinanceOverview />
         </div>
       </div>
     </div>
