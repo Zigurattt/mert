@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      aaut_consultation_rates: {
+        Row: {
+          amount: number
+          created_at: string
+          effective_year: number
+          id: string
+          legal_basis: string | null
+          rate_type: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          effective_year: number
+          id?: string
+          legal_basis?: string | null
+          rate_type: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          effective_year?: number
+          id?: string
+          legal_basis?: string | null
+          rate_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       aaut_lookup_table: {
         Row: {
           base_fee: number
@@ -1255,6 +1285,8 @@ export type Database = {
           platform_fee: number
           refund_reason: string | null
           refunded_at: string | null
+          session_format: string
+          session_mode: string
           status: string
           updated_at: string
         }
@@ -1279,6 +1311,8 @@ export type Database = {
           platform_fee?: number
           refund_reason?: string | null
           refunded_at?: string | null
+          session_format?: string
+          session_mode?: string
           status?: string
           updated_at?: string
         }
@@ -1303,6 +1337,8 @@ export type Database = {
           platform_fee?: number
           refund_reason?: string | null
           refunded_at?: string | null
+          session_format?: string
+          session_mode?: string
           status?: string
           updated_at?: string
         }
@@ -5066,6 +5102,15 @@ export type Database = {
         Args: { p_amount: number; p_application_id: string }
         Returns: {
           application_id: string
+          message: string
+          success: boolean
+        }[]
+      }
+      propose_strategy_session: {
+        Args: { p_application_id: string; p_session_mode?: string }
+        Returns: {
+          application_id: string
+          fee: number
           message: string
           success: boolean
         }[]

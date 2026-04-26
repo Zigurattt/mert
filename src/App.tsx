@@ -57,6 +57,7 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 import PaymentRequest from "./pages/PaymentRequest";
 import ClientPaymentPlans from "./pages/ClientPaymentPlans";
+import LegalLiteracy from "./pages/LegalLiteracy";
 import { CookiePanel } from "./components/ui/cookie-banner";
 import ClientLayout from "./components/ClientLayout";
 
@@ -106,6 +107,7 @@ const App = () => (
                   <Route path="/gorusmelerim" element={<MyMeetings />} />
                   <Route path="/arabuluculuk" element={<Mediation />} />
                   <Route path="/transkript-dogrula" element={<TranscriptVerification />} />
+                  <Route path="/hukuki-yol-haritasi" element={<LegalLiteracy />} />
                   <Route path="/profil" element={<ProfileSettings />} />
                   {/* Client (Müvekkil) routes share a persistent layout for smooth transitions */}
                   <Route element={<ClientLayout />}>
