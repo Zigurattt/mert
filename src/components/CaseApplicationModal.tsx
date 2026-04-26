@@ -163,14 +163,20 @@ const CaseApplicationModal = ({
 
   const aautMinimum = getAAUTMinimum();
 
-  // Varsayılan ön görüşme tutarı önerisi (AAÜT minimumun %20'si, 1000-8000 TL arası)
+  // AAÜT 2026 Stratejik Görüşme tarifesini DB'den çek
   useEffect(() => {
-    if (!consultationFee) {
-      const suggested = Math.min(Math.max(Math.round(aautMinimum * 0.2), 1000), 8000);
-      setConsultationFee(suggested.toString());
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aautMinimum]);
+    if (!isOpen) return;
+    (async () => {
+      setAautRateLoading(true);
+      const { data } = await supabase
+        .from('aaut_consultation_rates')
+        .select('amount')
+        .eq('rate_type', 'oral_consultation')
+        .maybeSingle();
+      if (data?.amount) setAautRate(Number(data.amount));
+      setAautRateLoading(false);
+    })();
+  }, [isOpen]);
 
   const handlePriceTypeChange = (value: 'same' | 'lower' | 'higher') => {
     setPriceType(value);
