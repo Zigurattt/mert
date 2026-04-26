@@ -82,23 +82,21 @@ const ConsultationDepositCard = ({
   // AAÜT minimum + Avukatın kendi danışmanlık ücretini paralel çek (şeffaflık için)
   useEffect(() => {
     (async () => {
-      const promises: Promise<any>[] = [
-        supabase
-          .from("aaut_consultation_rates")
-          .select("amount")
-          .eq("rate_type", "oral_consultation")
-          .maybeSingle(),
-      ];
+      const aautRes = await supabase
+        .from("aaut_consultation_rates")
+        .select("amount")
+        .eq("rate_type", "oral_consultation")
+        .maybeSingle();
+      if (aautRes.data?.amount) setAautMinRate(Number(aautRes.data.amount));
+
       if (lawyerId) {
-        promises.push(
-          supabase.from("lawyers").select("price").eq("id", lawyerId).maybeSingle(),
-        );
+        const lawyerRes = await supabase
+          .from("lawyers")
+          .select("price")
+          .eq("id", lawyerId)
+          .maybeSingle();
+        if (lawyerRes.data?.price) setLawyerOwnRate(Number(lawyerRes.data.price));
       }
-      const results = await Promise.all(promises);
-      const aaut = results[0]?.data;
-      const lawyer = results[1]?.data;
-      if (aaut?.amount) setAautMinRate(Number(aaut.amount));
-      if (lawyer?.price) setLawyerOwnRate(Number(lawyer.price));
     })();
   }, [lawyerId]);
 
