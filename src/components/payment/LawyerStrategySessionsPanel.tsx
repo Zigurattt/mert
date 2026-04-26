@@ -60,14 +60,24 @@ const lawyerStatusMeta: Record<
     icon: CheckCircle2,
   },
   consulted: {
-    label: "Görüşme Yapıldı · Mahsup Kararı Sizde",
+    label: "Görüşme Yapıldı · Karar Sizde",
     tone: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30",
     icon: CheckCircle2,
+  },
+  decision_pending: {
+    label: "🎯 Karar Bekleniyor — Şimdi Yansıtın",
+    tone: "bg-primary/15 text-primary border-primary/40 animate-pulse",
+    icon: Sparkle,
   },
   credited_to_case: {
     label: "Mahsuba Geçirildi · Davaya Aktarıldı",
     tone: "bg-primary/15 text-primary border-primary/30",
     icon: Sparkles,
+  },
+  closed_no_case: {
+    label: "Dava Açılmama Kararı · Dosya Kapatıldı",
+    tone: "bg-muted text-muted-foreground border-border",
+    icon: XCircle,
   },
   refunded: {
     label: "İade Edildi (Müvekkile Geri Ödendi)",
