@@ -84,11 +84,15 @@ const CaseApplicationModal = ({
   const [priceType, setPriceType] = useState<'same' | 'lower' | 'higher'>('same');
   const [proposedPrice, setProposedPrice] = useState<string>(caseListing.budget.toString());
 
-  // Stratejik Görüşme (AAÜT 2026 sabit)
+  // Stratejik Görüşme — Avukatın kendi danışmanlık ücreti (AAÜT alt sınırı zorunlu)
   const [requestConsultationFee, setRequestConsultationFee] = useState<boolean>(true);
   const [sessionMode, setSessionMode] = useState<'with_credit_option' | 'consultation_only'>('with_credit_option');
-  const [aautRate, setAautRate] = useState<number>(4000); // AAÜT 2026 sözlü danışma sabit
+  const [aautMinRate, setAautMinRate] = useState<number>(4000); // AAÜT 2026 sözlü danışma yasal alt sınır
+  const [lawyerOwnRate, setLawyerOwnRate] = useState<number>(0); // Avukatın kendi belirlediği danışmanlık ücreti
   const [aautRateLoading, setAautRateLoading] = useState(true);
+
+  // Efektif strateji görüşmesi bedeli = max(avukatın kendi ücreti, AAÜT alt sınırı)
+  const consultationRate = Math.max(lawyerOwnRate || 0, aautMinRate);
 
   // Confirmation states
   const [understandClientChoice, setUnderstandClientChoice] = useState(false);
