@@ -268,25 +268,28 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
     return CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT;
   };
 
-  // Calculate price range with AAÜT minimum
+  // TBB Reklam Yasağı (Madde 7) uyumu — Faz 1:
+  // Müvekkile gösterilen "fiyat" yalnızca TBB AAÜT 2026 asgari değeridir.
+  // Avukatın özel referans fiyatı (service.price) müvekkile yansıtılmaz;
+  // gerçek ücret avukat-müvekkil arasında özel görüşmede belirlenir.
   const calculateServicePriceRange = (service: LawyerService): { minPrice: number; maxPrice: number } => {
     const aautMin = getAAUTMinimum(service.service_name);
-    const basePrice = Math.max(service.price, aautMin);
-    
+    const basePrice = aautMin;
+
     let maxModifier = 0;
     Object.values(FACTOR_RANGES).forEach(range => {
       maxModifier += range.max;
     });
-    
+
     const maxPrice = Math.round(basePrice * (1 + maxModifier / 100));
-    
+
     return { minPrice: basePrice, maxPrice };
   };
 
-  // Calculate estimated price
+  // Calculate estimated price (AAÜT temelli — sadece referans)
   const calculateEstimatedPrice = (service: LawyerService): number => {
     const aautMin = getAAUTMinimum(service.service_name);
-    const basePrice = Math.max(service.price, aautMin);
+    const basePrice = aautMin;
     
     let totalModifier = 0;
     Object.entries(selectedModifierPercentages).forEach(([_, val]) => {
