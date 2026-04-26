@@ -548,6 +548,19 @@ const LawyerServicesManager: React.FC = () => {
               <CardDescription className="text-xs mt-0.5">
                 AAÜT uyumlu hizmetlerinizi yönetin. Maks. {MAX_LAWYER_SPECIALIZATIONS} alan.
               </CardDescription>
+              {/* TBB Reklam Yasağı (Madde 7) — Faz 1 bilgilendirme */}
+              <div className="mt-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] sm:text-xs leading-snug">
+                <div className="flex items-start gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 text-amber-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <strong>TBB Reklam Yasağı uyumu:</strong> Buradaki fiyatlar
+                    yalnızca <em>kendi iç referansınız</em>dır. Müvekkillere
+                    artık <strong>TBB AAÜT 2026 asgari ücreti</strong> gösterilir;
+                    nihai vekâlet ücretini müvekkille özel ön görüşmede serbestçe
+                    belirlersiniz. Platform ücret üzerinden komisyon almaz.
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Mikro Hizmet (Hızlı Hizmet) bilgi kartı — Faz 5B */}
