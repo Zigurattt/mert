@@ -155,6 +155,14 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [documents, setDocuments] = useState<SharedDocument[]>([]);
   const [newMessage, setNewMessage] = useState("");
+
+  // Faz 5: TBB Reklam Yasağı canlı dedektörü — yazma sırasında uyarı + Send disable
+  const messageComplianceCheck = useMemo(
+    () => validateLawyerText(newMessage),
+    [newMessage]
+  );
+  const messageComplianceError = !messageComplianceCheck.ok ? messageComplianceCheck.reason : null;
+
   const [isLocked, setIsLocked] = useState(true);
   const [lockReason, setLockReason] = useState("");
   const [loading, setLoading] = useState(true);
