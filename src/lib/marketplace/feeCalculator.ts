@@ -50,18 +50,25 @@ export type ServiceType =
 
 export type PaymentMethodType = "credit_card" | "eft_havale";
 
+// FAZ 2 PIVOT — SaaS Modeli (TBB Reklam Yasağı uyumu):
+// Platform artık avukat-müvekkil işlemleri üzerinden KOMİSYON ALMAZ.
+// Avukatlardan yalnızca aylık sabit "Yazılım Lisans Bedeli" alınır
+// (PricingSection / SubscriptionCheckout). Hukuki statü: "Yazılım Sağlayıcı".
+//
+// Bu nedenle tüm sabit platform payları sıfırlandı; mikro hizmetlerin
+// avukat hizmet bedeli (lawyerNet) müvekkilden tam tahsil edilir.
 export const FIXED_PLATFORM_FEES: Record<Exclude<ServiceType, "STANDARD">, number> = {
-  CONSULTATION_BASIC:   499,
-  CONSULTATION_EXPRESS: 999,
-  PETITION:             599,
-  CONTRACT_LEASE:       750,
+  CONSULTATION_BASIC:   0,
+  CONSULTATION_EXPRESS: 0,
+  PETITION:             0,
+  CONTRACT_LEASE:       0,
 };
 
-export const MIN_STANDARD_PLATFORM_FEE = 500;
-export const STANDARD_CLIENT_RATE = 0.05;
-export const STANDARD_LAWYER_RATE = 0.05;
-export const BANK_FEE_RATE        = 0.025;
-export const CASE_LISTING_OPENING_RATE = 0.05; // AAÜT × %5
+export const MIN_STANDARD_PLATFORM_FEE = 0;     // FAZ 2: 500 → 0
+export const STANDARD_CLIENT_RATE      = 0;     // FAZ 2: %5 → 0 (komisyon kaldırıldı)
+export const STANDARD_LAWYER_RATE      = 0;     // FAZ 2: %5 → 0 (komisyon kaldırıldı)
+export const BANK_FEE_RATE             = 0.025; // Banka/POS bedeli aynı (gerçek maliyet)
+export const CASE_LISTING_OPENING_RATE = 0.05;  // AAÜT × %5 — sistem giriş bedeli (komisyon değil)
 
 // ============================================================================
 // HESAPLAMA SONUÇ TİPİ
