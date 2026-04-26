@@ -135,12 +135,8 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
                     {isDemo && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
                   </h3>
                 </div>
-                {lawyer.experience != null && (
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                    <Building className="w-4 h-4" />
-                    <span>{lawyer.experience} yıl deneyim</span>
-                  </div>
-                )}
+                {/* TBB Reklam Yasağı (Madde 7/c) — kıdem/deneyim yılı
+                    reklamı yasak; halka açık alanda gösterilmez. */}
                 {showLocation && (
                   <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                     <MapPin className="w-4 h-4" />
