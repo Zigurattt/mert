@@ -8,7 +8,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { useLanguage } from "@/contexts/LanguageContext";
-import UrgentConsultationCTA from "@/components/UrgentConsultationCTA";
 import PlatformShowcase from "@/components/PlatformShowcase";
 
 const Home = () => {
