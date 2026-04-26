@@ -37,6 +37,7 @@ interface CaseTrackerItem {
 const MyCaseTracker = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const { isTestMode, toggleTestMode } = useTestMode();
   const [cases, setCases] = useState<CaseTrackerItem[]>([]);
   const [loading, setLoading] = useState(true);
