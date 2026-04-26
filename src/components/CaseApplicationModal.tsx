@@ -215,15 +215,16 @@ const CaseApplicationModal = ({
 
     setLoading(true);
     try {
-      // AAÜT 2026 sabit tutar — avukatın belirleyeceği bir miktar yok
+      // Strateji görüşmesi bedeli = max(avukatın profil danışmanlık ücreti, AAÜT alt sınırı)
       const consultationAmount = requestConsultationFee ? consultationRate : 0;
+      const rateBasis = lawyerOwnRate > aautMinRate ? 'avukat tarifesi' : 'AAÜT 2026 alt sınırı';
 
       const modeLabel = sessionMode === 'with_credit_option'
         ? 'dava açılması halinde toplam vekâlet ücretinden mahsup edilir'
         : 'tek seferlik danışmanlık — mahsup uygulanmaz';
 
       const consultationLine = requestConsultationFee
-        ? ` Stratejik Görüşme Bedeli: ${consultationAmount.toLocaleString('tr-TR')} TL (2026 AAÜT Madde 2 - sabit; ${modeLabel}).`
+        ? ` Stratejik Görüşme Bedeli: ${consultationAmount.toLocaleString('tr-TR')} TL (${rateBasis}; ${modeLabel}).`
         : "";
 
       const applicationData: any = {
