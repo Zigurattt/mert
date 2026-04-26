@@ -591,11 +591,13 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2 text-sm md:text-lg">
                     <Briefcase className="h-3.5 w-3.5 md:h-5 md:w-5 text-primary" />
-                    {step === 'services' ? 'Hizmet Seçimi' : 'Tarih Seçimi'}
+                    {step === 'services'
+                      ? 'Çalışma Alanları ve 2026 AAÜT Yasal Asgari Ücret Bilgilendirmesi'
+                      : 'Dava Ön Değerlendirme — Tarih Seçimi'}
                   </DialogTitle>
                   <DialogDescription className="text-[10px] md:text-sm">
-                    {step === 'services' 
-                      ? 'Hizmeti seçin ve fiyat aralığını görün'
+                    {step === 'services'
+                      ? 'Davaya konu olan dosya türünü seçin. Gösterilen tutarlar TBB tarafından belirlenen yasal asgari sınırdır; avukatın belirlediği fiyat değildir.'
                       : 'Uygun bir tarih seçin'}
                   </DialogDescription>
                 </DialogHeader>
