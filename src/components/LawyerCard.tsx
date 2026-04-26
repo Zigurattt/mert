@@ -43,7 +43,6 @@ const LawyerCard = ({
   profileImage,
   isBarVerified = true,
   isIdentityVerified = false,
-  isPremium = false,
   workMode = 'hybrid',
   officeLat,
   officeLng,
