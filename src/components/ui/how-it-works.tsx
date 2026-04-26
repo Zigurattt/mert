@@ -1316,6 +1316,78 @@ const DetailedWorkflowSections: React.FC = () => {
         </motion.h3>
       </div>
 
+      {/* ─── Hibrit Mahsup Modeli — 3 Adımlık Akış ─── */}
+      <motion.div
+        className="mx-auto max-w-5xl mb-8"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="text-center mb-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold mb-2">
+            <Scale className="h-3.5 w-3.5" />
+            AAÜT 2026 Uyumlu — Hibrit Mahsup Modeli
+          </div>
+          <h4 className="text-base sm:text-lg font-bold text-foreground">
+            3 Adımda <span className="text-primary">Şeffaf Hukuki Süreç</span>
+          </h4>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {[
+            {
+              step: "1",
+              title: "Ücretsiz Yol Haritası",
+              desc: "Yapay zekâ değil, deterministik kurallarla davanızın görevli mahkemesi, AAÜT alt sınırı ve sonraki adımlar.",
+              tag: "Hukuk Okuryazarlığı",
+              icon: FileCheck,
+            },
+            {
+              step: "2",
+              title: "Strateji Görüşmesi",
+              desc: "AAÜT 2026 alt sınırı 4.000 ₺ — 1 saatlik ön değerlendirme. Kazanma ihtimaliniz, riskler ve yol haritası.",
+              tag: "Sabit AAÜT Bedeli",
+              icon: Users,
+            },
+            {
+              step: "3",
+              title: "Kabul → Otomatik Mahsup",
+              desc: "Avukat davayı kabul ederse ödenen 4.000 ₺ ilk taksitten otomatik düşülür. Kabul etmezse danışmanlık emeği olarak kalır.",
+              tag: "Mahsup İlkesi",
+              icon: CheckCircle2,
+            },
+          ].map((item, i) => (
+            <motion.div
+              key={i}
+              className="relative rounded-xl border border-border bg-card/80 p-4 hover:border-primary/40 transition-colors"
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 + i * 0.1 }}
+            >
+              <div className="absolute -top-2 -left-2 h-7 w-7 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shadow-md">
+                {item.step}
+              </div>
+              <div className="flex items-center gap-2 mb-2 mt-1">
+                <item.icon className="h-4 w-4 text-primary" />
+                <h5 className="font-semibold text-sm text-foreground">{item.title}</h5>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+                {item.desc}
+              </p>
+              <span className="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                {item.tag}
+              </span>
+            </motion.div>
+          ))}
+        </div>
+
+        <p className="text-[11px] text-center text-muted-foreground mt-3 italic">
+          Yasal Dayanak: Avukatlık Kanunu Md. 2 · 37 · TBB AAÜT 2026 (Sözlü Danışma)
+        </p>
+      </motion.div>
+
       {/* Phase Tabs */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-3 mb-6 px-1">
         {phases.map((phase, i) => {
