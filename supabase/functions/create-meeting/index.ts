@@ -127,7 +127,7 @@ serve(async (req) => {
       status: data.status
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-  } catch (e) {
+  } catch (e: any) {
     console.error("create-meeting error:", e);
     return new Response(JSON.stringify({ error: String(e?.message ?? e) }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
