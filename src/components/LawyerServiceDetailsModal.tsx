@@ -454,21 +454,30 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                         <h3 className="font-semibold text-sm md:text-lg truncate">{lawyerInfo.name}</h3>
                         <SaveLawyerButton lawyerId={lawyerId} size="sm" />
                       </div>
-                      <div className="flex items-center justify-between gap-2 mt-0.5">
-                        <p className="text-[10px] md:text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 px-2 text-[11px] gap-1 flex-shrink-0"
-                          onClick={handleVCardDownload}
-                          title="Avukatın kişi kartını rehbere ekle"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          vCard
-                        </Button>
-                      </div>
+                      <p className="text-[10px] md:text-sm text-muted-foreground mt-0.5">{lawyerInfo.experience} Yıl Deneyim</p>
                     </div>
                   </div>
+
+                  {/* vCard download — kartvizit görünümünde */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleVCardDownload}
+                    title="Avukatın kişi kartını rehbere ekle"
+                    className="w-full justify-start gap-2 h-auto py-2 px-3 border-primary/20 bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10 hover:border-primary/40 transition-all"
+                  >
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 flex-shrink-0">
+                      <Contact className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="flex flex-col items-start text-left min-w-0">
+                      <span className="text-[11px] md:text-xs font-semibold text-foreground leading-tight">
+                        vCard bilgilerini indirin
+                      </span>
+                      <span className="text-[9px] md:text-[10px] text-muted-foreground leading-tight">
+                        Telefon rehberine ekle (.vcf)
+                      </span>
+                    </div>
+                  </Button>
 
                   {/* Lawyer Details - Very Compact on mobile */}
                   <div className="grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-4 text-[10px] md:text-sm">
