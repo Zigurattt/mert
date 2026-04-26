@@ -1362,7 +1362,7 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
                               variant="default"
                             >
                               <Briefcase className="h-4 w-4 mr-2" />
-                              Hizmet Detaylarını Gör
+                              Çalışma Alanlarını ve AAÜT'yi Görüntüle
                             </Button>
                             {lawyer.slug && (
                               <Link
