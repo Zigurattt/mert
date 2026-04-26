@@ -49,6 +49,12 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
   const [savingLoading, setSavingLoading] = useState(false);
   const [isMapOpen, setIsMapOpen] = useState(false);
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+  const [vcardSummary, setVcardSummary] = useState<{
+    fileName: string;
+    included: string[];
+    missing: string[];
+    error?: boolean;
+  } | null>(null);
 
   const consultationLabel =
     lawyer.consultationType === "online" ? "Online" :
@@ -285,6 +291,11 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
                       note: lawyer.specialization,
                     });
                     const hint = getRehberHint(detectMobilePlatform());
+                    setVcardSummary({
+                      fileName: result.fileName,
+                      included: result.includedFields,
+                      missing: result.missingFields,
+                    });
                     toast({
                       title: `✅ ${result.fileName} indirildi${isDemo ? " (Demo)" : ""}`,
                       description:
@@ -295,6 +306,7 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
                         hint,
                     });
                   } catch {
+                    setVcardSummary({ fileName: "", included: [], missing: [], error: true });
                     toast({
                       title: "❌ vCard indirilemedi",
                       description: "Lütfen tekrar deneyin.",
@@ -307,6 +319,29 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
                 vCard
               </Button>
             </div>
+
+            {/* vCard indirme özeti — buton altında doğrudan kısa metin */}
+            {vcardSummary && !vcardSummary.error && (
+              <div className="rounded-md border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[11px] leading-snug">
+                <p className="font-medium text-foreground">
+                  ✅ <span className="font-mono">{vcardSummary.fileName}</span> indirildi
+                  {isDemo && <span className="text-amber-500 ml-1">(Demo)</span>}
+                </p>
+                <p className="text-muted-foreground mt-0.5">
+                  Eklenen: {vcardSummary.included.join(", ")}
+                </p>
+                {vcardSummary.missing.length > 0 && (
+                  <p className="text-muted-foreground">
+                    Boş bırakılan: {vcardSummary.missing.join(", ")}
+                  </p>
+                )}
+              </div>
+            )}
+            {vcardSummary?.error && (
+              <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-[11px] text-destructive">
+                ❌ İndirme başarısız — lütfen tekrar deneyin.
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>

@@ -2,7 +2,8 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation, LogIn, Map as MapIcon } from 'lucide-react';
+import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation, LogIn, Map as MapIcon, Download } from 'lucide-react';
+import { downloadLawyerVCard, detectMobilePlatform, getRehberHint } from '@/lib/vcard';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { PRICE_MODIFIERS, LEGAL_DISCLAIMER, CONSULTATION_FEES, COURT_BASE_FEES } from '@/constants/feeRules';
 import { supabase } from '@/integrations/supabase/client';
@@ -122,6 +123,48 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [step, setStep] = useState<'services' | 'calendar'>('services');
   const [isMapOpen, setIsMapOpen] = useState(false);
+  const [vcardSummary, setVcardSummary] = useState<{
+    fileName: string;
+    included: string[];
+    missing: string[];
+    error?: boolean;
+  } | null>(null);
+
+  const handleVCardDownload = async () => {
+    if (!lawyerInfo) return;
+    try {
+      const result = await downloadLawyerVCard({
+        name: lawyerInfo.name,
+        title: 'Avukat',
+        organization: lawyerInfo.bar_association,
+        addressFull: lawyerInfo.location,
+        photoUrl: lawyerInfo.profile_image,
+        note: lawyerInfo.specialization,
+      });
+      const hint = getRehberHint(detectMobilePlatform());
+      setVcardSummary({
+        fileName: result.fileName,
+        included: result.includedFields,
+        missing: result.missingFields,
+      });
+      toast({
+        title: `✅ ${result.fileName} indirildi`,
+        description:
+          `Eklenen: ${result.includedFields.join(', ')}` +
+          (result.missingFields.length
+            ? ` · Boş bırakılan: ${result.missingFields.join(', ')}. `
+            : '. ') +
+          hint,
+      });
+    } catch {
+      setVcardSummary({ fileName: '', included: [], missing: [], error: true });
+      toast({
+        title: '❌ vCard indirilemedi',
+        description: 'Lütfen tekrar deneyin.',
+        variant: 'destructive',
+      });
+    }
+  };
 
   // Check if user is logged in - show warning toast and redirect if not
   useEffect(() => {
@@ -412,11 +455,43 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </Tooltip>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-semibold text-sm md:text-lg truncate">{lawyerInfo.name}</h3>
                         <SaveLawyerButton lawyerId={lawyerId} size="sm" />
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2 text-[11px] gap-1"
+                          onClick={handleVCardDownload}
+                          title="Avukatın kişi kartını rehbere ekle"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          vCard
+                        </Button>
                       </div>
                       <p className="text-[10px] md:text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
+
+                      {/* vCard indirme özeti — buton altında doğrudan kısa metin */}
+                      {vcardSummary && !vcardSummary.error && (
+                        <div className="mt-2 rounded-md border border-emerald-500/20 bg-emerald-500/5 px-2 py-1.5 text-[10px] md:text-[11px] leading-snug">
+                          <p className="font-medium text-foreground">
+                            ✅ <span className="font-mono">{vcardSummary.fileName}</span> indirildi
+                          </p>
+                          <p className="text-muted-foreground">
+                            Eklenen: {vcardSummary.included.join(', ')}
+                          </p>
+                          {vcardSummary.missing.length > 0 && (
+                            <p className="text-muted-foreground">
+                              Boş bırakılan: {vcardSummary.missing.join(', ')}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                      {vcardSummary?.error && (
+                        <div className="mt-2 rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1.5 text-[10px] md:text-[11px] text-destructive">
+                          ❌ İndirme başarısız — lütfen tekrar deneyin.
+                        </div>
+                      )}
                     </div>
                   </div>
 

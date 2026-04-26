@@ -51,6 +51,12 @@ const LawyerCard = ({
   addressFull,
 }: LawyerCardProps) => {
   const [isMapOpen, setIsMapOpen] = useState(false);
+  const [vcardSummary, setVcardSummary] = useState<{
+    fileName: string;
+    included: string[];
+    missing: string[];
+    error?: boolean;
+  } | null>(null);
   const { toast } = useToast();
 
   // Only show location if not online-only and has coordinates
@@ -68,6 +74,11 @@ const LawyerCard = ({
         note: specializations.join(", "),
       });
       const hint = getRehberHint(detectMobilePlatform());
+      setVcardSummary({
+        fileName: result.fileName,
+        included: result.includedFields,
+        missing: result.missingFields,
+      });
       toast({
         title: `✅ ${result.fileName} indirildi`,
         description:
@@ -78,6 +89,7 @@ const LawyerCard = ({
           hint,
       });
     } catch {
+      setVcardSummary({ fileName: "", included: [], missing: [], error: true });
       toast({
         title: "❌ vCard indirilemedi",
         description: "Lütfen tekrar deneyin veya farklı bir tarayıcı kullanın.",
@@ -186,6 +198,28 @@ const LawyerCard = ({
               <Download className="w-4 h-4" />
             </Button>
           </div>
+
+          {/* vCard indirme özeti — buton altında doğrudan kısa metin */}
+          {vcardSummary && !vcardSummary.error && (
+            <div className="mt-2 rounded-md border border-emerald-500/20 bg-emerald-500/5 px-2.5 py-1.5 text-[11px] leading-snug">
+              <p className="font-medium text-foreground truncate">
+                ✅ <span className="font-mono">{vcardSummary.fileName}</span> indirildi
+              </p>
+              <p className="text-muted-foreground">
+                Eklenen: {vcardSummary.included.join(", ")}
+              </p>
+              {vcardSummary.missing.length > 0 && (
+                <p className="text-muted-foreground">
+                  Boş bırakılan: {vcardSummary.missing.join(", ")}
+                </p>
+              )}
+            </div>
+          )}
+          {vcardSummary?.error && (
+            <div className="mt-2 rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-[11px] text-destructive">
+              ❌ İndirme başarısız — lütfen tekrar deneyin.
+            </div>
+          )}
         </CardContent>
       </Card>
 
