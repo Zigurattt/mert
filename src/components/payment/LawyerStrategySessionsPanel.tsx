@@ -365,6 +365,28 @@ const LawyerStrategySessionsPanel = () => {
                     </div>
                   </div>
 
+                  {(s.status === "consulted" || s.status === "decision_pending") && (
+                    <div className="rounded-lg border-2 border-primary/40 bg-primary/5 p-3 flex items-center justify-between gap-3 flex-wrap">
+                      <div className="flex items-start gap-2">
+                        <Sparkle className="h-4 w-4 text-primary mt-0.5 animate-pulse" />
+                        <div>
+                          <p className="text-sm font-semibold">Görüşme sonucunu yansıtın</p>
+                          <p className="text-xs text-muted-foreground">
+                            Karar verildi mi, ek görüşme mi gerekli, yoksa dava açılmayacak mı?
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() => setDecisionDepositId(s.id)}
+                        className="gap-2"
+                      >
+                        <Gavel className="h-4 w-4" />
+                        Karar Ver
+                      </Button>
+                    </div>
+                  )}
+
                   <Separator />
 
                   <div>
@@ -379,6 +401,21 @@ const LawyerStrategySessionsPanel = () => {
           })}
         </div>
       )}
+
+      <PostConsultationDecisionModal
+        depositId={decisionDepositId}
+        open={!!decisionDepositId}
+        onOpenChange={(o) => {
+          if (!o) {
+            setDecisionDepositId(null);
+            // URL'den decision paramını temizle
+            const params = new URLSearchParams(searchParams);
+            params.delete("decision");
+            setSearchParams(params, { replace: true });
+          }
+        }}
+        onCompleted={() => setRefreshKey((k) => k + 1)}
+      />
     </div>
   );
 };
