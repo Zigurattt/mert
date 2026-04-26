@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
 import { 
-  Search, Calendar, User, LogOut, MessageSquare, Scale, HelpCircle, CreditCard, Briefcase, CalendarDays, ChevronDown, ChevronRight, FileText, PlusCircle, Wallet
+  Search, Calendar, User, LogOut, MessageSquare, Scale, HelpCircle, CreditCard, Briefcase, CalendarDays, ChevronDown, ChevronRight, FileText, PlusCircle, Wallet, Sparkles
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -158,6 +158,8 @@ export function ClientSidebar() {
 
             {/* Ödeme Planlarım */}
             <SidebarLink link={{ label: "Ödeme Planlarım", href: "/odeme-planlarim", icon: <Wallet className={iconClass} />, action: () => navigate("/odeme-planlarim") }} />
+            {/* Stratejik Görüşmelerim */}
+            <SidebarLink link={{ label: "Stratejik Görüşmelerim", href: "/stratejik-gorusmelerim", icon: <Sparkles className={iconClass} />, action: () => navigate("/stratejik-gorusmelerim") }} />
 
             {/* Yardım */}
             <SidebarLink link={{ label: "Yardım", href: "/musvekkil-yardim", icon: <HelpCircle className={iconClass} />, action: () => navigate("/musvekkil-yardim") }} />

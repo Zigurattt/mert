@@ -58,6 +58,7 @@ import PaymentFailed from "./pages/PaymentFailed";
 import PaymentRequest from "./pages/PaymentRequest";
 import ClientPaymentPlans from "./pages/ClientPaymentPlans";
 import LegalLiteracy from "./pages/LegalLiteracy";
+import ClientStrategySessions from "./pages/ClientStrategySessions";
 import { CookiePanel } from "./components/ui/cookie-banner";
 import ClientLayout from "./components/ClientLayout";
 
@@ -121,6 +122,7 @@ const App = () => (
                     <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
                     <Route path="/basvurularim" element={<MyApplications />} />
                     <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
+                    <Route path="/stratejik-gorusmelerim" element={<ClientStrategySessions />} />
                     <Route path="/dava-takip" element={<MyCaseTracker />} />
                     <Route path="/randevularim" element={<MyAppointments />} />
                   </Route>
