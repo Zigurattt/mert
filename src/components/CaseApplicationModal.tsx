@@ -89,7 +89,7 @@ const CaseApplicationModal = ({
   const [sessionMode, setSessionMode] = useState<'with_credit_option' | 'consultation_only'>('with_credit_option');
   const [aautMinRate, setAautMinRate] = useState<number>(4000); // AAÜT 2026 sözlü danışma yasal alt sınır
   const [lawyerOwnRate, setLawyerOwnRate] = useState<number>(0); // Avukatın kendi belirlediği danışmanlık ücreti
-  const [aautRateLoading, setAautRateLoading] = useState(true);
+  const [consultationRateLoading, setAautRateLoading] = useState(true);
 
   // Efektif strateji görüşmesi bedeli = max(avukatın kendi ücreti, AAÜT alt sınırı)
   const consultationRate = Math.max(lawyerOwnRate || 0, aautMinRate);
@@ -216,7 +216,7 @@ const CaseApplicationModal = ({
     setLoading(true);
     try {
       // AAÜT 2026 sabit tutar — avukatın belirleyeceği bir miktar yok
-      const consultationAmount = requestConsultationFee ? aautRate : 0;
+      const consultationAmount = requestConsultationFee ? consultationRate : 0;
 
       const modeLabel = sessionMode === 'with_credit_option'
         ? 'dava açılması halinde toplam vekâlet ücretinden mahsup edilir'
@@ -610,7 +610,7 @@ const CaseApplicationModal = ({
                       <Badge variant="outline" className="border-primary text-primary text-xs">AAÜT 2026 Sabit</Badge>
                     </span>
                     <span className="text-sm text-muted-foreground block mt-1">
-                      <strong>Dava Ön Değerlendirme ve Strateji Danışmanlığı</strong> — 2026 AAÜT Madde 2 uyarınca <strong>{aautRate.toLocaleString('tr-TR')} TL</strong> sözlü danışma asgari ücreti uygulanır. Tutar sabittir; serbest belirleme yapılamaz.
+                      <strong>Dava Ön Değerlendirme ve Strateji Danışmanlığı</strong> — 2026 AAÜT Madde 2 uyarınca <strong>{consultationRate.toLocaleString('tr-TR')} TL</strong> sözlü danışma asgari ücreti uygulanır. Tutar sabittir; serbest belirleme yapılamaz.
                     </span>
                   </Label>
                 </div>
@@ -621,7 +621,7 @@ const CaseApplicationModal = ({
                       <div className="flex items-center justify-between mb-2">
                         <Label className="text-sm font-semibold">Stratejik Görüşme Bedeli</Label>
                         <span className="text-lg font-bold text-primary">
-                          {aautRateLoading ? '...' : `${aautRate.toLocaleString('tr-TR')} TL`}
+                          {consultationRateLoading ? '...' : `${consultationRate.toLocaleString('tr-TR')} TL`}
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground">
@@ -637,7 +637,7 @@ const CaseApplicationModal = ({
                           <Label htmlFor="mode-credit" className="flex-1 cursor-pointer text-sm leading-relaxed">
                             <span className="font-medium">🔄 Mahsup Opsiyonlu (Önerilen)</span>
                             <span className="block text-xs text-muted-foreground mt-1">
-                              Dava açılırsa bu {aautRate.toLocaleString('tr-TR')} TL ilk taksitten düşülür. Müvekkil "param yanmadı" hisseder.
+                              Dava açılırsa bu {consultationRate.toLocaleString('tr-TR')} TL ilk taksitten düşülür. Müvekkil "param yanmadı" hisseder.
                             </span>
                           </Label>
                         </div>
@@ -692,7 +692,7 @@ const CaseApplicationModal = ({
                     <>
                       <div className="flex justify-between border-t pt-2 mt-2">
                         <span className="text-muted-foreground">Stratejik Görüşme (AAÜT 2026):</span>
-                        <span className="font-medium text-primary">{aautRate.toLocaleString('tr-TR')} TL</span>
+                        <span className="font-medium text-primary">{consultationRate.toLocaleString('tr-TR')} TL</span>
                       </div>
                       <p className="text-xs text-muted-foreground italic">
                         {sessionMode === 'with_credit_option'
