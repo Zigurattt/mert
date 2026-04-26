@@ -69,8 +69,7 @@ import { useMFAStatus } from "@/hooks/useMFAStatus";
 import LawyerFinancialProfile from "@/components/LawyerFinancialProfile";
 import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
 import LawyerPayoutPanel from "@/components/LawyerPayoutPanel";
-import LawyerUrgentRequestsPanel from "@/components/LawyerUrgentRequestsPanel";
-import LawyerEmergencyToggle from "@/components/LawyerEmergencyToggle";
+// Faz 3: LawyerUrgentRequestsPanel & LawyerEmergencyToggle import'ları TBB uyumu için kaldırıldı
 import LawyerPaymentPlanProposalsPanel from "@/components/payment/LawyerPaymentPlanProposalsPanel";
 
 // Lazy load embedded page components
