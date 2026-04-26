@@ -1,111 +1,244 @@
+# Plan — "Dava Ön Değerlendirme ve Strateji Danışmanlığı" Modeli (Hibrit Mahsup)
 
-# Plan — Müvekkil Deneyimi Temizliği ve Dashboard Genişletmesi
-
-Talepleri 8 başlıkta tek bir sprintte topluyorum. Hepsi `code--write` / `code--line_replace` ile yapılır, DB değişikliği yoktur — yalnızca UI/data-fetch katmanı.
-
----
-
-## 1) Ana sayfada "dava ilanı verin" dilini kaldır (SaaS pivot ile uyumlu)
-
-**Sorun:** Faz 1-8'de "ilan/başvuru/komisyon" sözlüğünden uzaklaşmaya karar vermiştik ama `Home.tsx` hâlâ `CaseListingHero` (eski "Dava İlanı Verin" CTA'sı) ve `HowItWorks` içindeki "Dava İlanı Verin" kolonunu gösteriyor.
-
-**Yapılacak:**
-- `src/pages/Home.tsx`'ten `CaseListingHero` section'ını çıkar.
-- `src/components/CaseListingHero.tsx` dosyası zaten "Danışmanlık Talebi" diline geçmiş (steps & başlıklar OK), ancak ana sayfada **iki kez** dava-ilanı vurgusu olmasın diye sadece `PlatformShowcase` + `HowItWorks` kalsın. CaseListingHero kullanımdan kaldırılır (dosya silinmez, sadece import edilmez).
-- `src/components/ui/how-it-works.tsx` içinde **Yol 2: "Dava İlanı Verin"** bloğu (satır ~1653-1671) **"Danışmanlık Talebi Oluşturun"** olarak yeniden adlandırılır; "Dava İlanı" rozetleri "Danışmanlık Talebi" yapılır (satır 256, 485, 1244, 1247, 1272, 1274, 1528-1529, 1670-1671, 1604).
-- `PlatformShowcase.tsx`'te "Dava İlanı Aç / Dava İlanı Oluşturma" metinleri "Danışmanlık Talebi Oluştur" olarak güncellenir (satır 1219, 1510, 1642).
-
-## 2) Ön Değerlendirmeler (`/basvurularim`) sidebar'a entegre
-
-**Sorun:** `MyApplications.tsx` `ClientLayout` dışında, kendi `Header`'ını mount ediyor → ClientSidebar görünmüyor.
-
-**Yapılacak:**
-- `src/App.tsx`'te `/basvurularim` rotasını `<Route element={<ClientLayout />}>` bloğunun içine taşı.
-- `MyApplications.tsx`'i içerik-only bileşene indir (`Header`/`Footer`/`MeshGradientBackground` kaldır, ClientLayout zaten sağlıyor). Aynı pattern'i `/dava-takip`, `/randevularim`, `/odeme-planlarim` için de uygula → bunlar da sidebar'lı olsun.
-
-## 3) Müvekkil profili Header çakışması ve işlevsellik
-
-**Sorun:** `/profil` (`ProfileSettings.tsx`) hem global Header hem ClientSidebar bağlamı dışında; içerik header'ın altına giriyor ve müvekkil için lawyer-spesifik alanlar (bar_association vs.) görünüyor.
-
-**Yapılacak:**
-- `/profil`'i ClientLayout içine taşı (sidebar tutarlılığı).
-- `ProfileSettings.tsx`'te kendi `<Header />`/`<Footer />`/`<MeshGradientBackground>` sarmalayıcılarını kaldır, `pt-20` yerine `pt-6` ile container yapısına geç.
-- Müvekkil rolü için sekmeleri sadeleştir: **Profil Bilgileri, Güvenlik (2FA + şifre), Bildirimler, KVKK** kalır; "Çalışma Saatleri / Avukat Belgeleri" sekmeleri yalnızca `user_type === "lawyer"` ise render edilir (zaten profil tipi metadata'dan alınıyor).
-- Avatar yükleme + isim/telefon/şehir kayıt akışını `clients` tablosuna `update` ile bağla (mevcut `lawyers` update'in yanı sıra rol bazlı dispatch).
-
-## 4) Müvekkil mesajlaşma — demo modu aktif + çöp tıklamalar temizlensin
-
-**Sorun:** Demo modda `ClientMessagesPanel` MOCK_CLIENT_APPOINTMENTS yüklüyor ama tıklanınca seçilen mock görüşmenin üstüne `<DemoSecureMessaging />` açılıyor — orada gerçek aksiyon yok ve "kilitli" kart sayısı çok. Ayrıca `enabled=false` olan kartlar da DOM'da yer kaplıyor.
-
-**Yapılacak:**
-- `ClientMessagesPanel.tsx`:
-  - Demo modda **3 adet** zengin mock konuşma göster (her biri için son mesaj önizlemesi + okunmamış sayısı + statü rozeti). Tıklayınca `DemoSecureMessaging`'e mock konuşma kimliği geçir.
-  - `DemoSecureMessaging` halihazırda mevcut → mock metinleri zenginleştir (avukatın 3 cevap, müvekkilin 2 cevap; "yazıyor" göstergesi).
-  - Onay bekleyen / iptal edilmiş kartları varsayılan olarak **gizle**, sadece "Tümünü göster" toggle'ıyla açılsın. Kullanıcı yalnızca aktif (mesajlaşılabilir) konuşmaları görür.
-  - "Mesaj/Belge/Video" mini etiketleri tıklanabilir hâle gelir (kart açıldığında sırasıyla ilgili tab'a scroll/odak).
-
-## 5) Finans sayfasını zenginleştir
-
-**Sorun:** `/musvekkil-finans` çok minimal; ödeme yöntemi, kalan taksit grafiği, ödeme planları yok.
-
-**Yapılacak:** `ClientFinance.tsx`'i 4 bölümlü panele dönüştür:
-1. **Bakiye + Bekleyen Ödemeler** (mevcut `ClientBalancePanel` + `PendingPaymentRequests`).
-2. **Aktif Ödeme Planları** — `ClientPaymentPlansPanel` bileşenini buraya inline ekle (sadece "active/in_progress" plan kartları, "Tüm planlar →" linkiyle `/odeme-planlarim`'a).
-3. **Kalan Taksit Grafiği** — `lawyer-clients/MonthlyPaymentChart.tsx`'in client-versiyonu: `installment_payments` tablosundan müvekkilin tüm randevuları için `due_date` × `amount` aylık gruplanıp `recharts BarChart` ile gösterilir. Demo modda mock veri.
-4. **Ödeme Yöntemleri özet kartı** — kullanıcının daha önce kullandığı kart son 4 hane + EFT referansları (kart için `payment_transactions.metadata.card_last4`, EFT için `metadata.eft_reference`). Yeni yöntem ekleme placeholder'ı (Iyzico CardSafe ileride).
-
-## 6) Avukat arama bilgilendirmeleri tek renge + tasfiyede yer almasın
-
-**Sorun:** `LawyerSearch.tsx` satır 1175-1182 arası `ADVISORY_TEXT`, `LEGAL_DISCLAIMER`, `RANDOM_ORDER_DISCLAIMER` üç farklı renk/icon ile birikmiş; ayrıca tasviye/tavsiye blokları kart üst kısmında lawyer-card içine sızıyor.
-
-**Yapılacak:**
-- `LawyerSearch.tsx` 1175-1182 üç bilgilendirmeyi **tek bir nötr `bg-muted/40 border border-border` info kartı** içinde, aynı `text-muted-foreground` rengi ve tek `<Info>` ikonuyla göster. Madde-madde ul ile sırala.
-- Aynı bloğun lawyer-card grid'inin **dışında ve tek seferlik** üstte yer almasını sağla; kart başına tekrar etmez.
-- `LEGAL_DISCLAIMER`'in 205. satırdaki üst-banner kullanımını da aynı kart stiline çek.
-
-## 7) Aktif Davalarım için geliştirmeler
-
-**Sorun:** `/musvekkil-davalarim` "Aktif Davalar" sekmesi `<CaseTracker />` (DashboardExtensions'tan) — basit liste; ilerleyiş, son aktivite, sonraki aksiyon yok.
-
-**Yapılacak:** `CaseTracker`'ı (veya yeni `ClientActiveCasesGrid` bileşenini) şöyle zenginleştir:
-- **Pizza-tracker** ilerleme barı: `case_file_steps` tablosundan adımlar çekilir, `progress_percentage` `lawyer_case_files` üzerinden okunur.
-- **Sonraki Aksiyon** rozeti (örn. "Belge bekliyor", "Duruşma 14 Mart", "Ödeme 1.200 ₺"). Veriler: `case_file_steps WHERE is_completed=false ORDER BY due_date ASC LIMIT 1` + `installment_payments WHERE status='payable'`.
-- **Avukat avatarı + son mesaj** (mini önizleme).
-- **Hızlı aksiyonlar:** `Belge Yükle`, `Mesaj Gönder`, `Randevu Al`, `Detay`. Tüm butonlar gerçek rotalara bağlı.
-- **Filtre/arama** üstte: durum (Aktif/Beklemede/Tamamlandı) + uzmanlık alanı.
-- Demo modda `MOCK_CASE_TRACKER` zenginleştirilir (her kart için ilerleme yüzdesi + sonraki aksiyon).
-
-## 8) Müvekkil ANA paneli — gerçek backend bağlama + işlevsel CTA'lar
-
-**Sorun:** `ClientDashboard.tsx` zaten Supabase'ten veri çekiyor (clients/appointments/case_listings/messages/payment_transactions) ama:
-- `QuickActions` butonu **"Yeni Başvuru"** → `/musvekkil-davalarim`'a gidiyor; bu artık **"Hukuki Destek Talebi"** olmalı ve `/musvekkil-dava-talebi`'ye (`ClientNewCaseListing`) gitmeli.
-- "Randevu Al" butonu sadece liste sayfasına gidiyor; doğrudan `/musvekkil-avukat-ara` → seçilince `AppointmentScheduler` modalını tetikleyen flow daha mantıklı.
-- Mock dışı `displayCases` zaten DB'den geliyor ama `CASE_STEPS` index'i `case_file_steps`'e bağlı değil — sadece `status` string'inden tahmin ediyor.
-
-**Yapılacak:**
-- `QuickActions` etiketleri ve hedefleri:
-  1. **"Hukuki Destek Talebi"** → `/musvekkil-dava-talebi` (Plus ikonu, primary).
-  2. **"Avukat Ara"** → `/musvekkil-avukat-ara`.
-  3. **"Randevu Al"** → `/musvekkil-avukat-ara?action=schedule` (LawyerSearch sayfası query param ile ilk avukat kartına scroll + scheduler modalını otomatik açar — basit `useSearchParams` kontrolü).
-  4. **"Mesaj Gönder"** → `/musvekkil-mesajlar`.
-- `ActiveCaseCard`'da timeline'ı gerçekten `case_file_steps` üzerinden çek: `useEffect` ile en güncel aktif dava için `lawyer_case_files` + `case_file_steps` çağrısı yapılır, gerçek tamamlanan adım sayısı/index gösterilir.
-- KPI satırına `from('installment_payments').select('count', { head: true }).eq('status','payable')` ile **"Bugün Ödenecek"** sayacı eklenir.
-- `FinanceCard` "Son işlem" `payment_transactions`'tan güncel veriyi gösterir (zaten kuruluyor); demo veri etiketi `(Demo)` olarak işaretlenir.
-- Realtime: `useCaseRealtime` zaten kurulmuş; `installment_payments` ve `case_file_steps` için iki yeni subscription eklenir → KPI ve aktif dava ilerleme barı canlı güncellenir.
+Önerilen 3 adımlı stratejinin tam karşılığı. Mevcut `consultation_deposits` altyapısı korunur, üzerine **sabit AAÜT fiyatlama**, **ücretsiz AI ön filtreleme** ve **iki senaryolu seçim** eklenir.
 
 ---
 
-## Beklenen sonuç
+## Adım 0 — Ücretsiz AI Hukuk Okuryazarlığı (YENİ)
 
-- Ana sayfa: tekil "Danışmanlık Talebi" anlatısı, "İlan" kelimesi yok.
-- Müvekkil tüm sayfalarında (Profil, Ön Değerlendirmeler, Dava Takip, Randevularım, Ödeme Planlarım) tutarlı ClientSidebar + Header.
-- Profil sayfası rol-bazlı, çakışmasız.
-- Mesajlaşma demo modunda 3 anlamlı mock konuşma; gri "kilitli" gürültüsü gizli.
-- Finans sayfası: bakiye + planlar + grafik + ödeme yöntemleri.
-- Avukat arama bilgilendirme tek nötr panelde.
-- Aktif Davalar: ilerleyiş barı, sonraki aksiyon, hızlı butonlar.
-- Ana panel: 4 quick action canlı çalışır, KPI ve timeline gerçek `case_file_steps` + `installment_payments` verisi üzerinden.
+**Konum:** Ana sayfada hero altı + `/musvekkil-paneli` quick action ("Sorunumu Anlat → Yol Haritası Al").
 
-**Etkilenecek dosyalar (~14):** `src/App.tsx`, `src/pages/Home.tsx`, `src/pages/MyApplications.tsx`, `src/pages/MyCaseTracker.tsx`, `src/pages/MyAppointments.tsx`, `src/pages/ClientPaymentPlans.tsx`, `src/pages/ProfileSettings.tsx`, `src/pages/ClientFinance.tsx`, `src/pages/ClientCases.tsx`, `src/pages/ClientDashboard.tsx`, `src/pages/LawyerSearch.tsx`, `src/components/ClientMessagesPanel.tsx`, `src/components/DemoSecureMessaging.tsx`, `src/components/DashboardExtensions.tsx` (CaseTracker), `src/components/ui/how-it-works.tsx`, `src/components/PlatformShowcase.tsx`. Yeni bileşen: `src/components/ClientPaymentChart.tsx`.
+**Yeni dosyalar:**
 
-DB değişikliği yok; sadece okuma sorguları eklenir.
+**AI kullanilmasina gerek yok secilenlere göre otomatik sekilde yönlendirme saglasin sitede bulunan tüm her ana hukuk alani ve alt alanlari icin yollar olsutur AI gibi gözüksün ama ai kullanimina gerek yok** 
+
+- `src/pages/LegalLiteracy.tsx` — sohbet tarzı 3-soruluk form (sorun özeti, taraf sayısı, mevcut belge var mı).
+- `supabase/functions/legal-literacy-assistant/index.ts` 
+  ```json
+  { 
+    "case_type": "İş Hukuku - Kıdem Tazminatı",
+    "competent_court": "İş Mahkemesi",
+    "aaut_minimum_2026": 45000,
+    "estimated_duration_months": "8-14",
+    "next_steps": ["arabulucuya başvuru zorunlu", "..."],
+    "recommended_specialization": "İş Hukuku",
+    "disclaimer": "Bu bilgi hukuki tavsiye değildir, genel bilgilendirmedir."
+  }
+  ```
+  - Sistem otomatik sekilde 
+    1. "Bu uzmanlıkta avukat ara" → `/avukat-ara?specialization=İş Hukuku`
+    2. "Stratejik Görüşme Talep Et" → seçilen avukat sayfasına 4.000 TL kartıyla yönlendirir. ve bunlarin gidis butonlari olsun tiklayinca otomatik filtreler secilip avukat arama kismina yönlendir isterse ikinci yol olan hukuki danismlik talebi olsuturup avukatlarin ona ulasip yapilamsini diye de ekle ayrica sistemdeki avuaktin sundugu himzetlerin hepsinin AAÜT min fiaytlari oldugunu avukalat görüsmelerinden sonrra dogryulanacaklarinida belirt
+
+**Veri saklama:** `legal_literacy_sessions` tablosu (anonim — `user_id` opsiyonel, IP hash + sonuç). Quota: oturum başına 5 sorgu (rate-limit edge function).
+
+**TBB uyumu:** AI çıktısında **avukat adı, başarı oranı, fiyat tahmini** YOK — sadece kanun, mahkeme, AAÜT alt sınırı.
+
+---
+
+## Adım 1 — Sabit Fiyatlı Stratejik Görüşme (REFAKTÖR)
+
+**Mevcut:** Avukat 1000-8000 TL arası serbest fiyat öneriyor.
+**Yeni:** Sistem **sabit 4.000 TL** uygular (AAÜT 2026 sözlü danışma alt sınırı).
+
+**Değişiklikler:**
+
+### DB migration
+
+```sql
+-- AAÜT 2026 sözlü danışma sabit bedeli
+ALTER TABLE public.case_applications 
+  ALTER COLUMN consultation_fee_proposed SET DEFAULT 4000;
+
+-- Sistem sabiti tablosu (ilerde değiştirilebilir)
+CREATE TABLE public.aaut_consultation_rates (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  rate_type text NOT NULL UNIQUE, -- 'oral_consultation', 'written_opinion', 'strategy_session'
+  amount numeric NOT NULL,
+  effective_year int NOT NULL,
+  legal_basis text, -- '2026 AAÜT Madde 2/1'
+  created_at timestamptz DEFAULT now()
+);
+INSERT INTO public.aaut_consultation_rates (rate_type, amount, effective_year, legal_basis)
+VALUES 
+  ('oral_consultation', 4000, 2026, '2026 AAÜT - Sözlü Danışma 1 saat'),
+  ('written_opinion',   6000, 2026, '2026 AAÜT - Yazılı Mütalaa'),
+  ('strategy_session',  4000, 2026, '2026 AAÜT - Strateji Danışmanlığı (sözlü ile eş)');
+
+-- propose_consultation_fee RPC: artık tutar parametresi yok, AAÜT'ten okur
+CREATE OR REPLACE FUNCTION public.propose_strategy_session(
+  p_application_id uuid, 
+  p_session_mode text -- 'consultation_only' | 'with_credit_option'
+) RETURNS TABLE(success boolean, message text, fee numeric) ...
+```
+
+### Kod değişiklikleri
+
+- `src/components/CaseApplicationModal.tsx`: tutar input'u kaldırılır, "Stratejik Görüşme talep et (4.000 TL — AAÜT sabiti)" toggle'ı + `session_mode` seçimi (radio):
+  - **"Yalnızca Danışmanlık"** → görüşme sonrası süreç biter, 4.000 TL avukatın.
+  - **"Dava Açılması Durumunda Mahsup"** → dava açılırsa ilk taksite mahsup.
+- `src/components/ConsultationFeeSettings.tsx`: avukatın "kendi ücretimi belirle" alanı kaldırılır; sadece bilgilendirme: "AAÜT 2026: 4.000 TL". Avukat profilinde **"Stratejik Görüşme Modu Açık"** toggle kalır (kabul ediyor mu).
+- `src/components/payment/ConsultationDepositCard.tsx`: müvekkil tarafında iki senaryo açıkça anlatılır (Senaryo A/B kartı).
+- `src/components/ConsultationFeePopup.tsx`: yeniden adlandır → `StrategySessionPopup.tsx`, başlık "**Dava Ön Değerlendirme ve Strateji Danışmanlığı**".
+
+### Etiket sözlüğü güncellemesi
+
+`src/lib/marketplace/feeCalculator.ts`:
+
+```ts
+CONSULTATION_FEE: "Dava Ön Değerlendirme ve Strateji Danışmanlığı Bedeli",
+// Eklenecek alt-etiket:
+STRATEGY_SESSION_CREDIT_NOTE: "Dava açılması halinde bu tutar vekâlet ücretinden mahsup edilir (2026 AAÜT Madde 2)."
+```
+
+---
+
+## Adım 2 — "Sadece Soru Sormak İstiyorum" Akışı (YENİ)
+
+Müvekkilin dava açma niyeti olmadan profesyonel görüş alabilmesi için.
+
+**Yeni akış:**
+
+- `/avukat-ara` lawyer kartında iki ayrı CTA:
+  1. **"Strateji Görüşmesi Al"** (mahsup opsiyonlu) — mevcut akış.
+  2. **"Yazılı/Sözlü Danışmanlık Al"** (mahsup yok, tek seferlik) — `consultation_only` mode.
+
+**DB:**
+
+```sql
+ALTER TABLE public.consultation_deposits 
+  ADD COLUMN session_mode text DEFAULT 'with_credit_option' 
+    CHECK (session_mode IN ('consultation_only', 'with_credit_option')),
+  ADD COLUMN session_format text DEFAULT 'video' 
+    CHECK (session_format IN ('video', 'written_opinion', 'phone'));
+```
+
+**UI:**
+
+- `src/components/StandaloneConsultationCheckout.tsx` (yeni) — case_application zorunluluğu OLMAYAN, doğrudan avukat-müvekkil eşleşmesi yaratan basit checkout. `case_applications`'a `is_standalone_consultation=true` flag'i ile sahte kayıt açar (mevcut altyapı korunsun diye).
+- `consultation_only` modunda mahsup butonu hiç gösterilmez; 48h sonra escrow otomatik avukata serbest bırakılır.
+
+---
+
+## Adım 3 — Mahsup ve Karar Akışı (REFAKTÖR + UI)
+
+Mevcut `credit_consultation_to_case` RPC'si zaten doğru; eksik olan UI.
+
+**Yeni bileşen:** `src/components/StrategySessionDecision.tsx`
+
+- Görüşme bitince avukat panelinde **3 seçenekli aksiyon kartı** açılır:
+  1. **"Davayı Kabul Ediyorum"** → `Randevu Oluştur` butonu → `AppointmentBooking` modal açılır → randevu kesinleşince RPC `credit_consultation_to_case` otomatik tetiklenir (yeni trigger).
+  2. **"Davayı Kabul Etmiyorum (Hukuken Uygun Değil)"** → 48h auto-release; müvekkile kibar bir red mesajı + alternatif uzmanlık önerisi.
+  3. **"Müvekkil Karar Versin"** → 7 gün ek süre, ardından otomatik 2'ye düşer.
+- Müvekkil panelinde aynı akış için **"Avukat Cevap Bekliyor / Karar Sürüyor / Mahsup Edildi"** durum çizgisi.
+
+**Yeni trigger:**
+
+```sql
+CREATE OR REPLACE FUNCTION public.auto_credit_on_appointment_from_consultation()
+RETURNS TRIGGER ... AS $$
+BEGIN
+  -- Yeni randevu, aynı lawyer+client çiftinde son 30 gün içinde 'consulted' deposit varsa otomatik mahsup
+  PERFORM public.credit_consultation_to_case(d.id, NEW.id)
+  FROM public.consultation_deposits d
+  WHERE d.lawyer_id = NEW.lawyer_id 
+    AND d.client_id = NEW.client_id
+    AND d.session_mode = 'with_credit_option'
+    AND d.status = 'consulted'
+    AND d.credited_appointment_id IS NULL
+    AND d.consulted_at > now() - interval '30 days'
+  ORDER BY d.consulted_at DESC LIMIT 1;
+  RETURN NEW;
+END $$;
+
+CREATE TRIGGER trg_auto_credit_consultation
+  AFTER INSERT ON public.appointments
+  FOR EACH ROW EXECUTE FUNCTION public.auto_credit_on_appointment_from_consultation();
+```
+
+---
+
+## Adım 4 — Ana Sayfa & Pazarlama Diline Yansıma
+
+`**src/components/ui/how-it-works.tsx**` — 3 adım yeniden yazılır:
+
+1. **"Sorunu Anlat, Yol Haritanı Al"** (ücretsiz AI) — mevcut "Talep Oluştur" yerine.
+2. **"Stratejik Görüşmeni Yap"** — 4.000 TL sabit, AAÜT alt sınırı, sözlü/video.
+3. **"Davanı Aç (İsteğe Bağlı)"** — ödediğin bedel mahsup edilir, dava süreci başlar.
+
+`**src/pages/Home.tsx**` — yeni `LegalLiteracyHero` bileşeni: ortada büyük input "Hukuki sorununu anlat, ücretsiz yol haritası al →".
+
+`**PricingSection.tsx**` — müvekkil tarafı için yeni şeffaflık paneli:
+
+- ✅ Ücretsiz AI ön değerlendirme
+- 💼 Stratejik Görüşme: **4.000 TL** (AAÜT 2026 sabit)
+- 🔄 Dava açılırsa: Mahsup edilir (vekâlet ücretinden düşülür)
+- ℹ️ Platform komisyonu: %0 (sadece banka POS bedeli %2.5)
+
+---
+
+## Adım 5 — Müvekkil Panelinde Yeni Bölüm
+
+**Yeni rota:** `/musvekkil-stratejik-gorusmelerim` (ClientLayout içinde).
+
+- `src/pages/ClientStrategySessions.tsx` — geçmiş ve aktif `consultation_deposits` listesi.
+- Her kart: avukat avatarı, tarih, mod (Sadece Danışmanlık / Mahsup Opsiyonlu), durum (Ödendi / Görüşüldü / Mahsup Edildi / İade Edildi), aksiyonlar.
+- Sidebar'a yeni link: **"Strateji Görüşmelerim"** (`MessageSquare` ikon, `consultation_deposits` count badge).
+
+---
+
+## Adım 6 — TBB Reklam Yasağı Kontrolleri
+
+- AI yanıtlarında avukat ismi/başarı vaadi içermesin → `validateLawyerText` filtresi AI çıktısına da uygulanır.
+- "İndirim", "ücretsiz görüşme", "ilk seans bedava" ifadeleri DB trigger ile bloklanır (zaten `validate_lawyer_profile_compliance` var; mesaj/hizmet açıklamasına genişletilir).
+- Mahsup açıklamasında **yasal dayanak** zorunlu: "2026 AAÜT Madde 2 uyarınca".
+
+---
+
+## Etkilenecek Dosyalar (~18 + 3 yeni edge function/migration)
+
+**Yeni:**
+
+- `src/pages/LegalLiteracy.tsx`
+- `src/pages/ClientStrategySessions.tsx`
+- `src/components/StandaloneConsultationCheckout.tsx`
+- `src/components/StrategySessionDecision.tsx`
+- `src/components/LegalLiteracyHero.tsx`
+- `supabase/functions/legal-literacy-assistant/index.ts`
+
+**Refaktör:**
+
+- `src/components/CaseApplicationModal.tsx`
+- `src/components/ConsultationFeeSettings.tsx`
+- `src/components/ConsultationFeePopup.tsx` → `StrategySessionPopup.tsx`
+- `src/components/payment/ConsultationDepositCard.tsx`
+- `src/lib/marketplace/feeCalculator.ts` (etiket sözlüğü)
+- `src/components/ui/how-it-works.tsx` (3 adım yeniden)
+- `src/pages/Home.tsx` (LegalLiteracyHero ekle)
+- `src/components/PricingSection.tsx` (müvekkil şeffaflık paneli)
+- `src/components/ClientSidebar.tsx` (yeni link)
+- `src/App.tsx` (2 yeni rota)
+- `src/pages/LawyerSearch.tsx` (lawyer kart CTA'ları)
+- `src/components/ClientLayout.tsx` (sidebar count)
+
+**DB migration:**
+
+- `aaut_consultation_rates` tablosu + 3 seed satır
+- `consultation_deposits.session_mode` + `session_format` kolonları
+- `propose_strategy_session` RPC (eski `propose_consultation_fee` deprecate)
+- `auto_credit_on_appointment_from_consultation` trigger
+- `legal_literacy_sessions` tablosu (anonim AI log)
+
+---
+
+## Sonuç
+
+
+| Aşama                     | Müvekkil deneyimi                           | Avukat deneyimi                  | Yasal pozisyon              |
+| ------------------------- | ------------------------------------------- | -------------------------------- | --------------------------- |
+| **0. AI Filtreleme**      | Ücretsiz, anonim, "ne yapmalıyım" cevabı    | Sisteme sadece ciddi talepler    | Hukuk okuryazarlığı (yasal) |
+| **1. Stratejik Görüşme**  | 4.000 TL = profesyonel görüş + yol haritası | AAÜT alt sınırı garanti          | AAÜT 2026 zorunlu danışma   |
+| **2. Karar**              | Mahsup → "param yanmadı"                    | Müvekkili bağladı, peşinatı aldı | Mahsup ilkesi (yasal)       |
+| **3. Sadece Danışmanlık** | Dava niyeti olmadan görüş alabilir          | Tek seferlik iş, eski hak yok    | Yazılı/Sözlü Danışma (AAÜT) |
+
+
+**Platform geliri:** Avukat aylık SaaS aboneliği (mevcut PricingSection) + bank fee (%2.5). **Komisyon yok.** Hapis riski olan "aracılık" suçundan tamamen kurtulur.
