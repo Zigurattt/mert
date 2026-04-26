@@ -197,6 +197,17 @@ const LawyerStrategySessionsPanel = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [sessions, setSessions] = useState<StrategySessionRow[]>([]);
+  const [decisionDepositId, setDecisionDepositId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Deeplink: ?decision=<id> → modali aç
+  useEffect(() => {
+    const id = searchParams.get("decision");
+    if (id) {
+      setDecisionDepositId(id);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!user) return;
@@ -227,7 +238,7 @@ const LawyerStrategySessionsPanel = () => {
         setLoading(false);
       }
     })();
-  }, [user]);
+  }, [user, refreshKey]);
 
   const renderTimeline = (steps: Step[]) => (
     <div className="relative pl-6 space-y-3 mt-3">
