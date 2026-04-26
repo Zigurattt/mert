@@ -1365,15 +1365,17 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
                               Hizmet Detaylarını Gör
                             </Button>
                             {lawyer.slug && (
-                              <a
-                                href={`/rehber/${lawyer.slug}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
+                              <Link
+                                to={`/rehber/${lawyer.slug}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSaveReturnUrl();
+                                }}
                                 className="block w-full text-center text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors py-1"
+                                title="Aynı sekmede açılır · Yeni sekme için Ctrl+Tık (⌘+Tık)"
                               >
                                 Rehber profil sayfasını aç →
-                              </a>
+                              </Link>
                             )}
                           </div>
                         </CardContent>
