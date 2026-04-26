@@ -698,7 +698,9 @@ const CaseApplicationModal = ({
                   {requestConsultationFee && (
                     <>
                       <div className="flex justify-between border-t pt-2 mt-2">
-                        <span className="text-muted-foreground">Stratejik Görüşme (AAÜT 2026):</span>
+                        <span className="text-muted-foreground">
+                          Stratejik Görüşme ({lawyerOwnRate > aautMinRate ? 'Avukat Tarifesi' : 'AAÜT Alt Sınırı'}):
+                        </span>
                         <span className="font-medium text-primary">{consultationRate.toLocaleString('tr-TR')} TL</span>
                       </div>
                       <p className="text-xs text-muted-foreground italic">
