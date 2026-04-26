@@ -161,7 +161,16 @@ const LawyerCard = ({
             </Button>
             <Button variant="outline" size="sm" className="hover:shadow-lg transition-shadow">
               <Phone className="w-4 h-4 mr-2" />
-              Randevu Al
+              Randevu
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="hover:shadow-lg transition-shadow"
+              onClick={handleDownloadVCard}
+              title="Kişi kartını telefon rehberine indir"
+            >
+              <Download className="w-4 h-4" />
             </Button>
           </div>
         </CardContent>
