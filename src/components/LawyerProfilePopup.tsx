@@ -49,6 +49,12 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
   const [savingLoading, setSavingLoading] = useState(false);
   const [isMapOpen, setIsMapOpen] = useState(false);
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+  const [vcardSummary, setVcardSummary] = useState<{
+    fileName: string;
+    included: string[];
+    missing: string[];
+    error?: boolean;
+  } | null>(null);
 
   const consultationLabel =
     lawyer.consultationType === "online" ? "Online" :
