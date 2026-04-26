@@ -676,14 +676,16 @@ const CaseApplicationModal = ({
                       </span>
                     </div>
                   )}
-                  {requestConsultationFee && consultationFee && (
+                  {requestConsultationFee && (
                     <>
                       <div className="flex justify-between border-t pt-2 mt-2">
-                        <span className="text-muted-foreground">Talep Edilen Ön Görüşme:</span>
-                        <span className="font-medium text-primary">{parseInt(consultationFee).toLocaleString('tr-TR')} TL</span>
+                        <span className="text-muted-foreground">Stratejik Görüşme (AAÜT 2026):</span>
+                        <span className="font-medium text-primary">{aautRate.toLocaleString('tr-TR')} TL</span>
                       </div>
                       <p className="text-xs text-muted-foreground italic">
-                        Anlaşma sağlanırsa toplam vekâlet ücretinden mahsup edilir.
+                        {sessionMode === 'with_credit_option'
+                          ? 'Dava açılırsa ilk taksitten mahsup edilir (2026 AAÜT Madde 2).'
+                          : 'Yalnızca danışmanlık modu — mahsup uygulanmaz.'}
                       </p>
                     </>
                   )}
