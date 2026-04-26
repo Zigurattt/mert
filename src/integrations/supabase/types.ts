@@ -2805,7 +2805,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           lawyer_id: string
-          price: number
+          price: number | null
           service_name: string
           updated_at: string
         }
@@ -2816,7 +2816,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           lawyer_id: string
-          price: number
+          price?: number | null
           service_name: string
           updated_at?: string
         }
@@ -2827,7 +2827,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           lawyer_id?: string
-          price?: number
+          price?: number | null
           service_name?: string
           updated_at?: string
         }
