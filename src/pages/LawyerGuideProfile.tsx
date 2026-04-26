@@ -560,7 +560,7 @@ const LawyerGuideProfile = () => {
           <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-6">
             Mesleki Bilgiler
           </h2>
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <dl className="grid grid-cols-2 lg:grid-cols-5 gap-6">
             <InfoBlock
               icon={<Building className="h-4 w-4" />}
               label="Baro"
@@ -575,6 +575,15 @@ const LawyerGuideProfile = () => {
               icon={<GraduationCap className="h-4 w-4" />}
               label="Mezuniyet"
               value={lawyer?.university ?? "—"}
+            />
+            <InfoBlock
+              icon={<Briefcase className="h-4 w-4" />}
+              label="Mesleki Kıdem"
+              value={
+                typeof lawyer?.experience === "number" && lawyer.experience > 0
+                  ? `${lawyer.experience} yıl`
+                  : "—"
+              }
             />
             <InfoBlock
               icon={<Languages className="h-4 w-4" />}
