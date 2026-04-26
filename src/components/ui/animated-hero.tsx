@@ -55,8 +55,9 @@ function AnimatedHero() {
               className={`text-sm sm:text-base md:text-lg lg:text-xl leading-relaxed tracking-normal text-muted-foreground max-w-3xl text-center transition-all duration-700 mx-auto px-2 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
               style={{ transitionDelay: '400ms' }}
             >
-              Hukuki sorunlarınız için en uygun avukatı bulun. Binlerce baro sicilli avukat arasından 
-              size en yakın ve deneyimli hukuk danışmanını seçin.
+              {/* TBB Reklam Yasağı uyumu — "en uygun / deneyimli / en yakın" karşılaştırmalı pazarlama dili kaldırıldı. */}
+              Baro sicilli avukatlarla iletişim kurabileceğiniz tarafsız bir dijital altyapı.
+              Uzmanlık alanına ve şehre göre filtreleyin, tercihinizi kendiniz yapın.
             </p>
           </div>
         </div>

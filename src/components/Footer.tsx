@@ -48,6 +48,17 @@ const Footer = () => {
             </div>
           </div>
         </div>
+        {/* TBB Reklam Yasağı uyumu — kalıcı SaaS pozisyonlama disclaimer'ı */}
+        <div className="py-5 border-t border-white/10">
+          <p className="text-xs text-white/50 leading-relaxed text-center max-w-4xl mx-auto">
+            Avukatımdan, baro sicilli avukatların kendi mesleki faaliyetlerini yürütmek için kullandıkları
+            bağımsız bir <strong className="text-white/70">teknik altyapı ve bilgi paylaşım yazılımıdır (SaaS)</strong>.
+            Platform; hukuki hizmet sunmaz, avukatlık faaliyetinde bulunmaz, iş getirmez, aracılık etmez ve
+            avukatları müvekkillere yönlendirmez. Tüm hukuki danışmanlık ve temsil ilişkisi, doğrudan müvekkil ile
+            avukat arasında kurulur. Listeleme sırası tarafsız ve rotasyonludur; ücretli öne çıkarma yoktur.
+            Türkiye Barolar Birliği Meslek Kuralları ve Reklam Yasağı Yönetmeliği'ne uyum esastır.
+          </p>
+        </div>
         <div className="py-6 border-t border-white/10">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-2 md:space-y-0">
             <p className="text-sm text-white/40">{t('footer.copyright')}</p>

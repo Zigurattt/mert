@@ -1241,10 +1241,10 @@ const DetailedWorkflowSections: React.FC = () => {
   ];
 
   const caseListingSteps: PhaseStepData[] = [
-    { title: "Dava İlanı Oluşturma", description: "Dava türünü seçin, detayları yazın ve bütçe aralığınızı belirleyin. İlan gizlilik garantisi altında yayınlanır.", actor: "client", icon: FileText, deadline: "İlan süresi: 30 gün" },
-    { title: "Avukat Başvuruları", description: "Uzman avukatlar davanıza başvuru yapar. Her başvuruda yaklaşım stratejisi ve teklif detayları görüntülenir.", actor: "system", icon: Users },
-    { title: "Başvuru Değerlendirme", description: "Gelen başvuruları karşılaştırın. Avukat profillerini, deneyimlerini ve tekliflerini yan yana inceleyin.", actor: "client", icon: Eye },
-    { title: "Avukat Seçimi", description: "En uygun avukatı seçin. Seçim sonrası kapora ödeme süreci otomatik olarak başlar.", actor: "client", icon: UserCheck, warning: "Süresinde seçim yapılmazsa ilan kapanır" },
+    { title: "Dava İlanı Oluşturma", description: "Dava türünü seçin, detayları yazın ve bütçe aralığınızı belirleyin. İlan, gizli paylaşım kuralları çerçevesinde yayınlanır.", actor: "client", icon: FileText, deadline: "İlan süresi: 30 gün" },
+    { title: "Avukat Başvuruları", description: "Baro sicilli avukatlar davanıza başvuru yapar. Her başvuruda yaklaşım stratejisi ve teklif detayları görüntülenir.", actor: "system", icon: Users },
+    { title: "Başvuru Değerlendirme", description: "Gelen başvuruları karşılaştırın. Avukat profillerini ve tekliflerini yan yana inceleyin.", actor: "client", icon: Eye },
+    { title: "Avukat Seçimi", description: "Tercih ettiğiniz avukatı seçin. Seçim sonrası kapora ödeme süreci otomatik olarak başlar.", actor: "client", icon: UserCheck, warning: "Süresinde seçim yapılmazsa ilan kapanır" },
   ];
 
   const caseAcceptanceSteps: PhaseStepData[] = [
@@ -1527,12 +1527,12 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
     {
       stepNum: 1, icon: FileText, title: "Davanızı İlan Edin", color: "bg-gradient-to-r from-purple-500 to-purple-600",
       description: "Dava detaylarınızı ve bütçenizi belirleyerek ilan oluşturun.",
-      highlights: ["Detaylı dava açıklaması", "Bütçe aralığı belirleme", "Gizlilik garantisi"],
+      highlights: ["Detaylı dava açıklaması", "Bütçe aralığı belirleme", "Gizli paylaşım"],
       preview: <CaseListingPreview />,
     },
     {
       stepNum: 2, icon: Scale, title: "Teklifleri Değerlendirin", color: "bg-gradient-to-r from-amber-500 to-orange-600",
-      description: "Uzman avukatlardan gelen başvuruları inceleyin ve karşılaştırın.",
+      description: "Baro sicilli avukatlardan gelen başvuruları inceleyin ve karşılaştırın.",
       highlights: ["Avukat profillerini karşılaştırma", "Teklif ve yaklaşım açıklamaları", "Doğrudan iletişim imkanı"],
       preview: <OffersPreview />,
     },
@@ -1668,7 +1668,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
               Yol 2
             </motion.div>
             <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1">Dava İlanı Verin</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">Davanızı ilan edin, teklifler alın, en uygun avukatı seçin</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Davanızı ilan edin, teklifler alın, tercihinizi siz yapın</p>
           </motion.div>
 
           <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">

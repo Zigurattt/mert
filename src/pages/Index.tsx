@@ -90,7 +90,7 @@ const Index = () => {
     "legal": [
       {
         question: "Hukuki sorunumda hangi avukat türüne ihtiyacım var?",
-        answer: "Sorunuzun türüne göre (boşanma, ceza, iş hukuku, gayrimenkul vb.) ilgili uzmanlık alanındaki avukatları filtreleyebilirsiniz. Platform, en uygun avukatı bulmanıza yardımcı olur."
+        answer: "Sorunuzun türüne göre (boşanma, ceza, iş hukuku, gayrimenkul vb.) ilgili uzmanlık alanındaki avukatları filtreleyebilirsiniz. Tercihi ve seçimi tamamen siz yaparsınız; platform yönlendirme yapmaz."
       },
       {
         question: "Online danışmanlık güvenli mi?",
