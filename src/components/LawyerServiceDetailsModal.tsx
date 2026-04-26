@@ -625,9 +625,9 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                               </div>
 
                               <div className="flex items-center justify-between p-1.5 md:p-3 bg-muted/50 rounded-md md:rounded-lg">
-                                <span className="text-[10px] md:text-sm text-muted-foreground">Fiyat Aralığı:</span>
+                                <span className="text-[10px] md:text-sm text-muted-foreground">TBB AAÜT 2026 Asgari Ücreti:</span>
                                 <span className="font-semibold text-primary text-[10px] md:text-sm">
-                                  {minPrice.toLocaleString('tr-TR')} - {maxPrice.toLocaleString('tr-TR')} TL
+                                  {minPrice.toLocaleString('tr-TR')} TL
                                 </span>
                               </div>
 
