@@ -226,17 +226,6 @@ const DEFAULT_BY_SPECIALIZATION: Record<string, SubServiceRoadmap> = {
       "Arabuluculuk uygulanabilir mi değerlendirilir",
     ],
   },
-  "İdare Hukuku": {
-    court: "İdare Mahkemesi",
-    durationMonths: "10-24 ay",
-    nextSteps: [
-      "İdari işlemin tebliğinden itibaren 60 gün içinde dava açılmalı",
-      "İptal davası mı, tam yargı davası mı netleştirilmeli",
-      "İşlemi yapan idarenin kararı ve dayanak mevzuat",
-      "Stratejik görüşmede yürütmeyi durdurma kararı talep edilebilir",
-    ],
-    warnings: ["60 günlük dava süresi hak düşürücüdür"],
-  },
   "Anayasa Hukuku": {
     court: "Anayasa Mahkemesi (Bireysel Başvuru)",
     durationMonths: "12-36 ay",
