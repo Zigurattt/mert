@@ -71,7 +71,7 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
         <CardContent className="p-6 flex flex-col items-center gap-3 text-center">
           <Scale className="w-10 h-10 text-muted-foreground/40" />
           <p className="text-sm text-muted-foreground">Henüz aktif davanız yok.</p>
-          <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Başvuru Yap</Button>
+          <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Danışmanlık Talebi</Button>
         </CardContent>
       </Card>
     </motion.div>
@@ -379,10 +379,10 @@ const TrustScore = ({ checks }: { checks: TrustItem[] }) => {
 
 const QuickActions = ({ navigate }: { navigate: (p: string) => void }) => {
   const actions = [
-    { icon: Plus,         label: "Yeni Başvuru",  path: "/musvekkil-davalarim",  color: "bg-primary text-primary-foreground hover:bg-primary/90" },
-    { icon: Search,       label: "Avukat Ara",    path: "/musvekkil-avukat-ara", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
-    { icon: CalendarDays, label: "Randevu Al",    path: "/musvekkil-randevular", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
-    { icon: MessageSquare,label: "Mesaj Gönder",  path: "/musvekkil-mesajlar",   color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: Plus,         label: "Danışmanlık Talebi", path: "/musvekkil-davalarim",  color: "bg-primary text-primary-foreground hover:bg-primary/90" },
+    { icon: Search,       label: "Avukat Ara",         path: "/musvekkil-avukat-ara", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: CalendarDays, label: "Randevu Al",         path: "/musvekkil-randevular", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: MessageSquare,label: "Hukuki Destek",      path: "/musvekkil-mesajlar",   color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
   ];
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

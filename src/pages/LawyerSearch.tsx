@@ -1168,18 +1168,17 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
                     </Button>}
                 </div>
 
-                {/* Advisory Text */}
-                <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg">
-                  <p className="text-sm font-medium text-primary flex items-start gap-2">
-                    <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                    {ADVISORY_TEXT}
+                {/* Tek tarafsız bilgilendirme paneli (TBB Madde 7 uyumlu) */}
+                <div className="p-4 rounded-lg border border-border bg-muted/40 space-y-2">
+                  <p className="text-sm font-medium text-foreground flex items-start gap-2">
+                    <ShieldCheck className="h-4 w-4 mt-0.5 flex-shrink-0 text-primary" />
+                    Bilgilendirme
                   </p>
-                </div>
-
-                {/* Legal Disclaimer */}
-                <div className="text-xs text-muted-foreground p-3 bg-muted/50 rounded-lg space-y-2">
-                  <p><AlertCircle className="h-3 w-3 inline mr-1" />{LEGAL_DISCLAIMER}</p>
-                  <p><Info className="h-3 w-3 inline mr-1" />{RANDOM_ORDER_DISCLAIMER}</p>
+                  <ul className="text-xs text-muted-foreground space-y-1.5 pl-6 list-disc">
+                    <li>{ADVISORY_TEXT}</li>
+                    <li>{LEGAL_DISCLAIMER}</li>
+                    <li>{RANDOM_ORDER_DISCLAIMER}</li>
+                  </ul>
                 </div>
               </CardContent>
             </Card>
