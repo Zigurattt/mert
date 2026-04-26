@@ -198,6 +198,28 @@ const LawyerCard = ({
               <Download className="w-4 h-4" />
             </Button>
           </div>
+
+          {/* vCard indirme özeti — buton altında doğrudan kısa metin */}
+          {vcardSummary && !vcardSummary.error && (
+            <div className="mt-2 rounded-md border border-emerald-500/20 bg-emerald-500/5 px-2.5 py-1.5 text-[11px] leading-snug">
+              <p className="font-medium text-foreground truncate">
+                ✅ <span className="font-mono">{vcardSummary.fileName}</span> indirildi
+              </p>
+              <p className="text-muted-foreground">
+                Eklenen: {vcardSummary.included.join(", ")}
+              </p>
+              {vcardSummary.missing.length > 0 && (
+                <p className="text-muted-foreground">
+                  Boş bırakılan: {vcardSummary.missing.join(", ")}
+                </p>
+              )}
+            </div>
+          )}
+          {vcardSummary?.error && (
+            <div className="mt-2 rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-[11px] text-destructive">
+              ❌ İndirme başarısız — lütfen tekrar deneyin.
+            </div>
+          )}
         </CardContent>
       </Card>
 
