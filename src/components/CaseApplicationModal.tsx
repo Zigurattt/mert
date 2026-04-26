@@ -607,10 +607,15 @@ const CaseApplicationModal = ({
                     <span className="font-semibold flex items-center gap-2">
                       <UserCheck className="h-4 w-4 text-primary" />
                       Stratejik Görüşme Talep Ediyorum
-                      <Badge variant="outline" className="border-primary text-primary text-xs">AAÜT 2026 Sabit</Badge>
+                      <Badge variant="outline" className="border-primary text-primary text-xs">
+                        {lawyerOwnRate > aautMinRate ? 'Avukat Tarifesi' : 'AAÜT 2026 Alt Sınırı'}
+                      </Badge>
                     </span>
                     <span className="text-sm text-muted-foreground block mt-1">
-                      <strong>Dava Ön Değerlendirme ve Strateji Danışmanlığı</strong> — 2026 AAÜT Madde 2 uyarınca <strong>{consultationRate.toLocaleString('tr-TR')} TL</strong> sözlü danışma asgari ücreti uygulanır. Tutar sabittir; serbest belirleme yapılamaz.
+                      <strong>Dava Ön Değerlendirme ve Strateji Danışmanlığı</strong> — Bedel: <strong>{consultationRate.toLocaleString('tr-TR')} TL</strong>.
+                      {lawyerOwnRate > aautMinRate
+                        ? ` Profilinizdeki danışmanlık ücreti uygulanır (AAÜT alt sınırı: ${aautMinRate.toLocaleString('tr-TR')} TL).`
+                        : ` 2026 AAÜT Madde 2 uyarınca sözlü danışma asgari ücreti uygulanır.`}
                     </span>
                   </Label>
                 </div>
@@ -625,7 +630,9 @@ const CaseApplicationModal = ({
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        2026 AAÜT — Sözlü Danışma 1 saat asgari ücret. Yasal dayanak: Avukatlık Kanunu m. 164 ve 2026 AAÜT Madde 2.
+                        {lawyerOwnRate > aautMinRate
+                          ? `Avukatın profil danışmanlık ücreti: ${lawyerOwnRate.toLocaleString('tr-TR')} TL · AAÜT alt sınırı: ${aautMinRate.toLocaleString('tr-TR')} TL.`
+                          : `2026 AAÜT — Sözlü Danışma 1 saat asgari ücret (alt sınır).`} Yasal dayanak: Avukatlık Kanunu m. 164 ve 2026 AAÜT Madde 2.
                       </p>
                     </div>
 
