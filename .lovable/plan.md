@@ -1,207 +1,111 @@
-# TBB Tam Uyum Yol Haritası — "Aracı Hizmet Sağlayıcı"dan "Yazılım/Yer Sağlayıcı"ya Yapısal Geçiş
 
-9 Ağustos 2024 yönetmeliği artık baroların **uyarı vermeden doğrudan soruşturma** açmasına izin veriyor. Bu yüzden aşağıdaki 5 maddelik yol haritası "kozmetik etiket değişikliği" değil, **mimari bir yeniden konumlandırma** olarak uygulanacak. Mevcut hafıza ve kod tabanında bulduğum boşlukları aşağıda **gerçek dosya/satır kanıtlarıyla** listeliyorum, sonra fazlara böleceğim.
+# Plan — Müvekkil Deneyimi Temizliği ve Dashboard Genişletmesi
 
----
-
-## 🔍 Tespit Ettiğim Mevcut Boşluklar
-
-### Boşluk 1 — Avukatlar hâlâ "menü gibi" özel fiyat girebiliyor
-
-- `src/components/PricingSection.tsx`'in başlığı SaaS, ama:
-- `src/pages/LawyerSearch.tsx:104,121,292,365` → `lawyer_services.price` müvekkile gösteriliyor.
-- `src/components/CaseApplicationModal.tsx:107-114` → avukat servis fiyatlarını çekip müvekkile "tahmini fiyat aralığı" hesaplıyor.
-- `src/components/LawyerServicesManager.tsx` (varolan) → avukatlara serbest fiyat menüsü oluşturma izni veriyor.
-- → **Bu, "fiyat reklamı" olarak yorumlanabilir; kaldırılması gerekiyor.**
-
-### Boşluk 2 — Hâlâ %5+%5 yüzdelik komisyon kesiliyor
-
-- `src/lib/marketplace/feeCalculator.ts:61-62` → `STANDARD_CLIENT_RATE = 0.05` ve `STANDARD_LAWYER_RATE = 0.05`
-- `src/lib/security/transactionFee.ts:29` → `calculateProjectFees(lawyerAmount, "STANDARD")` her vekâlet ödemesinde hâlâ tetikleniyor.
-- `src/components/payment/LawyerPaymentPlanForm.tsx:78` → her taksitte yüzdelik komisyon.
-- → **Memory'deki "12% total fee" kuralı ve `marketplace-monetization-and-pricing-v2` hibrit modeli bu prensibe aykırı; tamamen SaaS'a geçilmeli.**
-
-### Boşluk 3 — "Acil Danışmanlık" CTA'sı doğrudan yönlendirme reklamı gibi
-
-- `src/components/UrgentConsultationCTA.tsx` ana sayfada büyük "Hemen Şimdi Görüş" pop-up çağrısı.
-- Memory `features/urgent-vip-consultation` "2x ücret + ilk kabul eden avukat" → bu **doğrudan yönlendirme**.
-- → 9 Ağustos kararıyla "kullanıcıyı belirli avukata yönlendiren reklam" kapsamına girer.
-
-### Boşluk 4 — "Marketplace" dilini hâlâ kullanan UI parçaları
-
-- `src/components/CaseListingHero.tsx` "Avukatlar Dosyanızı İncelesin" + büyük CTA → hâlâ "iş getirme" hissi veriyor.
-- `src/components/PlatformShowcase.tsx`, `BlogSection`'da yer alan dil kısmen marketplace.
-- Memory `case-listing/client-form-logic-v4` "Hukuki Danışmanlık Talebi" terimine geçti ama **ana sayfa görsel dili hâlâ ilan/başvuru hissiyatını verebiliyor.**
-
-### Boşluk 5 — Avukatların paylaşabileceği bilgi/makale altyapısı yok
-
-- `src/pages/Blog.tsx` → sadece **platform tarafından** yayınlanan makaleler.
-- Avukatların **kendi mesleki makalesini** paylaşacağı (uzmanlığını reklamsız gösterme) bir altyapı bulunmuyor.
+Talepleri 8 başlıkta tek bir sprintte topluyorum. Hepsi `code--write` / `code--line_replace` ile yapılır, DB değişikliği yoktur — yalnızca UI/data-fetch katmanı.
 
 ---
 
-Avukatın kendi fiyatını yazması reklam yasağına girerken, yasal tarifeyi göstermek hukuki bir bilgidir.
+## 1) Ana sayfada "dava ilanı verin" dilini kaldır (SaaS pivot ile uyumlu)
 
-- **Avukatlarin hizmeletlerini görüntülerken artik resmi olan Ücret Simülatörü:** Sitede her dava türü için 2025-2026 Avukatlık Asgari Ücret Tarifesi'ni (AAÜT) temel alan otomatik bir hesaplayıcı sunun. Kullanıcı dava değerini girdiğinde, ödemesi gereken "minimum vekalet ücreti" ve "resmi harç/masraf" kalemlerini görsün. Bu, Bakanlığın "hukuk okuryazarlığı" hedefiyle tam uyumlu bir "bilgilendirme" faaliyetidir.
-- &nbsp;
+**Sorun:** Faz 1-8'de "ilan/başvuru/komisyon" sözlüğünden uzaklaşmaya karar vermiştik ama `Home.tsx` hâlâ `CaseListingHero` (eski "Dava İlanı Verin" CTA'sı) ve `HowItWorks` içindeki "Dava İlanı Verin" kolonunu gösteriyor.
 
-Fazlari uygulamadan önce bunlari da not al:Anladım, araştırmadan elde ettiğimiz yasal verileri ve LegalTech trendlerini, sunduğunuz 5 fazlı Lovable uygulama planına entegre ederek raporu güncelledim. Bu yeni versiyon, platformunuzu sadece bir "yazılım/yer sağlayıcı" olarak konumlandırarak TBB'nin 9 Ağustos 2024 reklam yasağı güncellemelerine tam uyumlu hale getiriyor ve müvekkil tarafındaki gelir modellerini yasal çerçevede detaylandırıyor
+**Yapılacak:**
+- `src/pages/Home.tsx`'ten `CaseListingHero` section'ını çıkar.
+- `src/components/CaseListingHero.tsx` dosyası zaten "Danışmanlık Talebi" diline geçmiş (steps & başlıklar OK), ancak ana sayfada **iki kez** dava-ilanı vurgusu olmasın diye sadece `PlatformShowcase` + `HowItWorks` kalsın. CaseListingHero kullanımdan kaldırılır (dosya silinmez, sadece import edilmez).
+- `src/components/ui/how-it-works.tsx` içinde **Yol 2: "Dava İlanı Verin"** bloğu (satır ~1653-1671) **"Danışmanlık Talebi Oluşturun"** olarak yeniden adlandırılır; "Dava İlanı" rozetleri "Danışmanlık Talebi" yapılır (satır 256, 485, 1244, 1247, 1272, 1274, 1528-1529, 1670-1671, 1604).
+- `PlatformShowcase.tsx`'te "Dava İlanı Aç / Dava İlanı Oluşturma" metinleri "Danışmanlık Talebi Oluştur" olarak güncellenir (satır 1219, 1510, 1642).
 
-Sorduğunuz karar noktalarına dair önerilerim şunlardır:
+## 2) Ön Değerlendirmeler (`/basvurularim`) sidebar'a entegre
 
-1. **Faz 2 SaaS Geçişi:** Mevzuat riski (9 Ağustos yönetmeliği) çok yüksek olduğu için **hemen sıfırlamanızı** ve avukatlara 30 günlük ücretsiz deneme süresi tanımlayarak abonelik sistemini başlatmanızı öneririm.
-2. **Faz 1 Fiyat Gizleme:** Avukatın saatlik ücretini tamamen gizleyin. Sadece **"AAÜT Minimum: $X$ TL"** ibaresini gösterin. Avukatın çarpanı (1.2x vb.) sadece sistemin arkasında eşleşme algoritması için kullanılabilir ama müvekkile yansıtılmamalıdır.
-3. **Faz 3 Acil Hat:** Modülü tamamen kaldırmak yerine, **"Kayıtlı müvekkilin kendi avukatına acil bildirim atması"** şeklinde daraltmanız, mevcut müşteri sadakati için daha iyidir.
-4. **Faz 5 Makale Sistemi:** Bunu **ayrı bir epic** olarak bir sonraki aşamada detaylandırmamız daha sağlıklı olur; çünkü moderasyon arayüzü ve yasal filtreleme sistemi (regex/AI) başlı başına büyük bir iş yüküdür.
+**Sorun:** `MyApplications.tsx` `ClientLayout` dışında, kendi `Header`'ını mount ediyor → ClientSidebar görünmüyor.
 
-Lovable planında Faz 1'den başlamaya hazır mısınız?
+**Yapılacak:**
+- `src/App.tsx`'te `/basvurularim` rotasını `<Route element={<ClientLayout />}>` bloğunun içine taşı.
+- `MyApplications.tsx`'i içerik-only bileşene indir (`Header`/`Footer`/`MeshGradientBackground` kaldır, ClientLayout zaten sağlıyor). Aynı pattern'i `/dava-takip`, `/randevularim`, `/odeme-planlarim` için de uygula → bunlar da sidebar'lı olsun.
 
-## 🗺️ 5 Fazlı Uygulama Planı
+## 3) Müvekkil profili Header çakışması ve işlevsellik
 
-### **Faz 1 — Ücret Şeffaflığı: AAÜT Sabit Menü, Avukatın "Özel Fiyat" Yetkisini Kaldır**
+**Sorun:** `/profil` (`ProfileSettings.tsx`) hem global Header hem ClientSidebar bağlamı dışında; içerik header'ın altına giriyor ve müvekkil için lawyer-spesifik alanlar (bar_association vs.) görünüyor.
 
-**Amaç**: Avukatın belirleyici olduğu hiçbir fiyat müvekkile gösterilmeyecek. Sadece **TBB AAÜT 2026 asgari ücreti** sabit gösterilecek; gerçek ücret müvekkil-avukat arasında sistem dışında konuşulacak.
+**Yapılacak:**
+- `/profil`'i ClientLayout içine taşı (sidebar tutarlılığı).
+- `ProfileSettings.tsx`'te kendi `<Header />`/`<Footer />`/`<MeshGradientBackground>` sarmalayıcılarını kaldır, `pt-20` yerine `pt-6` ile container yapısına geç.
+- Müvekkil rolü için sekmeleri sadeleştir: **Profil Bilgileri, Güvenlik (2FA + şifre), Bildirimler, KVKK** kalır; "Çalışma Saatleri / Avukat Belgeleri" sekmeleri yalnızca `user_type === "lawyer"` ise render edilir (zaten profil tipi metadata'dan alınıyor).
+- Avatar yükleme + isim/telefon/şehir kayıt akışını `clients` tablosuna `update` ile bağla (mevcut `lawyers` update'in yanı sıra rol bazlı dispatch).
 
-**Değişiklikler**:
+## 4) Müvekkil mesajlaşma — demo modu aktif + çöp tıklamalar temizlensin
 
-1. `**src/components/LawyerServicesManager.tsx**` → "Hizmet fiyatı" alanı kaldırılır, sadece **"Sunduğum hizmet türleri"** (ad + açıklama, fiyat yok) seçilir.
-2. `**src/pages/LawyerSearch.tsx**` → Avukat kartlarında ve `LawyerServiceDetailsModal`'da fiyat satırları kaldırılır. Yerine sabit:
-  > "Bu hizmet türü için TBB 2026 AAÜT asgari ücreti: **{baseFee} TL**'dir. Gerçek vekâlet ücreti ön görüşme sonrasında siz ve avukat arasında AAÜT çerçevesinde belirlenir."
-3. `**src/components/CaseApplicationModal.tsx**` → "Önerilen vekâlet ücreti" alanı **kaldırılır**. Avukat sadece:
-  - "Bu dosyayı değerlendirebilirim" (Evet/Hayır)
-  - "Ön görüşme bedeli" (mahsup edilebilir, AAÜT %20'siyle sınırlı, alt sınır 500 TL)
-  - "Mesleki ön değerlendirme notu" (TBB filtresinden geçer — eski savcı, garanti, başarı oranı yasak)
-4. **DB Migration**: `lawyer_services.price` kolonu **deprecate** edilir (silinmez, geriye dönük), yeni `service_offerings(lawyer_id, service_id, is_offered, scope_notes)` tablosu eklenir.
-5. **Memory güncelleme**: `features/lawyer-services-pricing-model` → "AAÜT sabit gösterim, avukat fiyatı gizli" kuralı eklenir.
+**Sorun:** Demo modda `ClientMessagesPanel` MOCK_CLIENT_APPOINTMENTS yüklüyor ama tıklanınca seçilen mock görüşmenin üstüne `<DemoSecureMessaging />` açılıyor — orada gerçek aksiyon yok ve "kilitli" kart sayısı çok. Ayrıca `enabled=false` olan kartlar da DOM'da yer kaplıyor.
 
----
+**Yapılacak:**
+- `ClientMessagesPanel.tsx`:
+  - Demo modda **3 adet** zengin mock konuşma göster (her biri için son mesaj önizlemesi + okunmamış sayısı + statü rozeti). Tıklayınca `DemoSecureMessaging`'e mock konuşma kimliği geçir.
+  - `DemoSecureMessaging` halihazırda mevcut → mock metinleri zenginleştir (avukatın 3 cevap, müvekkilin 2 cevap; "yazıyor" göstergesi).
+  - Onay bekleyen / iptal edilmiş kartları varsayılan olarak **gizle**, sadece "Tümünü göster" toggle'ıyla açılsın. Kullanıcı yalnızca aktif (mesajlaşılabilir) konuşmaları görür.
+  - "Mesaj/Belge/Video" mini etiketleri tıklanabilir hâle gelir (kart açıldığında sırasıyla ilgili tab'a scroll/odak).
 
-### **Faz 2 — Gelir Modelini %100 SaaS'a Çevir, İşlem Komisyonunu Sıfırla**
+## 5) Finans sayfasını zenginleştir
 
-**Amaç**: Müvekkil ödemelerinden **hiçbir** kesinti yapılmayacak. Tek gelir kaynağı **avukat aylık abonelik bedeli**. Platformun KVKK/sözleşmesel statüsü "Yer Sağlayıcı" olur.
+**Sorun:** `/musvekkil-finans` çok minimal; ödeme yöntemi, kalan taksit grafiği, ödeme planları yok.
 
-**Değişiklikler**:
+**Yapılacak:** `ClientFinance.tsx`'i 4 bölümlü panele dönüştür:
+1. **Bakiye + Bekleyen Ödemeler** (mevcut `ClientBalancePanel` + `PendingPaymentRequests`).
+2. **Aktif Ödeme Planları** — `ClientPaymentPlansPanel` bileşenini buraya inline ekle (sadece "active/in_progress" plan kartları, "Tüm planlar →" linkiyle `/odeme-planlarim`'a).
+3. **Kalan Taksit Grafiği** — `lawyer-clients/MonthlyPaymentChart.tsx`'in client-versiyonu: `installment_payments` tablosundan müvekkilin tüm randevuları için `due_date` × `amount` aylık gruplanıp `recharts BarChart` ile gösterilir. Demo modda mock veri.
+4. **Ödeme Yöntemleri özet kartı** — kullanıcının daha önce kullandığı kart son 4 hane + EFT referansları (kart için `payment_transactions.metadata.card_last4`, EFT için `metadata.eft_reference`). Yeni yöntem ekleme placeholder'ı (Iyzico CardSafe ileride).
 
-1. `**src/lib/marketplace/feeCalculator.ts**`:
-  - `STANDARD_CLIENT_RATE = 0` ve `STANDARD_LAWYER_RATE = 0` yapılır.
-  - `calculateProjectFees(lawyerNet)` artık `lawyerGross = lawyerNet`, `clientFee = 0`, `bankFee = 0` döner (bank fee de POS sağlayıcı tarafından doğrudan avukatın hesabına kesilir).
-  - `MIN_STANDARD_PLATFORM_FEE = 0`.
-  - **Mikro hizmetler** (`CONSULTATION_BASIC`, `PETITION` vb.) **kaldırılır** — bunlar da "iş getirme" sayılabilir.
-2. `**src/lib/security/transactionFee.ts**` → `PLATFORM_FEE_RATE = 0`.
-3. **Yeni model — Iyzico Marketplace / Doğrudan IBAN aktarımı**:
-  - Müvekkil ödediğinde para **doğrudan avukatın IBAN'ına** geçer (escrow süresi sonunda).
-  - Platform sadece **escrow muhafızı** olur, kuruş kesinti almaz.
-  - `iyzico-payment-callback`, `escrow-auto-release` edge function'ları gözden geçirilir.
-4. `**src/components/PricingSection.tsx**` → Stajyer plan kaldırılır (free trial 14 gün), **sadece avukat abonelikleri** kalır:
-  - Profesyonel: 1.490 ₺/ay (yazılım kullanımı, AI dilekçe asistanı, dosya takip)
-  - Kurumsal: 4.990 ₺/ay (çoklu kullanıcı, sekreter hesabı)
-5. `**src/components/lawyer-clients/PaymentFlowInfo.tsx**` → "Yazılım Lisans Bedeli %5" satırı **kaldırılır**, yerine: *"Bu işlemden platform hiçbir kesinti almaz. Tüm ödeme net olarak IBAN'ınıza aktarılır. Yazılım kullanımı için aylık abonelik dışında ödeme yapmazsınız."*
-6. **DB**: `installment_payments`, `payouts` tablolarındaki `platform_fee_amount` kolonları sıfırlanır; yeni `subscription_invoices` tablosu zaten varsa devam, yoksa oluşturulur.
-7. **Memory güncelleme**:
-  - `business-rules/marketplace-monetization-and-pricing-v2` ve `business-rules/financial-calculation-details` → **arşivlenir / silinir**.
-  - Yeni: `business-rules/saas-only-revenue-model` → "İşlem komisyonu yok, sadece avukat aboneliği".
-  - `Core` index'teki "12% total fee" satırı kaldırılır.
-8. Müvekkil Tarafı:  icinse : ödeme sistemi kolayligi görüsme mesahlaslama dava takibi ve "Hukuki Süreç Takip Paneli" satın. Bu hizmetler "yazılım satışı" olduğu için avukatlık kanununa aykırı değildir.
+## 6) Avukat arama bilgilendirmeleri tek renge + tasfiyede yer almasın
 
----
+**Sorun:** `LawyerSearch.tsx` satır 1175-1182 arası `ADVISORY_TEXT`, `LEGAL_DISCLAIMER`, `RANDOM_ORDER_DISCLAIMER` üç farklı renk/icon ile birikmiş; ayrıca tasviye/tavsiye blokları kart üst kısmında lawyer-card içine sızıyor.
 
-### **Faz 3 — Yönlendirme Yasakları: Pop-up CTA'ları, "Acil Danışmanlık" ve Sıralı Yönlendirmeyi Kaldır**
+**Yapılacak:**
+- `LawyerSearch.tsx` 1175-1182 üç bilgilendirmeyi **tek bir nötr `bg-muted/40 border border-border` info kartı** içinde, aynı `text-muted-foreground` rengi ve tek `<Info>` ikonuyla göster. Madde-madde ul ile sırala.
+- Aynı bloğun lawyer-card grid'inin **dışında ve tek seferlik** üstte yer almasını sağla; kart başına tekrar etmez.
+- `LEGAL_DISCLAIMER`'in 205. satırdaki üst-banner kullanımını da aynı kart stiline çek.
 
-**Amaç**: Hiçbir kullanıcı belirli bir avukata "yönlendirilmeyecek". Liste tarafsız, popup yok.
+## 7) Aktif Davalarım için geliştirmeler
 
-**Değişiklikler**:
+**Sorun:** `/musvekkil-davalarim` "Aktif Davalar" sekmesi `<CaseTracker />` (DashboardExtensions'tan) — basit liste; ilerleyiş, son aktivite, sonraki aksiyon yok.
 
-1. `**src/components/UrgentConsultationCTA.tsx**` → ana sayfadan **kaldırılır**. Yerine küçük bir bilgi kartı: *"Acil hukuki sorularınız için Avukatlık Hattı veya bulunduğunuz baronun nöbetçi avukat sistemini arayın."* + 175/baroNobetciAvukat numara linki (avukatımdan'a değil, **baroya** yönlendirir).
-2. `**src/components/UrgentConsultationModal.tsx**` + edge function'lar (`urgent-consultation-checkout`, `urgent-consultation-expire`) deprecate edilir veya **sadece mevcut müvekkillerin kendi avukatlarına acil mesaj** atabileceği bir şekle döner ("ilk kabul eden avukat" mantığı kaldırılır).
-3. `**src/components/Header.tsx**` ve diğer yerlerdeki pop-up "Avukat öner" / "Şimdi avukatla görüş" CTA'ları taranır → kaldırılır.
-4. **Sıralama tarafsızlığı doğrulama**: `LawyerSearch` zaten deterministik rotasyon kullanıyor (memory `tbb-advertising-ban-technical-shield`), ama **filtreleme dışında "Önerilen avukat" / "Öne çıkan" hiçbir bölüm kalmadığını** denetlerim.
-5. `**SaveLawyerButton**` kalır (kullanıcı kendi seçimi), ama "Bu avukatla şimdi randevu al" pop-up'ları yumuşatılır → sadece "İletişim formu" linki.
-6. **Memory güncelleme**: `features/urgent-vip-consultation` → arşivlenir; yeni `constraints/no-lawyer-direct-routing` eklenir.
+**Yapılacak:** `CaseTracker`'ı (veya yeni `ClientActiveCasesGrid` bileşenini) şöyle zenginleştir:
+- **Pizza-tracker** ilerleme barı: `case_file_steps` tablosundan adımlar çekilir, `progress_percentage` `lawyer_case_files` üzerinden okunur.
+- **Sonraki Aksiyon** rozeti (örn. "Belge bekliyor", "Duruşma 14 Mart", "Ödeme 1.200 ₺"). Veriler: `case_file_steps WHERE is_completed=false ORDER BY due_date ASC LIMIT 1` + `installment_payments WHERE status='payable'`.
+- **Avukat avatarı + son mesaj** (mini önizleme).
+- **Hızlı aksiyonlar:** `Belge Yükle`, `Mesaj Gönder`, `Randevu Al`, `Detay`. Tüm butonlar gerçek rotalara bağlı.
+- **Filtre/arama** üstte: durum (Aktif/Beklemede/Tamamlandı) + uzmanlık alanı.
+- Demo modda `MOCK_CASE_TRACKER` zenginleştirilir (her kart için ilerleme yüzdesi + sonraki aksiyon).
 
----
+## 8) Müvekkil ANA paneli — gerçek backend bağlama + işlevsel CTA'lar
 
-### **Faz 4 — Pazaryeri Dilinden Bilgi Portalına: UX Yeniden Konumlandırma**
+**Sorun:** `ClientDashboard.tsx` zaten Supabase'ten veri çekiyor (clients/appointments/case_listings/messages/payment_transactions) ama:
+- `QuickActions` butonu **"Yeni Başvuru"** → `/musvekkil-davalarim`'a gidiyor; bu artık **"Hukuki Destek Talebi"** olmalı ve `/musvekkil-dava-talebi`'ye (`ClientNewCaseListing`) gitmeli.
+- "Randevu Al" butonu sadece liste sayfasına gidiyor; doğrudan `/musvekkil-avukat-ara` → seçilince `AppointmentScheduler` modalını tetikleyen flow daha mantıklı.
+- Mock dışı `displayCases` zaten DB'den geliyor ama `CASE_STEPS` index'i `case_file_steps`'e bağlı değil — sadece `status` string'inden tahmin ediyor.
 
-**Amaç**: Ana sayfa ve giriş akışı bir "iş ilan platformu" değil, "hukuk bilgi merkezi" gibi hissettirecek.
-
-**Değişiklikler**:
-
-1. `**src/pages/Home.tsx**` sıralama yeniden:
-  - 1. Hero: "Türkiye'nin Hukuk Bilgi Portalı" (avukat değil, **bilgi** odaklı slogan)
-  - 2. **Yeni**: "Bu Hafta Öne Çıkan Hukuk Konuları" (avukat makaleleri — sıralama deterministik)
-  - 3. **Yeni**: "Hukuki Sorunuz mu Var?" (KVKK/borçlar/iş hukuku konu özetleri + ücretsiz bilgi makaleleri)
-  - 4. Avukat dizini (sadece "Doğrulanmış avukatlar listesi" şeklinde, CTA olmadan)
-  - 5. Yazılım abonelikleri (sadece avukat hedefli)
-2. `**src/components/CaseListingHero.tsx**` → "Danışmanlık Talebi" CTA'sı **küçültülür**, ana sayfada **bilgi makalelerinin altına** taşınır. Buton metni: *"Hukuki konunuz hakkında bilgi makaleleri inceleyin"*.
-3. `**src/components/PlatformShowcase.tsx**` → "Avukat değer önerisi" sekmesi → "Yazılım özellikleri" sekmesine dönüşür (dijital ofis, dosya takip, AI dilekçe).
-4. **Yeni sayfa: `/hukuk-rehberi**` → kategorize edilmiş ücretsiz bilgi makaleleri (SEO odağı).
-5. `**Header.tsx**` menüsü: "Avukat Bul" → "Avukat Dizini" + "Hukuk Rehberi" (yeni) + "Hukuk Araçları".
+**Yapılacak:**
+- `QuickActions` etiketleri ve hedefleri:
+  1. **"Hukuki Destek Talebi"** → `/musvekkil-dava-talebi` (Plus ikonu, primary).
+  2. **"Avukat Ara"** → `/musvekkil-avukat-ara`.
+  3. **"Randevu Al"** → `/musvekkil-avukat-ara?action=schedule` (LawyerSearch sayfası query param ile ilk avukat kartına scroll + scheduler modalını otomatik açar — basit `useSearchParams` kontrolü).
+  4. **"Mesaj Gönder"** → `/musvekkil-mesajlar`.
+- `ActiveCaseCard`'da timeline'ı gerçekten `case_file_steps` üzerinden çek: `useEffect` ile en güncel aktif dava için `lawyer_case_files` + `case_file_steps` çağrısı yapılır, gerçek tamamlanan adım sayısı/index gösterilir.
+- KPI satırına `from('installment_payments').select('count', { head: true }).eq('status','payable')` ile **"Bugün Ödenecek"** sayacı eklenir.
+- `FinanceCard` "Son işlem" `payment_transactions`'tan güncel veriyi gösterir (zaten kuruluyor); demo veri etiketi `(Demo)` olarak işaretlenir.
+- Realtime: `useCaseRealtime` zaten kurulmuş; `installment_payments` ve `case_file_steps` için iki yeni subscription eklenir → KPI ve aktif dava ilerleme barı canlı güncellenir.
 
 ---
 
-### **Faz 5 — Avukat Makale/Bilgi Yayınlama Modülü (Reklamsız Uzmanlık Gösterimi)**
+## Beklenen sonuç
 
-**Amaç**: Avukat "ben en iyiyim" diyemez, ama **mesleki bir makale yazıp** bilgi paylaşarak uzmanlığını dolaylı gösterebilir. TBB Madde 7'ye uygun.
+- Ana sayfa: tekil "Danışmanlık Talebi" anlatısı, "İlan" kelimesi yok.
+- Müvekkil tüm sayfalarında (Profil, Ön Değerlendirmeler, Dava Takip, Randevularım, Ödeme Planlarım) tutarlı ClientSidebar + Header.
+- Profil sayfası rol-bazlı, çakışmasız.
+- Mesajlaşma demo modunda 3 anlamlı mock konuşma; gri "kilitli" gürültüsü gizli.
+- Finans sayfası: bakiye + planlar + grafik + ödeme yöntemleri.
+- Avukat arama bilgilendirme tek nötr panelde.
+- Aktif Davalar: ilerleyiş barı, sonraki aksiyon, hızlı butonlar.
+- Ana panel: 4 quick action canlı çalışır, KPI ve timeline gerçek `case_file_steps` + `installment_payments` verisi üzerinden.
 
-**Yeni özellikler**:
+**Etkilenecek dosyalar (~14):** `src/App.tsx`, `src/pages/Home.tsx`, `src/pages/MyApplications.tsx`, `src/pages/MyCaseTracker.tsx`, `src/pages/MyAppointments.tsx`, `src/pages/ClientPaymentPlans.tsx`, `src/pages/ProfileSettings.tsx`, `src/pages/ClientFinance.tsx`, `src/pages/ClientCases.tsx`, `src/pages/ClientDashboard.tsx`, `src/pages/LawyerSearch.tsx`, `src/components/ClientMessagesPanel.tsx`, `src/components/DemoSecureMessaging.tsx`, `src/components/DashboardExtensions.tsx` (CaseTracker), `src/components/ui/how-it-works.tsx`, `src/components/PlatformShowcase.tsx`. Yeni bileşen: `src/components/ClientPaymentChart.tsx`.
 
-1. **DB**:
-  ```sql
-   CREATE TABLE lawyer_articles (
-     id uuid PRIMARY KEY,
-     lawyer_id uuid REFERENCES lawyers,
-     title text NOT NULL,
-     content_html text NOT NULL,  -- WYSIWYG
-     specialization text,          -- kategori
-     status text CHECK (status IN ('draft','pending_review','published','rejected')),
-     compliance_check_result jsonb, -- validateLawyerText sonucu
-     reviewed_by uuid REFERENCES auth.users, -- admin
-     published_at timestamptz,
-     view_count int DEFAULT 0,
-     created_at timestamptz DEFAULT now()
-   );
-  ```
-2. **Lawyer panel**: `LawyerArticlesManager` bileşeni — makale yaz, taslak kaydet, yayına gönder.
-3. **Otomatik filtre** (zorunlu): `validateLawyerText(title + content)` → "eski hakim/savcı, garanti, başarı oranı, müvekkil ismi, telefon, e-posta" yakalarsa **otomatik red**.
-4. **Admin moderasyon**: `AdminArticleReviewPanel` (yeni) → manuel onay zorunlu (daha sıkı: filtre geçse bile admin okur).
-5. **Public görünüm**:
-  - `/hukuk-rehberi/:slug` sayfası (yeni).
-  - Makalede avukat adı **küçük** gösterilir, "Yazar avukatla iletişim" butonu yoktur (yönlendirme yasağı). Sadece "Bu konuda destek için Avukat Dizini'ne göz atın" genel link.
-6. **Memory güncelleme**: yeni `features/lawyer-articles-information-only-system`.
-
----
-
-## ⚠️ Kritik Geçiş Riskleri ve Önlemleri
-
-
-| Risk                                                                   | Önlem                                                                                                                                                 |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mevcut taksit planları %5+%5 ile hesaplanmış, geriye dönük tutarsızlık | Migration: `installment_payments` içindeki `grand_total` aynı kalır, `platform_fee_amount=0`, fark `lawyer_amount`'a eklenir → avukat lehine düzeltme |
-| Iyzico mevcut akış müvekkil → platform → avukat şeklinde               | Iyzico Marketplace altyapısına geçiş (sub-merchant model) — ayrı teknik epic                                                                          |
-| Avukatlar profilinde fiyat görünmediği için arama dönüşümü düşebilir   | "AAÜT minimumu" gösterilerek şeffaflık korunur; avukat "deneyim, baro sicili, dil" ile farklılaşır                                                    |
-| Acil danışmanlık tutkunu kullanıcılar                                  | Baronun 175 nöbetçi avukat sistemine yönlendirilir (bu zaten yasal kanal)                                                                             |
-| Faz 2 büyük (geri dönüşü zor)                                          | Önce **feature flag** (`PLATFORM_FEE_ENABLED=false`) ile staging'de test, sonra prod                                                                  |
-
-
----
-
-## 📊 Önerilen Uygulama Sırası
-
-1. **Faz 1** (1 sprint) — En düşük risk, yasal aciliyet en yüksek
-2. **Faz 3** (1 sprint) — Acil CTA'lar; popup kaldırma hızlı
-3. **Faz 4** (1 sprint) — UX/dil değişiklikleri
-4. **Faz 5** (2 sprint) — Yeni özellik (makale sistemi + admin moderasyon)
-5. **Faz 2** (3 sprint) — En karmaşık; Iyzico Marketplace, escrow yeniden mimarisi
-
----
-
-## 🎯 Karar Vermem Gereken Noktalar
-
-Onayınızla aşağıdaki tercihleri netleştirmek isterim:
-
-1. **Faz 2 SaaS geçişi**: Hemen sıfırlayalım mı, yoksa **feature flag** + 30 günlük geçiş duyurusu mu yapalım?
-2. **Faz 1 fiyat gizleme**: Avukat saatlik ücreti **tamamen gizli** mi, yoksa "AAÜT min" + avukatın koyduğu *"min ücret çarpanı"* (örn. 1.0x, 1.2x AAÜT) mu görünecek?
-3. **Faz 3 acil hat**: `UrgentConsultation` modülü tamamen kaldırılsın mı, yoksa **"sadece kayıtlı müvekkili kendi avukatına acil bildirim"** olarak küçültülsün mü?
-4. **Faz 5 makale sistemi**: Bu fazı şimdi planla, sonra uygula mı, yoksa **ayrı bir epic** olarak bir sonraki konuşmada mı detaylandırayım?
-
-Bu yol haritasını onaylarsan, **Faz 1**'den başlayıp adım adım uygulayacağım. Her faz sonunda durup gözden geçirme şansı vereceğim.
+DB değişikliği yok; sadece okuma sorguları eklenir.
