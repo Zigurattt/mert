@@ -122,6 +122,7 @@ const App = () => (
                     <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
                     <Route path="/basvurularim" element={<MyApplications />} />
                     <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
+                    <Route path="/stratejik-gorusmelerim" element={<ClientStrategySessions />} />
                     <Route path="/dava-takip" element={<MyCaseTracker />} />
                     <Route path="/randevularim" element={<MyAppointments />} />
                   </Route>
