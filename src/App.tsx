@@ -106,10 +106,6 @@ const App = () => (
                   <Route path="/gorusmelerim" element={<MyMeetings />} />
                   <Route path="/arabuluculuk" element={<Mediation />} />
                   <Route path="/transkript-dogrula" element={<TranscriptVerification />} />
-                  <Route path="/basvurularim" element={<MyApplications />} />
-                  <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
-                  <Route path="/dava-takip" element={<MyCaseTracker />} />
-                  <Route path="/randevularim" element={<MyAppointments />} />
                   {/* Client (Müvekkil) routes share a persistent layout for smooth transitions */}
                   <Route element={<ClientLayout />}>
                     <Route path="/musvekkil-davalarim" element={<ClientCases />} />
@@ -120,6 +116,11 @@ const App = () => (
                     <Route path="/musvekkil-takvim" element={<ClientCalendarPage />} />
                     <Route path="/musvekkil-yardim" element={<ClientHelp />} />
                     <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
+                    <Route path="/basvurularim" element={<MyApplications />} />
+                    <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
+                    <Route path="/dava-takip" element={<MyCaseTracker />} />
+                    <Route path="/randevularim" element={<MyAppointments />} />
+                    <Route path="/profil" element={<ProfileSettings />} />
                   </Route>
                   <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="/payment/failed" element={<PaymentFailed />} />
