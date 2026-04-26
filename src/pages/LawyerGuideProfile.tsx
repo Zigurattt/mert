@@ -144,7 +144,7 @@ const LawyerGuideProfile = () => {
   if (notFound) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
+        <Header />
         <main className="flex-1 container max-w-3xl mx-auto py-24 text-center">
           <h1 className="text-2xl font-serif mb-3">Profil bulunamadı</h1>
           <p className="text-muted-foreground mb-6">
@@ -185,21 +185,45 @@ const LawyerGuideProfile = () => {
     ? `${lawyer.name}, ${lawyer.bar_association ?? ""} kayıtlı avukat. Çalışma alanları: ${specializations.join(", ")}.`.slice(0, 160)
     : "TBB Reklam Yasağı Yönetmeliği uyumlu avukat rehber sayfası.";
 
+  // SEO meta — document head'e enjekte et
+  useEffect(() => {
+    if (!lawyer) return;
+    document.title = pageTitle;
+    const setMeta = (name: string, content: string) => {
+      let el = document.querySelector(`meta[name="${name}"]`);
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute("name", name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", content);
+    };
+    setMeta("description", metaDesc);
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", `${window.location.origin}/rehber/${slug}`);
+    let ld = document.getElementById("lawyer-jsonld");
+    if (jsonLd) {
+      if (!ld) {
+        ld = document.createElement("script");
+        ld.setAttribute("type", "application/ld+json");
+        ld.id = "lawyer-jsonld";
+        document.head.appendChild(ld);
+      }
+      ld.textContent = JSON.stringify(jsonLd);
+    }
+    return () => {
+      document.getElementById("lawyer-jsonld")?.remove();
+    };
+  }, [lawyer, pageTitle, metaDesc, slug, jsonLd]);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Helmet>
-        <title>{pageTitle}</title>
-        <meta name="description" content={metaDesc} />
-        <link
-          rel="canonical"
-          href={`${typeof window !== "undefined" ? window.location.origin : ""}/rehber/${slug}`}
-        />
-        {jsonLd && (
-          <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-        )}
-      </Helmet>
-
-      <Navbar />
+      <Header />
 
       <main className="flex-1">
         {/* Üst bar — geri */}
