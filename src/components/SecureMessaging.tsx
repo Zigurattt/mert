@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { VoiceRecorder } from "./VoiceRecorder";
 import { InlineAttachment } from "./InlineAttachment";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { validateLawyerText } from "@/lib/compliance/advertisingBan";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { MessageReadStatus } from "./MessageReadStatus";
 
@@ -154,6 +155,14 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [documents, setDocuments] = useState<SharedDocument[]>([]);
   const [newMessage, setNewMessage] = useState("");
+
+  // Faz 5: TBB Reklam Yasağı canlı dedektörü — yazma sırasında uyarı + Send disable
+  const messageComplianceCheck = useMemo(
+    () => validateLawyerText(newMessage),
+    [newMessage]
+  );
+  const messageComplianceError = !messageComplianceCheck.ok ? messageComplianceCheck.reason : null;
+
   const [isLocked, setIsLocked] = useState(true);
   const [lockReason, setLockReason] = useState("");
   const [loading, setLoading] = useState(true);
@@ -1426,27 +1435,35 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
             {/* Voice recorder */}
             <VoiceRecorder onSend={handleVoiceMessage} disabled={uploading} />
             
-            <Textarea
-              placeholder={replyingTo ? "Yanıtınızı yazın..." : "Mesajınızı yazın..."}
-              value={newMessage}
-              onChange={(e) => {
-                setNewMessage(e.target.value);
-                handleTyping();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  sendMessage();
-                }
-                if (e.key === "Escape" && replyingTo) {
-                  cancelReply();
-                }
-              }}
-              className="flex-1 min-h-[60px] resize-none"
-            />
+            <div className="flex-1 flex flex-col gap-1">
+              <Textarea
+                placeholder={replyingTo ? "Yanıtınızı yazın..." : "Mesajınızı yazın..."}
+                value={newMessage}
+                onChange={(e) => {
+                  setNewMessage(e.target.value);
+                  handleTyping();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                  }
+                  if (e.key === "Escape" && replyingTo) {
+                    cancelReply();
+                  }
+                }}
+                aria-invalid={!!messageComplianceError}
+                className={`min-h-[60px] resize-none ${messageComplianceError ? "border-destructive focus-visible:ring-destructive/30" : ""}`}
+              />
+              {messageComplianceError && (
+                <p className="text-xs text-destructive flex items-center gap-1 px-1" role="alert">
+                  <Shield className="w-3 h-3 shrink-0" /> {messageComplianceError}
+                </p>
+              )}
+            </div>
             <Button
               onClick={() => sendMessage()}
-              disabled={!newMessage.trim() || uploading}
+              disabled={!newMessage.trim() || uploading || !!messageComplianceError}
               className="h-[60px] w-[60px]"
             >
               <Send className="h-5 w-5" />
