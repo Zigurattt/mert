@@ -634,18 +634,18 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                               {hasSelectedModifiers && (
                                 <div className="flex items-center justify-between p-1.5 md:p-3 bg-primary/10 border border-primary/30 rounded-md md:rounded-lg">
                                   <div className="flex items-center gap-1">
-                                    <span className="text-[10px] md:text-sm font-medium">Tahmini Bedel</span>
+                                    <span className="text-[10px] md:text-sm font-medium">AAÜT Faktör Sonrası Asgari</span>
                                     <Tooltip>
                                       <TooltipTrigger>
                                         <Info className="h-2.5 w-2.5 md:h-3 md:w-3 text-muted-foreground" />
                                       </TooltipTrigger>
                                       <TooltipContent className="max-w-xs">
-                                        <p>Seçtiğiniz faktörlere göre hesaplanan tahmini bedel (+%{totalModifierPercent})</p>
+                                        <p>2026 AAÜT'ye göre seçtiğiniz faktörler uygulandığında asgari ücret (+%{totalModifierPercent}). Gerçek ücret avukat ile özel görüşmede kararlaştırılır.</p>
                                       </TooltipContent>
                                     </Tooltip>
                                   </div>
                                   <span className="font-bold text-primary text-xs md:text-lg">
-                                    {estimatedPrice.toLocaleString('tr-TR')} TL
+                                    {estimatedPrice.toLocaleString('tr-TR')} TL+
                                   </span>
                                 </div>
                               )}
