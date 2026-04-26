@@ -2,7 +2,8 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation, LogIn, Map as MapIcon } from 'lucide-react';
+import { Info, Briefcase, Calculator, AlertCircle, Calendar, Check, Loader2, MapPin, GraduationCap, Scale, Building, Video, User, ChevronLeft, ChevronRight, Navigation, LogIn, Map as MapIcon, Download } from 'lucide-react';
+import { downloadLawyerVCard, detectMobilePlatform, getRehberHint } from '@/lib/vcard';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { PRICE_MODIFIERS, LEGAL_DISCLAIMER, CONSULTATION_FEES, COURT_BASE_FEES } from '@/constants/feeRules';
 import { supabase } from '@/integrations/supabase/client';
@@ -122,6 +123,48 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [step, setStep] = useState<'services' | 'calendar'>('services');
   const [isMapOpen, setIsMapOpen] = useState(false);
+  const [vcardSummary, setVcardSummary] = useState<{
+    fileName: string;
+    included: string[];
+    missing: string[];
+    error?: boolean;
+  } | null>(null);
+
+  const handleVCardDownload = async () => {
+    if (!lawyerInfo) return;
+    try {
+      const result = await downloadLawyerVCard({
+        name: lawyerInfo.name,
+        title: 'Avukat',
+        organization: lawyerInfo.bar_association,
+        addressFull: lawyerInfo.location,
+        photoUrl: lawyerInfo.profile_image,
+        note: lawyerInfo.specialization,
+      });
+      const hint = getRehberHint(detectMobilePlatform());
+      setVcardSummary({
+        fileName: result.fileName,
+        included: result.includedFields,
+        missing: result.missingFields,
+      });
+      toast({
+        title: `✅ ${result.fileName} indirildi`,
+        description:
+          `Eklenen: ${result.includedFields.join(', ')}` +
+          (result.missingFields.length
+            ? ` · Boş bırakılan: ${result.missingFields.join(', ')}. `
+            : '. ') +
+          hint,
+      });
+    } catch {
+      setVcardSummary({ fileName: '', included: [], missing: [], error: true });
+      toast({
+        title: '❌ vCard indirilemedi',
+        description: 'Lütfen tekrar deneyin.',
+        variant: 'destructive',
+      });
+    }
+  };
 
   // Check if user is logged in - show warning toast and redirect if not
   useEffect(() => {
