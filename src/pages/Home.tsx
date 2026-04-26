@@ -5,6 +5,9 @@ import BlogSection from "@/components/BlogSection";
 import { HowItWorks } from "@/components/ui/how-it-works";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import PlatformShowcase from "@/components/PlatformShowcase";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Sparkles, ArrowRight } from "lucide-react";
 
 const Home = () => {
   return (
@@ -17,8 +20,18 @@ const Home = () => {
 
         {/* Search Form Section */}
         <section className="relative py-4 sm:py-6 md:py-8 px-3 sm:px-4 -mt-8 sm:-mt-12 md:-mt-16">
-          <div className="max-w-6xl mx-auto">
+          <div className="max-w-6xl mx-auto space-y-4">
             <SearchForm />
+            {/* Ücretsiz Hukuki Yol Haritası CTA */}
+            <div className="flex justify-center">
+              <Link to="/hukuki-yol-haritasi">
+                <Button size="lg" variant="outline" className="gap-2 border-primary/40 hover:border-primary hover:bg-primary/5 shadow-md">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <span>Sorununuzu anlatın, ücretsiz yol haritası alın</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </section>
 
