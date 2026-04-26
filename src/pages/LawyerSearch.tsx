@@ -62,6 +62,7 @@ interface SelectedServiceInfo {
 interface Lawyer {
   id: string;
   name: string;
+  slug?: string | null;
   specialization: string;
   experience: number;
   location: string;
