@@ -1527,12 +1527,12 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
     {
       stepNum: 1, icon: FileText, title: "Davanızı İlan Edin", color: "bg-gradient-to-r from-purple-500 to-purple-600",
       description: "Dava detaylarınızı ve bütçenizi belirleyerek ilan oluşturun.",
-      highlights: ["Detaylı dava açıklaması", "Bütçe aralığı belirleme", "Gizlilik garantisi"],
+      highlights: ["Detaylı dava açıklaması", "Bütçe aralığı belirleme", "Gizli paylaşım"],
       preview: <CaseListingPreview />,
     },
     {
       stepNum: 2, icon: Scale, title: "Teklifleri Değerlendirin", color: "bg-gradient-to-r from-amber-500 to-orange-600",
-      description: "Uzman avukatlardan gelen başvuruları inceleyin ve karşılaştırın.",
+      description: "Baro sicilli avukatlardan gelen başvuruları inceleyin ve karşılaştırın.",
       highlights: ["Avukat profillerini karşılaştırma", "Teklif ve yaklaşım açıklamaları", "Doğrudan iletişim imkanı"],
       preview: <OffersPreview />,
     },
