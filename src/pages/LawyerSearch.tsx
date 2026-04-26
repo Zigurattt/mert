@@ -1266,10 +1266,6 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
 
                           {/* Action Button */}
                           <div className="border-t pt-4 space-y-2">
-                            <div className="flex items-center justify-between gap-2 text-xs px-2 py-1.5 rounded-md bg-primary/5 border border-primary/20">
-                              <span className="text-muted-foreground">Strateji Görüşmesi (AAÜT)</span>
-                              <span className="font-semibold text-primary">4.000 ₺ · mahsup edilebilir</span>
-                            </div>
                             <Button 
                               onClick={() => setServiceDetailsLawyer(lawyer)} 
                               className="w-full" 
