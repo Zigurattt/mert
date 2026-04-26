@@ -148,18 +148,13 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
         missing: result.missingFields,
       });
       toast({
-        title: `✅ ${result.fileName} indirildi`,
-        description:
-          `Eklenen: ${result.includedFields.join(', ')}` +
-          (result.missingFields.length
-            ? ` · Boş bırakılan: ${result.missingFields.join(', ')}. `
-            : '. ') +
-          hint,
+        title: 'vCard indirildi',
+        description: hint,
       });
     } catch {
       setVcardSummary({ fileName: '', included: [], missing: [], error: true });
       toast({
-        title: '❌ vCard indirilemedi',
+        title: 'vCard indirilemedi',
         description: 'Lütfen tekrar deneyin.',
         variant: 'destructive',
       });
