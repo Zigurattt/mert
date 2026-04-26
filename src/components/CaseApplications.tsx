@@ -389,6 +389,7 @@ const CaseApplications = () => {
                   consultationFee={Number(application.consultation_fee_proposed)}
                   lawyerName={application.lawyers?.name || "Avukat"}
                   caseTitle={application.case_listings?.title || "Talep"}
+                  lawyerId={application.lawyer_id}
                   onPaid={fetchApplications}
                 />
               </div>
