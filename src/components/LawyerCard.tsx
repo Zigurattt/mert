@@ -21,7 +21,8 @@ interface LawyerCardProps {
   profileImage: string;
   isBarVerified?: boolean;
   isIdentityVerified?: boolean;
-  isPremium?: boolean;
+  // NOT: TBB Reklam Yasağı uyumu — "premium / öne çıkan" gibi ücretli sıralama
+  // bias'ı yaratabilecek alanlar bilinçli olarak kaldırılmıştır.
   // New props for location map
   workMode?: 'office' | 'online' | 'hybrid';
   officeLat?: number | null;
@@ -42,7 +43,6 @@ const LawyerCard = ({
   profileImage,
   isBarVerified = true,
   isIdentityVerified = false,
-  isPremium = false,
   workMode = 'hybrid',
   officeLat,
   officeLng,
