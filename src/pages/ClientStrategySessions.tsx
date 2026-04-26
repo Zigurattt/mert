@@ -199,7 +199,7 @@ const ClientStrategySessions = () => {
                   {s.status === "credited_to_case" && (
                     <>
                       <Separator />
-                      <div className="flex items-center gap-2 text-xs p-2 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                      <div className="flex items-center gap-2 text-xs p-2 rounded-md bg-primary/10 text-primary">
                         <Sparkles className="h-3.5 w-3.5" />
                         <span>
                           Bu bedel <strong>{formatDate(s.credited_at)}</strong> tarihinde davanızın ilk taksitine mahsup edildi.
@@ -209,8 +209,8 @@ const ClientStrategySessions = () => {
                   )}
 
                   {s.status === "consulted" && isCreditOption && (
-                    <Alert className="border-amber-500/30 bg-amber-500/5">
-                      <Clock className="h-4 w-4 text-amber-600" />
+                    <Alert className="border-primary/30 bg-primary/5">
+                      <Clock className="h-4 w-4 text-primary" />
                       <AlertDescription className="text-xs">
                         Görüşme tamamlandı. Avukat 30 gün içinde davanızı kabul ederse bu bedel otomatik olarak mahsup edilecektir.
                       </AlertDescription>
