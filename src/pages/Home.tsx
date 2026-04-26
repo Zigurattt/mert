@@ -48,9 +48,7 @@ const Home = () => {
           <PlatformShowcase />
         </section>
 
-        {/* Urgent/VIP Consultation CTA */}
-        <UrgentConsultationCTA />
-
+        {/* Faz 3 — TBB Reklam Yasağı uyumu: Acil/VIP doğrudan yönlendirme CTA'sı kaldırıldı */}
         {/* How It Works Section */}
         <section className="relative">
           <HowItWorks />
