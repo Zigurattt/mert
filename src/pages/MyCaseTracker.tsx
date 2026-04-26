@@ -117,6 +117,22 @@ const MyCaseTracker = () => {
     return map[s] || 'Bilinmeyen';
   };
 
+  // Pizza-tracker style progress
+  const STAGES = ['Başvuru', 'Avukat Atandı', 'Devam Ediyor', 'Tamamlandı'];
+  const getStageIndex = (s: string) => {
+    if (s === 'completed') return 3;
+    if (s === 'in_progress') return 2;
+    if (s === 'assigned') return 1;
+    return 0;
+  };
+  const getNextAction = (c: CaseTrackerItem): { label: string; tone: 'info' | 'warn' | 'success' } => {
+    if (c.status === 'completed') return { label: 'Dava tamamlandı', tone: 'success' };
+    if (c.status === 'cancelled') return { label: 'İptal edildi', tone: 'info' };
+    if (c.status === 'assigned') return { label: 'Belge ve bilgi bekleniyor', tone: 'warn' };
+    if (c.status === 'in_progress') return { label: 'Süreç ilerliyor — avukatınızla iletişimde kalın', tone: 'info' };
+    return { label: 'Avukat ataması bekleniyor', tone: 'warn' };
+  };
+
   const displayCases = isTestMode ? MOCK_CASE_TRACKER : cases;
   const filteredCases = displayCases.filter(c => {
     const matchesStatus = filterStatus === 'all' || c.status === filterStatus;
