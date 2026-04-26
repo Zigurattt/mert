@@ -124,6 +124,43 @@ const LawyerGuideProfile = () => {
     [lawyer]
   );
 
+  // Otomatik biyografi — sadece yapısal verilerden, TBB Reklam Yasağı uyumlu
+  const autoBioParagraphs = useMemo(() => {
+    if (!lawyer) return [];
+    return generateLawyerAutoBio({
+      name: lawyer.name,
+      barAssociation: lawyer.bar_association,
+      barRegistryNumber: lawyer.bar_registry_number,
+      university: lawyer.university,
+      experienceYears: lawyer.experience,
+      specializations,
+      foreignLanguages: lawyer.foreign_languages,
+      city: lawyer.address_city,
+      district: lawyer.address_district,
+      workMode: lawyer.work_mode,
+    });
+  }, [lawyer, specializations]);
+
+  // CV signed URL
+  const [cvSignedUrl, setCvSignedUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    const getCvUrl = async () => {
+      if (!lawyer?.cv_file) {
+        setCvSignedUrl(null);
+        return;
+      }
+      const { data } = await supabase.storage
+        .from("lawyer-cvs")
+        .createSignedUrl(lawyer.cv_file, 3600);
+      if (active) setCvSignedUrl(data?.signedUrl ?? null);
+    };
+    getCvUrl();
+    return () => {
+      active = false;
+    };
+  }, [lawyer?.cv_file]);
+
   const handleVCard = async () => {
     if (!lawyer) return;
     try {
