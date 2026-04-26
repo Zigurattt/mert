@@ -417,9 +417,7 @@ const LawyerDashboardInner = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                <div className="hidden md:block">
-                  <LawyerEmergencyToggle />
-                </div>
+                {/* Faz 3: Acil nöbet toggle TBB doğrudan yönlendirme yasağı uyumu için kaldırıldı */}
                 <button
                   onClick={handleDemoToggle}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all flex-shrink-0 h-7 ${
