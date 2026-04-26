@@ -2,8 +2,10 @@ import { useState, lazy, Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, GraduationCap, Building, MessageSquare, Phone, Navigation } from "lucide-react";
+import { MapPin, GraduationCap, Building, MessageSquare, Phone, Navigation, Download } from "lucide-react";
 import { VerifiedAvatar } from "@/components/ui/avatar";
+import { downloadLawyerVCard } from "@/lib/vcard";
+import { useToast } from "@/hooks/use-toast";
 
 // Lazy load the map modal
 const LocationMapModal = lazy(() => import("./LocationMapModal"));
