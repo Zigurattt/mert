@@ -1668,7 +1668,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
               Yol 2
             </motion.div>
             <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1">Dava İlanı Verin</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">Davanızı ilan edin, teklifler alın, en uygun avukatı seçin</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Davanızı ilan edin, teklifler alın, tercihinizi siz yapın</p>
           </motion.div>
 
           <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
