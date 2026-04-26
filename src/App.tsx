@@ -98,7 +98,7 @@ const App = () => (
                   <Route path="/dava-ilanlarim" element={<MyCaseListings />} />
                   <Route path="/davalarim" element={<LawyerMyCases />} />
                   <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
-                  <Route path="/profil" element={<ProfileSettings />} />
+                  {/* /profil now lives inside ClientLayout (see below) */}
                   <Route path="/ayarlar" element={<Settings />} />
                   <Route path="/emsal-karar-arama" element={<LegalResearch />} />
                   <Route path="/belge-olusturucu" element={<DocumentGenerator />} />
