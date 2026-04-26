@@ -27,6 +27,11 @@ export interface LawyerProfileData {
   addressFull?: string;
   workMode?: string;
   workingHours?: Record<string, { start: string; end: string }> | null;
+  phone?: string | null;
+  email?: string | null;
+  profileImage?: string | null;
+  city?: string | null;
+  district?: string | null;
 }
 
 interface LawyerProfilePopupProps {
