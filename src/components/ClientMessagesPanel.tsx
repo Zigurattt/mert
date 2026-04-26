@@ -246,29 +246,53 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
     );
   }
 
+  // Aktif (mesajlaşılabilir) ve kilitli ayrımı
+  const activeAppts = appointments.filter((a) => canMessage(a));
+  const lockedAppts = appointments.filter((a) => !canMessage(a));
+  const visibleAppts = showLocked ? appointments : activeAppts;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold">Mesajlar & Belgeler</h2>
-        <p className="text-muted-foreground text-sm">
-          Avukatlarınızla güvenli mesajlaşma ve belge paylaşımı
-        </p>
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <h2 className="text-2xl font-bold">Mesajlar & Belgeler</h2>
+          <p className="text-muted-foreground text-sm">
+            Avukatlarınızla güvenli mesajlaşma ve belge paylaşımı
+          </p>
+        </div>
+        {lockedAppts.length > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowLocked((v) => !v)}
+            className="text-xs gap-1.5 text-muted-foreground"
+          >
+            {showLocked ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {showLocked
+              ? "Kilitli olanları gizle"
+              : `${lockedAppts.length} kilitli görüşmeyi göster`}
+          </Button>
+        )}
       </div>
 
-      {appointments.length === 0 ? (
+      {visibleAppts.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <MessageSquare className="h-12 w-12 text-muted-foreground mb-4" />
             <p className="text-muted-foreground text-center">
-              Henüz randevunuz bulunmamaktadır.
+              {appointments.length === 0
+                ? "Henüz randevunuz bulunmamaktadır."
+                : "Aktif mesajlaşma kanalı yok."}
               <br />
-              Mesajlaşmak için önce bir avukat ile randevu almanız gerekmektedir.
+              {appointments.length === 0
+                ? "Mesajlaşmak için önce bir avukat ile randevu almanız gerekmektedir."
+                : "Onay/ödeme tamamlanan randevularınızda mesajlaşma açılır."}
             </p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid gap-3">
-          {appointments.map((apt) => {
+          {visibleAppts.map((apt) => {
             const name = apt.lawyers?.name || "Avukat";
             const enabled = canMessage(apt);
             const sc = statusConfig(apt.status);
