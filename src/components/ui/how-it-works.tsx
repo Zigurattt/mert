@@ -1241,10 +1241,10 @@ const DetailedWorkflowSections: React.FC = () => {
   ];
 
   const caseListingSteps: PhaseStepData[] = [
-    { title: "Dava İlanı Oluşturma", description: "Dava türünü seçin, detayları yazın ve bütçe aralığınızı belirleyin. İlan gizlilik garantisi altında yayınlanır.", actor: "client", icon: FileText, deadline: "İlan süresi: 30 gün" },
-    { title: "Avukat Başvuruları", description: "Uzman avukatlar davanıza başvuru yapar. Her başvuruda yaklaşım stratejisi ve teklif detayları görüntülenir.", actor: "system", icon: Users },
-    { title: "Başvuru Değerlendirme", description: "Gelen başvuruları karşılaştırın. Avukat profillerini, deneyimlerini ve tekliflerini yan yana inceleyin.", actor: "client", icon: Eye },
-    { title: "Avukat Seçimi", description: "En uygun avukatı seçin. Seçim sonrası kapora ödeme süreci otomatik olarak başlar.", actor: "client", icon: UserCheck, warning: "Süresinde seçim yapılmazsa ilan kapanır" },
+    { title: "Dava İlanı Oluşturma", description: "Dava türünü seçin, detayları yazın ve bütçe aralığınızı belirleyin. İlan, gizli paylaşım kuralları çerçevesinde yayınlanır.", actor: "client", icon: FileText, deadline: "İlan süresi: 30 gün" },
+    { title: "Avukat Başvuruları", description: "Baro sicilli avukatlar davanıza başvuru yapar. Her başvuruda yaklaşım stratejisi ve teklif detayları görüntülenir.", actor: "system", icon: Users },
+    { title: "Başvuru Değerlendirme", description: "Gelen başvuruları karşılaştırın. Avukat profillerini ve tekliflerini yan yana inceleyin.", actor: "client", icon: Eye },
+    { title: "Avukat Seçimi", description: "Tercih ettiğiniz avukatı seçin. Seçim sonrası kapora ödeme süreci otomatik olarak başlar.", actor: "client", icon: UserCheck, warning: "Süresinde seçim yapılmazsa ilan kapanır" },
   ];
 
   const caseAcceptanceSteps: PhaseStepData[] = [
