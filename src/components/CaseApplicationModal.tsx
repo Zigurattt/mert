@@ -84,11 +84,15 @@ const CaseApplicationModal = ({
   const [priceType, setPriceType] = useState<'same' | 'lower' | 'higher'>('same');
   const [proposedPrice, setProposedPrice] = useState<string>(caseListing.budget.toString());
 
-  // Stratejik Görüşme (AAÜT 2026 sabit)
+  // Stratejik Görüşme — Avukatın kendi danışmanlık ücreti (AAÜT alt sınırı zorunlu)
   const [requestConsultationFee, setRequestConsultationFee] = useState<boolean>(true);
   const [sessionMode, setSessionMode] = useState<'with_credit_option' | 'consultation_only'>('with_credit_option');
-  const [aautRate, setAautRate] = useState<number>(4000); // AAÜT 2026 sözlü danışma sabit
+  const [aautMinRate, setAautMinRate] = useState<number>(4000); // AAÜT 2026 sözlü danışma yasal alt sınır
+  const [lawyerOwnRate, setLawyerOwnRate] = useState<number>(0); // Avukatın kendi belirlediği danışmanlık ücreti
   const [aautRateLoading, setAautRateLoading] = useState(true);
+
+  // Efektif strateji görüşmesi bedeli = max(avukatın kendi ücreti, AAÜT alt sınırı)
+  const consultationRate = Math.max(lawyerOwnRate || 0, aautMinRate);
 
   // Confirmation states
   const [understandClientChoice, setUnderstandClientChoice] = useState(false);
@@ -163,20 +167,28 @@ const CaseApplicationModal = ({
 
   const aautMinimum = getAAUTMinimum();
 
-  // AAÜT 2026 Stratejik Görüşme tarifesini DB'den çek
+  // AAÜT 2026 alt sınırı + Avukatın kendi danışmanlık ücretini paralel çek
   useEffect(() => {
     if (!isOpen) return;
     (async () => {
       setAautRateLoading(true);
-      const { data } = await supabase
-        .from('aaut_consultation_rates')
-        .select('amount')
-        .eq('rate_type', 'oral_consultation')
-        .maybeSingle();
-      if (data?.amount) setAautRate(Number(data.amount));
+      const [{ data: aaut }, { data: lawyer }] = await Promise.all([
+        supabase
+          .from('aaut_consultation_rates')
+          .select('amount')
+          .eq('rate_type', 'oral_consultation')
+          .maybeSingle(),
+        supabase
+          .from('lawyers')
+          .select('price')
+          .eq('id', lawyerId)
+          .maybeSingle(),
+      ]);
+      if (aaut?.amount) setAautMinRate(Number(aaut.amount));
+      if (lawyer?.price) setLawyerOwnRate(Number(lawyer.price));
       setAautRateLoading(false);
     })();
-  }, [isOpen]);
+  }, [isOpen, lawyerId]);
 
   const handlePriceTypeChange = (value: 'same' | 'lower' | 'higher') => {
     setPriceType(value);
@@ -203,15 +215,16 @@ const CaseApplicationModal = ({
 
     setLoading(true);
     try {
-      // AAÜT 2026 sabit tutar — avukatın belirleyeceği bir miktar yok
-      const consultationAmount = requestConsultationFee ? aautRate : 0;
+      // Strateji görüşmesi bedeli = max(avukatın profil danışmanlık ücreti, AAÜT alt sınırı)
+      const consultationAmount = requestConsultationFee ? consultationRate : 0;
+      const rateBasis = lawyerOwnRate > aautMinRate ? 'avukat tarifesi' : 'AAÜT 2026 alt sınırı';
 
       const modeLabel = sessionMode === 'with_credit_option'
         ? 'dava açılması halinde toplam vekâlet ücretinden mahsup edilir'
         : 'tek seferlik danışmanlık — mahsup uygulanmaz';
 
       const consultationLine = requestConsultationFee
-        ? ` Stratejik Görüşme Bedeli: ${consultationAmount.toLocaleString('tr-TR')} TL (2026 AAÜT Madde 2 - sabit; ${modeLabel}).`
+        ? ` Stratejik Görüşme Bedeli: ${consultationAmount.toLocaleString('tr-TR')} TL (${rateBasis}; ${modeLabel}).`
         : "";
 
       const applicationData: any = {
@@ -595,10 +608,15 @@ const CaseApplicationModal = ({
                     <span className="font-semibold flex items-center gap-2">
                       <UserCheck className="h-4 w-4 text-primary" />
                       Stratejik Görüşme Talep Ediyorum
-                      <Badge variant="outline" className="border-primary text-primary text-xs">AAÜT 2026 Sabit</Badge>
+                      <Badge variant="outline" className="border-primary text-primary text-xs">
+                        {lawyerOwnRate > aautMinRate ? 'Avukat Tarifesi' : 'AAÜT 2026 Alt Sınırı'}
+                      </Badge>
                     </span>
                     <span className="text-sm text-muted-foreground block mt-1">
-                      <strong>Dava Ön Değerlendirme ve Strateji Danışmanlığı</strong> — 2026 AAÜT Madde 2 uyarınca <strong>{aautRate.toLocaleString('tr-TR')} TL</strong> sözlü danışma asgari ücreti uygulanır. Tutar sabittir; serbest belirleme yapılamaz.
+                      <strong>Dava Ön Değerlendirme ve Strateji Danışmanlığı</strong> — Bedel: <strong>{consultationRate.toLocaleString('tr-TR')} TL</strong>.
+                      {lawyerOwnRate > aautMinRate
+                        ? ` Profilinizdeki danışmanlık ücreti uygulanır (AAÜT alt sınırı: ${aautMinRate.toLocaleString('tr-TR')} TL).`
+                        : ` 2026 AAÜT Madde 2 uyarınca sözlü danışma asgari ücreti uygulanır.`}
                     </span>
                   </Label>
                 </div>
@@ -609,11 +627,13 @@ const CaseApplicationModal = ({
                       <div className="flex items-center justify-between mb-2">
                         <Label className="text-sm font-semibold">Stratejik Görüşme Bedeli</Label>
                         <span className="text-lg font-bold text-primary">
-                          {aautRateLoading ? '...' : `${aautRate.toLocaleString('tr-TR')} TL`}
+                          {aautRateLoading ? '...' : `${consultationRate.toLocaleString('tr-TR')} TL`}
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        2026 AAÜT — Sözlü Danışma 1 saat asgari ücret. Yasal dayanak: Avukatlık Kanunu m. 164 ve 2026 AAÜT Madde 2.
+                        {lawyerOwnRate > aautMinRate
+                          ? `Avukatın profil danışmanlık ücreti: ${lawyerOwnRate.toLocaleString('tr-TR')} TL · AAÜT alt sınırı: ${aautMinRate.toLocaleString('tr-TR')} TL.`
+                          : `2026 AAÜT — Sözlü Danışma 1 saat asgari ücret (alt sınır).`} Yasal dayanak: Avukatlık Kanunu m. 164 ve 2026 AAÜT Madde 2.
                       </p>
                     </div>
 
@@ -625,7 +645,7 @@ const CaseApplicationModal = ({
                           <Label htmlFor="mode-credit" className="flex-1 cursor-pointer text-sm leading-relaxed">
                             <span className="font-medium">🔄 Mahsup Opsiyonlu (Önerilen)</span>
                             <span className="block text-xs text-muted-foreground mt-1">
-                              Dava açılırsa bu {aautRate.toLocaleString('tr-TR')} TL ilk taksitten düşülür. Müvekkil "param yanmadı" hisseder.
+                              Dava açılırsa bu {consultationRate.toLocaleString('tr-TR')} TL ilk taksitten düşülür. Müvekkil "param yanmadı" hisseder.
                             </span>
                           </Label>
                         </div>
@@ -679,8 +699,10 @@ const CaseApplicationModal = ({
                   {requestConsultationFee && (
                     <>
                       <div className="flex justify-between border-t pt-2 mt-2">
-                        <span className="text-muted-foreground">Stratejik Görüşme (AAÜT 2026):</span>
-                        <span className="font-medium text-primary">{aautRate.toLocaleString('tr-TR')} TL</span>
+                        <span className="text-muted-foreground">
+                          Stratejik Görüşme ({lawyerOwnRate > aautMinRate ? 'Avukat Tarifesi' : 'AAÜT Alt Sınırı'}):
+                        </span>
+                        <span className="font-medium text-primary">{consultationRate.toLocaleString('tr-TR')} TL</span>
                       </div>
                       <p className="text-xs text-muted-foreground italic">
                         {sessionMode === 'with_credit_option'
