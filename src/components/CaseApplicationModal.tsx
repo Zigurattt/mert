@@ -89,7 +89,7 @@ const CaseApplicationModal = ({
   const [sessionMode, setSessionMode] = useState<'with_credit_option' | 'consultation_only'>('with_credit_option');
   const [aautMinRate, setAautMinRate] = useState<number>(4000); // AAÜT 2026 sözlü danışma yasal alt sınır
   const [lawyerOwnRate, setLawyerOwnRate] = useState<number>(0); // Avukatın kendi belirlediği danışmanlık ücreti
-  const [consultationRateLoading, setAautRateLoading] = useState(true);
+  const [aautRateLoading, setAautRateLoading] = useState(true);
 
   // Efektif strateji görüşmesi bedeli = max(avukatın kendi ücreti, AAÜT alt sınırı)
   const consultationRate = Math.max(lawyerOwnRate || 0, aautMinRate);
@@ -621,7 +621,7 @@ const CaseApplicationModal = ({
                       <div className="flex items-center justify-between mb-2">
                         <Label className="text-sm font-semibold">Stratejik Görüşme Bedeli</Label>
                         <span className="text-lg font-bold text-primary">
-                          {consultationRateLoading ? '...' : `${consultationRate.toLocaleString('tr-TR')} TL`}
+                          {aautRateLoading ? '...' : `${consultationRate.toLocaleString('tr-TR')} TL`}
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground">
