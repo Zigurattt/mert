@@ -72,10 +72,8 @@ const LawyerCard = ({
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-lg font-semibold text-foreground">{name}</h3>
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                <Building className="w-4 h-4" />
-                <span>{experience}</span>
-              </div>
+              {/* TBB Reklam Yasağı (Madde 7/c) — kıdem/deneyim yılı
+                  halka açık alanda gösterilmez. */}
               {showLocation && (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                   <MapPin className="w-4 h-4" />
