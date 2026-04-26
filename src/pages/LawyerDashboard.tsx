@@ -69,8 +69,7 @@ import { useMFAStatus } from "@/hooks/useMFAStatus";
 import LawyerFinancialProfile from "@/components/LawyerFinancialProfile";
 import LawyerSubscriptionPanel from "@/components/LawyerSubscriptionPanel";
 import LawyerPayoutPanel from "@/components/LawyerPayoutPanel";
-import LawyerUrgentRequestsPanel from "@/components/LawyerUrgentRequestsPanel";
-import LawyerEmergencyToggle from "@/components/LawyerEmergencyToggle";
+// Faz 3: LawyerUrgentRequestsPanel & LawyerEmergencyToggle import'ları TBB uyumu için kaldırıldı
 import LawyerPaymentPlanProposalsPanel from "@/components/payment/LawyerPaymentPlanProposalsPanel";
 
 // Lazy load embedded page components
@@ -417,9 +416,7 @@ const LawyerDashboardInner = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                <div className="hidden md:block">
-                  <LawyerEmergencyToggle />
-                </div>
+                {/* Faz 3: Acil nöbet toggle TBB doğrudan yönlendirme yasağı uyumu için kaldırıldı */}
                 <button
                   onClick={handleDemoToggle}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all flex-shrink-0 h-7 ${
@@ -455,15 +452,14 @@ const LawyerDashboardInner = () => {
             </div>
           )}
 
-          {/* ===== RANDEVULAR HUB ===== */}
-          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-urgent" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (() => {
+          {/* ===== RANDEVULAR HUB ===== (Faz 3: 'Acil Talepler' sekmesi kaldırıldı) */}
+          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (() => {
             const demoMeetData = isTestMode ? generateDemoMeetingsForPanel("lawyer") : null;
             return (
             <div className="mt-3 md:mt-6">
               <SectionTabs
                 items={[
                   { value: "appointments-hub", label: "Görüşmelerim", icon: <Video className="w-4 h-4" /> },
-                  { value: "appointments-hub-urgent", label: "Acil Talepler", icon: <Zap className="w-4 h-4" /> },
                   { value: "appointments-hub-calendar", label: "Takvim", icon: <Calendar className="w-4 h-4" /> },
                   { value: "appointments-hub-gcal", label: "Google Takvim", icon: <CalendarCheck className="w-4 h-4" /> },
                   { value: "appointments-hub-availability", label: "Müsaitlik", icon: <Clock className="w-4 h-4" /> },
@@ -480,9 +476,6 @@ const LawyerDashboardInner = () => {
                     demoMeetings={demoMeetData?.meetings}
                     demoAppointments={demoMeetData?.appointments}
                   />
-                </SectionTabPanel>
-                <SectionTabPanel value="appointments-hub-urgent">
-                  <LawyerUrgentRequestsPanel />
                 </SectionTabPanel>
                 <SectionTabPanel value="appointments-hub-calendar">
                   <LawyerCalendar isDemo={isTestMode} />
