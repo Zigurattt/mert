@@ -71,7 +71,7 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
         <CardContent className="p-6 flex flex-col items-center gap-3 text-center">
           <Scale className="w-10 h-10 text-muted-foreground/40" />
           <p className="text-sm text-muted-foreground">Henüz aktif davanız yok.</p>
-          <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Başvuru Yap</Button>
+          <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Danışmanlık Talebi</Button>
         </CardContent>
       </Card>
     </motion.div>
