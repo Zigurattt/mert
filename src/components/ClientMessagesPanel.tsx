@@ -15,6 +15,8 @@ import {
   Briefcase,
   Scale,
   Clock,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
@@ -58,6 +60,31 @@ const getInitials = (name: string) =>
     .map((p) => p.charAt(0).toUpperCase())
     .join("");
 
+// Demo mod için 3 zengin mock konuşma
+const DEMO_CONVERSATIONS: Appointment[] = [
+  {
+    id: "demo-1", appointment_date: new Date().toISOString(), start_time: "14:00:00", end_time: "15:00:00",
+    status: "confirmed", payment_status: "paid", consultation_type: "online",
+    lawyer_id: "demo-l-1", client_id: "test-client-1", meet_link: null,
+    specialization: "Aile Hukuku", case_subject: "Anlaşmalı Boşanma",
+    lawyers: { id: "demo-l-1", name: "Selin Yılmaz", specialization: "Aile Hukuku", profile_image: null },
+  },
+  {
+    id: "demo-2", appointment_date: new Date(Date.now() - 86400000).toISOString(), start_time: "10:30:00", end_time: "11:30:00",
+    status: "confirmed", payment_status: "paid", consultation_type: "office",
+    lawyer_id: "demo-l-2", client_id: "test-client-1", meet_link: null,
+    specialization: "İş Hukuku", case_subject: "Kıdem Tazminatı",
+    lawyers: { id: "demo-l-2", name: "Burak Demir", specialization: "İş Hukuku", profile_image: null },
+  },
+  {
+    id: "demo-3", appointment_date: new Date(Date.now() - 3 * 86400000).toISOString(), start_time: "16:00:00", end_time: "17:00:00",
+    status: "completed", payment_status: "completed", consultation_type: "online",
+    lawyer_id: "demo-l-3", client_id: "test-client-1", meet_link: null,
+    specialization: "Ticaret Hukuku", case_subject: "Sözleşme İncelemesi",
+    lawyers: { id: "demo-l-3", name: "Ayşe Kaya", specialization: "Ticaret Hukuku", profile_image: null },
+  },
+];
+
 export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPanelProps) => {
   const { user } = useAuth();
   const { isTestMode } = useTestMode();
@@ -65,10 +92,11 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
   const [selected, setSelected] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(true);
   const [showVideoCall, setShowVideoCall] = useState(false);
+  const [showLocked, setShowLocked] = useState(false);
 
   useEffect(() => {
     if (isTestMode) {
-      setAppointments(MOCK_CLIENT_APPOINTMENTS as unknown as Appointment[]);
+      setAppointments(DEMO_CONVERSATIONS);
       setLoading(false);
       return;
     }
