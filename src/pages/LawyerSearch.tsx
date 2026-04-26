@@ -62,6 +62,7 @@ interface SelectedServiceInfo {
 interface Lawyer {
   id: string;
   name: string;
+  slug?: string | null;
   specialization: string;
   experience: number;
   location: string;
@@ -522,7 +523,7 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
       const {
         data,
         error
-      } = await supabase.from('lawyers').select('id, name, specialization, experience, location, bar_association, university, completed_cases, price, consultation_type, profile_image, bio, status, work_mode, address_city, address_district, address_street, address_road, building_no, apartment_no, address_full, office_lat, office_lng').eq('status', 'available').eq('approval_status', 'approved').eq('is_active', true);
+      } = await supabase.from('lawyers').select('id, name, slug, specialization, experience, location, bar_association, university, completed_cases, price, consultation_type, profile_image, bio, status, work_mode, address_city, address_district, address_street, address_road, building_no, apartment_no, address_full, office_lat, office_lng').eq('status', 'available').eq('approval_status', 'approved').eq('is_active', true);
       if (error) throw error;
       setLawyers((data || []).map(lawyer => ({
         ...lawyer,
@@ -1274,6 +1275,17 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
                               <Briefcase className="h-4 w-4 mr-2" />
                               Hizmet Detaylarını Gör
                             </Button>
+                            {lawyer.slug && (
+                              <a
+                                href={`/rehber/${lawyer.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="block w-full text-center text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors py-1"
+                              >
+                                Rehber profil sayfasını aç →
+                              </a>
+                            )}
                           </div>
                         </CardContent>
                       </Card>;
