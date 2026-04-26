@@ -51,11 +51,28 @@ const LawyerCard = ({
   addressFull,
 }: LawyerCardProps) => {
   const [isMapOpen, setIsMapOpen] = useState(false);
-  
+  const { toast } = useToast();
+
   // Only show location if not online-only and has coordinates
   const showLocation = workMode !== 'online';
   const hasMapLocation = officeLat && officeLng;
-  
+
+  const handleDownloadVCard = async () => {
+    try {
+      await downloadLawyerVCard({
+        name,
+        title: "Avukat",
+        organization: barAssociation,
+        addressFull: addressFull ?? location,
+        photoUrl: profileImage,
+        note: specializations.join(", "),
+      });
+      toast({ title: "Kişi kartı indirildi", description: `${name}.vcf` });
+    } catch {
+      toast({ title: "vCard indirilemedi", variant: "destructive" });
+    }
+  };
+
   return (
     <>
       <Card className="group p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 border-border/50 hover:border-primary/20">
