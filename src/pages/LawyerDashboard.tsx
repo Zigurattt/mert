@@ -453,15 +453,14 @@ const LawyerDashboardInner = () => {
             </div>
           )}
 
-          {/* ===== RANDEVULAR HUB ===== */}
-          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-urgent" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (() => {
+          {/* ===== RANDEVULAR HUB ===== (Faz 3: 'Acil Talepler' sekmesi kaldırıldı) */}
+          {(activeTab === "appointments-hub" || activeTab === "appointments-hub-calendar" || activeTab === "appointments-hub-gcal" || activeTab === "appointments-hub-availability") && (() => {
             const demoMeetData = isTestMode ? generateDemoMeetingsForPanel("lawyer") : null;
             return (
             <div className="mt-3 md:mt-6">
               <SectionTabs
                 items={[
                   { value: "appointments-hub", label: "Görüşmelerim", icon: <Video className="w-4 h-4" /> },
-                  { value: "appointments-hub-urgent", label: "Acil Talepler", icon: <Zap className="w-4 h-4" /> },
                   { value: "appointments-hub-calendar", label: "Takvim", icon: <Calendar className="w-4 h-4" /> },
                   { value: "appointments-hub-gcal", label: "Google Takvim", icon: <CalendarCheck className="w-4 h-4" /> },
                   { value: "appointments-hub-availability", label: "Müsaitlik", icon: <Clock className="w-4 h-4" /> },
@@ -478,9 +477,6 @@ const LawyerDashboardInner = () => {
                     demoMeetings={demoMeetData?.meetings}
                     demoAppointments={demoMeetData?.appointments}
                   />
-                </SectionTabPanel>
-                <SectionTabPanel value="appointments-hub-urgent">
-                  <LawyerUrgentRequestsPanel />
                 </SectionTabPanel>
                 <SectionTabPanel value="appointments-hub-calendar">
                   <LawyerCalendar isDemo={isTestMode} />
