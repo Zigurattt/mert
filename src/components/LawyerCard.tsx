@@ -51,6 +51,12 @@ const LawyerCard = ({
   addressFull,
 }: LawyerCardProps) => {
   const [isMapOpen, setIsMapOpen] = useState(false);
+  const [vcardSummary, setVcardSummary] = useState<{
+    fileName: string;
+    included: string[];
+    missing: string[];
+    error?: boolean;
+  } | null>(null);
   const { toast } = useToast();
 
   // Only show location if not online-only and has coordinates
@@ -68,6 +74,11 @@ const LawyerCard = ({
         note: specializations.join(", "),
       });
       const hint = getRehberHint(detectMobilePlatform());
+      setVcardSummary({
+        fileName: result.fileName,
+        included: result.includedFields,
+        missing: result.missingFields,
+      });
       toast({
         title: `✅ ${result.fileName} indirildi`,
         description:
@@ -78,6 +89,7 @@ const LawyerCard = ({
           hint,
       });
     } catch {
+      setVcardSummary({ fileName: "", included: [], missing: [], error: true });
       toast({
         title: "❌ vCard indirilemedi",
         description: "Lütfen tekrar deneyin veya farklı bir tarayıcı kullanın.",
