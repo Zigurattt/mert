@@ -103,10 +103,12 @@ export const VerifiedBadge = ({
 };
 
 // Doğrulanmış avukat rozetleri listesi
+// NOT: TBB Reklam Yasağı (Madde 7/e) uyumu — "premium / öne çıkan" gibi
+// hiyerarşi yaratabilecek rozetler bilinçli olarak listeden çıkarılmıştır.
+// Yalnızca objektif statü doğrulamaları (kimlik, baro sicili) gösterilir.
 interface VerificationBadgesProps {
   isIdentityVerified?: boolean;
   isBarVerified?: boolean;
-  isPremium?: boolean;
   size?: 'sm' | 'md' | 'lg';
   showLabels?: boolean;
   className?: string;
@@ -115,15 +117,13 @@ interface VerificationBadgesProps {
 export const VerificationBadges = ({
   isIdentityVerified = false,
   isBarVerified = false,
-  isPremium = false,
   size = 'sm',
   showLabels = false,
   className
 }: VerificationBadgesProps) => {
   const badges = [
     { show: isBarVerified, type: 'bar' as const },
-    { show: isIdentityVerified, type: 'identity' as const },
-    { show: isPremium, type: 'premium' as const }
+    { show: isIdentityVerified, type: 'identity' as const }
   ].filter(b => b.show);
 
   if (badges.length === 0) return null;
