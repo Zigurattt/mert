@@ -610,8 +610,8 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-semibold text-xs md:text-base flex items-center gap-1.5 md:gap-2">
                         <Calculator className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary" />
-                        <span className="hidden sm:inline">Tahmini Hizmet Bedelleri</span>
-                        <span className="sm:hidden">Hizmet Bedelleri</span>
+                        <span className="hidden sm:inline">2026 TBB AAÜT Yasal Asgari Tarifesi</span>
+                        <span className="sm:hidden">AAÜT 2026 Tarifesi</span>
                       </h3>
                       
                       {lawyerSpecializations.length > 0 && (
