@@ -1216,8 +1216,8 @@ const clientFeatures = [
   },
   {
     icon: Gavel,
-    title: "Dava İlanı Oluşturma",
-    desc: "Davanızı yayınlayın, baro sicilli avukatlardan rekabetçi teklifler alın.",
+    title: "Danışmanlık Talebi Oluşturma",
+    desc: "Hukuki sorununuzu paylaşın, baro sicilli avukatlardan ön değerlendirme alın.",
     preview: ClientCaseListingPreview,
   },
   {
@@ -1507,7 +1507,7 @@ const PlatformShowcase = () => {
                       <h3 className="text-base font-semibold text-foreground">Davalarım</h3>
                     </div>
                     <Button size="sm" variant="outline" className="text-xs h-7 gap-1 border-primary/30 text-primary">
-                      <Gavel className="w-3 h-3" /> Dava İlanı Aç
+                      <Gavel className="w-3 h-3" /> Danışmanlık Talebi
                     </Button>
                   </div>
 
@@ -1639,7 +1639,7 @@ const PlatformShowcase = () => {
               <div className="space-y-2">
                 {activeTab === "lawyer" ? (
                   <>
-                    <MockNotification icon={Gavel} text="Yeni dava ilanı eşleşmesi" time="2 dk önce" color="bg-amber-600" />
+                    <MockNotification icon={Gavel} text="Yeni danışmanlık talebi eşleşmesi" time="2 dk önce" color="bg-amber-600" />
                     <MockNotification icon={CreditCard} text="Müvekkil depozitosu onaylandı" time="8 dk önce" color="bg-emerald-600" />
                     <MockNotification icon={FileText} text="UYAP belgesi doğrulandı" time="22 dk önce" color="bg-blue-600" />
                     <MockNotification icon={Video} text="Online görüşme talebi geldi" time="1 saat önce" color="bg-primary" />
