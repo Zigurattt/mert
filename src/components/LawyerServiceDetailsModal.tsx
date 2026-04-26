@@ -268,25 +268,28 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
     return CONSULTATION_FEES.BURODA_SOZLU_ILK_SAAT;
   };
 
-  // Calculate price range with AAÜT minimum
+  // TBB Reklam Yasağı (Madde 7) uyumu — Faz 1:
+  // Müvekkile gösterilen "fiyat" yalnızca TBB AAÜT 2026 asgari değeridir.
+  // Avukatın özel referans fiyatı (service.price) müvekkile yansıtılmaz;
+  // gerçek ücret avukat-müvekkil arasında özel görüşmede belirlenir.
   const calculateServicePriceRange = (service: LawyerService): { minPrice: number; maxPrice: number } => {
     const aautMin = getAAUTMinimum(service.service_name);
-    const basePrice = Math.max(service.price, aautMin);
-    
+    const basePrice = aautMin;
+
     let maxModifier = 0;
     Object.values(FACTOR_RANGES).forEach(range => {
       maxModifier += range.max;
     });
-    
+
     const maxPrice = Math.round(basePrice * (1 + maxModifier / 100));
-    
+
     return { minPrice: basePrice, maxPrice };
   };
 
-  // Calculate estimated price
+  // Calculate estimated price (AAÜT temelli — sadece referans)
   const calculateEstimatedPrice = (service: LawyerService): number => {
     const aautMin = getAAUTMinimum(service.service_name);
-    const basePrice = Math.max(service.price, aautMin);
+    const basePrice = aautMin;
     
     let totalModifier = 0;
     Object.entries(selectedModifierPercentages).forEach(([_, val]) => {
@@ -622,27 +625,27 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                               </div>
 
                               <div className="flex items-center justify-between p-1.5 md:p-3 bg-muted/50 rounded-md md:rounded-lg">
-                                <span className="text-[10px] md:text-sm text-muted-foreground">Fiyat Aralığı:</span>
+                                <span className="text-[10px] md:text-sm text-muted-foreground">TBB AAÜT 2026 Asgari Ücreti:</span>
                                 <span className="font-semibold text-primary text-[10px] md:text-sm">
-                                  {minPrice.toLocaleString('tr-TR')} - {maxPrice.toLocaleString('tr-TR')} TL
+                                  {minPrice.toLocaleString('tr-TR')} TL
                                 </span>
                               </div>
 
                               {hasSelectedModifiers && (
                                 <div className="flex items-center justify-between p-1.5 md:p-3 bg-primary/10 border border-primary/30 rounded-md md:rounded-lg">
                                   <div className="flex items-center gap-1">
-                                    <span className="text-[10px] md:text-sm font-medium">Tahmini Bedel</span>
+                                    <span className="text-[10px] md:text-sm font-medium">AAÜT Faktör Sonrası Asgari</span>
                                     <Tooltip>
                                       <TooltipTrigger>
                                         <Info className="h-2.5 w-2.5 md:h-3 md:w-3 text-muted-foreground" />
                                       </TooltipTrigger>
                                       <TooltipContent className="max-w-xs">
-                                        <p>Seçtiğiniz faktörlere göre hesaplanan tahmini bedel (+%{totalModifierPercent})</p>
+                                        <p>2026 AAÜT'ye göre seçtiğiniz faktörler uygulandığında asgari ücret (+%{totalModifierPercent}). Gerçek ücret avukat ile özel görüşmede kararlaştırılır.</p>
                                       </TooltipContent>
                                     </Tooltip>
                                   </div>
                                   <span className="font-bold text-primary text-xs md:text-lg">
-                                    {estimatedPrice.toLocaleString('tr-TR')} TL
+                                    {estimatedPrice.toLocaleString('tr-TR')} TL+
                                   </span>
                                 </div>
                               )}
@@ -652,12 +655,14 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </RadioGroup>
                     )}
 
-                    {/* Info Text */}
+                    {/* TBB AAÜT Uyumluluk Uyarısı */}
                     <div className="p-2 md:p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
                       <p className="text-[10px] md:text-sm flex items-start gap-1.5 md:gap-2">
                         <Info className="h-3 w-3 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-amber-600" />
                         <span className="leading-tight">
-                          Nihai hizmet bedeli, avukat ile görüşme sonrasında netleşir.
+                          Gösterilen tutar <strong>2026 AAÜT (Türkiye Barolar Birliği Asgari Ücret Tarifesi)</strong> referansıdır.
+                          Nihai vekâlet ücreti, avukat ile yapacağınız özel ön görüşmede serbestçe belirlenir.
+                          Platform, ücret üzerinden komisyon almaz; yalnızca yazılım altyapısı sağlar.
                         </span>
                       </p>
                     </div>
@@ -690,7 +695,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                         <p className="text-[10px] md:text-sm font-medium">Seçilen Hizmet:</p>
                         <p className="text-xs md:text-lg font-semibold text-primary line-clamp-1">{selectedServiceData.service_name}</p>
                         <p className="text-[10px] md:text-sm text-muted-foreground">
-                          Tahmini: {calculateEstimatedPrice(selectedServiceData).toLocaleString('tr-TR')} TL
+                          AAÜT 2026 asgari: {calculateEstimatedPrice(selectedServiceData).toLocaleString('tr-TR')} TL+ · Gerçek ücret ön görüşmede belirlenir
                         </p>
                       </div>
                     )}

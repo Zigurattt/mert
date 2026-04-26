@@ -1,24 +1,27 @@
 /**
  * Hibrit Ücret Motoru — TBB Reklam Yasağı Uyumlu (9 Ağustos 2024)
  *
- * MODEL:
- *   Barem 1 — Mikro Hizmetler (sabit platform payı):
- *     • Sözlü Danışmanlık (1 saat) ......... 499 TL
- *     • Ekspres Danışmanlık (30 dk garantili) 999 TL
- *     • Dilekçe / İhtarname / Protesto ..... 599 TL
- *     • Kira Sözleşmesi Hazırlama .......... 750 TL
+ * ⚠️ FAZ 2 PIVOT (SaaS Modeli):
+ *   Platform artık avukat-müvekkil işlemleri üzerinden KOMİSYON ALMAZ.
+ *   Avukatlardan yalnızca aylık sabit "Yazılım Lisans Bedeli" tahsil edilir
+ *   (PricingSection / SubscriptionCheckout).
  *
- *   Barem 2 — Dava Dosyaları (yüzdelik):
- *     • %5 Müvekkil "Sistem İşletim ve Arşivleme Hizmet Bedeli" (eklenir)
- *     • %5 Avukat "Yazılım Lisans ve Altyapı Kullanım Bedeli" (kesilir)
- *     • Minimum 500 TL platform payı (toplam)
+ *   Hukuki statü: "Yazılım/Yer Sağlayıcı" — "Aracı Hizmet Sağlayıcı" DEĞİL.
  *
- *   Tüm ödeme yöntemlerinde %2.5 banka/POS bedeli müvekkil tarafına eklenir.
+ *   Bu pivot sonrası:
+ *     • STANDARD_CLIENT_RATE = 0      (eski %5 komisyon kaldırıldı)
+ *     • STANDARD_LAWYER_RATE = 0      (eski %5 komisyon kaldırıldı)
+ *     • MIN_STANDARD_PLATFORM_FEE = 0
+ *     • FIXED_PLATFORM_FEES = tümü 0  (mikro hizmetlerde de komisyon yok)
+ *     • BANK_FEE_RATE = %2.5 (gerçek POS maliyeti — komisyon değil)
+ *
+ *   API yüzeyi (calculate*, FEE_LABELS) geriye uyumluluk için korunur;
+ *   tüm dönen platform_fee değerleri 0'dır. UI artık "Yazılım Lisans Bedeli"
+ *   etiketini kullanmalıdır.
  *
  * TBB UYUM:
- *   "Komisyon", "aracılık", "kâr payı" terimleri yasaktır.
- *   Yerine "Sistem İşletim Bedeli", "Yazılım Lisans Bedeli", "Dijital
- *   Arşivleme Hizmeti" kullanılır.
+ *   "Komisyon", "aracılık", "kâr payı" terimleri kullanılamaz.
+ *   Avukatın gelir paylaşımı yapılmaz; SaaS aboneliği uygulanır.
  */
 
 // ============================================================================
@@ -50,18 +53,25 @@ export type ServiceType =
 
 export type PaymentMethodType = "credit_card" | "eft_havale";
 
+// FAZ 2 PIVOT — SaaS Modeli (TBB Reklam Yasağı uyumu):
+// Platform artık avukat-müvekkil işlemleri üzerinden KOMİSYON ALMAZ.
+// Avukatlardan yalnızca aylık sabit "Yazılım Lisans Bedeli" alınır
+// (PricingSection / SubscriptionCheckout). Hukuki statü: "Yazılım Sağlayıcı".
+//
+// Bu nedenle tüm sabit platform payları sıfırlandı; mikro hizmetlerin
+// avukat hizmet bedeli (lawyerNet) müvekkilden tam tahsil edilir.
 export const FIXED_PLATFORM_FEES: Record<Exclude<ServiceType, "STANDARD">, number> = {
-  CONSULTATION_BASIC:   499,
-  CONSULTATION_EXPRESS: 999,
-  PETITION:             599,
-  CONTRACT_LEASE:       750,
+  CONSULTATION_BASIC:   0,
+  CONSULTATION_EXPRESS: 0,
+  PETITION:             0,
+  CONTRACT_LEASE:       0,
 };
 
-export const MIN_STANDARD_PLATFORM_FEE = 500;
-export const STANDARD_CLIENT_RATE = 0.05;
-export const STANDARD_LAWYER_RATE = 0.05;
-export const BANK_FEE_RATE        = 0.025;
-export const CASE_LISTING_OPENING_RATE = 0.05; // AAÜT × %5
+export const MIN_STANDARD_PLATFORM_FEE = 0;     // FAZ 2: 500 → 0
+export const STANDARD_CLIENT_RATE      = 0;     // FAZ 2: %5 → 0 (komisyon kaldırıldı)
+export const STANDARD_LAWYER_RATE      = 0;     // FAZ 2: %5 → 0 (komisyon kaldırıldı)
+export const BANK_FEE_RATE             = 0.025; // Banka/POS bedeli aynı (gerçek maliyet)
+export const CASE_LISTING_OPENING_RATE = 0.05;  // AAÜT × %5 — sistem giriş bedeli (komisyon değil)
 
 // ============================================================================
 // HESAPLAMA SONUÇ TİPİ
