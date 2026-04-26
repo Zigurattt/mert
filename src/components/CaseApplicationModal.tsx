@@ -582,7 +582,7 @@ const CaseApplicationModal = ({
                 )}
               </div>
 
-              {/* Mahsup Edilebilir Ön Görüşme Bedeli */}
+              {/* Stratejik Görüşme — AAÜT 2026 SABİT */}
               <div className="space-y-3 p-4 rounded-lg border-2 border-primary/30 bg-primary/5">
                 <div className="flex items-start gap-3">
                   <Checkbox
@@ -594,34 +594,52 @@ const CaseApplicationModal = ({
                   <Label htmlFor="requestConsultation" className="flex-1 cursor-pointer leading-relaxed">
                     <span className="font-semibold flex items-center gap-2">
                       <UserCheck className="h-4 w-4 text-primary" />
-                      Ön Görüşme Bedeli Talep Ediyorum
-                      <Badge variant="outline" className="border-primary text-primary text-xs">Önerilen</Badge>
+                      Stratejik Görüşme Talep Ediyorum
+                      <Badge variant="outline" className="border-primary text-primary text-xs">AAÜT 2026 Sabit</Badge>
                     </span>
                     <span className="text-sm text-muted-foreground block mt-1">
-                      Müvekkil ile dosya analizi ve görüşme yapmak için bedel talep edin. <strong>Anlaşma sağlanırsa</strong> bu tutar toplam vekâlet ücretinden mahsup edilir; <strong>anlaşma olmazsa</strong> 48 saat sonra emeğinizin karşılığı olarak hesabınıza geçer.
+                      <strong>Dava Ön Değerlendirme ve Strateji Danışmanlığı</strong> — 2026 AAÜT Madde 2 uyarınca <strong>{aautRate.toLocaleString('tr-TR')} TL</strong> sözlü danışma asgari ücreti uygulanır. Tutar sabittir; serbest belirleme yapılamaz.
                     </span>
                   </Label>
                 </div>
 
                 {requestConsultationFee && (
-                  <div className="space-y-2 pl-7">
-                    <Label htmlFor="consultationFee" className="text-sm">Ön Görüşme Bedeli (TL)</Label>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="consultationFee"
-                        type="number"
-                        value={consultationFee}
-                        onChange={(e) => setConsultationFee(e.target.value)}
-                        className="pl-10"
-                        min={500}
-                        step={100}
-                        placeholder="Örn: 4000"
-                      />
+                  <div className="space-y-3 pl-7">
+                    <div className="p-3 rounded-md border border-primary/30 bg-background">
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="text-sm font-semibold">Stratejik Görüşme Bedeli</Label>
+                        <span className="text-lg font-bold text-primary">
+                          {aautRateLoading ? '...' : `${aautRate.toLocaleString('tr-TR')} TL`}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        2026 AAÜT — Sözlü Danışma 1 saat asgari ücret. Yasal dayanak: Avukatlık Kanunu m. 164 ve 2026 AAÜT Madde 2.
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Müvekkile gösterilecek toplam: <strong>{consultationFee ? (parseInt(consultationFee) + 499).toLocaleString('tr-TR') : 0} TL</strong> (sizin payınız + 499 TL platform bedeli, banka komisyonu hariç).
-                    </p>
+
+                    <div className="space-y-2">
+                      <Label className="text-sm">Görüşme Modu</Label>
+                      <RadioGroup value={sessionMode} onValueChange={(v) => setSessionMode(v as typeof sessionMode)} className="space-y-2">
+                        <div className="flex items-start gap-2 p-2 rounded border bg-background">
+                          <RadioGroupItem value="with_credit_option" id="mode-credit" className="mt-0.5" />
+                          <Label htmlFor="mode-credit" className="flex-1 cursor-pointer text-sm leading-relaxed">
+                            <span className="font-medium">🔄 Mahsup Opsiyonlu (Önerilen)</span>
+                            <span className="block text-xs text-muted-foreground mt-1">
+                              Dava açılırsa bu {aautRate.toLocaleString('tr-TR')} TL ilk taksitten düşülür. Müvekkil "param yanmadı" hisseder.
+                            </span>
+                          </Label>
+                        </div>
+                        <div className="flex items-start gap-2 p-2 rounded border bg-background">
+                          <RadioGroupItem value="consultation_only" id="mode-only" className="mt-0.5" />
+                          <Label htmlFor="mode-only" className="flex-1 cursor-pointer text-sm leading-relaxed">
+                            <span className="font-medium">💬 Yalnızca Danışmanlık</span>
+                            <span className="block text-xs text-muted-foreground mt-1">
+                              Tek seferlik görüş — dava açılsa bile mahsup uygulanmaz. "Sadece soru sormak istiyorum" diyen müvekkiller için.
+                            </span>
+                          </Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
                   </div>
                 )}
               </div>
