@@ -84,9 +84,11 @@ const CaseApplicationModal = ({
   const [priceType, setPriceType] = useState<'same' | 'lower' | 'higher'>('same');
   const [proposedPrice, setProposedPrice] = useState<string>(caseListing.budget.toString());
 
-  // Ön Görüşme (Mahsup Edilebilir)
+  // Stratejik Görüşme (AAÜT 2026 sabit)
   const [requestConsultationFee, setRequestConsultationFee] = useState<boolean>(true);
-  const [consultationFee, setConsultationFee] = useState<string>("");
+  const [sessionMode, setSessionMode] = useState<'with_credit_option' | 'consultation_only'>('with_credit_option');
+  const [aautRate, setAautRate] = useState<number>(4000); // AAÜT 2026 sözlü danışma sabit
+  const [aautRateLoading, setAautRateLoading] = useState(true);
 
   // Confirmation states
   const [understandClientChoice, setUnderstandClientChoice] = useState(false);
