@@ -451,17 +451,19 @@ const CaseApplicationModal = ({
                 </CollapsibleContent>
               </Collapsible>
 
-              {/* Avukatın Hizmet Fiyatına Göre Tahmini Ücret */}
+              {/* AAÜT 2026'ya Göre Tahmini Ücret Aralığı */}
               {lawyerEstimate && matchingService && (
                 <div className="p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
                   <div className="flex items-center gap-2 mb-2">
                     <CheckCircle className="h-5 w-5 text-green-600" />
                     <span className="font-medium text-green-700 dark:text-green-300">
-                      Sizin Hizmet Fiyatınıza Göre Tahmini Ücret
+                      TBB AAÜT 2026 Asgari Ücret Aralığı
                     </span>
                   </div>
                   <p className="text-xs text-green-600 dark:text-green-400 mb-2">
-                    "{matchingService.service_name}" hizmetiniz için belirlediğiniz {matchingService.price.toLocaleString('tr-TR')} TL baz fiyat ve müvekkilin seçtiği faktörler kullanılarak hesaplandı.
+                    "{matchingService.service_name}" için 2026 AAÜT asgari değeri ve müvekkilin seçtiği faktörler
+                    kullanılarak hesaplandı. Bu yalnızca yasal alt sınır referansıdır;
+                    nihai vekâlet ücreti müvekkille yapacağınız özel görüşmede serbestçe belirlenir.
                   </p>
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl font-bold text-green-700 dark:text-green-300">
@@ -469,7 +471,7 @@ const CaseApplicationModal = ({
                     </span>
                     <span className="text-green-600">-</span>
                     <span className="text-2xl font-bold text-green-700 dark:text-green-300">
-                      {lawyerEstimate.max.toLocaleString('tr-TR')} TL
+                      {lawyerEstimate.max.toLocaleString('tr-TR')} TL+
                     </span>
                   </div>
                 </div>
