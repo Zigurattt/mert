@@ -205,6 +205,201 @@ const DEFAULT_BY_SPECIALIZATION: Record<string, SubServiceRoadmap> = {
       "Stratejik görüşmede TPMK itiraz veya hükümsüzlük yolu netleşir",
     ],
   },
+  "Tüketici Hukuku": {
+    court: "Tüketici Hakem Heyeti / Tüketici Mahkemesi",
+    durationMonths: "2-6 ay",
+    nextSteps: [
+      "104.000 TL altındaki uyuşmazlıklar için ÖNCE Tüketici Hakem Heyeti zorunlu",
+      "Fatura, garanti belgesi, sözleşme ve yazışmaları toplayın",
+      "Online başvuru: tuketici.ticaret.gov.tr veya e-Devlet",
+      "Stratejik görüşmede ayıplı mal/hizmet ve cayma hakkı netleşir",
+    ],
+    warnings: ["Ayıplı mal için 2 yıl, gizli ayıp için 5 yıl"],
+  },
+  "Medeni Hukuk": {
+    court: "Asliye Hukuk Mahkemesi",
+    durationMonths: "8-20 ay",
+    nextSteps: [
+      "Uyuşmazlığa konu sözleşme, tapu veya kişisel statü belgelerini hazırlayın",
+      "Tanık ve yazışma delillerini düzenleyin",
+      "Stratejik görüşmede dava türü (tespit, eda, inşai) netleşir",
+      "Arabuluculuk uygulanabilir mi değerlendirilir",
+    ],
+  },
+  "İdare Hukuku": {
+    court: "İdare Mahkemesi",
+    durationMonths: "10-24 ay",
+    nextSteps: [
+      "İdari işlemin tebliğinden itibaren 60 gün içinde dava açılmalı",
+      "İptal davası mı, tam yargı davası mı netleştirilmeli",
+      "İşlemi yapan idarenin kararı ve dayanak mevzuat",
+      "Stratejik görüşmede yürütmeyi durdurma kararı talep edilebilir",
+    ],
+    warnings: ["60 günlük dava süresi hak düşürücüdür"],
+  },
+  "Anayasa Hukuku": {
+    court: "Anayasa Mahkemesi (Bireysel Başvuru)",
+    durationMonths: "12-36 ay",
+    nextSteps: [
+      "Tüm iç hukuk yollarının tüketildiğine dair karar örnekleri",
+      "Hangi anayasal hakkın ihlal edildiği netleştirilmeli",
+      "İhlal kararından itibaren 30 gün içinde başvuru zorunludur",
+      "Stratejik görüşmede AİHM yolu da paralel değerlendirilir",
+    ],
+    warnings: ["30 günlük başvuru süresi kesindir"],
+  },
+  "İnsan Hakları": {
+    court: "Anayasa Mahkemesi / AİHM",
+    durationMonths: "24-60 ay",
+    nextSteps: [
+      "İç hukuk yolları tüketilmeli (Yargıtay/Danıştay sonuna kadar)",
+      "AİHM başvurusu için 4 ay süre (kesinleşen karardan itibaren)",
+      "İhlal edilen sözleşme maddesi (5, 6, 8, 10 vb.) netleştirilmeli",
+      "Stratejik görüşmede pilot karar emsalleri taranır",
+    ],
+  },
+  "Sağlık Hukuku": {
+    court: "Asliye Hukuk / İdare Mahkemesi",
+    durationMonths: "18-36 ay",
+    nextSteps: [
+      "Hasta dosyası, epikriz, tahlil ve görüntüleme kayıtları noter onaylı alın",
+      "Hekim/hastane sorumluluğu ayrımı önemli (kamu/özel)",
+      "Sağlık Bakanlığı'na paralel şikayet başvurusu yapılabilir",
+      "Stratejik görüşmede bilirkişi seçimi (Adli Tıp / üniversite) belirlenir",
+    ],
+    warnings: ["Sağlık hizmeti kaynaklı zararlarda 5 + 10 yıl zamanaşımı"],
+  },
+  "Bankacılık Hukuku": {
+    court: "Asliye Ticaret / Tüketici Mahkemesi",
+    durationMonths: "8-18 ay",
+    nextSteps: [
+      "Kredi sözleşmesi, hesap özetleri, dekontlar",
+      "Haksız kesilen ücret/komisyon dökümü hazırlanır",
+      "Önce bankaya yazılı başvuru + BDDK / TBB Müşteri Hakem Heyeti",
+      "Stratejik görüşmede haksız şart iddiası ele alınır",
+    ],
+  },
+  "Finans Hukuku": {
+    court: "Asliye Ticaret Mahkemesi",
+    durationMonths: "12-30 ay",
+    nextSteps: [
+      "Yatırım sözleşmeleri, SPK belgeleri, prospektüsler",
+      "Halka arz / izahname hatalarına ilişkin SPK kararları",
+      "Aracı kurum yazışmaları ve işlem geçmişi",
+      "Stratejik görüşmede SPK ve borsa yaptırımları değerlendirilir",
+    ],
+  },
+  "Rekabet Hukuku": {
+    court: "Rekabet Kurulu / İdare Mahkemesi",
+    durationMonths: "18-48 ay",
+    nextSteps: [
+      "Rekabet ihlal delilleri (anlaşma, hakim durum kötüye kullanımı)",
+      "Pazar payı analizi ve ekonomik rapor hazırlığı",
+      "Önce Rekabet Kurumu'na şikayet, sonra Danıştay yolu",
+      "Stratejik görüşmede pişmanlık programı (leniency) değerlendirilir",
+    ],
+  },
+  "Marka Hukuku": {
+    court: "Fikri ve Sınai Haklar Hukuk Mahkemesi",
+    durationMonths: "12-24 ay",
+    nextSteps: [
+      "Marka tescil belgesi ve marka kullanım delilleri",
+      "İhlal eden ürün/hizmet örnekleri (noter tespiti)",
+      "TPMK'ya itiraz / hükümsüzlük başvurusu paralel yürütülebilir",
+      "Stratejik görüşmede ihtiyati tedbir + tazminat hesabı yapılır",
+    ],
+  },
+  "Patent Hukuku": {
+    court: "Fikri ve Sınai Haklar Hukuk Mahkemesi",
+    durationMonths: "18-36 ay",
+    nextSteps: [
+      "Patent belgesi, istemler ve teknik açıklama",
+      "İhlal eden ürünün teknik analizi (bilirkişi raporu)",
+      "TPMK ve EPO kayıtları taranır",
+      "Stratejik görüşmede patent geçersizliği savunması ele alınır",
+    ],
+  },
+  "Telif Hukuku": {
+    court: "Fikri ve Sınai Haklar Hukuk / Ceza Mahkemesi",
+    durationMonths: "10-24 ay",
+    nextSteps: [
+      "Eserin sahipliğini gösteren belgeler (sözleşme, tarih damgası)",
+      "İhlal delilleri (kopyalanan içerik, yayın kanalı)",
+      "Meslek birliği (MESAM, MÜYAP vb.) üyeliği varsa belgelenir",
+      "Stratejik görüşmede manevi/maddi telif hakkı ayrımı netleşir",
+    ],
+  },
+  "Çevre Hukuku": {
+    court: "İdare Mahkemesi / Asliye Hukuk",
+    durationMonths: "12-36 ay",
+    nextSteps: [
+      "ÇED raporu, izin belgeleri, denetim tutanakları",
+      "Çevre zararını gösteren bilimsel ölçüm/raporlar",
+      "Çevre ve Şehircilik Bakanlığı'na paralel şikayet",
+      "Stratejik görüşmede yürütmeyi durdurma + tazminat birlikte talep edilir",
+    ],
+  },
+  "Enerji Hukuku": {
+    court: "İdare Mahkemesi / Asliye Ticaret",
+    durationMonths: "12-30 ay",
+    nextSteps: [
+      "EPDK lisansları, yatırım sözleşmeleri, alım garantisi belgeleri",
+      "Şebeke bağlantı ve sayaç kayıtları",
+      "EPDK kararına karşı 60 gün içinde Danıştay'a başvuru",
+      "Stratejik görüşmede tarife ve teşvik mevzuatı taranır",
+    ],
+  },
+  "Spor Hukuku": {
+    court: "Tahkim Kurulu / TFF / Asliye Hukuk",
+    durationMonths: "3-12 ay",
+    nextSteps: [
+      "Sporcu sözleşmesi, lisans, transfer belgeleri",
+      "Önce ilgili federasyon disiplin kuruluna başvuru",
+      "TFF Tahkim Kurulu kararları kesindir (yargı yolu kapalı)",
+      "Stratejik görüşmede CAS (Lozan) yolu uluslararası uyuşmazlıklarda değerlendirilir",
+    ],
+  },
+  "Ulaştırma Hukuku": {
+    court: "Asliye Ticaret / Tüketici Mahkemesi",
+    durationMonths: "8-18 ay",
+    nextSteps: [
+      "Taşıma sözleşmesi, irsaliye, sigorta poliçesi",
+      "Hasar/gecikme tutanakları ve fotoğraflar",
+      "Karayolu/havayolu/denizyolu mevzuatı ayrımı önemli",
+      "Stratejik görüşmede CMR, Montreal veya Lahey kuralları belirlenir",
+    ],
+  },
+  "Denizcilik Hukuku": {
+    court: "Asliye Ticaret Mahkemesi (denizcilik ihtisas)",
+    durationMonths: "12-30 ay",
+    nextSteps: [
+      "Konşimento, charter party, sigorta ve gemi belgeleri",
+      "Liman ve gümrük tutanakları",
+      "Müşterek avarya hesabı için dispeççi raporu",
+      "Stratejik görüşmede uluslararası tahkim klozu değerlendirilir",
+    ],
+  },
+  "Havacılık Hukuku": {
+    court: "Asliye Ticaret / Tüketici Mahkemesi",
+    durationMonths: "6-18 ay",
+    nextSteps: [
+      "Bilet, biniş kartı, gecikme/iptal bildirimi",
+      "Bagaj kayıp/hasar tutanağı (PIR)",
+      "SHGM şikayeti paralel yürütülebilir",
+      "Stratejik görüşmede Montreal Sözleşmesi tazminat tavanı hesaplanır",
+    ],
+  },
+  "Gümrük Hukuku": {
+    court: "Vergi Mahkemesi",
+    durationMonths: "8-20 ay",
+    nextSteps: [
+      "Gümrük beyannamesi, fatura, menşe şahadetnamesi",
+      "Tebliğden itibaren 30 gün içinde itiraz / 60 gün içinde dava",
+      "Gümrük müşaviri raporları",
+      "Stratejik görüşmede tarife pozisyonu ve menşe ihtilafı netleşir",
+    ],
+    warnings: ["İtiraz süresi geçirilirse vergi/ceza kesinleşir"],
+  },
 };
 
 /**
