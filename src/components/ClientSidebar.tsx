@@ -158,6 +158,8 @@ export function ClientSidebar() {
 
             {/* Ödeme Planlarım */}
             <SidebarLink link={{ label: "Ödeme Planlarım", href: "/odeme-planlarim", icon: <Wallet className={iconClass} />, action: () => navigate("/odeme-planlarim") }} />
+            {/* Stratejik Görüşmelerim */}
+            <SidebarLink link={{ label: "Stratejik Görüşmelerim", href: "/stratejik-gorusmelerim", icon: <Sparkles className={iconClass} />, action: () => navigate("/stratejik-gorusmelerim") }} />
 
             {/* Yardım */}
             <SidebarLink link={{ label: "Yardım", href: "/musvekkil-yardim", icon: <HelpCircle className={iconClass} />, action: () => navigate("/musvekkil-yardim") }} />
