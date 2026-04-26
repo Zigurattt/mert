@@ -723,6 +723,18 @@ const LawyerGuideProfile = () => {
             >
               <Download className="h-4 w-4 mr-2" /> vCard / Kartvizit
             </Button>
+            {cvSignedUrl && (
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="rounded-sm"
+              >
+                <a href={cvSignedUrl} target="_blank" rel="noopener noreferrer">
+                  <FileText className="h-4 w-4 mr-2" /> Mesleki Özgeçmiş (CV)
+                </a>
+              </Button>
+            )}
           </div>
         </motion.section>
 
