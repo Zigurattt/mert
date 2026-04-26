@@ -69,7 +69,8 @@ serve(async (req) => {
     } else {
       console.log(`Found ${upcomingAppointments?.length || 0} upcoming appointments`);
       
-      for (const appointment of upcomingAppointments || []) {
+      for (const _appointment of upcomingAppointments || []) {
+        const appointment: any = _appointment;
         const appointmentDateTime = new Date(`${appointment.appointment_date}T${appointment.start_time}`);
         const hoursUntil = (appointmentDateTime.getTime() - now.getTime()) / (1000 * 60 * 60);
         
@@ -220,7 +221,8 @@ serve(async (req) => {
     } else {
       console.log(`Found ${expiringListings?.length || 0} expiring case listings`);
       
-      for (const listing of expiringListings || []) {
+      for (const _listing of expiringListings || []) {
+        const listing: any = _listing;
         const expiresAt = new Date(listing.expires_at);
         const hoursUntil = (expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60);
         
@@ -353,10 +355,10 @@ serve(async (req) => {
       }
     );
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in notification scheduler:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: error?.message ?? String(error) }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 500 
