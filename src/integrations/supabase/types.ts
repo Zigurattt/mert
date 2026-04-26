@@ -1988,6 +1988,63 @@ export type Database = {
         }
         Relationships: []
       }
+      lawyer_articles: {
+        Row: {
+          category: string | null
+          content: string
+          created_at: string
+          excerpt: string | null
+          id: string
+          lawyer_id: string
+          published_at: string | null
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          content: string
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          lawyer_id: string
+          published_at?: string | null
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          content?: string
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          lawyer_id?: string
+          published_at?: string | null
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_articles_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_articles_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lawyer_availability: {
         Row: {
           created_at: string
@@ -2971,6 +3028,7 @@ export type Database = {
           emergency_ready_since: string | null
           emergency_suspended_until: string | null
           experience: number
+          foreign_languages: string[] | null
           id: string
           is_active: boolean | null
           is_banned: boolean
@@ -2984,6 +3042,7 @@ export type Database = {
           profile_image: string | null
           registration_date: string | null
           rejection_reason: string | null
+          slug: string | null
           specialization: string
           status: string | null
           university: string
@@ -3017,6 +3076,7 @@ export type Database = {
           emergency_ready_since?: string | null
           emergency_suspended_until?: string | null
           experience: number
+          foreign_languages?: string[] | null
           id?: string
           is_active?: boolean | null
           is_banned?: boolean
@@ -3030,6 +3090,7 @@ export type Database = {
           profile_image?: string | null
           registration_date?: string | null
           rejection_reason?: string | null
+          slug?: string | null
           specialization: string
           status?: string | null
           university: string
@@ -3063,6 +3124,7 @@ export type Database = {
           emergency_ready_since?: string | null
           emergency_suspended_until?: string | null
           experience?: number
+          foreign_languages?: string[] | null
           id?: string
           is_active?: boolean | null
           is_banned?: boolean
@@ -3076,6 +3138,7 @@ export type Database = {
           profile_image?: string | null
           registration_date?: string | null
           rejection_reason?: string | null
+          slug?: string | null
           specialization?: string
           status?: string | null
           university?: string
