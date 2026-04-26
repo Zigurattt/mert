@@ -167,20 +167,28 @@ const CaseApplicationModal = ({
 
   const aautMinimum = getAAUTMinimum();
 
-  // AAÜT 2026 Stratejik Görüşme tarifesini DB'den çek
+  // AAÜT 2026 alt sınırı + Avukatın kendi danışmanlık ücretini paralel çek
   useEffect(() => {
     if (!isOpen) return;
     (async () => {
       setAautRateLoading(true);
-      const { data } = await supabase
-        .from('aaut_consultation_rates')
-        .select('amount')
-        .eq('rate_type', 'oral_consultation')
-        .maybeSingle();
-      if (data?.amount) setAautRate(Number(data.amount));
+      const [{ data: aaut }, { data: lawyer }] = await Promise.all([
+        supabase
+          .from('aaut_consultation_rates')
+          .select('amount')
+          .eq('rate_type', 'oral_consultation')
+          .maybeSingle(),
+        supabase
+          .from('lawyers')
+          .select('price')
+          .eq('id', lawyerId)
+          .maybeSingle(),
+      ]);
+      if (aaut?.amount) setAautMinRate(Number(aaut.amount));
+      if (lawyer?.price) setLawyerOwnRate(Number(lawyer.price));
       setAautRateLoading(false);
     })();
-  }, [isOpen]);
+  }, [isOpen, lawyerId]);
 
   const handlePriceTypeChange = (value: 'same' | 'lower' | 'higher') => {
     setPriceType(value);
