@@ -29,6 +29,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import CookiePolicy from "./pages/CookiePolicy";
 import DistanceSalesAgreement from "./pages/DistanceSalesAgreement";
 import LawyerSearch from "./pages/LawyerSearch";
+import LawyerGuideProfile from "./pages/LawyerGuideProfile";
 import CaseListingsPage from "./pages/CaseListingsPage";
 import CreateCaseListing from "./pages/CreateCaseListing";
 import MyCaseListings from "./pages/MyCaseListings";
@@ -95,6 +96,7 @@ const App = () => (
                   <Route path="/cerez-politikasi" element={<CookiePolicy />} />
                   <Route path="/mesafeli-satis-sozlesmesi" element={<DistanceSalesAgreement />} />
                   <Route path="/avukat-ara" element={<LawyerSearch />} />
+                  <Route path="/rehber/:slug" element={<LawyerGuideProfile />} />
                   <Route path="/dava-ilanlari" element={<CaseListingsPage />} />
                   <Route path="/dava-ilani-olustur" element={<CreateCaseListing />} />
                   <Route path="/dava-ilanlarim" element={<MyCaseListings />} />
