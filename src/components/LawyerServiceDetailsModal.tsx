@@ -453,10 +453,13 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-semibold text-sm md:text-lg truncate">{lawyerInfo.name}</h3>
                         <SaveLawyerButton lawyerId={lawyerId} size="sm" />
+                      </div>
+                      <div className="flex items-center justify-between gap-2 mt-0.5">
+                        <p className="text-[10px] md:text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 px-2 text-[11px] gap-1"
+                          className="h-7 px-2 text-[11px] gap-1 flex-shrink-0"
                           onClick={handleVCardDownload}
                           title="Avukatın kişi kartını rehbere ekle"
                         >
@@ -464,29 +467,6 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                           vCard
                         </Button>
                       </div>
-                      <p className="text-[10px] md:text-sm text-muted-foreground">{lawyerInfo.experience} Yıl Deneyim</p>
-
-                      {/* vCard indirme özeti — buton altında doğrudan kısa metin */}
-                      {vcardSummary && !vcardSummary.error && (
-                        <div className="mt-2 rounded-md border border-emerald-500/20 bg-emerald-500/5 px-2 py-1.5 text-[10px] md:text-[11px] leading-snug">
-                          <p className="font-medium text-foreground">
-                            ✅ <span className="font-mono">{vcardSummary.fileName}</span> indirildi
-                          </p>
-                          <p className="text-muted-foreground">
-                            Eklenen: {vcardSummary.included.join(', ')}
-                          </p>
-                          {vcardSummary.missing.length > 0 && (
-                            <p className="text-muted-foreground">
-                              Boş bırakılan: {vcardSummary.missing.join(', ')}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                      {vcardSummary?.error && (
-                        <div className="mt-2 rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1.5 text-[10px] md:text-[11px] text-destructive">
-                          ❌ İndirme başarısız — lütfen tekrar deneyin.
-                        </div>
-                      )}
                     </div>
                   </div>
 
