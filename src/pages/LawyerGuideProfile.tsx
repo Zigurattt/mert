@@ -374,70 +374,183 @@ const LawyerGuideProfile = () => {
       </div>
 
       <main className="flex-1">
-        {/* HERO — minimal kurumsal, animasyonlu */}
-        <section className="container max-w-4xl mx-auto px-4 pt-12 pb-10 text-center">
-          {loading ? (
-            <div className="flex flex-col items-center gap-4">
-              <Skeleton className="h-24 w-24 rounded-full" />
-              <Skeleton className="h-8 w-64" />
-              <Skeleton className="h-4 w-80" />
-            </div>
-          ) : (
-            <>
-              <motion.div
-                initial={prefersReducedMotion ? false : { scale: 0.85, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              >
-                <VerifiedAvatar
-                  src={lawyer?.profile_image ?? ""}
-                  alt={lawyer?.name ?? ""}
-                  fallback={
-                    lawyer?.name
-                      ?.split(" ")
-                      .map((n) => n[0])
-                      .slice(0, 2)
-                      .join("") ?? "AV"
-                  }
-                  isVerified
-                  name={lawyer?.name ?? ""}
-                  size="lg"
-                  className="mx-auto"
-                />
-              </motion.div>
-              <motion.h1
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                className="mt-6 text-3xl md:text-4xl font-serif tracking-tight text-foreground"
-              >
-                {lawyer?.name}
-              </motion.h1>
-              <motion.p
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="mt-3 text-sm text-muted-foreground"
-              >
-                Avukat
-                {lawyer?.bar_association ? ` · ${lawyer.bar_association}` : ""}
-                {lawyer?.bar_registry_number
-                  ? ` · Sicil No: ${lawyer.bar_registry_number}`
-                  : ""}
-              </motion.p>
-              <motion.p
-                initial={prefersReducedMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.35 }}
-                className="mt-2 text-xs text-muted-foreground/80 italic max-w-xl mx-auto"
-              >
-                Bu sayfa, 1136 sayılı Avukatlık Kanunu ve TBB Reklam Yasağı
-                Yönetmeliği (09.08.2024) çerçevesinde yalnızca avukatın mesleki
-                tanıtım bilgilerini içerir.
-              </motion.p>
-            </>
-          )}
+        {/* HERO — modern, gradient backdrop, animasyonlu */}
+        <section className="relative overflow-hidden">
+          {/* Dekoratif gradient arka plan */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10"
+          >
+            <div className="absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-primary/5 via-primary/[0.02] to-transparent" />
+            <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[680px] rounded-full bg-primary/[0.04] blur-3xl" />
+            <div className="absolute inset-0 opacity-[0.035] [background-image:radial-gradient(hsl(var(--foreground))_1px,transparent_1px)] [background-size:22px_22px]" />
+          </div>
+
+          <div className="container max-w-4xl mx-auto px-4 pt-16 pb-12 text-center">
+            {loading ? (
+              <div className="flex flex-col items-center gap-4">
+                <Skeleton className="h-28 w-28 rounded-full" />
+                <Skeleton className="h-9 w-72" />
+                <Skeleton className="h-4 w-80" />
+              </div>
+            ) : (
+              <>
+                {/* Doğrulama rozeti */}
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-[11px] font-medium text-primary mb-6"
+                >
+                  <ShieldCheck className="h-3 w-3" />
+                  TBB Doğrulanmış Avukat Profili
+                </motion.div>
+
+                {/* Avatar — yumuşak halka + giriş animasyonu */}
+                <motion.div
+                  initial={prefersReducedMotion ? false : { scale: 0.85, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.55, ease: "easeOut" }}
+                  className="relative inline-block"
+                >
+                  <div className="absolute inset-0 -m-2 rounded-full bg-gradient-to-tr from-primary/20 via-primary/5 to-transparent blur-md animate-pulse" />
+                  <div className="relative rounded-full p-1 bg-gradient-to-tr from-primary/30 via-border to-transparent">
+                    <div className="rounded-full bg-background p-1">
+                      <VerifiedAvatar
+                        src={lawyer?.profile_image ?? ""}
+                        alt={lawyer?.name ?? ""}
+                        fallback={
+                          lawyer?.name
+                            ?.split(" ")
+                            .map((n) => n[0])
+                            .slice(0, 2)
+                            .join("") ?? "AV"
+                        }
+                        isVerified
+                        name={lawyer?.name ?? ""}
+                        size="lg"
+                        className="mx-auto"
+                      />
+                    </div>
+                  </div>
+                </motion.div>
+
+                <motion.h1
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                  className="mt-6 text-3xl md:text-5xl font-serif tracking-tight text-foreground"
+                >
+                  Av. {lawyer?.name}
+                </motion.h1>
+
+                {/* Meta chips */}
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                  className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs"
+                >
+                  {lawyer?.bar_association && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/60 text-muted-foreground border border-border/50">
+                      <Building className="h-3 w-3" />
+                      {lawyer.bar_association}
+                    </span>
+                  )}
+                  {lawyer?.bar_registry_number && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/60 text-muted-foreground border border-border/50">
+                      <ScrollText className="h-3 w-3" />
+                      Sicil {lawyer.bar_registry_number}
+                    </span>
+                  )}
+                  {typeof lawyer?.experience === "number" && lawyer.experience > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/60 text-muted-foreground border border-border/50">
+                      <Briefcase className="h-3 w-3" />
+                      {lawyer.experience} yıl kıdem
+                    </span>
+                  )}
+                  {lawyer?.address_city && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/60 text-muted-foreground border border-border/50">
+                      <MapPin className="h-3 w-3" />
+                      {lawyer.address_city}
+                    </span>
+                  )}
+                </motion.div>
+
+                <motion.p
+                  initial={prefersReducedMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.4 }}
+                  className="mt-6 text-xs text-muted-foreground/80 italic max-w-xl mx-auto"
+                >
+                  Bu sayfa, 1136 sayılı Avukatlık Kanunu ve TBB Reklam Yasağı
+                  Yönetmeliği (09.08.2024) çerçevesinde yalnızca avukatın
+                  mesleki tanıtım bilgilerini içerir.
+                </motion.p>
+              </>
+            )}
+          </div>
         </section>
+
+        {/* OTOMATİK BİYOGRAFİ — yapısal verilerden üretildi, avukat yazmaz */}
+        {!loading && autoBioParagraphs.length > 0 && (
+          <motion.section
+            {...fadeInUp}
+            className="container max-w-4xl mx-auto px-4 py-10"
+          >
+            <div className="relative rounded-2xl border border-border/60 bg-gradient-to-br from-card via-card to-muted/20 p-6 md:p-8 overflow-hidden">
+              {/* Dekoratif köşe parıltısı */}
+              <div
+                aria-hidden="true"
+                className="absolute -top-20 -right-20 w-60 h-60 rounded-full bg-primary/[0.06] blur-3xl"
+              />
+              <div className="relative">
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 text-primary">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-semibold text-foreground leading-none">
+                        Mesleki Özgeçmiş
+                      </h2>
+                      <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-1">
+                        Otomatik · Yapısal Verilerden Üretildi
+                      </p>
+                    </div>
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-normal rounded-sm hidden sm:inline-flex"
+                  >
+                    TBB Uyumlu
+                  </Badge>
+                </div>
+
+                <div className="space-y-3.5 text-[15px] leading-relaxed text-foreground/90">
+                  {autoBioParagraphs.map((p, i) => (
+                    <motion.p
+                      key={i}
+                      initial={
+                        prefersReducedMotion ? false : { opacity: 0, y: 8 }
+                      }
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{ duration: 0.4, delay: i * 0.08 }}
+                      className={
+                        i === autoBioParagraphs.length - 1
+                          ? "text-[11px] leading-relaxed text-muted-foreground/80 italic pt-2 border-t border-border/40 mt-4"
+                          : ""
+                      }
+                    >
+                      {p}
+                    </motion.p>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
 
         {/* Mesleki Bilgiler */}
         <motion.section
