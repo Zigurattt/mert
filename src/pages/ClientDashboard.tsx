@@ -379,10 +379,10 @@ const TrustScore = ({ checks }: { checks: TrustItem[] }) => {
 
 const QuickActions = ({ navigate }: { navigate: (p: string) => void }) => {
   const actions = [
-    { icon: Plus,         label: "Yeni Başvuru",  path: "/musvekkil-davalarim",  color: "bg-primary text-primary-foreground hover:bg-primary/90" },
-    { icon: Search,       label: "Avukat Ara",    path: "/musvekkil-avukat-ara", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
-    { icon: CalendarDays, label: "Randevu Al",    path: "/musvekkil-randevular", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
-    { icon: MessageSquare,label: "Mesaj Gönder",  path: "/musvekkil-mesajlar",   color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: Plus,         label: "Danışmanlık Talebi", path: "/musvekkil-davalarim",  color: "bg-primary text-primary-foreground hover:bg-primary/90" },
+    { icon: Search,       label: "Avukat Ara",         path: "/musvekkil-avukat-ara", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: CalendarDays, label: "Randevu Al",         path: "/musvekkil-randevular", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+    { icon: MessageSquare,label: "Hukuki Destek",      path: "/musvekkil-mesajlar",   color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
   ];
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
