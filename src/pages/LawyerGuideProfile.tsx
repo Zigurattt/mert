@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { VerifiedAvatar } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -18,13 +18,12 @@ import {
   GraduationCap,
   Languages,
   MapPin,
-  Mail,
   Phone,
   Download,
   CalendarClock,
-  FileSearch,
   BookOpen,
   ScrollText,
+  ChevronRight,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -57,10 +56,14 @@ interface ArticleRow {
   published_at: string | null;
 }
 
+const SEARCH_RETURN_KEY = "lawyerSearchReturnUrl";
+const SEARCH_SCROLL_KEY = "lawyerSearchScroll";
+
 const LawyerGuideProfile = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const prefersReducedMotion = useReducedMotion();
   const [lawyer, setLawyer] = useState<LawyerRow | null>(null);
   const [articles, setArticles] = useState<ArticleRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -141,42 +144,55 @@ const LawyerGuideProfile = () => {
     }
   };
 
-  if (notFound) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Header />
-        <main className="flex-1 container max-w-3xl mx-auto py-24 text-center">
-          <h1 className="text-2xl font-serif mb-3">Profil bulunamadı</h1>
-          <p className="text-muted-foreground mb-6">
-            Aradığınız avukat rehber sayfası mevcut değil veya kaldırılmış olabilir.
-          </p>
-          <Button asChild variant="outline">
-            <Link to="/avukat-ara">
-              <ArrowLeft className="h-4 w-4 mr-2" /> Avukat Aramaya Dön
-            </Link>
-          </Button>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  // Geri dön: önce sessionStorage, yoksa /avukat-ara
+  const handleBackToSearch = () => {
+    const saved = sessionStorage.getItem(SEARCH_RETURN_KEY);
+    navigate(saved || "/avukat-ara");
+  };
+
+  // Şehir bazlı breadcrumb linki
+  const cityHref = lawyer?.address_city
+    ? `/avukat-ara?sehir=${encodeURIComponent(lawyer.address_city)}`
+    : "/avukat-ara";
 
   const cityLine = [lawyer?.address_city, lawyer?.address_district]
     .filter(Boolean)
     .join(" / ");
 
-  // Schema.org JSON-LD — sadece objektif bilgiler
-  const jsonLd =
-    lawyer && {
+  // Schema.org JSON-LD
+  const jsonLd = useMemo(() => {
+    if (!lawyer) return null;
+    return {
       "@context": "https://schema.org",
-      "@type": "Attorney",
-      name: lawyer.name,
-      memberOf: lawyer.bar_association ?? undefined,
-      alumniOf: lawyer.university ?? undefined,
-      knowsLanguage: lawyer.foreign_languages ?? undefined,
-      address: cityLine || undefined,
-      identifier: lawyer.bar_registry_number ?? undefined,
+      "@graph": [
+        {
+          "@type": "Attorney",
+          name: lawyer.name,
+          memberOf: lawyer.bar_association ?? undefined,
+          alumniOf: lawyer.university ?? undefined,
+          knowsLanguage: lawyer.foreign_languages ?? undefined,
+          address: cityLine || undefined,
+          identifier: lawyer.bar_registry_number ?? undefined,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Anasayfa", item: `${window.location.origin}/` },
+            { "@type": "ListItem", position: 2, name: "Avukat Rehberi", item: `${window.location.origin}/avukat-ara` },
+            ...(lawyer.address_city
+              ? [{ "@type": "ListItem", position: 3, name: `${lawyer.address_city} Avukatları`, item: `${window.location.origin}${cityHref}` }]
+              : []),
+            {
+              "@type": "ListItem",
+              position: lawyer.address_city ? 4 : 3,
+              name: `Av. ${lawyer.name}`,
+              item: `${window.location.origin}/rehber/${slug}`,
+            },
+          ],
+        },
+      ],
     };
+  }, [lawyer, cityLine, cityHref, slug]);
 
   const pageTitle = lawyer
     ? `${lawyer.name} — Avukat Rehber Profili`
@@ -221,25 +237,101 @@ const LawyerGuideProfile = () => {
     };
   }, [lawyer, pageTitle, metaDesc, slug, jsonLd]);
 
+  // Animasyon yardımcıları (reduced-motion duyarlı)
+  const fadeInUp = prefersReducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 16 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, margin: "-80px" },
+        transition: { duration: 0.5, ease: "easeOut" as const },
+      };
+
+  if (notFound) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container max-w-3xl mx-auto py-24 text-center">
+          <h1 className="text-2xl font-serif mb-3">Profil bulunamadı</h1>
+          <p className="text-muted-foreground mb-6">
+            Aradığınız avukat rehber sayfası mevcut değil veya kaldırılmış olabilir.
+          </p>
+          <Button asChild variant="outline">
+            <Link to="/avukat-ara">
+              <ArrowLeft className="h-4 w-4 mr-2" /> Avukat Aramaya Dön
+            </Link>
+          </Button>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      <main className="flex-1">
-        {/* Üst bar — geri */}
-        <div className="border-b border-border/40">
-          <div className="container max-w-4xl mx-auto px-4 py-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
+      {/* STICKY ÜST BAR — Breadcrumb + Aksiyonlar */}
+      <div className="sticky top-16 z-30 border-b border-border/40 bg-background/85 backdrop-blur-md">
+        <div className="container max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+          {/* Breadcrumb */}
+          <nav
+            aria-label="breadcrumb"
+            className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground min-w-0 overflow-hidden"
+          >
+            <Link to="/" className="hover:text-foreground transition-colors shrink-0">
+              Anasayfa
+            </Link>
+            <ChevronRight className="h-3 w-3 shrink-0 opacity-50" />
+            <Link to="/avukat-ara" className="hover:text-foreground transition-colors shrink-0">
+              Avukat Rehberi
+            </Link>
+            {lawyer?.address_city && (
+              <>
+                <ChevronRight className="h-3 w-3 shrink-0 opacity-50" />
+                <Link
+                  to={cityHref}
+                  className="hover:text-foreground transition-colors shrink-0 hidden sm:inline"
+                >
+                  {lawyer.address_city} Avukatları
+                </Link>
+              </>
+            )}
+            <ChevronRight className="h-3 w-3 shrink-0 opacity-50 hidden sm:inline" />
+            <span className="text-foreground font-medium truncate hidden sm:inline">
+              Av. {lawyer?.name ?? ""}
+            </span>
+          </nav>
+
+          {/* Aksiyon butonları */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleBackToSearch}
+              className="h-8 text-xs gap-1.5 hidden sm:inline-flex"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> Geri
-            </button>
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Aramaya Dön
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => navigate(`/avukat-ara?lawyer=${lawyer?.id}`)}
+              className="h-8 text-xs gap-1.5 rounded-sm"
+              title="2026 AAÜT referansı ile ön değerlendirme randevusu"
+            >
+              <CalendarClock className="h-3.5 w-3.5" />
+              <span className="hidden xs:inline">Strateji Görüşmesi</span>
+              <span className="xs:hidden">Randevu</span>
+            </Button>
           </div>
         </div>
+      </div>
 
-        {/* HERO — Paksoy benzeri minimal kurumsal */}
-        <section className="container max-w-4xl mx-auto px-4 pt-16 pb-12 text-center">
+      <main className="flex-1">
+        {/* HERO — minimal kurumsal, animasyonlu */}
+        <section className="container max-w-4xl mx-auto px-4 pt-12 pb-10 text-center">
           {loading ? (
             <div className="flex flex-col items-center gap-4">
               <Skeleton className="h-24 w-24 rounded-full" />
@@ -248,42 +340,66 @@ const LawyerGuideProfile = () => {
             </div>
           ) : (
             <>
-              <VerifiedAvatar
-                src={lawyer?.profile_image ?? ""}
-                alt={lawyer?.name ?? ""}
-                fallback={
-                  lawyer?.name
-                    ?.split(" ")
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join("") ?? "AV"
-                }
-                isVerified
-                name={lawyer?.name ?? ""}
-                size="lg"
-                className="mx-auto"
-              />
-              <h1 className="mt-6 text-3xl md:text-4xl font-serif tracking-tight text-foreground">
+              <motion.div
+                initial={prefersReducedMotion ? false : { scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+              >
+                <VerifiedAvatar
+                  src={lawyer?.profile_image ?? ""}
+                  alt={lawyer?.name ?? ""}
+                  fallback={
+                    lawyer?.name
+                      ?.split(" ")
+                      .map((n) => n[0])
+                      .slice(0, 2)
+                      .join("") ?? "AV"
+                  }
+                  isVerified
+                  name={lawyer?.name ?? ""}
+                  size="lg"
+                  className="mx-auto"
+                />
+              </motion.div>
+              <motion.h1
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="mt-6 text-3xl md:text-4xl font-serif tracking-tight text-foreground"
+              >
                 {lawyer?.name}
-              </h1>
-              <p className="mt-3 text-sm text-muted-foreground">
+              </motion.h1>
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="mt-3 text-sm text-muted-foreground"
+              >
                 Avukat
                 {lawyer?.bar_association ? ` · ${lawyer.bar_association}` : ""}
                 {lawyer?.bar_registry_number
                   ? ` · Sicil No: ${lawyer.bar_registry_number}`
                   : ""}
-              </p>
-              <p className="mt-2 text-xs text-muted-foreground/80 italic max-w-xl mx-auto">
+              </motion.p>
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.35 }}
+                className="mt-2 text-xs text-muted-foreground/80 italic max-w-xl mx-auto"
+              >
                 Bu sayfa, 1136 sayılı Avukatlık Kanunu ve TBB Reklam Yasağı
                 Yönetmeliği (09.08.2024) çerçevesinde yalnızca avukatın mesleki
                 tanıtım bilgilerini içerir.
-              </p>
+              </motion.p>
             </>
           )}
         </section>
 
-        {/* Objektif Bilgiler */}
-        <section className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40">
+        {/* Mesleki Bilgiler */}
+        <motion.section
+          {...fadeInUp}
+          className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40"
+        >
           <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-6">
             Mesleki Bilgiler
           </h2>
@@ -313,10 +429,13 @@ const LawyerGuideProfile = () => {
               }
             />
           </dl>
-        </section>
+        </motion.section>
 
         {/* Çalışma Alanları */}
-        <section className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40">
+        <motion.section
+          {...fadeInUp}
+          className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40"
+        >
           <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-3">
             Çalışma Alanları
           </h2>
@@ -324,14 +443,21 @@ const LawyerGuideProfile = () => {
             {specializations.length === 0 ? (
               <span className="text-sm text-muted-foreground">—</span>
             ) : (
-              specializations.map((s) => (
-                <Badge
+              specializations.map((s, i) => (
+                <motion.div
                   key={s}
-                  variant="outline"
-                  className="font-normal rounded-sm"
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.3, delay: i * 0.04 }}
                 >
-                  {s}
-                </Badge>
+                  <Badge
+                    variant="outline"
+                    className="font-normal rounded-sm hover:border-primary/40 hover:bg-primary/5 transition-colors cursor-default"
+                  >
+                    {s}
+                  </Badge>
+                </motion.div>
               ))
             )}
           </div>
@@ -339,46 +465,65 @@ const LawyerGuideProfile = () => {
             Bu liste avukatın hukuki danışmanlık verdiği alanları belirtir;
             herhangi bir uzmanlık iddiası içermez.
           </p>
-        </section>
+        </motion.section>
 
-        {/* Bilgi Bankası — Makaleler */}
-        <section className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40">
+        {/* Bilgi Bankası */}
+        <motion.section
+          {...fadeInUp}
+          className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40"
+        >
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground">
-              Bilgi Bankası — Makaleler
+              Bilgi Bankası — Hukuki Bilgilendirme Makaleleri
             </h2>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
+            <BookOpen className="h-4 w-4 text-muted-foreground animate-[pulse_3s_ease-in-out_infinite]" />
           </div>
           {articles.length === 0 ? (
-            <div className="text-center py-10 border border-dashed border-border/60 rounded-md">
+            <div className="text-center py-10 border border-dashed border-border/60 rounded-md bg-muted/20">
+              <BookOpen className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
               <p className="text-sm text-muted-foreground">
-                Henüz yayımlanmış hukuki bilgilendirme makalesi yok.
+                Bu avukat henüz hukuki bilgilendirme makalesi yayımlamamıştır.
+              </p>
+              <p className="text-[11px] text-muted-foreground/70 mt-1.5 italic">
+                Makaleler avukatın kendi beyanına dayanır; platform içerik üretmez.
               </p>
             </div>
           ) : (
             <ul className="divide-y divide-border/40">
-              {articles.map((a) => (
-                <li key={a.id} className="py-4">
+              {articles.map((a, i) => (
+                <motion.li
+                  key={a.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: -8 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.35, delay: i * 0.05 }}
+                  className="group py-4 pl-3 -ml-3 border-l-2 border-l-transparent hover:border-l-primary/40 hover:bg-muted/20 hover:translate-x-1 transition-all cursor-pointer rounded-r-sm"
+                >
                   <div className="text-[11px] uppercase tracking-wider text-muted-foreground/80 mb-1">
                     {a.published_at
                       ? new Date(a.published_at).toLocaleDateString("tr-TR")
                       : ""}
                     {a.category ? ` · ${a.category}` : ""}
                   </div>
-                  <h3 className="text-base font-medium">{a.title}</h3>
+                  <h3 className="text-base font-medium group-hover:text-primary transition-colors">
+                    {a.title}
+                  </h3>
                   {a.excerpt && (
                     <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
                       {a.excerpt}
                     </p>
                   )}
-                </li>
+                </motion.li>
               ))}
             </ul>
           )}
-        </section>
+        </motion.section>
 
-        {/* İletişim & Ofis */}
-        <section className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40">
+        {/* İletişim */}
+        <motion.section
+          {...fadeInUp}
+          className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40"
+        >
           <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-6">
             İletişim
           </h2>
@@ -413,29 +558,33 @@ const LawyerGuideProfile = () => {
               <Download className="h-4 w-4 mr-2" /> vCard / Kartvizit
             </Button>
           </div>
-        </section>
+        </motion.section>
 
-        {/* Tek CTA — Mesleki dil */}
-        <section className="container max-w-4xl mx-auto px-4 py-12 border-t border-border/40">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl mx-auto">
+        {/* Tek CTA — Bilgilendirme + Mahsup vurgusu */}
+        <motion.section
+          {...fadeInUp}
+          className="container max-w-4xl mx-auto px-4 py-12 border-t border-border/40"
+        >
+          <div className="max-w-2xl mx-auto text-center space-y-4">
+            <h3 className="text-lg font-serif text-foreground">
+              Bu avukatla çalışmak için
+            </h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Tüm görüşmeler <strong>Dava Ön Değerlendirme Randevusu</strong>
+              {" "}olarak başlar. Ücret, 2026 TBB AAÜT asgari tarifesi üzerinden
+              hesaplanır ve dava açılması halinde toplam vekâlet ücretinden
+              <strong> mahsup edilebilir</strong> (1136 sk. m.164).
+            </p>
             <Button
               variant="default"
-              className="rounded-sm h-12"
+              className="rounded-sm h-12 px-8"
               onClick={() => navigate(`/avukat-ara?lawyer=${lawyer?.id}`)}
             >
               <CalendarClock className="h-4 w-4 mr-2" />
               Dava Ön Değerlendirme Randevusu Al
             </Button>
-            <Button
-              variant="outline"
-              className="rounded-sm h-12"
-              onClick={() => navigate(`/avukat-ara?lawyer=${lawyer?.id}`)}
-            >
-              <FileSearch className="h-4 w-4 mr-2" />
-              Dosya Analizi Talep Et
-            </Button>
           </div>
-        </section>
+        </motion.section>
 
         {/* Yasal dipnot */}
         <section className="container max-w-4xl mx-auto px-4 pb-16">
@@ -466,11 +615,13 @@ const InfoBlock = ({
   label: string;
   value: string;
 }) => (
-  <div>
+  <div className="group border-l-2 border-l-transparent hover:border-l-primary/40 pl-3 -ml-3 transition-colors">
     <dt className="text-[11px] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-1.5">
       {icon} {label}
     </dt>
-    <dd className="text-sm text-foreground">{value}</dd>
+    <dd className="text-sm text-foreground group-hover:text-primary transition-colors">
+      {value}
+    </dd>
   </div>
 );
 

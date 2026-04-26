@@ -1,136 +1,169 @@
-## Faz 9 — TBB Uyumlu Avukat Profil Sayfası (`/rehber/:slug`)
 
-### Amaç
-Her avukata, Paksoy benzeri **kurumsal/minimal/tek tip** bir profil sayfası. Reklam değil **"Dijital Kartvizit + Bilgi Bankası"**. Adalet Bakanlığı'nın "hukuk okuryazarlığı" vizyonuna oturur.
+# Faz 10 — TBB Uyumlu Profil Sayfası v2 + Arama Hafızası + AAÜT Hukukileştirilmiş Servis Listesi
 
----
-
-### 1. Yeni Rota: `/rehber/:slug`
-- `App.tsx` içine `<Route path="/rehber/:slug" element={<LawyerGuideProfile />} />`
-- `slug` formatı: `ad-soyad` (lowercase, Türkçe karakter normalize, çakışma olursa `-2`, `-3`).
-- URL bilinçli olarak `/avukat/` değil **`/rehber/`** — "ticari profil" değil "rehber/bilgi" konumlandırması.
-
-### 2. Yeni Sayfa: `src/pages/LawyerGuideProfile.tsx`
-**Paksoy benzeri katı kurumsal layout** (tek sütun, geniş whitespace, serif başlık, sans gövde, hiçbir gradient/glow/badge bombardımanı yok):
-
-#### A. Hero (üst blok — minimal)
-- Sade beyaz/koyu arka plan, ortalanmış.
-- Profil fotoğrafı (yuvarlak, 96px), Ad Soyad (h1, serif), tek satır altında: **Avukat · [Baro Adı] · Sicil No: 00000**.
-- **YOK**: yıldız, "uzman" rozeti, deneyim yılı, "öne çıkan", fiyat, "müsait" badge'i, CTA butonu üstte.
-
-#### B. Objektif Bilgiler (Madde 6 izin verilenler)
-4-kolon grid (mobilde 1 sütun) — sadece düz metin:
-- **Baro**: İstanbul Barosu
-- **Sicil No**: 12345
-- **Mezuniyet**: İstanbul Üniversitesi Hukuk Fakültesi (yıl YOK — kıdem reklamı sayılır)
-- **Yabancı Diller**: İngilizce, Almanca
-
-#### C. Çalışma Alanları (filtreleme amaçlı, "uzmanlık" değil)
-- Başlık: **"Çalışma Alanları"** (NOT "Uzmanlık Alanları" — yönetmelik "uzmanlık" kelimesini sınırlandırır)
-- Sade chip listesi, hiçbir vurgu yok. Açıklama notu: "Bu liste avukatın hukuki danışmanlık verdiği alanları belirtir; herhangi bir uzmanlık iddiası içermez."
-
-#### D. **Bilgi Bankası — Makaleler** (Faz 9'un kalbi)
-- Avukatın yazdığı/eklediği hukuki bilgi notları.
-- Yeni DB tablosu: `lawyer_articles` (id, lawyer_id, title, slug, content, category, published_at, status).
-- Bu fazda: tablo + RLS + statik liste UI (boş durumda "Henüz yayımlanmış makale yok" mesajı). Editör/CRUD avukat panelinde sonraki adıma bırakılır (scope guard).
-- Her makale `validateLawyerText` filtresinden geçer (DB trigger).
-- Liste görünümü: tarih + başlık + 2 satır özet. Tıklayınca `/rehber/:slug/makale/:articleSlug`.
-
-#### E. İletişim & Ofis
-- Telefon, e-posta, ofis adresi (varsa harita linki).
-- Çalışma saatleri tablosu (pzt-cuma).
-- vCard indir butonu (mevcut sistem).
-
-#### F. Tek CTA — Mesleki Dil
-- **"Dava Ön Değerlendirme Randevusu Al"** (NOT "Hizmet satın al / Avukatı tut").
-- Ek alt buton: **"Dosya Analizi Talep Et"**.
-- Buton stili: outline, sade, tek vurgu rengi.
-
-#### G. Yasal Dipnot (sayfa altı, kalıcı)
-> "Bu sayfa, 1136 sayılı Avukatlık Kanunu ve TBB Reklam Yasağı Yönetmeliği (09.08.2024) çerçevesinde yalnızca avukatın mesleki tanıtım bilgilerini içerir. İçerik avukatın kendi beyanına dayanır; platform 5651 sayılı Kanun kapsamında **Yer Sağlayıcı**dır. Karşılaştırmalı sıralama, müvekkil yorumu, yıldız puanı, başarı oranı ve iş hacmi bilgisi içermez."
+Üç bağlantılı iyileştirme:
+1. **`LawyerGuideProfile.tsx`** — daha animasyonlu, ciddi ama kullanışlı bir "Dijital Kartvizit + Bilgi Bankası" deneyimi.
+2. **Arama hafızası** — `/avukat-ara` filtreleri URL'ye senkronlanır, profile aynı sekmede gidilir, geri dönüldüğünde scroll + filtre korunur.
+3. **Servis listesi terminolojisi** — "Sunulan Hizmetler" → **"Çalışma Alanları ve 2026 AAÜT Yasal Asgari Ücret Bilgilendirmesi"**; AAÜT 2026 rakamları + mahsup notu + yasal güvence metni.
 
 ---
 
-### 3. **Yasak Unsurların Sayfa Genelinde Bloklanması**
-- ❌ Yıldız/rating yok
-- ❌ Müvekkil yorumu yok
-- ❌ "Tamamlanan dava sayısı" yok
-- ❌ Deneyim yılı yok (Faz 7 ile uyumlu)
-- ❌ Fiyat yok (Faz 1 ile uyumlu)
-- ❌ "Hızlı cevap verir / 7/24 / Uzman" rozetleri yok
-- ❌ "Öne çıkan / Premium / Sponsorlu" yok
-- ❌ Renkli diferansiyasyon yok — **tüm avukatlar için %100 aynı şablon**
-- ✅ Sadece: ad, sicil, baro, mezuniyet, diller, çalışma alanları, makaleler, iletişim
+## 1. `LawyerGuideProfile.tsx` — Animasyon + Sticky Bar + Breadcrumb
 
-### 4. Slug & SEO
-- DB: `lawyers` tablosuna `slug TEXT UNIQUE` kolonu (migration).
-- Trigger: insert/update'te ad-soyaddan slug üretir, çakışırsa `-2`, `-3`.
-- `LawyerGuideProfile` içinde `<title>`, `<meta description>` (avukatın adı + baro + çalışma alanları, "en iyi" tarzı kelime YOK), `<link rel="canonical">`.
-- Schema.org: `Person` + `Attorney` JSON-LD (yine sadece objektif bilgiler).
-- `robots.txt`: `/rehber/` allow.
+**Mevcut sorun:** Sayfa düz, geri navigasyonu yok, "ek sayfa" izlenimi vermiyor.
 
-### 5. Mevcut Yerlere Bağlama
-- `LawyerCard` ve `LawyerSearch` sonuç kartlarına: "Profili Görüntüle" → `/rehber/:slug` linki (yeni sekmede açar).
-- `LawyerProfilePopup` altına küçük link: "Detaylı profil sayfasını aç →".
-- Ana hub'larda "Avukat Profilleri" girişi YOK — sayfa kasıtlı olarak listelenmez (TBB filozofisi: aktif pazarlama değil, pasif erişim).
+### A. Sticky Üst Bar (yeni)
+Header'ın hemen altında `sticky top-16 z-30` bir bar:
+- Sol: **Breadcrumb** → `Anasayfa › Avukat Rehberi › [İl] Avukatları › Av. Ad Soyad`
+  - "[İl] Avukatları" linki → `/avukat-ara?sehir=...` (geri navigasyon)
+- Sağ: İki buton
+  - `← Arama Sonuçlarına Dön` (varsa `document.referrer` veya `sessionStorage.lawyerSearchState` → o URL'ye, yoksa `/avukat-ara`)
+  - `Strateji Görüşmesi Planla` (primary, `CalendarClock` ikonlu) — alt satırda küçük metin: "TBB AAÜT 2026 referansı"
 
-### 6. Sıralama Tarafsızlığı (Mevcut sistemle uyum)
-- `/rehber` kök listesi YOK (kasıtlı). Sadece `LawyerSearch` üzerinden erişilir, o sayfa zaten `getNeutralRotationKey` kullanıyor (Faz 6).
+Bar `backdrop-blur` + `bg-background/80 border-b` ile minimal kurumsal görünüm.
 
-### 7. DB Migration
-```sql
--- 1) lawyers.slug
-ALTER TABLE lawyers ADD COLUMN slug TEXT UNIQUE;
-CREATE OR REPLACE FUNCTION generate_lawyer_slug() ... -- ad-soyad normalize + unique check
-CREATE TRIGGER lawyers_slug_trigger BEFORE INSERT OR UPDATE OF name ON lawyers ...
+### B. Hero Animasyonları (framer-motion)
+- Avatar: `motion.div` `initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}` 0.5s ease-out
+- İsim: `BlurText` veya basit `staggerChildren` ile harf harf fade-in (zaten `src/components/ui/blur-text.tsx` var, kullanılır)
+- Alt bilgi satırları: 80ms aralıklı `fade-in-up` stagger
+- Bölüm başlıkları (`<section>`): `whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}` — scroll'da yumuşak girer
+- Hover: `InfoBlock`'lara `transition-colors` + sol kenarda 2px `border-l-transparent → border-l-primary/40` hover
 
--- 2) lawyers.foreign_languages (TEXT[])
-ALTER TABLE lawyers ADD COLUMN foreign_languages TEXT[] DEFAULT '{}';
+### C. Bilgi Bankası Vurgusu
+- Section başlığı yanına hareketli `BookOpen` (Lucide) — `animate-pulse` ile yavaş nabız
+- Makale satırlarında hover'da `translate-x-1` ve sol kenar barı belirir
+- Empty state daha sıcak: ikon + "Bu avukat henüz hukuki bilgilendirme makalesi yayımlamamıştır." + küçük disclaimer
 
--- 3) lawyer_articles
-CREATE TABLE lawyer_articles (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  lawyer_id uuid REFERENCES lawyers(id) ON DELETE CASCADE,
-  title TEXT NOT NULL,
-  slug TEXT NOT NULL,
-  excerpt TEXT,
-  content TEXT NOT NULL,
-  category TEXT,
-  status TEXT DEFAULT 'draft', -- draft | published
-  published_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now(),
-  UNIQUE(lawyer_id, slug)
-);
-ALTER TABLE lawyer_articles ENABLE ROW LEVEL SECURITY;
--- RLS: SELECT published → public; INSERT/UPDATE/DELETE → owner lawyer; ALL → admin
--- Trigger: title + content üzerinde validateLawyerText DB tarafı (mevcut compliance fonksiyonu reuse)
+### D. CTA Bölümü Yeniden Düzenleme
+İki CTA'yı sticky bar'la dublike etmemek için profil sonundaki bölümü bilgilendirme + tek primary CTA'ya dönüştür:
+- "Bu avukatla çalışmak için" başlığı
+- Alt satır: "Tüm randevular **Dava Ön Değerlendirme Görüşmesi** olarak başlar; tutar 2026 AAÜT asgari ücreti üzerinden hesaplanır ve anlaşma halinde toplam vekâlet ücretinden mahsup edilebilir."
+- Tek buton: `Dava Ön Değerlendirme Randevusu Al`
+
+### E. SEO/Erişilebilirlik
+- `<nav aria-label="breadcrumb">` ile breadcrumb
+- JSON-LD'ye `BreadcrumbList` schema eklenecek
+- `prefers-reduced-motion: reduce` query'sinde tüm `motion` animasyonları `transition: { duration: 0 }` ile no-op
+
+---
+
+## 2. Arama Hafızası — URL + sessionStorage + Scroll Restore
+
+**Hedef:** Kullanıcı `/avukat-ara`'da filtre kursun → profil sayfasına aynı sekmede gitsin → geri butonu/breadcrumb ile dönsün → filtreler + scroll pozisyonu korunsun. Ctrl+Click davranışı bozulmasın.
+
+### A. `LawyerSearch.tsx` — URL Sync (`useSearchParams`)
+React Router'ın `useSearchParams` hook'u kullanılır. Senkronlanan filtreler:
+- `q` (searchTerm)
+- `sehir` (selectedLocation)
+- `alan` (selectedSpecialization)
+- `hizmet` (selectedSubService)
+- `min`, `max` (fiyat)
+- `dil` (selectedLanguages, virgül)
+- `parasal` (isMonetary), `tutar` (monetaryAmount)
+- `asama` (selectedCaseStage)
+
+Yöntem:
+- Mount'ta URL → state hidrasyon (varsayılanlardan farklıysa).
+- Filter değiştikçe `setSearchParams(..., { replace: true })` (history kirletmez).
+
+### B. Scroll Position Restore
+- `useEffect` ile `window.scrollY`'i `sessionStorage.setItem("lawyerSearchScroll", ...)` olarak debounce'lu kaydet.
+- Mount'ta veriler geldikten sonra `requestAnimationFrame` içinde `window.scrollTo(0, savedScroll)`.
+
+### C. Profil Linki — Aynı Sekme + Hibrit Davranış
+Mevcut `LawyerSearch.tsx` satır 1278-1280'de zaten `<a href={/rehber/...}>` var; `target="_blank"` **eklenmez** (kullanıcı Ctrl+Click yapabilir). Sadece:
+- Native `<a href>` korunur — tarayıcı standart davranışı (Ctrl+Tık → yeni sekme; düz tık → aynı sekme).
+- `onClick`'te SPA içi `navigate()` kullanmaktan **kaçınılır** (hibrit davranışı bozar). Sadece `e.metaKey/ctrlKey` yoksa `e.preventDefault()` + `navigate()` yapan akıllı sürüm tercih edilebilir; ancak `<a>` + `BrowserRouter` ile React Router zaten link tıklamalarını intercept ediyor (Link component kullanılırsa). Plan: `<Link to={...}>` (react-router) ile değiştirelim — middle-click ve Ctrl+Click otomatik native davranışı korur.
+
+### D. Geri Dönüş Hedefi
+- Profil sayfasına gitmeden önce `sessionStorage.setItem("lawyerSearchReturnUrl", location.pathname + location.search)`.
+- `LawyerGuideProfile`'da sticky bar'daki "Aramaya Dön" butonu bu URL'ye `navigate()` yapar; yoksa `/avukat-ara`.
+
+### E. Breadcrumb İl Tespiti
+Profil sayfasında `lawyer.address_city` varsa breadcrumb `[İl] Avukatları` olarak `/avukat-ara?sehir=<il>` üretir.
+
+---
+
+## 3. Servis Listesi — "Çalışma Alanları + AAÜT 2026" Hukukileştirme
+
+`LawyerServiceDetailsModal.tsx` (avukat kartından "Hizmeti Görüntüle" ile açılan modal) güncellenecek.
+
+### A. Başlık ve Terminoloji
+- `DialogTitle`: "Hizmet Seçimi" → **"Çalışma Alanları ve 2026 AAÜT Yasal Asgari Ücret Bilgilendirmesi"**
+- `DialogDescription`: "Hizmeti seçin ve fiyat aralığını görün" → **"Davaya konu olan dosya türünü seçin. Gösterilen tutarlar TBB tarafından belirlenen yasal asgari sınırdır."**
+- Buton dilleri:
+  - "Hizmeti Görüntüle" (LawyerSearch'teki tetikleyici) → **"Çalışma Alanlarını ve AAÜT'yi Görüntüle"**
+  - "Randevu Tarihini Seç" → **"Dava Ön Değerlendirme Randevusu Al"**
+  - Selected service rozeti "Seçili" aynı kalır.
+
+### B. AAÜT 2026 Rakamlarının Görünümü
+Her servis kartında mevcut "TBB AAÜT 2026 Asgari Ücreti: X TL" satırı **kalın, daha büyük puntoyla** öne çıkarılır:
 ```
+[Konu adı]
+2026 TBB AAÜT Yasal Asgari Alt Sınırı:  4.000 TL
+└ Bu fiyat avukatın belirlediği fiyat değil; devletin ve baronun belirlediği asgari sınırdır.
+```
+- Üstteki açıklama (1 satırlık nesnel anlatım) `description` alanından gelir; yoksa varsayılan kısa metin (örn. "Büroda veya online 1 saatlik hukuki değerlendirme.")
 
-### 8. Kapsam Dışı (Sonraki Faz'a)
-- Avukat panelinde makale CRUD editörü (sadece tablo + boş state UI bu fazda).
-- Tek tek makale detay sayfası (`/rehber/:slug/makale/:articleSlug`) — placeholder route + "Yakında" mesajı.
+### C. AAÜT 2026 Rakamlarının `feeRules.ts` ile Hizalanması
+`src/constants/feeRules.ts` zaten `CONSULTATION_FEES` ve `COURT_BASE_FEES` içeriyor. Kullanıcının verdiği 2026 rakamları kontrol edilip uyumsuz olanlar güncellenecek (sadece eksik/yanlışsa). Migration veya kod değişikliği gerekmez — sabit dosya. Hedef rakamlar:
+| Konu | AAÜT 2026 Asgari |
+|---|---|
+| Hukuki Danışmanlık (Sözlü) | 4.000 TL |
+| Hukuki Danışmanlık (Yazılı) | 7.000 TL |
+| Ceza Soruşturma Takibi | 11.000 TL |
+| Asliye Hukuk Davası | 45.000 TL |
+| Ağır Ceza Davası | 65.000 TL |
+| Sulh Hukuk Davası | 30.000 TL |
+| Tüketici Mahkemesi | 22.500 TL |
+
+→ `feeRules.ts` mevcut sabitleri okunup uyumsuz olanlar düzeltilecek.
+
+### D. Mahsup Notu (yeni)
+Servis listesinin altına, AAÜT uyarı bloğunun **üstüne** sarı/amber bir info kartı:
+> **Mahsup Hakkı:** Ön değerlendirme görüşmesi için ödenen yasal asgari ücret (4.000 TL), tarafların dava açma konusunda anlaşması durumunda toplam vekâlet ücretinden mahsup edilebilir (1136 sk. m.164).
+
+### E. Genişletilmiş Yasal Güvence Metni
+Mevcut "Gösterilen tutar 2026 AAÜT…" amber bloğu kullanıcı önerisindeki tam metinle değiştirilir:
+> **Önemli Bilgilendirme:** Bu platform, 1136 sayılı Avukatlık Kanunu m.48 uyarınca bir aracılık veya iş getirme sitesi değildir. Gösterilen tutarlar Türkiye Barolar Birliği tarafından Resmi Gazete'de yayımlanan 2025-2026 Avukatlık Asgari Ücret Tarifesi (AAÜT) referans rakamlarıdır. Nihai vekâlet ücreti, işin karmaşıklığına göre avukat ve müvekkil arasında asgari tutarın altında kalmamak kaydıyla serbestçe kararlaştırılır. Platform, ödemelerden komisyon almaz; yalnızca teknik altyapı ve süreç yönetim yazılımı sağlar.
+
+### F. İkon ve Stil Sadeleştirme
+- Servis kartlarındaki "estimatedPrice" kısmını (faktör sonrası AAÜT) korur ama **rengini primary'den nötr `text-foreground`'a** çevirir; sadece "Asgari" rengi vurgulu kalır → "fiyat reklamı" izlenimi azalır.
+- Renkli ikon yerine `text-muted-foreground` tonunda sade `Scale` / `Briefcase` ikonları.
 
 ---
 
-### Dosya Listesi
-**Yeni:**
-- `src/pages/LawyerGuideProfile.tsx`
-- `src/lib/lawyer/slugify.ts`
-- `supabase/migrations/<ts>_lawyer_guide_profile.sql`
+## 4. Etkilenen Dosyalar
 
-**Düzenlenecek:**
-- `src/App.tsx` — yeni rota
-- `src/components/LawyerCard.tsx` — "Profili Görüntüle" linki
-- `src/components/LawyerProfilePopup.tsx` — alt link
-- `src/pages/LawyerSearch.tsx` — kart linki + select'e `slug, foreign_languages`
-- `public/robots.txt` — `/rehber/` allow
-- `mem://legal/saas-pivot-phases-1-2-3.md` — Faz 9 ekle
+### Düzenlenecekler
+- `src/pages/LawyerGuideProfile.tsx` — sticky bar, breadcrumb, framer-motion animasyonlar, CTA yeniden düzeni, JSON-LD `BreadcrumbList`, `prefers-reduced-motion` desteği
+- `src/pages/LawyerSearch.tsx` — `useSearchParams` ile filtre URL sync, scroll restore (`sessionStorage`), profil linkini `<Link>`'e çevir + `sessionStorage` ile returnUrl kaydet
+- `src/components/LawyerServiceDetailsModal.tsx` — başlık/açıklama yeniden yazımı, mahsup kartı, genişletilmiş yasal metin, vurgu rengi sadeleştirme
+- `src/components/LawyerCard.tsx` (gerekirse) — "Hizmet Görüntüle" tetikleyicisinin metni `LawyerSearch` tarafında yönetilen için minimal dokunuş
+- `src/constants/feeRules.ts` — 2026 AAÜT rakamları kontrolü ve gerekirse senkronizasyon (Asliye 45k, Sulh 30k, Ağır Ceza 65k, Tüketici 22.5k, Yazılı Görüş 7k vb.)
 
-### Memory Güncellemesi
-- `mem://legal/saas-pivot-phases-1-2-3.md` → Faz 9 satırı eklenecek
-- Index Core'a kısa kural: "Avukat profil sayfası `/rehber/:slug` — TBB uyumlu Dijital Kartvizit + Bilgi Bankası, fiyat/yıldız/yorum/deneyim yok, tek tip şablon."
+### Dokunulmayanlar
+- DB / migrations (gerek yok)
+- vCard, demo mod, ödeme akışı
 
 ---
 
-Onaylarsanız Default mode'a geçince DB migration + sayfa + slug üretimi + LawyerCard linki tek seferde uygulanacak.
+## 5. Kabul Kriterleri (QA)
+
+1. `/avukat-ara?sehir=ankara&alan=İş+Hukuku` → sayfa yenilense bile filtreler korunur.
+2. Bir avukatın profil linkine **sol tık** → aynı sekmede `/rehber/<slug>` açılır; **Ctrl+Tık** → yeni sekme.
+3. Profil sayfasında sticky bar her zaman görünür; "Aramaya Dön" → tam URL'ye geri döner, scroll pozisyonu korunur.
+4. Breadcrumb mobilde de okunaklı (kısaltma + `truncate`).
+5. `prefers-reduced-motion` aktifken tüm animasyonlar devre dışı.
+6. Modal başlığı: "Çalışma Alanları ve 2026 AAÜT Yasal Asgari Ücret Bilgilendirmesi".
+7. Servis kartında `2026 TBB AAÜT Yasal Asgari Alt Sınırı` ifadesi kalın görünür; Asliye Hukuk için `45.000 TL` gösterir.
+8. Mahsup kartı + yeni yasal güvence metni modalda görünür.
+9. Hiçbir yerde "Hızlı yanıt", "1000+ dava", "Uzman", yıldız/rating yok (TBB 7. madde).
+10. JSON-LD geçerli (Google Rich Results test).
+
+---
+
+## 6. Açık Riskler / Notlar
+- **Filtre URL sync** — bazı filtrelerin (`selectedModifierPercentages`, `clientQuestionAnswers`) URL'ye sığmaması nedeniyle bunlar `sessionStorage`'da tutulur.
+- **`<Link>` geçişi** — mevcut `<a>` etiketinin yerine `<Link>` koyunca, `target="_blank"` davranışı sadece sağ tık menüsünden gelir; bu kullanıcı isteğine uygun ("aynı sekmede aç, ama Ctrl+Tık çalışsın").
+- **AAÜT rakamları** — `feeRules.ts` içeriği inceleneceği için bazı hizmetler şu an farklı değerlerde olabilir; uygulama aşamasında dosya tam olarak okunup gerekirse hizalanacak.

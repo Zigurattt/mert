@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
+import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -279,6 +280,94 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
     user
   } = useAuth();
   const cities = PROVINCE_LIST;
+
+  // === ARAMA HAFIZASI: URL <-> state senkronizasyonu ===
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const hydratedFromUrl = useRef(false);
+  const SEARCH_RETURN_KEY = 'lawyerSearchReturnUrl';
+  const SEARCH_SCROLL_KEY = 'lawyerSearchScroll';
+
+  // 1) Mount: URL -> state (sadece bir kez)
+  useEffect(() => {
+    if (hydratedFromUrl.current) return;
+    const q = searchParams.get('q');
+    const sehir = searchParams.get('sehir');
+    const alan = searchParams.get('alan');
+    const hizmet = searchParams.get('hizmet');
+    const min = searchParams.get('min');
+    const max = searchParams.get('max');
+    const dil = searchParams.get('dil');
+    const parasal = searchParams.get('parasal');
+    const tutar = searchParams.get('tutar');
+    const asama = searchParams.get('asama');
+    if (q) setSearchTerm(q);
+    if (sehir) setSelectedLocation(sehir);
+    if (alan) setSelectedSpecialization(alan);
+    if (hizmet) setSelectedSubService(hizmet);
+    if (min) setMinPrice(min);
+    if (max) setMaxPrice(max);
+    if (dil) setSelectedLanguages(dil.split(',').filter(Boolean));
+    if (parasal === 'true') setIsMonetary(true);
+    else if (parasal === 'false') setIsMonetary(false);
+    if (tutar) setMonetaryAmount(tutar);
+    if (asama) setSelectedCaseStage(asama);
+    hydratedFromUrl.current = true;
+  }, []); // intentional: hydrate once
+
+  // 2) state -> URL (replace, history kirletmez)
+  useEffect(() => {
+    if (!hydratedFromUrl.current) return;
+    const next = new URLSearchParams();
+    if (searchTerm) next.set('q', searchTerm);
+    if (selectedLocation && selectedLocation !== 'all') next.set('sehir', selectedLocation);
+    if (selectedSpecialization && selectedSpecialization !== 'all') next.set('alan', selectedSpecialization);
+    if (selectedSubService && selectedSubService !== 'all') next.set('hizmet', selectedSubService);
+    if (minPrice) next.set('min', minPrice);
+    if (maxPrice) next.set('max', maxPrice);
+    if (selectedLanguages.length) next.set('dil', selectedLanguages.join(','));
+    if (isMonetary === true) next.set('parasal', 'true');
+    else if (isMonetary === false) next.set('parasal', 'false');
+    if (monetaryAmount) next.set('tutar', monetaryAmount);
+    if (selectedCaseStage && selectedCaseStage !== 'all') next.set('asama', selectedCaseStage);
+    setSearchParams(next, { replace: true });
+  }, [searchTerm, selectedLocation, selectedSpecialization, selectedSubService, minPrice, maxPrice, selectedLanguages, isMonetary, monetaryAmount, selectedCaseStage, setSearchParams]);
+
+  // 3) Scroll position kaydet (debounce ~150ms)
+  useEffect(() => {
+    let t: number | undefined;
+    const onScroll = () => {
+      if (t) window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        sessionStorage.setItem(SEARCH_SCROLL_KEY, String(window.scrollY));
+      }, 150);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (t) window.clearTimeout(t);
+    };
+  }, []);
+
+  // 4) İlk veri geldiğinde scroll'u geri yükle
+  const scrollRestoredRef = useRef(false);
+  useEffect(() => {
+    if (scrollRestoredRef.current) return;
+    if (loading) return;
+    const saved = sessionStorage.getItem(SEARCH_SCROLL_KEY);
+    if (saved) {
+      requestAnimationFrame(() => {
+        window.scrollTo(0, parseInt(saved, 10) || 0);
+      });
+    }
+    scrollRestoredRef.current = true;
+  }, [loading]);
+
+  // 5) Profil linkine tıklamadan önce return URL'i kaydet (Link onClick)
+  const handleSaveReturnUrl = useCallback(() => {
+    sessionStorage.setItem(SEARCH_RETURN_KEY, location.pathname + location.search);
+  }, [location.pathname, location.search]);
+
 
   // Calculate dynamic price based on client inputs including client questions
   const calculateServicePrice = (service: LawyerServiceItem): number => {
@@ -1273,18 +1362,20 @@ const LawyerSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =>
                               variant="default"
                             >
                               <Briefcase className="h-4 w-4 mr-2" />
-                              Hizmet Detaylarını Gör
+                              Çalışma Alanlarını ve AAÜT'yi Görüntüle
                             </Button>
                             {lawyer.slug && (
-                              <a
-                                href={`/rehber/${lawyer.slug}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
+                              <Link
+                                to={`/rehber/${lawyer.slug}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSaveReturnUrl();
+                                }}
                                 className="block w-full text-center text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors py-1"
+                                title="Aynı sekmede açılır · Yeni sekme için Ctrl+Tık (⌘+Tık)"
                               >
                                 Rehber profil sayfasını aç →
-                              </a>
+                              </Link>
                             )}
                           </div>
                         </CardContent>

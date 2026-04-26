@@ -591,11 +591,13 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2 text-sm md:text-lg">
                     <Briefcase className="h-3.5 w-3.5 md:h-5 md:w-5 text-primary" />
-                    {step === 'services' ? 'Hizmet Seçimi' : 'Tarih Seçimi'}
+                    {step === 'services'
+                      ? 'Çalışma Alanları ve 2026 AAÜT Yasal Asgari Ücret Bilgilendirmesi'
+                      : 'Dava Ön Değerlendirme — Tarih Seçimi'}
                   </DialogTitle>
                   <DialogDescription className="text-[10px] md:text-sm">
-                    {step === 'services' 
-                      ? 'Hizmeti seçin ve fiyat aralığını görün'
+                    {step === 'services'
+                      ? 'Davaya konu olan dosya türünü seçin. Gösterilen tutarlar TBB tarafından belirlenen yasal asgari sınırdır; avukatın belirlediği fiyat değildir.'
                       : 'Uygun bir tarih seçin'}
                   </DialogDescription>
                 </DialogHeader>
@@ -608,8 +610,8 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-semibold text-xs md:text-base flex items-center gap-1.5 md:gap-2">
                         <Calculator className="h-3.5 w-3.5 md:h-4 md:w-4 text-primary" />
-                        <span className="hidden sm:inline">Tahmini Hizmet Bedelleri</span>
-                        <span className="sm:hidden">Hizmet Bedelleri</span>
+                        <span className="hidden sm:inline">2026 TBB AAÜT Yasal Asgari Tarifesi</span>
+                        <span className="sm:hidden">AAÜT 2026 Tarifesi</span>
                       </h3>
                       
                       {lawyerSpecializations.length > 0 && (
@@ -683,17 +685,24 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                                 )}
                               </div>
 
-                              <div className="flex items-center justify-between p-1.5 md:p-3 bg-muted/50 rounded-md md:rounded-lg">
-                                <span className="text-[10px] md:text-sm text-muted-foreground">TBB AAÜT 2026 Asgari Ücreti:</span>
-                                <span className="font-semibold text-primary text-[10px] md:text-sm">
-                                  {minPrice.toLocaleString('tr-TR')} TL
-                                </span>
+                              <div className="rounded-md md:rounded-lg border border-primary/30 bg-primary/5 p-2 md:p-3 space-y-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[10px] md:text-sm font-bold text-foreground leading-tight">
+                                    2026 TBB AAÜT Yasal Asgari Alt Sınırı
+                                  </span>
+                                  <span className="font-bold text-primary text-sm md:text-lg whitespace-nowrap">
+                                    {minPrice.toLocaleString('tr-TR')} TL
+                                  </span>
+                                </div>
+                                <p className="text-[9px] md:text-[11px] text-muted-foreground leading-snug">
+                                  Bu fiyat avukatın belirlediği fiyat değil; devletin ve baronun belirlediği, altında iş almanın yasak olduğu yasal sınırdır.
+                                </p>
                               </div>
 
                               {hasSelectedModifiers && (
-                                <div className="flex items-center justify-between p-1.5 md:p-3 bg-primary/10 border border-primary/30 rounded-md md:rounded-lg">
+                                <div className="flex items-center justify-between p-1.5 md:p-3 bg-muted/40 border border-border/50 rounded-md md:rounded-lg">
                                   <div className="flex items-center gap-1">
-                                    <span className="text-[10px] md:text-sm font-medium">AAÜT Faktör Sonrası Asgari</span>
+                                    <span className="text-[10px] md:text-sm font-medium text-foreground">AAÜT Faktör Sonrası Asgari</span>
                                     <Tooltip>
                                       <TooltipTrigger>
                                         <Info className="h-2.5 w-2.5 md:h-3 md:w-3 text-muted-foreground" />
@@ -703,7 +712,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                                       </TooltipContent>
                                     </Tooltip>
                                   </div>
-                                  <span className="font-bold text-primary text-xs md:text-lg">
+                                  <span className="font-semibold text-foreground text-xs md:text-base">
                                     {estimatedPrice.toLocaleString('tr-TR')} TL+
                                   </span>
                                 </div>
@@ -714,14 +723,27 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </RadioGroup>
                     )}
 
-                    {/* TBB AAÜT Uyumluluk Uyarısı */}
-                    <div className="p-2 md:p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                    {/* Mahsup Hakkı bilgilendirmesi */}
+                    <div className="p-2 md:p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
                       <p className="text-[10px] md:text-sm flex items-start gap-1.5 md:gap-2">
-                        <Info className="h-3 w-3 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-amber-600" />
+                        <Info className="h-3 w-3 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-emerald-600" />
                         <span className="leading-tight">
-                          Gösterilen tutar <strong>2026 AAÜT (Türkiye Barolar Birliği Asgari Ücret Tarifesi)</strong> referansıdır.
-                          Nihai vekâlet ücreti, avukat ile yapacağınız özel ön görüşmede serbestçe belirlenir.
-                          Platform, ücret üzerinden komisyon almaz; yalnızca yazılım altyapısı sağlar.
+                          <strong>Mahsup Hakkı:</strong> Ön değerlendirme görüşmesi için ödenen yasal asgari ücret (4.000 TL),
+                          tarafların dava açma konusunda anlaşması durumunda toplam vekâlet ücretinden{" "}
+                          <strong>mahsup edilebilir</strong> (1136 sayılı Avukatlık Kanunu m.164). "Param yanmaz."
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Genişletilmiş Yasal Güvence Metni */}
+                    <div className="p-2 md:p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                      <p className="text-[10px] md:text-xs flex items-start gap-1.5 md:gap-2">
+                        <Info className="h-3 w-3 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-amber-600" />
+                        <span className="leading-relaxed">
+                          <strong>Önemli Bilgilendirme:</strong> Bu platform, 1136 sayılı Avukatlık Kanunu m.48 uyarınca bir aracılık veya iş getirme sitesi değildir.
+                          Gösterilen tutarlar Türkiye Barolar Birliği tarafından Resmi Gazete'de yayımlanan 2025-2026 Avukatlık Asgari Ücret Tarifesi (AAÜT)
+                          referans rakamlarıdır. Nihai vekâlet ücreti, işin karmaşıklığına göre avukat ve müvekkil arasında asgari tutarın altında kalmamak
+                          kaydıyla serbestçe kararlaştırılır. Platform, ödemelerden komisyon almaz; yalnızca teknik altyapı ve süreç yönetim yazılımı sağlar.
                         </span>
                       </p>
                     </div>
@@ -730,12 +752,12 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                     {selectedService ? (
                       <Button onClick={handleContinueToCalendar} className="w-full gap-2 h-10 md:h-11" size="lg">
                         <Calendar className="h-4 w-4 md:h-5 md:w-5" />
-                        Randevu Tarihini Seç
+                        Dava Ön Değerlendirme Randevusu Al
                       </Button>
                     ) : (
                       <div className="p-3 md:p-4 bg-muted/50 border border-dashed border-muted-foreground/30 rounded-lg text-center">
                         <p className="text-xs md:text-sm text-muted-foreground font-medium">
-                          Devam etmek için yukarıdan bir hizmet seçiniz
+                          Devam etmek için yukarıdan bir dosya türü seçiniz
                         </p>
                       </div>
                     )}
