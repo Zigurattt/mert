@@ -58,6 +58,7 @@ import PaymentFailed from "./pages/PaymentFailed";
 import PaymentRequest from "./pages/PaymentRequest";
 import ClientPaymentPlans from "./pages/ClientPaymentPlans";
 import LegalLiteracy from "./pages/LegalLiteracy";
+import ClientStrategySessions from "./pages/ClientStrategySessions";
 import { CookiePanel } from "./components/ui/cookie-banner";
 import ClientLayout from "./components/ClientLayout";
 
