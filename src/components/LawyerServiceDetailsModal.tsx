@@ -655,12 +655,14 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                       </RadioGroup>
                     )}
 
-                    {/* Info Text */}
+                    {/* TBB AAÜT Uyumluluk Uyarısı */}
                     <div className="p-2 md:p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
                       <p className="text-[10px] md:text-sm flex items-start gap-1.5 md:gap-2">
                         <Info className="h-3 w-3 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-amber-600" />
                         <span className="leading-tight">
-                          Nihai hizmet bedeli, avukat ile görüşme sonrasında netleşir.
+                          Gösterilen tutar <strong>2026 AAÜT (Türkiye Barolar Birliği Asgari Ücret Tarifesi)</strong> referansıdır.
+                          Nihai vekâlet ücreti, avukat ile yapacağınız özel ön görüşmede serbestçe belirlenir.
+                          Platform, ücret üzerinden komisyon almaz; yalnızca yazılım altyapısı sağlar.
                         </span>
                       </p>
                     </div>
