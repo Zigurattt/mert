@@ -253,7 +253,7 @@ const CaseListingPreview: React.FC = () => (
   >
     <div className="flex items-center gap-1 mb-1.5">
       <Gavel className="w-3 h-3 text-primary" />
-      <span className="text-[8px] font-medium text-foreground">Dava İlanı</span>
+      <span className="text-[8px] font-medium text-foreground">Danışmanlık Talebi</span>
     </div>
     <div className="p-1.5 rounded-md bg-muted/30 border border-border/20 mb-1.5">
       <div className="text-[8px] font-medium text-foreground mb-0.5">Boşanma Davası</div>
@@ -482,7 +482,7 @@ const SystemFlowDiagram: React.FC = () => {
 
   const nodes = [
     { icon: Users, label: "Müvekkil", color: "bg-blue-500/20 text-blue-500 border-blue-500/30" },
-    { icon: Search, label: "Arama / İlan", color: "bg-primary/20 text-primary border-primary/30" },
+    { icon: Search, label: "Arama / Talep", color: "bg-primary/20 text-primary border-primary/30" },
     { icon: Scale, label: "Avukat", color: "bg-purple-500/20 text-purple-500 border-purple-500/30" },
     { icon: ShieldCheck, label: "Escrow", color: "bg-green-500/20 text-green-500 border-green-500/30" },
     { icon: BadgeCheck, label: "Onay", color: "bg-amber-500/20 text-amber-500 border-amber-500/30" },
@@ -1241,10 +1241,10 @@ const DetailedWorkflowSections: React.FC = () => {
   ];
 
   const caseListingSteps: PhaseStepData[] = [
-    { title: "Dava İlanı Oluşturma", description: "Dava türünü seçin, detayları yazın ve bütçe aralığınızı belirleyin. İlan, gizli paylaşım kuralları çerçevesinde yayınlanır.", actor: "client", icon: FileText, deadline: "İlan süresi: 30 gün" },
-    { title: "Avukat Başvuruları", description: "Baro sicilli avukatlar davanıza başvuru yapar. Her başvuruda yaklaşım stratejisi ve teklif detayları görüntülenir.", actor: "system", icon: Users },
-    { title: "Başvuru Değerlendirme", description: "Gelen başvuruları karşılaştırın. Avukat profillerini ve tekliflerini yan yana inceleyin.", actor: "client", icon: Eye },
-    { title: "Avukat Seçimi", description: "Tercih ettiğiniz avukatı seçin. Seçim sonrası kapora ödeme süreci otomatik olarak başlar.", actor: "client", icon: UserCheck, warning: "Süresinde seçim yapılmazsa ilan kapanır" },
+    { title: "Danışmanlık Talebi Oluşturma", description: "Hukuki sorununuzu ve beklentilerinizi yazın. Talep, gizli paylaşım kuralları çerçevesinde baro sicilli avukatlarla paylaşılır.", actor: "client", icon: FileText, deadline: "Talep süresi: 30 gün" },
+    { title: "Ön Değerlendirmeler", description: "Baro sicilli avukatlar talebinize mesleki ön değerlendirme sunar. Vekâlet ilişkisi taraflar arasında kurulur.", actor: "system", icon: Users },
+    { title: "Değerlendirmeleri İnceleme", description: "Gelen ön değerlendirmeleri karşılaştırın. Avukat profillerini yan yana inceleyin.", actor: "client", icon: Eye },
+    { title: "Avukat Seçimi", description: "Tercih ettiğiniz avukatı seçin. Seçim sonrası AAÜT çerçevesinde ön görüşme süreci başlar.", actor: "client", icon: UserCheck, warning: "Süresinde seçim yapılmazsa talep kapanır" },
   ];
 
   const caseAcceptanceSteps: PhaseStepData[] = [
@@ -1269,9 +1269,9 @@ const DetailedWorkflowSections: React.FC = () => {
       tabColor: "bg-blue-500",
     },
     {
-      badge: "Dava İlanı", badgeIcon: FileText,
+      badge: "Danışmanlık Talebi", badgeIcon: FileText,
       badgeColor: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30",
-      title: "Dava İlanı Oluşturun", subtitle: "İlan verin, teklif alın, avukat seçin",
+      title: "Danışmanlık Talebi Oluşturun", subtitle: "Talebinizi iletin, ön değerlendirme alın, avukatınızı seçin",
       steps: caseListingSteps, viewMode: "funnel" as const,
       tabColor: "bg-purple-500",
     },
@@ -1525,9 +1525,9 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
 
   const caseSteps = [
     {
-      stepNum: 1, icon: FileText, title: "Davanızı İlan Edin", color: "bg-gradient-to-r from-purple-500 to-purple-600",
-      description: "Dava detaylarınızı ve bütçenizi belirleyerek ilan oluşturun.",
-      highlights: ["Detaylı dava açıklaması", "Bütçe aralığı belirleme", "Gizli paylaşım"],
+      stepNum: 1, icon: FileText, title: "Talebinizi İletin", color: "bg-gradient-to-r from-purple-500 to-purple-600",
+      description: "Hukuki sorununuzu ve beklentilerinizi yazarak danışmanlık talebi oluşturun.",
+      highlights: ["Detaylı talep açıklaması", "Beklenti aralığı belirleme", "Gizli paylaşım"],
       preview: <CaseListingPreview />,
     },
     {
@@ -1601,7 +1601,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
             viewport={{ once: true }}
             transition={{ delay: 0.3 }}
           >
-            İster avukat arayın ister davanızı ilan edin — her iki yol da güvenli, şeffaf ve etkili
+            İster avukat arayın ister danışmanlık talebi oluşturun — her iki yol da güvenli, şeffaf ve etkili
           </motion.p>
         </div>
 
@@ -1650,7 +1650,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
           </div>
         </div>
 
-        {/* ── Yol 2: Dava İlanı Verin ── */}
+        {/* ── Yol 2: Danışmanlık Talebi Oluşturun ── */}
         <div className="mb-8 sm:mb-12">
           <motion.div
             className="text-center mb-6 sm:mb-8"
@@ -1667,8 +1667,8 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
               <FileText className="h-3 w-3" />
               Yol 2
             </motion.div>
-            <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1">Dava İlanı Verin</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">Davanızı ilan edin, teklifler alın, tercihinizi siz yapın</p>
+            <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1">Danışmanlık Talebi Oluşturun</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">Talebinizi iletin, ön değerlendirme alın, tercihinizi siz yapın</p>
           </motion.div>
 
           <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">

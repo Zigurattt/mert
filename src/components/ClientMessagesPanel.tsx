@@ -15,6 +15,8 @@ import {
   Briefcase,
   Scale,
   Clock,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTestMode, MOCK_CLIENT_APPOINTMENTS } from "@/contexts/TestModeContext";
@@ -58,6 +60,31 @@ const getInitials = (name: string) =>
     .map((p) => p.charAt(0).toUpperCase())
     .join("");
 
+// Demo mod için 3 zengin mock konuşma
+const DEMO_CONVERSATIONS: Appointment[] = [
+  {
+    id: "demo-1", appointment_date: new Date().toISOString(), start_time: "14:00:00", end_time: "15:00:00",
+    status: "confirmed", payment_status: "paid", consultation_type: "online",
+    lawyer_id: "demo-l-1", client_id: "test-client-1", meet_link: null,
+    specialization: "Aile Hukuku", case_subject: "Anlaşmalı Boşanma",
+    lawyers: { id: "demo-l-1", name: "Selin Yılmaz", specialization: "Aile Hukuku", profile_image: null },
+  },
+  {
+    id: "demo-2", appointment_date: new Date(Date.now() - 86400000).toISOString(), start_time: "10:30:00", end_time: "11:30:00",
+    status: "confirmed", payment_status: "paid", consultation_type: "office",
+    lawyer_id: "demo-l-2", client_id: "test-client-1", meet_link: null,
+    specialization: "İş Hukuku", case_subject: "Kıdem Tazminatı",
+    lawyers: { id: "demo-l-2", name: "Burak Demir", specialization: "İş Hukuku", profile_image: null },
+  },
+  {
+    id: "demo-3", appointment_date: new Date(Date.now() - 3 * 86400000).toISOString(), start_time: "16:00:00", end_time: "17:00:00",
+    status: "completed", payment_status: "completed", consultation_type: "online",
+    lawyer_id: "demo-l-3", client_id: "test-client-1", meet_link: null,
+    specialization: "Ticaret Hukuku", case_subject: "Sözleşme İncelemesi",
+    lawyers: { id: "demo-l-3", name: "Ayşe Kaya", specialization: "Ticaret Hukuku", profile_image: null },
+  },
+];
+
 export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPanelProps) => {
   const { user } = useAuth();
   const { isTestMode } = useTestMode();
@@ -65,10 +92,11 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
   const [selected, setSelected] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(true);
   const [showVideoCall, setShowVideoCall] = useState(false);
+  const [showLocked, setShowLocked] = useState(false);
 
   useEffect(() => {
     if (isTestMode) {
-      setAppointments(MOCK_CLIENT_APPOINTMENTS as unknown as Appointment[]);
+      setAppointments(DEMO_CONVERSATIONS);
       setLoading(false);
       return;
     }
@@ -218,29 +246,53 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
     );
   }
 
+  // Aktif (mesajlaşılabilir) ve kilitli ayrımı
+  const activeAppts = appointments.filter((a) => canMessage(a));
+  const lockedAppts = appointments.filter((a) => !canMessage(a));
+  const visibleAppts = showLocked ? appointments : activeAppts;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold">Mesajlar & Belgeler</h2>
-        <p className="text-muted-foreground text-sm">
-          Avukatlarınızla güvenli mesajlaşma ve belge paylaşımı
-        </p>
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <h2 className="text-2xl font-bold">Mesajlar & Belgeler</h2>
+          <p className="text-muted-foreground text-sm">
+            Avukatlarınızla güvenli mesajlaşma ve belge paylaşımı
+          </p>
+        </div>
+        {lockedAppts.length > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowLocked((v) => !v)}
+            className="text-xs gap-1.5 text-muted-foreground"
+          >
+            {showLocked ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {showLocked
+              ? "Kilitli olanları gizle"
+              : `${lockedAppts.length} kilitli görüşmeyi göster`}
+          </Button>
+        )}
       </div>
 
-      {appointments.length === 0 ? (
+      {visibleAppts.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <MessageSquare className="h-12 w-12 text-muted-foreground mb-4" />
             <p className="text-muted-foreground text-center">
-              Henüz randevunuz bulunmamaktadır.
+              {appointments.length === 0
+                ? "Henüz randevunuz bulunmamaktadır."
+                : "Aktif mesajlaşma kanalı yok."}
               <br />
-              Mesajlaşmak için önce bir avukat ile randevu almanız gerekmektedir.
+              {appointments.length === 0
+                ? "Mesajlaşmak için önce bir avukat ile randevu almanız gerekmektedir."
+                : "Onay/ödeme tamamlanan randevularınızda mesajlaşma açılır."}
             </p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid gap-3">
-          {appointments.map((apt) => {
+          {visibleAppts.map((apt) => {
             const name = apt.lawyers?.name || "Avukat";
             const enabled = canMessage(apt);
             const sc = statusConfig(apt.status);

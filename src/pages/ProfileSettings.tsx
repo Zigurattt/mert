@@ -519,13 +519,14 @@ const ProfileSettings = () => {
   return (
     <MeshGradientBackground className="min-h-screen">
       <Header />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 pt-20 pb-12">
         <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">
+          <div className="mb-6 text-center">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
+              <User className="w-6 h-6 text-primary" />
               Profil & Ayarlar
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               Hesap bilgilerinizi yönetin ve ayarlarınızı düzenleyin
             </p>
           </div>

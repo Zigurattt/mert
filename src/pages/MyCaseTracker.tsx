@@ -1,6 +1,3 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import { CaseAnalytics } from "@/components/CaseAnalytics";
 import { CaseTimeline } from "@/components/CaseTimeline";
 import { CalendarView } from "@/components/CalendarView";
@@ -125,9 +122,8 @@ const MyCaseTracker = () => {
   });
 
   return (
-    <MeshGradientBackground>
-      <Header />
-      <main className="container mx-auto px-4 pt-20 pb-20 lg:pb-8">
+    <>
+      <main className="container mx-auto px-4 pt-6 pb-20 lg:pb-8">
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
             <div>
@@ -221,9 +217,7 @@ const MyCaseTracker = () => {
           isDemo={isTestMode}
         />
       )}
-
-      <Footer />
-    </MeshGradientBackground>
+    </>
   );
 };
 

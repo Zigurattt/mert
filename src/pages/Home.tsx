@@ -2,27 +2,11 @@ import SearchForm from "@/components/SearchForm";
 import { AnimatedHero } from "@/components/ui/animated-hero";
 import PricingSection from "@/components/PricingSection";
 import BlogSection from "@/components/BlogSection";
-import CaseListingHero from "@/components/CaseListingHero";
 import { HowItWorks } from "@/components/ui/how-it-works";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
 import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
-import { useLanguage } from "@/contexts/LanguageContext";
 import PlatformShowcase from "@/components/PlatformShowcase";
 
 const Home = () => {
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const { t } = useLanguage();
-
-  const handleCaseListingClick = () => {
-    if (!user) {
-      navigate("/auth");
-    } else {
-      navigate("/musvekkil-dashboard?tab=caseListing");
-    }
-  };
-
   return (
     <MeshGradientBackground>
       <div className="relative min-h-screen pt-12 sm:pt-14 md:pt-16 pb-20 lg:pb-0">
@@ -38,22 +22,15 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Case Listing Hero */}
-        <section className="relative">
-          <CaseListingHero />
-        </section>
-
-        {/* Platform Showcase */}
+        {/* Platform Showcase (Faz 8 — tek "danışmanlık talebi" anlatısı) */}
         <section className="relative">
           <PlatformShowcase />
         </section>
 
-        {/* Faz 3 — TBB Reklam Yasağı uyumu: Acil/VIP doğrudan yönlendirme CTA'sı kaldırıldı */}
         {/* How It Works Section */}
         <section className="relative">
           <HowItWorks />
         </section>
-
 
         {/* Pricing Section */}
         <section id="pricing" className="relative">

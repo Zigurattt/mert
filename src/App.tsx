@@ -98,7 +98,7 @@ const App = () => (
                   <Route path="/dava-ilanlarim" element={<MyCaseListings />} />
                   <Route path="/davalarim" element={<LawyerMyCases />} />
                   <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
-                  <Route path="/profil" element={<ProfileSettings />} />
+                  {/* /profil now lives inside ClientLayout (see below) */}
                   <Route path="/ayarlar" element={<Settings />} />
                   <Route path="/emsal-karar-arama" element={<LegalResearch />} />
                   <Route path="/belge-olusturucu" element={<DocumentGenerator />} />
@@ -106,10 +106,7 @@ const App = () => (
                   <Route path="/gorusmelerim" element={<MyMeetings />} />
                   <Route path="/arabuluculuk" element={<Mediation />} />
                   <Route path="/transkript-dogrula" element={<TranscriptVerification />} />
-                  <Route path="/basvurularim" element={<MyApplications />} />
-                  <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
-                  <Route path="/dava-takip" element={<MyCaseTracker />} />
-                  <Route path="/randevularim" element={<MyAppointments />} />
+                  <Route path="/profil" element={<ProfileSettings />} />
                   {/* Client (Müvekkil) routes share a persistent layout for smooth transitions */}
                   <Route element={<ClientLayout />}>
                     <Route path="/musvekkil-davalarim" element={<ClientCases />} />
@@ -120,6 +117,10 @@ const App = () => (
                     <Route path="/musvekkil-takvim" element={<ClientCalendarPage />} />
                     <Route path="/musvekkil-yardim" element={<ClientHelp />} />
                     <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
+                    <Route path="/basvurularim" element={<MyApplications />} />
+                    <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
+                    <Route path="/dava-takip" element={<MyCaseTracker />} />
+                    <Route path="/randevularim" element={<MyAppointments />} />
                   </Route>
                   <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="/payment/failed" element={<PaymentFailed />} />
