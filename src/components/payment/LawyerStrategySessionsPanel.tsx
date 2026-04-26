@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,9 +17,13 @@ import {
   CreditCard,
   Gavel,
   Info,
+  XCircle,
+  Repeat,
+  Sparkle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import PostConsultationDecisionModal from "@/components/PostConsultationDecisionModal";
 
 /**
  * Avukat tarafı stratejik görüşme yaşam döngüsü:
@@ -54,14 +60,24 @@ const lawyerStatusMeta: Record<
     icon: CheckCircle2,
   },
   consulted: {
-    label: "Görüşme Yapıldı · Mahsup Kararı Sizde",
+    label: "Görüşme Yapıldı · Karar Sizde",
     tone: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30",
     icon: CheckCircle2,
+  },
+  decision_pending: {
+    label: "🎯 Karar Bekleniyor — Şimdi Yansıtın",
+    tone: "bg-primary/15 text-primary border-primary/40 animate-pulse",
+    icon: Sparkle,
   },
   credited_to_case: {
     label: "Mahsuba Geçirildi · Davaya Aktarıldı",
     tone: "bg-primary/15 text-primary border-primary/30",
     icon: Sparkles,
+  },
+  closed_no_case: {
+    label: "Dava Açılmama Kararı · Dosya Kapatıldı",
+    tone: "bg-muted text-muted-foreground border-border",
+    icon: XCircle,
   },
   refunded: {
     label: "İade Edildi (Müvekkile Geri Ödendi)",
@@ -181,6 +197,17 @@ const LawyerStrategySessionsPanel = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [sessions, setSessions] = useState<StrategySessionRow[]>([]);
+  const [decisionDepositId, setDecisionDepositId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Deeplink: ?decision=<id> → modali aç
+  useEffect(() => {
+    const id = searchParams.get("decision");
+    if (id) {
+      setDecisionDepositId(id);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!user) return;
@@ -211,7 +238,7 @@ const LawyerStrategySessionsPanel = () => {
         setLoading(false);
       }
     })();
-  }, [user]);
+  }, [user, refreshKey]);
 
   const renderTimeline = (steps: Step[]) => (
     <div className="relative pl-6 space-y-3 mt-3">
@@ -338,6 +365,28 @@ const LawyerStrategySessionsPanel = () => {
                     </div>
                   </div>
 
+                  {(s.status === "consulted" || s.status === "decision_pending") && (
+                    <div className="rounded-lg border-2 border-primary/40 bg-primary/5 p-3 flex items-center justify-between gap-3 flex-wrap">
+                      <div className="flex items-start gap-2">
+                        <Sparkle className="h-4 w-4 text-primary mt-0.5 animate-pulse" />
+                        <div>
+                          <p className="text-sm font-semibold">Görüşme sonucunu yansıtın</p>
+                          <p className="text-xs text-muted-foreground">
+                            Karar verildi mi, ek görüşme mi gerekli, yoksa dava açılmayacak mı?
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() => setDecisionDepositId(s.id)}
+                        className="gap-2"
+                      >
+                        <Gavel className="h-4 w-4" />
+                        Karar Ver
+                      </Button>
+                    </div>
+                  )}
+
                   <Separator />
 
                   <div>
@@ -352,6 +401,21 @@ const LawyerStrategySessionsPanel = () => {
           })}
         </div>
       )}
+
+      <PostConsultationDecisionModal
+        depositId={decisionDepositId}
+        open={!!decisionDepositId}
+        onOpenChange={(o) => {
+          if (!o) {
+            setDecisionDepositId(null);
+            // URL'den decision paramını temizle
+            const params = new URLSearchParams(searchParams);
+            params.delete("decision");
+            setSearchParams(params, { replace: true });
+          }
+        }}
+        onCompleted={() => setRefreshKey((k) => k + 1)}
+      />
     </div>
   );
 };

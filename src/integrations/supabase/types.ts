@@ -1275,10 +1275,14 @@ export type Database = {
           created_at: string
           credited_appointment_id: string | null
           credited_at: string | null
+          decision_made_at: string | null
+          decision_metadata: Json | null
+          decision_outcome: string | null
           grand_total: number
           id: string
           iyzico_token: string | null
           lawyer_id: string
+          linked_appointment_id: string | null
           metadata: Json | null
           paid_at: string | null
           payment_status: string
@@ -1301,10 +1305,14 @@ export type Database = {
           created_at?: string
           credited_appointment_id?: string | null
           credited_at?: string | null
+          decision_made_at?: string | null
+          decision_metadata?: Json | null
+          decision_outcome?: string | null
           grand_total: number
           id?: string
           iyzico_token?: string | null
           lawyer_id: string
+          linked_appointment_id?: string | null
           metadata?: Json | null
           paid_at?: string | null
           payment_status?: string
@@ -1327,10 +1335,14 @@ export type Database = {
           created_at?: string
           credited_appointment_id?: string | null
           credited_at?: string | null
+          decision_made_at?: string | null
+          decision_metadata?: Json | null
+          decision_outcome?: string | null
           grand_total?: number
           id?: string
           iyzico_token?: string | null
           lawyer_id?: string
+          linked_appointment_id?: string | null
           metadata?: Json | null
           paid_at?: string | null
           payment_status?: string
@@ -1391,6 +1403,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lawyers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_deposits_linked_appointment_id_fkey"
+            columns: ["linked_appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_deposits_linked_appointment_id_fkey"
+            columns: ["linked_appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
           },
         ]
       }
@@ -5185,6 +5211,19 @@ export type Database = {
           p_record_type: string
         }
         Returns: string
+      }
+      record_consultation_decision: {
+        Args: {
+          p_deposit_id: string
+          p_linked_appointment_id?: string
+          p_metadata?: Json
+          p_outcome: string
+        }
+        Returns: {
+          message: string
+          new_status: string
+          success: boolean
+        }[]
       }
       record_lawyer_rejection: {
         Args: { p_lawyer_id: string }
