@@ -695,7 +695,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                         <p className="text-[10px] md:text-sm font-medium">Seçilen Hizmet:</p>
                         <p className="text-xs md:text-lg font-semibold text-primary line-clamp-1">{selectedServiceData.service_name}</p>
                         <p className="text-[10px] md:text-sm text-muted-foreground">
-                          Tahmini: {calculateEstimatedPrice(selectedServiceData).toLocaleString('tr-TR')} TL
+                          AAÜT 2026 asgari: {calculateEstimatedPrice(selectedServiceData).toLocaleString('tr-TR')} TL+ · Gerçek ücret ön görüşmede belirlenir
                         </p>
                       </div>
                     )}
