@@ -1240,10 +1240,12 @@ const clientFeatures = [
     preview: ClientPaymentPlanPreview,
   },
   {
-    icon: Zap,
-    title: "Acil & VIP Anlık Danışmanlık",
-    desc: "Online avukatlarla 90 saniye içinde görüntülü görüşme başlatın. 7/24 hukuki acil hat.",
-    preview: ClientUrgentConsultPreview,
+    // Faz 4: Acil & VIP doğrudan yönlendirme TBB yasağı kapsamında kaldırıldı.
+    // Yerine bilgi portalı vurgusu (BlogSection ile uyumlu) eklendi.
+    icon: BookOpen,
+    title: "Hukuk Bilgi Portalı",
+    desc: "Avukatların kaleme aldığı uzun formlu makaleler, içtihat özetleri ve hak rehberleriyle hukuki farkındalığınızı artırın.",
+    preview: ClientLegalLibraryPreview,
   },
   {
     icon: MessageSquare,
