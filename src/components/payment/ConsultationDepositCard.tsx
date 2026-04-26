@@ -278,12 +278,20 @@ const ConsultationDepositCard = ({
           </motion.div>
         </div>
 
-        <div className="text-[11px] text-center text-muted-foreground -mt-1">
-          Uygulanan bedel:{" "}
-          <strong className="text-foreground">
+        {/* Tek satır gerekçeli açıklama: hangi tarife uygulandı, neden? */}
+        <div className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-[11px] leading-snug">
+          <span className="font-semibold text-foreground">Uygulanan: </span>
+          <span className="text-primary font-bold tabular-nums">
             {effectiveRate.toLocaleString("tr-TR")} ₺
-          </strong>{" "}
-          ({usingLawyerRate ? "avukat tarifesi" : "AAÜT asgari"})
+          </span>{" "}
+          <span className="text-muted-foreground">
+            —{" "}
+            {usingLawyerRate
+              ? `Avukatın kendi tarifesi (${lawyerOwnRate.toLocaleString("tr-TR")} ₺) AAÜT asgari sınırının (${aautMinRate.toLocaleString("tr-TR")} ₺) üzerinde olduğu için avukat tarifesi uygulandı.`
+              : lawyerOwnRate > 0
+              ? `Avukat tarifesi (${lawyerOwnRate.toLocaleString("tr-TR")} ₺) AAÜT asgari sınırının (${aautMinRate.toLocaleString("tr-TR")} ₺) altında kaldığı için yasal alt sınır uygulandı.`
+              : `Avukat ayrı bir tarife belirtmediği için AAÜT asgari sınırı (${aautMinRate.toLocaleString("tr-TR")} ₺) uygulandı.`}
+          </span>
         </div>
 
         {breakdown && (

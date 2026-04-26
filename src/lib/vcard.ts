@@ -85,16 +85,77 @@ export async function buildLawyerVCard(data: LawyerVCardData): Promise<string> {
   return lines.join("\r\n");
 }
 
-export async function downloadLawyerVCard(data: LawyerVCardData): Promise<void> {
-  const vcf = await buildLawyerVCard(data);
+export interface VCardDownloadResult {
+  fileName: string;
+  includedFields: string[]; // doldurulan alan etiketleri (Türkçe)
+  missingFields: string[];  // eksik alan etiketleri (Türkçe) — boş bırakıldı
+}
+
+/**
+ * Boş / "-" / "—" değerleri eksik kabul ederek vCard'a yazılmaz.
+ * Böylece rehbere "telefon: -" gibi anlamsız satırlar girmez.
+ */
+const isFilled = (v?: string | null) => {
+  if (v === undefined || v === null) return false;
+  const t = String(v).trim();
+  return t.length > 0 && t !== "-" && t !== "—";
+};
+
+export async function downloadLawyerVCard(data: LawyerVCardData): Promise<VCardDownloadResult> {
+  // Eksik alanları temizle — "—" yerine boş bırak
+  const cleaned: LawyerVCardData = {
+    ...data,
+    phone: isFilled(data.phone) ? data.phone : null,
+    email: isFilled(data.email) ? data.email : null,
+    addressFull: isFilled(data.addressFull) ? data.addressFull : null,
+    city: isFilled(data.city) ? data.city : null,
+    district: isFilled(data.district) ? data.district : null,
+    organization: isFilled(data.organization) ? data.organization : undefined,
+    note: isFilled(data.note) ? data.note : null,
+    photoUrl: isFilled(data.photoUrl) ? data.photoUrl : null,
+  };
+
+  const fieldChecks: Array<[string, boolean]> = [
+    ["İsim", isFilled(cleaned.name)],
+    ["Telefon", isFilled(cleaned.phone)],
+    ["E-posta", isFilled(cleaned.email)],
+    ["Adres", isFilled(cleaned.addressFull) || isFilled(cleaned.city) || isFilled(cleaned.district)],
+    ["Baro / Kurum", isFilled(cleaned.organization)],
+    ["Uzmanlık", isFilled(cleaned.note)],
+    ["Fotoğraf", isFilled(cleaned.photoUrl)],
+  ];
+  const includedFields = fieldChecks.filter(([, ok]) => ok).map(([k]) => k);
+  const missingFields = fieldChecks.filter(([, ok]) => !ok).map(([k]) => k);
+
+  const vcf = await buildLawyerVCard(cleaned);
   const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  const safeName = (data.name || "kart").replace(/[^a-zA-Z0-9._-]/g, "_");
+  const safeName = (cleaned.name || "kart").replace(/[^a-zA-Z0-9._-]/g, "_");
+  const fileName = `${safeName}.vcf`;
   a.href = url;
-  a.download = `${safeName}.vcf`;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  return { fileName, includedFields, missingFields };
+}
+
+/**
+ * iOS / Android tespiti — toast'ta doğru ipucunu göstermek için.
+ */
+export function detectMobilePlatform(): "ios" | "android" | "desktop" {
+  if (typeof navigator === "undefined") return "desktop";
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  return "desktop";
+}
+
+export function getRehberHint(platform: "ios" | "android" | "desktop"): string {
+  if (platform === "ios") return "iOS: İndirilenler → .vcf dosyasına dokun → Kişilere Ekle.";
+  if (platform === "android") return "Android: İndirilenler → .vcf dosyasını aç → Kişilere içe aktar.";
+  return "Masaüstü: .vcf dosyasını çift tıklayıp Outlook / Kişiler uygulamasına ekleyebilirsiniz.";
 }

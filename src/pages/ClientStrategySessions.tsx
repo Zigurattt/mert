@@ -390,6 +390,64 @@ const ClientStrategySessions = () => {
                     {renderTimeline(timeline)}
                   </div>
 
+                  {/* Mahsup / İade Nedeni — müvekkil & avukat tarafına ne yansıdığı */}
+                  {(s.status === "credited_to_case" ||
+                    s.status === "refunded" ||
+                    s.status === "expired") && (
+                    <div className="rounded-lg border border-border bg-muted/30 p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
+                        <Info className="h-3.5 w-3.5" />
+                        {s.status === "credited_to_case"
+                          ? "Mahsup Nedeni & Etkisi"
+                          : "İade Nedeni & Etkisi"}
+                      </p>
+
+                      {/* Tek satır neden açıklaması */}
+                      <p className="text-xs text-foreground mb-2 leading-snug">
+                        <strong>Neden: </strong>
+                        {s.status === "credited_to_case" &&
+                          "Avukat görüşme sonrası davayı kabul etti — strateji bedeli ilk dava taksitinden otomatik düşüldü."}
+                        {s.status === "refunded" &&
+                          (s.consulted_at
+                            ? "Avukat görüşmeden sonra davayı reddetti veya 30 günlük mahsup süresi doldu (zaman aşımı)."
+                            : "Görüşme öncesi talep iptal edildi veya avukat reddetti — bedel emanetten serbest bırakıldı.")}
+                        {s.status === "expired" &&
+                          "30 gün içinde ödeme yapılmadı — talep otomatik olarak süresini doldurdu (zaman aşımı)."}
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                        <div className="rounded-md border border-blue-500/30 bg-blue-500/5 p-2">
+                          <p className="text-[10px] font-semibold uppercase text-blue-600 mb-1">
+                            👤 Müvekkile Yansıyan
+                          </p>
+                          <p className="text-xs text-foreground leading-snug">
+                            {s.status === "credited_to_case" &&
+                              `${formatTl(s.consultation_amount)} ilk taksitten düşüldü — fiilen iki kez ödemediniz.`}
+                            {s.status === "refunded" &&
+                              `${formatTl(s.grand_total)} 1-3 iş günü içinde kart/banka hesabınıza iade edilir.`}
+                            {s.status === "expired" &&
+                              "Ödeme yapılmadığı için herhangi bir tahsilat olmadı, talep arşivlendi."}
+                          </p>
+                        </div>
+                        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2">
+                          <p className="text-[10px] font-semibold uppercase text-emerald-600 mb-1">
+                            ⚖️ Avukata Yansıyan
+                          </p>
+                          <p className="text-xs text-foreground leading-snug">
+                            {s.status === "credited_to_case" &&
+                              `Strateji bedeli mahsup edildi; avukat dava ücretinin tamamını hak edişe (escrow) ekleyecek.`}
+                            {s.status === "refunded" &&
+                              (s.consulted_at
+                                ? `Görüşme yapılmış ama dava kabul edilmediği için bedel müvekkile iade edildi — avukatın 1 saatlik AAÜT emeği bu işte ücretsiz kaldı.`
+                                : `Görüşme yapılmadan iade edildi — avukatın hesabına bir yansıması olmadı.`)}
+                            {s.status === "expired" &&
+                              "Tahsilat olmadığı için avukatın hesabına bir yansıması olmadı, talep zaman aşımıyla kapandı."}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {s.status === "consulted" && isCreditOption && (
                     <Alert className="border-primary/30 bg-primary/5">
                       <Clock className="h-4 w-4 text-primary" />
