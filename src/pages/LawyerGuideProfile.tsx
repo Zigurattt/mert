@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +26,7 @@ import {
   BookOpen,
   ScrollText,
 } from "lucide-react";
-import Navbar from "@/components/Navbar";
+import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 interface LawyerRow {
@@ -47,7 +46,6 @@ interface LawyerRow {
   address_full: string | null;
   office_lat: number | null;
   office_lng: number | null;
-  working_hours: Record<string, { start: string; end: string }> | null;
 }
 
 interface ArticleRow {
@@ -76,7 +74,7 @@ const LawyerGuideProfile = () => {
       const { data, error } = await supabase
         .from("lawyers")
         .select(
-          "id, name, slug, specialization, bar_association, bar_registry_number, university, foreign_languages, phone, profile_image, work_mode, address_city, address_district, address_full, office_lat, office_lng, working_hours"
+          "id, name, slug, specialization, bar_association, bar_registry_number, university, foreign_languages, phone, profile_image, work_mode, address_city, address_district, address_full, office_lat, office_lng"
         )
         .eq("slug", slug)
         .eq("approval_status", "approved")
