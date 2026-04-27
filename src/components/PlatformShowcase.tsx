@@ -1,5 +1,5 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -599,6 +599,23 @@ const LawyerWorkflowPreview = () => {
   );
   const caseType = activeSpec.caseType;
   const [subtype, setSubtype] = useState<string>(activeSpec.subtypes[0].value);
+  const [isPaused, setIsPaused] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Otomatik uzmanlık döngüsü — her 3.5sn'de bir sıradaki uzmanlığa geç.
+  // Kullanıcı kart üzerine gelir veya manuel seçim yaparsa duraklat.
+  useEffect(() => {
+    if (isPaused) return;
+    const interval = setInterval(() => {
+      setSpecLabel((current) => {
+        const idx = SPECIALIZATION_MAPPING.findIndex((s) => s.label === current);
+        const next = SPECIALIZATION_MAPPING[(idx + 1) % SPECIALIZATION_MAPPING.length];
+        setSubtype(next.subtypes[0].value);
+        return next.label;
+      });
+    }, 3500);
+    return () => clearInterval(interval);
+  }, [isPaused]);
 
   // Uzmanlık her değiştiğinde alt alanı, o uzmanlığın ilk alt değerine sıfırla
   const handleSpecChange = (label: string) => {
@@ -606,6 +623,7 @@ const LawyerWorkflowPreview = () => {
     if (!next) return;
     setSpecLabel(label);
     setSubtype(next.subtypes[0].value);
+    setIsPaused(true); // kullanıcı seçti — döngüyü durdur
   };
 
   const subtypes = activeSpec.subtypes;
@@ -620,8 +638,11 @@ const LawyerWorkflowPreview = () => {
 
   return (
     <div
+      ref={containerRef}
       className="flex flex-col gap-4 lg:gap-5"
       onClick={(e) => e.stopPropagation()}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
       {/* ÜST — Seçim Paneli (yatay) */}
       <div className="space-y-2 lg:space-y-3 lg:border-b lg:border-border/20 lg:pb-4">
@@ -634,17 +655,22 @@ const LawyerWorkflowPreview = () => {
             {SPECIALIZATION_MAPPING.map((spec) => {
               const active = specLabel === spec.label;
               return (
-                <button
+                <motion.button
                   key={spec.label}
                   onClick={() => handleSpecChange(spec.label)}
-                  className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
+                  layout
+                  animate={{
+                    scale: active ? 1.05 : 1,
+                  }}
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  className={`relative text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-colors ${
                     active
-                      ? "bg-primary text-primary-foreground border-primary"
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-bordo/20"
                       : "bg-card/40 text-muted-foreground border-border/30 hover:border-primary/40"
                   }`}
                 >
                   {spec.label}
-                </button>
+                </motion.button>
               );
             })}
           </div>
