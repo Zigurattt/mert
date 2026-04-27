@@ -382,14 +382,14 @@ const LegalNavbar = ({
 
   return (
     <>
-      <header className="py-4 bg-transparent backdrop-blur-sm fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+      <header className="py-4 bg-background/80 backdrop-blur-md border-b border-border/40 fixed top-0 left-0 right-0 z-50 transition-all duration-300">
         <div className="container">
           {/* Desktop Navigation */}
           <nav className="hidden justify-between lg:flex">
-            <div className="flex items-center gap-6">
-              <Link to={logo.url} className="flex items-center gap-2 group">
-                <Scale className="w-7 h-7 text-foreground group-hover:scale-110 transition-transform duration-300" />
-                <span className="text-xl font-normal text-foreground font-dm-serif tracking-wide">
+            <div className="flex items-center gap-8">
+              <Link to={logo.url} className="flex items-center gap-3 group">
+                <Scale className="w-5 h-5 text-primary group-hover:scale-110 transition-transform duration-300" />
+                <span className="editorial-logo text-base text-foreground">
                   {logo.title}
                 </span>
               </Link>
