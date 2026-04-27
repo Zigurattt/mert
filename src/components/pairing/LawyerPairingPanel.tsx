@@ -60,6 +60,8 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
   };
 
   const handleRedeem = async () => {
+    if (retryAt && retryAt > Date.now()) return;
+
     if (!validateCodeShape(redeemInput)) {
       toast.error("Geçersiz kod biçimi.", {
         description: "Kod MVK-XXXX-XXXX-XXXX biçiminde olmalı.",
@@ -73,15 +75,23 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
         { body: { code: redeemInput } },
       );
       if (error) throw error;
+      const fb = interpretPairingMessage(data?.message, !!data?.success);
       if (data?.success) {
-        toast.success(data.message ?? "Eşleştiniz.");
+        toast.success(fb.title, { description: fb.description });
         setRedeemInput("");
         onPairingCreated?.();
       } else {
-        toast.error(data?.message ?? "Eşleşme başarısız.");
+        toast.error(fb.title, {
+          description: fb.description,
+          duration: fb.variant === "rate_limit" ? 8000 : 5000,
+        });
+        if (fb.retryAfterSeconds) {
+          setRetryAt(Date.now() + fb.retryAfterSeconds * 1000);
+        }
       }
     } catch (e: any) {
-      toast.error(e?.message ?? "Sunucu hatası.");
+      const fb = interpretPairingMessage(e?.message, false);
+      toast.error(fb.title, { description: fb.description });
     } finally {
       setRedeeming(false);
     }
