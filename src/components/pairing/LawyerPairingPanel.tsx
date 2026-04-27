@@ -5,11 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/ui/copy-button";
-import { Loader2, Send, Link2, Mail, UserPlus } from "lucide-react";
+import { Loader2, Send, Link2, Mail, UserPlus, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PairingCodeCard } from "./PairingCodeCard";
 import { buildInvitationUrl, validateCodeShape } from "@/lib/pairing/codeFormat";
+import { interpretPairingMessage } from "@/lib/pairing/feedback";
 
 interface LawyerPairingPanelProps {
   /** Optional callback when a new pairing is created (so the dashboard can refresh client list) */
