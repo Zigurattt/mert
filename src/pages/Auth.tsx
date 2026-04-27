@@ -62,6 +62,18 @@ const Auth = () => {
 
   const availableDistricts = signUpData.province ? TURKISH_PROVINCES[signUpData.province] || [] : [];
 
+  // Pairing referral token (?ref=...) — capture once on mount; consumed
+  // automatically after the user lands on ClientDashboard.
+  const [referralToken, setReferralToken] = useState<string | null>(null);
+  useEffect(() => {
+    const captured = captureReferralFromUrl() ?? getStoredReferralToken();
+    if (captured) {
+      setReferralToken(captured);
+      // Force user onto signup tab to make the intent obvious.
+      if (!searchParams.get('tab')) setActiveTab("signup");
+    }
+  }, [searchParams]);
+
   // Countdown timer when account is locked
   useEffect(() => {
     if (!lockedUntil) return;
