@@ -6,13 +6,32 @@
 export interface LawyerVCardData {
   name: string;
   title?: string;
+  /**
+   * Akademik unvan (Dr., Doç., Prof.) — TBB Reklam Yasağı m.10/2 izin verilir.
+   * "En İyi", "Uzman", "Lider" gibi sıfatlar yer alamaz.
+   */
+  academicTitle?: string | null;
   organization?: string;
+  /** Baro Sicil Numarası — TBB beyaz liste */
+  barRegistryNumber?: string | null;
+  /** TBB Sicil Numarası — TBB beyaz liste */
+  tbbRegistryNumber?: string | null;
+  /** Vergi Dairesi adı — TBB beyaz liste */
+  taxOffice?: string | null;
+  /** Vergi / TCKN — TBB beyaz liste */
+  taxNumber?: string | null;
   phone?: string | null;
+  fax?: string | null;
   email?: string | null;
   addressFull?: string | null;
   city?: string | null;
   district?: string | null;
+  /**
+   * Nötr "İletişim/Rehber URL" — "Hizmet Al" gibi ticari çağrışım kullanılmaz.
+   * Avukatın kendi sitesi yoksa platformun rehber profil URL'i kullanılabilir.
+   */
   url?: string | null;
+  urlLabel?: string | null;
   photoUrl?: string | null;
   note?: string | null;
 }
