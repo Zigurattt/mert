@@ -150,7 +150,13 @@ export function PairingCodeCard({
 
         <div className="mt-4 flex flex-wrap gap-2">
           {plainCode && revealed && (
-            <CopyButton text={formatCodeForDisplay(plainCode)} label="Kodu kopyala" />
+            <CopyButton
+              value={formatCodeForDisplay(plainCode)}
+              size="default"
+              tooltipText="Kodu kopyala"
+              successText="Kod kopyalandı"
+              className="h-9 w-9"
+            />
           )}
           <Button
             onClick={handleGenerate}
