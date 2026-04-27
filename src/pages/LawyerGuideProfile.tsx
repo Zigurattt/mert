@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import LawyerLegalFeeDisclosure from "@/components/lawyer/LawyerLegalFeeDisclosure";
 
 interface LawyerRow {
   id: string;
@@ -597,7 +598,7 @@ const LawyerGuideProfile = () => {
           </dl>
         </motion.section>
 
-        {/* Çalışma Alanları */}
+        {/* Çalışma Alanları — özet etiketler */}
         <motion.section
           {...fadeInUp}
           className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40"
@@ -632,6 +633,11 @@ const LawyerGuideProfile = () => {
             herhangi bir uzmanlık iddiası içermez.
           </p>
         </motion.section>
+
+        {/* Yasal Asgari Ücret Bilgilendirmesi (TBB 2026 AAÜT) */}
+        {!loading && (
+          <LawyerLegalFeeDisclosure specializations={specializations} />
+        )}
 
         {/* Bilgi Bankası */}
         <motion.section
