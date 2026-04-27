@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Search, Calendar, Clock, MessageSquare, AlertTriangle,
   CheckCircle, ArrowRight, Plus, CreditCard, FileText,
-  ChevronRight, Wallet, Scale, Star, CalendarDays, User,
+  ChevronRight, Wallet, Scale, Star, CalendarDays, User, KeyRound,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -23,6 +23,8 @@ import { useMFAStatus } from "@/hooks/useMFAStatus";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { motion } from "framer-motion";
+import { ClientPairingPanel } from "@/components/pairing/ClientPairingPanel";
+import { usePairingAutoConsume } from "@/hooks/usePairingAutoConsume";
 
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
