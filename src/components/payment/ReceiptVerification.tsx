@@ -277,7 +277,7 @@ const ReceiptVerification = ({
       case "pending":
         return <Badge variant="outline">Beklemede</Badge>;
       case "lawyer_approved":
-        return <Badge className="bg-blue-500">Avukat Onayladı</Badge>;
+        return <Badge className="bg-bordo">Avukat Onayladı</Badge>;
       case "admin_approved":
         return <Badge className="bg-green-500">Onaylandı</Badge>;
       case "rejected":

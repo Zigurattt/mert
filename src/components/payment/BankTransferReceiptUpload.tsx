@@ -325,11 +325,11 @@ const BankTransferReceiptUpload = ({
           </div>
 
           {/* Verification Notice */}
-          <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-800">
+          <div className="p-3 bg-charcoal rounded-lg border border-charcoal
             <div className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-charcoal mt-0.5" />
               <div className="text-xs">
-                <p className="font-medium text-amber-700 dark:text-amber-300">
+                <p className="font-medium text-charcoal
                   Çift Aşamalı Doğrulama
                 </p>
                 <p className="text-muted-foreground mt-1">

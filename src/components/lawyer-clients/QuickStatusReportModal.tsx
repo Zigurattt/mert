@@ -185,7 +185,7 @@ export const QuickStatusReportModal = ({
               />
             </div>
             {!phoneDigits && (
-              <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-1">
+              <p className="text-[10px] text-charcoal mt-1">
                 Telefon yok — WhatsApp/SMS devre dışı
               </p>
             )}

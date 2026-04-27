@@ -17,7 +17,7 @@ export const CaseDurationBadge = ({ createdAt, className }: Props) => {
     days >= 365
       ? "border-destructive/40 text-destructive bg-destructive/10"
       : days >= 90
-      ? "border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10"
+      ? "border-charcoal/40 text-charcoal bg-charcoal/10"
       : "border-primary/30 text-primary bg-primary/10";
   return (
     <Badge

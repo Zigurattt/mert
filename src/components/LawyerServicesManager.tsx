@@ -549,9 +549,9 @@ const LawyerServicesManager: React.FC = () => {
                 AAÜT uyumlu hizmetlerinizi yönetin. Maks. {MAX_LAWYER_SPECIALIZATIONS} alan.
               </CardDescription>
               {/* TBB Reklam Yasağı (Madde 7) — Faz 1 bilgilendirme */}
-              <div className="mt-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] sm:text-xs leading-snug">
+              <div className="mt-2 rounded-md border border-charcoal/30 bg-charcoal/10 p-2 text-[11px] sm:text-xs leading-snug">
                 <div className="flex items-start gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5 text-amber-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="w-3.5 h-3.5 text-charcoal mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>TBB Reklam Yasağı uyumu:</strong> Buradaki fiyatlar
                     yalnızca <em>kendi iç referansınız</em>dır. Müvekkillere
@@ -601,8 +601,8 @@ const LawyerServicesManager: React.FC = () => {
                 
                 <div className="space-y-3">
                   {/* Legal Disclaimer - Compact */}
-                  <div className="p-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
-                    <p className="text-[11px] sm:text-xs text-amber-800 dark:text-amber-200 leading-tight">{LEGAL_DISCLAIMER}</p>
+                  <div className="p-2 bg-charcoal border border-charcoal rounded-lg">
+                    <p className="text-[11px] sm:text-xs text-charcoal leading-tight">{LEGAL_DISCLAIMER}</p>
                   </div>
 
                   <div className="space-y-1.5">
@@ -638,8 +638,8 @@ const LawyerServicesManager: React.FC = () => {
                       </div>
                       
                       {/* Süre bazlı minimum fiyat bilgisi - Compact */}
-                      <div className="p-2 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-                        <p className="text-[11px] text-blue-800 dark:text-blue-200 leading-tight">
+                      <div className="p-2 bg-bordo border border-bordo rounded-lg">
+                        <p className="text-[11px] text-bordo leading-tight">
                           <strong>AAÜT Min:</strong> 45-60dk: Sözlü 4.000₺, Yazılı 7.000₺ | 90-120dk: Sözlü 5.800₺, Yazılı 10.500₺
                         </p>
                       </div>

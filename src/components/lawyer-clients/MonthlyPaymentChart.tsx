@@ -142,10 +142,10 @@ export const MonthlyPaymentChart = ({ installments, isDemo }: Props) => {
           </div>
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-amber-500" />
+              <span className="w-2.5 h-2.5 rounded-sm bg-charcoal" />
               Beklenen ({row.expectedCount})
             </span>
-            <strong className="text-amber-500">{formatTRY(row.expected)}</strong>
+            <strong className="text-charcoal">{formatTRY(row.expected)}</strong>
           </div>
           <div className="border-t border-border/60 pt-1.5 mt-1.5 space-y-1">
             <div className="flex items-center justify-between gap-4">
@@ -170,7 +170,7 @@ export const MonthlyPaymentChart = ({ installments, isDemo }: Props) => {
             <CardTitle className="flex items-center gap-2 text-base">
               <BarChart3 className="w-4 h-4 text-primary" /> Aylık Ödeme Dağılımı
               {isDemo && (
-                <span className="text-[10px] text-amber-500 font-medium">
+                <span className="text-[10px] text-charcoal font-medium">
                   (Demo)
                 </span>
               )}
@@ -210,11 +210,11 @@ export const MonthlyPaymentChart = ({ installments, isDemo }: Props) => {
               {formatTRY(kpis.average)}
             </p>
           </div>
-          <div className="rounded-md bg-amber-500/5 border border-amber-500/20 px-2.5 py-2">
+          <div className="rounded-md bg-charcoal/5 border border-charcoal/20 px-2.5 py-2">
             <p className="flex items-center gap-1 text-[10px] text-muted-foreground uppercase tracking-wider">
               <Trophy className="w-2.5 h-2.5" /> Zirve
             </p>
-            <p className="text-sm font-bold text-amber-500">
+            <p className="text-sm font-bold text-charcoal">
               {kpis.peakAmount > 0 ? `${formatShort(kpis.peakAmount)}₺` : "—"}
             </p>
             {kpis.peakAmount > 0 && (
@@ -306,7 +306,7 @@ export const MonthlyPaymentChart = ({ installments, isDemo }: Props) => {
               Tahsil
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-amber-500" />
+              <span className="w-2.5 h-2.5 rounded-sm bg-charcoal" />
               Beklenen
             </span>
             {showCumulative && (

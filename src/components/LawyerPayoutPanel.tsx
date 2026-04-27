@@ -26,8 +26,8 @@ interface PayoutBatch {
 }
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
-  queued: { label: "Sırada", className: "bg-amber-500" },
-  approved: { label: "Onaylandı", className: "bg-blue-500" },
+  queued: { label: "Sırada", className: "bg-charcoal" },
+  approved: { label: "Onaylandı", className: "bg-bordo" },
   transferred: { label: "Transfer Edildi", className: "bg-green-600" },
   failed: { label: "Başarısız", className: "bg-red-500" },
   cancelled: { label: "İptal", className: "bg-muted" },
@@ -76,7 +76,7 @@ const LawyerPayoutPanel = () => {
     <div className="space-y-6">
       {/* Summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/30">
+        <Card className="bg-gradient-to-br from-charcoal/10 to-charcoal/5 border-charcoal/30">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -88,7 +88,7 @@ const LawyerPayoutPanel = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-amber-600">
+            <p className="text-3xl font-bold text-charcoal">
               {queuedTotal.toLocaleString("tr-TR")} ₺
             </p>
             <p className="text-xs text-muted-foreground mt-1">

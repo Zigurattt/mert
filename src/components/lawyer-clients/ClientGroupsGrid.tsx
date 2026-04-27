@@ -59,14 +59,14 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  deposit_pending: "bg-amber-500/15 text-amber-500 border-amber-500/30",
-  awaiting_lawyer_response: "bg-blue-500/15 text-blue-400 border-blue-500/30",
-  awaiting_payment_plan: "bg-indigo-500/15 text-indigo-400 border-indigo-500/30",
-  awaiting_payment_plan_acceptance: "bg-purple-500/15 text-purple-400 border-purple-500/30",
-  awaiting_payment_plan_revision: "bg-orange-500/15 text-orange-400 border-orange-500/30",
-  awaiting_remaining_payment: "bg-purple-500/15 text-purple-400 border-purple-500/30",
-  awaiting_documents: "bg-orange-500/15 text-orange-400 border-orange-500/30",
-  awaiting_admin_approval: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+  deposit_pending: "bg-charcoal/15 text-charcoal border-charcoal/30",
+  awaiting_lawyer_response: "bg-bordo/15 text-bordo border-bordo/30",
+  awaiting_payment_plan: "bg-bordo/15 text-bordo border-bordo/30",
+  awaiting_payment_plan_acceptance: "bg-bordo/15 text-bordo border-bordo/30",
+  awaiting_payment_plan_revision: "bg-charcoal/15 text-charcoal border-charcoal/30",
+  awaiting_remaining_payment: "bg-bordo/15 text-bordo border-bordo/30",
+  awaiting_documents: "bg-charcoal/15 text-charcoal border-charcoal/30",
+  awaiting_admin_approval: "bg-bordo/15 text-bordo border-bordo/30",
   awaiting_document_correction: "bg-destructive/15 text-destructive border-destructive/30",
   completed: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
   cancelled: "bg-muted text-muted-foreground border-border",
@@ -161,7 +161,7 @@ export const ClientGroupsGrid = ({
                             {g.client.name}
                           </p>
                           {isDemo && (
-                            <span className="text-[10px] text-amber-500 font-medium">
+                            <span className="text-[10px] text-charcoal font-medium">
                               (Demo)
                             </span>
                           )}
@@ -204,7 +204,7 @@ export const ClientGroupsGrid = ({
                         className={`text-[11px] gap-1 ${
                           allPaid
                             ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
-                            : "bg-amber-500/15 text-amber-500 border-amber-500/30"
+                            : "bg-charcoal/15 text-charcoal border-charcoal/30"
                         }`}
                       >
                         <CreditCard className="w-3 h-3" />
@@ -243,7 +243,7 @@ export const ClientGroupsGrid = ({
                       className={`text-[10px] h-5 gap-1 ${
                         allPaid
                           ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
-                          : "bg-amber-500/15 text-amber-500 border-amber-500/30"
+                          : "bg-charcoal/15 text-charcoal border-charcoal/30"
                       }`}
                     >
                       <CreditCard className="w-2.5 h-2.5" />

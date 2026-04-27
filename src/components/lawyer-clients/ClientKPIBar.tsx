@@ -37,8 +37,8 @@ export const ClientKPIBar = ({ kpis, isDemo }: Props) => {
       label: "Bekleyen Ödeme",
       value: formatTRY(kpis.pendingPayment),
       icon: Clock,
-      tone: "text-amber-500",
-      bg: "bg-amber-500/10",
+      tone: "text-charcoal",
+      bg: "bg-charcoal/10",
     },
     {
       label: "Sonraki Görüşme",
@@ -56,8 +56,8 @@ export const ClientKPIBar = ({ kpis, isDemo }: Props) => {
                 : `${Math.abs(daysUntil)} gün önce`
           : "Planlanmadı",
       icon: Calendar,
-      tone: "text-sky-500",
-      bg: "bg-sky-500/10",
+      tone: "text-bordo",
+      bg: "bg-bordo/10",
     },
   ];
 
@@ -76,7 +76,7 @@ export const ClientKPIBar = ({ kpis, isDemo }: Props) => {
                   <div className="flex items-center gap-1.5">
                     <p className="text-xs text-muted-foreground">{c.label}</p>
                     {isDemo && (
-                      <span className="text-[10px] text-amber-500 font-medium">
+                      <span className="text-[10px] text-charcoal font-medium">
                         (Demo)
                       </span>
                     )}

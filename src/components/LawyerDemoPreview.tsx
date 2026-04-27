@@ -46,9 +46,9 @@ const MOCK_ESCROW_TRANSACTIONS = [
 ];
 
 const statusConfig = {
-  held: { label: "Emanette", color: "bg-yellow-500", icon: Clock },
+  held: { label: "Emanette", color: "bg-charcoal", icon: Clock },
   released: { label: "Serbest Bırakıldı", color: "bg-green-500", icon: CheckCircle },
-  pending: { label: "Beklemede", color: "bg-blue-500", icon: Clock },
+  pending: { label: "Beklemede", color: "bg-bordo", icon: Clock },
   refunded: { label: "İade Edildi", color: "bg-red-500", icon: XCircle },
 };
 
@@ -76,12 +76,12 @@ const LawyerDemoPreview = () => {
   return (
     <div className="space-y-6">
       {/* Demo Notice */}
-      <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30">
+      <div className="p-4 rounded-lg bg-charcoal/10 border border-charcoal/30">
         <div className="flex items-center gap-3">
-          <FlaskConical className="w-5 h-5 text-amber-500 flex-shrink-0" />
+          <FlaskConical className="w-5 h-5 text-charcoal flex-shrink-0" />
           <div>
-            <p className="font-medium text-amber-700 dark:text-amber-400">Demo Modu Aktif — Sentetik Veri</p>
-            <p className="text-xs text-amber-600/80 dark:text-amber-400/70 mt-0.5">
+            <p className="font-medium text-charcoal Modu Aktif — Sentetik Veri</p>
+            <p className="text-xs text-charcoal/80 mt-0.5">
               Bu bölümdeki tüm veriler test amaçlıdır. Gerçek işlem yapılmaz, gerçek veri gösterilmez.
             </p>
           </div>
@@ -93,8 +93,8 @@ const LawyerDemoPreview = () => {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-yellow-500/10">
-                <ShieldCheck className="w-5 h-5 text-yellow-500" />
+              <div className="p-2 rounded-lg bg-charcoal/10">
+                <ShieldCheck className="w-5 h-5 text-charcoal" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Emanetteki Tutar</p>
@@ -119,8 +119,8 @@ const LawyerDemoPreview = () => {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-blue-500/10">
-                <Calendar className="w-5 h-5 text-blue-500" />
+              <div className="p-2 rounded-lg bg-bordo/10">
+                <Calendar className="w-5 h-5 text-bordo" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Yaklaşan Randevu</p>
@@ -137,7 +137,7 @@ const LawyerDemoPreview = () => {
           <CardTitle className="text-lg flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-primary" />
             Escrow İşlemleri
-            <span className="text-xs font-normal text-amber-500">(Demo)</span>
+            <span className="text-xs font-normal text-charcoal">(Demo)</span>
           </CardTitle>
           <CardDescription>Emanet ödeme akışını test edin</CardDescription>
         </CardHeader>
@@ -149,7 +149,7 @@ const LawyerDemoPreview = () => {
               <div key={tx.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className={`p-1.5 rounded-full ${cfg.color}/10`}>
-                    <StatusIcon className={`w-4 h-4 ${cfg.color === "bg-green-500" ? "text-green-500" : cfg.color === "bg-yellow-500" ? "text-yellow-500" : cfg.color === "bg-blue-500" ? "text-blue-500" : "text-red-500"}`} />
+                    <StatusIcon className={`w-4 h-4 ${cfg.color === "bg-green-500" ? "text-green-500" : cfg.color === "bg-charcoal" ? "text-charcoal" : cfg.color === "bg-bordo" ? "text-bordo" : "text-red-500"}`} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-sm truncate">{tx.clientName}</p>
@@ -159,9 +159,9 @@ const LawyerDemoPreview = () => {
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <span className="font-semibold text-sm">{tx.amount.toLocaleString("tr-TR")} ₺</span>
                   <Badge variant="outline" className={`text-[10px] ${
-                    tx.status === "held" ? "border-yellow-500/30 text-yellow-600 dark:text-yellow-400" :
+                    tx.status === "held" ? "border-charcoal/30 text-charcoal :
                     tx.status === "released" ? "border-green-500/30 text-green-600 dark:text-green-400" :
-                    "border-blue-500/30 text-blue-600 dark:text-blue-400"
+                    "border-bordo/30 text-bordo
                   }`}>
                     {cfg.label}
                   </Badge>
@@ -178,7 +178,7 @@ const LawyerDemoPreview = () => {
           <CardTitle className="text-lg flex items-center gap-2">
             <FileText className="w-5 h-5 text-primary" />
             Yaklaşan Demo Davalar
-            <span className="text-xs font-normal text-amber-500">(Demo)</span>
+            <span className="text-xs font-normal text-charcoal">(Demo)</span>
           </CardTitle>
           <CardDescription>Aktif dava dosyalarını önizleyin</CardDescription>
         </CardHeader>
@@ -217,7 +217,7 @@ const LawyerDemoPreview = () => {
           <CardTitle className="text-lg flex items-center gap-2">
             <Calendar className="w-5 h-5 text-primary" />
             Yaklaşan Randevular
-            <span className="text-xs font-normal text-amber-500">(Demo)</span>
+            <span className="text-xs font-normal text-charcoal">(Demo)</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">

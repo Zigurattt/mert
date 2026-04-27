@@ -202,7 +202,7 @@ const LawyerUrgentRequestsPanel = () => {
             return (
               <Card
                 key={r.id}
-                className={`border-2 ${urgent ? "border-destructive animate-pulse" : "border-amber-500/40"}`}
+                className={`border-2 ${urgent ? "border-destructive animate-pulse" : "border-charcoal/40"}`}
               >
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between gap-4 mb-3">
@@ -239,7 +239,7 @@ const LawyerUrgentRequestsPanel = () => {
                       </div>
                       <p
                         className={`text-2xl font-mono font-bold tabular-nums ${
-                          urgent ? "text-destructive" : "text-amber-600"
+                          urgent ? "text-destructive" : "text-charcoal"
                         }`}
                       >
                         {formatRemaining(r.expires_at)}

@@ -64,13 +64,13 @@ const WORKFLOW_STAGES: Record<string, { stage: number; total: number; stageLabel
 };
 
 const WORKFLOW_STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  deposit_pending: { label: "Depozito Ödemeniz Bekleniyor", color: "bg-amber-500/20 text-amber-600" },
-  awaiting_lawyer_response: { label: "Avukat Yanıtı Bekleniyor", color: "bg-blue-500/20 text-blue-600" },
-  awaiting_payment_plan: { label: "Ödeme Planı Hazırlanıyor", color: "bg-purple-500/20 text-purple-600" },
-  awaiting_payment_plan_acceptance: { label: "Ödeme Planını Onaylayın", color: "bg-indigo-500/20 text-indigo-600" },
-  awaiting_payment_plan_revision: { label: "Avukat Planı Düzenliyor", color: "bg-orange-500/20 text-orange-600" },
+  deposit_pending: { label: "Depozito Ödemeniz Bekleniyor", color: "bg-charcoal/20 text-charcoal" },
+  awaiting_lawyer_response: { label: "Avukat Yanıtı Bekleniyor", color: "bg-bordo/20 text-bordo" },
+  awaiting_payment_plan: { label: "Ödeme Planı Hazırlanıyor", color: "bg-bordo/20 text-bordo" },
+  awaiting_payment_plan_acceptance: { label: "Ödeme Planını Onaylayın", color: "bg-bordo/20 text-bordo" },
+  awaiting_payment_plan_revision: { label: "Avukat Planı Düzenliyor", color: "bg-charcoal/20 text-charcoal" },
   awaiting_remaining_payment: { label: "Kalan Ödemeyi Yapın", color: "bg-green-500/20 text-green-600" },
-  awaiting_documents: { label: "Avukat Belge Yüklüyor", color: "bg-cyan-500/20 text-cyan-600" },
+  awaiting_documents: { label: "Avukat Belge Yüklüyor", color: "bg-bordo/20 text-bordo" },
   awaiting_admin_approval: { label: "Admin Onayı Bekleniyor", color: "bg-gray-500/20 text-gray-600" },
   awaiting_document_correction: { label: "Belge Düzeltme Bekleniyor", color: "bg-red-500/20 text-red-600" },
   completed: { label: "Tamamlandı", color: "bg-green-500/20 text-green-600" },
@@ -302,7 +302,7 @@ const ClientAppointmentWorkflow = ({
             <div>
               <h4 className="font-medium hover:underline">
                 {appointment.lawyers?.name || 'Avukat'}
-                {isTestMode && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
+                {isTestMode && <span className="text-xs font-normal text-charcoal ml-1">(Demo)</span>}
               </h4>
               <p className="text-sm text-muted-foreground">{appointment.lawyers?.specialization}</p>
             </div>
@@ -345,10 +345,10 @@ const ClientAppointmentWorkflow = ({
               <Button
                 size="sm"
                 variant="outline"
-                className="gap-1.5 border-amber-400/50 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                className="gap-1.5 border-charcoal/50 text-charcoal hover:bg-charcoal dark:hover:bg-charcoal/30"
                 onClick={() => { setRatingAppointment(appointment); setShowRating(true); }}
               >
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                <Star className="h-3.5 w-3.5 fill-charcoal text-charcoal" />
                 Değerlendir
               </Button>
               {(appointment as any).payment_release_status === 'held' && (
@@ -375,7 +375,7 @@ const ClientAppointmentWorkflow = ({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <AlertTriangle className="h-5 w-5 text-charcoal" />
               Bekleyen İşlemler
             </CardTitle>
             <CardDescription>Aşağıdaki randevular için işlem yapmanız gerekmektedir</CardDescription>

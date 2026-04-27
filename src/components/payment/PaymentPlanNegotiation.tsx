@@ -384,9 +384,9 @@ const PaymentPlanNegotiation = ({
       case "reject":
         return <XCircle className="h-4 w-4 text-red-500" />;
       case "revision_request":
-        return <Edit3 className="h-4 w-4 text-amber-500" />;
+        return <Edit3 className="h-4 w-4 text-charcoal" />;
       default:
-        return <MessageCircle className="h-4 w-4 text-blue-500" />;
+        return <MessageCircle className="h-4 w-4 text-bordo" />;
     }
   };
 
@@ -499,7 +499,7 @@ const PaymentPlanNegotiation = ({
                   size="sm"
                   onClick={() => sendMessage("revision_request")}
                   disabled={processing || !message.trim()}
-                  className="text-amber-600 border-amber-300 hover:bg-amber-50"
+                  className="text-charcoal border-charcoal hover:bg-charcoal"
                 >
                   <Edit3 className="h-4 w-4 mr-1" />
                   Değişiklik İste
@@ -547,8 +547,8 @@ const PaymentPlanNegotiation = ({
                   Onayladığınızda belirlenen peşinat tutarını ödemeniz gerekecektir.
                 </p>
               )}
-              <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-800">
-                <p className="text-sm text-amber-800 dark:text-amber-200 flex items-center gap-2">
+              <div className="mt-4 p-3 bg-charcoal rounded-lg border border-charcoal
+                <p className="text-sm text-charcoal flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4" />
                   Emin misiniz, onaylıyor musunuz?
                 </p>

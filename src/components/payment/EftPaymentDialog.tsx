@@ -114,14 +114,14 @@ const EftPaymentDialog = ({
           </div>
         ) : (
           <div className="space-y-3 py-2">
-            <Card className="border-amber-500/30 bg-amber-50/40 dark:bg-amber-950/10">
+            <Card className="border-charcoal/30 bg-charcoal/40
               <CardContent className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">REFERANS KODU</span>
-                  <Badge className="bg-amber-500 text-white">48 saat geçerli</Badge>
+                  <Badge className="bg-charcoal text-white">48 saat geçerli</Badge>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <code className="text-2xl font-mono font-bold text-amber-700 dark:text-amber-400 tracking-wider">
+                  <code className="text-2xl font-mono font-bold text-charcoal tracking-wider">
                     {details.reference_code}
                   </code>
                   <Button
@@ -136,7 +136,7 @@ const EftPaymentDialog = ({
                     )}
                   </Button>
                 </div>
-                <p className="text-xs text-amber-700 dark:text-amber-300 mt-2">
+                <p className="text-xs text-charcoal mt-2">
                   ⚠ Bu kodu EFT açıklama alanına yazmadan transfer yaparsanız
                   ödemeniz otomatik eşleşmez.
                 </p>
@@ -184,7 +184,7 @@ const EftPaymentDialog = ({
               </CardContent>
             </Card>
 
-            <div className="rounded-lg border border-blue-500/30 bg-blue-50/50 dark:bg-blue-950/20 p-3 text-xs text-blue-800 dark:text-blue-200 flex gap-2">
+            <div className="rounded-lg border border-bordo/30 bg-bordo/50 p-3 text-xs text-bordo flex gap-2">
               <Clock className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <p className="font-medium">Otomatik Eşleştirme</p>

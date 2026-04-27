@@ -46,7 +46,7 @@ export const STATUS_LABEL: Record<ProposalStatus, string> = {
 
 export const STATUS_TONE: Record<ProposalStatus, string> = {
   draft: "bg-muted text-muted-foreground border-border",
-  proposed: "bg-amber-500/10 text-amber-600 border-amber-500/30",
+  proposed: "bg-charcoal/10 text-charcoal border-charcoal/30",
   accepted: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
   rejected: "bg-destructive/10 text-destructive border-destructive/30",
   withdrawn: "bg-muted text-muted-foreground border-border",

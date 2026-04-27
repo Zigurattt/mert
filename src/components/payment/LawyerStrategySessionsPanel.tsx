@@ -51,12 +51,12 @@ const lawyerStatusMeta: Record<
 > = {
   pending: {
     label: "Müvekkil Ödemesi Bekleniyor",
-    tone: "bg-amber-500/15 text-amber-600 border-amber-500/30",
+    tone: "bg-charcoal/15 text-charcoal border-charcoal/30",
     icon: Clock,
   },
   paid: {
     label: "Tahsilat Onaylandı · Görüşme Planlayın",
-    tone: "bg-blue-500/15 text-blue-600 border-blue-500/30",
+    tone: "bg-bordo/15 text-bordo border-bordo/30",
     icon: CheckCircle2,
   },
   consulted: {
@@ -249,7 +249,7 @@ const LawyerStrategySessionsPanel = () => {
           step.state === "completed"
             ? "bg-primary border-primary text-primary-foreground"
             : step.state === "active"
-            ? "bg-amber-500 border-amber-500 text-white animate-pulse"
+            ? "bg-charcoal border-charcoal text-white animate-pulse"
             : step.state === "skipped"
             ? "bg-muted border-border text-muted-foreground line-through"
             : "bg-background border-border text-muted-foreground";

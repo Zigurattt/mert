@@ -126,9 +126,9 @@ const ContractModule = () => {
       case 'unfavorable':
         return <XCircle className="h-4 w-4 text-red-500" />;
       case 'risky':
-        return <AlertTriangle className="h-4 w-4 text-amber-500" />;
+        return <AlertTriangle className="h-4 w-4 text-charcoal" />;
       default:
-        return <AlertCircle className="h-4 w-4 text-blue-500" />;
+        return <AlertCircle className="h-4 w-4 text-bordo" />;
     }
   };
 
@@ -136,8 +136,8 @@ const ContractModule = () => {
     const variants: Record<string, string> = {
       favorable: "bg-green-500/10 text-green-500 border-green-500/30",
       unfavorable: "bg-red-500/10 text-red-500 border-red-500/30",
-      risky: "bg-amber-500/10 text-amber-500 border-amber-500/30",
-      neutral: "bg-blue-500/10 text-blue-500 border-blue-500/30",
+      risky: "bg-charcoal/10 text-charcoal border-charcoal/30",
+      neutral: "bg-bordo/10 text-bordo border-bordo/30",
     };
     const labels: Record<string, string> = {
       favorable: "Lehe",
@@ -266,15 +266,15 @@ const ContractModule = () => {
                     <p className="text-xs text-muted-foreground">Aleyhe</p>
                   </CardContent>
                 </Card>
-                <Card className="bg-amber-500/5 border-amber-500/20">
+                <Card className="bg-charcoal/5 border-charcoal/20">
                   <CardContent className="p-3 text-center">
-                    <p className="text-2xl font-bold text-amber-500">{stats.risky}</p>
+                    <p className="text-2xl font-bold text-charcoal">{stats.risky}</p>
                     <p className="text-xs text-muted-foreground">Riskli</p>
                   </CardContent>
                 </Card>
-                <Card className="bg-blue-500/5 border-blue-500/20">
+                <Card className="bg-bordo/5 border-bordo/20">
                   <CardContent className="p-3 text-center">
-                    <p className="text-2xl font-bold text-blue-500">{stats.neutral}</p>
+                    <p className="text-2xl font-bold text-bordo">{stats.neutral}</p>
                     <p className="text-xs text-muted-foreground">Nötr</p>
                   </CardContent>
                 </Card>

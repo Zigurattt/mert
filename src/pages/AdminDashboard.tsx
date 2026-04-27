@@ -340,7 +340,7 @@ const AdminIPWhitelistPanel = ({ currentIp, setupMode }: { currentIp: string; se
         <CardDescription>
           Admin paneline sadece yetkili IP adreslerinden erişilebilir.
           {setupMode && (
-            <Badge variant="outline" className="ml-2 border-amber-500 text-amber-600">
+            <Badge variant="outline" className="ml-2 border-charcoal text-charcoal">
               Kurulum Modu — Tüm IP&apos;ler izinli
             </Badge>
           )}
@@ -424,11 +424,11 @@ const AdminIPWhitelistPanel = ({ currentIp, setupMode }: { currentIp: string; se
           </Table>
         )}
 
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-xl text-xs space-y-1">
-          <p className="font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1">
+        <div className="p-4 bg-charcoal border border-charcoal rounded-xl text-xs space-y-1">
+          <p className="font-medium text-charcoal flex items-center gap-1">
             <ShieldCheck className="h-4 w-4" /> Güvenlik Notu
           </p>
-          <ul className="list-disc list-inside text-amber-700 dark:text-amber-400 space-y-1">
+          <ul className="list-disc list-inside text-charcoal space-y-1">
             <li>İlk IP eklendiğinde whitelist otomatik aktif olur</li>
             <li>Whitelist boşsa tüm IP&apos;ler izin verilir (kurulum modu)</li>
             <li>CIDR notasyonu desteklenir (ör: 192.168.1.0/24)</li>

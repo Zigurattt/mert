@@ -273,7 +273,7 @@ export const ClientFullDetailView = ({
                   {client.name}
                 </h2>
                 {isDemo && (
-                  <span className="text-[10px] text-amber-500 font-medium">
+                  <span className="text-[10px] text-charcoal font-medium">
                     (Demo)
                   </span>
                 )}

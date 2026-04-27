@@ -27,13 +27,13 @@ import { motion } from "framer-motion";
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
   const map: Record<string, { text: string; color: string }> = {
-    pending:    { text: "İnceleniyor",   color: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400" },
+    pending:    { text: "İnceleniyor",   color: "bg-charcoal/15 text-charcoal },
     confirmed:  { text: "Onaylandı",     color: "bg-green-500/15 text-green-700 dark:text-green-400" },
     completed:  { text: "Tamamlandı",    color: "bg-primary/10 text-primary" },
     cancelled:  { text: "İptal",         color: "bg-destructive/10 text-destructive" },
-    in_progress:{ text: "Devam Ediyor",  color: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
+    in_progress:{ text: "Devam Ediyor",  color: "bg-bordo/15 text-bordo },
     assigned:   { text: "Avukat Atandı", color: "bg-green-500/15 text-green-700 dark:text-green-400" },
-    active:     { text: "Aktif",         color: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
+    active:     { text: "Aktif",         color: "bg-bordo/15 text-bordo },
   };
   return map[s] || { text: s, color: "bg-muted text-muted-foreground" };
 }
@@ -114,7 +114,7 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
               <div key={i} className="flex items-center gap-1 flex-shrink-0">
                 <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium whitespace-nowrap
                   ${done   ? "bg-primary/10 text-primary"
-                  : active ? "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 ring-1 ring-yellow-400/50"
+                  : active ? "bg-charcoal/15 text-charcoal ring-1 ring-charcoal/50"
                            : "bg-muted text-muted-foreground"}`}>
                   {done   ? <CheckCircle className="w-3 h-3" />
                   : active ? <Clock className="w-3 h-3" />
@@ -150,13 +150,13 @@ const AlertsSection = ({ appointments, unreadMessages, pendingPayments, hasDocum
 
   const alerts = [
     upcoming[0] && {
-      icon: Calendar, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-500/10",
+      icon: Calendar, color: "text-bordo bg: "bg-bordo/10",
       label: "Yaklaşan Randevu",
       value: `${apptDateLabel(upcoming[0].appointment_date)} • ${upcoming[0].start_time?.slice(0,5) || ""}`,
       action: () => navigate("/musvekkil-randevular"),
     },
     unreadMessages > 0 && {
-      icon: MessageSquare, color: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10",
+      icon: MessageSquare, color: "text-bordo bg: "bg-bordo/10",
       label: "Okunmamış Mesaj",
       value: `${unreadMessages} yeni mesaj`,
       action: () => navigate("/musvekkil-mesajlar"),
@@ -168,7 +168,7 @@ const AlertsSection = ({ appointments, unreadMessages, pendingPayments, hasDocum
       action: () => navigate("/musvekkil-finans"),
     },
     hasDocumentRequest && {
-      icon: FileText, color: "text-yellow-600 dark:text-yellow-400", bg: "bg-yellow-500/10",
+      icon: FileText, color: "text-charcoal bg: "bg-charcoal/10",
       label: "Belge Bekleniyor",
       value: "Avukatınız belge talep etti",
       action: () => navigate("/musvekkil-davalarim"),
@@ -311,7 +311,7 @@ const FinanceCard = ({ balance, totalPaid, pendingAmount, lastTx, navigate }: Fi
         {[
           { label: "Bakiye",  value: `${balance.toLocaleString("tr-TR")} ₺`,      color: "text-primary" },
           { label: "Ödenen",  value: `${totalPaid.toLocaleString("tr-TR")} ₺`,    color: "text-green-600 dark:text-green-400" },
-          { label: "Bekleyen",value: `${pendingAmount.toLocaleString("tr-TR")} ₺`,color: "text-yellow-600 dark:text-yellow-400" },
+          { label: "Bekleyen",value: `${pendingAmount.toLocaleString("tr-TR")} ₺`,color: "text-charcoal },
         ].map((item, i) => (
           <div key={i} className="text-center p-2 rounded-lg bg-muted/40">
             <p className="text-[10px] text-muted-foreground mb-0.5">{item.label}</p>
@@ -329,7 +329,7 @@ const FinanceCard = ({ balance, totalPaid, pendingAmount, lastTx, navigate }: Fi
       )}
       {pendingAmount > 0 && (
         <button onClick={() => navigate("/musvekkil-finans")}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-400/20 text-xs text-yellow-700 dark:text-yellow-400 hover:bg-yellow-500/15 transition-colors">
+          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-charcoal/10 border border-charcoal/20 text-xs text-charcoal hover:bg-charcoal/15 transition-colors">
           <span className="flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" />Bekleyen ödemeniz var</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
@@ -638,8 +638,8 @@ const ClientDashboardInner = () => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-5">
                 {[
                   { icon: Scale,         label: "Aktif Dava",   value: displayCases.filter((c: any) => c.status !== "completed" && c.status !== "cancelled").length, color: "text-primary",                           bg: "bg-primary/10",      path: "/musvekkil-davalarim" },
-                  { icon: Calendar,      label: "Randevu",      value: displayAppointments.length,                                                                                                                        color: "text-blue-600 dark:text-blue-400",  bg: "bg-blue-500/10",  path: "/musvekkil-randevular" },
-                  { icon: MessageSquare, label: "Okunmamış",    value: displayUnread,                                                                                                                                     color: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10", path: "/musvekkil-mesajlar" },
+                  { icon: Calendar,      label: "Randevu",      value: displayAppointments.length,                                                                                                                        color: "text-bordo  bg: "bg-bordo/10",  path: "/musvekkil-randevular" },
+                  { icon: MessageSquare, label: "Okunmamış",    value: displayUnread,                                                                                                                                     color: "text-bordo bg: "bg-bordo/10", path: "/musvekkil-mesajlar" },
                   { icon: Wallet,        label: "Bakiye",        value: `${displayBalance.toLocaleString("tr-TR")} ₺`,                                                                                                   color: "text-green-600 dark:text-green-400", bg: "bg-green-500/10",  path: "/musvekkil-finans" },
                 ].map((kpi, i) => {
                   const Icon = kpi.icon;
