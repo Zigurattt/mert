@@ -408,6 +408,14 @@ function PhoneFrame({ src: _src }: { src: string }) {
                   <Video className="h-4 w-4" />
                 </div>
               </div>
+              {/* Eşleşme kodu mini-rozet */}
+              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-bordo/20 bg-bordo/5 px-2.5 py-1.5">
+                <div className="flex items-center gap-1.5 text-[10px] text-bordo">
+                  <ShieldCheck className="h-3 w-3" />
+                  <span className="font-medium">Eşleşme kodu</span>
+                </div>
+                <code className="font-mono text-[10px] tracking-wider text-foreground/80">AVK-7K2Q-••••</code>
+              </div>
             </div>
 
             {/* Canlı dosya progress */}
