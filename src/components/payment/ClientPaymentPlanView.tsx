@@ -75,7 +75,7 @@ function InvoiceRow({
   return (
     <div className={`flex items-center justify-between ${sub ? "pl-3" : ""} ${bold ? "font-bold" : "text-sm"}`}>
       <span className={muted || sub ? "text-muted-foreground" : ""}>{label}</span>
-      <span className={warn ? "text-charcoal : bold ? "text-primary text-base" : "font-medium"}>
+      <span className={warn ? "text-charcoal" : bold ? "text-primary text-base" : "font-medium"}>
         {value}
       </span>
     </div>
@@ -266,7 +266,7 @@ function EftInstallmentCard({
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-bordo">
         <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-bordo />
+          <Building2 className="h-4 w-4 text-bordo" />
           <div className="flex flex-col">
             <span className="font-semibold text-sm text-bordo">
               {inst.installment_number}. Taksit · EFT / Havale

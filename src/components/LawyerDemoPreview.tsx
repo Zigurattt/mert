@@ -80,7 +80,7 @@ const LawyerDemoPreview = () => {
         <div className="flex items-center gap-3">
           <FlaskConical className="w-5 h-5 text-charcoal flex-shrink-0" />
           <div>
-            <p className="font-medium text-charcoal Modu Aktif — Sentetik Veri</p>
+            <p className="font-medium text-charcoal">Demo Modu Aktif — Sentetik Veri</p>
             <p className="text-xs text-charcoal/80 mt-0.5">
               Bu bölümdeki tüm veriler test amaçlıdır. Gerçek işlem yapılmaz, gerçek veri gösterilmez.
             </p>
@@ -159,7 +159,7 @@ const LawyerDemoPreview = () => {
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <span className="font-semibold text-sm">{tx.amount.toLocaleString("tr-TR")} ₺</span>
                   <Badge variant="outline" className={`text-[10px] ${
-                    tx.status === "held" ? "border-charcoal/30 text-charcoal :
+                    tx.status === "held" ? "border-charcoal/30 text-charcoal" :
                     tx.status === "released" ? "border-green-500/30 text-green-600 dark:text-green-400" :
                     "border-bordo/30 text-bordo"
                   }`}>

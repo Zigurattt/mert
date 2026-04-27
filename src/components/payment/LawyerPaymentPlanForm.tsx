@@ -85,7 +85,7 @@ function FeeRow({
   return (
     <div className={`flex justify-between text-xs ${bold ? "font-bold text-sm" : ""}`}>
       <span className={muted ? "text-muted-foreground" : ""}>{label}</span>
-      <span className={warn ? "text-charcoal : bold ? "text-primary" : "font-medium"}>
+      <span className={warn ? "text-charcoal" : bold ? "text-primary" : "font-medium"}>
         {value}
       </span>
     </div>
