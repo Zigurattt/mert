@@ -116,7 +116,7 @@ const BlogSection = () => {
                   <Newspaper className="w-4 h-4 text-primary shrink-0" />
                   <span className="px-1.5 py-0.5 rounded bg-secondary text-[10px] font-semibold text-secondary-foreground shrink-0">{news.tag}</span>
                   <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">{news.text}</span>
-                  <span className="text-muted-foreground/40">•</span>
+                  <span className="text-muted-foreground">•</span>
                 </div>
               ))}
             </div>

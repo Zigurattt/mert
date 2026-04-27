@@ -541,7 +541,7 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
             ) : (
               <Card>
                 <CardContent className="p-8 text-center">
-                  <Info className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+                  <Info className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                   <p className="text-muted-foreground">
                     Detaylarını görmek için bir karar seçin
                   </p>

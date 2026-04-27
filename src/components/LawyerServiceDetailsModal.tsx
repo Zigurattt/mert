@@ -839,7 +839,7 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                                   ? 'bg-primary text-primary-foreground'
                                   : isAvailable && !isPast
                                   ? 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300'
-                                  : 'text-muted-foreground/50 cursor-not-allowed'
+                                  : 'text-muted-foreground cursor-not-allowed'
                               } ${isToday(day) ? 'ring-1 md:ring-2 ring-primary/50' : ''}`}
                             >
                               {format(day, 'd')}

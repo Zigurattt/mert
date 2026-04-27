@@ -228,7 +228,7 @@ export const CaseStageCard = ({
                   {s.is_completed ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                   ) : (
-                    <Circle className="w-4 h-4 text-muted-foreground/40" />
+                    <Circle className="w-4 h-4 text-muted-foreground" />
                   )}
                   {idx < fileSteps.length - 1 && (
                     <div

@@ -400,7 +400,7 @@ export const MeetingsPanel = ({ userRole, userId, displayName, demoMeetings, dem
           {upcomingMeetings.length === 0 ? (
             <div className="text-center py-10">
               <div className="mx-auto w-16 h-16 rounded-2xl bg-muted/50 flex items-center justify-center mb-4">
-                <VideoOff className="h-8 w-8 text-muted-foreground/40" />
+                <VideoOff className="h-8 w-8 text-muted-foreground" />
               </div>
               <p className="text-muted-foreground font-medium">Aktif görüntülü görüşmeniz bulunmuyor</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">Randevularınız onaylandığında görüşme linkleri burada görünecek.</p>

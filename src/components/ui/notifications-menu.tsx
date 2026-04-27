@@ -314,7 +314,7 @@ function NotificationItem({
         </p>
       </div>
 
-      <ChevronRight className="h-4 w-4 text-muted-foreground/50 flex-shrink-0 self-center transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+      <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 self-center transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
     </motion.div>
   );
 }
@@ -409,7 +409,7 @@ function WorkflowAlertItem({
         </div>
       </div>
 
-      <ChevronRight className="h-4 w-4 text-muted-foreground/50 flex-shrink-0 self-center transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+      <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 self-center transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
     </motion.div>
   );
 }

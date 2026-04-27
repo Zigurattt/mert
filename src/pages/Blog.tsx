@@ -376,7 +376,7 @@ const Blog = () => {
                   <Newspaper className="w-4 h-4 text-primary shrink-0" />
                   <Badge variant="secondary" className="text-[10px] shrink-0 font-semibold">{news.tag}</Badge>
                   <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">{news.text}</span>
-                  <span className="text-muted-foreground/40">•</span>
+                  <span className="text-muted-foreground">•</span>
                 </div>
               ))}
             </div>

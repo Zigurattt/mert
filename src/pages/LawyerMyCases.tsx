@@ -100,7 +100,7 @@ const WORKFLOW_STATUS_MAP: Record<string, { label: string; color: string; icon: 
   awaiting_admin_approval: { label: "Admin Onayı Bekleniyor", color: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30", icon: Clock },
   awaiting_document_correction: { label: "Belge Düzeltme Gerekli", color: "bg-red-500/20 text-red-400 border-red-500/30", icon: AlertTriangle },
   completed: { label: "Tamamlandı", color: "bg-green-500/20 text-green-400 border-green-500/30", icon: CheckCircle },
-  cancelled: { label: "İptal Edildi", color: "bg-gray-500/20 text-gray-400 border-gray-500/30", icon: XCircle },
+  cancelled: { label: "İptal Edildi", color: "bg-gray-500/20 text-muted-foreground border-gray-500/30", icon: XCircle },
 };
 
 interface LawyerMyCasesProps {
@@ -1022,7 +1022,7 @@ const AppointmentsList = ({
       {appointments.map((apt) => {
         const statusInfo = WORKFLOW_STATUS_MAP[apt.workflow_status || ""] || {
           label: apt.workflow_status || "Bilinmiyor",
-          color: "bg-gray-500/20 text-gray-400 border-gray-500/30",
+          color: "bg-gray-500/20 text-muted-foreground border-gray-500/30",
           icon: Clock
         };
         const StatusIcon = statusInfo.icon;

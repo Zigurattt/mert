@@ -24,7 +24,7 @@ const PaymentSuccess = () => {
             linkiniz aktif edilmiştir.
           </p>
           {token && (
-            <p className="text-xs text-muted-foreground/60">
+            <p className="text-xs text-muted-foreground">
               İşlem Ref: {token.slice(0, 12)}…
             </p>
           )}

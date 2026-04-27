@@ -226,7 +226,7 @@ export const MonthlyPaymentChart = ({ installments, isDemo }: Props) => {
       <CardContent className="pt-0">
         {!hasAnyData ? (
           <div className="text-center py-10">
-            <BarChart3 className="w-10 h-10 mx-auto text-muted-foreground/40 mb-2" />
+            <BarChart3 className="w-10 h-10 mx-auto text-muted-foreground mb-2" />
             <p className="text-sm text-muted-foreground">
               Henüz ödeme verisi yok
             </p>

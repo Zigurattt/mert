@@ -391,7 +391,7 @@ const CaseListingsPage = ({ embedded = false }: { embedded?: boolean }) => {
         {filteredListings.length === 0 ? (
           <Card className="border-border/60 bg-card/60">
             <CardContent className="p-10 text-center">
-              <FileText className="w-12 h-12 mx-auto text-muted-foreground/60 mb-3" />
+              <FileText className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
               <h3 className="text-base font-semibold mb-1">Talep bulunamadı</h3>
               <p className="text-sm text-muted-foreground mb-4">
                 {activeFiltersCount > 0
