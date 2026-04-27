@@ -90,9 +90,9 @@ const FilesDialog = ({ messages }: { messages: DemoMessage[] }) => {
         </DialogHeader>
         {files.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <FileX className="h-12 w-12 text-muted-foreground/40 mb-3" />
+            <FileX className="h-12 w-12 text-muted-foreground mb-3" />
             <p className="text-sm text-muted-foreground">Henüz dosya paylaşılmamış</p>
-            <p className="text-xs text-muted-foreground/70 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Mesajlaşma sırasında eklenen dosyalar burada listelenecek
             </p>
           </div>

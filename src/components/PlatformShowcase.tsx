@@ -854,7 +854,7 @@ const ClientMessagingPreview = () => (
       >
         <p className="font-medium mb-0.5">{m.from}</p>
         <p className="text-muted-foreground">{m.msg}</p>
-        <p className="text-[9px] text-muted-foreground/60 mt-0.5 text-right">{m.time}</p>
+        <p className="text-[9px] text-muted-foreground mt-0.5 text-right">{m.time}</p>
       </motion.div>
     ))}
     <motion.div
@@ -1393,7 +1393,7 @@ const PlatformShowcase = () => {
                       className="shrink-0 mt-1"
                     >
                       <ChevronDown className={`w-4 h-4 transition-colors ${
-                        isExpanded ? "text-primary" : "text-muted-foreground/40 group-hover:text-primary"
+                        isExpanded ? "text-primary" : "text-muted-foreground group-hover:text-primary"
                       }`} />
                     </motion.div>
                   </div>

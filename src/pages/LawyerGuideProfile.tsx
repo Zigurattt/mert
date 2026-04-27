@@ -666,11 +666,11 @@ const LawyerGuideProfile = () => {
           </div>
           {articles.length === 0 ? (
             <div className="text-center py-10 border border-dashed border-border/60 rounded-md bg-muted/20">
-              <BookOpen className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
+              <BookOpen className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
               <p className="text-sm text-muted-foreground">
                 Bu avukat henüz hukuki bilgilendirme makalesi yayımlamamıştır.
               </p>
-              <p className="text-[11px] text-muted-foreground/70 mt-1.5 italic">
+              <p className="text-[11px] text-muted-foreground mt-1.5 italic">
                 Makaleler avukatın kendi beyanına dayanır; platform içerik üretmez.
               </p>
             </div>
@@ -756,7 +756,7 @@ const LawyerGuideProfile = () => {
                     ) : (
                       <div className="mt-1">{addressText}</div>
                     )}
-                    <p className="text-[10px] text-muted-foreground/70 italic mt-1.5">
+                    <p className="text-[10px] text-muted-foreground italic mt-1.5">
                       {hasMapLocation
                         ? "Adrese tıklayarak yol tarifi alabilirsiniz."
                         : "Konum bilgisi avukat tarafından henüz işaretlenmemiş."}
@@ -790,7 +790,7 @@ const LawyerGuideProfile = () => {
               </Button>
             )}
           </div>
-          <p className="mt-3 text-[10.5px] text-muted-foreground/70 italic">
+          <p className="mt-3 text-[10.5px] text-muted-foreground italic">
             vCard yalnızca TBB Reklam Yasağı m.10/2 beyaz listesindeki bilgileri
             (avukatlık unvanı, ad-soyad, akademik unvan, baro/TBB sicil no, büro
             adresi, telefon-faks, e-posta, vergi dairesi/sicil no, nötr iletişim

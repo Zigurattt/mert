@@ -132,7 +132,7 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
               </motion.div>
               <p className="text-[11px] text-muted-foreground mb-0.5">{task.label}</p>
               <p className="font-semibold text-sm">{task.value}</p>
-              <ChevronRight className="absolute bottom-3 right-3 w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary transition-colors" />
+              <ChevronRight className="absolute bottom-3 right-3 w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
             </motion.button>
           ))}
         </motion.div>
@@ -161,7 +161,7 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
                   </motion.div>
                   <p className="text-[10px] text-muted-foreground">{card.label}</p>
                   <p className="text-lg font-bold leading-tight">{card.value}</p>
-                  <p className="text-[10px] text-muted-foreground/70 mt-0.5">{card.delta}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">{card.delta}</p>
                 </CardContent>
               </Card>
             </motion.div>

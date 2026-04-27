@@ -309,7 +309,7 @@ const LawyerStrategySessionsPanel = () => {
       ) : sessions.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
-            <Scale className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
+            <Scale className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="font-semibold mb-2">Henüz strateji görüşmesi yok</h3>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">
               Bir dava ilanına ön değerlendirme bedeli ile başvuru yaptığınızda burada uçtan uca takip edebilirsiniz.

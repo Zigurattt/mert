@@ -412,7 +412,7 @@ const LawyerDashboardInner = () => {
                 >
                   {meta.title}
                 </h1>
-                <p className="text-[11px] text-muted-foreground/70 mt-0.5 hidden sm:block truncate">
+                <p className="text-[11px] text-muted-foreground mt-0.5 hidden sm:block truncate">
                   {meta.description}
                 </p>
               </div>

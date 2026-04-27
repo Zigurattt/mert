@@ -298,7 +298,7 @@ const ClientStrategySessions = () => {
       ) : sessions.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
-            <ScaleIcon className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
+            <ScaleIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="font-semibold mb-2">Henüz strateji görüşmesi yok</h3>
             <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
               Dava ilanı oluşturup başvuru aldığınızda veya bir avukatla yalnızca danışmanlık talebi başlattığınızda burada görünür.

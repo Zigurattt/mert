@@ -73,7 +73,7 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
 
       {/* Yasal çerçeve uyarısı */}
       <div className="mb-6 rounded-md border border-border/60 bg-muted/20 px-4 py-3 text-[12px] leading-relaxed text-muted-foreground/90 flex gap-2.5">
-        <Info className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground/70" />
+        <Info className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
         <span>
           Aşağıdaki kalemler avukatın belirlediği fiyatlar değil; 1136 sayılı
           Avukatlık Kanunu m.164 ve TBB AAÜT uyarınca{" "}
@@ -104,7 +104,7 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
               {/* Alan başlığı + alan asgari sınırı */}
               <div className="flex items-start justify-between gap-4 mb-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Gavel className="h-4 w-4 text-muted-foreground/70 shrink-0" />
+                  <Gavel className="h-4 w-4 text-muted-foreground shrink-0" />
                   <h3 className="text-[15px] font-medium text-foreground truncate">
                     {spec}
                   </h3>
@@ -137,7 +137,7 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
                         className="flex items-start justify-between gap-3 text-[13px] py-1 border-b border-dashed border-border/30 last:border-0"
                       >
                         <div className="flex items-start gap-2 min-w-0">
-                          <FileCheck2 className="h-3.5 w-3.5 text-muted-foreground/50 mt-0.5 shrink-0" />
+                          <FileCheck2 className="h-3.5 w-3.5 text-muted-foreground mt-0.5 shrink-0" />
                           <span className="text-foreground/85 truncate">
                             {svc.name}
                           </span>
@@ -154,7 +154,7 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
                       </div>
                     ))}
                   </div>
-                  <p className="mt-3 text-[10.5px] text-muted-foreground/60 italic">
+                  <p className="mt-3 text-[10.5px] text-muted-foreground italic">
                     Yukarıdaki tutarlar <strong>TBB 2026 AAÜT</strong> Yasal
                     Asgari Alt Sınırlarıdır; nispi ücret hesabı dosya değerine
                     göre artabilir. Her dava kabulünde, daha önce ödenen{" "}
@@ -193,7 +193,7 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
       </div>
 
       {/* Yasal dipnot */}
-      <p className="mt-4 text-[10.5px] text-muted-foreground/70 italic leading-relaxed">
+      <p className="mt-4 text-[10.5px] text-muted-foreground italic leading-relaxed">
         Bu tablo bir fiyat teklifi veya ticari ilan değildir. TBB Reklam Yasağı
         Yönetmeliği (09.08.2024) uyarınca avukatın çalışma alanları ve ilgili
         kanunî asgari ücret tarifesi hakkında bilgilendirme amacıyla

@@ -69,7 +69,7 @@ const ActiveCaseCard = ({ cases, navigate }: { cases: any[]; navigate: (p: strin
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring" as const, stiffness: 200 }}>
       <Card className="border-2 border-dashed border-border">
         <CardContent className="p-6 flex flex-col items-center gap-3 text-center">
-          <Scale className="w-10 h-10 text-muted-foreground/40" />
+          <Scale className="w-10 h-10 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">Henüz aktif davanız yok.</p>
           <Button size="sm" onClick={() => navigate("/musvekkil-davalarim")}><Plus className="w-4 h-4 mr-1" />Danışmanlık Talebi</Button>
         </CardContent>
@@ -196,7 +196,7 @@ const AlertsSection = ({ appointments, unreadMessages, pendingPayments, hasDocum
               <p className="text-[11px] text-muted-foreground">{alert.label}</p>
               <p className="text-xs font-semibold text-foreground truncate">{alert.value}</p>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 group-hover:text-primary transition-colors" />
+            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 group-hover:text-primary transition-colors" />
           </motion.button>
         );
       })}
@@ -366,7 +366,7 @@ const TrustScore = ({ checks }: { checks: TrustItem[] }) => {
           <div className="space-y-1.5 flex-1">
             {checks.map((c, i) => (
               <div key={i} className="flex items-center gap-1.5 text-[11px]">
-                <CheckCircle className={`w-3 h-3 flex-shrink-0 ${c.done ? "text-green-500" : "text-muted-foreground/40"}`} />
+                <CheckCircle className={`w-3 h-3 flex-shrink-0 ${c.done ? "text-green-500" : "text-muted-foreground"}`} />
                 <span className={c.done ? "text-foreground" : "text-muted-foreground"}>{c.label}</span>
               </div>
             ))}

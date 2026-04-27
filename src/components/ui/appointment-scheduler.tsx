@@ -507,7 +507,7 @@ export function AppointmentScheduler({
                       "hover:scale-105 active:scale-95",
                       isSelected && "bg-primary text-primary-foreground shadow-lg scale-105",
                       !isSelected && isAvailable && !isPast && !isTooFar && "bg-secondary/50 text-foreground hover:bg-secondary",
-                      isDisabled && "text-muted-foreground/40 cursor-not-allowed",
+                      isDisabled && "text-muted-foreground cursor-not-allowed",
                     )}
                   >
                     {day}
@@ -559,7 +559,7 @@ export function AppointmentScheduler({
                 </div>
               ) : timeSlots.length === 0 ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
-                  <Clock className="h-12 w-12 text-muted-foreground/50 mb-3" />
+                  <Clock className="h-12 w-12 text-muted-foreground mb-3" />
                   <p className="text-sm text-muted-foreground">Bu tarih için müsait saat bulunmuyor.</p>
                 </div>
               ) : (
@@ -576,7 +576,7 @@ export function AppointmentScheduler({
                           "hover:scale-[1.02] active:scale-[0.98]",
                           isSelected && "bg-primary text-primary-foreground shadow-lg scale-[1.02]",
                           !isSelected && slot.available && "bg-secondary/50 text-foreground hover:bg-secondary",
-                          !slot.available && "text-muted-foreground/40 cursor-not-allowed line-through",
+                          !slot.available && "text-muted-foreground cursor-not-allowed line-through",
                         )}
                       >
                         {formatTime(slot.time)}
@@ -641,7 +641,7 @@ export function AppointmentScheduler({
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
-              <Globe className="h-12 w-12 text-muted-foreground/50 mb-3" />
+              <Globe className="h-12 w-12 text-muted-foreground mb-3" />
               <p className="text-sm text-muted-foreground">Müsait saatleri görmek için<br />bir tarih seçin</p>
             </div>
           )}

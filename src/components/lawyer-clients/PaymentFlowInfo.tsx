@@ -67,7 +67,7 @@ export const PaymentFlowInfo = () => {
                   </p>
                 </div>
                 {i < steps.length - 1 && (
-                  <ArrowRight className="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40 z-10" />
+                  <ArrowRight className="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground z-10" />
                 )}
               </div>
             );

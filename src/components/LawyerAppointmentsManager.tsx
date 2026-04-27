@@ -641,9 +641,9 @@ const LawyerAppointmentsManager: React.FC = () => {
           {/* Appointments List */}
           {filteredAppointments.length === 0 ? (
             <div className="text-center py-12">
-              <CalendarIcon className="w-12 h-12 mx-auto text-muted-foreground/50 mb-4" />
+              <CalendarIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
               <p className="text-muted-foreground font-medium">Randevu bulunamadı</p>
-              <p className="text-sm text-muted-foreground/70 mt-1">Filtreleri değiştirerek tekrar deneyin</p>
+              <p className="text-sm text-muted-foreground mt-1">Filtreleri değiştirerek tekrar deneyin</p>
             </div>
           ) : (
             <div className="space-y-3">
