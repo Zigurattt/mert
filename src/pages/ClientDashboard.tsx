@@ -150,13 +150,13 @@ const AlertsSection = ({ appointments, unreadMessages, pendingPayments, hasDocum
 
   const alerts = [
     upcoming[0] && {
-      icon: Calendar, color: "text-bordo bg: "bg-bordo/10",
+      icon: Calendar, color: "text-bordo", bg: "bg-bordo/10",
       label: "Yaklaşan Randevu",
       value: `${apptDateLabel(upcoming[0].appointment_date)} • ${upcoming[0].start_time?.slice(0,5) || ""}`,
       action: () => navigate("/musvekkil-randevular"),
     },
     unreadMessages > 0 && {
-      icon: MessageSquare, color: "text-bordo bg: "bg-bordo/10",
+      icon: MessageSquare, color: "text-bordo", bg: "bg-bordo/10",
       label: "Okunmamış Mesaj",
       value: `${unreadMessages} yeni mesaj`,
       action: () => navigate("/musvekkil-mesajlar"),
@@ -168,7 +168,7 @@ const AlertsSection = ({ appointments, unreadMessages, pendingPayments, hasDocum
       action: () => navigate("/musvekkil-finans"),
     },
     hasDocumentRequest && {
-      icon: FileText, color: "text-charcoal bg: "bg-charcoal/10",
+      icon: FileText, color: "text-charcoal", bg: "bg-charcoal/10",
       label: "Belge Bekleniyor",
       value: "Avukatınız belge talep etti",
       action: () => navigate("/musvekkil-davalarim"),
@@ -638,8 +638,8 @@ const ClientDashboardInner = () => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-5">
                 {[
                   { icon: Scale,         label: "Aktif Dava",   value: displayCases.filter((c: any) => c.status !== "completed" && c.status !== "cancelled").length, color: "text-primary",                           bg: "bg-primary/10",      path: "/musvekkil-davalarim" },
-                  { icon: Calendar,      label: "Randevu",      value: displayAppointments.length,                                                                                                                        color: "text-bordo  bg: "bg-bordo/10",  path: "/musvekkil-randevular" },
-                  { icon: MessageSquare, label: "Okunmamış",    value: displayUnread,                                                                                                                                     color: "text-bordo bg: "bg-bordo/10", path: "/musvekkil-mesajlar" },
+                  { icon: Calendar,      label: "Randevu",      value: displayAppointments.length,                                                                                                                        color: "text-bordo", bg: "bg-bordo/10",  path: "/musvekkil-randevular" },
+                  { icon: MessageSquare, label: "Okunmamış",    value: displayUnread,                                                                                                                                     color: "text-bordo", bg: "bg-bordo/10", path: "/musvekkil-mesajlar" },
                   { icon: Wallet,        label: "Bakiye",        value: `${displayBalance.toLocaleString("tr-TR")} ₺`,                                                                                                   color: "text-green-600 dark:text-green-400", bg: "bg-green-500/10",  path: "/musvekkil-finans" },
                 ].map((kpi, i) => {
                   const Icon = kpi.icon;

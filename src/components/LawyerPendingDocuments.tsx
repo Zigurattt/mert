@@ -142,7 +142,7 @@ const LawyerPendingDocuments = () => {
             <div className="p-4 rounded-lg bg-charcoal/10 border border-charcoal/20">
               <div className="flex items-center gap-2 mb-1">
                 <AlertTriangle className="h-4 w-4 text-charcoal" />
-                <span className="font-medium text-charcoal"
+                <span className="font-medium text-charcoal">
                   Bekleyen
                 </span>
               </div>
@@ -162,7 +162,7 @@ const LawyerPendingDocuments = () => {
             <div className="p-4 rounded-lg bg-bordo/10 border border-bordo/20">
               <div className="flex items-center gap-2 mb-1">
                 <Clock className="h-4 w-4 text-bordo" />
-                <span className="font-medium text-bordo"
+                <span className="font-medium text-bordo">
                   Toplam
                 </span>
               </div>
@@ -179,7 +179,7 @@ const LawyerPendingDocuments = () => {
           <div className="flex items-start gap-3">
             <AlertTriangle className="h-5 w-5 text-charcoal mt-0.5" />
             <div>
-              <p className="font-medium text-charcoal"
+              <p className="font-medium text-charcoal">
                 Dikkat: Bekleyen Belgeler
               </p>
               <p className="text-sm text-muted-foreground mt-1">

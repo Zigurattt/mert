@@ -534,7 +534,7 @@ const LawyerAppointmentsManager: React.FC = () => {
       </div>
 
       {/* Ret Hakkı Uyarısı */}
-      <Card className={`${rejectionLimitReached ? 'border-red-500 bg-red-50 dark:bg-red-950/20' : 'border-charcoal bg-charcoal
+      <Card className={`${rejectionLimitReached ? 'border-red-500 bg-red-50 dark:bg-red-950/20' : 'border-charcoal bg-charcoal/10'}`}>
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -805,7 +805,7 @@ const LawyerAppointmentsManager: React.FC = () => {
               </div>
 
               <div className="bg-charcoal border border-charcoal rounded-lg p-3">
-                <p className="text-xs text-charcoal"
+                <p className="text-xs text-charcoal">
                   <strong>Önemli:</strong> Reddedildiğinde müvekkilin {DEPOSIT_AMOUNT.toLocaleString('tr-TR')} TL depozitosu iade edilecektir. 
                   Bu ay için <strong>{MAX_MONTHLY_REJECTIONS - rejectionCount - 1}</strong> ret hakkınız kalacaktır.
                 </p>

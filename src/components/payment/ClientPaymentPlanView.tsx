@@ -75,7 +75,7 @@ function InvoiceRow({
   return (
     <div className={`flex items-center justify-between ${sub ? "pl-3" : ""} ${bold ? "font-bold" : "text-sm"}`}>
       <span className={muted || sub ? "text-muted-foreground" : ""}>{label}</span>
-      <span className={warn ? "text-charcoal : bold ? "text-primary text-base" : "font-medium"}>
+      <span className={warn ? "text-charcoal" : bold ? "text-primary text-base" : "font-medium"}>
         {value}
       </span>
     </div>
@@ -199,9 +199,9 @@ function CreditCardInstallmentCard({
       {/* Pay button or locked message */}
       {!isPaid && isLockedByStep && (
         <div className="px-4 pb-4">
-          <div className="flex items-center gap-2 p-3 bg-charcoal rounded-lg border border-charcoal"
+          <div className="flex items-center gap-2 p-3 bg-charcoal rounded-lg border border-charcoal">
             <Lock className="h-4 w-4 text-charcoal flex-shrink-0" />
-            <div className="text-xs text-charcoal"
+            <div className="text-xs text-charcoal">
               <p className="font-medium">Aşama Tamamlanmadı</p>
               <p className="mt-0.5">
                 "{inst.linked_step_title}" aşaması tamamlandığında bu ödeme aktif olacak.
@@ -262,13 +262,13 @@ function EftInstallmentCard({
   };
 
   return (
-    <div className={`border rounded-xl overflow-hidden ${isPaid ? "opacity-70" : "border-bordo"
+    <div className={`border rounded-xl overflow-hidden ${isPaid ? "opacity-70" : "border-bordo"}`}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-bordo"
+      <div className="flex items-center justify-between px-4 py-2.5 bg-bordo">
         <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-bordo />
+          <Building2 className="h-4 w-4 text-bordo" />
           <div className="flex flex-col">
-            <span className="font-semibold text-sm text-bordo"
+            <span className="font-semibold text-sm text-bordo">
               {inst.installment_number}. Taksit · EFT / Havale
             </span>
             {inst.linked_step_title && (
@@ -350,9 +350,9 @@ function EftInstallmentCard({
       {/* Confirm button or locked message */}
       {!isPaid && isLockedByStep && (
         <div className="px-4 pb-4">
-          <div className="flex items-center gap-2 p-3 bg-charcoal rounded-lg border border-charcoal"
+          <div className="flex items-center gap-2 p-3 bg-charcoal rounded-lg border border-charcoal">
             <Lock className="h-4 w-4 text-charcoal flex-shrink-0" />
-            <div className="text-xs text-charcoal"
+            <div className="text-xs text-charcoal">
               <p className="font-medium">Aşama Tamamlanmadı</p>
               <p className="mt-0.5">
                 "{inst.linked_step_title}" aşaması tamamlandığında bu ödeme aktif olacak.
