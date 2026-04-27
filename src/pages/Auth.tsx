@@ -567,6 +567,17 @@ const Auth = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
+                  {referralToken && (
+                    <div className="mb-4 rounded-xl border border-bordo/30 bg-bordo/5 p-3 text-xs text-foreground">
+                      <div className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-bordo" />
+                        <span className="font-medium">Avukat davet bağlantısı algılandı</span>
+                      </div>
+                      <p className="mt-1 text-muted-foreground">
+                        Müvekkil olarak kaydolduğunuzda avukatınız panelinize otomatik tanımlanacak.
+                      </p>
+                    </div>
+                  )}
                   <form onSubmit={handleSignUp} className="space-y-4">
                     <div>
                       <Label htmlFor="userType">Hesap Türü</Label>
