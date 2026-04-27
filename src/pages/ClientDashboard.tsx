@@ -343,7 +343,7 @@ interface TrustItem { label: string; done: boolean }
 const TrustScore = ({ checks }: { checks: TrustItem[] }) => {
   const score = Math.round((checks.filter(c => c.done).length / checks.length) * 100);
   return (
-    <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+    <Card className="bg-card border-border">
       <CardHeader className="pb-2 pt-4 px-5">
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
           <Star className="w-4 h-4 text-primary" />Güven Skoru
