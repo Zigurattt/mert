@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/* Fonts loaded via index.html for performance (Cormorant Garamond, EB Garamond, Inter) */
 
 @tailwind base;
 @tailwind components;
@@ -6,119 +6,117 @@
 
 @layer base {
   :root {
-    /* Modern Dark Theme - Black & Gray */
-    --background: 0 0% 0%;
-    --foreground: 0 0% 95%;
+    /* ============================================================
+       Aksan-Stili Editöryel Tema
+       Beyaz arka plan · Bordo vurgu (#9B1B4B) · Garamond başlık
+       ============================================================ */
 
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 95%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 10%;
 
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 95%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
 
-    --primary: 0 0% 95%;
-    --primary-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 95%;
+    --primary: 336 70% 36%;
+    --primary-foreground: 0 0% 100%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 55%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 10%;
 
-    --accent: 0 0% 40%;
-    --accent-foreground: 0 0% 95%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 53%;
+
+    --accent: 336 60% 94%;
+    --accent-foreground: 336 70% 30%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 95%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 20%;
-    --input: 0 0% 15%;
-    --ring: 0 0% 70%;
+    --border: 0 0% 90%;
+    --input: 0 0% 92%;
+    --ring: 336 70% 36%;
 
-    --chart-1: 0 0% 60%;
-    --chart-2: 0 0% 50%;
-    --chart-3: 0 0% 40%;
-    --chart-4: 0 0% 30%;
-    --chart-5: 0 0% 70%;
+    --chart-1: 336 70% 36%;
+    --chart-2: 0 0% 20%;
+    --chart-3: 0 0% 53%;
+    --chart-4: 0 0% 75%;
+    --chart-5: 336 50% 60%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
-    /* Sidebar Theme Colors */
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 0 0% 75%;
-    --sidebar-primary: 0 0% 95%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 10%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 0 0% 55%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 25%;
+    --sidebar-primary: 336 70% 36%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 336 70% 36%;
 
-    /* Brand Accent Colors - Dark Gray */
-    --brand: 0 0% 45%;
-    --brand-foreground: 0 0% 95%;
-    --success: 142 76% 36%;
-    --warning: 0 0% 50%;
-    --info: 0 0% 60%;
-    
-    /* Highlight color - dark gray for formerly yellow elements */
-    --highlight: 0 0% 45%;
-    --highlight-foreground: 0 0% 95%;
-    
-    /* Hero accent - readable dark gray on black background */
-    --hero-accent: 0 0% 60%;
-    
-    /* Gauge component colors */
+    --brand: 336 70% 36%;
+    --brand-foreground: 0 0% 100%;
+    --success: 142 71% 36%;
+    --warning: 38 92% 50%;
+    --info: 214 84% 50%;
+
+    --highlight: 336 70% 36%;
+    --highlight-foreground: 0 0% 100%;
+
+    --hero-accent: 336 70% 36%;
+
     --ds-gray-1000: 0 0% 9%;
     --ds-gray-alpha-400: 0 0% 0% / 0.08;
   }
 
+  /* Eski .dark sınıfı root ile aynı — tek ve tutarlı editöryel tema */
   .dark {
-    /* Same as root - default dark theme */
-    --background: 0 0% 0%;
-    --foreground: 0 0% 95%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 10%;
 
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 95%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
 
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
 
-    --primary: 0 0% 95%;
-    --primary-foreground: 0 0% 0%;
+    --primary: 336 70% 36%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 95%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 55%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 53%;
 
-    --accent: 0 0% 40%;
-    --accent-foreground: 0 0% 95%;
+    --accent: 336 60% 94%;
+    --accent-foreground: 336 70% 30%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 95%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 20%;
-    --input: 0 0% 15%;
-    --ring: 0 0% 70%;
+    --border: 0 0% 90%;
+    --input: 0 0% 92%;
+    --ring: 336 70% 36%;
 
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 0 0% 75%;
-    --sidebar-primary: 0 0% 95%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 10%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 0 0% 55%;
-    
-    --highlight: 0 0% 45%;
-    --highlight-foreground: 0 0% 95%;
-    
-    --hero-accent: 0 0% 60%;
-    
-    /* Gauge component colors (dark mode) */
-    --ds-gray-1000: 0 0% 93%;
-    --ds-gray-alpha-400: 0 0% 100% / 0.14;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 25%;
+    --sidebar-primary: 336 70% 36%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 336 70% 36%;
+
+    --highlight: 336 70% 36%;
+    --highlight-foreground: 0 0% 100%;
+
+    --hero-accent: 336 70% 36%;
+
+    --ds-gray-1000: 0 0% 9%;
+    --ds-gray-alpha-400: 0 0% 0% / 0.08;
   }
 
   * {
@@ -132,6 +130,23 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  /* Editöryel başlık — Aksan hero stili */
+  .editorial-heading {
+    font-family: 'EB Garamond', Garamond, Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* Logo / display — geniş harf aralıklı ince serif */
+  .editorial-logo {
+    font-family: 'Cormorant Garamond', 'EB Garamond', serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
   }
 }
 
