@@ -26,17 +26,21 @@ export const DemoModeRibbon = ({ onExit }: DemoModeRibbonProps) => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-md mb-3 border border-white/10 bg-zinc-950"
+          className="relative overflow-hidden rounded-md mb-3 border border-bordo/30 bg-gradient-to-r from-bordo/10 via-background to-bordo/5 shadow-sm"
           role="status"
           aria-live="polite"
         >
-          <div className="relative flex items-center justify-between gap-3 px-3 sm:px-4 py-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-white">
+          {/* Sol bordo aksan çubuğu */}
+          <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-bordo" aria-hidden="true" />
+
+          <div className="relative flex items-center justify-between gap-3 pl-4 pr-3 sm:pr-4 py-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-bordo">
+                <span className="w-1.5 h-1.5 rounded-full bg-bordo animate-pulse" aria-hidden="true" />
                 Demo Modu
               </span>
-              <span className="hidden sm:inline text-white/30">·</span>
-              <p className="hidden sm:block text-[11px] text-zinc-400 leading-tight truncate">
+              <span className="hidden sm:inline text-bordo/40">·</span>
+              <p className="hidden sm:block text-[11px] italic text-charcoal leading-tight truncate editorial-heading">
                 Tüm veriler sentetiktir, gerçek işlem yapılmaz
               </p>
             </div>
@@ -44,9 +48,9 @@ export const DemoModeRibbon = ({ onExit }: DemoModeRibbonProps) => {
             <button
               onClick={handleExit}
               className="flex-shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm
-                         bg-white/5 hover:bg-white/10
-                         text-[11px] font-medium text-zinc-200 hover:text-white
-                         border border-white/10 hover:border-white/20 transition-colors"
+                         bg-bordo text-bordo-foreground hover:bg-bordo/90
+                         text-[11px] font-medium
+                         border border-bordo/40 transition-colors shadow-sm"
               title="Demo modundan çık"
             >
               <X className="w-3 h-3" />
