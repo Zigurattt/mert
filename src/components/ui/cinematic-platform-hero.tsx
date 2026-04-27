@@ -16,7 +16,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarCheck, CreditCard, FileText, MessageSquare, Scale, ShieldCheck, Sparkles, Video } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -51,6 +51,11 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
         scale: isMobile ? 0.85 : 0.7,
         rotationX: isMobile ? 15 : 30,
       });
+      gsap.set(".cph-phone-top", { autoAlpha: 0, y: 18 });
+      gsap.set(".cph-phone-panel", { autoAlpha: 0, y: 36, scale: 0.94 });
+      gsap.set(".cph-phone-feature", { autoAlpha: 0, y: 22, scale: 0.9 });
+      gsap.set(".cph-phone-message", { autoAlpha: 0, y: 18 });
+      gsap.set(".cph-phone-progress", { width: "18%" });
       gsap.set(".cph-pill", { autoAlpha: 0, y: 30, scale: 0.85 });
       gsap.set(".cph-cta", { autoAlpha: 0, y: 20 });
 
@@ -63,6 +68,12 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           rotationX: 0,
           filter: "blur(0px)",
         });
+        gsap.set([".cph-phone-top", ".cph-phone-panel", ".cph-phone-feature", ".cph-phone-message"], {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+        });
+        gsap.set(".cph-phone-progress", { width: "86%" });
         return;
       }
 
@@ -107,6 +118,19 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           },
           "-=0.9"
         )
+        .to(".cph-phone-top", { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, "-=0.9")
+        .to(
+          ".cph-phone-panel",
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.65, stagger: 0.12, ease: "back.out(1.35)" },
+          "-=0.75"
+        )
+        .to(".cph-phone-progress", { width: "86%", duration: 1.15, ease: "power3.inOut" }, "-=0.55")
+        .to(
+          ".cph-phone-feature",
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.07, ease: "back.out(1.5)" },
+          "-=0.8"
+        )
+        .to(".cph-phone-message", { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.45")
         .to(".cph-cta", { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4")
         // Sürekli yumuşak "float" — hem desktop hem mobile
         .to(
@@ -120,6 +144,21 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           },
           "+=0.2"
         );
+
+      gsap.to(".cph-phone-orbit", {
+        rotation: 360,
+        duration: 18,
+        ease: "none",
+        repeat: -1,
+      });
+      gsap.to(".cph-phone-glow", {
+        scale: 1.12,
+        autoAlpha: 0.75,
+        duration: 2.8,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
 
       // Safety net
       gsap.delayedCall(3, () => {
@@ -318,29 +357,95 @@ function LaptopFrame({ src }: { src: string }) {
   );
 }
 
-function PhoneFrame({ src }: { src: string }) {
-  // Image already has phone bezel baked into it — just render the screenshot
-  // with a subtle drop shadow and glare overlay (no outer frame to prevent
-  // nested-bezel "phone inside a phone" look).
+function PhoneFrame({ src: _src }: { src: string }) {
+  const phoneFeatures = [
+    { icon: Scale, label: "Uzmanlık eşleşmesi", value: "Aile hukuku" },
+    { icon: MessageSquare, label: "Güvenli mesaj", value: "Şifreli kanal" },
+    { icon: CalendarCheck, label: "Randevu", value: "Bugün 16:30" },
+    { icon: CreditCard, label: "Ödeme planı", value: "Escrow koruması" },
+  ];
+
   return (
-    <div className="relative mx-auto w-[260px] sm:w-[300px]">
-      <div className="relative drop-shadow-[0_40px_60px_rgba(0,0,0,0.45)]">
-        <img
-          src={src}
-          alt="Avukatımdan mobil uygulama önizlemesi"
-          className="block w-full h-auto"
-          loading="lazy"
-          width={576}
-          height={1248}
-        />
-        {/* Subtle glare overlay */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(110deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 45%)",
-          }}
-        />
+    <div className="relative mx-auto w-[286px] sm:w-[318px]" aria-label="Avukatımdan mobil dijital ofis önizlemesi">
+      <div className="cph-phone-orbit pointer-events-none absolute -inset-8 rounded-full border border-bordo/10" />
+      <div className="cph-phone-glow pointer-events-none absolute -inset-10 rounded-full bg-bordo/10 blur-3xl" />
+
+      <div className="relative rounded-[3rem] border border-foreground/15 bg-card p-2 shadow-[0_42px_90px_-28px_hsl(var(--background)),0_18px_42px_-24px_hsl(var(--bordo))]">
+        <div className="absolute left-1/2 top-3 z-20 h-6 w-24 -translate-x-1/2 rounded-full border border-foreground/10 bg-background/90 shadow-inner" />
+        <div className="relative overflow-hidden rounded-[2.45rem] border border-foreground/10 bg-background min-h-[600px]">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,hsl(var(--bordo)/0.28),transparent_34%),linear-gradient(180deg,hsl(var(--card)),hsl(var(--background))_42%,hsl(var(--card)))]" />
+
+          <div className="relative z-10 flex min-h-[600px] flex-col px-4 pb-4 pt-12">
+            <div className="cph-phone-top flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-bordo">Dijital Ofis</p>
+                <h3 className="mt-1 font-serif text-2xl leading-none text-foreground">Tek platform</h3>
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-bordo/25 bg-bordo/10 text-bordo">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+            </div>
+
+            <div className="cph-phone-stack relative mt-6 h-[230px]">
+              <div className="cph-phone-panel absolute inset-x-0 top-0 rounded-[1.7rem] border border-bordo/20 bg-card/95 p-4 shadow-[0_18px_45px_-30px_hsl(var(--bordo))] backdrop-blur">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-bordo/10 px-3 py-1 text-[10px] font-medium text-bordo">Canlı dosya</span>
+                  <span className="text-[10px] text-muted-foreground">%86 hazır</span>
+                </div>
+                <div className="mt-4 space-y-3">
+                  <div className="h-2 rounded-full bg-muted">
+                    <div className="cph-phone-progress h-full rounded-full bg-bordo" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {['Ön görüşme', 'Sözleşme', 'UYAP'].map((item) => (
+                      <div key={item} className="rounded-xl border border-foreground/10 bg-background/65 px-2 py-2 text-center text-[10px] text-foreground">
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="cph-phone-panel absolute inset-x-4 top-[120px] rounded-[1.55rem] border border-foreground/10 bg-background/90 p-3 shadow-[0_20px_45px_-32px_hsl(var(--foreground))] backdrop-blur">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-bordo/10 text-bordo">
+                    <Video className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">Görüntülü görüşme</p>
+                    <p className="text-xs text-muted-foreground">Avukatınız bekliyor</p>
+                  </div>
+                  <span className="h-2.5 w-2.5 rounded-full bg-bordo" />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {phoneFeatures.map((feature) => {
+                const Icon = feature.icon;
+                return (
+                  <div key={feature.label} className="cph-phone-feature rounded-2xl border border-foreground/10 bg-card/85 p-3 backdrop-blur">
+                    <Icon className="h-4 w-4 text-bordo" />
+                    <p className="mt-2 text-[11px] font-medium leading-tight text-foreground">{feature.label}</p>
+                    <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{feature.value}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="cph-phone-message mt-auto rounded-[1.35rem] border border-bordo/20 bg-bordo/10 p-3">
+              <div className="flex items-start gap-3">
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-bordo" />
+                <div>
+                  <p className="text-xs font-medium text-foreground">Belge takibi güncellendi</p>
+                  <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">Yeni evrak güvenli kasaya eklendi.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pointer-events-none absolute inset-0 rounded-[2.45rem] bg-[linear-gradient(115deg,transparent_0%,hsl(var(--foreground)/0.10)_18%,transparent_38%)]" />
+        </div>
       </div>
     </div>
   );
