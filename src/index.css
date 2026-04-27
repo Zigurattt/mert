@@ -148,64 +148,6 @@
     text-transform: uppercase;
     letter-spacing: 0.25em;
   }
-
-  /* ============================================================
-     Aksan Tipografi Sistemi — Sans-serif (Inter) global kurallar
-     ============================================================ */
-
-  /* Navigasyon: 13–14px, 400, koyu gri/siyah, Inter */
-  nav, nav a, nav button,
-  [role="navigation"], [role="navigation"] a, [role="navigation"] button,
-  [data-radix-navigation-menu-trigger],
-  .nav-link {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    font-weight: 400;
-    font-size: 13.5px;
-    letter-spacing: 0.01em;
-    color: hsl(var(--foreground));
-  }
-
-  /* Alt başlık / açıklama metni utility */
-  .editorial-subtitle {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 1.65;
-    color: hsl(0 0% 35%);
-    letter-spacing: 0.005em;
-  }
-
-  /* Body küçük metin (footer, meta) */
-  .editorial-body-sm {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    font-weight: 400;
-    font-size: 13px;
-    line-height: 1.6;
-    color: hsl(0 0% 40%);
-  }
-
-  /* Logo dışındaki tüm sans-serif default'ları Inter'e zorla
-     (editorial-heading / editorial-logo / .font-serif / .font-display hariç) */
-  body, p, span, li, td, th, label, input, textarea, select, button,
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  }
-
-  /* Serif istisnalar — editöryel başlık ve logo serifte kalsın */
-  .editorial-heading,
-  .editorial-logo,
-  .font-serif,
-  .font-display,
-  .font-bodoni,
-  .font-dm-serif {
-    font-family: 'EB Garamond', Garamond, Georgia, serif;
-  }
-  .editorial-logo,
-  .font-display,
-  .font-bodoni,
-  .font-dm-serif {
-    font-family: 'Cormorant Garamond', 'EB Garamond', serif;
-  }
 }
 
 /* ============================================================
