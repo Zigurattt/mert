@@ -287,40 +287,49 @@ function LaptopFrame({ src }: { src: string }) {
 }
 
 function PhoneFrame({ src }: { src: string }) {
+  // Image already has phone bezel baked into it — just render the screenshot
+  // with a subtle drop shadow and glare overlay (no outer frame to prevent
+  // nested-bezel "phone inside a phone" look).
   return (
     <div className="relative mx-auto w-[260px] sm:w-[300px]">
-      <div
-        className="relative rounded-[44px] p-2 shadow-[0_40px_80px_-15px_rgba(0,0,0,0.6),0_15px_25px_-5px_rgba(0,0,0,0.4)]"
-        style={{
-          background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
-        }}
-      >
-        {/* Side buttons */}
-        <div className="absolute -left-[3px] top-24 h-10 w-1 rounded-l-md bg-foreground/40" />
-        <div className="absolute -left-[3px] top-40 h-16 w-1 rounded-l-md bg-foreground/40" />
-        <div className="absolute -right-[3px] top-32 h-20 w-1 rounded-r-md bg-foreground/40" />
-
-        <div className="relative overflow-hidden rounded-[36px] bg-background">
-          <img
-            src={src}
-            alt="Avukatımdan mobil uygulama önizlemesi"
-            className="block w-full h-auto"
-            loading="lazy"
-            width={576}
-            height={1248}
-          />
-          {/* Dynamic island */}
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 h-5 w-20 rounded-full bg-black" />
-          {/* Glare */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(110deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 45%)",
-            }}
-          />
-        </div>
+      <div className="relative drop-shadow-[0_40px_60px_rgba(0,0,0,0.45)]">
+        <img
+          src={src}
+          alt="Avukatımdan mobil uygulama önizlemesi"
+          className="block w-full h-auto"
+          loading="lazy"
+          width={576}
+          height={1248}
+        />
+        {/* Subtle glare overlay */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(110deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 45%)",
+          }}
+        />
       </div>
+    </div>
+  );
+}
+
+function FloatingPill({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "items-center gap-2 rounded-full border border-bordo/25 bg-card/90 backdrop-blur-md px-4 py-2 text-xs sm:text-sm font-medium text-foreground shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)]",
+        className
+      )}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-bordo" />
+      {children}
     </div>
   );
 }
