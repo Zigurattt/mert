@@ -39,6 +39,7 @@ import LawyerCalendar from "@/components/LawyerCalendar";
 import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegration";
 import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
+import { LawyerPairingPanel } from "@/components/pairing/LawyerPairingPanel";
 import { LawyerMessagesPanel } from "@/components/LawyerMessagesPanel";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
