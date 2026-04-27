@@ -108,20 +108,9 @@ const Index = () => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Silk Background */}
-      <div className="fixed inset-0 w-full h-full -z-10">
-        <Silk
-          speed={2}
-          scale={1.5}
-          color="#1e293b"
-          noiseIntensity={0.5}
-          rotation={0}
-        />
-      </div>
-      
+    <div className="relative min-h-screen overflow-hidden bg-background">
       {/* Content */}
-      <div className="relative z-10 min-h-screen bg-transparent flex flex-col">
+      <div className="relative z-10 min-h-screen bg-background flex flex-col">
         <Header />
         <Home />
         <div id="faq">

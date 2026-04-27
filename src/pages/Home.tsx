@@ -11,7 +11,7 @@ import { Sparkles, ArrowRight } from "lucide-react";
 
 const Home = () => {
   return (
-    <MeshGradientBackground>
+    <div className="bg-background">
       <div className="relative min-h-screen pt-12 sm:pt-14 md:pt-16 pb-20 lg:pb-0">
         {/* Hero Section */}
         <section className="relative">
@@ -25,8 +25,8 @@ const Home = () => {
             {/* Ücretsiz Hukuki Yol Haritası CTA */}
             <div className="flex justify-center">
               <Link to="/hukuki-yol-haritasi">
-                <Button size="lg" variant="outline" className="gap-2 border-primary/40 hover:border-primary hover:bg-primary/5 shadow-md">
-                  <Sparkles className="w-4 h-4 text-primary" />
+                <Button size="lg" variant="outline" className="gap-2 border-foreground/30 hover:border-foreground hover:bg-foreground/5 shadow-md">
+                  <Sparkles className="w-4 h-4 text-foreground" />
                   <span>Sorununuzu anlatın, ücretsiz yol haritası alın</span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -55,7 +55,7 @@ const Home = () => {
           <BlogSection />
         </section>
       </div>
-    </MeshGradientBackground>
+    </div>
   );
 };
 
