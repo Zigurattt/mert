@@ -599,6 +599,23 @@ const LawyerWorkflowPreview = () => {
   );
   const caseType = activeSpec.caseType;
   const [subtype, setSubtype] = useState<string>(activeSpec.subtypes[0].value);
+  const [isPaused, setIsPaused] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Otomatik uzmanlık döngüsü — her 3.5sn'de bir sıradaki uzmanlığa geç.
+  // Kullanıcı kart üzerine gelir veya manuel seçim yaparsa duraklat.
+  useEffect(() => {
+    if (isPaused) return;
+    const interval = setInterval(() => {
+      setSpecLabel((current) => {
+        const idx = SPECIALIZATION_MAPPING.findIndex((s) => s.label === current);
+        const next = SPECIALIZATION_MAPPING[(idx + 1) % SPECIALIZATION_MAPPING.length];
+        setSubtype(next.subtypes[0].value);
+        return next.label;
+      });
+    }, 3500);
+    return () => clearInterval(interval);
+  }, [isPaused]);
 
   // Uzmanlık her değiştiğinde alt alanı, o uzmanlığın ilk alt değerine sıfırla
   const handleSpecChange = (label: string) => {
@@ -606,6 +623,7 @@ const LawyerWorkflowPreview = () => {
     if (!next) return;
     setSpecLabel(label);
     setSubtype(next.subtypes[0].value);
+    setIsPaused(true); // kullanıcı seçti — döngüyü durdur
   };
 
   const subtypes = activeSpec.subtypes;
