@@ -1453,7 +1453,7 @@ const DetailedWorkflowSections: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             {
-              title: "Müvekkil İptal", icon: Users, color: "bg-bordo/10 text-bordo
+              title: "Müvekkil İptal", icon: Users, color: "bg-bordo/10 text-bordo",
               items: [
                 { icon: CheckCircle2, color: "text-green-500", text: "Atanmadan önce:", bold: "Tam iade" },
                 { icon: AlertTriangle, color: "text-foreground", text: "Kapora sonrası:", bold: "%20 kesinti" },
@@ -1462,7 +1462,7 @@ const DetailedWorkflowSections: React.FC = () => {
               ]
             },
             {
-              title: "Avukat İptal", icon: Scale, color: "bg-bordo/10 text-bordo
+              title: "Avukat İptal", icon: Scale, color: "bg-bordo/10 text-bordo",
               items: [
                 { icon: CheckCircle2, color: "text-green-500", text: "Kabul öncesi:", bold: "Cezasız" },
                 { icon: AlertTriangle, color: "text-foreground", text: "Kapora sonrası:", bold: "Puan -1" },
