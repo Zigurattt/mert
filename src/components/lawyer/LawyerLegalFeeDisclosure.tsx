@@ -37,6 +37,16 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
 
   if (specializations.length === 0) return null;
 
+  // Hukuki Danışmanlık her zaman en üstte; diğerleri alfabetik (tr) sıralı
+  const sortedSpecializations = (() => {
+    const isConsult = (s: string) => /hukuki\s*dan[ıi]ş?manl[ıi]k/i.test(s);
+    const consult = specializations.filter(isConsult);
+    const others = specializations
+      .filter((s) => !isConsult(s))
+      .sort((a, b) => a.localeCompare(b, "tr"));
+    return [...consult, ...others];
+  })();
+
   const fadeIn = prefersReducedMotion
     ? {}
     : {
