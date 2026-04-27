@@ -547,7 +547,7 @@ const PaymentPlanNegotiation = ({
                   Onayladığınızda belirlenen peşinat tutarını ödemeniz gerekecektir.
                 </p>
               )}
-              <div className="mt-4 p-3 bg-charcoal rounded-lg border border-charcoal
+              <div className="mt-4 p-3 bg-charcoal rounded-lg border border-charcoal"
                 <p className="text-sm text-charcoal flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4" />
                   Emin misiniz, onaylıyor musunuz?

@@ -195,7 +195,7 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
                   {isTestMode && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] h-5 border-charcoal/40 text-charcoal
+                      className="text-[10px] h-5 border-charcoal/40 text-charcoal"
                     >
                       DEMO
                     </Badge>

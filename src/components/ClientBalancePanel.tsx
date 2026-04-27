@@ -177,8 +177,8 @@ const ClientBalancePanel = () => {
             </div>
           </div>
 
-          <div className="mt-4 p-3 bg-bordo rounded-lg border border-bordo
-            <p className="text-xs text-bordo
+          <div className="mt-4 p-3 bg-bordo rounded-lg border border-bordo"
+            <p className="text-xs text-bordo"
               <strong>Bilgi:</strong> Her randevu için {DEPOSIT_AMOUNT.toLocaleString('tr-TR')} TL depozito ödemeniz gerekmektedir. 
               Depozito, seans tamamlandıktan sonra hizmet bedelinden düşülür. 
               Avukat randevuyu reddettiğinde bakiyenize iade edilir.

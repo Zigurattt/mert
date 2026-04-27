@@ -161,7 +161,7 @@ const LawyerDemoPreview = () => {
                   <Badge variant="outline" className={`text-[10px] ${
                     tx.status === "held" ? "border-charcoal/30 text-charcoal :
                     tx.status === "released" ? "border-green-500/30 text-green-600 dark:text-green-400" :
-                    "border-bordo/30 text-bordo
+                    "border-bordo/30 text-bordo"
                   }`}>
                     {cfg.label}
                   </Badge>
