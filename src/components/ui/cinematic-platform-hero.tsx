@@ -47,14 +47,12 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
       gsap.set(".cph-pill", { autoAlpha: 0, y: 30, scale: 0.85 });
       gsap.set(".cph-cta", { autoAlpha: 0, y: 20 });
 
-      // Reveal timeline tied to scroll-into-view
+      // Reveal timeline tied to scroll-into-view (one-shot, never reverses)
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: containerRef.current,
-          start: "top 75%",
-          end: "bottom 30%",
-          scrub: false,
-          toggleActions: "play none none reverse",
+          start: "top 85%",
+          once: true,
         },
       });
 
@@ -92,16 +90,18 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
         )
         .to(".cph-cta", { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4");
 
-      // Subtle parallax floating on the device while scrolling
-      gsap.to(".cph-device", {
-        y: -40,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1,
-        },
+      // Safety net: ensure everything is visible after 4s even if ScrollTrigger
+      // somehow misses (e.g. very tall image still loading).
+      gsap.delayedCall(4, () => {
+        gsap.to([".cph-headline", ".cph-sub", ".cph-device", ".cph-pill", ".cph-cta"], {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          rotationX: 0,
+          filter: "blur(0px)",
+          duration: 0.4,
+          overwrite: false,
+        });
       });
     }, containerRef);
 
