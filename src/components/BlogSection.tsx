@@ -74,8 +74,8 @@ const BlogSection = () => {
               Blog & Kaynaklar
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3">
-            {t("blog.title")}
+          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-[1.05] tracking-tight text-foreground mb-3">
+            Blog & <span className="italic text-bordo">kaynaklar</span>
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-xl mx-auto">
             {t("blog.subtitle")}

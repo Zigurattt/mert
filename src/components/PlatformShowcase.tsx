@@ -1320,11 +1320,9 @@ const PlatformShowcase = () => {
             <span className="text-[11px] sm:text-xs font-medium text-primary">Platformu Keşfedin</span>
           </motion.div>
 
-          <motion.h2 variants={itemVariants} className="text-2xl sm:text-4xl md:text-5xl font-bold text-foreground mb-3 sm:mb-4">
-            Her Şey{" "}
-            <span className="bg-gradient-to-r from-primary via-primary/80 to-accent bg-clip-text text-transparent">
-              Tek Platformda
-            </span>
+          <motion.h2 variants={itemVariants} className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.05] tracking-tight text-foreground mb-3 sm:mb-4">
+            Her şey{" "}
+            <span className="italic text-bordo">tek platformda</span>.
           </motion.h2>
 
           <motion.p variants={itemVariants} className="text-muted-foreground text-sm sm:text-lg max-w-2xl mx-auto px-2">
