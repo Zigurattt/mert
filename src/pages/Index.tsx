@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Silk from "@/components/ui/silk";
+
 import TechnologySection from "@/components/TechnologySection";
 import { FAQ } from "@/components/ui/faq-tabs";
 import AboutSection from "@/components/AboutSection";

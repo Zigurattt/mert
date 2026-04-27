@@ -3,7 +3,7 @@ import { AnimatedHero } from "@/components/ui/animated-hero";
 import PricingSection from "@/components/PricingSection";
 import BlogSection from "@/components/BlogSection";
 import { HowItWorks } from "@/components/ui/how-it-works";
-import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
+
 import PlatformShowcase from "@/components/PlatformShowcase";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
