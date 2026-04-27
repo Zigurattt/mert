@@ -5,6 +5,7 @@ import BlogSection from "@/components/BlogSection";
 import { HowItWorks } from "@/components/ui/how-it-works";
 
 import { CinematicPlatformHero } from "@/components/ui/cinematic-platform-hero";
+import PlatformShowcase from "@/components/PlatformShowcase";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, ArrowRight } from "lucide-react";
