@@ -20,8 +20,11 @@ export default {
 		extend: {
 		fontFamily: {
 				sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-				bodoni: ['Bodoni Moda SC', 'serif'],
-				'dm-serif': ['DM Serif Text', 'serif'],
+				serif: ['"EB Garamond"', 'Garamond', 'Georgia', 'serif'],
+				display: ['"Cormorant Garamond"', '"EB Garamond"', 'serif'],
+				// Backward-compat aliases (Aksan editorial theme)
+				bodoni: ['"Cormorant Garamond"', 'serif'],
+				'dm-serif': ['"Cormorant Garamond"', 'serif'],
 			},
 			colors: {
 				"gray-1000": "var(--ds-gray-1000)",
