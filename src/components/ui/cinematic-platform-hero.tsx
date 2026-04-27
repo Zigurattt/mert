@@ -181,29 +181,49 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           </p>
         </div>
 
-        {/* Device mockup */}
-        <div className="cph-device mt-14 sm:mt-20 mx-auto" style={{ perspective: 1200 }}>
+        {/* Device mockup with floating feature pills */}
+        <div className="cph-device relative mt-14 sm:mt-20 mx-auto" style={{ perspective: 1200 }}>
           {isMobile ? <PhoneFrame src={mobilePreview} /> : <LaptopFrame src={desktopPreview} />}
+
+          {/* Floating feature pills around device — positioned absolutely on desktop, stacked under on mobile */}
+          {!isMobile && (
+            <>
+              <FloatingPill className="cph-pill absolute -left-4 top-[18%] hidden md:flex">
+                Baro sicilli avukatlar
+              </FloatingPill>
+              <FloatingPill className="cph-pill absolute -right-4 top-[32%] hidden md:flex">
+                Güvenli ödeme (Escrow)
+              </FloatingPill>
+              <FloatingPill className="cph-pill absolute -left-4 top-[58%] hidden md:flex">
+                Şifreli mesajlaşma
+              </FloatingPill>
+              <FloatingPill className="cph-pill absolute -right-4 top-[72%] hidden md:flex">
+                UYAP belge takibi
+              </FloatingPill>
+            </>
+          )}
         </div>
 
-        {/* Floating feature pills */}
-        <div className="relative mt-14 sm:mt-20">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
-            {[
-              "Baro sicilli avukatlar",
-              "Güvenli ödeme (Escrow)",
-              "Şifreli mesajlaşma",
-              "UYAP belge takibi",
-            ].map((label) => (
-              <div
-                key={label}
-                className="cph-pill rounded-2xl border border-border/60 bg-card/80 backdrop-blur px-4 py-3 text-center text-xs sm:text-sm font-medium text-foreground shadow-sm"
-              >
-                {label}
-              </div>
-            ))}
+        {/* Mobile-only feature pills under the device */}
+        {isMobile && (
+          <div className="relative mt-10">
+            <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
+              {[
+                "Baro sicilli avukatlar",
+                "Güvenli ödeme (Escrow)",
+                "Şifreli mesajlaşma",
+                "UYAP belge takibi",
+              ].map((label) => (
+                <div
+                  key={label}
+                  className="cph-pill rounded-2xl border border-bordo/20 bg-card/80 backdrop-blur px-3 py-2.5 text-center text-xs font-medium text-foreground shadow-sm"
+                >
+                  {label}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* CTA */}
         <div className="cph-cta mt-12 flex flex-col items-center gap-3">
