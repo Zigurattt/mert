@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Search, Calendar, Clock, MessageSquare, AlertTriangle,
   CheckCircle, ArrowRight, Plus, CreditCard, FileText,
-  ChevronRight, Wallet, Scale, Star, CalendarDays, User,
+  ChevronRight, Wallet, Scale, Star, CalendarDays, User, KeyRound,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -23,6 +23,8 @@ import { useMFAStatus } from "@/hooks/useMFAStatus";
 import { formatDistanceToNow, format, isToday, isTomorrow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { motion } from "framer-motion";
+import { ClientPairingPanel } from "@/components/pairing/ClientPairingPanel";
+import { usePairingAutoConsume } from "@/hooks/usePairingAutoConsume";
 
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
@@ -413,6 +415,12 @@ const ClientDashboardInner = () => {
   const mfaStatus = useMFAStatus(user);
   const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
 
+  // Auto-consume ?ref token + realtime pairing notifications
+  const { latestPairing, dismiss: dismissPairing } = usePairingAutoConsume({
+    userId: user?.id,
+    role: "client",
+  });
+
   // Handler: intercept demo toggle-off → require MFA first
   const handleDemoToggle = () => {
     if (isTestMode) {
@@ -715,6 +723,35 @@ const ClientDashboardInner = () => {
                   <TrustScore checks={trustChecks} />
                 </motion.div>
               </div>
+
+              {/* Pairing — connect with your lawyer */}
+              <motion.div
+                className="mb-5"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6, type: "spring" as const }}
+              >
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <KeyRound className="h-4 w-4 text-bordo" />
+                    <h2 className="text-sm sm:text-base font-semibold text-foreground">
+                      Avukatımla Eşleşme
+                    </h2>
+                  </div>
+                  {latestPairing && (
+                    <button
+                      onClick={dismissPairing}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[11px] font-medium text-green-700 dark:text-green-400 transition-colors hover:bg-green-500/15"
+                    >
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
+                      {latestPairing.source === "referral"
+                        ? "Davet bağlantısıyla eşleştiniz"
+                        : "Yeni eşleşme aktif"}
+                    </button>
+                  )}
+                </div>
+                <ClientPairingPanel />
+              </motion.div>
 
             </div>
           </div>

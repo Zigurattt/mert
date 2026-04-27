@@ -5,11 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/ui/copy-button";
-import { Loader2, Send, Link2, Mail, UserPlus } from "lucide-react";
+import { Loader2, Send, Link2, Mail, UserPlus, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PairingCodeCard } from "./PairingCodeCard";
 import { buildInvitationUrl, validateCodeShape } from "@/lib/pairing/codeFormat";
+import { interpretPairingMessage } from "@/lib/pairing/feedback";
 
 interface LawyerPairingPanelProps {
   /** Optional callback when a new pairing is created (so the dashboard can refresh client list) */
@@ -25,6 +26,8 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
 
   const [redeemInput, setRedeemInput] = useState("");
   const [redeeming, setRedeeming] = useState(false);
+  const [retryAt, setRetryAt] = useState<number | null>(null);
+  const [retrySecsLeft, setRetrySecsLeft] = useState(0);
 
   const [invEmail, setInvEmail] = useState("");
   const [invLink, setInvLink] = useState<string | null>(null);
@@ -33,6 +36,18 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
   useEffect(() => {
     void loadMeta();
   }, []);
+
+  useEffect(() => {
+    if (!retryAt) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
+      setRetrySecsLeft(left);
+      if (left <= 0) setRetryAt(null);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [retryAt]);
 
   const loadMeta = async () => {
     setLoadingMeta(true);
@@ -45,6 +60,8 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
   };
 
   const handleRedeem = async () => {
+    if (retryAt && retryAt > Date.now()) return;
+
     if (!validateCodeShape(redeemInput)) {
       toast.error("Geçersiz kod biçimi.", {
         description: "Kod MVK-XXXX-XXXX-XXXX biçiminde olmalı.",
@@ -58,15 +75,23 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
         { body: { code: redeemInput } },
       );
       if (error) throw error;
+      const fb = interpretPairingMessage(data?.message, !!data?.success);
       if (data?.success) {
-        toast.success(data.message ?? "Eşleştiniz.");
+        toast.success(fb.title, { description: fb.description });
         setRedeemInput("");
         onPairingCreated?.();
       } else {
-        toast.error(data?.message ?? "Eşleşme başarısız.");
+        toast.error(fb.title, {
+          description: fb.description,
+          duration: fb.variant === "rate_limit" ? 8000 : 5000,
+        });
+        if (fb.retryAfterSeconds) {
+          setRetryAt(Date.now() + fb.retryAfterSeconds * 1000);
+        }
       }
     } catch (e: any) {
-      toast.error(e?.message ?? "Sunucu hatası.");
+      const fb = interpretPairingMessage(e?.message, false);
+      toast.error(fb.title, { description: fb.description });
     } finally {
       setRedeeming(false);
     }
@@ -133,10 +158,11 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
                 onChange={(e) => setRedeemInput(e.target.value)}
                 className="font-mono uppercase tracking-wider"
                 maxLength={19}
+                disabled={!!retryAt && retrySecsLeft > 0}
               />
               <Button
                 onClick={handleRedeem}
-                disabled={redeeming || !redeemInput}
+                disabled={redeeming || !redeemInput || (!!retryAt && retrySecsLeft > 0)}
                 className="bg-bordo text-bordo-foreground hover:bg-bordo/90"
               >
                 {redeeming ? (
@@ -146,6 +172,16 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
                 )}
               </Button>
             </div>
+            {!!retryAt && retrySecsLeft > 0 && (
+              <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-400">
+                <Clock className="h-3.5 w-3.5" />
+                <span>
+                  Çok fazla deneme. <strong>
+                    {Math.floor(retrySecsLeft / 60)}:{(retrySecsLeft % 60).toString().padStart(2, "0")}
+                  </strong> sonra tekrar deneyebilirsiniz.
+                </span>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

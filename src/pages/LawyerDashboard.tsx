@@ -40,6 +40,7 @@ import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegratio
 import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { LawyerPairingPanel } from "@/components/pairing/LawyerPairingPanel";
+import { usePairingAutoConsume } from "@/hooks/usePairingAutoConsume";
 import { LawyerMessagesPanel } from "@/components/LawyerMessagesPanel";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
@@ -90,6 +91,8 @@ const EmbeddedLoader = () => (
 
 const LawyerDashboardInner = () => {
   const { user, loading, signOut } = useAuth();
+  // Realtime pairing notifications (also re-fires LawyerClientsGrid via key change)
+  const { latestPairing } = usePairingAutoConsume({ userId: user?.id, role: "lawyer" });
   const { isTestMode, toggleTestMode } = useTestMode();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
@@ -595,6 +598,7 @@ const LawyerDashboardInner = () => {
                         }}
                       />
                       <LawyerClientsGrid
+                        key={`clients-${latestPairing?.pairing_id ?? "init"}`}
                         lawyerId={lawyerData?.id}
                         onSelectClient={(clientId) => setSelectedClientId(clientId)}
                       />

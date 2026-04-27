@@ -3,11 +3,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Send, Briefcase } from "lucide-react";
+import { Loader2, Send, Briefcase, Clock, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PairingCodeCard } from "./PairingCodeCard";
 import { validateCodeShape } from "@/lib/pairing/codeFormat";
+import { interpretPairingMessage } from "@/lib/pairing/feedback";
 
 interface ClientPairingPanelProps {
   onPairingCreated?: () => void;
@@ -28,11 +29,41 @@ export function ClientPairingPanel({ onPairingCreated }: ClientPairingPanelProps
   const [redeemInput, setRedeemInput] = useState("");
   const [redeeming, setRedeeming] = useState(false);
   const [pairings, setPairings] = useState<PairedLawyer[]>([]);
+  const [retryAt, setRetryAt] = useState<number | null>(null);
+  const [retrySecsLeft, setRetrySecsLeft] = useState(0);
 
   useEffect(() => {
     void loadMeta();
     void loadPairings();
   }, []);
+
+  // Realtime: refresh paired list when a pairing is created/touched.
+  useEffect(() => {
+    const ch = supabase
+      .channel("client-pairings-feed")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lawyer_client_pairings" },
+        () => void loadPairings(),
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, []);
+
+  // Retry countdown
+  useEffect(() => {
+    if (!retryAt) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
+      setRetrySecsLeft(left);
+      if (left <= 0) setRetryAt(null);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [retryAt]);
 
   const loadMeta = async () => {
     const { data, error } = await supabase.rpc("get_my_pairing_code_meta");
@@ -64,6 +95,8 @@ export function ClientPairingPanel({ onPairingCreated }: ClientPairingPanelProps
   };
 
   const handleRedeem = async () => {
+    if (retryAt && retryAt > Date.now()) return;
+
     if (!validateCodeShape(redeemInput)) {
       toast.error("Geçersiz kod biçimi.", {
         description: "Kod AVK-XXXX-XXXX-XXXX biçiminde olmalı.",
@@ -77,20 +110,34 @@ export function ClientPairingPanel({ onPairingCreated }: ClientPairingPanelProps
         { body: { code: redeemInput } },
       );
       if (error) throw error;
+
+      const fb = interpretPairingMessage(data?.message, !!data?.success);
+
       if (data?.success) {
-        toast.success(data.message ?? "Avukatınızla eşleştiniz.");
+        toast.success(fb.title, { description: fb.description });
         setRedeemInput("");
         await loadPairings();
         onPairingCreated?.();
       } else {
-        toast.error(data?.message ?? "Eşleşme başarısız.");
+        toast.error(fb.title, {
+          description: fb.description,
+          duration: fb.variant === "rate_limit" ? 8000 : 5000,
+        });
+        if (fb.retryAfterSeconds) {
+          setRetryAt(Date.now() + fb.retryAfterSeconds * 1000);
+        }
       }
     } catch (e: any) {
-      toast.error(e?.message ?? "Sunucu hatası.");
+      const fb = interpretPairingMessage(e?.message, false);
+      toast.error(fb.title, { description: fb.description });
     } finally {
       setRedeeming(false);
     }
   };
+
+  const blocked = !!retryAt && retrySecsLeft > 0;
+  const fmtCountdown = (s: number) =>
+    `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -129,10 +176,11 @@ export function ClientPairingPanel({ onPairingCreated }: ClientPairingPanelProps
                 onChange={(e) => setRedeemInput(e.target.value)}
                 className="font-mono uppercase tracking-wider"
                 maxLength={19}
+                disabled={blocked}
               />
               <Button
                 onClick={handleRedeem}
-                disabled={redeeming || !redeemInput}
+                disabled={redeeming || !redeemInput || blocked}
                 className="bg-bordo text-bordo-foreground hover:bg-bordo/90"
               >
                 {redeeming ? (
@@ -142,6 +190,14 @@ export function ClientPairingPanel({ onPairingCreated }: ClientPairingPanelProps
                 )}
               </Button>
             </div>
+            {blocked && (
+              <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-400">
+                <Clock className="h-3.5 w-3.5" />
+                <span>
+                  Çok fazla deneme. <strong>{fmtCountdown(retrySecsLeft)}</strong> sonra tekrar deneyebilirsiniz.
+                </span>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -149,9 +205,15 @@ export function ClientPairingPanel({ onPairingCreated }: ClientPairingPanelProps
       {pairings.length > 0 && (
         <Card className="border-foreground/10 lg:col-span-2">
           <CardContent className="p-5 sm:p-6">
-            <h3 className="font-serif text-lg leading-tight text-foreground">
-              Eşleştiğiniz avukatlar
-            </h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-serif text-lg leading-tight text-foreground">
+                Eşleştiğiniz avukatlar
+              </h3>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[11px] font-medium text-green-700 dark:text-green-400">
+                <CheckCircle2 className="h-3 w-3" />
+                {pairings.length} aktif
+              </span>
+            </div>
             <ul className="mt-3 divide-y divide-foreground/5">
               {pairings.map((p) => (
                 <li
@@ -167,6 +229,9 @@ export function ClientPairingPanel({ onPairingCreated }: ClientPairingPanelProps
                       {new Date(p.paired_at).toLocaleDateString("tr-TR")}
                     </p>
                   </div>
+                  <span className="rounded-full border border-bordo/20 bg-bordo/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-bordo">
+                    Aktif
+                  </span>
                 </li>
               ))}
             </ul>

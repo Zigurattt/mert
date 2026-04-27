@@ -19,6 +19,7 @@ import type { ZodError } from "zod";
 import { PROVINCE_LIST, TURKISH_PROVINCES } from "@/constants/turkishLocations";
 import { supabase } from "@/integrations/supabase/client";
 import { checkBruteForceProtection, recordFailedLogin, clearFailedLogins } from "@/lib/security/twoFactorAuth";
+import { captureReferralFromUrl, getStoredReferralToken } from "@/lib/pairing/referral";
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
@@ -60,6 +61,18 @@ const Auth = () => {
   });
 
   const availableDistricts = signUpData.province ? TURKISH_PROVINCES[signUpData.province] || [] : [];
+
+  // Pairing referral token (?ref=...) — capture once on mount; consumed
+  // automatically after the user lands on ClientDashboard.
+  const [referralToken, setReferralToken] = useState<string | null>(null);
+  useEffect(() => {
+    const captured = captureReferralFromUrl() ?? getStoredReferralToken();
+    if (captured) {
+      setReferralToken(captured);
+      // Force user onto signup tab to make the intent obvious.
+      if (!searchParams.get('tab')) setActiveTab("signup");
+    }
+  }, [searchParams]);
 
   // Countdown timer when account is locked
   useEffect(() => {
@@ -554,6 +567,17 @@ const Auth = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
+                  {referralToken && (
+                    <div className="mb-4 rounded-xl border border-bordo/30 bg-bordo/5 p-3 text-xs text-foreground">
+                      <div className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-bordo" />
+                        <span className="font-medium">Avukat davet bağlantısı algılandı</span>
+                      </div>
+                      <p className="mt-1 text-muted-foreground">
+                        Müvekkil olarak kaydolduğunuzda avukatınız panelinize otomatik tanımlanacak.
+                      </p>
+                    </div>
+                  )}
                   <form onSubmit={handleSignUp} className="space-y-4">
                     <div>
                       <Label htmlFor="userType">Hesap Türü</Label>
