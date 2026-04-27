@@ -24,7 +24,7 @@ interface PricingPlan {
 
 interface PricingProps {
   plans: PricingPlan[];
-  title?: string;
+  title?: React.ReactNode;
   description?: string;
 }
 
