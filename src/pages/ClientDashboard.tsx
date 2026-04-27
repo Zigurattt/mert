@@ -27,11 +27,11 @@ import { motion } from "framer-motion";
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
   const map: Record<string, { text: string; color: string }> = {
-    pending:    { text: "İnceleniyor",   color: "bg-charcoal/15 text-charcoal },
+    pending:    { text: "İnceleniyor",   color: "bg-charcoal/15 text-charcoal" },
     confirmed:  { text: "Onaylandı",     color: "bg-green-500/15 text-green-700 dark:text-green-400" },
     completed:  { text: "Tamamlandı",    color: "bg-primary/10 text-primary" },
     cancelled:  { text: "İptal",         color: "bg-destructive/10 text-destructive" },
-    in_progress:{ text: "Devam Ediyor",  color: "bg-bordo/15 text-bordo },
+    in_progress:{ text: "Devam Ediyor",  color: "bg-bordo/15 text-bordo" },
     assigned:   { text: "Avukat Atandı", color: "bg-green-500/15 text-green-700 dark:text-green-400" },
     active:     { text: "Aktif",         color: "bg-bordo/15 text-bordo },
   };
