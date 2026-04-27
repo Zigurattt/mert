@@ -584,8 +584,8 @@ interface PhaseStepData {
 }
 
 const actorConfig: Record<string, { color: string; bg: string; label: string; icon: React.ElementType }> = {
-  client: { color: "text-bordo bg: "bg-bordo/15 border-bordo/30", label: "Müvekkil", icon: Users },
-  lawyer: { color: "text-bordo bg: "bg-bordo/15 border-bordo/30", label: "Avukat", icon: Scale },
+  client: { color: "text-bordo", bg: "bg-bordo/15 border-bordo/30", label: "Müvekkil", icon: Users },
+  lawyer: { color: "text-bordo", bg: "bg-bordo/15 border-bordo/30", label: "Avukat", icon: Scale },
   admin: { color: "text-foreground dark:text-foreground", bg: "bg-foreground/15 border-foreground/30", label: "Admin", icon: Shield },
   system: { color: "text-green-600 dark:text-green-400", bg: "bg-green-500/15 border-green-500/30", label: "Sistem", icon: Clock },
 };
@@ -1453,7 +1453,7 @@ const DetailedWorkflowSections: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             {
-              title: "Müvekkil İptal", icon: Users, color: "bg-bordo/10 text-bordo
+              title: "Müvekkil İptal", icon: Users, color: "bg-bordo/10 text-bordo",
               items: [
                 { icon: CheckCircle2, color: "text-green-500", text: "Atanmadan önce:", bold: "Tam iade" },
                 { icon: AlertTriangle, color: "text-foreground", text: "Kapora sonrası:", bold: "%20 kesinti" },
@@ -1462,7 +1462,7 @@ const DetailedWorkflowSections: React.FC = () => {
               ]
             },
             {
-              title: "Avukat İptal", icon: Scale, color: "bg-bordo/10 text-bordo
+              title: "Avukat İptal", icon: Scale, color: "bg-bordo/10 text-bordo",
               items: [
                 { icon: CheckCircle2, color: "text-green-500", text: "Kabul öncesi:", bold: "Cezasız" },
                 { icon: AlertTriangle, color: "text-foreground", text: "Kapora sonrası:", bold: "Puan -1" },
