@@ -840,6 +840,20 @@ const LawyerGuideProfile = () => {
       </main>
 
       <Footer />
+
+      {/* Konum Haritası — yalnızca koordinat varsa lazy yüklenir */}
+      {lawyer?.office_lat != null && lawyer?.office_lng != null && (
+        <Suspense fallback={null}>
+          <LocationMapModal
+            isOpen={isMapOpen}
+            onClose={() => setIsMapOpen(false)}
+            lawyerName={`Av. ${lawyer.name}`}
+            officeLat={lawyer.office_lat}
+            officeLng={lawyer.office_lng}
+            addressText={lawyer.address_full || cityLine || ""}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };
