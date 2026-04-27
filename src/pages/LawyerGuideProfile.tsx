@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,10 +29,13 @@ import {
   Sparkles,
   Briefcase,
   ShieldCheck,
+  Navigation,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LawyerLegalFeeDisclosure from "@/components/lawyer/LawyerLegalFeeDisclosure";
+
+const LocationMapModal = lazy(() => import("@/components/LocationMapModal"));
 
 interface LawyerRow {
   id: string;
