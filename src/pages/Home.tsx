@@ -5,6 +5,7 @@ import BlogSection from "@/components/BlogSection";
 import { HowItWorks } from "@/components/ui/how-it-works";
 
 import { CinematicPlatformHero } from "@/components/ui/cinematic-platform-hero";
+import PlatformShowcase from "@/components/PlatformShowcase";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, ArrowRight } from "lucide-react";
@@ -38,6 +39,16 @@ const Home = () => {
         {/* Cinematic "Tek Platformda" — masaüstünde laptop, mobilde telefon mockup */}
         <section className="relative">
           <CinematicPlatformHero />
+        </section>
+
+        {/* Elegant divider between Cinematic hero and Platform Showcase */}
+        <div className="relative mx-auto max-w-5xl px-6 py-8 sm:py-12">
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-bordo/30 to-transparent" />
+        </div>
+
+        {/* Platform Showcase — interactive role-based deep dive */}
+        <section className="relative">
+          <PlatformShowcase />
         </section>
 
         {/* How It Works Section */}
