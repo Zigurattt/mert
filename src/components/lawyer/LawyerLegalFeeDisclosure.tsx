@@ -110,11 +110,14 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
                   </h3>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground/80">
-                    AAÜT 2026 Alt Sınırı
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground/80 font-bold">
+                    TBB AAÜT 2026 · Alt Sınır
                   </div>
                   <div className="text-sm font-semibold text-foreground tabular-nums">
-                    {formatTL(baseFee)}
+                    {formatTL(baseFee)}{" "}
+                    <span className="text-[10px] font-bold text-primary/80 ml-1">
+                      TBB AAÜT
+                    </span>
                   </div>
                 </div>
               </div>
@@ -140,18 +143,26 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
                           </span>
                         </div>
                         <span
-                          className="text-muted-foreground tabular-nums whitespace-nowrap"
+                          className="text-muted-foreground tabular-nums whitespace-nowrap flex items-center gap-1.5"
                           title="TBB 2026 AAÜT Yasal Asgari Alt Sınırı"
                         >
                           {formatTL(svc.baseFee)}
+                          <span className="text-[9.5px] font-bold text-primary/80 px-1 py-0.5 rounded-sm bg-primary/5 border border-primary/15">
+                            TBB AAÜT
+                          </span>
                         </span>
                       </div>
                     ))}
                   </div>
                   <p className="mt-3 text-[10.5px] text-muted-foreground/60 italic">
-                    Yukarıdaki tutarlar TBB 2026 AAÜT Yasal Asgari Alt
-                    Sınırlarıdır; nispi ücret hesabı dosya değerine göre
-                    artabilir.
+                    Yukarıdaki tutarlar <strong>TBB 2026 AAÜT</strong> Yasal
+                    Asgari Alt Sınırlarıdır; nispi ücret hesabı dosya değerine
+                    göre artabilir. Her dava kabulünde, daha önce ödenen{" "}
+                    <strong className="text-foreground">
+                      {formatTL(CONSULTATION_FEE)} (TBB AAÜT — Sözlü Danışmanlık 1 saat)
+                    </strong>{" "}
+                    tutarındaki strateji görüşmesi bedeli, toplam vekâlet
+                    ücretinden mahsup edilir.
                   </p>
                 </div>
               )}
