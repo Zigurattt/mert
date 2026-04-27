@@ -16,7 +16,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Scale, Gavel, Info, FileCheck2, Landmark } from "lucide-react";
 import { LEGAL_SERVICES } from "@/constants/legalServices";
-import { AAUT_LOOKUP } from "@/lib/marketplace/aautLookup";
+
 import { getSpecializationLiteracy } from "@/lib/lawyer/specializationInfo";
 
 interface Props {
@@ -36,6 +36,16 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
   const prefersReducedMotion = useReducedMotion();
 
   if (specializations.length === 0) return null;
+
+  // Hukuki Danışmanlık her zaman en üstte; diğerleri alfabetik (tr) sıralı
+  const sortedSpecializations = (() => {
+    const isConsult = (s: string) => /hukuki\s*dan[ıi]ş?manl[ıi]k/i.test(s);
+    const consult = specializations.filter(isConsult);
+    const others = specializations
+      .filter((s) => !isConsult(s))
+      .sort((a, b) => a.localeCompare(b, "tr"));
+    return [...consult, ...others];
+  })();
 
   const fadeIn = prefersReducedMotion
     ? {}
@@ -75,18 +85,17 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
       <div className="mb-6 rounded-md border border-border/60 bg-muted/20 px-4 py-3 text-[12px] leading-relaxed text-muted-foreground/90 flex gap-2.5">
         <Info className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
         <span>
-          Aşağıdaki kalemler avukatın belirlediği fiyatlar değil; 1136 sayılı
-          Avukatlık Kanunu m.164 ve TBB AAÜT uyarınca{" "}
-          <strong>kanunen alınması gereken asgari alt sınırlardır</strong>.
-          Nihai vekâlet ücreti, dosya kapsamı ve yargı süreciyle birlikte
-          yazılı sözleşmeyle belirlenir.
+          Aşağıdaki kalemler avukatın çalışma alanlarını ve sunulan hizmet
+          başlıklarını gösterir. 1136 sayılı Avukatlık Kanunu m.164 ve TBB AAÜT
+          uyarınca <strong>kanunen alınması gereken asgari alt sınırlar</strong>{" "}
+          mevcuttur; nihai vekâlet ücreti dosya kapsamı ve yargı süreciyle
+          birlikte yazılı sözleşmeyle belirlenir.
         </span>
       </div>
 
-      {/* Çalışma alanları listesi */}
+      {/* Çalışma alanları listesi (fiyatsız) */}
       <ul className="divide-y divide-border/40">
-        {specializations.map((spec, i) => {
-          const baseFee = AAUT_LOOKUP[spec] ?? 45000;
+        {sortedSpecializations.map((spec, i) => {
           const services = (LEGAL_SERVICES[spec] ?? []).slice(0, 4);
           const literacy = getSpecializationLiteracy(spec);
 
@@ -101,25 +110,12 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
               transition={{ duration: 0.4, delay: i * 0.06 }}
               className="py-6 first:pt-0"
             >
-              {/* Alan başlığı + alan asgari sınırı */}
-              <div className="flex items-start justify-between gap-4 mb-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Gavel className="h-4 w-4 text-muted-foreground shrink-0" />
-                  <h3 className="text-[15px] font-medium text-foreground truncate">
-                    {spec}
-                  </h3>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground/80 font-bold">
-                    TBB AAÜT 2026 · Alt Sınır
-                  </div>
-                  <div className="text-sm font-semibold text-foreground tabular-nums">
-                    {formatTL(baseFee)}{" "}
-                    <span className="text-[10px] font-bold text-primary/80 ml-1">
-                      TBB AAÜT
-                    </span>
-                  </div>
-                </div>
+              {/* Alan başlığı */}
+              <div className="flex items-center gap-2.5 min-w-0 mb-2">
+                <Gavel className="h-4 w-4 text-muted-foreground shrink-0" />
+                <h3 className="text-[15px] font-medium text-foreground truncate">
+                  {spec}
+                </h3>
               </div>
 
               {/* Hukuk okuryazarlığı açıklaması */}
@@ -127,43 +123,20 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
                 {literacy}
               </p>
 
-              {/* Hizmet kalemleri (varsa) */}
+              {/* Hizmet kalemleri (fiyatsız) */}
               {services.length > 0 && (
                 <div className="pl-6">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
                     {services.map((svc) => (
                       <div
                         key={svc.id}
-                        className="flex items-start justify-between gap-3 text-[13px] py-1 border-b border-dashed border-border/30 last:border-0"
+                        className="flex items-start gap-2 text-[13px] py-1 border-b border-dashed border-border/30 last:border-0"
                       >
-                        <div className="flex items-start gap-2 min-w-0">
-                          <FileCheck2 className="h-3.5 w-3.5 text-muted-foreground mt-0.5 shrink-0" />
-                          <span className="text-foreground/85 truncate">
-                            {svc.name}
-                          </span>
-                        </div>
-                        <span
-                          className="text-muted-foreground tabular-nums whitespace-nowrap flex items-center gap-1.5"
-                          title="TBB 2026 AAÜT Yasal Asgari Alt Sınırı"
-                        >
-                          {formatTL(svc.baseFee)}
-                          <span className="text-[9.5px] font-bold text-primary/80 px-1 py-0.5 rounded-sm bg-primary/5 border border-primary/15">
-                            TBB AAÜT
-                          </span>
-                        </span>
+                        <FileCheck2 className="h-3.5 w-3.5 text-muted-foreground mt-0.5 shrink-0" />
+                        <span className="text-foreground/85">{svc.name}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-3 text-[10.5px] text-muted-foreground italic">
-                    Yukarıdaki tutarlar <strong>TBB 2026 AAÜT</strong> Yasal
-                    Asgari Alt Sınırlarıdır; nispi ücret hesabı dosya değerine
-                    göre artabilir. Her dava kabulünde, daha önce ödenen{" "}
-                    <strong className="text-foreground">
-                      {formatTL(CONSULTATION_FEE)} (TBB AAÜT — Sözlü Danışmanlık 1 saat)
-                    </strong>{" "}
-                    tutarındaki strateji görüşmesi bedeli, toplam vekâlet
-                    ücretinden mahsup edilir.
-                  </p>
                 </div>
               )}
             </motion.li>
@@ -171,7 +144,7 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
         })}
       </ul>
 
-      {/* Mahsup notu — kanunen zorunlu bilgilendirme */}
+      {/* Mahsup notu — kanunen zorunlu bilgilendirme (tek fiyat burada kalır) */}
       <div className="mt-8 rounded-md border border-primary/20 bg-primary/[0.04] px-4 py-4 flex gap-3">
         <Landmark className="h-4 w-4 mt-0.5 text-primary shrink-0" />
         <div className="text-[12.5px] leading-relaxed text-foreground/85">
