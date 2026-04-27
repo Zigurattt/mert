@@ -1004,18 +1004,18 @@ const AdminDashboard = () => {
                             <div className="flex gap-1.5 flex-wrap">
                               {lawyer.approval_status === "pending" && (
                                 <>
-                                  <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground h-7 text-xs">
+                                  <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground h-7 text-xs"
                                     onClick={() => approveLawyer(lawyer.id)}>
                                     <CheckCircle2 className="h-3 w-3 mr-1" /> Onayla
                                   </Button>
-                                  <Button size="sm" variant="destructive" className="h-7 text-xs">
+                                  <Button size="sm" variant="destructive" className="h-7 text-xs"
                                     onClick={() => { setSelectedLawyerId(lawyer.id); setRejectDialogOpen(true); }}>
                                     <XCircle className="h-3 w-3 mr-1" /> Reddet
                                   </Button>
                                 </>
                               )}
                               {!lawyer.is_banned && lawyer.approval_status === "approved" && (
-                                <Button size="sm" variant="outline" className="h-7 text-xs border-destructive/40 text-destructive hover:bg-destructive/10">
+                                <Button size="sm" variant="outline" className="h-7 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
                                   onClick={() => banLawyer(lawyer.id)}>
                                   🚫 Banla
                                 </Button>
