@@ -224,7 +224,7 @@ const UpcomingCalendarCard = ({ appointments, navigate }: { appointments: any[];
         {upcoming.length === 0 ? (
           <p className="text-xs text-muted-foreground py-3 text-center">Yaklaşan randevu yok.</p>
         ) : upcoming.map((a, i) => (
-          <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-muted/40 hover:bg-muted/70 transition-colors cursor-pointer"
+          <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-muted/40 hover:bg-muted/70 transition-colors cursor-pointer">
             onClick={() => navigate("/musvekkil-randevular")}>
             <div className="text-center min-w-[36px]">
               <div className="text-xs font-bold text-primary leading-none">{format(new Date(a.appointment_date), "d", { locale: tr })}</div>
@@ -269,7 +269,7 @@ const MessagesCard = ({ messages, navigate }: { messages: RecentMessage[]; navig
       {messages.length === 0 ? (
         <p className="text-xs text-muted-foreground py-4 text-center">Henüz mesaj yok.</p>
       ) : messages.map(msg => (
-        <div key={msg.id} className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
+        <div key={msg.id} className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-muted/50 cursor-pointer transition-colors">
           onClick={() => navigate("/musvekkil-mesajlar")}>
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
             <User className="w-4 h-4 text-primary" />
@@ -354,7 +354,7 @@ const TrustScore = ({ checks }: { checks: TrustItem[] }) => {
           <div className="relative w-14 h-14 flex-shrink-0">
             <svg viewBox="0 0 56 56" className="w-full h-full -rotate-90">
               <circle cx="28" cy="28" r="22" fill="none" stroke="hsl(var(--muted))" strokeWidth="5" />
-              <circle cx="28" cy="28" r="22" fill="none" stroke="hsl(var(--primary))" strokeWidth="5"
+              <circle cx="28" cy="28" r="22" fill="none" stroke="hsl(var(--primary))" strokeWidth="5">
                 strokeDasharray={`${2 * Math.PI * 22}`}
                 strokeDashoffset={`${2 * Math.PI * 22 * (1 - score / 100)}`}
                 strokeLinecap="round" className="transition-all duration-700" />

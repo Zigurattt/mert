@@ -231,7 +231,7 @@ const ClientQuestionsForm: React.FC<ClientQuestionsFormProps> = ({
         <div className="p-3 bg-charcoal border border-charcoal rounded-lg">
           <div className="flex items-start gap-2">
             <AlertCircle className="h-4 w-4 text-charcoal mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-charcoal"
+            <p className="text-xs text-charcoal">
           </div>
         </div>
       )}

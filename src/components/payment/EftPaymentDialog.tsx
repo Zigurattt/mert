@@ -114,7 +114,7 @@ const EftPaymentDialog = ({
           </div>
         ) : (
           <div className="space-y-3 py-2">
-            <Card className="border-charcoal/30 bg-charcoal/40"
+            <Card className="border-charcoal/30 bg-charcoal/40">
               <CardContent className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">REFERANS KODU</span>
