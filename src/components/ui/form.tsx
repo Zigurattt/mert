@@ -155,7 +155,11 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={formMessageId}
-      className={cn("text-sm font-medium text-destructive", className)}
+      className={cn(
+        "mt-1 flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive",
+        "before:content-['!'] before:flex before:h-4 before:w-4 before:flex-shrink-0 before:items-center before:justify-center before:rounded-full before:bg-destructive before:text-[10px] before:font-bold before:text-destructive-foreground",
+        className
+      )}
       {...props}
     >
       {body}
