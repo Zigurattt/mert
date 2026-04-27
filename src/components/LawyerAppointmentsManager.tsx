@@ -534,7 +534,7 @@ const LawyerAppointmentsManager: React.FC = () => {
       </div>
 
       {/* Ret Hakkı Uyarısı */}
-      <Card className={`${rejectionLimitReached ? 'border-red-500 bg-red-50 dark:bg-red-950/20' : 'border-charcoal bg-charcoal
+      <Card className={`${rejectionLimitReached ? 'border-red-500 bg-red-50 dark:bg-red-950/20' : 'border-charcoal bg-charcoal/10'}`}>
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
