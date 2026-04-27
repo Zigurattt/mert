@@ -598,6 +598,7 @@ const LawyerDashboardInner = () => {
                         }}
                       />
                       <LawyerClientsGrid
+                        key={`clients-${latestPairing?.pairing_id ?? "init"}`}
                         lawyerId={lawyerData?.id}
                         onSelectClient={(clientId) => setSelectedClientId(clientId)}
                       />
