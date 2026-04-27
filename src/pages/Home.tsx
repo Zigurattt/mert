@@ -4,7 +4,7 @@ import PricingSection from "@/components/PricingSection";
 import BlogSection from "@/components/BlogSection";
 import { HowItWorks } from "@/components/ui/how-it-works";
 
-import PlatformShowcase from "@/components/PlatformShowcase";
+import { CinematicPlatformHero } from "@/components/ui/cinematic-platform-hero";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, ArrowRight } from "lucide-react";
@@ -35,9 +35,9 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Platform Showcase (Faz 8 — tek "danışmanlık talebi" anlatısı) */}
+        {/* Cinematic "Tek Platformda" — masaüstünde laptop, mobilde telefon mockup */}
         <section className="relative">
-          <PlatformShowcase />
+          <CinematicPlatformHero />
         </section>
 
         {/* How It Works Section */}
