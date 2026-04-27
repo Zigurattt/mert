@@ -584,8 +584,8 @@ interface PhaseStepData {
 }
 
 const actorConfig: Record<string, { color: string; bg: string; label: string; icon: React.ElementType }> = {
-  client: { color: "text-bordo bg: "bg-bordo/15 border-bordo/30", label: "Müvekkil", icon: Users },
-  lawyer: { color: "text-bordo bg: "bg-bordo/15 border-bordo/30", label: "Avukat", icon: Scale },
+  client: { color: "text-bordo", bg: "bg-bordo/15 border-bordo/30", label: "Müvekkil", icon: Users },
+  lawyer: { color: "text-bordo", bg: "bg-bordo/15 border-bordo/30", label: "Avukat", icon: Scale },
   admin: { color: "text-foreground dark:text-foreground", bg: "bg-foreground/15 border-foreground/30", label: "Admin", icon: Shield },
   system: { color: "text-green-600 dark:text-green-400", bg: "bg-green-500/15 border-green-500/30", label: "Sistem", icon: Clock },
 };
