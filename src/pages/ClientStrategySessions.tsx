@@ -354,7 +354,7 @@ const ClientStrategySessions = () => {
                     </div>
                     <div className={`rounded-md border px-3 py-2 ${meta.tone}`}>
                       <p className="text-[10px] font-semibold uppercase tracking-wide opacity-80">
-                        Avukat Görünümü
+                        Stratejik Görüşmelerim (Dava Türünü Belirleyip Tüm olay)
                       </p>
                       <p className="text-xs font-semibold mt-0.5">{meta.lawyerLabel}</p>
                     </div>
