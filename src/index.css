@@ -150,6 +150,32 @@
   }
 }
 
+/* ============================================================
+   Premium Editorial Utilities — borders, surfaces, dividers
+   ============================================================ */
+@layer components {
+  .premium-card {
+    @apply bg-card border border-border/80 rounded-lg;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.04);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  }
+  .premium-card:hover {
+    @apply border-border;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 12px 32px rgba(0,0,0,0.05);
+  }
+  .editorial-divider { @apply border-t border-border/70; }
+  .editorial-rule    { @apply border-l border-border/70; }
+  .surface-outline   { @apply border border-border/80 bg-card rounded-md; }
+  .accent-bar { position: relative; }
+  .accent-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 32px; height: 2px;
+    background-color: hsl(var(--foreground));
+  }
+}
+
 /* Animations */
 @keyframes fade-in {
   from {
