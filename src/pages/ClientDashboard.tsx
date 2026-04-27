@@ -33,7 +33,7 @@ function statusLabel(s: string) {
     cancelled:  { text: "İptal",         color: "bg-destructive/10 text-destructive" },
     in_progress:{ text: "Devam Ediyor",  color: "bg-bordo/15 text-bordo" },
     assigned:   { text: "Avukat Atandı", color: "bg-green-500/15 text-green-700 dark:text-green-400" },
-    active:     { text: "Aktif",         color: "bg-bordo/15 text-bordo },
+    active:     { text: "Aktif",         color: "bg-bordo/15 text-bordo" },
   };
   return map[s] || { text: s, color: "bg-muted text-muted-foreground" };
 }
@@ -311,7 +311,7 @@ const FinanceCard = ({ balance, totalPaid, pendingAmount, lastTx, navigate }: Fi
         {[
           { label: "Bakiye",  value: `${balance.toLocaleString("tr-TR")} ₺`,      color: "text-primary" },
           { label: "Ödenen",  value: `${totalPaid.toLocaleString("tr-TR")} ₺`,    color: "text-green-600 dark:text-green-400" },
-          { label: "Bekleyen",value: `${pendingAmount.toLocaleString("tr-TR")} ₺`,color: "text-charcoal },
+          { label: "Bekleyen",value: `${pendingAmount.toLocaleString("tr-TR")} ₺`,color: "text-charcoal" },
         ].map((item, i) => (
           <div key={i} className="text-center p-2 rounded-lg bg-muted/40">
             <p className="text-[10px] text-muted-foreground mb-0.5">{item.label}</p>
