@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,10 +29,13 @@ import {
   Sparkles,
   Briefcase,
   ShieldCheck,
+  Navigation,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LawyerLegalFeeDisclosure from "@/components/lawyer/LawyerLegalFeeDisclosure";
+
+const LocationMapModal = lazy(() => import("@/components/LocationMapModal"));
 
 interface LawyerRow {
   id: string;
@@ -76,6 +79,7 @@ const LawyerGuideProfile = () => {
   const [articles, setArticles] = useState<ArticleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [isMapOpen, setIsMapOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -169,10 +173,20 @@ const LawyerGuideProfile = () => {
         name: lawyer.name,
         title: "Avukat",
         organization: lawyer.bar_association ?? "",
+        barRegistryNumber: lawyer.bar_registry_number,
         addressFull:
           lawyer.address_full ??
           [lawyer.address_city, lawyer.address_district].filter(Boolean).join(" / "),
+        city: lawyer.address_city,
+        district: lawyer.address_district,
+        phone: lawyer.phone,
         photoUrl: lawyer.profile_image ?? "",
+        // Nötr "İletişim/Rehber URL" — ticari çağrışım yok
+        url:
+          typeof window !== "undefined" && lawyer.slug
+            ? `${window.location.origin}/rehber/${lawyer.slug}`
+            : undefined,
+        urlLabel: "İletişim / Rehber URL",
         note: specializations.join(", "),
       });
       const hint = getRehberHint(detectMobilePlatform());
@@ -709,15 +723,48 @@ const LawyerGuideProfile = () => {
                 </div>
               </div>
             )}
-            {(cityLine || lawyer?.address_full) && (
-              <div className="flex items-start gap-3">
-                <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
-                <div>
-                  <div className="text-xs text-muted-foreground">Ofis</div>
-                  <div>{lawyer?.address_full || cityLine}</div>
+            {(cityLine || lawyer?.address_full) && (() => {
+              const hasMapLocation =
+                typeof lawyer?.office_lat === "number" &&
+                typeof lawyer?.office_lng === "number";
+              const addressText = lawyer?.address_full || cityLine;
+              return (
+                <div className="flex items-start gap-3">
+                  <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs text-muted-foreground flex items-center justify-between gap-2">
+                      <span>Ofis Konumu</span>
+                      {hasMapLocation && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary uppercase tracking-wider">
+                          <Navigation className="h-2.5 w-2.5" />
+                          Haritada Aç
+                        </span>
+                      )}
+                    </div>
+                    {hasMapLocation ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsMapOpen(true)}
+                        className="group mt-1 w-full text-left rounded-md border border-primary/30 bg-primary/[0.04] hover:bg-primary/10 hover:border-primary/50 transition-all px-3 py-2 flex items-center justify-between gap-2 cursor-pointer"
+                        title="Avukatın belirlediği ofis konumunu haritada görüntüleyin ve rota alın"
+                      >
+                        <span className="text-foreground truncate">
+                          {addressText}
+                        </span>
+                        <Navigation className="h-3.5 w-3.5 text-primary shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </button>
+                    ) : (
+                      <div className="mt-1">{addressText}</div>
+                    )}
+                    <p className="text-[10px] text-muted-foreground/70 italic mt-1.5">
+                      {hasMapLocation
+                        ? "Adrese tıklayarak yol tarifi alabilirsiniz."
+                        : "Konum bilgisi avukat tarafından henüz işaretlenmemiş."}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -726,6 +773,7 @@ const LawyerGuideProfile = () => {
               size="sm"
               onClick={handleVCard}
               className="rounded-sm"
+              title="Kişi kartını telefon rehberine indir (TBB beyaz liste alanlarıyla sınırlı)"
             >
               <Download className="h-4 w-4 mr-2" /> vCard / Kartvizit
             </Button>
@@ -742,6 +790,12 @@ const LawyerGuideProfile = () => {
               </Button>
             )}
           </div>
+          <p className="mt-3 text-[10.5px] text-muted-foreground/70 italic">
+            vCard yalnızca TBB Reklam Yasağı m.10/2 beyaz listesindeki bilgileri
+            (avukatlık unvanı, ad-soyad, akademik unvan, baro/TBB sicil no, büro
+            adresi, telefon-faks, e-posta, vergi dairesi/sicil no, nötr iletişim
+            URL'i) içerir; logo, sıfat veya üstünlük ifadesi içermez.
+          </p>
         </motion.section>
 
         {/* Tek CTA — Bilgilendirme + Mahsup vurgusu */}
@@ -786,6 +840,20 @@ const LawyerGuideProfile = () => {
       </main>
 
       <Footer />
+
+      {/* Konum Haritası — yalnızca koordinat varsa lazy yüklenir */}
+      {lawyer?.office_lat != null && lawyer?.office_lng != null && (
+        <Suspense fallback={null}>
+          <LocationMapModal
+            isOpen={isMapOpen}
+            onClose={() => setIsMapOpen(false)}
+            lawyerName={`Av. ${lawyer.name}`}
+            officeLat={lawyer.office_lat}
+            officeLng={lawyer.office_lng}
+            addressText={lawyer.address_full || cityLine || ""}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

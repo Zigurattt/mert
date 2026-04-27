@@ -305,6 +305,14 @@ const ConsultationDepositCard = ({
                 <span className="text-lg font-bold text-primary">₺</span>
               </div>
             </div>
+            <div className="flex items-center justify-end -mt-2">
+              <span
+                className="text-[10px] font-bold text-primary px-1.5 py-0.5 rounded-sm bg-primary/15 border border-primary/25"
+                title="TBB 2026 AAÜT — Sözlü Danışmanlık 1 saat asgari ücret = 4.000 ₺. Dava açılırsa aynı tutar toplam vekâlet ücretinden mahsup edilir."
+              >
+                TBB AAÜT · Sözlü Danışmanlık 1 saat = 4.000 ₺
+              </span>
+            </div>
             <Separator className="bg-primary/10" />
             <details className="text-xs text-muted-foreground">
               <summary className="cursor-pointer hover:text-foreground transition-colors">
@@ -325,6 +333,12 @@ const ConsultationDepositCard = ({
                 </div>
               </div>
             </details>
+            <p className="text-[10.5px] text-muted-foreground/80 italic leading-relaxed border-t border-primary/10 pt-2">
+              <strong className="text-foreground">Mahsup:</strong> Dava
+              açılması halinde, ödediğiniz danışmanlık ücreti{" "}
+              <strong>aynı miktarda</strong> toplam vekâlet ücretinden düşülür
+              (1136 sk. m.164).
+            </p>
           </div>
         )}
 
