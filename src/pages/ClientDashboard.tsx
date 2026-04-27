@@ -724,6 +724,35 @@ const ClientDashboardInner = () => {
                 </motion.div>
               </div>
 
+              {/* Pairing — connect with your lawyer */}
+              <motion.div
+                className="mb-5"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6, type: "spring" as const }}
+              >
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <KeyRound className="h-4 w-4 text-bordo" />
+                    <h2 className="text-sm sm:text-base font-semibold text-foreground">
+                      Avukatımla Eşleşme
+                    </h2>
+                  </div>
+                  {latestPairing && (
+                    <button
+                      onClick={dismissPairing}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[11px] font-medium text-green-700 dark:text-green-400 transition-colors hover:bg-green-500/15"
+                    >
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
+                      {latestPairing.source === "referral"
+                        ? "Davet bağlantısıyla eşleştiniz"
+                        : "Yeni eşleşme aktif"}
+                    </button>
+                  )}
+                </div>
+                <ClientPairingPanel />
+              </motion.div>
+
             </div>
           </div>
         </div>
