@@ -86,6 +86,10 @@ export default {
 					foreground: 'hsl(var(--bordo-foreground))',
 					soft: 'hsl(var(--bordo-soft))',
 				},
+				charcoal: {
+					DEFAULT: 'hsl(var(--charcoal))',
+					foreground: 'hsl(var(--charcoal-foreground))',
+				},
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

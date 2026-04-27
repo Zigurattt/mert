@@ -736,9 +736,9 @@ const LawyerServiceDetailsModal: React.FC<LawyerServiceDetailsModalProps> = ({
                     </div>
 
                     {/* Genişletilmiş Yasal Güvence Metni */}
-                    <div className="p-2 md:p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                    <div className="p-2 md:p-4 bg-charcoal/10 border border-charcoal/30 rounded-lg">
                       <p className="text-[10px] md:text-xs flex items-start gap-1.5 md:gap-2">
-                        <Info className="h-3 w-3 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-amber-600" />
+                        <Info className="h-3 w-3 md:h-4 md:w-4 mt-0.5 flex-shrink-0 text-charcoal" />
                         <span className="leading-relaxed">
                           <strong>Önemli Bilgilendirme:</strong> Bu platform, 1136 sayılı Avukatlık Kanunu m.48 uyarınca bir aracılık veya iş getirme sitesi değildir.
                           Gösterilen tutarlar Türkiye Barolar Birliği tarafından Resmi Gazete'de yayımlanan 2025-2026 Avukatlık Asgari Ücret Tarifesi (AAÜT)

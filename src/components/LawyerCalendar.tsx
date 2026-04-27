@@ -40,11 +40,11 @@ interface AvailabilitySlot {
 }
 
 const eventColors = [
-  { name: "Randevu", value: "blue", bg: "bg-blue-500", text: "text-blue-700" },
+  { name: "Randevu", value: "blue", bg: "bg-bordo", text: "text-bordo" },
   { name: "Müsait", value: "green", bg: "bg-green-500", text: "text-green-700" },
   { name: "Duruşma", value: "red", bg: "bg-red-500", text: "text-red-700" },
-  { name: "Toplantı", value: "purple", bg: "bg-purple-500", text: "text-purple-700" },
-  { name: "Son Tarih", value: "orange", bg: "bg-orange-500", text: "text-orange-700" },
+  { name: "Toplantı", value: "purple", bg: "bg-bordo", text: "text-bordo" },
+  { name: "Son Tarih", value: "orange", bg: "bg-charcoal", text: "text-charcoal" },
   { name: "Diğer", value: "gray", bg: "bg-gray-500", text: "text-gray-700" },
 ];
 

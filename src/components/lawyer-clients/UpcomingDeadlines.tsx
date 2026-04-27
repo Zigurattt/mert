@@ -104,8 +104,8 @@ export const UpcomingDeadlines = ({ appointments, hearings }: Props) => {
       };
     if (h < 72)
       return {
-        bg: "bg-amber-500/10 border-amber-500/40",
-        text: "text-amber-500",
+        bg: "bg-charcoal/10 border-charcoal/40",
+        text: "text-charcoal",
         label: `${Math.ceil(h / 24)}g`,
       };
     return {
@@ -119,7 +119,7 @@ export const UpcomingDeadlines = ({ appointments, hearings }: Props) => {
     <Card className="bg-card/60 backdrop-blur-sm border-border/60">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <AlertTriangle className="w-4 h-4 text-amber-500" />
+          <AlertTriangle className="w-4 h-4 text-charcoal" />
           Yapılacaklar & Hatırlatmalar
           {items.length > 0 && (
             <Badge variant="outline" className="ml-auto text-[10px]">

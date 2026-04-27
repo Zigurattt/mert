@@ -64,7 +64,7 @@ export const DemoAppointmentCreatorModal = ({ open, onClose, clientName, clientE
           <DialogTitle className="flex items-center gap-2">
             <CalendarPlus className="w-5 h-5 text-primary" />
             Yeni Randevu Oluştur
-            <Badge variant="outline" className="ml-2 text-[10px] text-amber-500 border-amber-500/40">DEMO</Badge>
+            <Badge variant="outline" className="ml-2 text-[10px] text-charcoal border-charcoal/40">DEMO</Badge>
           </DialogTitle>
           <DialogDescription>
             <span className="font-medium text-foreground">{clientName}</span> için randevu planlayın · adım {Math.min(step, 3)}/3

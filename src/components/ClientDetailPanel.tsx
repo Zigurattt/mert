@@ -309,8 +309,8 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending": return "bg-yellow-500";
-      case "confirmed": return "bg-blue-500";
+      case "pending": return "bg-charcoal";
+      case "confirmed": return "bg-bordo";
       case "completed": return "bg-green-500";
       case "cancelled": return "bg-red-500";
       default: return "bg-gray-500";

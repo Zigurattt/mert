@@ -78,7 +78,7 @@ export const ClientActivityTimeline = ({
           <Activity className="w-4 h-4 text-primary" />
           Son Aktiviteler
           {isDemo && (
-            <span className="text-[10px] text-amber-500 font-medium">
+            <span className="text-[10px] text-charcoal font-medium">
               (Demo)
             </span>
           )}

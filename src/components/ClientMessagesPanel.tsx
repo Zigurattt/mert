@@ -136,11 +136,11 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
     (
       {
         pending: {
-          color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
+          color: "bg-charcoal/10 text-charcoal border-charcoal/30",
           label: "Bekliyor",
         },
         confirmed: {
-          color: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30",
+          color: "bg-bordo/10 text-bordo border-bordo/30",
           label: "Onaylandı",
         },
         completed: {
@@ -195,7 +195,7 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
                   {isTestMode && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] h-5 border-amber-500/40 text-amber-600 dark:text-amber-400"
+                      className="text-[10px] h-5 border-charcoal/40 text-charcoal
                     >
                       DEMO
                     </Badge>
@@ -330,7 +330,7 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
                         {isTestMode && (
                           <Badge
                             variant="outline"
-                            className="text-[10px] h-4 px-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 font-normal"
+                            className="text-[10px] h-4 px-1.5 border-charcoal/40 text-charcoal font-normal"
                           >
                             DEMO
                           </Badge>

@@ -26,11 +26,11 @@ interface Appointment {
 }
 
 const eventColors = [
-  { name: "Onaylandı", value: "blue", bg: "bg-blue-500", text: "text-blue-700" },
-  { name: "Bekliyor", value: "orange", bg: "bg-orange-500", text: "text-orange-700" },
+  { name: "Onaylandı", value: "blue", bg: "bg-bordo", text: "text-bordo" },
+  { name: "Bekliyor", value: "orange", bg: "bg-charcoal", text: "text-charcoal" },
   { name: "Tamamlandı", value: "green", bg: "bg-green-500", text: "text-green-700" },
   { name: "İptal", value: "red", bg: "bg-red-500", text: "text-red-700" },
-  { name: "Diğer", value: "purple", bg: "bg-purple-500", text: "text-purple-700" },
+  { name: "Diğer", value: "purple", bg: "bg-bordo", text: "text-bordo" },
 ];
 
 const eventCategories = ["Randevu", "Hatırlatma", "Toplantı", "Diğer"];
@@ -184,7 +184,7 @@ const ClientCalendar: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Randevu Takvimim {isTestMode && <span className="text-sm font-normal text-amber-500">(Demo)</span>}</h1>
+        <h1 className="text-2xl font-bold">Randevu Takvimim {isTestMode && <span className="text-sm font-normal text-charcoal">(Demo)</span>}</h1>
         <p className="text-muted-foreground">
           Tüm randevularınızı ve hatırlatmalarınızı görüntüleyin
         </p>

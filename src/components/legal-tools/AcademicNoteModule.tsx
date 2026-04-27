@@ -155,9 +155,9 @@ Konu, hem işçi hem de işveren açısından dikkatli değerlendirilmesi gereke
   const getSourceIcon = (type: Source['type']) => {
     switch (type) {
       case 'doctrine':
-        return <BookOpen className="h-4 w-4 text-blue-500" />;
+        return <BookOpen className="h-4 w-4 text-bordo" />;
       case 'case_law':
-        return <Scale className="h-4 w-4 text-amber-500" />;
+        return <Scale className="h-4 w-4 text-charcoal" />;
       case 'legislation':
         return <FileText className="h-4 w-4 text-green-500" />;
     }
@@ -170,8 +170,8 @@ Konu, hem işçi hem de işveren açısından dikkatli değerlendirilmesi gereke
       legislation: 'Mevzuat',
     };
     const variants: Record<string, string> = {
-      doctrine: 'bg-blue-500/10 text-blue-500',
-      case_law: 'bg-amber-500/10 text-amber-500',
+      doctrine: 'bg-bordo/10 text-bordo',
+      case_law: 'bg-charcoal/10 text-charcoal',
       legislation: 'bg-green-500/10 text-green-500',
     };
     return (

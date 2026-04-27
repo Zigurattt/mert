@@ -75,7 +75,7 @@ function InvoiceRow({
   return (
     <div className={`flex items-center justify-between ${sub ? "pl-3" : ""} ${bold ? "font-bold" : "text-sm"}`}>
       <span className={muted || sub ? "text-muted-foreground" : ""}>{label}</span>
-      <span className={warn ? "text-amber-600 dark:text-amber-400" : bold ? "text-primary text-base" : "font-medium"}>
+      <span className={warn ? "text-charcoal : bold ? "text-primary text-base" : "font-medium"}>
         {value}
       </span>
     </div>
@@ -199,9 +199,9 @@ function CreditCardInstallmentCard({
       {/* Pay button or locked message */}
       {!isPaid && isLockedByStep && (
         <div className="px-4 pb-4">
-          <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
-            <Lock className="h-4 w-4 text-amber-600 flex-shrink-0" />
-            <div className="text-xs text-amber-700 dark:text-amber-300">
+          <div className="flex items-center gap-2 p-3 bg-charcoal rounded-lg border border-charcoal
+            <Lock className="h-4 w-4 text-charcoal flex-shrink-0" />
+            <div className="text-xs text-charcoal
               <p className="font-medium">Aşama Tamamlanmadı</p>
               <p className="mt-0.5">
                 "{inst.linked_step_title}" aşaması tamamlandığında bu ödeme aktif olacak.
@@ -262,13 +262,13 @@ function EftInstallmentCard({
   };
 
   return (
-    <div className={`border rounded-xl overflow-hidden ${isPaid ? "opacity-70" : "border-blue-300 dark:border-blue-700"}`}>
+    <div className={`border rounded-xl overflow-hidden ${isPaid ? "opacity-70" : "border-bordo
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-bordo
         <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          <Building2 className="h-4 w-4 text-bordo />
           <div className="flex flex-col">
-            <span className="font-semibold text-sm text-blue-700 dark:text-blue-300">
+            <span className="font-semibold text-sm text-bordo
               {inst.installment_number}. Taksit · EFT / Havale
             </span>
             {inst.linked_step_title && (
@@ -318,8 +318,8 @@ function EftInstallmentCard({
 
         {/* Bank details */}
         {bankDetails ? (
-          <div className="p-3 border border-blue-200 dark:border-blue-800 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 space-y-2 text-sm">
-            <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wide">
+          <div className="p-3 border border-bordo rounded-lg bg-bordo/50 space-y-2 text-sm">
+            <p className="text-xs font-semibold text-bordo uppercase tracking-wide">
               Havale Yapılacak Hesap
             </p>
             <div className="flex justify-between">
@@ -350,9 +350,9 @@ function EftInstallmentCard({
       {/* Confirm button or locked message */}
       {!isPaid && isLockedByStep && (
         <div className="px-4 pb-4">
-          <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
-            <Lock className="h-4 w-4 text-amber-600 flex-shrink-0" />
-            <div className="text-xs text-amber-700 dark:text-amber-300">
+          <div className="flex items-center gap-2 p-3 bg-charcoal rounded-lg border border-charcoal
+            <Lock className="h-4 w-4 text-charcoal flex-shrink-0" />
+            <div className="text-xs text-charcoal
               <p className="font-medium">Aşama Tamamlanmadı</p>
               <p className="mt-0.5">
                 "{inst.linked_step_title}" aşaması tamamlandığında bu ödeme aktif olacak.
@@ -365,7 +365,7 @@ function EftInstallmentCard({
         <div className="px-4 pb-4">
           <Button
             variant="outline"
-            className="w-full gap-2 border-blue-400 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40"
+            className="w-full gap-2 border-bordo text-bordo hover:bg-bordo dark:hover:bg-bordo/40"
             onClick={() => onConfirm(inst.id)}
             disabled={confirming}
           >

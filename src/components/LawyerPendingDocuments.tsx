@@ -139,10 +139,10 @@ const LawyerPendingDocuments = () => {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+            <div className="p-4 rounded-lg bg-charcoal/10 border border-charcoal/20">
               <div className="flex items-center gap-2 mb-1">
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
-                <span className="font-medium text-amber-600 dark:text-amber-400">
+                <AlertTriangle className="h-4 w-4 text-charcoal" />
+                <span className="font-medium text-charcoal
                   Bekleyen
                 </span>
               </div>
@@ -159,10 +159,10 @@ const LawyerPendingDocuments = () => {
               <p className="text-2xl font-bold">{completedDocuments.length}</p>
               <p className="text-xs text-muted-foreground">randevu tamamlandı</p>
             </div>
-            <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+            <div className="p-4 rounded-lg bg-bordo/10 border border-bordo/20">
               <div className="flex items-center gap-2 mb-1">
-                <Clock className="h-4 w-4 text-blue-500" />
-                <span className="font-medium text-blue-600 dark:text-blue-400">
+                <Clock className="h-4 w-4 text-bordo" />
+                <span className="font-medium text-bordo
                   Toplam
                 </span>
               </div>
@@ -175,16 +175,16 @@ const LawyerPendingDocuments = () => {
 
       {/* Important Notice */}
       {needsDocuments.length > 0 && (
-        <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+        <div className="p-4 rounded-lg bg-charcoal/10 border border-charcoal/20">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
+            <AlertTriangle className="h-5 w-5 text-charcoal mt-0.5" />
             <div>
-              <p className="font-medium text-amber-600 dark:text-amber-400">
+              <p className="font-medium text-charcoal
                 Dikkat: Bekleyen Belgeler
               </p>
               <p className="text-sm text-muted-foreground mt-1">
                 Aşağıdaki randevular için zorunlu belgeleri yüklemezseniz ödeme hesabınıza aktarılmaz.
-                <strong className="text-amber-600"> Belgeler 5 gün içinde yüklenmezse işlem iptal edilir ve müvekkile iade yapılır.</strong>
+                <strong className="text-charcoal"> Belgeler 5 gün içinde yüklenmezse işlem iptal edilir ve müvekkile iade yapılır.</strong>
               </p>
             </div>
           </div>
@@ -216,8 +216,8 @@ const LawyerPendingDocuments = () => {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="p-2 rounded-lg bg-amber-500/20">
-                      <FileText className="h-5 w-5 text-amber-500" />
+                    <div className="p-2 rounded-lg bg-charcoal/20">
+                      <FileText className="h-5 w-5 text-charcoal" />
                     </div>
                     <div>
                       <p className="font-medium">{appointment.client?.name || "Müvekkil"}</p>

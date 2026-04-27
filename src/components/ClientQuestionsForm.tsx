@@ -228,10 +228,10 @@ const ClientQuestionsForm: React.FC<ClientQuestionsFormProps> = ({
     <div className="space-y-4">
       {/* AAÜT Note */}
       {aautNote && (
-        <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
+        <div className="p-3 bg-charcoal border border-charcoal rounded-lg">
           <div className="flex items-start gap-2">
-            <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-amber-800 dark:text-amber-200">{aautNote}</p>
+            <AlertCircle className="h-4 w-4 text-charcoal mt-0.5 flex-shrink-0" />
+            <p className="text-xs text-charcoal
           </div>
         </div>
       )}

@@ -29,9 +29,9 @@ interface OverviewProps {
 }
 
 const DEMO_TODAY_TASKS = [
-  { icon: Calendar, label: "Bugünkü Randevular", value: "3 randevu", color: "text-blue-500", bg: "bg-blue-500/10", tab: "appointments-hub", urgent: false },
-  { icon: MessageSquare, label: "Okunmamış Mesajlar", value: "7 mesaj", color: "text-purple-500", bg: "bg-purple-500/10", tab: "clients", urgent: true },
-  { icon: FileText, label: "Cevap Bekleyen İlan", value: "2 başvuru", color: "text-amber-500", bg: "bg-amber-500/10", tab: "listings-hub", urgent: true },
+  { icon: Calendar, label: "Bugünkü Randevular", value: "3 randevu", color: "text-bordo", bg: "bg-bordo/10", tab: "appointments-hub", urgent: false },
+  { icon: MessageSquare, label: "Okunmamış Mesajlar", value: "7 mesaj", color: "text-bordo", bg: "bg-bordo/10", tab: "clients", urgent: true },
+  { icon: FileText, label: "Cevap Bekleyen İlan", value: "2 başvuru", color: "text-charcoal", bg: "bg-charcoal/10", tab: "listings-hub", urgent: true },
   { icon: CreditCard, label: "Ödeme Bekleyen", value: "1 dosya", color: "text-green-500", bg: "bg-green-500/10", tab: "finance", urgent: false },
 ];
 
@@ -59,8 +59,8 @@ const DEMO_CASES = [
 ];
 
 const statusColor = (s: string) => {
-  if (s === "in_progress") return "bg-blue-500/10 text-blue-600 border-blue-200";
-  if (s === "waiting") return "bg-amber-500/10 text-amber-600 border-amber-200";
+  if (s === "in_progress") return "bg-bordo/10 text-bordo border-bordo";
+  if (s === "waiting") return "bg-charcoal/10 text-charcoal border-charcoal";
   if (s === "completed") return "bg-green-500/10 text-green-600 border-green-200";
   return "bg-muted text-muted-foreground";
 };
@@ -85,12 +85,12 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
   const completionPct = isTestMode ? 67 : Math.round((doneCount / completionItems.length) * 100);
 
   const kpiCards = [
-    { label: "Aktif Davalar", value: isTestMode ? "12" : String(displayStats.totalAppointments), icon: Gavel, color: "text-blue-500", bg: "bg-blue-500/10", delta: "+2 bu ay" },
-    { label: "Toplam Müvekkil", value: isTestMode ? "34" : String(displayStats.completedAppointments), icon: Users, color: "text-purple-500", bg: "bg-purple-500/10", delta: "+5 bu ay" },
-    { label: "Bekleyen Teklif", value: isTestMode ? "4" : String(displayStats.pendingAppointments), icon: FileText, color: "text-amber-500", bg: "bg-amber-500/10", delta: "2 acil" },
+    { label: "Aktif Davalar", value: isTestMode ? "12" : String(displayStats.totalAppointments), icon: Gavel, color: "text-bordo", bg: "bg-bordo/10", delta: "+2 bu ay" },
+    { label: "Toplam Müvekkil", value: isTestMode ? "34" : String(displayStats.completedAppointments), icon: Users, color: "text-bordo", bg: "bg-bordo/10", delta: "+5 bu ay" },
+    { label: "Bekleyen Teklif", value: isTestMode ? "4" : String(displayStats.pendingAppointments), icon: FileText, color: "text-charcoal", bg: "bg-charcoal/10", delta: "2 acil" },
     { label: "Bu Ayki Gelir", value: `${displayStats.monthlyEarnings.toLocaleString('tr-TR')}₺`, icon: TrendingUp, color: "text-green-500", bg: "bg-green-500/10", delta: displayStats.lastMonthEarnings ? `%${Math.abs(((displayStats.monthlyEarnings - displayStats.lastMonthEarnings) / (displayStats.lastMonthEarnings || 1)) * 100).toFixed(0)} ${displayStats.monthlyEarnings >= displayStats.lastMonthEarnings ? "↑" : "↓"}` : "İlk ay" },
-    { label: "Ort. Puan", value: isTestMode ? "4.8" : "—", icon: Star, color: "text-yellow-500", bg: "bg-yellow-500/10", delta: "18 değerlendirme" },
-    { label: "Profil Görüntülenme", value: isTestMode ? "247" : "—", icon: Eye, color: "text-cyan-500", bg: "bg-cyan-500/10", delta: "Son 30 gün" },
+    { label: "Ort. Puan", value: isTestMode ? "4.8" : "—", icon: Star, color: "text-charcoal", bg: "bg-charcoal/10", delta: "18 değerlendirme" },
+    { label: "Profil Görüntülenme", value: isTestMode ? "247" : "—", icon: Eye, color: "text-bordo", bg: "bg-bordo/10", delta: "Son 30 gün" },
   ];
 
   return (
@@ -306,8 +306,8 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { label: "Bu Ay", value: `${displayStats.monthlyEarnings.toLocaleString('tr-TR')}₺`, color: "text-green-600", bg: "bg-green-500/10" },
-                  { label: "Bekleyen", value: isTestMode ? "1.200₺" : "—", color: "text-amber-600", bg: "bg-amber-500/10" },
-                  { label: "Net Kazanç", value: `${displayStats.netEarnings.toLocaleString('tr-TR')}₺`, color: "text-blue-600", bg: "bg-blue-500/10" },
+                  { label: "Bekleyen", value: isTestMode ? "1.200₺" : "—", color: "text-charcoal", bg: "bg-charcoal/10" },
+                  { label: "Net Kazanç", value: `${displayStats.netEarnings.toLocaleString('tr-TR')}₺`, color: "text-bordo", bg: "bg-bordo/10" },
                 ].map((f, i) => (
                   <motion.div
                     key={i}

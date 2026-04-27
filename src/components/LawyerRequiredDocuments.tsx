@@ -200,7 +200,7 @@ const LawyerRequiredDocuments = ({
       case "rejected":
         return <XCircle className="h-4 w-4 text-destructive" />;
       case "pending":
-        return <Clock className="h-4 w-4 text-amber-500" />;
+        return <Clock className="h-4 w-4 text-charcoal" />;
       default:
         return <AlertTriangle className="h-4 w-4 text-muted-foreground" />;
     }
@@ -264,11 +264,11 @@ const LawyerRequiredDocuments = ({
         </div>
 
         {/* Info banner */}
-        <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+        <div className="p-3 rounded-lg bg-bordo/10 border border-bordo/20">
           <div className="flex items-start gap-2">
-            <Info className="h-4 w-4 text-blue-500 mt-0.5" />
+            <Info className="h-4 w-4 text-bordo mt-0.5" />
             <div className="text-sm">
-              <p className="font-medium text-blue-500">UYAP Belgeleri Hakkında</p>
+              <p className="font-medium text-bordo">UYAP Belgeleri Hakkında</p>
               <p className="text-muted-foreground text-xs mt-1">
                 Tüm belgeler UYAP sisteminden alınmış ve QR kod/barkod içermelidir.
                 Sahte veya manipüle edilmiş belgeler tespit edildiğinde hesabınız kalıcı olarak kapatılır.
@@ -295,7 +295,7 @@ const LawyerRequiredDocuments = ({
                     : statusInfo.status === "rejected"
                     ? "border-destructive/30 bg-destructive/5"
                     : statusInfo.status === "pending"
-                    ? "border-amber-500/30 bg-amber-500/5"
+                    ? "border-charcoal/30 bg-charcoal/5"
                     : "border-border bg-muted/30"
                 }`}
               >
@@ -308,7 +308,7 @@ const LawyerRequiredDocuments = ({
                           : statusInfo.status === "rejected"
                           ? "bg-destructive/20"
                           : statusInfo.status === "pending"
-                          ? "bg-amber-500/20"
+                          ? "bg-charcoal/20"
                           : "bg-muted"
                       }`}
                     >
@@ -360,11 +360,11 @@ const LawyerRequiredDocuments = ({
 
         {/* Warning for incomplete documents */}
         {uploadedCount < DOCUMENT_REQUIREMENTS.length && (
-          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+          <div className="p-3 rounded-lg bg-charcoal/10 border border-charcoal/20">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-charcoal mt-0.5" />
               <div className="text-sm">
-                <p className="font-medium text-amber-500">Eksik Belgeler</p>
+                <p className="font-medium text-charcoal">Eksik Belgeler</p>
                 <p className="text-muted-foreground text-xs mt-1">
                   Tüm belgeler yüklenip onaylanana kadar ödeme hesabınıza aktarılmayacaktır.
                   Belgeleri 14 gün içinde yüklemezseniz işlem iptal edilir ve müvekkile iade yapılır.

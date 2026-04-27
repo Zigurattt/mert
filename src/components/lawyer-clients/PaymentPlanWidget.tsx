@@ -41,12 +41,12 @@ const STATUS_MAP: Record<
   },
   pending: {
     label: "Bekliyor",
-    cls: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+    cls: "bg-charcoal/15 text-charcoal border-charcoal/30",
     icon: Clock,
   },
   payable: {
     label: "Ödemeye Hazır",
-    cls: "bg-sky-500/15 text-sky-500 border-sky-500/30",
+    cls: "bg-bordo/15 text-bordo border-bordo/30",
     icon: Clock,
   },
   overdue: {
@@ -118,7 +118,7 @@ export const PaymentPlanWidget = ({
             <CreditCard className="w-4 h-4 text-primary" />
             Ödeme Planı
             {isDemo && (
-              <span className="text-[10px] text-amber-500 font-medium">
+              <span className="text-[10px] text-charcoal font-medium">
                 (Demo)
               </span>
             )}
@@ -150,9 +150,9 @@ export const PaymentPlanWidget = ({
             <p className="text-[10px] text-muted-foreground">Ödenen</p>
             <p className="text-sm font-bold text-emerald-500">{formatTRY(totalPaid)}</p>
           </div>
-          <div className="p-2 rounded-md bg-amber-500/10">
+          <div className="p-2 rounded-md bg-charcoal/10">
             <p className="text-[10px] text-muted-foreground">Kalan</p>
-            <p className="text-sm font-bold text-amber-500">{formatTRY(totalRemaining)}</p>
+            <p className="text-sm font-bold text-charcoal">{formatTRY(totalRemaining)}</p>
           </div>
           <div className="p-2 rounded-md bg-muted/50">
             <p className="text-[10px] text-muted-foreground">Sonraki Vade</p>

@@ -30,13 +30,13 @@ function AnimatedHero() {
               className={`editorial-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl max-w-5xl tracking-tight text-center mx-auto leading-[1.05] transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
               style={{ transitionDelay: '200ms' }}
             >
-              <span className="text-foreground not-italic font-serif">Türkiye'nin</span>
+              <span className="text-bordo not-italic font-serif">Türkiye'nin</span>
               <span className="relative flex w-full justify-center overflow-hidden text-center pb-2 pt-1 md:pb-4">
                 &nbsp;
                 {titles.map((title, index) => (
                   <span
                     key={index}
-                    className={`absolute italic text-hero-accent transition-all duration-500 ${
+                    className={`absolute italic text-foreground transition-all duration-500 ${
                       titleNumber === index
                         ? 'opacity-100 translate-y-0'
                         : titleNumber > index
@@ -48,7 +48,7 @@ function AnimatedHero() {
                   </span>
                 ))}
               </span>
-              <span className="text-foreground not-italic font-serif">Avukat Ağı</span>
+              <span className="text-bordo not-italic font-serif">Avukat Ağı</span>
             </h1>
 
             <p

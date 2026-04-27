@@ -120,7 +120,7 @@ const LawyerPaymentPlanProposalsPanel = () => {
           </p>
         </div>
         {pendingCount > 0 && (
-          <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/30 gap-1">
+          <Badge variant="outline" className="bg-charcoal/10 text-charcoal border-charcoal/30 gap-1">
             <Clock className="h-3 w-3" /> {pendingCount} bekleyen
           </Badge>
         )}

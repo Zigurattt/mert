@@ -75,8 +75,8 @@ export const LawyerMessagesPanel = () => {
     a.status === "confirmed" || a.status === "completed" || a.payment_status === "deposit_paid" || a.payment_status === "completed";
 
   const statusConfig = (s: string) => ({
-    pending: { color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30", label: "Bekliyor" },
-    confirmed: { color: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30", label: "Onaylandı" },
+    pending: { color: "bg-charcoal/10 text-charcoal border-charcoal/30", label: "Bekliyor" },
+    confirmed: { color: "bg-bordo/10 text-bordo border-bordo/30", label: "Onaylandı" },
     completed: { color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", label: "Tamamlandı" },
     cancelled: { color: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30", label: "İptal" },
   } as Record<string, { color: string; label: string }>)[s] || { color: "bg-muted text-muted-foreground border-border", label: s };
@@ -107,7 +107,7 @@ export const LawyerMessagesPanel = () => {
                   <h3 className="font-semibold">{clientName}</h3>
                   <Badge variant="outline" className="text-[10px] h-5 border-border text-muted-foreground">Müvekkil</Badge>
                   {isTestMode && (
-                    <Badge variant="outline" className="text-[10px] h-5 border-amber-500/40 text-amber-600 dark:text-amber-400">DEMO</Badge>
+                    <Badge variant="outline" className="text-[10px] h-5 border-charcoal/40 text-charcoal
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -188,7 +188,7 @@ export const LawyerMessagesPanel = () => {
                           Müvekkil
                         </Badge>
                         {isTestMode && (
-                          <Badge variant="outline" className="text-[10px] h-4 px-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 font-normal">
+                          <Badge variant="outline" className="text-[10px] h-4 px-1.5 border-charcoal/40 text-charcoal font-normal">
                             DEMO
                           </Badge>
                         )}

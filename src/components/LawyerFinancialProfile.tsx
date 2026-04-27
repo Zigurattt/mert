@@ -279,7 +279,7 @@ const LawyerFinancialProfile = ({ lawyerId }: LawyerFinancialProfileProps) => {
               <li className="flex items-center gap-2 text-muted-foreground">
                 {isVerified
                   ? <CheckCircle className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-                  : <AlertCircle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
+                  : <AlertCircle className="h-3.5 w-3.5 text-charcoal flex-shrink-0" />
                 }
                 Admin doğrulaması {isVerified ? "tamamlandı" : "bekleniyor"}
               </li>

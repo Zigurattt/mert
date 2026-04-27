@@ -226,7 +226,7 @@ const ClientPaymentPlansPanel = () => {
                   </div>
                 )}
                 {p.status === "proposed" && (
-                  <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-2 text-xs text-amber-700 dark:text-amber-400">
+                  <div className="rounded-md border border-charcoal/30 bg-charcoal/5 p-2 text-xs text-charcoal
                     Avukatınız öneriyi inceliyor. Yanıt geldiğinde bildirim alacaksınız.
                   </div>
                 )}

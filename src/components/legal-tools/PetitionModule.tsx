@@ -505,8 +505,8 @@ const PetitionModule = () => {
                 />
               </div>
 
-              <Alert className="bg-amber-500/10 border-amber-500/30">
-                <AlertDescription className="text-sm text-amber-600 dark:text-amber-400">
+              <Alert className="bg-charcoal/10 border-charcoal/30">
+                <AlertDescription className="text-sm text-charcoal
                   ⚠️ Bu modül bilgilendirme ve taslak oluşturma amaçlıdır. Oluşturulan belgeler yardımcı araç 
                   niteliğinde olup mutlaka avukat tarafından incelenmeli ve düzenlenmelidir.
                 </AlertDescription>

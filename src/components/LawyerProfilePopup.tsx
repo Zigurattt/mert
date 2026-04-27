@@ -144,7 +144,7 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-lg font-semibold text-foreground">
                     {lawyer.name}
-                    {isDemo && <span className="text-xs font-normal text-amber-500 ml-1">(Demo)</span>}
+                    {isDemo && <span className="text-xs font-normal text-charcoal ml-1">(Demo)</span>}
                   </h3>
                 </div>
                 {/* TBB Reklam Yasağı (Madde 7/c) — kıdem/deneyim yılı
@@ -325,7 +325,7 @@ const LawyerProfilePopup = ({ isOpen, onClose, lawyer, isDemo, clientId, onOpenS
               <div className="rounded-md border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[11px] leading-snug">
                 <p className="font-medium text-foreground">
                   ✅ <span className="font-mono">{vcardSummary.fileName}</span> indirildi
-                  {isDemo && <span className="text-amber-500 ml-1">(Demo)</span>}
+                  {isDemo && <span className="text-charcoal ml-1">(Demo)</span>}
                 </p>
                 <p className="text-muted-foreground mt-0.5">
                   Eklenen: {vcardSummary.included.join(", ")}

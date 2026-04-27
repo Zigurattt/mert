@@ -120,11 +120,11 @@ const ClientBalancePanel = () => {
       case 'completed':
         return <Badge className="bg-green-500 text-white">Tamamlandı</Badge>;
       case 'pending':
-        return <Badge className="bg-yellow-500 text-white">Bekliyor</Badge>;
+        return <Badge className="bg-charcoal text-white">Bekliyor</Badge>;
       case 'failed':
         return <Badge className="bg-red-500 text-white">Başarısız</Badge>;
       case 'refunded':
-        return <Badge className="bg-blue-500 text-white">İade Edildi</Badge>;
+        return <Badge className="bg-bordo text-white">İade Edildi</Badge>;
       default:
         return <Badge>{status}</Badge>;
     }
@@ -154,7 +154,7 @@ const ClientBalancePanel = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Wallet className="w-6 h-6 text-primary" />
-              <CardTitle>Bakiyem {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</CardTitle>
+              <CardTitle>Bakiyem {isTestMode && <span className="text-xs font-normal text-charcoal">(Demo)</span>}</CardTitle>
             </div>
             <Button variant="ghost" size="sm" onClick={fetchClientData}>
               <RefreshCw className="w-4 h-4" />
@@ -177,8 +177,8 @@ const ClientBalancePanel = () => {
             </div>
           </div>
 
-          <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
-            <p className="text-xs text-blue-700 dark:text-blue-300">
+          <div className="mt-4 p-3 bg-bordo rounded-lg border border-bordo
+            <p className="text-xs text-bordo
               <strong>Bilgi:</strong> Her randevu için {DEPOSIT_AMOUNT.toLocaleString('tr-TR')} TL depozito ödemeniz gerekmektedir. 
               Depozito, seans tamamlandıktan sonra hizmet bedelinden düşülür. 
               Avukat randevuyu reddettiğinde bakiyenize iade edilir.
@@ -192,7 +192,7 @@ const ClientBalancePanel = () => {
         <CardHeader>
           <div className="flex items-center gap-2">
             <History className="w-5 h-5" />
-            <CardTitle>İşlem Geçmişi {isTestMode && <span className="text-xs font-normal text-amber-500">(Demo)</span>}</CardTitle>
+            <CardTitle>İşlem Geçmişi {isTestMode && <span className="text-xs font-normal text-charcoal">(Demo)</span>}</CardTitle>
           </div>
           <CardDescription>
             Son ödeme ve bakiye hareketleriniz

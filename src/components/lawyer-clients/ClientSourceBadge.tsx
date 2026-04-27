@@ -11,7 +11,7 @@ export const ClientSourceBadge = ({ source, listingTitle }: Props) => {
     return (
       <Badge
         variant="outline"
-        className="bg-purple-500/10 text-purple-400 border-purple-500/30 gap-1.5"
+        className="bg-bordo/10 text-bordo border-bordo/30 gap-1.5"
       >
         <FileSearch className="w-3 h-3" />
         Dava İlanı
@@ -26,7 +26,7 @@ export const ClientSourceBadge = ({ source, listingTitle }: Props) => {
   return (
     <Badge
       variant="outline"
-      className="bg-blue-500/10 text-blue-400 border-blue-500/30 gap-1.5"
+      className="bg-bordo/10 text-bordo border-bordo/30 gap-1.5"
     >
       <CalendarPlus className="w-3 h-3" />
       Doğrudan Randevu

@@ -65,8 +65,8 @@ interface Appointment {
 }
 
 const APPOINTMENT_STATUSES = {
-  pending: { label: 'Bekliyor', color: 'bg-yellow-500', icon: AlertCircle },
-  confirmed: { label: 'Onaylandı', color: 'bg-blue-500', icon: CheckCircle },
+  pending: { label: 'Bekliyor', color: 'bg-charcoal', icon: AlertCircle },
+  confirmed: { label: 'Onaylandı', color: 'bg-bordo', icon: CheckCircle },
   completed: { label: 'Tamamlandı', color: 'bg-green-500', icon: CheckCircle },
   cancelled: { label: 'İptal Edildi', color: 'bg-red-500', icon: XCircle },
 };
@@ -503,7 +503,7 @@ const LawyerAppointmentsManager: React.FC = () => {
                 <p className="text-sm text-muted-foreground">Bugün</p>
                 <p className="text-2xl font-bold">{counts.today}</p>
               </div>
-              <Clock className="w-8 h-8 text-blue-500" />
+              <Clock className="w-8 h-8 text-bordo" />
             </div>
           </CardContent>
         </Card>
@@ -515,7 +515,7 @@ const LawyerAppointmentsManager: React.FC = () => {
                 <p className="text-sm text-muted-foreground">Bekleyen</p>
                 <p className="text-2xl font-bold">{counts.pending}</p>
               </div>
-              <AlertCircle className="w-8 h-8 text-yellow-500" />
+              <AlertCircle className="w-8 h-8 text-charcoal" />
             </div>
           </CardContent>
         </Card>
@@ -534,14 +534,14 @@ const LawyerAppointmentsManager: React.FC = () => {
       </div>
 
       {/* Ret Hakkı Uyarısı */}
-      <Card className={`${rejectionLimitReached ? 'border-red-500 bg-red-50 dark:bg-red-950/20' : 'border-yellow-500 bg-yellow-50 dark:bg-yellow-950/20'}`}>
+      <Card className={`${rejectionLimitReached ? 'border-red-500 bg-red-50 dark:bg-red-950/20' : 'border-charcoal bg-charcoal
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {rejectionLimitReached ? (
                 <Ban className="w-6 h-6 text-red-500" />
               ) : (
-                <AlertTriangle className="w-6 h-6 text-yellow-500" />
+                <AlertTriangle className="w-6 h-6 text-charcoal" />
               )}
               <div>
                 <p className="font-medium">
@@ -657,7 +657,7 @@ const LawyerAppointmentsManager: React.FC = () => {
                     key={appointment.id}
                     className={cn(
                       "p-4 border rounded-lg hover:bg-secondary/50 transition-all space-y-4 animate-fade-in",
-                      isPending && "border-l-4 border-l-amber-500 bg-amber-500/5"
+                      isPending && "border-l-4 border-l-amber-500 bg-charcoal/5"
                     )}
                   >
                     <div className="flex items-start justify-between">
@@ -804,8 +804,8 @@ const LawyerAppointmentsManager: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
-                <p className="text-xs text-yellow-700 dark:text-yellow-300">
+              <div className="bg-charcoal border border-charcoal rounded-lg p-3">
+                <p className="text-xs text-charcoal
                   <strong>Önemli:</strong> Reddedildiğinde müvekkilin {DEPOSIT_AMOUNT.toLocaleString('tr-TR')} TL depozitosu iade edilecektir. 
                   Bu ay için <strong>{MAX_MONTHLY_REJECTIONS - rejectionCount - 1}</strong> ret hakkınız kalacaktır.
                 </p>

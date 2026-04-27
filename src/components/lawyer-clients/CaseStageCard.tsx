@@ -151,7 +151,7 @@ export const CaseStageCard = ({
               </Badge>
             )}
             {isDemo && (
-              <span className="text-[10px] text-amber-500 font-medium">
+              <span className="text-[10px] text-charcoal font-medium">
                 (Demo)
               </span>
             )}
@@ -196,9 +196,9 @@ export const CaseStageCard = ({
 
         {/* Deadline */}
         {deadline && ws !== "completed" && ws !== "cancelled" && (
-          <div className="flex items-center gap-2 p-2 rounded-md bg-amber-500/10 border border-amber-500/20">
-            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-            <p className="text-xs text-amber-500 font-medium">
+          <div className="flex items-center gap-2 p-2 rounded-md bg-charcoal/10 border border-charcoal/20">
+            <AlertTriangle className="w-4 h-4 text-charcoal shrink-0" />
+            <p className="text-xs text-charcoal font-medium">
               Son tarih:{" "}
               {formatDistanceToNow(parseISO(deadline), {
                 addSuffix: true,
