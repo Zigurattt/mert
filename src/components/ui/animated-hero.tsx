@@ -26,21 +26,21 @@ function AnimatedHero() {
       <div className="container mx-auto">
         <div className="flex gap-4 sm:gap-6 md:gap-8 py-12 sm:py-16 md:py-20 lg:py-40 items-center justify-center flex-col">
           <div className="flex gap-3 sm:gap-4 flex-col w-full">
-            <h1 
-              className={`text-3xl sm:text-4xl md:text-5xl lg:text-7xl max-w-4xl tracking-tight text-center font-semibold transition-all duration-700 mx-auto ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+            <h1
+              className={`editorial-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl max-w-5xl tracking-tight text-center mx-auto leading-[1.05] transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
               style={{ transitionDelay: '200ms' }}
             >
-              <span className="text-foreground">Türkiye'nin</span>
+              <span className="text-foreground not-italic font-serif">Türkiye'nin</span>
               <span className="relative flex w-full justify-center overflow-hidden text-center pb-2 pt-1 md:pb-4">
                 &nbsp;
                 {titles.map((title, index) => (
                   <span
                     key={index}
-                    className={`absolute font-semibold text-hero-accent transition-all duration-500 ${
+                    className={`absolute italic text-hero-accent transition-all duration-500 ${
                       titleNumber === index
                         ? 'opacity-100 translate-y-0'
-                        : titleNumber > index 
-                          ? 'opacity-0 -translate-y-8 md:-translate-y-12' 
+                        : titleNumber > index
+                          ? 'opacity-0 -translate-y-8 md:-translate-y-12'
                           : 'opacity-0 translate-y-8 md:translate-y-12'
                     }`}
                   >
@@ -48,11 +48,11 @@ function AnimatedHero() {
                   </span>
                 ))}
               </span>
-              <span className="text-foreground">Avukat Ağı</span>
+              <span className="text-foreground not-italic font-serif">Avukat Ağı</span>
             </h1>
 
-            <p 
-              className={`text-sm sm:text-base md:text-lg lg:text-xl leading-relaxed tracking-normal text-muted-foreground max-w-3xl text-center transition-all duration-700 mx-auto px-2 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
+            <p
+              className={`font-sans text-sm sm:text-base md:text-lg leading-relaxed tracking-normal text-muted-foreground max-w-2xl text-center transition-all duration-700 mx-auto px-2 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
               style={{ transitionDelay: '400ms' }}
             >
               {/* TBB Reklam Yasağı uyumu — "en uygun / deneyimli / en yakın" karşılaştırmalı pazarlama dili kaldırıldı. */}
