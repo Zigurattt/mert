@@ -96,11 +96,7 @@ const Admin2FAGate = ({ userEmail, userId, onVerified }: { userEmail: string; us
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden">
-      {/* Decorative background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-secondary/10 pointer-events-none" />
-      <div className="absolute top-20 left-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center bg-background">
 
       <Card className="w-full max-w-md shadow-2xl border border-border/60 bg-card/90 backdrop-blur-sm relative z-10">
         <CardHeader className="text-center space-y-3 pb-4">
