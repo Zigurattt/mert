@@ -68,18 +68,28 @@ export async function buildLawyerVCard(data: LawyerVCardData): Promise<string> {
   const first = parts.shift() ?? "";
   const last = parts.join(" ");
 
+  // Akademik unvan + "Avukat" — TBB beyaz liste sıfatları
+  const fullTitle = [data.academicTitle, data.title].filter(Boolean).join(" ");
+
   const lines: string[] = [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    `N:${escape(last)};${escape(first)};;;`,
-    `FN:${escape(data.name)}`,
+    `N:${escape(last)};${escape(first)};${escape(data.academicTitle ?? "")};;`,
+    `FN:${escape([data.academicTitle, "Av.", data.name].filter(Boolean).join(" "))}`,
   ];
 
-  if (data.title) lines.push(`TITLE:${escape(data.title)}`);
+  if (fullTitle) lines.push(`TITLE:${escape(fullTitle)}`);
   if (data.organization) lines.push(`ORG:${escape(data.organization)}`);
   if (data.phone) lines.push(`TEL;TYPE=WORK,VOICE:${escape(data.phone)}`);
+  if (data.fax) lines.push(`TEL;TYPE=WORK,FAX:${escape(data.fax)}`);
   if (data.email) lines.push(`EMAIL;TYPE=WORK,INTERNET:${escape(data.email)}`);
-  if (data.url) lines.push(`URL:${escape(data.url)}`);
+
+  // Nötr URL — "Hizmet Al" gibi ticari etiket KULLANILMAZ
+  if (data.url) {
+    const label = (data.urlLabel ?? "İletişim / Rehber URL").trim();
+    lines.push(`URL;TYPE=WORK:${escape(data.url)}`);
+    lines.push(`X-URL-LABEL:${escape(label)}`);
+  }
 
   if (data.addressFull || data.city || data.district) {
     // ADR: PO box;extended;street;city;region;postal;country
@@ -89,6 +99,17 @@ export async function buildLawyerVCard(data: LawyerVCardData): Promise<string> {
       )};;Türkiye`,
     );
   }
+
+  // TBB Reklam Yasağı m.10/2 — beyaz listede yer alan resmi kayıt bilgileri
+  // X- alanları RFC 2426 § 4'e göre özel uzantı olarak kabul edilir; sıfat içermez.
+  if (data.barRegistryNumber)
+    lines.push(`X-BAR-REGISTRY:${escape(data.barRegistryNumber)}`);
+  if (data.tbbRegistryNumber)
+    lines.push(`X-TBB-REGISTRY:${escape(data.tbbRegistryNumber)}`);
+  if (data.taxOffice)
+    lines.push(`X-TAX-OFFICE:${escape(data.taxOffice)}`);
+  if (data.taxNumber)
+    lines.push(`X-TAX-NUMBER:${escape(data.taxNumber)}`);
 
   if (data.note) lines.push(`NOTE:${escape(data.note)}`);
 
