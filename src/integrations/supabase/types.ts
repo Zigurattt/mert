@@ -2343,6 +2343,67 @@ export type Database = {
           },
         ]
       }
+      lawyer_client_pairings: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          lawyer_id: string
+          paired_at: string
+          paired_via: string
+          status: string
+          unpaired_at: string | null
+          unpaired_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          lawyer_id: string
+          paired_at?: string
+          paired_via: string
+          status?: string
+          unpaired_at?: string | null
+          unpaired_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          lawyer_id?: string
+          paired_at?: string
+          paired_via?: string
+          status?: string
+          unpaired_at?: string | null
+          unpaired_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_client_pairings_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_client_pairings_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_client_pairings_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lawyer_client_quick_messages: {
         Row: {
           body: string
@@ -3639,6 +3700,118 @@ export type Database = {
           title?: string
           type?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      pairing_codes: {
+        Row: {
+          code_hash: string
+          code_prefix: string
+          created_at: string
+          id: string
+          is_active: boolean
+          owner_role: string
+          owner_user_id: string
+          rotated_at: string | null
+        }
+        Insert: {
+          code_hash: string
+          code_prefix: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          owner_role: string
+          owner_user_id: string
+          rotated_at?: string | null
+        }
+        Update: {
+          code_hash?: string
+          code_prefix?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          owner_role?: string
+          owner_user_id?: string
+          rotated_at?: string | null
+        }
+        Relationships: []
+      }
+      pairing_invitations: {
+        Row: {
+          consumed_at: string | null
+          consumed_by_client_id: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          invited_email: string | null
+          lawyer_id: string
+          referral_token: string
+        }
+        Insert: {
+          consumed_at?: string | null
+          consumed_by_client_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invited_email?: string | null
+          lawyer_id: string
+          referral_token: string
+        }
+        Update: {
+          consumed_at?: string | null
+          consumed_by_client_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invited_email?: string | null
+          lawyer_id?: string
+          referral_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pairing_invitations_consumed_by_client_id_fkey"
+            columns: ["consumed_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pairing_invitations_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pairing_invitations_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pairing_redeem_attempts: {
+        Row: {
+          attempted_at: string
+          id: string
+          ip_address: unknown
+          user_id: string
+          was_success: boolean
+        }
+        Insert: {
+          attempted_at?: string
+          id?: string
+          ip_address?: unknown
+          user_id: string
+          was_success: boolean
+        }
+        Update: {
+          attempted_at?: string
+          id?: string
+          ip_address?: unknown
+          user_id?: string
+          was_success?: boolean
         }
         Relationships: []
       }
@@ -5048,6 +5221,22 @@ export type Database = {
         Returns: boolean
       }
       cleanup_rate_limits: { Args: never; Returns: undefined }
+      consume_pairing_invitation: {
+        Args: { p_token: string }
+        Returns: {
+          message: string
+          pairing_id: string
+          success: boolean
+        }[]
+      }
+      create_pairing_invitation: {
+        Args: { p_invited_email?: string; p_referral_token?: string }
+        Returns: {
+          message: string
+          success: boolean
+          token: string
+        }[]
+      }
       credit_consultation_to_case: {
         Args: { p_appointment_id: string; p_deposit_id: string }
         Returns: {
@@ -5074,6 +5263,15 @@ export type Database = {
         }[]
       }
       get_lawyer_phone: { Args: { lawyer_uuid: string }; Returns: string }
+      get_my_pairing_code_meta: {
+        Args: never
+        Returns: {
+          code_prefix: string
+          created_at: string
+          has_code: boolean
+          role: string
+        }[]
+      }
       get_user_google_token: {
         Args: never
         Returns: {
@@ -5229,6 +5427,14 @@ export type Database = {
         Args: { p_lawyer_id: string }
         Returns: number
       }
+      redeem_pairing_code_by_hash: {
+        Args: { p_code_hash: string }
+        Returns: {
+          message: string
+          pairing_id: string
+          success: boolean
+        }[]
+      }
       toggle_emergency_ready: {
         Args: { p_enabled: boolean }
         Returns: {
@@ -5236,6 +5442,13 @@ export type Database = {
           message: string
           success: boolean
           suspended_until: string
+        }[]
+      }
+      unpair_lawyer_client: {
+        Args: { p_pairing_id: string }
+        Returns: {
+          message: string
+          success: boolean
         }[]
       }
       update_encrypted_google_token: {
@@ -5257,6 +5470,10 @@ export type Database = {
           p_record_type: string
         }
         Returns: undefined
+      }
+      upsert_pairing_code_hash: {
+        Args: { p_code_hash: string; p_code_prefix: string; p_role: string }
+        Returns: string
       }
       verify_admin_otp: {
         Args: { p_otp: string; p_user_id: string }
