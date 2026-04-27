@@ -451,8 +451,8 @@ const LegalNavbar = ({
           <SheetHeader>
             <SheetTitle>
               <Link to={logo.url} className="flex items-center gap-2" onClick={() => setSheetOpen(false)}>
-                <Scale className="w-6 h-6 text-foreground" />
-                <span className="text-lg font-normal text-foreground font-dm-serif tracking-wide">
+                <Scale className="w-5 h-5 text-primary" />
+                <span className="editorial-logo text-sm text-foreground">
                   {logo.title}
                 </span>
               </Link>
