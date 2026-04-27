@@ -13,47 +13,51 @@ const Home = () => {
   return (
     <div className="bg-background">
       <div className="relative min-h-screen pt-12 sm:pt-14 md:pt-16 pb-20 lg:pb-0">
-        {/* Hero Section */}
-        <section className="relative">
-          <AnimatedHero />
-        </section>
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 space-y-6 md:space-y-8">
 
-        {/* Search Form Section */}
-        <section className="relative py-4 sm:py-6 md:py-8 px-3 sm:px-4 -mt-8 sm:-mt-12 md:-mt-16">
-          <div className="max-w-6xl mx-auto space-y-4">
-            <SearchForm />
-            {/* Ücretsiz Hukuki Yol Haritası CTA */}
-            <div className="flex justify-center">
-              <Link to="/hukuki-yol-haritasi">
-                <Button size="lg" variant="outline" className="gap-2 border-foreground/30 hover:border-foreground hover:bg-foreground/5 shadow-md">
-                  <Sparkles className="w-4 h-4 text-foreground" />
-                  <span>Sorununuzu anlatın, ücretsiz yol haritası alın</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
+          {/* Hero Section */}
+          <section className="relative border border-foreground rounded-lg overflow-hidden bg-background">
+            <AnimatedHero />
+          </section>
+
+          {/* Search Form Section */}
+          <section className="relative border border-foreground rounded-lg overflow-hidden bg-background py-6 sm:py-8 md:py-10 px-3 sm:px-4">
+            <div className="max-w-6xl mx-auto space-y-4">
+              <SearchForm />
+              {/* Ücretsiz Hukuki Yol Haritası CTA */}
+              <div className="flex justify-center">
+                <Link to="/hukuki-yol-haritasi">
+                  <Button size="lg" variant="outline" className="gap-2 border-foreground hover:bg-foreground/5 shadow-md">
+                    <Sparkles className="w-4 h-4 text-foreground" />
+                    <span>Sorununuzu anlatın, ücretsiz yol haritası alın</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Platform Showcase (Faz 8 — tek "danışmanlık talebi" anlatısı) */}
-        <section className="relative">
-          <PlatformShowcase />
-        </section>
+          {/* Platform Showcase */}
+          <section className="relative border border-foreground rounded-lg overflow-hidden bg-background">
+            <PlatformShowcase />
+          </section>
 
-        {/* How It Works Section */}
-        <section className="relative">
-          <HowItWorks />
-        </section>
+          {/* How It Works Section */}
+          <section className="relative border border-foreground rounded-lg overflow-hidden bg-background">
+            <HowItWorks />
+          </section>
 
-        {/* Pricing Section */}
-        <section id="pricing" className="relative">
-          <PricingSection />
-        </section>
+          {/* Pricing Section */}
+          <section id="pricing" className="relative border border-foreground rounded-lg overflow-hidden bg-background">
+            <PricingSection />
+          </section>
 
-        {/* Blog Section */}
-        <section className="relative">
-          <BlogSection />
-        </section>
+          {/* Blog Section */}
+          <section className="relative border border-foreground rounded-lg overflow-hidden bg-background">
+            <BlogSection />
+          </section>
+
+        </div>
       </div>
     </div>
   );
