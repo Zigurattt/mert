@@ -100,7 +100,7 @@ const LawyerCard = ({
 
   return (
     <>
-      <Card className="group p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 border-border/50 hover:border-primary/20">
+      <Card className="group p-7 hover:-translate-y-1 transition-all duration-300">
         <CardContent className="p-0">
           <div className="flex items-start gap-4 mb-4">
             <VerifiedAvatar
