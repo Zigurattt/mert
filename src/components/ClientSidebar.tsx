@@ -28,7 +28,7 @@ function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupP
       <button
         type="button"
         onClick={onToggle}
-        className={`flex items-center gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors cursor-pointer ${open ? "justify-start" : "justify-center"}`}
+        className={`flex items-center gap-3 group/sidebar py-3 w-full text-left hover:bg-muted rounded-lg px-3 transition-colors cursor-pointer ${open ? "justify-start" : "justify-center"}`}
       >
         {icon}
         <motion.span
@@ -36,12 +36,12 @@ function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupP
             display: animate ? (open ? "inline-block" : "none") : "inline-block",
             opacity: animate ? (open ? 1 : 0) : 1,
           }}
-          className="text-white text-sm whitespace-pre inline-block !p-0 !m-0 flex-1 font-medium"
+          className="text-foreground text-sm whitespace-pre inline-block !p-0 !m-0 flex-1 font-medium"
         >
           {label}
         </motion.span>
         {open && (
-          <motion.span animate={{ opacity: open ? 1 : 0 }} className="text-white/60">
+          <motion.span animate={{ opacity: open ? 1 : 0 }} className="text-muted-foreground">
             {isOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
           </motion.span>
         )}
@@ -55,16 +55,16 @@ function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupP
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="ml-4 pl-3 border-l border-white/10 space-y-0.5">
+            <div className="ml-4 pl-3 border-l border-border space-y-0.5">
               {children.map((child, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={child.action}
-                  className="flex items-center gap-2.5 py-2 w-full text-left hover:bg-legal-gold/15 rounded-md px-2.5 transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 py-2 w-full text-left hover:bg-muted rounded-md px-2.5 transition-colors cursor-pointer"
                 >
                   {child.icon}
-                  <span className="text-white/80 text-xs whitespace-pre">{child.label}</span>
+                  <span className="text-foreground/80 text-xs whitespace-pre">{child.label}</span>
                 </button>
               ))}
             </div>
@@ -98,8 +98,8 @@ export function ClientSidebar() {
     }
   };
 
-  const iconClass = "text-white h-5 w-5 flex-shrink-0";
-  const subIconClass = "text-white/70 h-4 w-4 flex-shrink-0";
+  const iconClass = "text-foreground h-5 w-5 flex-shrink-0";
+  const subIconClass = "text-foreground/70 h-4 w-4 flex-shrink-0";
 
   return (
     <Sidebar open={open} setOpen={setOpen}>
@@ -165,7 +165,7 @@ export function ClientSidebar() {
             <SidebarLink link={{ label: "Yardım", href: "/musvekkil-yardim", icon: <HelpCircle className={iconClass} />, action: () => navigate("/musvekkil-yardim") }} />
 
             {/* Separator */}
-            <div className="my-3 border-t border-white/10" />
+            <div className="my-3 border-t border-border" />
 
             {/* Bottom */}
             <SidebarLink link={{ label: "Profil", href: "/profil", icon: <User className={iconClass} />, action: () => navigate("/profil") }} />
@@ -178,14 +178,14 @@ export function ClientSidebar() {
 }
 
 export const Logo = () => (
-  <div className="font-normal flex space-x-2 items-center text-sm text-white py-1 relative z-20">
-    <div className="h-5 w-6 bg-legal-gold rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0" />
-    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-medium text-white whitespace-pre">Avukatımdan</motion.span>
+  <div className="font-normal flex space-x-2 items-center text-sm text-foreground py-1 relative z-20">
+    <div className="h-5 w-6 bg-foreground rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0" />
+    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-medium text-foreground whitespace-pre">Avukatımdan</motion.span>
   </div>
 );
 
 export const LogoIcon = () => (
-  <div className="font-normal flex space-x-2 items-center text-sm text-white py-1 relative z-20">
-    <div className="h-5 w-6 bg-legal-gold rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0" />
+  <div className="font-normal flex space-x-2 items-center text-sm text-foreground py-1 relative z-20">
+    <div className="h-5 w-6 bg-foreground rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0" />
   </div>
 );

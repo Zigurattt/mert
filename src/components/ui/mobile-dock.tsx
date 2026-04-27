@@ -108,10 +108,9 @@ const MobileDock: React.FC<MobileDockProps> = ({ onMenuClick }) => {
       }}
     >
       <div 
-        className="flex justify-around items-center py-2 px-2 mx-2 mb-2 rounded-2xl border border-white/10 pointer-events-auto"
+        className="flex justify-around items-center py-2 px-2 mx-2 mb-2 rounded-2xl border border-border bg-card pointer-events-auto"
         style={{ 
-          backgroundColor: 'hsl(0 0% 5% / 0.98)',
-          boxShadow: '0 -2px 10px rgba(0,0,0,0.5)',
+          boxShadow: '0 -4px 16px rgba(0,0,0,0.08), 0 -1px 4px rgba(0,0,0,0.04)',
           transform: 'translateZ(0)',
         }}
       >
@@ -128,24 +127,24 @@ const MobileDock: React.FC<MobileDockProps> = ({ onMenuClick }) => {
               className={`
                 relative flex flex-col items-center justify-center gap-0.5 py-2 px-3 rounded-xl
                 min-w-[60px] active:scale-95 transition-transform duration-75
-                ${isActive ? 'bg-white/10' : 'bg-transparent'}
+                ${isActive ? 'bg-foreground/10' : 'bg-transparent'}
               `}
               style={{ '--lineWidth': '0px' } as React.CSSProperties}
             >
               <IconComponent 
-                className={`w-5 h-5 ${isActive ? 'text-white' : 'text-white/50'}`}
+                className={`w-5 h-5 ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
               />
               
               <span
                 ref={(el) => { textRefs.current[index] = el; }}
-                className={`text-[10px] font-medium ${isActive ? 'text-white' : 'text-white/50'}`}
+                className={`text-[10px] font-medium ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
               >
                 {item.label}
               </span>
 
               {isActive && (
                 <div 
-                  className="absolute -bottom-0.5 h-0.5 rounded-full bg-white"
+                  className="absolute -bottom-0.5 h-0.5 rounded-full bg-foreground"
                   style={{ width: 'var(--lineWidth)' }}
                 />
               )}

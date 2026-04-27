@@ -97,7 +97,7 @@ export const DesktopSidebar = ({
   return (
     <motion.div
       className={cn(
-        "h-full py-4 hidden md:flex md:flex-col bg-trust-blue/90 backdrop-blur-sm border-r border-border w-[300px] flex-shrink-0",
+        "h-full py-4 hidden md:flex md:flex-col bg-card border-r border-border w-[300px] flex-shrink-0",
         open ? "px-4" : "px-2 items-center",
         className
       )}
@@ -150,7 +150,7 @@ export const SidebarLink = ({
           type="button"
           onClick={handleClick}
           className={cn(
-            "flex items-center gap-3 group/sidebar py-3 w-full text-left hover:bg-legal-gold/20 rounded-lg px-3 transition-colors cursor-pointer",
+            "flex items-center gap-3 group/sidebar py-3 w-full text-left hover:bg-muted rounded-lg px-3 transition-colors cursor-pointer",
             open ? "justify-start" : "justify-center",
             className
           )}
@@ -161,7 +161,7 @@ export const SidebarLink = ({
               display: animate ? (open ? "inline-block" : "none") : "inline-block",
               opacity: animate ? (open ? 1 : 0) : 1,
             }}
-            className="text-white text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
+            className="text-foreground text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
           >
             {link.label}
           </motion.span>
@@ -193,9 +193,9 @@ export const SidebarLink = ({
     <NavLink
       to={link.href}
       className={({ isActive }) => cn(
-        "flex items-center gap-3 group/sidebar py-3 hover:bg-legal-gold/20 rounded-lg px-3 transition-colors",
+        "flex items-center gap-3 group/sidebar py-3 hover:bg-muted rounded-lg px-3 transition-colors",
         open ? "justify-start" : "justify-center",
-        isActive && "bg-legal-gold/30",
+        isActive && "bg-muted",
         className
       )}
       {...props}
@@ -206,7 +206,7 @@ export const SidebarLink = ({
           display: animate ? (open ? "inline-block" : "none") : "inline-block",
           opacity: animate ? (open ? 1 : 0) : 1,
         }}
-        className="text-white text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
+        className="text-foreground text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
       >
         {link.label}
       </motion.span>
