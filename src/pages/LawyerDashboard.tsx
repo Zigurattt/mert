@@ -91,6 +91,8 @@ const EmbeddedLoader = () => (
 
 const LawyerDashboardInner = () => {
   const { user, loading, signOut } = useAuth();
+  // Realtime pairing notifications (also re-fires LawyerClientsGrid via key change)
+  const { latestPairing } = usePairingAutoConsume({ userId: user?.id, role: "lawyer" });
   const { isTestMode, toggleTestMode } = useTestMode();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
