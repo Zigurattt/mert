@@ -107,7 +107,7 @@ export const LawyerMessagesPanel = () => {
                   <h3 className="font-semibold">{clientName}</h3>
                   <Badge variant="outline" className="text-[10px] h-5 border-border text-muted-foreground">Müvekkil</Badge>
                   {isTestMode && (
-                    <Badge variant="outline" className="text-[10px] h-5 border-charcoal/40 text-charcoal
+                    <Badge variant="outline" className="text-[10px] h-5 border-charcoal/40 text-charcoal"
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
