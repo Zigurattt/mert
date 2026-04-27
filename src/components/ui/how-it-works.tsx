@@ -1641,13 +1641,13 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
           </motion.div>
 
           <motion.h2
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-foreground mb-3"
+            className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-[1.05] tracking-tight text-foreground mb-3"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1, type: "spring", stiffness: 100 }}
           >
-            Sistem Nasıl{" "}
+            Sistem nasıl{" "}
             <motion.span
               className="text-primary relative inline-block"
               initial={{ opacity: 0, scale: 0.8 }}
