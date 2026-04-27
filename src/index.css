@@ -27,7 +27,7 @@
     --secondary-foreground: 0 0% 10%;
 
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 38%;
+    --muted-foreground: 0 1% 25%;          /* #454040 charcoal */
 
     --accent: 0 0% 96%;
     --accent-foreground: 0 0% 10%;
@@ -65,12 +65,15 @@
     --highlight: 0 0% 10%;
     --highlight-foreground: 0 0% 100%;
 
-    --hero-accent: 0 0% 10%;
+    --hero-accent: 354 100% 12%;            /* koyu bordo #3D0004 */
 
-    /* Editorial bordo accent — sadece ana sayfa vurgu noktaları için */
-    --bordo: 354 100% 19%;          /* #5E0006 */
+    /* Editorial palette — sadece üç renk: koyu bordo + charcoal + siyah */
+    --bordo: 354 100% 12%;                  /* #3D0004 koyu bordo */
     --bordo-foreground: 0 0% 100%;
-    --bordo-soft: 354 60% 95%;      /* hafif bordo zemin */
+    --bordo-soft: 354 40% 94%;              /* hafif bordo zemin */
+
+    --charcoal: 0 1% 25%;                   /* #454040 */
+    --charcoal-foreground: 0 0% 100%;
 
     --ds-gray-1000: 0 0% 9%;
     --ds-gray-alpha-400: 0 0% 0% / 0.08;
@@ -94,7 +97,7 @@
     --secondary-foreground: 0 0% 10%;
 
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 38%;
+    --muted-foreground: 0 1% 25%;
 
     --accent: 0 0% 96%;
     --accent-foreground: 0 0% 10%;
@@ -118,11 +121,14 @@
     --highlight: 0 0% 10%;
     --highlight-foreground: 0 0% 100%;
 
-    --hero-accent: 0 0% 10%;
+    --hero-accent: 354 100% 12%;
 
-    --bordo: 354 100% 19%;
+    --bordo: 354 100% 12%;
     --bordo-foreground: 0 0% 100%;
-    --bordo-soft: 354 60% 95%;
+    --bordo-soft: 354 40% 94%;
+
+    --charcoal: 0 1% 25%;
+    --charcoal-foreground: 0 0% 100%;
 
     --ds-gray-1000: 0 0% 9%;
     --ds-gray-alpha-400: 0 0% 0% / 0.08;
