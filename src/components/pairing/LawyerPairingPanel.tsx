@@ -26,6 +26,8 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
 
   const [redeemInput, setRedeemInput] = useState("");
   const [redeeming, setRedeeming] = useState(false);
+  const [retryAt, setRetryAt] = useState<number | null>(null);
+  const [retrySecsLeft, setRetrySecsLeft] = useState(0);
 
   const [invEmail, setInvEmail] = useState("");
   const [invLink, setInvLink] = useState<string | null>(null);
@@ -34,6 +36,18 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
   useEffect(() => {
     void loadMeta();
   }, []);
+
+  useEffect(() => {
+    if (!retryAt) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
+      setRetrySecsLeft(left);
+      if (left <= 0) setRetryAt(null);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [retryAt]);
 
   const loadMeta = async () => {
     setLoadingMeta(true);
