@@ -67,7 +67,7 @@ const PricingSection = () => {
     <section id="pricing" className="relative py-10 sm:py-14 md:py-20 px-3 sm:px-4">
       <Pricing
         plans={pricingPlans}
-        title="Avukat Yazılım Abonelikleri"
+        title={<>Avukat <span className="italic text-bordo">yazılım abonelikleri</span></>}
         description="Bu paketler bir dijital ofis yazılımı kullanım bedelidir; iş getirme veya aracılık ücreti değildir.&#10;Müvekkil ödemelerinden komisyon kesilmez. Tüm avukatlar listelemede eşittir; ücretli öne çıkarma yoktur."
       />
     </section>
