@@ -259,16 +259,19 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           {/* Floating feature pills around device — positioned absolutely on desktop, stacked under on mobile */}
           {!isMobile && (
             <>
-              <FloatingPill className="cph-pill absolute -left-4 top-[18%] hidden md:flex">
+              <FloatingPill className="cph-pill absolute -left-4 top-[14%] hidden md:flex">
+                Eşleşme kodu ile müvekkil ekle
+              </FloatingPill>
+              <FloatingPill className="cph-pill absolute -right-4 top-[28%] hidden md:flex">
                 Baro sicilli avukatlar
               </FloatingPill>
-              <FloatingPill className="cph-pill absolute -right-4 top-[32%] hidden md:flex">
+              <FloatingPill className="cph-pill absolute -left-4 top-[48%] hidden md:flex">
                 Güvenli ödeme (Escrow)
               </FloatingPill>
-              <FloatingPill className="cph-pill absolute -left-4 top-[58%] hidden md:flex">
+              <FloatingPill className="cph-pill absolute -right-4 top-[62%] hidden md:flex">
                 Şifreli mesajlaşma
               </FloatingPill>
-              <FloatingPill className="cph-pill absolute -right-4 top-[72%] hidden md:flex">
+              <FloatingPill className="cph-pill absolute -left-4 top-[78%] hidden md:flex">
                 UYAP belge takibi
               </FloatingPill>
             </>
@@ -280,6 +283,7 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           <div className="relative mt-10">
             <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
               {[
+                "Eşleşme kodu ile müvekkil ekle",
                 "Baro sicilli avukatlar",
                 "Güvenli ödeme (Escrow)",
                 "Şifreli mesajlaşma",
