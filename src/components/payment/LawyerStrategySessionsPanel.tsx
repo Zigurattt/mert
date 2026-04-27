@@ -347,8 +347,14 @@ const LawyerStrategySessionsPanel = () => {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                     <div>
                       <p className="text-xs text-muted-foreground">Strateji Bedeli</p>
-                      <p className="font-semibold tabular-nums">
+                      <p className="font-semibold tabular-nums flex items-center gap-1.5 flex-wrap">
                         {formatTl(s.consultation_amount)}
+                        <span
+                          className="text-[9.5px] font-bold text-primary px-1 py-0.5 rounded-sm bg-primary/10 border border-primary/20"
+                          title="TBB 2026 AAÜT — Sözlü Danışmanlık 1 saat asgari ücreti: 4.000 ₺. Dava açılırsa toplam vekâlet ücretinden mahsup edilir."
+                        >
+                          TBB AAÜT · 1 saat = {formatTl(4000)}
+                        </span>
                       </p>
                     </div>
                     <div>
