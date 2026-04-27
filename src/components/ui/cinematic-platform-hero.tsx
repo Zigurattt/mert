@@ -36,22 +36,41 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
   const isMobile = useIsMobile();
 
   useEffect(() => {
+    // isMobile başlangıçta undefined → false; gerçek değer geldikten sonra
+    // device frame değiştiği için GSAP context'i yeniden kuruyoruz, aksi halde
+    // yeni mount edilen mockup başlangıç stilini almadan görünmez kalıyor.
     const ctx = gsap.context(() => {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce) return;
 
-      // Initial state
+      // Initial state — hem desktop hem mobile için aynı
       gsap.set(".cph-headline", { autoAlpha: 0, y: 60, filter: "blur(12px)" });
       gsap.set(".cph-sub", { autoAlpha: 0, y: 30 });
-      gsap.set(".cph-device", { autoAlpha: 0, y: 200, scale: 0.7, rotationX: 30 });
+      gsap.set(".cph-device", {
+        autoAlpha: 0,
+        y: isMobile ? 120 : 200,
+        scale: isMobile ? 0.85 : 0.7,
+        rotationX: isMobile ? 15 : 30,
+      });
       gsap.set(".cph-pill", { autoAlpha: 0, y: 30, scale: 0.85 });
       gsap.set(".cph-cta", { autoAlpha: 0, y: 20 });
+
+      if (reduce) {
+        // Reduced motion: anında göster
+        gsap.set([".cph-headline", ".cph-sub", ".cph-device", ".cph-pill", ".cph-cta"], {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          rotationX: 0,
+          filter: "blur(0px)",
+        });
+        return;
+      }
 
       // Reveal timeline tied to scroll-into-view (one-shot, never reverses)
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: containerRef.current,
-          start: "top 85%",
+          start: "top 90%",
           once: true,
         },
       });
@@ -88,14 +107,24 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           },
           "-=0.9"
         )
-        .to(".cph-cta", { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4");
+        .to(".cph-cta", { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4")
+        // Sürekli yumuşak "float" — hem desktop hem mobile
+        .to(
+          ".cph-device",
+          {
+            y: isMobile ? -8 : -14,
+            duration: 3.2,
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1,
+          },
+          "+=0.2"
+        );
 
-      // Safety net: ensure everything is visible after 4s even if ScrollTrigger
-      // somehow misses (e.g. very tall image still loading).
-      gsap.delayedCall(4, () => {
+      // Safety net
+      gsap.delayedCall(3, () => {
         gsap.to([".cph-headline", ".cph-sub", ".cph-device", ".cph-pill", ".cph-cta"], {
           autoAlpha: 1,
-          y: 0,
           scale: 1,
           rotationX: 0,
           filter: "blur(0px)",
@@ -103,10 +132,13 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           overwrite: false,
         });
       });
+
+      // Görünür alana zaten girmiş olabilir (sayfa scrollu) — ScrollTrigger refresh
+      ScrollTrigger.refresh();
     }, containerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [isMobile]);
 
   // Mouse-driven 3D tilt (desktop only)
   useEffect(() => {
