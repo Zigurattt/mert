@@ -62,6 +62,7 @@ import LegalLiteracy from "./pages/LegalLiteracy";
 import ClientStrategySessions from "./pages/ClientStrategySessions";
 import { CookiePanel } from "./components/ui/cookie-banner";
 import ClientLayout from "./components/ClientLayout";
+import ScrollToTop from "./components/ScrollToTop";
 
 const queryClient = new QueryClient();
 
@@ -77,6 +78,7 @@ const App = () => (
               <Sonner />
 
               <BrowserRouter>
+                <ScrollToTop />
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/avukat-dashboard" element={<LawyerDashboard />} />
