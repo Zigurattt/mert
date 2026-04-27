@@ -51,6 +51,11 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
         scale: isMobile ? 0.85 : 0.7,
         rotationX: isMobile ? 15 : 30,
       });
+      gsap.set(".cph-phone-top", { autoAlpha: 0, y: 18 });
+      gsap.set(".cph-phone-panel", { autoAlpha: 0, y: 36, scale: 0.94 });
+      gsap.set(".cph-phone-feature", { autoAlpha: 0, y: 22, scale: 0.9 });
+      gsap.set(".cph-phone-message", { autoAlpha: 0, y: 18 });
+      gsap.set(".cph-phone-progress", { width: "18%" });
       gsap.set(".cph-pill", { autoAlpha: 0, y: 30, scale: 0.85 });
       gsap.set(".cph-cta", { autoAlpha: 0, y: 20 });
 
@@ -63,6 +68,12 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           rotationX: 0,
           filter: "blur(0px)",
         });
+        gsap.set([".cph-phone-top", ".cph-phone-panel", ".cph-phone-feature", ".cph-phone-message"], {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+        });
+        gsap.set(".cph-phone-progress", { width: "86%" });
         return;
       }
 
@@ -107,6 +118,19 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           },
           "-=0.9"
         )
+        .to(".cph-phone-top", { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, "-=0.9")
+        .to(
+          ".cph-phone-panel",
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.65, stagger: 0.12, ease: "back.out(1.35)" },
+          "-=0.75"
+        )
+        .to(".cph-phone-progress", { width: "86%", duration: 1.15, ease: "power3.inOut" }, "-=0.55")
+        .to(
+          ".cph-phone-feature",
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.07, ease: "back.out(1.5)" },
+          "-=0.8"
+        )
+        .to(".cph-phone-message", { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.45")
         .to(".cph-cta", { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4")
         // Sürekli yumuşak "float" — hem desktop hem mobile
         .to(
@@ -120,6 +144,21 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           },
           "+=0.2"
         );
+
+      gsap.to(".cph-phone-orbit", {
+        rotation: 360,
+        duration: 18,
+        ease: "none",
+        repeat: -1,
+      });
+      gsap.to(".cph-phone-glow", {
+        scale: 1.12,
+        autoAlpha: 0.75,
+        duration: 2.8,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
 
       // Safety net
       gsap.delayedCall(3, () => {
