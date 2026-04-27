@@ -81,6 +81,11 @@ export default {
 					foreground: 'hsl(var(--highlight-foreground))'
 				},
 				'hero-accent': 'hsl(var(--hero-accent))',
+				bordo: {
+					DEFAULT: 'hsl(var(--bordo))',
+					foreground: 'hsl(var(--bordo-foreground))',
+					soft: 'hsl(var(--bordo-soft))',
+				},
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

@@ -67,6 +67,11 @@
 
     --hero-accent: 0 0% 10%;
 
+    /* Editorial bordo accent — sadece ana sayfa vurgu noktaları için */
+    --bordo: 354 100% 19%;          /* #5E0006 */
+    --bordo-foreground: 0 0% 100%;
+    --bordo-soft: 354 60% 95%;      /* hafif bordo zemin */
+
     --ds-gray-1000: 0 0% 9%;
     --ds-gray-alpha-400: 0 0% 0% / 0.08;
   }
@@ -114,6 +119,10 @@
     --highlight-foreground: 0 0% 100%;
 
     --hero-accent: 0 0% 10%;
+
+    --bordo: 354 100% 19%;
+    --bordo-foreground: 0 0% 100%;
+    --bordo-soft: 354 60% 95%;
 
     --ds-gray-1000: 0 0% 9%;
     --ds-gray-alpha-400: 0 0% 0% / 0.08;

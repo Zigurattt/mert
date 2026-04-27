@@ -332,10 +332,10 @@ const CollaborationPreview: React.FC = () => (
         viewport={{ once: true }}
         transition={{ delay: 0.5 }}
       >
-        <div className="w-4 h-4 rounded-full bg-blue-500/20 flex-shrink-0 flex items-center justify-center">
-          <Users className="w-2 h-2 text-blue-500" />
+        <div className="w-4 h-4 rounded-full bg-bordo/20 flex-shrink-0 flex items-center justify-center">
+          <Users className="w-2 h-2 text-bordo" />
         </div>
-        <div className="bg-blue-500/10 rounded-md rounded-tl-none px-1.5 py-1 max-w-[80%]">
+        <div className="bg-bordo/10 rounded-md rounded-tl-none px-1.5 py-1 max-w-[80%]">
           <span className="text-[7px] text-foreground">Belgeleri yükledim</span>
         </div>
       </motion.div>
@@ -349,8 +349,8 @@ const CollaborationPreview: React.FC = () => (
         <div className="bg-primary/10 rounded-md rounded-tr-none px-1.5 py-1 max-w-[80%]">
           <span className="text-[7px] text-foreground">İnceleyip dönüş yapacağım</span>
         </div>
-        <div className="w-4 h-4 rounded-full bg-purple-500/20 flex-shrink-0 flex items-center justify-center">
-          <Scale className="w-2 h-2 text-purple-500" />
+        <div className="w-4 h-4 rounded-full bg-bordo/20 flex-shrink-0 flex items-center justify-center">
+          <Scale className="w-2 h-2 text-bordo" />
         </div>
       </motion.div>
     </div>
@@ -481,11 +481,11 @@ const SystemFlowDiagram: React.FC = () => {
   const isInView = useInView(ref, { once: true });
 
   const nodes = [
-    { icon: Users, label: "Müvekkil", color: "bg-blue-500/20 text-blue-500 border-blue-500/30" },
+    { icon: Users, label: "Müvekkil", color: "bg-bordo/20 text-bordo border-bordo/30" },
     { icon: Search, label: "Arama / Talep", color: "bg-primary/20 text-primary border-primary/30" },
-    { icon: Scale, label: "Avukat", color: "bg-purple-500/20 text-purple-500 border-purple-500/30" },
+    { icon: Scale, label: "Avukat", color: "bg-bordo/20 text-bordo border-bordo/30" },
     { icon: ShieldCheck, label: "Escrow", color: "bg-green-500/20 text-green-500 border-green-500/30" },
-    { icon: BadgeCheck, label: "Onay", color: "bg-amber-500/20 text-amber-500 border-amber-500/30" },
+    { icon: BadgeCheck, label: "Onay", color: "bg-foreground/20 text-foreground border-foreground/30" },
   ];
 
   return (
@@ -584,9 +584,9 @@ interface PhaseStepData {
 }
 
 const actorConfig: Record<string, { color: string; bg: string; label: string; icon: React.ElementType }> = {
-  client: { color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-500/15 border-blue-500/30", label: "Müvekkil", icon: Users },
-  lawyer: { color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-500/15 border-purple-500/30", label: "Avukat", icon: Scale },
-  admin: { color: "text-orange-600 dark:text-orange-400", bg: "bg-orange-500/15 border-orange-500/30", label: "Admin", icon: Shield },
+  client: { color: "text-bordo bg: "bg-bordo/15 border-bordo/30", label: "Müvekkil", icon: Users },
+  lawyer: { color: "text-bordo bg: "bg-bordo/15 border-bordo/30", label: "Avukat", icon: Scale },
+  admin: { color: "text-foreground dark:text-foreground", bg: "bg-foreground/15 border-foreground/30", label: "Admin", icon: Shield },
   system: { color: "text-green-600 dark:text-green-400", bg: "bg-green-500/15 border-green-500/30", label: "Sistem", icon: Clock },
 };
 
@@ -752,7 +752,7 @@ const StepDetailPanel: React.FC<{ step: PhaseStepData; stepIndex: number }> = ({
                 transition={{ delay: 0.25 }}
               >
                 {step.deadline && (
-                  <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-lg border border-amber-500/20">
+                  <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-foreground dark:text-foreground bg-foreground/10 px-2 py-1 rounded-lg border border-foreground/20">
                     <Clock className="h-3 w-3" />
                     <span>{step.deadline}</span>
                   </div>
@@ -968,7 +968,7 @@ const MobileStepCard: React.FC<{ step: PhaseStepData; stepIndex: number; total: 
             transition={{ delay: 0.3 }}
           >
             {step.deadline && (
-              <div className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-lg border border-amber-500/20">
+              <div className="flex items-center gap-1 text-[10px] text-foreground dark:text-foreground bg-foreground/10 px-2 py-1 rounded-lg border border-foreground/20">
                 <Clock className="h-2.5 w-2.5" />
                 <span>{step.deadline}</span>
               </div>
@@ -1263,17 +1263,17 @@ const DetailedWorkflowSections: React.FC = () => {
   const phases = [
     {
       badge: "Avukat Arama", badgeIcon: Search,
-      badgeColor: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30",
+      badgeColor: "bg-bordo/10 text-bordo border-bordo/30",
       title: "Avukat Bulun & Görüşün", subtitle: "Arama, randevu ve ön görüşme süreci",
       steps: lawyerSearchSteps, viewMode: "timeline" as const,
-      tabColor: "bg-blue-500",
+      tabColor: "bg-bordo",
     },
     {
       badge: "Danışmanlık Talebi", badgeIcon: FileText,
-      badgeColor: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30",
+      badgeColor: "bg-bordo/10 text-bordo border-bordo/30",
       title: "Danışmanlık Talebi Oluşturun", subtitle: "Talebinizi iletin, ön değerlendirme alın, avukatınızı seçin",
       steps: caseListingSteps, viewMode: "funnel" as const,
-      tabColor: "bg-purple-500",
+      tabColor: "bg-bordo",
     },
     {
       badge: "Dava Alım Süreci", badgeIcon: Gavel,
@@ -1445,7 +1445,7 @@ const DetailedWorkflowSections: React.FC = () => {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
           >
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
+            <AlertTriangle className="h-4 w-4 text-foreground" />
             İptal Koşulları ve Cezalar
           </motion.h4>
         </div>
@@ -1453,20 +1453,20 @@ const DetailedWorkflowSections: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             {
-              title: "Müvekkil İptal", icon: Users, color: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+              title: "Müvekkil İptal", icon: Users, color: "bg-bordo/10 text-bordo
               items: [
                 { icon: CheckCircle2, color: "text-green-500", text: "Atanmadan önce:", bold: "Tam iade" },
-                { icon: AlertTriangle, color: "text-amber-500", text: "Kapora sonrası:", bold: "%20 kesinti" },
-                { icon: AlertTriangle, color: "text-amber-500", text: "Tam ödeme, 48+ saat:", bold: "%10 kesinti" },
+                { icon: AlertTriangle, color: "text-foreground", text: "Kapora sonrası:", bold: "%20 kesinti" },
+                { icon: AlertTriangle, color: "text-foreground", text: "Tam ödeme, 48+ saat:", bold: "%10 kesinti" },
                 { icon: Shield, color: "text-red-500", text: "24 saatten az:", bold: "%25 kesinti" },
               ]
             },
             {
-              title: "Avukat İptal", icon: Scale, color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+              title: "Avukat İptal", icon: Scale, color: "bg-bordo/10 text-bordo
               items: [
                 { icon: CheckCircle2, color: "text-green-500", text: "Kabul öncesi:", bold: "Cezasız" },
-                { icon: AlertTriangle, color: "text-amber-500", text: "Kapora sonrası:", bold: "Puan -1" },
-                { icon: AlertTriangle, color: "text-amber-500", text: "Belge yüklememe:", bold: "Uyarı" },
+                { icon: AlertTriangle, color: "text-foreground", text: "Kapora sonrası:", bold: "Puan -1" },
+                { icon: AlertTriangle, color: "text-foreground", text: "Belge yüklememe:", bold: "Uyarı" },
                 { icon: Shield, color: "text-red-500", text: "3+ iptal/ay:", bold: "Askıya alma" },
               ]
             }
@@ -1576,7 +1576,7 @@ const TrustSection: React.FC = () => {
 export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) => {
   const flowSteps = [
     {
-      stepNum: 1, icon: Search, title: "Avukat Arayın", color: "bg-gradient-to-r from-blue-500 to-blue-600",
+      stepNum: 1, icon: Search, title: "Avukat Arayın", color: "bg-gradient-to-r from-bordo to-bordo",
       description: "Uzmanlık alanı, konum ve bütçenize göre baro sicil kayıtlı avukatları filtreleyin.",
       highlights: ["Baro sicil numarası ile doğrulanmış", "Detaylı profil ve uzmanlık alanları", "Şeffaf ücret ve değerlendirmeler"],
       preview: <SearchPreview />,
@@ -1597,19 +1597,19 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
 
   const caseSteps = [
     {
-      stepNum: 1, icon: FileText, title: "Talebinizi İletin", color: "bg-gradient-to-r from-purple-500 to-purple-600",
+      stepNum: 1, icon: FileText, title: "Talebinizi İletin", color: "bg-gradient-to-r from-bordo to-bordo",
       description: "Hukuki sorununuzu ve beklentilerinizi yazarak danışmanlık talebi oluşturun.",
       highlights: ["Detaylı talep açıklaması", "Beklenti aralığı belirleme", "Gizli paylaşım"],
       preview: <CaseListingPreview />,
     },
     {
-      stepNum: 2, icon: Scale, title: "Teklifleri Değerlendirin", color: "bg-gradient-to-r from-amber-500 to-orange-600",
+      stepNum: 2, icon: Scale, title: "Teklifleri Değerlendirin", color: "bg-gradient-to-r from-foreground to-foreground",
       description: "Baro sicilli avukatlardan gelen başvuruları inceleyin ve karşılaştırın.",
       highlights: ["Avukat profillerini karşılaştırma", "Teklif ve yaklaşım açıklamaları", "Doğrudan iletişim imkanı"],
       preview: <OffersPreview />,
     },
     {
-      stepNum: 3, icon: MessageSquare, title: "Güvenli İşbirliği", color: "bg-gradient-to-r from-teal-500 to-cyan-600",
+      stepNum: 3, icon: MessageSquare, title: "Güvenli İşbirliği", color: "bg-gradient-to-r from-bordo to-bordo",
       description: "Seçtiğiniz avukatla güvenli mesajlaşma ve dosya paylaşımı yapın.",
       highlights: ["Şifreli mesajlaşma sistemi", "Güvenli dosya aktarımı", "Dava takip ve zaman çizelgesi"],
       preview: <CollaborationPreview />,
@@ -1692,7 +1692,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
             viewport={{ once: true }}
           >
             <motion.div
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-medium mb-2"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bordo/10 text-bordo text-xs font-medium mb-2"
               initial={{ scale: 0.8 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
@@ -1731,7 +1731,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
             viewport={{ once: true }}
           >
             <motion.div
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-medium mb-2"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bordo/10 text-bordo text-xs font-medium mb-2"
               initial={{ scale: 0.8 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}

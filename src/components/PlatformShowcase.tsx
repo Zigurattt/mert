@@ -555,8 +555,8 @@ const LawyerFilePreview = () => (
   <div className="space-y-2 pt-3">
     {[
       { name: "dilekce_v3.pdf", size: "245 KB", status: "Onaylandı", color: "text-emerald-400" },
-      { name: "bilirkisi_raporu.pdf", size: "1.2 MB", status: "İnceleniyor", color: "text-amber-400" },
-      { name: "vekaletname.pdf", size: "89 KB", status: "Yüklendi", color: "text-blue-400" },
+      { name: "bilirkisi_raporu.pdf", size: "1.2 MB", status: "İnceleniyor", color: "text-foreground" },
+      { name: "vekaletname.pdf", size: "89 KB", status: "Yüklendi", color: "text-bordo" },
     ].map((file, i) => (
       <motion.div
         key={i}
@@ -740,7 +740,7 @@ const LawyerWorkflowPreview = () => {
                       {step.title}
                     </p>
                     {step.isOptional && (
-                      <span className="text-[8px] px-1 rounded bg-amber-500/15 text-amber-400 shrink-0">opt</span>
+                      <span className="text-[8px] px-1 rounded bg-foreground/15 text-foreground shrink-0">opt</span>
                     )}
                   </div>
                   <p className="text-[9px] lg:text-[10px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">
@@ -816,7 +816,7 @@ const ClientCaseListingPreview = () => (
   <div className="space-y-2 pt-3">
     {[
       { title: "Boşanma Davası", status: "Aktif", statusColor: "bg-emerald-500/20 text-emerald-400", amount: "₺15.000", date: "3 teklif alındı" },
-      { title: "İş Hukuku Uyuşmazlığı", status: "İnceleniyor", statusColor: "bg-yellow-500/20 text-yellow-400", amount: "₺8.500", date: "5 teklif alındı" },
+      { title: "İş Hukuku Uyuşmazlığı", status: "İnceleniyor", statusColor: "bg-foreground/20 text-foreground", amount: "₺8.500", date: "5 teklif alındı" },
     ].map((c, i) => (
       <motion.div
         key={i}
@@ -1020,7 +1020,7 @@ const LawyerPaymentPlanPreview = () => {
           whileHover={{ scale: 1.02, x: 4 }}
           className={`flex items-center gap-2.5 p-2 rounded-lg border ${
             inst.status === "Ödendi" ? "border-emerald-500/20 bg-emerald-500/5" :
-            inst.status === "Bekliyor" ? "border-amber-500/20 bg-amber-500/5" :
+            inst.status === "Bekliyor" ? "border-foreground/20 bg-foreground/5" :
             "border-border/20 bg-card/40"
           }`}
         >
@@ -1030,7 +1030,7 @@ const LawyerPaymentPlanPreview = () => {
             transition={{ delay: 0.4 + i * 0.15, type: "spring", stiffness: 250 }}
             className={`w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold ${
               inst.status === "Ödendi" ? "bg-emerald-500 text-white" :
-              inst.status === "Bekliyor" ? "bg-amber-500 text-white" :
+              inst.status === "Bekliyor" ? "bg-foreground text-white" :
               "bg-muted text-muted-foreground"
             }`}
           >
@@ -1054,7 +1054,7 @@ const LawyerPaymentPlanPreview = () => {
             transition={{ delay: 0.5 + i * 0.15 }}
             className={`text-[9px] font-medium ${
               inst.status === "Ödendi" ? "text-emerald-400" :
-              inst.status === "Bekliyor" ? "text-amber-400" :
+              inst.status === "Bekliyor" ? "text-foreground" :
               "text-muted-foreground"
             }`}
           >{inst.status}</motion.span>
@@ -1427,9 +1427,9 @@ const PlatformShowcase = () => {
             <div className="grid grid-cols-2 gap-2">
               {[
                 { icon: ShieldCheck, text: "Baro Doğrulaması", color: "text-emerald-400" },
-                { icon: Lock, text: "E2E Şifreleme", color: "text-blue-400" },
-                { icon: Scale, text: "AAÜT+ Fiyatlandırma", color: "text-amber-400" },
-                { icon: Eye, text: "7/24 Erişim", color: "text-violet-400" },
+                { icon: Lock, text: "E2E Şifreleme", color: "text-bordo" },
+                { icon: Scale, text: "AAÜT+ Fiyatlandırma", color: "text-foreground" },
+                { icon: Eye, text: "7/24 Erişim", color: "text-bordo" },
               ].map((item, i) => (
                 <motion.div
                   key={i}
@@ -1514,8 +1514,8 @@ const PlatformShowcase = () => {
                   {/* Mock Case Listings */}
                   <div className="space-y-2">
                     <MockCaseCard title="Boşanma Davası" status="Aktif" statusColor="bg-emerald-500/20 text-emerald-400" amount="₺15.000" date="3 teklif alındı" />
-                    <MockCaseCard title="İş Hukuku Uyuşmazlığı" status="İnceleniyor" statusColor="bg-yellow-500/20 text-yellow-400" amount="₺8.500" date="5 teklif alındı" />
-                    <MockCaseCard title="Gayrimenkul Anlaşmazlığı" status="Tamamlandı" statusColor="bg-blue-500/20 text-blue-400" amount="₺22.000" date="Süreç tamamlandı" />
+                    <MockCaseCard title="İş Hukuku Uyuşmazlığı" status="İnceleniyor" statusColor="bg-foreground/20 text-foreground" amount="₺8.500" date="5 teklif alındı" />
+                    <MockCaseCard title="Gayrimenkul Anlaşmazlığı" status="Tamamlandı" statusColor="bg-bordo/20 text-bordo" amount="₺22.000" date="Süreç tamamlandı" />
                   </div>
 
                   {/* Mock Search Results */}
@@ -1594,7 +1594,7 @@ const PlatformShowcase = () => {
                       <div className="grid grid-cols-3 gap-1.5 pt-1">
                         {[
                           { n: 1, status: "paid", label: "Ödendi", color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-                          { n: 2, status: "due", label: "15 May", color: "bg-sky-500/15 text-sky-400 border-sky-500/30" },
+                          { n: 2, status: "due", label: "15 May", color: "bg-bordo/15 text-bordo border-bordo/30" },
                           { n: 3, status: "pending", label: "15 Haz", color: "bg-muted/40 text-muted-foreground border-border/40" },
                         ].map((ins) => (
                           <div
@@ -1639,19 +1639,19 @@ const PlatformShowcase = () => {
               <div className="space-y-2">
                 {activeTab === "lawyer" ? (
                   <>
-                    <MockNotification icon={Gavel} text="Yeni danışmanlık talebi eşleşmesi" time="2 dk önce" color="bg-amber-600" />
+                    <MockNotification icon={Gavel} text="Yeni danışmanlık talebi eşleşmesi" time="2 dk önce" color="bg-foreground" />
                     <MockNotification icon={CreditCard} text="Müvekkil depozitosu onaylandı" time="8 dk önce" color="bg-emerald-600" />
-                    <MockNotification icon={FileText} text="UYAP belgesi doğrulandı" time="22 dk önce" color="bg-blue-600" />
+                    <MockNotification icon={FileText} text="UYAP belgesi doğrulandı" time="22 dk önce" color="bg-bordo" />
                     <MockNotification icon={Video} text="Online görüşme talebi geldi" time="1 saat önce" color="bg-primary" />
-                    <MockNotification icon={Wallet} text="Aylık tahsilat IBAN'ınıza aktarıldı" time="3 saat önce" color="bg-violet-600" />
+                    <MockNotification icon={Wallet} text="Aylık tahsilat IBAN'ınıza aktarıldı" time="3 saat önce" color="bg-bordo" />
                   </>
                 ) : (
                   <>
                     <MockNotification icon={CheckCircle2} text="Avukatınız randevuyu onayladı" time="3 dk önce" color="bg-emerald-600" />
                     <MockNotification icon={Video} text="Görüntülü görüşme başlıyor" time="9 dk önce" color="bg-primary" />
-                    <MockNotification icon={MessageSquare} text="Avukatınızdan yeni mesaj" time="18 dk önce" color="bg-blue-600" />
-                    <MockNotification icon={Receipt} text="Taksit ödemeniz alındı" time="1 saat önce" color="bg-violet-600" />
-                    <MockNotification icon={ShieldCheck} text="Escrow koruması aktif" time="2 saat önce" color="bg-amber-600" />
+                    <MockNotification icon={MessageSquare} text="Avukatınızdan yeni mesaj" time="18 dk önce" color="bg-bordo" />
+                    <MockNotification icon={Receipt} text="Taksit ödemeniz alındı" time="1 saat önce" color="bg-bordo" />
+                    <MockNotification icon={ShieldCheck} text="Escrow koruması aktif" time="2 saat önce" color="bg-foreground" />
                   </>
                 )}
               </div>
@@ -1671,15 +1671,15 @@ const PlatformShowcase = () => {
               {(activeTab === "lawyer"
                 ? [
                     { icon: Briefcase, text: "Hazır Müvekkil Akışı", color: "text-emerald-400" },
-                    { icon: Wallet, text: "Otomatik Tahsilat & Faturalandırma", color: "text-blue-400" },
-                    { icon: ListChecks, text: "37+ Hazır Dava Checklist'i", color: "text-amber-400" },
-                    { icon: BarChart3, text: "Gelir & Performans Analitiği", color: "text-violet-400" },
+                    { icon: Wallet, text: "Otomatik Tahsilat & Faturalandırma", color: "text-bordo" },
+                    { icon: ListChecks, text: "37+ Hazır Dava Checklist'i", color: "text-foreground" },
+                    { icon: BarChart3, text: "Gelir & Performans Analitiği", color: "text-bordo" },
                   ]
                 : [
                     { icon: ShieldCheck, text: "Baro Sicil Doğrulaması", color: "text-emerald-400" },
-                    { icon: Lock, text: "Escrow Korumalı Ödeme", color: "text-blue-400" },
-                    { icon: Scale, text: "AAÜT+ Uyumlu Şeffaf Fiyat", color: "text-amber-400" },
-                    { icon: Eye, text: "7/24 Dava Takibi & Bildirim", color: "text-violet-400" },
+                    { icon: Lock, text: "Escrow Korumalı Ödeme", color: "text-bordo" },
+                    { icon: Scale, text: "AAÜT+ Uyumlu Şeffaf Fiyat", color: "text-foreground" },
+                    { icon: Eye, text: "7/24 Dava Takibi & Bildirim", color: "text-bordo" },
                   ]
               ).map((item, i) => (
                 <motion.div
