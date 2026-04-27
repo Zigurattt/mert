@@ -638,8 +638,11 @@ const LawyerWorkflowPreview = () => {
 
   return (
     <div
+      ref={containerRef}
       className="flex flex-col gap-4 lg:gap-5"
       onClick={(e) => e.stopPropagation()}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
       {/* ÜST — Seçim Paneli (yatay) */}
       <div className="space-y-2 lg:space-y-3 lg:border-b lg:border-border/20 lg:pb-4">
@@ -652,17 +655,22 @@ const LawyerWorkflowPreview = () => {
             {SPECIALIZATION_MAPPING.map((spec) => {
               const active = specLabel === spec.label;
               return (
-                <button
+                <motion.button
                   key={spec.label}
                   onClick={() => handleSpecChange(spec.label)}
-                  className={`text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-all ${
+                  layout
+                  animate={{
+                    scale: active ? 1.05 : 1,
+                  }}
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  className={`relative text-[9px] lg:text-[10px] px-2 py-1 rounded border transition-colors ${
                     active
-                      ? "bg-primary text-primary-foreground border-primary"
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-bordo/20"
                       : "bg-card/40 text-muted-foreground border-border/30 hover:border-primary/40"
                   }`}
                 >
                   {spec.label}
-                </button>
+                </motion.button>
               );
             })}
           </div>
