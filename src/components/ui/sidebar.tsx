@@ -97,7 +97,7 @@ export const DesktopSidebar = ({
   return (
     <motion.div
       className={cn(
-        "h-full py-4 hidden md:flex md:flex-col bg-trust-blue/90 backdrop-blur-sm border-r border-border w-[300px] flex-shrink-0",
+        "h-full py-4 hidden md:flex md:flex-col bg-card border-r border-border w-[300px] flex-shrink-0",
         open ? "px-4" : "px-2 items-center",
         className
       )}
