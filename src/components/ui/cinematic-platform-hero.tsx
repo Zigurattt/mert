@@ -181,29 +181,49 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           </p>
         </div>
 
-        {/* Device mockup */}
-        <div className="cph-device mt-14 sm:mt-20 mx-auto" style={{ perspective: 1200 }}>
+        {/* Device mockup with floating feature pills */}
+        <div className="cph-device relative mt-14 sm:mt-20 mx-auto" style={{ perspective: 1200 }}>
           {isMobile ? <PhoneFrame src={mobilePreview} /> : <LaptopFrame src={desktopPreview} />}
+
+          {/* Floating feature pills around device — positioned absolutely on desktop, stacked under on mobile */}
+          {!isMobile && (
+            <>
+              <FloatingPill className="cph-pill absolute -left-4 top-[18%] hidden md:flex">
+                Baro sicilli avukatlar
+              </FloatingPill>
+              <FloatingPill className="cph-pill absolute -right-4 top-[32%] hidden md:flex">
+                Güvenli ödeme (Escrow)
+              </FloatingPill>
+              <FloatingPill className="cph-pill absolute -left-4 top-[58%] hidden md:flex">
+                Şifreli mesajlaşma
+              </FloatingPill>
+              <FloatingPill className="cph-pill absolute -right-4 top-[72%] hidden md:flex">
+                UYAP belge takibi
+              </FloatingPill>
+            </>
+          )}
         </div>
 
-        {/* Floating feature pills */}
-        <div className="relative mt-14 sm:mt-20">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
-            {[
-              "Baro sicilli avukatlar",
-              "Güvenli ödeme (Escrow)",
-              "Şifreli mesajlaşma",
-              "UYAP belge takibi",
-            ].map((label) => (
-              <div
-                key={label}
-                className="cph-pill rounded-2xl border border-border/60 bg-card/80 backdrop-blur px-4 py-3 text-center text-xs sm:text-sm font-medium text-foreground shadow-sm"
-              >
-                {label}
-              </div>
-            ))}
+        {/* Mobile-only feature pills under the device */}
+        {isMobile && (
+          <div className="relative mt-10">
+            <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
+              {[
+                "Baro sicilli avukatlar",
+                "Güvenli ödeme (Escrow)",
+                "Şifreli mesajlaşma",
+                "UYAP belge takibi",
+              ].map((label) => (
+                <div
+                  key={label}
+                  className="cph-pill rounded-2xl border border-bordo/20 bg-card/80 backdrop-blur px-3 py-2.5 text-center text-xs font-medium text-foreground shadow-sm"
+                >
+                  {label}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* CTA */}
         <div className="cph-cta mt-12 flex flex-col items-center gap-3">
@@ -267,40 +287,49 @@ function LaptopFrame({ src }: { src: string }) {
 }
 
 function PhoneFrame({ src }: { src: string }) {
+  // Image already has phone bezel baked into it — just render the screenshot
+  // with a subtle drop shadow and glare overlay (no outer frame to prevent
+  // nested-bezel "phone inside a phone" look).
   return (
     <div className="relative mx-auto w-[260px] sm:w-[300px]">
-      <div
-        className="relative rounded-[44px] p-2 shadow-[0_40px_80px_-15px_rgba(0,0,0,0.6),0_15px_25px_-5px_rgba(0,0,0,0.4)]"
-        style={{
-          background: "linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)",
-        }}
-      >
-        {/* Side buttons */}
-        <div className="absolute -left-[3px] top-24 h-10 w-1 rounded-l-md bg-foreground/40" />
-        <div className="absolute -left-[3px] top-40 h-16 w-1 rounded-l-md bg-foreground/40" />
-        <div className="absolute -right-[3px] top-32 h-20 w-1 rounded-r-md bg-foreground/40" />
-
-        <div className="relative overflow-hidden rounded-[36px] bg-background">
-          <img
-            src={src}
-            alt="Avukatımdan mobil uygulama önizlemesi"
-            className="block w-full h-auto"
-            loading="lazy"
-            width={576}
-            height={1248}
-          />
-          {/* Dynamic island */}
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 h-5 w-20 rounded-full bg-black" />
-          {/* Glare */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(110deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 45%)",
-            }}
-          />
-        </div>
+      <div className="relative drop-shadow-[0_40px_60px_rgba(0,0,0,0.45)]">
+        <img
+          src={src}
+          alt="Avukatımdan mobil uygulama önizlemesi"
+          className="block w-full h-auto"
+          loading="lazy"
+          width={576}
+          height={1248}
+        />
+        {/* Subtle glare overlay */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(110deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 45%)",
+          }}
+        />
       </div>
+    </div>
+  );
+}
+
+function FloatingPill({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "items-center gap-2 rounded-full border border-bordo/25 bg-card/90 backdrop-blur-md px-4 py-2 text-xs sm:text-sm font-medium text-foreground shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)]",
+        className
+      )}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-bordo" />
+      {children}
     </div>
   );
 }
