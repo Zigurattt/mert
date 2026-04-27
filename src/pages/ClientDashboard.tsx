@@ -415,6 +415,12 @@ const ClientDashboardInner = () => {
   const mfaStatus = useMFAStatus(user);
   const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
 
+  // Auto-consume ?ref token + realtime pairing notifications
+  const { latestPairing, dismiss: dismissPairing } = usePairingAutoConsume({
+    userId: user?.id,
+    role: "client",
+  });
+
   // Handler: intercept demo toggle-off → require MFA first
   const handleDemoToggle = () => {
     if (isTestMode) {
