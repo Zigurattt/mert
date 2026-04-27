@@ -176,14 +176,19 @@ const LawyerLegalFeeDisclosure = ({ specializations }: Props) => {
         <Landmark className="h-4 w-4 mt-0.5 text-primary shrink-0" />
         <div className="text-[12.5px] leading-relaxed text-foreground/85">
           <strong className="text-foreground">Mahsup Hakkı (1136 sk. m.164):</strong>{" "}
-          Dava Ön Değerlendirme ve Strateji Görüşmesi (Hukuki Danışmanlık) için
-          ödenen{" "}
+          Dava Ön Değerlendirme ve Strateji Görüşmesi (Hukuki Danışmanlık)
+          için ödenen{" "}
           <strong className="text-foreground tabular-nums">
             {formatTL(CONSULTATION_FEE)}
           </strong>{" "}
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-primary/10 border border-primary/20 text-[10.5px] font-bold text-primary align-middle">
+            TBB AAÜT · Sözlü Danışmanlık 1 saat
+          </span>{" "}
           tutarındaki yasal asgari ücret, taraflar arasında yazılı vekâlet
           sözleşmesi imzalanması ve dava açılması durumunda toplam vekâlet
-          ücretinden mahsup edilebilir.
+          ücretinden <strong>aynı miktarda mahsup edilir</strong>. Yani
+          danışmanlık için ödediğiniz bedel kadar tutar, dava ücretinden
+          düşülecektir.
         </div>
       </div>
 
