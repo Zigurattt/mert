@@ -158,10 +158,11 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
                 onChange={(e) => setRedeemInput(e.target.value)}
                 className="font-mono uppercase tracking-wider"
                 maxLength={19}
+                disabled={!!retryAt && retrySecsLeft > 0}
               />
               <Button
                 onClick={handleRedeem}
-                disabled={redeeming || !redeemInput}
+                disabled={redeeming || !redeemInput || (!!retryAt && retrySecsLeft > 0)}
                 className="bg-bordo text-bordo-foreground hover:bg-bordo/90"
               >
                 {redeeming ? (
@@ -171,6 +172,16 @@ export function LawyerPairingPanel({ onPairingCreated }: LawyerPairingPanelProps
                 )}
               </Button>
             </div>
+            {!!retryAt && retrySecsLeft > 0 && (
+              <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-400">
+                <Clock className="h-3.5 w-3.5" />
+                <span>
+                  Çok fazla deneme. <strong>
+                    {Math.floor(retrySecsLeft / 60)}:{(retrySecsLeft % 60).toString().padStart(2, "0")}
+                  </strong> sonra tekrar deneyebilirsiniz.
+                </span>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
