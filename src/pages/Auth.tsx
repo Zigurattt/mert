@@ -19,6 +19,7 @@ import type { ZodError } from "zod";
 import { PROVINCE_LIST, TURKISH_PROVINCES } from "@/constants/turkishLocations";
 import { supabase } from "@/integrations/supabase/client";
 import { checkBruteForceProtection, recordFailedLogin, clearFailedLogins } from "@/lib/security/twoFactorAuth";
+import { captureReferralFromUrl, getStoredReferralToken } from "@/lib/pairing/referral";
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
