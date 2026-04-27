@@ -39,6 +39,7 @@ import LawyerCalendar from "@/components/LawyerCalendar";
 import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegration";
 import { LawyerSidebar } from "@/components/LawyerSidebar";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
+import { LawyerPairingPanel } from "@/components/pairing/LawyerPairingPanel";
 import { LawyerMessagesPanel } from "@/components/LawyerMessagesPanel";
 import { ClientDetailPanel } from "@/components/ClientDetailPanel";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
@@ -586,10 +587,18 @@ const LawyerDashboardInner = () => {
                       onBack={() => setSelectedClientId(null)}
                     />
                   ) : (
-                    <LawyerClientsGrid
-                      lawyerId={lawyerData?.id}
-                      onSelectClient={(clientId) => setSelectedClientId(clientId)}
-                    />
+                    <div className="space-y-6">
+                      <LawyerPairingPanel
+                        onPairingCreated={() => {
+                          // Force LawyerClientsGrid to refetch by toggling its key
+                          setActiveTab("cases-hub-clients");
+                        }}
+                      />
+                      <LawyerClientsGrid
+                        lawyerId={lawyerData?.id}
+                        onSelectClient={(clientId) => setSelectedClientId(clientId)}
+                      />
+                    </div>
                   )}
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-files">

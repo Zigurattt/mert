@@ -1,92 +1,159 @@
-# Aksan-Stili Editöryel Tema Geçişi
 
-Sitenin mevcut **siyah arka plan + gri tonlar + Bodoni/DM Serif** teması, tamamen Aksan Hukuk Bürosu görseline benzer **beyaz arka plan + bordo vurgu + Garamond italik başlık + spaced serif logo + Inter nav/body** editöryel kimliğe dönüştürülecek.
+# Avukat ↔ Müvekkil Eşleşme Kodu Sistemi + Ana Sayfa SaaS Konumlandırması
 
-## Renk Paleti (HSL'e çevrilmiş)
+İki ana iş var: **(A)** Avukat ve müvekkilin benzersiz şifreli eşleşme kodlarıyla birbirine bağlanabilmesi, davet/referans akışı, otomatik müvekkil listesi entegrasyonu. **(B)** Bu özelliği ana sayfada öne çıkararak tüm hero metinlerini "SaaS dijital ofis" diline çevirmek (avukatlar için "mevcut müvekkillerinizi de sisteme ekleyin" mesajı).
 
-| İsim | HEX | HSL | Kullanım |
-|---|---|---|---|
-| Bordo (vurgu) | `#9B1B4B` | `336 70% 36%` | `--primary`, hero başlık, link, CTA |
-| Siyah | `#1A1A1A` | `0 0% 10%` | `--foreground`, logo, nav |
-| Gri (muted) | `#888888` | `0 0% 53%` | `--muted-foreground`, alt başlık |
-| Beyaz | `#FFFFFF` | `0 0% 100%` | `--background` |
-| Açık gri | `#F5F5F5` | `0 0% 96%` | `--muted`, kart yüzeyleri |
-| Border | `#E5E5E5` | `0 0% 90%` | `--border` |
+---
 
-`--accent` da bordo'nun hafif tonu olacak. `--hero-accent` doğrudan bordo'ya bağlanacak (mevcut `AnimatedHero` ve diğer bileşenler bunu kullanıyor).
+## A) Eşleşme Kodu Sistemi (Backend + Panel)
 
-## Font Sistemi
+### 1. Veritabanı (yeni tablolar)
 
-`index.html` içine üç Google Fonts ailesi yüklenecek:
-- **Cormorant Garamond** (300, 400) — Logo (geniş harf aralığı, uppercase)
-- **EB Garamond** (400 italic, 500 italic) — Hero / H1 başlıklar
-- **Inter** (300, 400, 500, 600, 700) — Nav, body, footer, butonlar
+**`pairing_codes`** — Her avukat ve müvekkil için benzersiz, rotatable kod.
+- `id`, `owner_user_id` (auth.users), `owner_role` ('lawyer'|'client')
+- `code_hash` (SHA-256 hash; düz kod asla DB'de saklanmaz)
+- `code_prefix` (ilk 4 karakter — UI'da "AVK-XXXX••••" gösterimi için)
+- `created_at`, `rotated_at`, `is_active`
+- Düz kod sadece **oluşturulurken** kullanıcıya bir kez gösterilir; sistem hash'i saklar.
+- Kod formatı: `AVK-XXXX-XXXX-XXXX` (avukat) / `MVK-XXXX-XXXX-XXXX` (müvekkil) — Crockford Base32, çakışmasız.
 
-`tailwind.config.ts` `fontFamily`:
-```ts
-sans: ['Inter', 'system-ui', 'sans-serif'],          // body / nav (default)
-serif: ['"EB Garamond"', 'Garamond', 'serif'],       // hero başlık
-display: ['"Cormorant Garamond"', 'serif'],          // logo / display
-```
-Eski `bodoni` ve `dm-serif` aile alias'ları, geriye dönük uyum için `serif`/`display`'e map edilerek korunacak (mevcut bileşenleri kırmamak için).
+**`lawyer_client_pairings`** — Onaylanmış eşleşmeler.
+- `id`, `lawyer_id`, `client_id`, `paired_at`, `paired_via` ('code'|'invite_referral'|'appointment')
+- `status` ('active'|'unpaired'), `unpaired_at`
+- Unique `(lawyer_id, client_id)`.
 
-## Dosya Değişiklikleri
+**`pairing_invitations`** — Avukatın müvekkile e-posta/SMS ile gönderdiği davet referansları.
+- `id`, `lawyer_id`, `referral_token` (rastgele 16 char), `invited_email` (opsiyonel), `expires_at`, `consumed_at`, `consumed_by_client_id`
+- Kayıt sırasında `?ref=TOKEN` URL parametresi ile yakalanır → otomatik eşleşme.
 
-### 1. `src/index.css`
-- `:root` ve `.dark` blokları yeniden yazılacak — hem light hem dark "açık beyaz" tema olacak (artık koyu mod yok, tek tema):
-  - `--background: 0 0% 100%`, `--foreground: 0 0% 10%`
-  - `--primary: 336 70% 36%` (bordo), `--primary-foreground: 0 0% 100%`
-  - `--muted-foreground: 0 0% 53%`
-  - `--border: 0 0% 90%`
-  - `--hero-accent: 336 70% 36%` (bordo — `AnimatedHero` ve `LawyerCardlistingHero`'da kullanılır)
-- `body { font-family: 'Inter', ...; color: hsl(var(--foreground)); background: white; }`
-- Mevcut blog/scrollbar/animasyon stilleri korunacak; sadece renk referansları tema değişkenleri üzerinden zaten uyumlu.
-- Üst satıra Inter yerine üç-fontlu Google Fonts importu eklenecek (veya `index.html`'e taşınacak — performans için tercih: `index.html`).
+**RPC fonksiyonları** (SECURITY DEFINER, search_path = public):
+- `generate_pairing_code(p_role)` → düz kodu döner, hash'i kaydeder, eskisini pasifleştirir.
+- `redeem_pairing_code(p_code)` → çağıran kullanıcının rolünü tespit eder, hash'i bulur, karşı tarafı doğrular, `lawyer_client_pairings` satırı yaratır, iki tarafa bildirim atar. Rate-limit: 5 deneme / 10 dk.
+- `create_pairing_invitation(p_email)` → avukat için davet token üretir.
+- `consume_invitation_on_signup(p_token, p_client_id)` → yeni müvekkil kaydı sırasında trigger'dan çağrılır.
 
-### 2. `index.html`
-- Mevcut Bodoni/DM Serif `<link>` satırı, EB Garamond + Cormorant Garamond + Inter ile değiştirilecek.
+**RLS:** Kodlar yalnız sahibine görünür. Pairings, sadece eşleşmenin iki tarafına. Davetler sadece davet eden avukata.
 
-### 3. `tailwind.config.ts`
-- `fontFamily` güncellemesi (yukarıda).
-- Yeni utility: `serif` ve `display` aile.
-- `keyframes`: hafif bir `editorial-fade` (opacity + 4px translateY) eklenecek; hero'nun kademeli görünmesi için.
+### 2. Mevcut akışlarla entegrasyon
 
-### 4. `src/components/ui/animated-hero.tsx`
-- Başlık `<h1>` `font-serif italic` sınıfı alacak; `text-hero-accent` zaten bordo olacak (CSS değişkenle).
-- Dönen kelime listesi italik bordo, sabit kısım siyah.
-- Açıklama `font-sans text-muted-foreground`.
+`LawyerClientsGrid` şu an müvekkil listesini **sadece appointments** üzerinden çekiyor. Yeni mantık:
+- Müvekkil listesi = `lawyer_client_pairings` (active) ∪ `appointments` üzerinden tespit edilenler — UNION + dedupe.
+- Eşleşmiş ama henüz randevusu olmayan müvekkiller için kart üzerinde "Randevu oluştur / Mesaj gönder / Dava aç" hızlı aksiyonları (mevcut `lawyer-clients/*` modallarını yeniden kullanır).
+- Mesajlaşma kilidi (`secure-messaging-locked-model`): bugün "appointment + ödeme" şartı var. Eşleşmiş müvekkillerle de **ücretsiz bilgilendirme/randevu daveti mesajları** açılır; ön görüşme/dava ile ilgili tüm dosya & ödeme akışları halen randevu+ödeme şartına bağlı kalır (TBB & escrow uyumu korunur).
 
-### 5. `src/components/Header.tsx` (logo + nav)
-- Logo metni: `font-display tracking-[0.25em] uppercase font-light text-foreground` — `A V U K A T I M D A N` veya mevcut marka adı, harfler arası boşlukla.
-- Nav linkleri: `font-sans text-[13px] text-foreground/80 hover:text-primary`, ince underline-on-hover (story-link benzeri).
+### 3. Yeni UI bileşenleri
 
-### 6. `src/components/Footer.tsx`
-- "42.yıl" benzeri kombinasyon: rakam `font-display font-bold text-2xl`, sonek `font-sans text-sm`. Bizim için ör. "2026 · avukatımdan.com".
-- Telif satırı `text-xs text-muted-foreground`.
+**Avukat paneli** (`LawyerDashboard` içinde yeni "Müvekkillerim" sekmesi başına eklenir):
+- `LawyerPairingPanel.tsx`: 
+  - "Eşleşme Kodum" kartı — kodu oluştur/yenile, kopyala, QR olarak göster, paylaş.
+  - "Müvekkil kodu ile ekle" girişi.
+  - "Davet bağlantısı oluştur" → `https://.../auth?ref=TOKEN` linkini panoya kopyalar.
 
-### 7. Genel etki
-- Mevcut tüm sayfalar (`Home`, `LawyerSearch`, `Blog`, paneller…) hsl token'ları üzerinden çalıştığı için otomatik olarak beyaz/bordo temaya geçer.
-- Manuel `bg-black`, `text-white`, `bg-zinc-900` gibi sert kodlanmış renkler için `rg "bg-black|text-white|bg-zinc-9|bg-gray-9"` taraması yapılıp gerekli yerlerde tema token'larıyla değiştirilecek (genellikle birkaç hero / footer bileşeni).
-- `SplineBackground` / `MeshGradientBackground` gibi koyu arka plan bileşenlerinin opaklığı düşürülecek veya açık varyanta geçirilecek.
+**Müvekkil paneli** (`ClientDashboard` "Avukatım" alanında):
+- `ClientPairingPanel.tsx`:
+  - "Eşleşme Kodum" kartı.
+  - "Avukat kodu ile bağlan" girişi.
+  - Mevcut eşleşmiş avukat(lar) listesi.
 
-## Yapı Önizlemesi
+**Auth ekranı** (`Auth.tsx`):
+- Sign-up formuna opsiyonel **"Avukat davet kodum (varsa)"** alanı + URL'den `?ref=` ön-doldurma.
+- Kayıt başarılı → `consume_invitation_on_signup` çağrısı + toast "Avukatınızla eşleştiniz".
+
+### 4. Güvenlik notları
+
+- Kod düz metin asla DB'ye yazılmaz; sadece `code_hash` (SHA-256 + server-side pepper, Edge Function `generate-pairing-code` içinde).
+- Kod görüntüleme her seferinde "Yeni kod oluştur" gerektirir (eski kod pasifleşir).
+- 5 yanlış denemede 10 dk rate-limit (`failed_login_attempts` deseninin aynısı).
+- `audit_logs`'a `pairing_code_redeemed` / `pairing_invitation_created` event'leri yazılır.
+- TBB Reklam Yasağı kalkanı: davet metinleri sabit şablon, avukat serbest metin yazamaz.
+
+---
+
+## B) Ana Sayfa SaaS Yeniden Konumlandırması
+
+Tek dosya değişikliği büyük çoğunluk metin (kopyalanabilir, güvenli). Görsel hiyerarşi korunur; sadece dil "müvekkil bulma pazarı" yerine **"avukat + mevcut müvekkillerini yöneten dijital ofis"**'e döner.
+
+### 1. `AnimatedHero` (en üst başlık alanı)
+Mevcut alt başlık: "Baro sicilli avukatlarla iletişim kurabileceğiniz tarafsız altyapı."  
+**Yeni:** İki satırlı, çift hedef kitleyi vurgulayan açıklama:
+> "Müvekkiller için baro sicilli avukatlarla güvenli iletişim. Avukatlar için mevcut ve yeni müvekkillerinizi tek panelden — randevu, dava, dosya, mesajlaşma ve ödeme — yönetin."
+
+### 2. `SearchForm` altındaki CTA (`Sorununuzu anlatın...`)
+Bu kalır, sadece **mobilde** çok büyük göründüğü için padding/typography küçültülür (`text-sm sm:text-base`, `py-3`, ikon boyutu `w-3.5`). İçerik aynı.
+
+### 3. `CinematicPlatformHero` ("Hukukun her şeyi tek bir yerde")
+
+**Alt metin güncellemesi** — şu anki "Avukat arama, dosya yönetimi..." cümlesi şöyle olur:
+> "Avukat arama, **mevcut müvekkillerinizi tek tıkla sisteme ekleme**, dosya yönetimi, güvenli mesajlaşma, randevu, ödeme planı, video görüşme ve UYAP belge takibi — hepsi avukatımdan'da."
+
+**Floating pill'lere yeni öğe** (desktop + mobile grid):
+- "Eşleşme kodu ile müvekkil ekle" pill'i eklenir (Sparkles ikon).
+
+**Mockup içine eşleşme kartı**:
+- *Desktop (`LaptopFrame`)*: Mevcut `desktopPreview` görseli kalır; üstüne hafif sağ-üst köşeye absolute "Müvekkil eşleşti — AVK-7K2Q-•••" mini toast kartı yerleştirilir (CSS, GSAP fade-in).
+- *Mobile (`PhoneFrame`)*: Mevcut "Lawyer + live status" kartının hemen altına yeni bir `cph-phone-panel` eklenir:
+  - Başlık: "Eşleşme Kodum"
+  - Mono font kod: `AVK-7K2Q-•••• ••••` (maskeli)
+  - "Kopyala" + "Yenile" minik ikon butonları (sadece dekoratif)
+  - Alt satırda küçük ipucu: "Müvekkilinize verin, anında bağlansın."
+
+### 4. Yeni "PlatformShowcase" üstü mini şerit (opsiyonel — kullanıcının istediği "en başta yerleştir" kısmı)
+
+`Home.tsx` içinde `CinematicPlatformHero` ile divider arasına küçük bir **pairing teaser bandı** koyulur (full width değil, max-w-4xl, tek satır iki kart):
+- Sol kart (avukat): "🔐 Eşleşme kodunuzla mevcut müvekkillerinizi 10 saniyede sisteme alın"
+- Sağ kart (müvekkil): "🤝 Avukatınızın kodu varsa girin — tüm dosyalarınız tek panelde"
+- Tıklanır → `/auth` (rol seçimine göre).
+
+### 5. `PlatformShowcase` içindeki avukat sekmesi
+Mevcut özellik listesine "Müvekkil Eşleşme Kodu (kendi panelinizde takip)" maddesi eklenir; demo görselde mockup kart aynı stille tekrar kullanılır.
+
+---
+
+## Teknik Detaylar (geliştiriciler için)
+
+**Yeni dosyalar:**
+- `supabase/migrations/<ts>_pairing_system.sql` — 3 tablo, 4 RPC, RLS, trigger.
+- `supabase/functions/generate-pairing-code/index.ts` — düz kodu üretir (Crockford Base32, 12 char), hash'ler, döner. Pepper `Deno.env.get('PAIRING_CODE_PEPPER')` (yeni secret).
+- `supabase/functions/redeem-pairing-code/index.ts` — rate-limit + RPC çağrısı.
+- `src/components/pairing/LawyerPairingPanel.tsx`
+- `src/components/pairing/ClientPairingPanel.tsx`
+- `src/components/pairing/PairingCodeCard.tsx` (ortak: gösterim + kopya + QR)
+- `src/lib/pairing/codeFormat.ts` — `formatCode`, `maskCode`, `validateCodeShape`.
+
+**Değişen dosyalar:**
+- `src/components/LawyerClientsGrid.tsx` — UNION mantığı.
+- `src/pages/LawyerDashboard.tsx` ve `src/pages/ClientDashboard.tsx` — yeni paneli sekme/ana ekrana yerleştir.
+- `src/pages/Auth.tsx` — opsiyonel `?ref=` alanı + tüketim çağrısı.
+- `src/components/ui/animated-hero.tsx` — alt başlık metni.
+- `src/components/ui/cinematic-platform-hero.tsx` — alt metin, yeni pill, mockup eşleşme kartı (desktop toast + mobile panel).
+- `src/pages/Home.tsx` — pairing teaser bandı.
+- `src/components/PlatformShowcase.tsx` — avukat sekmesine yeni özellik maddesi.
+
+**Mevcut sistemle çakışma riski yok**: appointments tabanlı müvekkil tespiti ek olarak kalır (geriye dönük uyum); pairings sadece **birleşim** olarak gelir.
+
+**Yeni secret istenir**: `PAIRING_CODE_PEPPER` (32 karakter rastgele).
+
+---
+
+## Kullanıcı Akışı (özet)
 
 ```text
-┌──────────────────────────────────────────────────────────┐
-│  A V U K A T I M D A N        Hakkımızda  Hizmet  ...   │  ← Cormorant uppercase + Inter nav
-├──────────────────────────────────────────────────────────┤
-│                                                          │
-│             Gelecek, bizimle.                            │  ← EB Garamond italic, bordo
-│                                                          │
-│      Baro sicilli avukatlar, tek bir dijital çatıda.    │  ← Inter, gri
-│                                                          │
-├──────────────────────────────────────────────────────────┤
-│  42.yıl              Tüm hakları saklıdır. 2026 ...      │  ← bold rakam + regular metin
-└──────────────────────────────────────────────────────────┘
+Avukat:  Panel → "Eşleşme Kodum" → Yeni Kod  →  AVK-7K2Q-XYZ4-MN8R (1 kez gösterilir)
+                                              ↓ paylaş
+Müvekkil: Panel → "Avukat Kodu Gir" → AVK-7K2Q-...  →  ✓ Eşleştiniz
+                                                       ↓
+                          Avukat panelinde müvekkil otomatik listede
+                          Müvekkil panelinde "Avukatım" kartı aktif
+                          Mesajlaşma + randevu + dava akışları açılır
 ```
 
-## Notlar
+Alternatif: Avukat → "Davet bağlantısı" → e-posta/WhatsApp → Müvekkil `/auth?ref=TOKEN` ile kaydolur → otomatik eşleşir.
 
-- Tema sadeleştiği için mevcut "dark mode" kavramı kaldırılır; `.dark` class'ı ile root aynı değerlere sahip olur (kırılma olmaz).
-- TBB Reklam Yasağı uyumlu metinler ve "expert/uzman" filtreleri olduğu gibi kalır — sadece görsel kimlik değişir.
-- Implementasyon sonrası TS build doğrulaması yapılacak.
+---
+
+## Kapsam dışı (bu plan için)
+- SMS gönderimi (Resend yalnız tek doğrulanmış adrese kilitli — şimdilik link kopyalama yeterli).
+- Çoklu avukat–müvekkil ilişkisi UI'sı (DB destekler ama UI v1'de tek aktif avukat varsayar).
+- QR kod tarama mobilde (sadece QR gösterimi var; tarama v2).
+
+Onaylarsanız **Default mode**'a geçip (1) migration + edge functions, (2) panel bileşenleri, (3) ana sayfa metin/mockup güncellemeleri sırasıyla uygulanacak.

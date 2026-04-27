@@ -246,9 +246,9 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           </h2>
 
           <p className="cph-sub mt-5 mx-auto max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Avukat arama, dosya yönetimi, güvenli mesajlaşma, randevu, ödeme planı,
-            video görüşme ve UYAP belge takibi — hepsi avukatımdan'da, telefonunuzdan
-            ya da masaüstünüzden, kesintisiz.
+            Avukat arama, <span className="text-foreground font-medium">mevcut müvekkillerinizi tek tıkla sisteme ekleme</span>,
+            dosya yönetimi, güvenli mesajlaşma, randevu, ödeme planı,
+            video görüşme ve UYAP belge takibi — hepsi avukatımdan'da.
           </p>
         </div>
 
@@ -259,16 +259,19 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           {/* Floating feature pills around device — positioned absolutely on desktop, stacked under on mobile */}
           {!isMobile && (
             <>
-              <FloatingPill className="cph-pill absolute -left-4 top-[18%] hidden md:flex">
+              <FloatingPill className="cph-pill absolute -left-4 top-[14%] hidden md:flex">
+                Eşleşme kodu ile müvekkil ekle
+              </FloatingPill>
+              <FloatingPill className="cph-pill absolute -right-4 top-[28%] hidden md:flex">
                 Baro sicilli avukatlar
               </FloatingPill>
-              <FloatingPill className="cph-pill absolute -right-4 top-[32%] hidden md:flex">
+              <FloatingPill className="cph-pill absolute -left-4 top-[48%] hidden md:flex">
                 Güvenli ödeme (Escrow)
               </FloatingPill>
-              <FloatingPill className="cph-pill absolute -left-4 top-[58%] hidden md:flex">
+              <FloatingPill className="cph-pill absolute -right-4 top-[62%] hidden md:flex">
                 Şifreli mesajlaşma
               </FloatingPill>
-              <FloatingPill className="cph-pill absolute -right-4 top-[72%] hidden md:flex">
+              <FloatingPill className="cph-pill absolute -left-4 top-[78%] hidden md:flex">
                 UYAP belge takibi
               </FloatingPill>
             </>
@@ -280,6 +283,7 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           <div className="relative mt-10">
             <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
               {[
+                "Eşleşme kodu ile müvekkil ekle",
                 "Baro sicilli avukatlar",
                 "Güvenli ödeme (Escrow)",
                 "Şifreli mesajlaşma",
@@ -403,6 +407,14 @@ function PhoneFrame({ src: _src }: { src: string }) {
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-bordo text-background">
                   <Video className="h-4 w-4" />
                 </div>
+              </div>
+              {/* Eşleşme kodu mini-rozet */}
+              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-bordo/20 bg-bordo/5 px-2.5 py-1.5">
+                <div className="flex items-center gap-1.5 text-[10px] text-bordo">
+                  <ShieldCheck className="h-3 w-3" />
+                  <span className="font-medium">Eşleşme kodu</span>
+                </div>
+                <code className="font-mono text-[10px] tracking-wider text-foreground/80">AVK-7K2Q-••••</code>
               </div>
             </div>
 

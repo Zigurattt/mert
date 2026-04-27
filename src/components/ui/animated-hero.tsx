@@ -55,9 +55,9 @@ function AnimatedHero() {
               className={`font-sans text-sm sm:text-base md:text-lg leading-relaxed tracking-normal text-muted-foreground max-w-2xl text-center transition-all duration-700 mx-auto px-2 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
               style={{ transitionDelay: '400ms' }}
             >
-              {/* TBB Reklam Yasağı uyumu — "en uygun / deneyimli / en yakın" karşılaştırmalı pazarlama dili kaldırıldı. */}
-              Baro sicilli avukatlarla iletişim kurabileceğiniz tarafsız bir dijital altyapı.
-              Uzmanlık alanına ve şehre göre filtreleyin, tercihinizi kendiniz yapın.
+              {/* TBB uyumlu, çift hedef kitle (avukat + müvekkil) konumlama */}
+              <span className="block">Müvekkiller için baro sicilli avukatlarla güvenli iletişim — uzmanlık ve şehre göre filtreleyin.</span>
+              <span className="mt-1 block text-foreground/80">Avukatlar için mevcut ve yeni müvekkillerinizi sisteme ekleyin; randevu, dava, dosya, mesajlaşma ve ödemeyi tek panelden yönetin.</span>
             </p>
           </div>
         </div>

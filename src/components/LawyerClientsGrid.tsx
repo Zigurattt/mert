@@ -119,6 +119,7 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
     if (!lawyerId) return;
 
     try {
+      // 1) Müvekkilleri appointments üzerinden topla
       const { data: appointments, error } = await supabase
         .from("appointments")
         .select(`
@@ -144,10 +145,10 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
 
       appointments?.forEach((apt: any) => {
         if (!apt.clients) return;
-        
+
         const clientId = apt.clients.id;
         const existing = clientMap.get(clientId);
-        
+
         if (existing) {
           existing.appointmentCount++;
           if (apt.payment_status === "paid") {
@@ -165,6 +166,29 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
             unreadMessageCount: 0,
           });
         }
+      });
+
+      // 2) Eşleşme kodu/davet üzerinden bağlanmış ama henüz randevusu olmayan müvekkilleri ekle
+      const { data: pairings } = await supabase
+        .from("lawyer_client_pairings")
+        .select("client_id, clients ( id, name, email, phone )")
+        .eq("lawyer_id", lawyerId)
+        .eq("status", "active");
+
+      pairings?.forEach((p: any) => {
+        if (!p.clients) return;
+        const cid = p.clients.id;
+        if (clientMap.has(cid)) return; // appointments üzerinden zaten geldi
+        clientMap.set(cid, {
+          id: cid,
+          name: p.clients.name || "İsimsiz",
+          email: p.clients.email || "",
+          phone: p.clients.phone,
+          appointmentCount: 0,
+          lastAppointment: null,
+          totalPaid: 0,
+          unreadMessageCount: 0,
+        });
       });
 
       setClients(Array.from(clientMap.values()));
