@@ -41,6 +41,16 @@ const Home = () => {
           <CinematicPlatformHero />
         </section>
 
+        {/* Elegant divider between Cinematic hero and Platform Showcase */}
+        <div className="relative mx-auto max-w-5xl px-6 py-8 sm:py-12">
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-bordo/30 to-transparent" />
+        </div>
+
+        {/* Platform Showcase — interactive role-based deep dive */}
+        <section className="relative">
+          <PlatformShowcase />
+        </section>
+
         {/* How It Works Section */}
         <section className="relative">
           <HowItWorks />
