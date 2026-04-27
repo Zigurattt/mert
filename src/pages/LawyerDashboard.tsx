@@ -586,10 +586,18 @@ const LawyerDashboardInner = () => {
                       onBack={() => setSelectedClientId(null)}
                     />
                   ) : (
-                    <LawyerClientsGrid
-                      lawyerId={lawyerData?.id}
-                      onSelectClient={(clientId) => setSelectedClientId(clientId)}
-                    />
+                    <div className="space-y-6">
+                      <LawyerPairingPanel
+                        onPairingCreated={() => {
+                          // Force LawyerClientsGrid to refetch by toggling its key
+                          setActiveTab("cases-hub-clients");
+                        }}
+                      />
+                      <LawyerClientsGrid
+                        lawyerId={lawyerData?.id}
+                        onSelectClient={(clientId) => setSelectedClientId(clientId)}
+                      />
+                    </div>
                   )}
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-files">
