@@ -16,7 +16,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Scale, Gavel, Info, FileCheck2, Landmark } from "lucide-react";
 import { LEGAL_SERVICES } from "@/constants/legalServices";
-import { AAUT_LOOKUP } from "@/lib/marketplace/aautLookup";
+
 import { getSpecializationLiteracy } from "@/lib/lawyer/specializationInfo";
 
 interface Props {
