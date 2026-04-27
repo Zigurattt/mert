@@ -169,10 +169,20 @@ const LawyerGuideProfile = () => {
         name: lawyer.name,
         title: "Avukat",
         organization: lawyer.bar_association ?? "",
+        barRegistryNumber: lawyer.bar_registry_number,
         addressFull:
           lawyer.address_full ??
           [lawyer.address_city, lawyer.address_district].filter(Boolean).join(" / "),
+        city: lawyer.address_city,
+        district: lawyer.address_district,
+        phone: lawyer.phone,
         photoUrl: lawyer.profile_image ?? "",
+        // Nötr "İletişim/Rehber URL" — ticari çağrışım yok
+        url:
+          typeof window !== "undefined" && lawyer.slug
+            ? `${window.location.origin}/rehber/${lawyer.slug}`
+            : undefined,
+        urlLabel: "İletişim / Rehber URL",
         note: specializations.join(", "),
       });
       const hint = getRehberHint(detectMobilePlatform());
