@@ -360,9 +360,9 @@ function LaptopFrame({ src }: { src: string }) {
 function PhoneFrame({ src: _src }: { src: string }) {
   const phoneFeatures = [
     { icon: Scale, label: "Uzmanlık eşleşmesi", value: "Aile hukuku" },
-    { icon: MessageSquare, label: "Güvenli mesaj", value: "Şifreli kanal" },
+    { icon: MessageSquare, label: "Şifreli mesaj", value: "12 yeni" },
     { icon: CalendarCheck, label: "Randevu", value: "Bugün 16:30" },
-    { icon: CreditCard, label: "Ödeme planı", value: "Escrow koruması" },
+    { icon: CreditCard, label: "Escrow ödeme", value: "Koruma aktif" },
   ];
 
   return (
@@ -372,10 +372,11 @@ function PhoneFrame({ src: _src }: { src: string }) {
 
       <div className="relative rounded-[3rem] border border-foreground/15 bg-card p-2 shadow-[0_42px_90px_-28px_hsl(var(--background)),0_18px_42px_-24px_hsl(var(--bordo))]">
         <div className="absolute left-1/2 top-3 z-20 h-6 w-24 -translate-x-1/2 rounded-full border border-foreground/10 bg-background/90 shadow-inner" />
-        <div className="relative overflow-hidden rounded-[2.45rem] border border-foreground/10 bg-background min-h-[600px]">
+        <div className="relative overflow-hidden rounded-[2.45rem] border border-foreground/10 bg-background min-h-[640px]">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,hsl(var(--bordo)/0.28),transparent_34%),linear-gradient(180deg,hsl(var(--card)),hsl(var(--background))_42%,hsl(var(--card)))]" />
 
-          <div className="relative z-10 flex min-h-[600px] flex-col px-4 pb-4 pt-12">
+          <div className="relative z-10 flex min-h-[640px] flex-col gap-3 px-4 pb-4 pt-12">
+            {/* Header */}
             <div className="cph-phone-top flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-bordo">Dijital Ofis</p>
@@ -386,59 +387,90 @@ function PhoneFrame({ src: _src }: { src: string }) {
               </div>
             </div>
 
-            <div className="cph-phone-stack relative mt-6 h-[230px]">
-              <div className="cph-phone-panel absolute inset-x-0 top-0 rounded-[1.7rem] border border-bordo/20 bg-card/95 p-4 shadow-[0_18px_45px_-30px_hsl(var(--bordo))] backdrop-blur">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-bordo/10 px-3 py-1 text-[10px] font-medium text-bordo">Canlı dosya</span>
-                  <span className="text-[10px] text-muted-foreground">%86 hazır</span>
+            {/* Lawyer + live status card */}
+            <div className="cph-phone-panel rounded-[1.55rem] border border-foreground/10 bg-background/90 p-3 shadow-[0_20px_45px_-32px_hsl(var(--foreground))] backdrop-blur">
+              <div className="flex items-center gap-3">
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-bordo/30 to-bordo/10 font-serif text-base text-bordo">
+                  AY
+                  <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-background bg-bordo">
+                    <span className="absolute inset-0 animate-ping rounded-full bg-bordo/60" />
+                  </span>
                 </div>
-                <div className="mt-4 space-y-3">
-                  <div className="h-2 rounded-full bg-muted">
-                    <div className="cph-phone-progress h-full rounded-full bg-bordo" />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {['Ön görüşme', 'Sözleşme', 'UYAP'].map((item) => (
-                      <div key={item} className="rounded-xl border border-foreground/10 bg-background/65 px-2 py-2 text-center text-[10px] text-foreground">
-                        {item}
-                      </div>
-                    ))}
-                  </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-foreground">Av. Ayşe Yılmaz</p>
+                  <p className="text-[10px] text-muted-foreground">Aile Hukuku · İstanbul Barosu</p>
                 </div>
-              </div>
-
-              <div className="cph-phone-panel absolute inset-x-4 top-[120px] rounded-[1.55rem] border border-foreground/10 bg-background/90 p-3 shadow-[0_20px_45px_-32px_hsl(var(--foreground))] backdrop-blur">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-bordo/10 text-bordo">
-                    <Video className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">Görüntülü görüşme</p>
-                    <p className="text-xs text-muted-foreground">Avukatınız bekliyor</p>
-                  </div>
-                  <span className="h-2.5 w-2.5 rounded-full bg-bordo" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-bordo text-background">
+                  <Video className="h-4 w-4" />
                 </div>
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            {/* Canlı dosya progress */}
+            <div className="cph-phone-panel rounded-[1.7rem] border border-bordo/20 bg-card/95 p-4 shadow-[0_18px_45px_-30px_hsl(var(--bordo))] backdrop-blur">
+              <div className="flex items-center justify-between">
+                <span className="rounded-full bg-bordo/10 px-3 py-1 text-[10px] font-medium text-bordo">Canlı dosya</span>
+                <span className="text-[10px] font-medium text-muted-foreground">3/4 tamamlandı</span>
+              </div>
+              <div className="mt-3 space-y-2.5">
+                <div className="h-1.5 rounded-full bg-muted">
+                  <div className="cph-phone-progress h-full rounded-full bg-gradient-to-r from-bordo to-bordo/70" />
+                </div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {[
+                    { label: 'Ön gör.', done: true },
+                    { label: 'Sözleşme', done: true },
+                    { label: 'UYAP', done: true },
+                    { label: 'Karar', done: false },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className={cn(
+                        "rounded-lg px-1.5 py-1.5 text-center text-[9px] font-medium",
+                        item.done
+                          ? "border border-bordo/30 bg-bordo/15 text-bordo"
+                          : "border border-foreground/10 bg-background/60 text-muted-foreground"
+                      )}
+                    >
+                      {item.label}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Feature grid */}
+            <div className="grid grid-cols-2 gap-2">
               {phoneFeatures.map((feature) => {
                 const Icon = feature.icon;
                 return (
-                  <div key={feature.label} className="cph-phone-feature rounded-2xl border border-foreground/10 bg-card/85 p-3 backdrop-blur">
-                    <Icon className="h-4 w-4 text-bordo" />
-                    <p className="mt-2 text-[11px] font-medium leading-tight text-foreground">{feature.label}</p>
-                    <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{feature.value}</p>
+                  <div key={feature.label} className="cph-phone-feature rounded-2xl border border-foreground/10 bg-card/85 p-2.5 backdrop-blur">
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-bordo/10">
+                        <Icon className="h-3.5 w-3.5 text-bordo" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-[10px] font-medium leading-tight text-foreground">{feature.label}</p>
+                        <p className="truncate text-[9px] leading-tight text-muted-foreground">{feature.value}</p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}
             </div>
 
-            <div className="cph-phone-message mt-auto rounded-[1.35rem] border border-bordo/20 bg-bordo/10 p-3">
-              <div className="flex items-start gap-3">
-                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-bordo" />
-                <div>
-                  <p className="text-xs font-medium text-foreground">Belge takibi güncellendi</p>
-                  <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">Yeni evrak güvenli kasaya eklendi.</p>
+            {/* Belge takibi notification */}
+            <div className="cph-phone-message mt-auto rounded-[1.35rem] border border-bordo/20 bg-gradient-to-br from-bordo/15 to-bordo/5 p-3 backdrop-blur">
+              <div className="flex items-start gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-bordo/20">
+                  <FileText className="h-4 w-4 text-bordo" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-xs font-medium text-foreground">Vekâletname imzalandı</p>
+                    <span className="shrink-0 text-[9px] text-muted-foreground">şimdi</span>
+                  </div>
+                  <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">Güvenli kasaya eklendi · KVKK şifreli</p>
                 </div>
               </div>
             </div>
