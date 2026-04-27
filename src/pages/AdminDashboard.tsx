@@ -725,7 +725,7 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-background">
       <Header />
       {/* Admin header bar */}
-      <div className="fixed top-0 left-0 right-0 z-40 h-1 bg-gradient-to-r from-primary via-primary/70 to-primary/30" />
+      <div className="fixed top-0 left-0 right-0 z-40 h-1 bg-foreground/80" />
 
       <div className="container mx-auto px-4 pt-24 pb-8">
         {/* Page Header */}
