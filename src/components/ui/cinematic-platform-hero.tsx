@@ -246,9 +246,9 @@ export function CinematicPlatformHero({ className }: CinematicPlatformHeroProps)
           </h2>
 
           <p className="cph-sub mt-5 mx-auto max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Avukat arama, dosya yönetimi, güvenli mesajlaşma, randevu, ödeme planı,
-            video görüşme ve UYAP belge takibi — hepsi avukatımdan'da, telefonunuzdan
-            ya da masaüstünüzden, kesintisiz.
+            Avukat arama, <span className="text-foreground font-medium">mevcut müvekkillerinizi tek tıkla sisteme ekleme</span>,
+            dosya yönetimi, güvenli mesajlaşma, randevu, ödeme planı,
+            video görüşme ve UYAP belge takibi — hepsi avukatımdan'da.
           </p>
         </div>
 
