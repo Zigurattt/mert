@@ -1649,15 +1649,15 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ className, ...props }) =
           >
             Sistem nasıl{" "}
             <motion.span
-              className="text-primary relative inline-block"
+              className="italic text-bordo relative inline-block"
               initial={{ opacity: 0, scale: 0.8 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
             >
-              Çalışır?
+              çalışır?
               <motion.div
-                className="absolute -bottom-1 left-0 h-0.5 bg-primary/60 rounded-full"
+                className="absolute -bottom-1 left-0 h-0.5 bg-bordo/60 rounded-full"
                 initial={{ width: 0 }}
                 whileInView={{ width: "100%" }}
                 viewport={{ once: true }}
