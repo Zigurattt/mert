@@ -56,8 +56,12 @@ function AnimatedHero() {
               style={{ transitionDelay: '400ms' }}
             >
               {/* TBB uyumlu, çift hedef kitle (avukat + müvekkil) konumlama */}
-              <span className="block">Müvekkiller için baro sicilli avukatlarla güvenli iletişim — uzmanlık ve şehre göre filtreleyin.</span>
-              <span className="mt-1 block text-foreground/80">Avukatlar için mevcut ve yeni müvekkillerinizi sisteme ekleyin; randevu, dava, dosya, mesajlaşma ve ödemeyi tek panelden yönetin.</span>
+              <span className="block">
+                Müvekkiller için <strong className="font-bold text-bordo">danışmanlık taleplerine başvurun</strong>; <strong className="font-bold text-bordo">her dava çeşidine özel iş akışı</strong> ile <strong className="font-bold text-bordo">ihtiyacı olan müvekkiller</strong> sizlere ulaşsınlar.
+              </span>
+              <span className="mt-1 block text-foreground/80">
+                Avukatlar için mevcut ve yeni müvekkillerinizi sisteme ekleyin; <strong className="font-bold text-bordo">randevular</strong>, <strong className="font-bold text-bordo">dava</strong>, <strong className="font-bold text-bordo">dosya</strong>, <strong className="font-bold text-bordo">mesajlaşma</strong> ve <strong className="font-bold text-bordo">ödemeyi tek panelden</strong> yönetin.
+              </span>
             </p>
           </div>
         </div>
