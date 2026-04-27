@@ -82,7 +82,7 @@ export function Pricing({
           <Sparkles className="h-3.5 w-3.5" />
           Freemium Model
         </motion.div>
-        <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
+        <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-[1.05] tracking-tight text-foreground">
           {title}
         </h2>
         <p className="text-sm sm:text-base md:text-lg text-muted-foreground whitespace-pre-line px-2 max-w-2xl mx-auto">
