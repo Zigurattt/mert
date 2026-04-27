@@ -26,7 +26,7 @@ const Home = () => {
             {/* Ücretsiz Hukuki Yol Haritası CTA */}
             <div className="flex justify-center">
               <Link to="/hukuki-yol-haritasi">
-                <Button size="lg" variant="outline" className="gap-2 border-foreground/30 hover:border-foreground hover:bg-foreground/5 shadow-md">
+                <Button size="lg" variant="outline" className="sm:px-8 px-[3px] gap-2 border-foreground/30 hover:border-foreground hover:bg-foreground/5 shadow-md">
                   <Sparkles className="w-4 h-4 text-foreground" />
                   <span>Sorununuzu anlatın, ücretsiz yol haritası alın</span>
                   <ArrowRight className="w-4 h-4" />
