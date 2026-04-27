@@ -145,23 +145,38 @@ export async function downloadLawyerVCard(data: LawyerVCardData): Promise<VCardD
   // Eksik alanları temizle — "—" yerine boş bırak
   const cleaned: LawyerVCardData = {
     ...data,
+    academicTitle: isFilled(data.academicTitle) ? data.academicTitle : null,
     phone: isFilled(data.phone) ? data.phone : null,
+    fax: isFilled(data.fax) ? data.fax : null,
     email: isFilled(data.email) ? data.email : null,
     addressFull: isFilled(data.addressFull) ? data.addressFull : null,
     city: isFilled(data.city) ? data.city : null,
     district: isFilled(data.district) ? data.district : null,
     organization: isFilled(data.organization) ? data.organization : undefined,
+    barRegistryNumber: isFilled(data.barRegistryNumber) ? data.barRegistryNumber : null,
+    tbbRegistryNumber: isFilled(data.tbbRegistryNumber) ? data.tbbRegistryNumber : null,
+    taxOffice: isFilled(data.taxOffice) ? data.taxOffice : null,
+    taxNumber: isFilled(data.taxNumber) ? data.taxNumber : null,
+    url: isFilled(data.url) ? data.url : null,
+    urlLabel: isFilled(data.urlLabel) ? data.urlLabel : null,
     note: isFilled(data.note) ? data.note : null,
     photoUrl: isFilled(data.photoUrl) ? data.photoUrl : null,
   };
 
   const fieldChecks: Array<[string, boolean]> = [
     ["İsim", isFilled(cleaned.name)],
+    ["Akademik Unvan", isFilled(cleaned.academicTitle)],
     ["Telefon", isFilled(cleaned.phone)],
+    ["Faks", isFilled(cleaned.fax)],
     ["E-posta", isFilled(cleaned.email)],
     ["Adres", isFilled(cleaned.addressFull) || isFilled(cleaned.city) || isFilled(cleaned.district)],
     ["Baro / Kurum", isFilled(cleaned.organization)],
-    ["Uzmanlık", isFilled(cleaned.note)],
+    ["Baro Sicil No", isFilled(cleaned.barRegistryNumber)],
+    ["TBB Sicil No", isFilled(cleaned.tbbRegistryNumber)],
+    ["Vergi Dairesi", isFilled(cleaned.taxOffice)],
+    ["Vergi/TCKN", isFilled(cleaned.taxNumber)],
+    ["İletişim/Rehber URL", isFilled(cleaned.url)],
+    ["Çalışma Alanları", isFilled(cleaned.note)],
     ["Fotoğraf", isFilled(cleaned.photoUrl)],
   ];
   const includedFields = fieldChecks.filter(([, ok]) => ok).map(([k]) => k);
