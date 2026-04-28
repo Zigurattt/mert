@@ -289,7 +289,7 @@ export function useClientFullDetails(
           ? supabase
               .from("shared_documents")
               .select(
-                "id,appointment_id,file_name,file_path,file_size,mime_type,created_at,folder",
+                "id,appointment_id,sender_id,file_name,file_path,file_size,mime_type,created_at,folder",
               )
               .in("appointment_id", aptIds)
               .order("created_at", { ascending: false })
