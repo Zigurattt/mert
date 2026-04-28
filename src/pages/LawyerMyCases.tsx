@@ -16,7 +16,7 @@ import {
   Calendar, Clock, Video, MapPin, User, FileText, 
   CheckCircle, AlertTriangle, XCircle, Briefcase, 
   ExternalLink, CreditCard, Banknote, Link2, Copy, Eye,
-  MessageCircle
+  MessageCircle, ChevronRight
 } from "lucide-react";
 import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -1051,13 +1051,20 @@ const AppointmentsList = ({
                     <button
                       type="button"
                       onClick={() => apt.client?.id && onOpenClient?.(apt.client.id)}
-                      className="font-semibold text-foreground hover:text-primary transition-colors text-left"
+                      className="group inline-flex items-center gap-1 font-semibold text-foreground hover:text-primary transition-colors text-left"
                       title="Müvekkil 360° panelini aç"
+                      aria-label={`${apt.client?.name ?? "Müvekkil"} — detayları aç`}
                     >
-                      {apt.client?.name}
+                      <span className="underline decoration-dotted decoration-primary/40 underline-offset-4">
+                        {apt.client?.name}
+                      </span>
                       {apt.client?.name && (apt as any).__isDemo && (
-                        <span className="ml-1.5 text-[10px] font-medium text-amber-500">(Demo)</span>
+                        <span className="ml-1 text-[10px] font-medium text-amber-500">(Demo)</span>
                       )}
+                      <ChevronRight className="w-4 h-4 text-primary/70 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                      <span className="ml-1 hidden sm:inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                        Detayları aç
+                      </span>
                     </button>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
                       <span className="flex items-center gap-1">
