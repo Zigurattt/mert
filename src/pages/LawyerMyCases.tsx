@@ -16,7 +16,7 @@ import {
   Calendar, Clock, Video, MapPin, User, FileText, 
   CheckCircle, AlertTriangle, XCircle, Briefcase, 
   ExternalLink, CreditCard, Banknote, Link2, Copy, Eye,
-  MessageCircle
+  MessageCircle, ChevronRight
 } from "lucide-react";
 import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from "date-fns";
 import { tr } from "date-fns/locale";
