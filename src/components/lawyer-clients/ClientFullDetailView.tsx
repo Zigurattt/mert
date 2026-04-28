@@ -60,6 +60,7 @@ import { FinancialTransparencyCard } from "./FinancialTransparencyCard";
 import { CaseDurationBadge } from "./CaseDurationBadge";
 import { AISummaryButton } from "./AISummaryButton";
 import { SecureMessaging } from "@/components/SecureMessaging";
+import { ClientDocumentsTab } from "./ClientDocumentsTab";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
 import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight, Scale, ChevronDown } from "lucide-react";
