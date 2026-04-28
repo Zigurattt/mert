@@ -33,6 +33,7 @@ import { ClientFullDetailView } from "@/components/lawyer-clients/ClientFullDeta
 import { ClientGroupsGrid } from "@/components/lawyer-clients/ClientGroupsGrid";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Users } from "lucide-react";
+import { SmartAppointmentCard } from "@/components/lawyer/SmartAppointmentCard";
 
 interface Appointment {
   id: string;
@@ -1018,176 +1019,26 @@ const AppointmentsList = ({
   }
 
   return (
-    <>
+    <div className="space-y-3">
       {appointments.map((apt) => {
         const statusInfo = WORKFLOW_STATUS_MAP[apt.workflow_status || ""] || {
           label: apt.workflow_status || "Bilinmiyor",
-          color: "bg-gray-500/20 text-muted-foreground border-gray-500/30",
-          icon: Clock
+          color: "",
+          icon: Clock,
         };
-        const StatusIcon = statusInfo.icon;
         const stageInfo = WORKFLOW_STAGES[apt.workflow_status || ""];
-
         return (
-          <Card
+          <SmartAppointmentCard
             key={apt.id}
-            className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer"
-            onClick={() => apt.client?.id && onOpenClient?.(apt.client.id)}
-            title="Müvekkil 360° → Genel Bakış'ı aç"
-          >
-            <CardContent className="p-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                {/* Left: Client & Date Info */}
-                <div className="flex items-start gap-4">
-                  <button
-                    type="button"
-                    onClick={() => apt.client?.id && onOpenClient?.(apt.client.id)}
-                    className="p-3 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors cursor-pointer"
-                    title="Müvekkil 360° panelini aç"
-                  >
-                    <User className="w-6 h-6 text-primary" />
-                  </button>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => apt.client?.id && onOpenClient?.(apt.client.id)}
-                      className="group inline-flex items-center gap-1 font-semibold text-foreground hover:text-primary transition-colors text-left"
-                      title="Müvekkil 360° panelini aç"
-                      aria-label={`${apt.client?.name ?? "Müvekkil"} — detayları aç`}
-                    >
-                      <span className="underline decoration-dotted decoration-primary/40 underline-offset-4">
-                        {apt.client?.name}
-                      </span>
-                      {apt.client?.name && (apt as any).__isDemo && (
-                        <span className="ml-1 text-[10px] font-medium text-amber-500">(Demo)</span>
-                      )}
-                      <ChevronRight className="w-4 h-4 text-primary/70 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-                      <span className="ml-1 hidden sm:inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                        Detayları aç
-                      </span>
-                    </button>
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4" />
-                        {getDateLabel(apt.appointment_date)}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
-                        {apt.start_time?.slice(0, 5)} - {apt.end_time?.slice(0, 5)}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        {apt.consultation_type === "video" ? (
-                          <Video className="w-4 h-4" />
-                        ) : (
-                          <MapPin className="w-4 h-4" />
-                        )}
-                        {apt.consultation_type === "video" ? "Online" : "Yüz yüze"}
-                      </span>
-                    </div>
-                    {apt.notes && (
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{apt.notes}</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right: Status & Actions */}
-                <div className="flex flex-col md:items-end gap-2" onClick={(e) => e.stopPropagation()}>
-                  {/* Status badge with stage label */}
-                  <div className="flex flex-col items-end gap-1">
-                    <Badge className={`${statusInfo.color} border`}>
-                      <StatusIcon className="w-3 h-3 mr-1" />
-                      {statusInfo.label}
-                    </Badge>
-                    {stageInfo && (
-                      <span className="text-xs text-muted-foreground font-medium">
-                        {stageInfo.stageLabel}
-                      </span>
-                    )}
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold text-primary">
-                      {(apt.grand_total ?? apt.lawyer_net_amount)?.toLocaleString("tr-TR")} TL
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    {apt.workflow_status === "awaiting_lawyer_response" && (
-                      <>
-                        <Button size="sm" onClick={() => onAction(apt.id, "accept")}>
-                          <CheckCircle className="w-4 h-4 mr-1" />
-                          Kabul Et
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => onAction(apt.id, "reject")}>
-                          <XCircle className="w-4 h-4 mr-1" />
-                          Reddet
-                        </Button>
-                      </>
-                    )}
-                    
-                    {apt.workflow_status === "awaiting_payment_plan" && (
-                      <Button size="sm" onClick={() => onAction(apt.id, "payment_plan")}>
-                        <CreditCard className="w-4 h-4 mr-1" />
-                        Ödeme Planı Oluştur
-                      </Button>
-                    )}
-                    
-                    {apt.workflow_status === "awaiting_payment_plan_revision" && (
-                      <Button size="sm" variant="outline" onClick={() => onAction(apt.id, "view_negotiation")}>
-                        <MessageCircle className="w-4 h-4 mr-1" />
-                        Notları Gör & Düzenle
-                      </Button>
-                    )}
-                    
-                    {apt.workflow_status === "awaiting_payment_plan_acceptance" && (
-                      <Button size="sm" variant="outline" onClick={() => onAction(apt.id, "view_negotiation")}>
-                        <Clock className="w-4 h-4 mr-1" />
-                        Müvekkil Onayı Bekleniyor
-                      </Button>
-                    )}
-                    
-                    {apt.workflow_status === "awaiting_documents" && (
-                      <Button size="sm" onClick={() => onAction(apt.id, "upload_documents")}>
-                        <FileText className="w-4 h-4 mr-1" />
-                        Belge Yükle
-                      </Button>
-                    )}
-                    
-                    {apt.workflow_status === "awaiting_document_correction" && (
-                      <Button size="sm" variant="destructive" onClick={() => onAction(apt.id, "fix_documents")}>
-                        <FileText className="w-4 h-4 mr-1" />
-                        Belge Düzelt
-                      </Button>
-                    )}
-                    
-                    {/* Video meeting link */}
-                    {apt.consultation_type === "video" && apt.status === "confirmed" && !apt.meet_link && (
-                      <Button size="sm" variant="outline" onClick={() => onAction(apt.id, "generate_meeting_link")}>
-                        <Link2 className="w-4 h-4 mr-1" />
-                        Link Oluştur
-                      </Button>
-                    )}
-                    
-                    {apt.meet_link && apt.workflow_status !== "cancelled" && (
-                      <Button size="sm" variant="outline" asChild>
-                        <a href={apt.meet_link} target="_blank" rel="noopener noreferrer">
-                          <Video className="w-4 h-4 mr-1" />
-                          Görüşme
-                        </a>
-                      </Button>
-                    )}
-                    
-                    <Button size="sm" variant="ghost" onClick={() => onAction(apt.id, "details")}>
-                      <ExternalLink className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+            apt={apt as any}
+            stageInfo={stageInfo}
+            statusLabel={statusInfo.label}
+            onAction={onAction}
+            onOpenClient={onOpenClient}
+          />
         );
       })}
-    </>
+    </div>
   );
 };
 

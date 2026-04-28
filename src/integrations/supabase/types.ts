@@ -134,6 +134,107 @@ export type Database = {
         }
         Relationships: []
       }
+      appointment_action_log: {
+        Row: {
+          action_type: string
+          actor_user_id: string | null
+          appointment_id: string
+          created_at: string
+          id: string
+          payload: Json | null
+        }
+        Insert: {
+          action_type: string
+          actor_user_id?: string | null
+          appointment_id: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+        }
+        Update: {
+          action_type?: string
+          actor_user_id?: string | null
+          appointment_id?: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_action_log_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_action_log_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+        ]
+      }
+      appointment_internal_notes: {
+        Row: {
+          appointment_id: string
+          created_at: string
+          id: string
+          lawyer_id: string
+          note: string
+          pinned: boolean
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          created_at?: string
+          id?: string
+          lawyer_id: string
+          note: string
+          pinned?: boolean
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          created_at?: string
+          id?: string
+          lawyer_id?: string
+          note?: string
+          pinned?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_internal_notes_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_internal_notes_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "appointment_internal_notes_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_internal_notes_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointment_reminders: {
         Row: {
           appointment_id: string
@@ -157,6 +258,139 @@ export type Database = {
           sent_at?: string | null
         }
         Relationships: []
+      }
+      appointment_reschedule_requests: {
+        Row: {
+          appointment_id: string
+          client_response_note: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          proposed_date: string
+          proposed_end_time: string
+          proposed_start_time: string
+          reason: string | null
+          requested_by_lawyer_id: string
+          responded_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          client_response_note?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          proposed_date: string
+          proposed_end_time: string
+          proposed_start_time: string
+          reason?: string | null
+          requested_by_lawyer_id: string
+          responded_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          client_response_note?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          proposed_date?: string
+          proposed_end_time?: string
+          proposed_start_time?: string
+          reason?: string | null
+          requested_by_lawyer_id?: string
+          responded_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_reschedule_requests_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_reschedule_requests_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "appointment_reschedule_requests_requested_by_lawyer_id_fkey"
+            columns: ["requested_by_lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_reschedule_requests_requested_by_lawyer_id_fkey"
+            columns: ["requested_by_lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appointment_tags: {
+        Row: {
+          appointment_id: string
+          color: string
+          created_at: string
+          id: string
+          label: string
+          lawyer_id: string
+        }
+        Insert: {
+          appointment_id: string
+          color?: string
+          created_at?: string
+          id?: string
+          label: string
+          lawyer_id: string
+        }
+        Update: {
+          appointment_id?: string
+          color?: string
+          created_at?: string
+          id?: string
+          label?: string
+          lawyer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_tags_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_tags_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "appointment_tags_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_tags_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       appointment_workflow_history: {
         Row: {
@@ -5432,6 +5666,34 @@ export type Database = {
         Returns: {
           message: string
           pairing_id: string
+          success: boolean
+        }[]
+      }
+      request_appointment_reschedule: {
+        Args: {
+          p_appointment_id: string
+          p_proposed_date: string
+          p_proposed_end: string
+          p_proposed_start: string
+          p_reason?: string
+        }
+        Returns: {
+          message: string
+          request_id: string
+          success: boolean
+        }[]
+      }
+      request_documents_from_client: {
+        Args: { p_appointment_id: string; p_message: string }
+        Returns: {
+          message: string
+          success: boolean
+        }[]
+      }
+      respond_to_reschedule: {
+        Args: { p_accept: boolean; p_note?: string; p_request_id: string }
+        Returns: {
+          message: string
           success: boolean
         }[]
       }
