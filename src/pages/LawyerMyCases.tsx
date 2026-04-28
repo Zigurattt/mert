@@ -33,6 +33,7 @@ import { ClientFullDetailView } from "@/components/lawyer-clients/ClientFullDeta
 import { ClientGroupsGrid } from "@/components/lawyer-clients/ClientGroupsGrid";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Users } from "lucide-react";
+import { SmartAppointmentCard } from "@/components/lawyer/SmartAppointmentCard";
 
 interface Appointment {
   id: string;
