@@ -89,6 +89,7 @@ export interface SharedDocRow {
   file_size: number;
   mime_type: string;
   created_at: string;
+  folder?: string;
 }
 
 export interface NoteRow {
