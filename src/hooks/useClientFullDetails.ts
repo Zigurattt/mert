@@ -89,6 +89,7 @@ export interface SharedDocRow {
   file_size: number;
   mime_type: string;
   created_at: string;
+  folder?: string;
 }
 
 export interface NoteRow {
@@ -287,7 +288,7 @@ export function useClientFullDetails(
           ? supabase
               .from("shared_documents")
               .select(
-                "id,appointment_id,file_name,file_path,file_size,mime_type,created_at",
+                "id,appointment_id,file_name,file_path,file_size,mime_type,created_at,folder",
               )
               .in("appointment_id", aptIds)
               .order("created_at", { ascending: false })

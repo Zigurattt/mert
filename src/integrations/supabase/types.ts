@@ -4805,6 +4805,7 @@ export type Database = {
           file_name: string
           file_path: string
           file_size: number
+          folder: string
           id: string
           mime_type: string
           sender_id: string
@@ -4815,6 +4816,7 @@ export type Database = {
           file_name: string
           file_path: string
           file_size: number
+          folder?: string
           id?: string
           mime_type: string
           sender_id: string
@@ -4825,6 +4827,7 @@ export type Database = {
           file_name?: string
           file_path?: string
           file_size?: number
+          folder?: string
           id?: string
           mime_type?: string
           sender_id?: string

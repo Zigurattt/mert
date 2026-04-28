@@ -60,6 +60,7 @@ import { FinancialTransparencyCard } from "./FinancialTransparencyCard";
 import { CaseDurationBadge } from "./CaseDurationBadge";
 import { AISummaryButton } from "./AISummaryButton";
 import { SecureMessaging } from "@/components/SecureMessaging";
+import { ClientDocumentsTab } from "./ClientDocumentsTab";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
 import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight, Scale, ChevronDown } from "lucide-react";
@@ -696,53 +697,14 @@ export const ClientFullDetailView = ({
 
         {/* BELGELER */}
         <TabsContent value="documents" className="mt-4">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Paylaşılan Belgeler</CardTitle>
-              <CardDescription>
-                {documents.length} dosya · UYAP ve müvekkil yüklemeleri
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {documents.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-6">
-                  Henüz belge paylaşılmamış
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {documents.map((d) => (
-                    <div
-                      key={d.id}
-                      className="flex items-center justify-between gap-3 p-2 rounded-md border border-border/50 hover:border-primary/30"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <FileText className="w-4 h-4 text-primary shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">
-                            {d.file_name}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground">
-                            {(d.file_size / 1024).toFixed(1)} KB •{" "}
-                            {format(parseISO(d.created_at), "d MMM yyyy", {
-                              locale: tr,
-                            })}
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-7 w-7"
-                        onClick={() => downloadDocument(d.file_path, d.file_name)}
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <ClientDocumentsTab
+            documents={documents}
+            appointments={appointments}
+            lawyerId={lawyerId}
+            clientId={clientId}
+            isDemo={isDemo}
+            onChanged={() => data.refetch?.()}
+          />
         </TabsContent>
 
         {/* NOTLAR */}
