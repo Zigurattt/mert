@@ -84,6 +84,7 @@ export interface CaseFileStepRow {
 export interface SharedDocRow {
   id: string;
   appointment_id: string;
+  sender_id?: string;
   file_name: string;
   file_path: string;
   file_size: number;
