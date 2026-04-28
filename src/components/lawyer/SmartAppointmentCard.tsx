@@ -308,7 +308,7 @@ export const SmartAppointmentCard = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 font-semibold text-foreground truncate">
-                <span className="underline decoration-dotted decoration-bordo/50 underline-offset-4 group-hover/btn:text-bordo transition-colors">
+                <span className="group-hover/btn:text-bordo transition-colors">
                   {apt.client?.name}
                 </span>
                 {isDemo && <span className="text-[10px] text-amber-500 font-medium">(Demo)</span>}
