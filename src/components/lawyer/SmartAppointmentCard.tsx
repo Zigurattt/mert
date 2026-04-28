@@ -424,7 +424,7 @@ export const SmartAppointmentCard = ({
                   value={newNote}
                   onChange={(e) => setNewNote(e.target.value)}
                   placeholder="Hızlı not ekle..."
-                  className="h-8 text-xs bg-background/40 border-bordo/20 focus-visible:ring-bordo"
+                  className="h-8 text-xs bg-background border-bordo/30 focus-visible:ring-bordo"
                   onKeyDown={(e) => e.key === "Enter" && addNote()}
                 />
                 <Button size="sm" onClick={addNote} className="h-8 bg-bordo hover:bg-bordo/90 text-white">
@@ -437,7 +437,7 @@ export const SmartAppointmentCard = ({
                     <li
                       key={n.id}
                       className={`text-xs px-2 py-1.5 rounded-md border flex items-start gap-2 transition-colors ${
-                        n.pinned ? "bg-bordo/10 border-bordo/40" : "bg-background/30 border-border/40"
+                        n.pinned ? "bg-bordo/10 border-bordo/40" : "bg-muted/30 border-border"
                       }`}
                     >
                       <button onClick={() => togglePin(n)} className="text-bordo/70 hover:text-bordo shrink-0 mt-0.5">
@@ -460,7 +460,7 @@ export const SmartAppointmentCard = ({
 
       {/* ============ SMART ACTION BAR (BOTTOM) ============ */}
       {!isCancelled && (
-        <div className="relative px-3 py-2.5 bg-black/40 border-t border-bordo/20 flex flex-wrap gap-1.5">
+        <div className="relative px-3 py-2.5 bg-muted/30 border-t border-bordo/20 flex flex-wrap gap-1.5">
           {/* Workflow-specific primary actions */}
           {ws === "awaiting_lawyer_response" && (
             <>
@@ -536,7 +536,7 @@ export const SmartAppointmentCard = ({
 
       {/* Reschedule */}
       <Dialog open={openReschedule} onOpenChange={setOpenReschedule}>
-        <DialogContent className="bg-[hsl(0,0%,7%)] border-bordo/30">
+        <DialogContent className="bg-background border-bordo/30">
           <DialogHeader>
             <DialogTitle className="text-bordo flex items-center gap-2">
               <CalendarClock className="w-4 h-4" /> Yeni Tarih Öner
@@ -549,22 +549,22 @@ export const SmartAppointmentCard = ({
             <div className="grid grid-cols-3 gap-2">
               <div className="col-span-3 sm:col-span-1">
                 <label className="text-xs text-muted-foreground">Tarih</label>
-                <Input type="date" value={rDate} onChange={(e) => setRDate(e.target.value)} className="bg-background/40 border-bordo/20" />
+                <Input type="date" value={rDate} onChange={(e) => setRDate(e.target.value)} className="bg-background border-bordo/30" />
               </div>
               <div>
                 <label className="text-xs text-muted-foreground">Başlangıç</label>
-                <Input type="time" value={rStart} onChange={(e) => setRStart(e.target.value)} className="bg-background/40 border-bordo/20" />
+                <Input type="time" value={rStart} onChange={(e) => setRStart(e.target.value)} className="bg-background border-bordo/30" />
               </div>
               <div>
                 <label className="text-xs text-muted-foreground">Bitiş</label>
-                <Input type="time" value={rEnd} onChange={(e) => setREnd(e.target.value)} className="bg-background/40 border-bordo/20" />
+                <Input type="time" value={rEnd} onChange={(e) => setREnd(e.target.value)} className="bg-background border-bordo/30" />
               </div>
             </div>
             <Textarea
               value={rReason}
               onChange={(e) => setRReason(e.target.value)}
               placeholder="Açıklama (opsiyonel)"
-              className="bg-background/40 border-bordo/20"
+              className="bg-background border-bordo/30"
             />
           </div>
           <DialogFooter>
@@ -578,7 +578,7 @@ export const SmartAppointmentCard = ({
 
       {/* Document request */}
       <Dialog open={openDocReq} onOpenChange={setOpenDocReq}>
-        <DialogContent className="bg-[hsl(0,0%,7%)] border-bordo/30">
+        <DialogContent className="bg-background border-bordo/30">
           <DialogHeader>
             <DialogTitle className="text-bordo flex items-center gap-2">
               <FileText className="w-4 h-4" /> Müvekkilden Belge / Bilgi İste
@@ -591,7 +591,7 @@ export const SmartAppointmentCard = ({
             value={docMsg}
             onChange={(e) => setDocMsg(e.target.value)}
             rows={5}
-            className="bg-background/40 border-bordo/20"
+            className="bg-background border-bordo/30"
           />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpenDocReq(false)}>Vazgeç</Button>
@@ -604,7 +604,7 @@ export const SmartAppointmentCard = ({
 
       {/* Tag */}
       <Dialog open={openTag} onOpenChange={setOpenTag}>
-        <DialogContent className="bg-[hsl(0,0%,7%)] border-bordo/30">
+        <DialogContent className="bg-background border-bordo/30">
           <DialogHeader>
             <DialogTitle className="text-bordo flex items-center gap-2">
               <TagIcon className="w-4 h-4" /> Etiket Ekle
@@ -615,7 +615,7 @@ export const SmartAppointmentCard = ({
               value={newTagLabel}
               onChange={(e) => setNewTagLabel(e.target.value)}
               placeholder="örn: Acil, Beklemede, Takipte"
-              className="bg-background/40 border-bordo/20"
+              className="bg-background border-bordo/30"
             />
             <div className="flex flex-wrap gap-1.5">
               {Object.keys(TAG_COLOR_CLASS).map((c) => (
