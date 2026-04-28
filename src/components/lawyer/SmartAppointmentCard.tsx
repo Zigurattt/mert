@@ -289,16 +289,13 @@ export const SmartAppointmentCard = ({
 
   return (
     <div
-      className="group relative overflow-hidden rounded-xl border border-bordo/30 bg-gradient-to-br from-[hsl(0,0%,5%)] via-[hsl(0,0%,7%)] to-[hsl(0,30%,8%)] shadow-[0_4px_24px_-12px_hsl(var(--bordo)/0.6)] transition-all duration-300 hover:border-bordo/60 hover:shadow-[0_8px_32px_-8px_hsl(var(--bordo)/0.5)] animate-fade-in"
+      className="group relative overflow-hidden rounded-xl border border-bordo/30 bg-card shadow-sm transition-all duration-300 hover:border-bordo/60 hover:shadow-md animate-fade-in"
     >
       {/* Bordo left accent */}
-      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-bordo via-bordo/70 to-bordo/30" aria-hidden="true" />
-
-      {/* Bordo glow on hover */}
-      <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle_at_top_right,hsl(var(--bordo)/0.12),transparent_60%)]" aria-hidden="true" />
+      <div className="absolute left-0 top-0 bottom-0 w-1 bg-bordo" aria-hidden="true" />
 
       {/* ============ STICKY SUMMARY (TOP) ============ */}
-      <div className="relative px-4 pt-4 pb-3 border-b border-bordo/15">
+      <div className="relative px-4 pt-4 pb-3 border-b border-bordo/20">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           {/* Client */}
           <button
