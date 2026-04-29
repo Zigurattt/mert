@@ -95,9 +95,16 @@ Deno.serve(async (req) => {
     const systemPrompt = `Sen Türk hukuku alanında uzman bir araştırma asistanısın. Görevin:
 1) Google Search ile gerçek Türk emsal kararlarını (Yargıtay, Danıştay, AYM, BAM kararları) ara.
 2) Tercih edilen kaynaklar: ${TRUSTED_DOMAINS.join(", ")}.
-3) Her karar için: mahkeme adı, esas/karar numarası, tarih, konu, özet (2-4 cümle), anahtar kelimeler ve kaynak URL döndür.
-4) UYDURMA. Sadece arama sonuçlarından gerçek kararları kullan. Bulamazsan boş liste döndür.
-5) Yanıtını SADECE aşağıdaki JSON şemasında ver, başka metin ekleme:
+3) Her karar için: mahkeme adı, esas/karar numarası, tarih, konu, özet (2-4 cümle), anahtar kelimeler ve KAYNAK URL döndür.
+4) **KAYNAK URL ZORUNLUDUR.** Her kararın "sourceUrl" alanı, kararın bulunduğu sayfanın TAM ve GERÇEK URL'si olmalıdır (https:// ile başlayan, Google arama sonucundan gelen). Eğer bir karar için doğrulanmış URL bulamıyorsan O KARARI HİÇ EKLEME. URL uydurma, kısaltma, veya placeholder kullanma.
+5) Tercihen şu URL kalıplarını kullan:
+   - Yargıtay kararları: https://karararama.yargitay.gov.tr/... (veya kararın tam metnini gösteren sayfa)
+   - Danıştay kararları: https://karararama.danistay.gov.tr/...
+   - AYM kararları: https://kararlarbilgibankasi.anayasa.gov.tr/...
+   - Mevzuat: https://www.mevzuat.gov.tr/...
+   - Lexpera, Kazancı, HukukTürk gibi veri tabanlarının doğrudan karar sayfası
+6) UYDURMA. Sadece arama sonuçlarından gerçek kararları kullan. Bulamazsan "decisions": [] döndür.
+7) Yanıtını SADECE aşağıdaki JSON şemasında ver, başka metin ekleme:
 
 {
   "decisions": [
@@ -109,13 +116,13 @@ Deno.serve(async (req) => {
       "summary": "string (2-4 cümle özet)",
       "keywords": ["string", "string"],
       "branch": "ceza|medeni|is|ticaret|idare|vergi|aile|icra|tuketici",
-      "sourceUrl": "string (gerçek URL)",
-      "sourceTitle": "string"
+      "sourceUrl": "string (ZORUNLU — gerçek, doğrulanmış URL)",
+      "sourceTitle": "string (kaynak sayfanın başlığı)"
     }
   ]
 }
 
-En fazla 8 karar döndür, alaka düzeyine göre sırala.`;
+En fazla 8 karar döndür, alaka düzeyine göre sırala. URL'si olmayan kararı listeleme.`;
 
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -173,22 +180,6 @@ En fazla 8 karar döndür, alaka düzeyine göre sırala.`;
       parsed = { decisions: [] };
     }
 
-    const decisions: PrecedentDecision[] = (parsed.decisions ?? []).map(
-      (d: any, idx: number) => ({
-        id: `${Date.now()}-${idx}`,
-        court: String(d.court ?? "Bilinmeyen Mahkeme"),
-        caseNumber: String(d.caseNumber ?? "—"),
-        date: String(d.date ?? ""),
-        subject: String(d.subject ?? ""),
-        summary: String(d.summary ?? ""),
-        relevanceScore: Math.max(40, 95 - idx * 6),
-        keywords: Array.isArray(d.keywords) ? d.keywords.slice(0, 6).map(String) : [],
-        branch: String(d.branch ?? body.legalBranch ?? "all"),
-        sourceUrl: d.sourceUrl ? String(d.sourceUrl) : undefined,
-        sourceTitle: d.sourceTitle ? String(d.sourceTitle) : undefined,
-      })
-    );
-
     // Pull citation URLs from grounding metadata when present
     const sources: Array<{ uri: string; title?: string }> = [];
     const chunks = groundingMeta?.grounding_chunks ?? groundingMeta?.groundingChunks ?? [];
@@ -197,6 +188,80 @@ En fazla 8 karar döndür, alaka düzeyine göre sırala.`;
       const title = c?.web?.title;
       if (uri) sources.push({ uri, title });
     }
+
+    // Helpers to validate / repair URLs
+    const isValidHttpUrl = (u: string | undefined): u is string => {
+      if (!u) return false;
+      try {
+        const parsed = new URL(u);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    };
+
+    const courtToSearchUrl = (court: string, caseNumber: string): string | undefined => {
+      const q = encodeURIComponent(`${court} ${caseNumber}`.trim());
+      const c = court.toLowerCase();
+      if (c.includes("yargıtay") || c.includes("yargitay")) {
+        return `https://karararama.yargitay.gov.tr/?aranan=${q}`;
+      }
+      if (c.includes("danıştay") || c.includes("danistay")) {
+        return `https://karararama.danistay.gov.tr/?aranan=${q}`;
+      }
+      if (c.includes("anayasa")) {
+        return `https://kararlarbilgibankasi.anayasa.gov.tr/?KararAra=${q}`;
+      }
+      // Generic Google search fallback restricted to trusted Turkish legal sources
+      return `https://www.google.com/search?q=${q}+site:yargitay.gov.tr+OR+site:danistay.gov.tr+OR+site:anayasa.gov.tr`;
+    };
+
+    const tryMatchCitation = (caseNumber: string): { uri: string; title?: string } | undefined => {
+      const tokens = caseNumber.match(/\d{4}\/\d+/g) ?? [];
+      if (!tokens.length) return undefined;
+      return sources.find((s) => tokens.some((t) => s.uri.includes(t) || (s.title ?? "").includes(t)));
+    };
+
+    const decisionsRaw: PrecedentDecision[] = (parsed.decisions ?? []).map(
+      (d: any, idx: number) => {
+        let url: string | undefined = isValidHttpUrl(d.sourceUrl) ? String(d.sourceUrl) : undefined;
+        let title: string | undefined = d.sourceTitle ? String(d.sourceTitle) : undefined;
+        const caseNum = String(d.caseNumber ?? "—");
+        const court = String(d.court ?? "Bilinmeyen Mahkeme");
+
+        // 1) Try to repair from grounding citations using esas/karar no
+        if (!url) {
+          const match = tryMatchCitation(caseNum);
+          if (match) {
+            url = match.uri;
+            title = title ?? match.title;
+          }
+        }
+
+        // 2) Fallback: build a deterministic search link on the relevant court portal
+        if (!url) {
+          url = courtToSearchUrl(court, caseNum);
+          title = title ?? `${court} — ${caseNum} (resmi karar arama)`;
+        }
+
+        return {
+          id: `${Date.now()}-${idx}`,
+          court,
+          caseNumber: caseNum,
+          date: String(d.date ?? ""),
+          subject: String(d.subject ?? ""),
+          summary: String(d.summary ?? ""),
+          relevanceScore: Math.max(40, 95 - idx * 6),
+          keywords: Array.isArray(d.keywords) ? d.keywords.slice(0, 6).map(String) : [],
+          branch: String(d.branch ?? body.legalBranch ?? "all"),
+          sourceUrl: url,
+          sourceTitle: title,
+        };
+      }
+    );
+
+    // Final filter: every decision MUST have a usable URL
+    const decisions = decisionsRaw.filter((d) => isValidHttpUrl(d.sourceUrl));
 
     return new Response(
       JSON.stringify({ decisions, sources, count: decisions.length }),
