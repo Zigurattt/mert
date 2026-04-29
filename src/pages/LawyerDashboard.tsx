@@ -25,7 +25,11 @@ import {
   ShieldCheck,
   Video,
   CalendarCheck,
-  Zap
+  Zap,
+  CalendarClock,
+  ListTodo,
+  StickyNote,
+  History
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -48,6 +52,10 @@ import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { HelpCenter } from "@/components/HelpCenter";
 
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
+import HearingsDeadlinesTab from "@/components/cases-hub/HearingsDeadlinesTab";
+import TasksTab from "@/components/cases-hub/TasksTab";
+import NotesTab from "@/components/cases-hub/NotesTab";
+import TimelineTab from "@/components/cases-hub/TimelineTab";
 import { LawyerDashboardOverview } from "@/components/LawyerDashboardOverview";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
@@ -383,6 +391,10 @@ const LawyerDashboardInner = () => {
             "cases-hub": { title: "Davalarım", description: "Aktif ve geçmiş dava dosyalarınızı takip edin" },
             "cases-hub-clients": { title: "Müvekkillerim", description: "Müvekkil listenizdeki kişileri görüntüleyin ve yönetin" },
             "cases-hub-files": { title: "Tüm Dosyalarım", description: "Tüm dava dosyalarınıza buradan erişin" },
+            "cases-hub-hearings": { title: "Duruşmalar & Süreler", description: "Yaklaşan duruşmalar ve hak düşürücü sürelerinizi takip edin" },
+            "cases-hub-tasks": { title: "Görevler", description: "Dava bazlı yapılacaklar listesi" },
+            "cases-hub-notes": { title: "Notlar", description: "Dava özelinde özel notlarınız" },
+            "cases-hub-timeline": { title: "Zaman Çizelgesi", description: "Dava süreçlerinizin kronolojik özeti" },
             "listings-hub": { title: "Dava İlanları", description: "Yeni dava ilanlarını inceleyin ve teklifinizi gönderin" },
             "listings-hub-offers": { title: "Tekliflerim", description: "Gönderdiğiniz tekliflerin durumunu takip edin" },
             "tools-hub": { title: "Dilekçe & Sözleşme", description: "UYAP uyumlu dilekçe ve sözleşme taslakları oluşturun" },
@@ -566,13 +578,23 @@ const LawyerDashboardInner = () => {
           )}
 
           {/* ===== DAVALAR HUB ===== */}
-          {(activeTab === "cases-hub" || activeTab === "cases-hub-clients" || activeTab === "cases-hub-files") && (
+          {(activeTab === "cases-hub" ||
+            activeTab === "cases-hub-clients" ||
+            activeTab === "cases-hub-files" ||
+            activeTab === "cases-hub-hearings" ||
+            activeTab === "cases-hub-tasks" ||
+            activeTab === "cases-hub-notes" ||
+            activeTab === "cases-hub-timeline") && (
             <div className="mt-3 md:mt-6">
               <SectionTabs
                 items={[
                   { value: "cases-hub", label: "Davalarım", icon: <Gavel className="w-4 h-4" /> },
                   { value: "cases-hub-clients", label: "Müvekkillerim", icon: <Users className="w-4 h-4" /> },
                   { value: "cases-hub-files", label: "Tüm Dosyalarım", icon: <FolderOpen className="w-4 h-4" /> },
+                  { value: "cases-hub-hearings", label: "Duruşmalar & Süreler", icon: <CalendarClock className="w-4 h-4" /> },
+                  { value: "cases-hub-tasks", label: "Görevler", icon: <ListTodo className="w-4 h-4" /> },
+                  { value: "cases-hub-notes", label: "Notlar", icon: <StickyNote className="w-4 h-4" /> },
+                  { value: "cases-hub-timeline", label: "Zaman Çizelgesi", icon: <History className="w-4 h-4" /> },
                 ]}
                 value={activeTab}
                 onValueChange={(val) => setActiveTab(val)}
@@ -607,6 +629,18 @@ const LawyerDashboardInner = () => {
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-files">
                   {lawyerData?.id && <AllCaseFilesList lawyerId={lawyerData.id} />}
+                </SectionTabPanel>
+                <SectionTabPanel value="cases-hub-hearings">
+                  <HearingsDeadlinesTab viewerRole="lawyer" />
+                </SectionTabPanel>
+                <SectionTabPanel value="cases-hub-tasks">
+                  <TasksTab viewerRole="lawyer" />
+                </SectionTabPanel>
+                <SectionTabPanel value="cases-hub-notes">
+                  <NotesTab viewerRole="lawyer" />
+                </SectionTabPanel>
+                <SectionTabPanel value="cases-hub-timeline">
+                  <TimelineTab viewerRole="lawyer" />
                 </SectionTabPanel>
               </SectionTabs>
             </div>
