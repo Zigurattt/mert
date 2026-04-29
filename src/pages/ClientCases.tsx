@@ -17,12 +17,14 @@ import TasksTab from "@/components/cases-hub/TasksTab";
 import NotesTab from "@/components/cases-hub/NotesTab";
 import TimelineTab from "@/components/cases-hub/TimelineTab";
 import BackendMigrationCard from "@/components/cases-hub/BackendMigrationCard";
+import CaseContextSwitcher from "@/components/cases-hub/CaseContextSwitcher";
 
 const ClientCases = () => {
   const { isTestMode } = useTestMode();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get("tab") || "aktif";
   const [casesTab, setCasesTab] = useState(initialTab);
+  const [hubAppointmentId, setHubAppointmentId] = useState<string | "all">("all");
 
   useEffect(() => {
     const t = searchParams.get("tab");
@@ -33,6 +35,7 @@ const ClientCases = () => {
     setCasesTab(val);
     setSearchParams(val === "aktif" ? {} : { tab: val });
   };
+
 
   const casesTabItems: TabItem[] = [
     { value: "aktif", label: "Aktif Davalar", icon: <Scale className="h-4 w-4" /> },
@@ -72,28 +75,32 @@ const ClientCases = () => {
           <IconTabsContent value="hearings">
             <div className="space-y-4">
               <BackendMigrationCard />
-              <HearingsDeadlinesTab viewerRole="client" />
+              <CaseContextSwitcher viewerRole="client" value={hubAppointmentId} onChange={setHubAppointmentId} />
+              <HearingsDeadlinesTab viewerRole="client" appointmentId={hubAppointmentId} />
             </div>
           </IconTabsContent>
 
           <IconTabsContent value="tasks">
             <div className="space-y-4">
               <BackendMigrationCard />
-              <TasksTab viewerRole="client" />
+              <CaseContextSwitcher viewerRole="client" value={hubAppointmentId} onChange={setHubAppointmentId} />
+              <TasksTab viewerRole="client" appointmentId={hubAppointmentId} />
             </div>
           </IconTabsContent>
 
           <IconTabsContent value="notes">
             <div className="space-y-4">
               <BackendMigrationCard />
-              <NotesTab viewerRole="client" />
+              <CaseContextSwitcher viewerRole="client" value={hubAppointmentId} onChange={setHubAppointmentId} />
+              <NotesTab viewerRole="client" appointmentId={hubAppointmentId} />
             </div>
           </IconTabsContent>
 
           <IconTabsContent value="timeline">
             <div className="space-y-4">
               <BackendMigrationCard />
-              <TimelineTab viewerRole="client" />
+              <CaseContextSwitcher viewerRole="client" value={hubAppointmentId} onChange={setHubAppointmentId} />
+              <TimelineTab viewerRole="client" appointmentId={hubAppointmentId} />
             </div>
           </IconTabsContent>
         </IconTabs>

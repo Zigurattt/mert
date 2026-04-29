@@ -57,6 +57,7 @@ import TasksTab from "@/components/cases-hub/TasksTab";
 import NotesTab from "@/components/cases-hub/NotesTab";
 import TimelineTab from "@/components/cases-hub/TimelineTab";
 import BackendMigrationCard from "@/components/cases-hub/BackendMigrationCard";
+import CaseContextSwitcher from "@/components/cases-hub/CaseContextSwitcher";
 import { LawyerDashboardOverview } from "@/components/LawyerDashboardOverview";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
@@ -106,6 +107,7 @@ const LawyerDashboardInner = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [hubAppointmentId, setHubAppointmentId] = useState<string | "all">("all");
   const [mfaSetupDone, setMfaSetupDone] = useState(false);
   const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
   const [dashboardStats, setDashboardStats] = useState({
@@ -634,25 +636,29 @@ const LawyerDashboardInner = () => {
                 <SectionTabPanel value="cases-hub-hearings">
                   <div className="space-y-4">
                     <BackendMigrationCard />
-                    <HearingsDeadlinesTab viewerRole="lawyer" />
+                    <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
+                    <HearingsDeadlinesTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
                   </div>
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-tasks">
                   <div className="space-y-4">
                     <BackendMigrationCard />
-                    <TasksTab viewerRole="lawyer" />
+                    <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
+                    <TasksTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
                   </div>
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-notes">
                   <div className="space-y-4">
                     <BackendMigrationCard />
-                    <NotesTab viewerRole="lawyer" />
+                    <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
+                    <NotesTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
                   </div>
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-timeline">
                   <div className="space-y-4">
                     <BackendMigrationCard />
-                    <TimelineTab viewerRole="lawyer" />
+                    <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
+                    <TimelineTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
                   </div>
                 </SectionTabPanel>
               </SectionTabs>

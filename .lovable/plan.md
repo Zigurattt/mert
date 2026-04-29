@@ -1,159 +1,151 @@
 
-# Avukat ↔ Müvekkil Eşleşme Kodu Sistemi + Ana Sayfa SaaS Konumlandırması
+# Davalarım Hub — Avukat & Müvekkil Ortak Çalışma Sistemi
 
-İki ana iş var: **(A)** Avukat ve müvekkilin benzersiz şifreli eşleşme kodlarıyla birbirine bağlanabilmesi, davet/referans akışı, otomatik müvekkil listesi entegrasyonu. **(B)** Bu özelliği ana sayfada öne çıkararak tüm hero metinlerini "SaaS dijital ofis" diline çevirmek (avukatlar için "mevcut müvekkillerinizi de sisteme ekleyin" mesajı).
+Şu an `hub_hearings / hub_tasks / hub_notes / hub_timeline` tabloları **tek kullanıcılı** (`user_id = auth.uid()`). Yani avukatın eklediği duruşmayı müvekkil göremiyor — "iş birliği" yok. Localden Supabase'e geçiş hazır ama paylaşım yok. Bu plan, hub'ı **gerçek bir ortak çalışma alanına** çevirir.
 
----
+## 1. Veri modeli — paylaşıma geç
 
-## A) Eşleşme Kodu Sistemi (Backend + Panel)
+Her satıra **dava bağlamı + iki tarafın user_id'si** eklenir. Böylece avukat & müvekkil aynı kayıtları görür/düzenler.
 
-### 1. Veritabanı (yeni tablolar)
+Yeni/eklenen kolonlar (4 tabloya da):
+- `appointment_id uuid` — dava/randevu bağı (zorunlu, FK appointments)
+- `case_listing_id uuid` — opsiyonel, ilan kökenliyse
+- `lawyer_user_id uuid` — denormalize; hızlı RLS
+- `client_user_id uuid` — denormalize; hızlı RLS
+- `created_by uuid` — kim ekledi (kalemde "Avukat ekledi / Müvekkil ekledi" rozeti)
+- `visibility text default 'shared'` — `shared | private_lawyer | private_client` (avukatın özel notları için)
 
-**`pairing_codes`** — Her avukat ve müvekkil için benzersiz, rotatable kod.
-- `id`, `owner_user_id` (auth.users), `owner_role` ('lawyer'|'client')
-- `code_hash` (SHA-256 hash; düz kod asla DB'de saklanmaz)
-- `code_prefix` (ilk 4 karakter — UI'da "AVK-XXXX••••" gösterimi için)
-- `created_at`, `rotated_at`, `is_active`
-- Düz kod sadece **oluşturulurken** kullanıcıya bir kez gösterilir; sistem hash'i saklar.
-- Kod formatı: `AVK-XXXX-XXXX-XXXX` (avukat) / `MVK-XXXX-XXXX-XXXX` (müvekkil) — Crockford Base32, çakışmasız.
+`hub_tasks` ek:
+- `assigned_to text` — `lawyer | client | both` (kim yapacak)
+- `requires_client_approval boolean` — müvekkil "tamamlandı"yı onaylasın mı
+- `completed_by uuid`, `completed_at timestamptz`
 
-**`lawyer_client_pairings`** — Onaylanmış eşleşmeler.
-- `id`, `lawyer_id`, `client_id`, `paired_at`, `paired_via` ('code'|'invite_referral'|'appointment')
-- `status` ('active'|'unpaired'), `unpaired_at`
-- Unique `(lawyer_id, client_id)`.
+`hub_hearings` ek:
+- `reminder_offset_minutes int[] default '{1440,60}'` — 24sa/1sa önce hatırlatma
+- `confirmed_by_client boolean default false`
 
-**`pairing_invitations`** — Avukatın müvekkile e-posta/SMS ile gönderdiği davet referansları.
-- `id`, `lawyer_id`, `referral_token` (rastgele 16 char), `invited_email` (opsiyonel), `expires_at`, `consumed_at`, `consumed_by_client_id`
-- Kayıt sırasında `?ref=TOKEN` URL parametresi ile yakalanır → otomatik eşleşme.
+`hub_notes` ek:
+- `pinned boolean`, `tags text[]`
 
-**RPC fonksiyonları** (SECURITY DEFINER, search_path = public):
-- `generate_pairing_code(p_role)` → düz kodu döner, hash'i kaydeder, eskisini pasifleştirir.
-- `redeem_pairing_code(p_code)` → çağıran kullanıcının rolünü tespit eder, hash'i bulur, karşı tarafı doğrular, `lawyer_client_pairings` satırı yaratır, iki tarafa bildirim atar. Rate-limit: 5 deneme / 10 dk.
-- `create_pairing_invitation(p_email)` → avukat için davet token üretir.
-- `consume_invitation_on_signup(p_token, p_client_id)` → yeni müvekkil kaydı sırasında trigger'dan çağrılır.
+`hub_timeline` ek:
+- `actor_role text` — `lawyer | client | system` (otomatik olaylar için)
+- `auto_generated boolean`
 
-**RLS:** Kodlar yalnız sahibine görünür. Pairings, sadece eşleşmenin iki tarafına. Davetler sadece davet eden avukata.
+Backfill: mevcut satırları sahibinin rolüne göre `lawyer_user_id` veya `client_user_id` kolonuna kopyala; `appointment_id` boşsa "kişisel" sayılır (RLS yine sahibine gösterir).
 
-### 2. Mevcut akışlarla entegrasyon
+## 2. RLS — iki taraflı erişim
 
-`LawyerClientsGrid` şu an müvekkil listesini **sadece appointments** üzerinden çekiyor. Yeni mantık:
-- Müvekkil listesi = `lawyer_client_pairings` (active) ∪ `appointments` üzerinden tespit edilenler — UNION + dedupe.
-- Eşleşmiş ama henüz randevusu olmayan müvekkiller için kart üzerinde "Randevu oluştur / Mesaj gönder / Dava aç" hızlı aksiyonları (mevcut `lawyer-clients/*` modallarını yeniden kullanır).
-- Mesajlaşma kilidi (`secure-messaging-locked-model`): bugün "appointment + ödeme" şartı var. Eşleşmiş müvekkillerle de **ücretsiz bilgilendirme/randevu daveti mesajları** açılır; ön görüşme/dava ile ilgili tüm dosya & ödeme akışları halen randevu+ödeme şartına bağlı kalır (TBB & escrow uyumu korunur).
-
-### 3. Yeni UI bileşenleri
-
-**Avukat paneli** (`LawyerDashboard` içinde yeni "Müvekkillerim" sekmesi başına eklenir):
-- `LawyerPairingPanel.tsx`: 
-  - "Eşleşme Kodum" kartı — kodu oluştur/yenile, kopyala, QR olarak göster, paylaş.
-  - "Müvekkil kodu ile ekle" girişi.
-  - "Davet bağlantısı oluştur" → `https://.../auth?ref=TOKEN` linkini panoya kopyalar.
-
-**Müvekkil paneli** (`ClientDashboard` "Avukatım" alanında):
-- `ClientPairingPanel.tsx`:
-  - "Eşleşme Kodum" kartı.
-  - "Avukat kodu ile bağlan" girişi.
-  - Mevcut eşleşmiş avukat(lar) listesi.
-
-**Auth ekranı** (`Auth.tsx`):
-- Sign-up formuna opsiyonel **"Avukat davet kodum (varsa)"** alanı + URL'den `?ref=` ön-doldurma.
-- Kayıt başarılı → `consume_invitation_on_signup` çağrısı + toast "Avukatınızla eşleştiniz".
-
-### 4. Güvenlik notları
-
-- Kod düz metin asla DB'ye yazılmaz; sadece `code_hash` (SHA-256 + server-side pepper, Edge Function `generate-pairing-code` içinde).
-- Kod görüntüleme her seferinde "Yeni kod oluştur" gerektirir (eski kod pasifleşir).
-- 5 yanlış denemede 10 dk rate-limit (`failed_login_attempts` deseninin aynısı).
-- `audit_logs`'a `pairing_code_redeemed` / `pairing_invitation_created` event'leri yazılır.
-- TBB Reklam Yasağı kalkanı: davet metinleri sabit şablon, avukat serbest metin yazamaz.
-
----
-
-## B) Ana Sayfa SaaS Yeniden Konumlandırması
-
-Tek dosya değişikliği büyük çoğunluk metin (kopyalanabilir, güvenli). Görsel hiyerarşi korunur; sadece dil "müvekkil bulma pazarı" yerine **"avukat + mevcut müvekkillerini yöneten dijital ofis"**'e döner.
-
-### 1. `AnimatedHero` (en üst başlık alanı)
-Mevcut alt başlık: "Baro sicilli avukatlarla iletişim kurabileceğiniz tarafsız altyapı."  
-**Yeni:** İki satırlı, çift hedef kitleyi vurgulayan açıklama:
-> "Müvekkiller için baro sicilli avukatlarla güvenli iletişim. Avukatlar için mevcut ve yeni müvekkillerinizi tek panelden — randevu, dava, dosya, mesajlaşma ve ödeme — yönetin."
-
-### 2. `SearchForm` altındaki CTA (`Sorununuzu anlatın...`)
-Bu kalır, sadece **mobilde** çok büyük göründüğü için padding/typography küçültülür (`text-sm sm:text-base`, `py-3`, ikon boyutu `w-3.5`). İçerik aynı.
-
-### 3. `CinematicPlatformHero` ("Hukukun her şeyi tek bir yerde")
-
-**Alt metin güncellemesi** — şu anki "Avukat arama, dosya yönetimi..." cümlesi şöyle olur:
-> "Avukat arama, **mevcut müvekkillerinizi tek tıkla sisteme ekleme**, dosya yönetimi, güvenli mesajlaşma, randevu, ödeme planı, video görüşme ve UYAP belge takibi — hepsi avukatımdan'da."
-
-**Floating pill'lere yeni öğe** (desktop + mobile grid):
-- "Eşleşme kodu ile müvekkil ekle" pill'i eklenir (Sparkles ikon).
-
-**Mockup içine eşleşme kartı**:
-- *Desktop (`LaptopFrame`)*: Mevcut `desktopPreview` görseli kalır; üstüne hafif sağ-üst köşeye absolute "Müvekkil eşleşti — AVK-7K2Q-•••" mini toast kartı yerleştirilir (CSS, GSAP fade-in).
-- *Mobile (`PhoneFrame`)*: Mevcut "Lawyer + live status" kartının hemen altına yeni bir `cph-phone-panel` eklenir:
-  - Başlık: "Eşleşme Kodum"
-  - Mono font kod: `AVK-7K2Q-•••• ••••` (maskeli)
-  - "Kopyala" + "Yenile" minik ikon butonları (sadece dekoratif)
-  - Alt satırda küçük ipucu: "Müvekkilinize verin, anında bağlansın."
-
-### 4. Yeni "PlatformShowcase" üstü mini şerit (opsiyonel — kullanıcının istediği "en başta yerleştir" kısmı)
-
-`Home.tsx` içinde `CinematicPlatformHero` ile divider arasına küçük bir **pairing teaser bandı** koyulur (full width değil, max-w-4xl, tek satır iki kart):
-- Sol kart (avukat): "🔐 Eşleşme kodunuzla mevcut müvekkillerinizi 10 saniyede sisteme alın"
-- Sağ kart (müvekkil): "🤝 Avukatınızın kodu varsa girin — tüm dosyalarınız tek panelde"
-- Tıklanır → `/auth` (rol seçimine göre).
-
-### 5. `PlatformShowcase` içindeki avukat sekmesi
-Mevcut özellik listesine "Müvekkil Eşleşme Kodu (kendi panelinizde takip)" maddesi eklenir; demo görselde mockup kart aynı stille tekrar kullanılır.
-
----
-
-## Teknik Detaylar (geliştiriciler için)
-
-**Yeni dosyalar:**
-- `supabase/migrations/<ts>_pairing_system.sql` — 3 tablo, 4 RPC, RLS, trigger.
-- `supabase/functions/generate-pairing-code/index.ts` — düz kodu üretir (Crockford Base32, 12 char), hash'ler, döner. Pepper `Deno.env.get('PAIRING_CODE_PEPPER')` (yeni secret).
-- `supabase/functions/redeem-pairing-code/index.ts` — rate-limit + RPC çağrısı.
-- `src/components/pairing/LawyerPairingPanel.tsx`
-- `src/components/pairing/ClientPairingPanel.tsx`
-- `src/components/pairing/PairingCodeCard.tsx` (ortak: gösterim + kopya + QR)
-- `src/lib/pairing/codeFormat.ts` — `formatCode`, `maskCode`, `validateCodeShape`.
-
-**Değişen dosyalar:**
-- `src/components/LawyerClientsGrid.tsx` — UNION mantığı.
-- `src/pages/LawyerDashboard.tsx` ve `src/pages/ClientDashboard.tsx` — yeni paneli sekme/ana ekrana yerleştir.
-- `src/pages/Auth.tsx` — opsiyonel `?ref=` alanı + tüketim çağrısı.
-- `src/components/ui/animated-hero.tsx` — alt başlık metni.
-- `src/components/ui/cinematic-platform-hero.tsx` — alt metin, yeni pill, mockup eşleşme kartı (desktop toast + mobile panel).
-- `src/pages/Home.tsx` — pairing teaser bandı.
-- `src/components/PlatformShowcase.tsx` — avukat sekmesine yeni özellik maddesi.
-
-**Mevcut sistemle çakışma riski yok**: appointments tabanlı müvekkil tespiti ek olarak kalır (geriye dönük uyum); pairings sadece **birleşim** olarak gelir.
-
-**Yeni secret istenir**: `PAIRING_CODE_PEPPER` (32 karakter rastgele).
-
----
-
-## Kullanıcı Akışı (özet)
-
+Yeni policy şablonu (her hub_* tablosu için):
 ```text
-Avukat:  Panel → "Eşleşme Kodum" → Yeni Kod  →  AVK-7K2Q-XYZ4-MN8R (1 kez gösterilir)
-                                              ↓ paylaş
-Müvekkil: Panel → "Avukat Kodu Gir" → AVK-7K2Q-...  →  ✓ Eşleştiniz
-                                                       ↓
-                          Avukat panelinde müvekkil otomatik listede
-                          Müvekkil panelinde "Avukatım" kartı aktif
-                          Mesajlaşma + randevu + dava akışları açılır
+SELECT/INSERT/UPDATE/DELETE  USING (
+  auth.uid() IN (lawyer_user_id, client_user_id, created_by)
+  OR (visibility='private_lawyer' AND auth.uid()=lawyer_user_id)
+  OR (visibility='private_client' AND auth.uid()=client_user_id)
+)
 ```
++ `is_admin(auth.uid())` istisnası.
 
-Alternatif: Avukat → "Davet bağlantısı" → e-posta/WhatsApp → Müvekkil `/auth?ref=TOKEN` ile kaydolur → otomatik eşleşir.
+`SECURITY DEFINER` helper: `get_appointment_parties(_appointment_id)` → `(lawyer_user_id, client_user_id)`. INSERT trigger bu helper'ı çağırıp iki user_id'yi otomatik doldurur (frontend göndermek zorunda kalmasın).
 
----
+## 3. Gerçek zamanlı senkron
 
-## Kapsam dışı (bu plan için)
-- SMS gönderimi (Resend yalnız tek doğrulanmış adrese kilitli — şimdilik link kopyalama yeterli).
-- Çoklu avukat–müvekkil ilişkisi UI'sı (DB destekler ama UI v1'de tek aktif avukat varsayar).
-- QR kod tarama mobilde (sadece QR gösterimi var; tarama v2).
+4 tabloya `replica identity full` + `supabase_realtime` publication. `dataAdapter` içine `subscribeTable(table, appointmentId, cb)` eklenir; tab mount'unda postgres_changes dinlenir, karşı taraf eklediği anda liste yenilenir (toast: "Avukat yeni görev ekledi").
 
-Onaylarsanız **Default mode**'a geçip (1) migration + edge functions, (2) panel bileşenleri, (3) ana sayfa metin/mockup güncellemeleri sırasıyla uygulanacak.
+## 4. Bağlam (dava) seçici
+
+Hub'ın üstüne **CaseContextSwitcher** komponenti: aktif randevular dropdown'ı (`appointments where status in ('confirmed','active','completed')`). Seçilen `appointmentId` tüm tab'lere prop olarak iner; tüm CRUD bu bağlamda çalışır. "Tüm davalar" seçeneği = tüm satırlar.
+
+## 5. Etkileşim & bildirim katmanı
+
+DB tetikleyiciler (`notifications` tablosuna yazar):
+- **Görev atandı** → karşı tarafa "Size yeni bir görev atandı: …"
+- **Görev tamamlandı** → diğer tarafa
+- **Duruşma eklendi/değişti** → her iki tarafa "Yaklaşan duruşma güncellendi"
+- **Not eklendi (shared)** → karşı tarafa
+- **Hak düşürücü süre 3 gün kala** → `pg_cron` job, her iki tarafa kritik bildirim
+
+Edge function `hub-reminders` (cron 5dk): 24sa/1sa kala in-app + (varsa) e-posta.
+
+## 6. Timeline — otomatikleşsin
+
+`auto_generated=true` kayıtlar trigger ile düşer:
+- Randevu oluştu → "Randevu açıldı"
+- Sözleşme imzalandı → "Sözleşme onaylandı"
+- Ödeme alındı / taksit → "Ödeme: X TL"
+- Duruşma eklendi → timeline'a otomatik
+- Görev tamamlandı → timeline'a
+- Karar/sonuç → manuel
+
+UI'da `system` rozeti farklı renkte; manuel olaylar düzenlenebilir, sistem olayları read-only.
+
+## 7. Görev sistemi v2
+
+- Atayan/atanan rozet (avatar)
+- "Müvekkilden istenen belge" şablonu — tıklayınca `documents` sekmesine deep-link
+- Onay akışı: müvekkil tamamlandı→avukata "onaylar mısınız?" → avukat onaylar → kapanır
+- Filtreler: Bana atananlar / Karşı tarafa atananlar / Yaklaşan / Geciken
+
+## 8. Duruşma & süre v2
+
+- Takvim görünümü (ay/hafta) — `react-day-picker` kullanır (zaten var)
+- ICS export butonu: `/functions/hub-ics?appointment_id=...` edge fn → `text/calendar`
+- "Müvekkil onayladı" tik (müvekkil "haberim var" dedi mi)
+
+## 9. Notlar v2
+
+- Avukat tarafında `visibility=private_lawyer` toggle (strateji notları)
+- Tag çipleri, pin, arama (zaten var) — paylaşılan notlar her iki tarafta görünür
+- Markdown desteği
+
+## 10. Mesaj/belge entegrasyonu
+
+- Görev → "Mesaj olarak gönder" butonu (SecureMessaging'e prefill)
+- Belge talebi görevi → DocumentSuggestionsPanel'den şablon
+- Timeline'a "X belgesi yüklendi" otomatik düşer (mevcut `documents` insert trigger'ı genişletilir)
+
+## 11. Migrasyon kartı güncellemesi
+
+`BackendMigrationCard` artık şunu da yapar:
+- Mevcut local satırlar için **dava seçtir** (hangi appointment'a bağlanacak)
+- Bağlanmayanlar `appointment_id=null` kişisel kalır
+
+## 12. UI/Performans
+
+- Skeleton yükleme, optimistic update
+- Realtime ile gelen değişikliklere subtle highlight (2sn pulse)
+- Boş durum: "Bu davada henüz görev yok — ilk görevi siz oluşturun"
+
+## Teknik detaylar
+
+**DB migrasyonları (1 dosya, idempotent)**
+- ALTER TABLE × 4 (yeni kolonlar)
+- Backfill UPDATE (mevcut satırlar için lawyer/client_user_id doldur)
+- DROP POLICY eski tek-kullanıcılı → CREATE POLICY iki-taraflı
+- CREATE FUNCTION `get_appointment_parties`, `hub_set_parties_on_insert` (trigger)
+- CREATE FUNCTION `hub_notify_counterparty` (trigger 4 tablo)
+- CREATE TRIGGER × her tabloda (insert/update)
+- ALTER PUBLICATION supabase_realtime ADD TABLE × 4
+- ALTER TABLE … REPLICA IDENTITY FULL × 4
+- pg_cron job: deadline reminder (varsa cron extension; yoksa edge cron önerisi)
+
+**Yeni dosyalar**
+- `src/components/cases-hub/CaseContextSwitcher.tsx`
+- `src/components/cases-hub/useHubRealtime.ts`
+- `src/components/cases-hub/CalendarView.tsx`
+- `supabase/functions/hub-ics/index.ts`
+- `supabase/functions/hub-reminders/index.ts`
+
+**Güncellenen dosyalar**
+- `dataAdapter.ts` — appointmentId param + party injection
+- 4 tab componenti — context switcher + realtime hook + atama UI
+- `BackendMigrationCard.tsx` — dava eşleştirme adımı
+- `LawyerDashboard.tsx`, `ClientCases.tsx` — switcher entegrasyonu
+
+## Açık karar noktaları (uygulamadan önce sorulacak)
+
+1. **Görsel — ayrı sekme mi, üstte global "Aktif Dava" seçici mi?** Önerim: üstte global switcher.
+2. **Avukatın özel notları varsayılan paylaşımlı mı, özel mi?** Önerim: shared default, "Sadece bana" toggle.
+3. **E-posta hatırlatma istiyor musun yoksa sadece in-app + push yeterli mi?** (Resend dev modunda kilitli — sadece test mail gider.)
+4. **Takvim görünümü Day/Week/Month hepsi mi yoksa sadece Month + liste mi?**
+
+Onay verirsen migration + kod değişikliklerini sırayla uygulayacağım.
