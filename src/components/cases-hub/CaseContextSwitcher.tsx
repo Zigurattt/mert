@@ -65,8 +65,12 @@ export const CaseContextSwitcher = ({ viewerRole, value, onChange }: Props) => {
         if (error) throw error;
 
         // Resolve counterparty display name (best-effort)
-        const lawyerIds = Array.from(new Set((data ?? []).map((a: any) => a.lawyer_id).filter(Boolean)));
-        const clientIds = Array.from(new Set((data ?? []).map((a: any) => a.client_id).filter(Boolean)));
+        const lawyerIds = Array.from(
+          new Set((data ?? []).map((a: any) => a.lawyer_id).filter(Boolean) as string[]),
+        );
+        const clientIds = Array.from(
+          new Set((data ?? []).map((a: any) => a.client_id).filter(Boolean) as string[]),
+        );
         const [lwData, clData] = await Promise.all([
           lawyerIds.length
             ? supabase.from("lawyers").select("id, name").in("id", lawyerIds)
