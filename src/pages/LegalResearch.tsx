@@ -33,6 +33,21 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { supabase } from "@/integrations/supabase/client";
+
+type PrecedentDecision = {
+  id: string;
+  court: string;
+  caseNumber: string;
+  date: string;
+  subject: string;
+  summary: string;
+  relevanceScore: number;
+  keywords: string[];
+  branch: string;
+  sourceUrl?: string;
+  sourceTitle?: string;
+};
 
 // Mahkeme türleri
 const COURT_TYPES = [
