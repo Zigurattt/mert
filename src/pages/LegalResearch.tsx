@@ -119,10 +119,55 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [semanticQuery, setSemanticQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<typeof SAMPLE_DECISIONS>([]);
+  const [searchResults, setSearchResults] = useState<PrecedentDecision[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [savedDecisions, setSavedDecisions] = useState<string[]>([]);
-  const [selectedDecision, setSelectedDecision] = useState<typeof SAMPLE_DECISIONS[0] | null>(null);
+  const [selectedDecision, setSelectedDecision] = useState<PrecedentDecision | null>(null);
+  const [groundingSources, setGroundingSources] = useState<Array<{ uri: string; title?: string }>>([]);
+
+  const runRemoteSearch = async (mode: "manual" | "semantic") => {
+    setIsSearching(true);
+    setSearchResults([]);
+    setGroundingSources([]);
+    try {
+      const { data, error } = await supabase.functions.invoke("search-precedents", {
+        body: {
+          mode,
+          query: mode === "manual" ? searchQuery : semanticQuery,
+          courtType,
+          legalBranch,
+          dateFrom,
+          dateTo,
+        },
+      });
+
+      if (error) throw error;
+      const decisions: PrecedentDecision[] = data?.decisions ?? [];
+      setSearchResults(decisions);
+      setGroundingSources(data?.sources ?? []);
+
+      if (decisions.length === 0) {
+        toast({
+          title: "Sonuç bulunamadı",
+          description: "Sorguyu daha spesifik veya geniş tutmayı deneyin.",
+        });
+      } else {
+        toast({
+          title: mode === "semantic" ? "AI analizi tamamlandı" : "Arama tamamlandı",
+          description: `Gerçek kaynaklardan ${decisions.length} emsal karar bulundu.`,
+        });
+      }
+    } catch (e: any) {
+      console.error("Precedent search error", e);
+      toast({
+        title: "Arama başarısız",
+        description: e?.message ?? "Bilinmeyen hata. Lütfen tekrar deneyin.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   const handleManualSearch = async () => {
     if (!searchQuery.trim()) {
