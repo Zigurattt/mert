@@ -21,6 +21,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { validateLawyerText } from "@/lib/compliance/advertisingBan";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { MessageReadStatus } from "./MessageReadStatus";
+import DocumentSuggestionsPanel from "./documents/DocumentSuggestionsPanel";
 
 // Simple encryption utilities using Web Crypto API
 const ENCRYPTION_KEY_NAME = 'secure_messaging_key';
@@ -168,6 +169,9 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [showDocuments, setShowDocuments] = useState(false);
+  const [viewerRole, setViewerRole] = useState<"lawyer" | "client">("client");
+  const [caseSpecialization, setCaseSpecialization] = useState<string | null>(null);
+  const [caseSubSpecialization, setCaseSubSpecialization] = useState<string | null>(null);
   const [previewDocument, setPreviewDocument] = useState<SharedDocument | null>(null);
   const [messageReactions, setMessageReactions] = useState<{ [messageId: string]: { [emoji: string]: string[] } }>({});
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
@@ -437,7 +441,8 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         .select(`
           *,
           client:clients(user_id),
-          lawyer:lawyers(user_id)
+          lawyer:lawyers(user_id),
+          case_listing:case_listings(specialization)
         `)
         .eq("id", appointmentId)
         .single();
@@ -446,6 +451,12 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
 
       const isClient = appointment.client?.user_id === user.id;
       const isLawyer = appointment.lawyer?.user_id === user.id;
+      setViewerRole(isLawyer ? "lawyer" : "client");
+
+      // Belge önerileri için dava türü
+      const cl: any = (appointment as any).case_listing;
+      setCaseSpecialization(cl?.specialization ?? null);
+      setCaseSubSpecialization(null);
 
       if (!isClient && !isLawyer) {
         setIsLocked(true);
@@ -1120,7 +1131,14 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
           {showDocuments ? (
             <ScrollArea className="flex-1">
-              <div className="space-y-2">
+              <div className="space-y-3">
+                <DocumentSuggestionsPanel
+                  specialization={caseSpecialization}
+                  subSpecialization={caseSubSpecialization}
+                  uploadedFileNames={documents.map((d) => d.file_name)}
+                  viewerRole={viewerRole}
+                  defaultOpen={false}
+                />
                 {documents.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8">
                     Henüz paylaşılan belge yok.
