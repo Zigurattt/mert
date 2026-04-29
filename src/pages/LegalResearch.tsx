@@ -438,9 +438,24 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                         >
                           <CardContent className="p-4">
                             <div className="flex items-start justify-between mb-2">
-                              <div>
+                              <div className="min-w-0">
                                 <p className="font-semibold text-foreground">{decision.court}</p>
-                                <p className="text-sm text-muted-foreground">{decision.caseNumber}</p>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <p className="text-sm text-muted-foreground">{decision.caseNumber}</p>
+                                  {decision.sourceUrl && (
+                                    <a
+                                      href={decision.sourceUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      title={decision.sourceTitle || decision.sourceUrl}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
+                                    >
+                                      <ExternalLink className="h-3 w-3" />
+                                      Kaynak
+                                    </a>
+                                  )}
+                                </div>
                               </div>
                               <div className="flex items-center gap-2">
                                 <Badge 
