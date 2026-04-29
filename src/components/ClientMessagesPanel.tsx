@@ -443,8 +443,10 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
               </Card>
             );
           })}
-        </div>
-      )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
