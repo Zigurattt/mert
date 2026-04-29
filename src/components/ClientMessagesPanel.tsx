@@ -25,6 +25,12 @@ import { tr } from "date-fns/locale";
 import { SecureMessaging } from "./SecureMessaging";
 import { DemoSecureMessaging } from "./DemoSecureMessaging";
 import { VideoCallModal } from "./VideoCallModal";
+import {
+  MessagesSortFilterBar,
+  applyMessageSortAndFilter,
+  type SortKey,
+  type FilterChip,
+} from "./messages/MessagesSortFilterBar";
 
 interface Appointment {
   id: string;
@@ -93,6 +99,16 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
   const [loading, setLoading] = useState(true);
   const [showVideoCall, setShowVideoCall] = useState(false);
   const [showLocked, setShowLocked] = useState(false);
+  const [sort, setSort] = useState<SortKey>("date_desc");
+  const [filters, setFilters] = useState<Set<FilterChip>>(new Set());
+
+  const toggleFilter = (chip: FilterChip) => {
+    setFilters((prev) => {
+      const next = new Set(prev);
+      if (next.has(chip)) next.delete(chip); else next.add(chip);
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (isTestMode) {
@@ -290,9 +306,35 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
             </p>
           </CardContent>
         </Card>
-      ) : (
-        <div className="grid gap-3">
-          {visibleAppts.map((apt) => {
+      ) : (() => {
+        const enriched = visibleAppts.map((a) => ({
+          ...a,
+          _name: a.lawyers?.name || "Avukat",
+          _unread: (a as any).unread_count ?? 0,
+          _hasFiles: ((a as any).attachment_count ?? 0) > 0,
+          _isActive: a.status === "confirmed" || a.payment_status === "deposit_paid" || a.payment_status === "paid" || a.payment_status === "completed",
+        }));
+        const visible = applyMessageSortAndFilter(enriched, sort, filters);
+        return (
+          <div className="space-y-3">
+            <MessagesSortFilterBar
+              sort={sort}
+              onSortChange={setSort}
+              filters={filters}
+              onToggleFilter={toggleFilter}
+              onClearFilters={() => setFilters(new Set())}
+              totalCount={visibleAppts.length}
+              visibleCount={visible.length}
+            />
+            <div className="grid gap-3">
+              {visible.length === 0 && (
+                <Card>
+                  <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                    Filtrelere uyan görüşme yok.
+                  </CardContent>
+                </Card>
+              )}
+              {visible.map((apt) => {
             const name = apt.lawyers?.name || "Avukat";
             const enabled = canMessage(apt);
             const sc = statusConfig(apt.status);
@@ -401,8 +443,10 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
               </Card>
             );
           })}
-        </div>
-      )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
