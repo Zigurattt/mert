@@ -1,16 +1,14 @@
 /**
  * Unified storage adapter — picks Supabase or localStorage based on flag.
- * Components import { listItems, addItem, updateItem, removeItem } and don't
- * care which backend is in use.
+ * v2: supports collaborative two-party rows scoped by appointment_id.
  *
- * Field naming convention: store rows in *snake_case* (matching DB columns).
- * UI components were updated to read snake_case (case_ref, etc.).
+ * Field naming convention: snake_case (matches DB columns).
  */
 
 import { loadList, saveList, uid } from "./storage";
+import { supabase } from "@/integrations/supabase/client";
 import {
   isSupabaseBackend,
-  fetchAll,
   insertRow,
   updateRow,
   deleteRow,
@@ -24,7 +22,6 @@ const BUCKET_BY_TABLE: Record<HubTable, string> = {
   hub_timeline: "timeline",
 };
 
-/** Convert legacy local rows (camelCase) to snake_case for consistent UI access. */
 const normalizeLegacy = <T extends Record<string, any>>(row: T): T => {
   if (row && typeof row === "object" && "caseRef" in row && !("case_ref" in row)) {
     const { caseRef, ...rest } = row as any;
@@ -33,29 +30,51 @@ const normalizeLegacy = <T extends Record<string, any>>(row: T): T => {
   return row;
 };
 
+export interface ListFilter {
+  appointmentId?: string | "all" | null;
+}
+
+/**
+ * List items. When in Supabase mode, RLS automatically returns only rows the
+ * user can see (their own + counterparty rows for shared appointments).
+ * appointmentId filter narrows server-side.
+ */
 export async function listItems<T = any>(
   table: HubTable,
   userId: string | undefined,
+  filter: ListFilter = {},
 ): Promise<T[]> {
   if (isSupabaseBackend()) {
-    return await fetchAll<T>(table);
+    let q = supabase.from(table).select("*").order("created_at", { ascending: false });
+    if (filter.appointmentId && filter.appointmentId !== "all") {
+      q = q.eq("appointment_id", filter.appointmentId);
+    }
+    const { data, error } = await q;
+    if (error) throw error;
+    return (data ?? []) as T[];
   }
   const list = loadList<T>(userId, BUCKET_BY_TABLE[table]);
-  return list.map(normalizeLegacy);
+  let out = list.map(normalizeLegacy);
+  if (filter.appointmentId && filter.appointmentId !== "all") {
+    out = out.filter((r: any) => r.appointment_id === filter.appointmentId);
+  }
+  return out;
 }
 
 export async function addItem<T extends Record<string, any>>(
   table: HubTable,
   userId: string | undefined,
-  row: Omit<T, "id" | "user_id" | "created_at" | "updated_at">,
+  row: Partial<T>,
 ): Promise<T> {
   if (isSupabaseBackend()) {
-    return await insertRow<T>(table, row);
+    return await insertRow<T>(table, row as any);
   }
   const local = loadList<T>(userId, BUCKET_BY_TABLE[table]);
   const created = {
     ...(row as any),
     id: uid(),
+    user_id: userId,
+    created_by: userId,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   } as T;
