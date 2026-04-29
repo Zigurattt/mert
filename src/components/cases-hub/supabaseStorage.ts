@@ -45,7 +45,7 @@ export async function insertRow<T extends Record<string, any>>(
     .select()
     .single();
   if (error) throw error;
-  return data as T;
+  return data as unknown as T;
 }
 
 export async function updateRow<T extends Record<string, any>>(
