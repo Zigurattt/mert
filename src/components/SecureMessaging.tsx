@@ -442,7 +442,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
           *,
           client:clients(user_id),
           lawyer:lawyers(user_id),
-          case_listing:case_listings(specialization, sub_specialization)
+          case_listing:case_listings(specialization)
         `)
         .eq("id", appointmentId)
         .single();
@@ -456,7 +456,7 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
       // Belge önerileri için dava türü
       const cl: any = (appointment as any).case_listing;
       setCaseSpecialization(cl?.specialization ?? null);
-      setCaseSubSpecialization(cl?.sub_specialization ?? null);
+      setCaseSubSpecialization(null);
 
       if (!isClient && !isLawyer) {
         setIsLocked(true);
