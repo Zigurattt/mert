@@ -2071,145 +2071,247 @@ export type Database = {
       }
       hub_hearings: {
         Row: {
+          appointment_id: string | null
+          case_listing_id: string | null
           case_ref: string | null
+          client_user_id: string | null
+          confirmed_by_client: boolean
           created_at: string
+          created_by: string | null
           date: string
           done: boolean
           id: string
           kind: string
+          lawyer_user_id: string | null
           note: string | null
+          reminder_offset_minutes: number[]
           time: string | null
           title: string
           updated_at: string
           user_id: string
+          visibility: string
         }
         Insert: {
+          appointment_id?: string | null
+          case_listing_id?: string | null
           case_ref?: string | null
+          client_user_id?: string | null
+          confirmed_by_client?: boolean
           created_at?: string
+          created_by?: string | null
           date: string
           done?: boolean
           id?: string
           kind: string
+          lawyer_user_id?: string | null
           note?: string | null
+          reminder_offset_minutes?: number[]
           time?: string | null
           title: string
           updated_at?: string
           user_id: string
+          visibility?: string
         }
         Update: {
+          appointment_id?: string | null
+          case_listing_id?: string | null
           case_ref?: string | null
+          client_user_id?: string | null
+          confirmed_by_client?: boolean
           created_at?: string
+          created_by?: string | null
           date?: string
           done?: boolean
           id?: string
           kind?: string
+          lawyer_user_id?: string | null
           note?: string | null
+          reminder_offset_minutes?: number[]
           time?: string | null
           title?: string
           updated_at?: string
           user_id?: string
+          visibility?: string
         }
         Relationships: []
       }
       hub_notes: {
         Row: {
+          appointment_id: string | null
           body: string
+          case_listing_id: string | null
           case_ref: string | null
+          client_user_id: string | null
           created_at: string
+          created_by: string | null
           id: string
+          lawyer_user_id: string | null
+          pinned: boolean
+          tags: string[]
           title: string
           updated_at: string
           user_id: string
+          visibility: string
         }
         Insert: {
+          appointment_id?: string | null
           body?: string
+          case_listing_id?: string | null
           case_ref?: string | null
+          client_user_id?: string | null
           created_at?: string
+          created_by?: string | null
           id?: string
+          lawyer_user_id?: string | null
+          pinned?: boolean
+          tags?: string[]
           title?: string
           updated_at?: string
           user_id: string
+          visibility?: string
         }
         Update: {
+          appointment_id?: string | null
           body?: string
+          case_listing_id?: string | null
           case_ref?: string | null
+          client_user_id?: string | null
           created_at?: string
+          created_by?: string | null
           id?: string
+          lawyer_user_id?: string | null
+          pinned?: boolean
+          tags?: string[]
           title?: string
           updated_at?: string
           user_id?: string
+          visibility?: string
         }
         Relationships: []
       }
       hub_tasks: {
         Row: {
+          appointment_id: string | null
+          assigned_to: string
+          case_listing_id: string | null
           case_ref: string | null
+          client_user_id: string | null
+          completed_at: string | null
+          completed_by: string | null
           created_at: string
+          created_by: string | null
           done: boolean
           due: string | null
           id: string
+          lawyer_user_id: string | null
           priority: string
+          requires_client_approval: boolean
           title: string
           updated_at: string
           user_id: string
+          visibility: string
         }
         Insert: {
+          appointment_id?: string | null
+          assigned_to?: string
+          case_listing_id?: string | null
           case_ref?: string | null
+          client_user_id?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
           created_at?: string
+          created_by?: string | null
           done?: boolean
           due?: string | null
           id?: string
+          lawyer_user_id?: string | null
           priority?: string
+          requires_client_approval?: boolean
           title: string
           updated_at?: string
           user_id: string
+          visibility?: string
         }
         Update: {
+          appointment_id?: string | null
+          assigned_to?: string
+          case_listing_id?: string | null
           case_ref?: string | null
+          client_user_id?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
           created_at?: string
+          created_by?: string | null
           done?: boolean
           due?: string | null
           id?: string
+          lawyer_user_id?: string | null
           priority?: string
+          requires_client_approval?: boolean
           title?: string
           updated_at?: string
           user_id?: string
+          visibility?: string
         }
         Relationships: []
       }
       hub_timeline: {
         Row: {
+          actor_role: string
+          appointment_id: string | null
+          auto_generated: boolean
+          case_listing_id: string | null
           case_ref: string | null
+          client_user_id: string | null
           created_at: string
+          created_by: string | null
           date: string
           id: string
+          lawyer_user_id: string | null
           note: string | null
           stage: string
           title: string
           updated_at: string
           user_id: string
+          visibility: string
         }
         Insert: {
+          actor_role?: string
+          appointment_id?: string | null
+          auto_generated?: boolean
+          case_listing_id?: string | null
           case_ref?: string | null
+          client_user_id?: string | null
           created_at?: string
+          created_by?: string | null
           date: string
           id?: string
+          lawyer_user_id?: string | null
           note?: string | null
           stage: string
           title: string
           updated_at?: string
           user_id: string
+          visibility?: string
         }
         Update: {
+          actor_role?: string
+          appointment_id?: string | null
+          auto_generated?: boolean
+          case_listing_id?: string | null
           case_ref?: string | null
+          client_user_id?: string | null
           created_at?: string
+          created_by?: string | null
           date?: string
           id?: string
+          lawyer_user_id?: string | null
           note?: string | null
           stage?: string
           title?: string
           updated_at?: string
           user_id?: string
+          visibility?: string
         }
         Relationships: []
       }
@@ -5635,6 +5737,13 @@ export type Database = {
       generate_admin_otp: {
         Args: { p_email: string; p_user_id: string }
         Returns: string
+      }
+      get_appointment_parties: {
+        Args: { _appointment_id: string }
+        Returns: {
+          client_user_id: string
+          lawyer_user_id: string
+        }[]
       }
       get_lawyer_contact_info: {
         Args: { lawyer_id: string }
