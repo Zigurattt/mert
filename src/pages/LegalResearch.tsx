@@ -606,6 +606,37 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
               </Card>
             )}
 
+            {/* Grounding Sources (real web citations) */}
+            {groundingSources.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <ExternalLink className="h-5 w-5" />
+                    Bağlanılan Kaynaklar
+                  </CardTitle>
+                  <CardDescription>
+                    AI bu sonuçları aşağıdaki gerçek web kaynaklarından çekti
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {groundingSources.slice(0, 8).map((s, i) => (
+                      <a
+                        key={i}
+                        href={s.uri}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block p-2 rounded-lg bg-secondary/40 hover:bg-secondary text-xs truncate"
+                        title={s.uri}
+                      >
+                        {s.title || s.uri}
+                      </a>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Saved Decisions */}
             {savedDecisions.length > 0 && (
               <Card>
