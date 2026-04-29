@@ -33,6 +33,21 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { supabase } from "@/integrations/supabase/client";
+
+type PrecedentDecision = {
+  id: string;
+  court: string;
+  caseNumber: string;
+  date: string;
+  subject: string;
+  summary: string;
+  relevanceScore: number;
+  keywords: string[];
+  branch: string;
+  sourceUrl?: string;
+  sourceTitle?: string;
+};
 
 // Mahkeme türleri
 const COURT_TYPES = [
@@ -104,40 +119,66 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [semanticQuery, setSemanticQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<typeof SAMPLE_DECISIONS>([]);
+  const [searchResults, setSearchResults] = useState<PrecedentDecision[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [savedDecisions, setSavedDecisions] = useState<string[]>([]);
-  const [selectedDecision, setSelectedDecision] = useState<typeof SAMPLE_DECISIONS[0] | null>(null);
+  const [selectedDecision, setSelectedDecision] = useState<PrecedentDecision | null>(null);
+  const [groundingSources, setGroundingSources] = useState<Array<{ uri: string; title?: string }>>([]);
+
+  const runRemoteSearch = async (mode: "manual" | "semantic") => {
+    setIsSearching(true);
+    setSearchResults([]);
+    setGroundingSources([]);
+    try {
+      const { data, error } = await supabase.functions.invoke("search-precedents", {
+        body: {
+          mode,
+          query: mode === "manual" ? searchQuery : semanticQuery,
+          courtType,
+          legalBranch,
+          dateFrom,
+          dateTo,
+        },
+      });
+
+      if (error) throw error;
+      const decisions: PrecedentDecision[] = data?.decisions ?? [];
+      setSearchResults(decisions);
+      setGroundingSources(data?.sources ?? []);
+
+      if (decisions.length === 0) {
+        toast({
+          title: "Sonuç bulunamadı",
+          description: "Sorguyu daha spesifik veya geniş tutmayı deneyin.",
+        });
+      } else {
+        toast({
+          title: mode === "semantic" ? "AI analizi tamamlandı" : "Arama tamamlandı",
+          description: `Gerçek kaynaklardan ${decisions.length} emsal karar bulundu.`,
+        });
+      }
+    } catch (e: any) {
+      console.error("Precedent search error", e);
+      toast({
+        title: "Arama başarısız",
+        description: e?.message ?? "Bilinmeyen hata. Lütfen tekrar deneyin.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   const handleManualSearch = async () => {
     if (!searchQuery.trim()) {
       toast({
         title: "Arama terimi gerekli",
         description: "Lütfen bir anahtar kelime girin.",
-        variant: "destructive"
+        variant: "destructive",
       });
       return;
     }
-
-    setIsSearching(true);
-    
-    // Simüle edilmiş arama
-    setTimeout(() => {
-      const filtered = SAMPLE_DECISIONS.filter(d => {
-        const matchesQuery = d.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            d.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            d.keywords.some(k => k.toLowerCase().includes(searchQuery.toLowerCase()));
-        const matchesCourt = courtType === "all" || d.court.toLowerCase().includes(courtType);
-        const matchesBranch = legalBranch === "all" || d.branch === legalBranch;
-        return matchesQuery && matchesCourt && matchesBranch;
-      });
-      setSearchResults(filtered.length > 0 ? filtered : SAMPLE_DECISIONS);
-      setIsSearching(false);
-      toast({
-        title: "Arama tamamlandı",
-        description: `${filtered.length > 0 ? filtered.length : SAMPLE_DECISIONS.length} sonuç bulundu.`
-      });
-    }, 1500);
+    await runRemoteSearch("manual");
   };
 
   const handleSemanticSearch = async () => {
@@ -145,39 +186,27 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
       toast({
         title: "Daha detaylı açıklama gerekli",
         description: "Semantik arama için en az 50 karakter açıklama yazın.",
-        variant: "destructive"
+        variant: "destructive",
       });
       return;
     }
-
-    setIsSearching(true);
-    
-    // AI semantik arama simülasyonu
-    setTimeout(() => {
-      setSearchResults(SAMPLE_DECISIONS.map(d => ({
-        ...d,
-        relevanceScore: Math.floor(Math.random() * 30) + 70
-      })).sort((a, b) => b.relevanceScore - a.relevanceScore));
-      setIsSearching(false);
-      toast({
-        title: "AI Analizi Tamamlandı",
-        description: "Olayınıza en uygun içtihatlar sıralandı."
-      });
-    }, 2500);
+    await runRemoteSearch("semantic");
   };
 
   const handleSaveDecision = (id: string) => {
     if (savedDecisions.includes(id)) {
-      setSavedDecisions(prev => prev.filter(d => d !== id));
+      setSavedDecisions((prev) => prev.filter((d) => d !== id));
       toast({ title: "Karar kütüphaneden kaldırıldı" });
     } else {
-      setSavedDecisions(prev => [...prev, id]);
+      setSavedDecisions((prev) => [...prev, id]);
       toast({ title: "Karar kütüphaneye eklendi" });
     }
   };
 
-  const handleCopyDecision = (decision: typeof SAMPLE_DECISIONS[0]) => {
-    const text = `${decision.court}\n${decision.caseNumber}\nTarih: ${decision.date}\n\n${decision.summary}`;
+  const handleCopyDecision = (decision: PrecedentDecision) => {
+    const text = `${decision.court}\n${decision.caseNumber}\nTarih: ${decision.date}\n\n${decision.summary}${
+      decision.sourceUrl ? `\n\nKaynak: ${decision.sourceUrl}` : ""
+    }`;
     navigator.clipboard.writeText(text);
     toast({ title: "Karar metni kopyalandı" });
   };
@@ -449,10 +478,25 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                                   </Badge>
                                 ))}
                               </div>
-                              <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                {decision.date}
-                              </span>
+                              <div className="flex items-center gap-2">
+                                {decision.sourceUrl && (
+                                  <a
+                                    href={decision.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="text-xs text-primary hover:underline flex items-center gap-1"
+                                    title={decision.sourceTitle || decision.sourceUrl}
+                                  >
+                                    <ExternalLink className="h-3 w-3" />
+                                    Kaynak
+                                  </a>
+                                )}
+                                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                  <Calendar className="h-3 w-3" />
+                                  {decision.date}
+                                </span>
+                              </div>
                             </div>
                           </CardContent>
                         </Card>
@@ -521,19 +565,32 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                       <Bookmark className={`h-4 w-4 mr-2 ${savedDecisions.includes(selectedDecision.id) ? 'fill-primary' : ''}`} />
                       {savedDecisions.includes(selectedDecision.id) ? 'Kütüphaneden Kaldır' : 'Kütüphaneye Ekle'}
                     </Button>
-                    <Button 
-                      variant="outline" 
+                    {selectedDecision.sourceUrl && (
+                      <Button
+                        variant="default"
+                        className="w-full justify-start"
+                        asChild
+                      >
+                        <a href={selectedDecision.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          Orijinal Kaynağa Git
+                        </a>
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
                       className="w-full justify-start"
                     >
                       <FileText className="h-4 w-4 mr-2" />
                       Dilekçeye Bağla
                     </Button>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       className="w-full justify-start"
+                      onClick={() => window.print()}
                     >
                       <Download className="h-4 w-4 mr-2" />
-                      PDF İndir
+                      PDF / Yazdır
                     </Button>
                   </div>
                 </CardContent>
@@ -545,6 +602,37 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                   <p className="text-muted-foreground">
                     Detaylarını görmek için bir karar seçin
                   </p>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Grounding Sources (real web citations) */}
+            {groundingSources.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <ExternalLink className="h-5 w-5" />
+                    Bağlanılan Kaynaklar
+                  </CardTitle>
+                  <CardDescription>
+                    AI bu sonuçları aşağıdaki gerçek web kaynaklarından çekti
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {groundingSources.slice(0, 8).map((s, i) => (
+                      <a
+                        key={i}
+                        href={s.uri}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block p-2 rounded-lg bg-secondary/40 hover:bg-secondary text-xs truncate"
+                        title={s.uri}
+                      >
+                        {s.title || s.uri}
+                      </a>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
             )}
@@ -561,7 +649,7 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                 <CardContent>
                   <div className="space-y-2">
                     {savedDecisions.map(id => {
-                      const decision = [...SAMPLE_DECISIONS, ...searchResults].find(d => d.id === id);
+                      const decision = searchResults.find(d => d.id === id);
                       if (!decision) return null;
                       return (
                         <div 
