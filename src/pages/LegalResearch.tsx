@@ -174,30 +174,11 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
       toast({
         title: "Arama terimi gerekli",
         description: "Lütfen bir anahtar kelime girin.",
-        variant: "destructive"
+        variant: "destructive",
       });
       return;
     }
-
-    setIsSearching(true);
-    
-    // Simüle edilmiş arama
-    setTimeout(() => {
-      const filtered = SAMPLE_DECISIONS.filter(d => {
-        const matchesQuery = d.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            d.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            d.keywords.some(k => k.toLowerCase().includes(searchQuery.toLowerCase()));
-        const matchesCourt = courtType === "all" || d.court.toLowerCase().includes(courtType);
-        const matchesBranch = legalBranch === "all" || d.branch === legalBranch;
-        return matchesQuery && matchesCourt && matchesBranch;
-      });
-      setSearchResults(filtered.length > 0 ? filtered : SAMPLE_DECISIONS);
-      setIsSearching(false);
-      toast({
-        title: "Arama tamamlandı",
-        description: `${filtered.length > 0 ? filtered.length : SAMPLE_DECISIONS.length} sonuç bulundu.`
-      });
-    }, 1500);
+    await runRemoteSearch("manual");
   };
 
   const handleSemanticSearch = async () => {
@@ -205,39 +186,27 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
       toast({
         title: "Daha detaylı açıklama gerekli",
         description: "Semantik arama için en az 50 karakter açıklama yazın.",
-        variant: "destructive"
+        variant: "destructive",
       });
       return;
     }
-
-    setIsSearching(true);
-    
-    // AI semantik arama simülasyonu
-    setTimeout(() => {
-      setSearchResults(SAMPLE_DECISIONS.map(d => ({
-        ...d,
-        relevanceScore: Math.floor(Math.random() * 30) + 70
-      })).sort((a, b) => b.relevanceScore - a.relevanceScore));
-      setIsSearching(false);
-      toast({
-        title: "AI Analizi Tamamlandı",
-        description: "Olayınıza en uygun içtihatlar sıralandı."
-      });
-    }, 2500);
+    await runRemoteSearch("semantic");
   };
 
   const handleSaveDecision = (id: string) => {
     if (savedDecisions.includes(id)) {
-      setSavedDecisions(prev => prev.filter(d => d !== id));
+      setSavedDecisions((prev) => prev.filter((d) => d !== id));
       toast({ title: "Karar kütüphaneden kaldırıldı" });
     } else {
-      setSavedDecisions(prev => [...prev, id]);
+      setSavedDecisions((prev) => [...prev, id]);
       toast({ title: "Karar kütüphaneye eklendi" });
     }
   };
 
-  const handleCopyDecision = (decision: typeof SAMPLE_DECISIONS[0]) => {
-    const text = `${decision.court}\n${decision.caseNumber}\nTarih: ${decision.date}\n\n${decision.summary}`;
+  const handleCopyDecision = (decision: PrecedentDecision) => {
+    const text = `${decision.court}\n${decision.caseNumber}\nTarih: ${decision.date}\n\n${decision.summary}${
+      decision.sourceUrl ? `\n\nKaynak: ${decision.sourceUrl}` : ""
+    }`;
     navigator.clipboard.writeText(text);
     toast({ title: "Karar metni kopyalandı" });
   };
