@@ -168,6 +168,9 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [showDocuments, setShowDocuments] = useState(false);
+  const [viewerRole, setViewerRole] = useState<"lawyer" | "client">("client");
+  const [caseSpecialization, setCaseSpecialization] = useState<string | null>(null);
+  const [caseSubSpecialization, setCaseSubSpecialization] = useState<string | null>(null);
   const [previewDocument, setPreviewDocument] = useState<SharedDocument | null>(null);
   const [messageReactions, setMessageReactions] = useState<{ [messageId: string]: { [emoji: string]: string[] } }>({});
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
