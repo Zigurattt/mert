@@ -99,6 +99,16 @@ export const ClientMessagesPanel = ({ clientId, clientName }: ClientMessagesPane
   const [loading, setLoading] = useState(true);
   const [showVideoCall, setShowVideoCall] = useState(false);
   const [showLocked, setShowLocked] = useState(false);
+  const [sort, setSort] = useState<SortKey>("date_desc");
+  const [filters, setFilters] = useState<Set<FilterChip>>(new Set());
+
+  const toggleFilter = (chip: FilterChip) => {
+    setFilters((prev) => {
+      const next = new Set(prev);
+      if (next.has(chip)) next.delete(chip); else next.add(chip);
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (isTestMode) {
