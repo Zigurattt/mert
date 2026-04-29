@@ -16,6 +16,7 @@ import HearingsDeadlinesTab from "@/components/cases-hub/HearingsDeadlinesTab";
 import TasksTab from "@/components/cases-hub/TasksTab";
 import NotesTab from "@/components/cases-hub/NotesTab";
 import TimelineTab from "@/components/cases-hub/TimelineTab";
+import BackendMigrationCard from "@/components/cases-hub/BackendMigrationCard";
 
 const ClientCases = () => {
   const { isTestMode } = useTestMode();
@@ -69,19 +70,31 @@ const ClientCases = () => {
           </IconTabsContent>
 
           <IconTabsContent value="hearings">
-            <HearingsDeadlinesTab viewerRole="client" />
+            <div className="space-y-4">
+              <BackendMigrationCard />
+              <HearingsDeadlinesTab viewerRole="client" />
+            </div>
           </IconTabsContent>
 
           <IconTabsContent value="tasks">
-            <TasksTab viewerRole="client" />
+            <div className="space-y-4">
+              <BackendMigrationCard />
+              <TasksTab viewerRole="client" />
+            </div>
           </IconTabsContent>
 
           <IconTabsContent value="notes">
-            <NotesTab viewerRole="client" />
+            <div className="space-y-4">
+              <BackendMigrationCard />
+              <NotesTab viewerRole="client" />
+            </div>
           </IconTabsContent>
 
           <IconTabsContent value="timeline">
-            <TimelineTab viewerRole="client" />
+            <div className="space-y-4">
+              <BackendMigrationCard />
+              <TimelineTab viewerRole="client" />
+            </div>
           </IconTabsContent>
         </IconTabs>
       </div>

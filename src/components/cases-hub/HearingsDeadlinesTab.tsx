@@ -20,7 +20,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { loadList, saveList, uid } from "./storage";
+import { listItems, addItem, updateItem, removeItem } from "./dataAdapter";
 import { cn } from "@/lib/utils";
 
 type Kind = "hearing" | "deadline" | "service";
@@ -29,10 +29,10 @@ interface Item {
   id: string;
   kind: Kind;
   title: string;
-  caseRef?: string;
-  date: string; // ISO yyyy-mm-dd
-  time?: string; // HH:mm
-  note?: string;
+  case_ref?: string | null;
+  date: string;
+  time?: string | null;
+  note?: string | null;
   done?: boolean;
 }
 
@@ -52,29 +52,42 @@ export const HearingsDeadlinesTab = ({ viewerRole }: { viewerRole: "lawyer" | "c
     date: "",
   });
 
+  const refresh = async () => {
+    setItems(await listItems<Item>("hub_hearings", user?.id));
+  };
   useEffect(() => {
-    setItems(loadList<Item>(user?.id, "hearings"));
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  const persist = (next: Item[]) => {
-    setItems(next);
-    saveList(user?.id, "hearings", next);
-  };
-
-  const add = () => {
+  const add = async () => {
     if (!draft.title.trim() || !draft.date) return;
-    persist([{ ...draft, id: uid() }, ...items]);
+    await addItem<Item>("hub_hearings", user?.id, {
+      kind: draft.kind,
+      title: draft.title,
+      case_ref: draft.case_ref || null,
+      date: draft.date,
+      time: draft.time || null,
+      note: draft.note || null,
+      done: false,
+    });
     setDraft({ id: "", kind: draft.kind, title: "", date: "" });
+    await refresh();
   };
 
-  const toggleDone = (id: string) =>
-    persist(items.map((i) => (i.id === id ? { ...i, done: !i.done } : i)));
+  const toggleDone = async (it: Item) => {
+    await updateItem<Item>("hub_hearings", user?.id, it.id, { done: !it.done });
+    await refresh();
+  };
 
-  const remove = (id: string) => persist(items.filter((i) => i.id !== id));
+  const remove = async (id: string) => {
+    await removeItem("hub_hearings", user?.id, id);
+    await refresh();
+  };
 
   const sorted = useMemo(() => {
     return [...items].sort((a, b) => {
-      if (a.done !== b.done) return a.done ? 1 : -1;
+      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
       return `${a.date}${a.time ?? ""}`.localeCompare(`${b.date}${b.time ?? ""}`);
     });
   }, [items]);
@@ -83,16 +96,10 @@ export const HearingsDeadlinesTab = ({ viewerRole }: { viewerRole: "lawyer" | "c
 
   return (
     <div className="space-y-4">
-      {/* Add bar */}
       <Card className="p-3">
         <div className="grid grid-cols-1 md:grid-cols-[140px_1fr_140px_110px_auto] gap-2">
-          <Select
-            value={draft.kind}
-            onValueChange={(v) => setDraft({ ...draft, kind: v as Kind })}
-          >
-            <SelectTrigger className="h-9">
-              <SelectValue />
-            </SelectTrigger>
+          <Select value={draft.kind} onValueChange={(v) => setDraft({ ...draft, kind: v as Kind })}>
+            <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="hearing">Duruşma</SelectItem>
               <SelectItem value="deadline">Hak Düşürücü Süre</SelectItem>
@@ -101,39 +108,22 @@ export const HearingsDeadlinesTab = ({ viewerRole }: { viewerRole: "lawyer" | "c
           </Select>
           <Input
             className="h-9"
-            placeholder={
-              viewerRole === "lawyer"
-                ? "Başlık (ör. Boşanma davası — 2. duruşma)"
-                : "Başlık (ör. Boşanma davam — duruşma günü)"
-            }
+            placeholder={viewerRole === "lawyer" ? "Başlık (ör. Boşanma davası — 2. duruşma)" : "Başlık (ör. Boşanma davam — duruşma günü)"}
             value={draft.title}
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
           />
-          <Input
-            type="date"
-            className="h-9"
-            value={draft.date}
-            onChange={(e) => setDraft({ ...draft, date: e.target.value })}
-          />
-          <Input
-            type="time"
-            className="h-9"
-            value={draft.time ?? ""}
-            onChange={(e) => setDraft({ ...draft, time: e.target.value })}
-          />
-          <Button onClick={add} size="sm" className="h-9 gap-1.5">
-            <Plus className="w-4 h-4" /> Ekle
-          </Button>
+          <Input type="date" className="h-9" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
+          <Input type="time" className="h-9" value={draft.time ?? ""} onChange={(e) => setDraft({ ...draft, time: e.target.value })} />
+          <Button onClick={add} size="sm" className="h-9 gap-1.5"><Plus className="w-4 h-4" /> Ekle</Button>
         </div>
         <Input
           className="h-9 mt-2"
           placeholder="Dava/dosya referansı (opsiyonel)"
-          value={draft.caseRef ?? ""}
-          onChange={(e) => setDraft({ ...draft, caseRef: e.target.value })}
+          value={draft.case_ref ?? ""}
+          onChange={(e) => setDraft({ ...draft, case_ref: e.target.value })}
         />
       </Card>
 
-      {/* List */}
       <div className="space-y-2">
         {sorted.length === 0 && (
           <Card className="p-8 text-center text-sm text-muted-foreground">
@@ -145,70 +135,30 @@ export const HearingsDeadlinesTab = ({ viewerRole }: { viewerRole: "lawyer" | "c
           const Icon = meta.icon;
           const overdue = !it.done && it.date < today;
           const dueSoon =
-            !it.done &&
-            !overdue &&
-            (new Date(it.date).getTime() - new Date(today).getTime()) /
-              (1000 * 60 * 60 * 24) <=
-              3;
+            !it.done && !overdue &&
+            (new Date(it.date).getTime() - new Date(today).getTime()) / (1000 * 60 * 60 * 24) <= 3;
           return (
-            <Card
-              key={it.id}
-              className={cn(
-                "p-3 flex items-start gap-3",
-                it.done && "opacity-60",
-                overdue && "border-destructive/40",
-              )}
-            >
-              <button
-                onClick={() => toggleDone(it.id)}
-                className="mt-0.5 shrink-0"
-                title={it.done ? "Geri al" : "Tamamlandı işaretle"}
-              >
-                <CheckCircle2
-                  className={cn(
-                    "w-5 h-5",
-                    it.done ? "text-emerald-600" : "text-muted-foreground",
-                  )}
-                />
+            <Card key={it.id} className={cn("p-3 flex items-start gap-3", it.done && "opacity-60", overdue && "border-destructive/40")}>
+              <button onClick={() => toggleDone(it)} className="mt-0.5 shrink-0" title={it.done ? "Geri al" : "Tamamlandı işaretle"}>
+                <CheckCircle2 className={cn("w-5 h-5", it.done ? "text-emerald-600" : "text-muted-foreground")} />
               </button>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Badge variant="outline" className={cn("gap-1", meta.tone)}>
-                    <Icon className="w-3 h-3" />
-                    {meta.label}
+                    <Icon className="w-3 h-3" />{meta.label}
                   </Badge>
-                  <p
-                    className={cn(
-                      "font-medium text-sm leading-tight",
-                      it.done && "line-through",
-                    )}
-                  >
-                    {it.title}
-                  </p>
-                  {overdue && (
-                    <Badge variant="destructive" className="text-[10px]">
-                      <AlertTriangle className="w-3 h-3 mr-1" /> Geçti
-                    </Badge>
-                  )}
-                  {dueSoon && (
-                    <Badge variant="secondary" className="text-[10px]">
-                      Yaklaşıyor
-                    </Badge>
-                  )}
+                  <p className={cn("font-medium text-sm leading-tight", it.done && "line-through")}>{it.title}</p>
+                  {overdue && <Badge variant="destructive" className="text-[10px]"><AlertTriangle className="w-3 h-3 mr-1" /> Geçti</Badge>}
+                  {dueSoon && <Badge variant="secondary" className="text-[10px]">Yaklaşıyor</Badge>}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
                   {new Date(it.date).toLocaleDateString("tr-TR")}
                   {it.time && ` · ${it.time}`}
-                  {it.caseRef && ` · ${it.caseRef}`}
+                  {it.case_ref && ` · ${it.case_ref}`}
                 </p>
                 {it.note && <p className="text-xs mt-1">{it.note}</p>}
               </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => remove(it.id)}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
-              >
+              <Button size="sm" variant="ghost" onClick={() => remove(it.id)} className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive">
                 <Trash2 className="w-4 h-4" />
               </Button>
             </Card>

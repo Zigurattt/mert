@@ -2069,6 +2069,150 @@ export type Database = {
         }
         Relationships: []
       }
+      hub_hearings: {
+        Row: {
+          case_ref: string | null
+          created_at: string
+          date: string
+          done: boolean
+          id: string
+          kind: string
+          note: string | null
+          time: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          case_ref?: string | null
+          created_at?: string
+          date: string
+          done?: boolean
+          id?: string
+          kind: string
+          note?: string | null
+          time?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          case_ref?: string | null
+          created_at?: string
+          date?: string
+          done?: boolean
+          id?: string
+          kind?: string
+          note?: string | null
+          time?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      hub_notes: {
+        Row: {
+          body: string
+          case_ref: string | null
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          case_ref?: string | null
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          case_ref?: string | null
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      hub_tasks: {
+        Row: {
+          case_ref: string | null
+          created_at: string
+          done: boolean
+          due: string | null
+          id: string
+          priority: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          case_ref?: string | null
+          created_at?: string
+          done?: boolean
+          due?: string | null
+          id?: string
+          priority?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          case_ref?: string | null
+          created_at?: string
+          done?: boolean
+          due?: string | null
+          id?: string
+          priority?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      hub_timeline: {
+        Row: {
+          case_ref: string | null
+          created_at: string
+          date: string
+          id: string
+          note: string | null
+          stage: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          case_ref?: string | null
+          created_at?: string
+          date: string
+          id?: string
+          note?: string | null
+          stage: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          case_ref?: string | null
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          stage?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       installment_payments: {
         Row: {
           amount: number
