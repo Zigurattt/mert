@@ -31,6 +31,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import AppointmentWorkflowStatus from './AppointmentWorkflowStatus';
 import { lawyerAcceptsAppointment, lawyerRejectsAppointment } from '@/utils/workflowActions';
+import AppointmentsCalendarView from '@/components/appointments/AppointmentsCalendarView';
+import { LayoutList, CalendarDays } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -88,6 +90,7 @@ const LawyerAppointmentsManager: React.FC = () => {
   const [showRejectionModal, setShowRejectionModal] = useState(false);
   const [selectedAppointmentForRejection, setSelectedAppointmentForRejection] = useState<Appointment | null>(null);
   const [rejectionLimitReached, setRejectionLimitReached] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
 
   const { toast } = useToast();
 
