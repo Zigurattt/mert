@@ -48,6 +48,10 @@ import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { HelpCenter } from "@/components/HelpCenter";
 
 import { AllCaseFilesList } from "@/components/lawyer-case-files/AllCaseFilesList";
+import HearingsDeadlinesTab from "@/components/cases-hub/HearingsDeadlinesTab";
+import TasksTab from "@/components/cases-hub/TasksTab";
+import NotesTab from "@/components/cases-hub/NotesTab";
+import TimelineTab from "@/components/cases-hub/TimelineTab";
 import { LawyerDashboardOverview } from "@/components/LawyerDashboardOverview";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
