@@ -56,6 +56,7 @@ import HearingsDeadlinesTab from "@/components/cases-hub/HearingsDeadlinesTab";
 import TasksTab from "@/components/cases-hub/TasksTab";
 import NotesTab from "@/components/cases-hub/NotesTab";
 import TimelineTab from "@/components/cases-hub/TimelineTab";
+import BackendMigrationCard from "@/components/cases-hub/BackendMigrationCard";
 import { LawyerDashboardOverview } from "@/components/LawyerDashboardOverview";
 import { LawyerProfileCompletion } from "@/components/LawyerProfileCompletion";
 import AcademicNoteModule from "@/components/legal-tools/AcademicNoteModule";
@@ -631,16 +632,28 @@ const LawyerDashboardInner = () => {
                   {lawyerData?.id && <AllCaseFilesList lawyerId={lawyerData.id} />}
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-hearings">
-                  <HearingsDeadlinesTab viewerRole="lawyer" />
+                  <div className="space-y-4">
+                    <BackendMigrationCard />
+                    <HearingsDeadlinesTab viewerRole="lawyer" />
+                  </div>
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-tasks">
-                  <TasksTab viewerRole="lawyer" />
+                  <div className="space-y-4">
+                    <BackendMigrationCard />
+                    <TasksTab viewerRole="lawyer" />
+                  </div>
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-notes">
-                  <NotesTab viewerRole="lawyer" />
+                  <div className="space-y-4">
+                    <BackendMigrationCard />
+                    <NotesTab viewerRole="lawyer" />
+                  </div>
                 </SectionTabPanel>
                 <SectionTabPanel value="cases-hub-timeline">
-                  <TimelineTab viewerRole="lawyer" />
+                  <div className="space-y-4">
+                    <BackendMigrationCard />
+                    <TimelineTab viewerRole="lawyer" />
+                  </div>
                 </SectionTabPanel>
               </SectionTabs>
             </div>
