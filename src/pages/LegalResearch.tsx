@@ -550,19 +550,32 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                       <Bookmark className={`h-4 w-4 mr-2 ${savedDecisions.includes(selectedDecision.id) ? 'fill-primary' : ''}`} />
                       {savedDecisions.includes(selectedDecision.id) ? 'Kütüphaneden Kaldır' : 'Kütüphaneye Ekle'}
                     </Button>
-                    <Button 
-                      variant="outline" 
+                    {selectedDecision.sourceUrl && (
+                      <Button
+                        variant="default"
+                        className="w-full justify-start"
+                        asChild
+                      >
+                        <a href={selectedDecision.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          Orijinal Kaynağa Git
+                        </a>
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
                       className="w-full justify-start"
                     >
                       <FileText className="h-4 w-4 mr-2" />
                       Dilekçeye Bağla
                     </Button>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       className="w-full justify-start"
+                      onClick={() => window.print()}
                     >
                       <Download className="h-4 w-4 mr-2" />
-                      PDF İndir
+                      PDF / Yazdır
                     </Button>
                   </div>
                 </CardContent>
