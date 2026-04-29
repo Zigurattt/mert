@@ -669,8 +669,13 @@ const LawyerAppointmentsManager: React.FC = () => {
             </div>
           </div>
 
-          {/* Appointments List */}
-          {filteredAppointments.length === 0 ? (
+          {/* Appointments View */}
+          {viewMode === 'calendar' ? (
+            <AppointmentsCalendarView
+              appointments={filteredAppointments as any}
+              perspective="lawyer"
+            />
+          ) : filteredAppointments.length === 0 ? (
             <div className="text-center py-12">
               <CalendarIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
               <p className="text-muted-foreground font-medium">Randevu bulunamadı</p>
