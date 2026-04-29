@@ -76,7 +76,8 @@ const AlertDialogFooter = ({
   <div
     className={cn(
       "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:space-x-2 sm:gap-0",
-      "max-md:sticky max-md:bottom-0 max-md:bg-background max-md:pt-3 max-md:-mx-4 max-md:px-4 max-md:pb-1 max-md:[&>button]:w-full",
+      "max-md:sticky max-md:bottom-0 max-md:bg-background max-md:pt-3 max-md:-mx-4 max-md:px-4 max-md:pb-1 max-md:border-t max-md:border-border/50",
+      "max-md:[&>button]:w-full max-md:[&>button]:min-h-[44px] max-md:[&>button]:text-sm max-md:[&>button]:font-medium",
       className
     )}
     {...props}
