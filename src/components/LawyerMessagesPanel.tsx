@@ -12,6 +12,12 @@ import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
 import { SecureMessaging } from "./SecureMessaging";
 import { DemoSecureMessaging } from "./DemoSecureMessaging";
+import {
+  MessagesSortFilterBar,
+  applyMessageSortAndFilter,
+  type SortKey,
+  type FilterChip,
+} from "./messages/MessagesSortFilterBar";
 
 interface LawyerAppointment {
   id: string;
