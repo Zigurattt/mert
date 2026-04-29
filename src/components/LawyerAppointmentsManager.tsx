@@ -5,18 +5,20 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Calendar as CalendarIcon, 
-  Clock, 
-  User, 
-  CheckCircle, 
-  XCircle, 
+import {
+  Calendar as CalendarIcon,
+  Clock,
+  User,
+  CheckCircle,
+  XCircle,
   AlertCircle,
   Eye,
   Video,
   AlertTriangle,
   Ban,
-  Building2
+  Building2,
+  LayoutList,
+  CalendarDays,
 } from 'lucide-react';
 import { format, isToday, isTomorrow, isYesterday, parseISO } from 'date-fns';
 import { tr } from 'date-fns/locale';
@@ -32,7 +34,7 @@ import { Calendar } from '@/components/ui/calendar';
 import AppointmentWorkflowStatus from './AppointmentWorkflowStatus';
 import { lawyerAcceptsAppointment, lawyerRejectsAppointment } from '@/utils/workflowActions';
 import AppointmentsCalendarView from '@/components/appointments/AppointmentsCalendarView';
-import { LayoutList, CalendarDays } from 'lucide-react';
+
 import {
   Dialog,
   DialogContent,
