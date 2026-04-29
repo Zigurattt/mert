@@ -568,11 +568,39 @@ const LawyerAppointmentsManager: React.FC = () => {
 
       {/* Main Appointments Card */}
       <Card>
-        <CardHeader>
-          <CardTitle>Randevu Yönetimi</CardTitle>
-          <CardDescription>
-            Tüm randevu taleplerinizi görüntüleyin ve yönetin
-          </CardDescription>
+        <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+          <div>
+            <CardTitle>Randevu Yönetimi</CardTitle>
+            <CardDescription>
+              Tüm randevu taleplerinizi görüntüleyin ve yönetin
+            </CardDescription>
+          </div>
+          <div className="inline-flex items-center rounded-md border p-0.5 bg-muted/40 shrink-0">
+            <Button
+              type="button"
+              size="sm"
+              variant={viewMode === 'list' ? 'default' : 'ghost'}
+              className={cn(
+                'h-8 px-3 gap-1.5',
+                viewMode === 'list' && 'bg-[hsl(var(--bordo))] text-[hsl(var(--bordo-foreground))] hover:bg-[hsl(var(--bordo))]'
+              )}
+              onClick={() => setViewMode('list')}
+            >
+              <LayoutList className="w-3.5 h-3.5" /> Liste
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={viewMode === 'calendar' ? 'default' : 'ghost'}
+              className={cn(
+                'h-8 px-3 gap-1.5',
+                viewMode === 'calendar' && 'bg-[hsl(var(--bordo))] text-[hsl(var(--bordo-foreground))] hover:bg-[hsl(var(--bordo))]'
+              )}
+              onClick={() => setViewMode('calendar')}
+            >
+              <CalendarDays className="w-3.5 h-3.5" /> Takvim
+            </Button>
+          </div>
         </CardHeader>
         
         <CardContent>
