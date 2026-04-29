@@ -47,6 +47,16 @@ export const LawyerMessagesPanel = () => {
   const [appointments, setAppointments] = useState<LawyerAppointment[]>([]);
   const [selected, setSelected] = useState<LawyerAppointment | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sort, setSort] = useState<SortKey>("date_desc");
+  const [filters, setFilters] = useState<Set<FilterChip>>(new Set());
+
+  const toggleFilter = (chip: FilterChip) => {
+    setFilters((prev) => {
+      const next = new Set(prev);
+      if (next.has(chip)) next.delete(chip); else next.add(chip);
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (isTestMode) {
