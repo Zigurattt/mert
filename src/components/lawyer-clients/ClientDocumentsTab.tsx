@@ -61,6 +61,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { SharedDocRow, AppointmentRow } from "@/hooks/useClientFullDetails";
 import { cn } from "@/lib/utils";
+import DocumentSuggestionsPanel from "@/components/documents/DocumentSuggestionsPanel";
 
 interface Props {
   documents: SharedDocRow[];
@@ -71,6 +72,10 @@ interface Props {
   onChanged?: () => void;
   /** Görüntüleyen kişi avukat mı yoksa müvekkil mi (varsayılan: avukat – bu komponent avukat panelinde) */
   viewerRole?: "lawyer" | "client";
+  /** Belge önerileri için ana uzmanlık alanı / dava türü */
+  specialization?: string | null;
+  /** Alt uzmanlık alanı / dava alt türü */
+  subSpecialization?: string | null;
 }
 
 const DEFAULT_FOLDERS = ["Genel", "Sözleşmeler", "UYAP", "Kimlik & Vekalet", "Mahkeme Yazışmaları", "Faturalar"];
@@ -116,6 +121,8 @@ export const ClientDocumentsTab = ({
   isDemo = false,
   onChanged,
   viewerRole = "lawyer",
+  specialization = null,
+  subSpecialization = null,
 }: Props) => {
   const [activeFolder, setActiveFolder] = useState<string>("Tümü");
   const [search, setSearch] = useState("");
