@@ -299,8 +299,10 @@ export const LawyerMessagesPanel = () => {
               </Card>
             );
           })}
-        </div>
-      )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
