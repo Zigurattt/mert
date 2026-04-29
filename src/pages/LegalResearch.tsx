@@ -478,10 +478,25 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                                   </Badge>
                                 ))}
                               </div>
-                              <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                {decision.date}
-                              </span>
+                              <div className="flex items-center gap-2">
+                                {decision.sourceUrl && (
+                                  <a
+                                    href={decision.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="text-xs text-primary hover:underline flex items-center gap-1"
+                                    title={decision.sourceTitle || decision.sourceUrl}
+                                  >
+                                    <ExternalLink className="h-3 w-3" />
+                                    Kaynak
+                                  </a>
+                                )}
+                                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                  <Calendar className="h-3 w-3" />
+                                  {decision.date}
+                                </span>
+                              </div>
                             </div>
                           </CardContent>
                         </Card>
