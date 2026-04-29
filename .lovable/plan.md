@@ -1,151 +1,129 @@
+## Amaç
 
-# Davalarım Hub — Avukat & Müvekkil Ortak Çalışma Sistemi
+Sistemdeki **76+ adet pop-up/modal** (zorunlu belge yükleme, ön değerlendirme, ödeme, KVKK, randevu, sözleşme, vb.) mobilde tutarlı şekilde:
 
-Şu an `hub_hearings / hub_tasks / hub_notes / hub_timeline` tabloları **tek kullanıcılı** (`user_id = auth.uid()`). Yani avukatın eklediği duruşmayı müvekkil göremiyor — "iş birliği" yok. Localden Supabase'e geçiş hazır ama paylaşım yok. Bu plan, hub'ı **gerçek bir ortak çalışma alanına** çevirir.
+- **Aşağıdan yukarı** (bottom-sheet) açılsın, ortada zıplamasın
+- **Aşağı sürükleyerek (swipe-down)** kapatılabilsin
+- **Sağa-sola yatay swipe** ile çoklu adım/sekme arasında geçilebilsin (uygunsa)
+- **Küçük ve okunaklı** tipografi (mobil: text-sm/xs, başlık text-base) kullansın
+- **Kenarlardan boşluk** (px-4) ve içerik için **rahat padding** olsun
+- Üstte **drag handle** (sürükleme tutamacı) görünsün
+- **safe-area-inset** ile çentik/home-bar'a saygı duysun
 
-## 1. Veri modeli — paylaşıma geç
+Masaüstünde mevcut merkez modal davranışı korunur — değişiklik **sadece `< md` breakpoint** için aktif olur.
 
-Her satıra **dava bağlamı + iki tarafın user_id'si** eklenir. Böylece avukat & müvekkil aynı kayıtları görür/düzenler.
+## Strateji: Tek Noktadan Çözüm
 
-Yeni/eklenen kolonlar (4 tabloya da):
-- `appointment_id uuid` — dava/randevu bağı (zorunlu, FK appointments)
-- `case_listing_id uuid` — opsiyonel, ilan kökenliyse
-- `lawyer_user_id uuid` — denormalize; hızlı RLS
-- `client_user_id uuid` — denormalize; hızlı RLS
-- `created_by uuid` — kim ekledi (kalemde "Avukat ekledi / Müvekkil ekledi" rozeti)
-- `visibility text default 'shared'` — `shared | private_lawyer | private_client` (avukatın özel notları için)
+Her bir modali tek tek değiştirmek yerine, sistemin tabanındaki **2 primitive**'i güncellemek tüm modalleri otomatik mobil-optimize eder:
 
-`hub_tasks` ek:
-- `assigned_to text` — `lawyer | client | both` (kim yapacak)
-- `requires_client_approval boolean` — müvekkil "tamamlandı"yı onaylasın mı
-- `completed_by uuid`, `completed_at timestamptz`
+1. `src/components/ui/dialog.tsx` → `DialogContent`
+2. `src/components/ui/alert-dialog.tsx` → `AlertDialogContent`
 
-`hub_hearings` ek:
-- `reminder_offset_minutes int[] default '{1440,60}'` — 24sa/1sa önce hatırlatma
-- `confirmed_by_client boolean default false`
+Bu iki dosya tüm `Dialog`/`AlertDialog` kullanımlarının arkasında olduğu için, burada yapılacak responsive değişiklik **76 dosyaya otomatik yansır**.
 
-`hub_notes` ek:
-- `pinned boolean`, `tags text[]`
+## Yapılacaklar
 
-`hub_timeline` ek:
-- `actor_role text` — `lawyer | client | system` (otomatik olaylar için)
-- `auto_generated boolean`
+### 1. Yeni Mobil-Aware Bottom Sheet Wrapper
 
-Backfill: mevcut satırları sahibinin rolüne göre `lawyer_user_id` veya `client_user_id` kolonuna kopyala; `appointment_id` boşsa "kişisel" sayılır (RLS yine sahibine gösterir).
+`src/components/ui/responsive-dialog.tsx` adında yeni bir bileşen oluştur:
 
-## 2. RLS — iki taraflı erişim
+- `useIsMobile()` hook'u ile breakpoint algıla
+- Mobilde **`vaul` (Drawer)** primitive'i kullan (zaten projede yüklü, `drawer.tsx`'te var)
+  - Aşağıdan yukarı slide-in
+  - Native swipe-down to dismiss
+  - Üstte drag handle (zaten var)
+  - `max-h-[90vh]`, `rounded-t-2xl`, `pb-safe`
+- Masaüstünde mevcut `Dialog` primitive'i kullan
+- API yüzeyi mevcut `Dialog`/`DialogContent`/`DialogHeader`/`DialogTitle` ile **birebir aynı** olsun (drop-in replacement)
 
-Yeni policy şablonu (her hub_* tablosu için):
+### 2. Mevcut `dialog.tsx`'i Mobil-Responsive Yap
+
+Geriye uyumluluk için `DialogContent`'in className'lerini mobilde alttan açılır yap:
+
 ```text
-SELECT/INSERT/UPDATE/DELETE  USING (
-  auth.uid() IN (lawyer_user_id, client_user_id, created_by)
-  OR (visibility='private_lawyer' AND auth.uid()=lawyer_user_id)
-  OR (visibility='private_client' AND auth.uid()=client_user_id)
-)
+mobil  (<md):  inset-x-0 bottom-0 top-auto translate-x-0 translate-y-0
+              rounded-t-2xl rounded-b-none w-full max-w-full
+              max-h-[90vh] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]
+              data-[state=open]:slide-in-from-bottom
+              data-[state=closed]:slide-out-to-bottom
+              + üstte drag handle (görsel, swipe vaul ile değil css ile)
+
+masaüstü (≥md): mevcut merkez davranışı (değişiklik yok)
 ```
-+ `is_admin(auth.uid())` istisnası.
 
-`SECURITY DEFINER` helper: `get_appointment_parties(_appointment_id)` → `(lawyer_user_id, client_user_id)`. INSERT trigger bu helper'ı çağırıp iki user_id'yi otomatik doldurur (frontend göndermek zorunda kalmasın).
+Aynı şey `AlertDialogContent` için.
 
-## 3. Gerçek zamanlı senkron
+### 3. Tipografi Küçültme (Mobil)
 
-4 tabloya `replica identity full` + `supabase_realtime` publication. `dataAdapter` içine `subscribeTable(table, appointmentId, cb)` eklenir; tab mount'unda postgres_changes dinlenir, karşı taraf eklediği anda liste yenilenir (toast: "Avukat yeni görev ekledi").
+`DialogTitle`/`DialogDescription`/`AlertDialogTitle`/`AlertDialogDescription`:
+- Mobilde `text-base` başlık, `text-xs` açıklama
+- Masaüstünde mevcut `text-lg`/`text-sm` korunur
 
-## 4. Bağlam (dava) seçici
+### 4. Header/Footer Mobil İyileştirme
 
-Hub'ın üstüne **CaseContextSwitcher** komponenti: aktif randevular dropdown'ı (`appointments where status in ('confirmed','active','completed')`). Seçilen `appointmentId` tüm tab'lere prop olarak iner; tüm CRUD bu bağlamda çalışır. "Tüm davalar" seçeneği = tüm satırlar.
+`DialogHeader`/`DialogFooter`:
+- Mobilde `gap-2`, `px-1` boşluklar
+- `DialogFooter` butonları mobilde **alta sabitlenir** (`sticky bottom-0 bg-background pt-2`)
+- Butonlar **tam genişlik (`w-full`)** dikey yığınlanır
 
-## 5. Etkileşim & bildirim katmanı
+### 5. Sürüklenebilir Drag Handle
 
-DB tetikleyiciler (`notifications` tablosuna yazar):
-- **Görev atandı** → karşı tarafa "Size yeni bir görev atandı: …"
-- **Görev tamamlandı** → diğer tarafa
-- **Duruşma eklendi/değişti** → her iki tarafa "Yaklaşan duruşma güncellendi"
-- **Not eklendi (shared)** → karşı tarafa
-- **Hak düşürücü süre 3 gün kala** → `pg_cron` job, her iki tarafa kritik bildirim
+Mobil modal'ın üstüne her zaman görünen küçük tutamak ekle:
 
-Edge function `hub-reminders` (cron 5dk): 24sa/1sa kala in-app + (varsa) e-posta.
+```text
+<div className="md:hidden mx-auto mt-1 mb-3 h-1.5 w-12 rounded-full bg-muted-foreground/30" />
+```
 
-## 6. Timeline — otomatikleşsin
+### 6. Sağa-Sola Swipe (Çoklu Adımlı Modaller)
 
-`auto_generated=true` kayıtlar trigger ile düşer:
-- Randevu oluştu → "Randevu açıldı"
-- Sözleşme imzalandı → "Sözleşme onaylandı"
-- Ödeme alındı / taksit → "Ödeme: X TL"
-- Duruşma eklendi → timeline'a otomatik
-- Görev tamamlandı → timeline'a
-- Karar/sonuç → manuel
+Çoklu adımı olan kritik modaller için (`AppointmentBooking`, `LawyerRequiredDocuments`, `CasePartyInfoReview`, `ServiceContractModal`, `PaymentPlanNegotiation`):
+- Adımlar arası `framer-motion`'un **`drag="x"` + `onDragEnd`** ile yatay swipe
+- Alt kısımda **dot indicator** (●○○) — hangi adımda olduğun görünür
+- Bu özellik sadece bu 5 bileşene **opt-in** olarak eklenir, geri kalan modaller yalnızca dikey swipe-to-dismiss alır
 
-UI'da `system` rozeti farklı renkte; manuel olaylar düzenlenebilir, sistem olayları read-only.
+### 7. Spot-Check & Düzeltme
 
-## 7. Görev sistemi v2
+Aşağıdaki kritik modalleri mobilde gözle kontrol et ve gerekiyorsa içlerindeki `max-w-2xl`, `h-[600px]` gibi sabit ölçüleri `w-full` / `h-auto` ile değiştir:
 
-- Atayan/atanan rozet (avatar)
-- "Müvekkilden istenen belge" şablonu — tıklayınca `documents` sekmesine deep-link
-- Onay akışı: müvekkil tamamlandı→avukata "onaylar mısınız?" → avukat onaylar → kapanır
-- Filtreler: Bana atananlar / Karşı tarafa atananlar / Yaklaşan / Geciken
+- `LawyerRequiredDocuments.tsx` (zorunlu UYAP belgesi yükleme)
+- `CaseApplicationModal.tsx` (ön değerlendirme sunma)
+- `AppointmentBooking.tsx` (randevu seçme adımları)
+- `ServiceContractModal.tsx` (sözleşme onayı)
+- `KVKKConsent.tsx`
+- `DepositPaymentModal.tsx`, `RemainingPaymentModal.tsx`, `SessionPaymentModal.tsx`
+- `PaymentPlanNegotiation.tsx`
+- `MFASetupModal.tsx`, `PhoneVerificationPopup.tsx`
+- `UrgentConsultationModal.tsx`
+- `MicroServiceCheckoutDialog.tsx`, `SubscriptionCheckoutDialog.tsx`
+- `lawyer-clients/QuickStatusReportModal.tsx`, `QuickPaymentLinkModal.tsx`, `QuickDocumentDropzone.tsx`
+- `lawyer-case-files/CreateCaseFileModal.tsx`, `AddManualStep.tsx`
 
-## 8. Duruşma & süre v2
+## Teknik Detaylar
 
-- Takvim görünümü (ay/hafta) — `react-day-picker` kullanır (zaten var)
-- ICS export butonu: `/functions/hub-ics?appointment_id=...` edge fn → `text/calendar`
-- "Müvekkil onayladı" tik (müvekkil "haberim var" dedi mi)
+- **Breakpoint**: `md` (768px) — `useIsMobile()` (mevcut hook, 768px eşik)
+- **Animasyon**: Tailwind `data-[state=*]:slide-*` + `vaul`'un native drag fizikleri
+- **Erişilebilirlik**: Radix focus-trap, `aria-describedby` korunur; drag handle `aria-hidden`
+- **Safe area**: `env(safe-area-inset-bottom)` iOS notch desteği
+- **Backward compat**: Mevcut tüm `<Dialog>`/`<AlertDialog>` kullanımları **değiştirilmeden** çalışır; yalnızca CSS/responsive sınıflar genişletilir
+- **Bağımlılık**: `vaul` zaten yüklü (drawer.tsx kullanıyor), `framer-motion` muhtemelen yüklü — yoksa eklenecek
 
-## 9. Notlar v2
+## Dosya Değişiklikleri
 
-- Avukat tarafında `visibility=private_lawyer` toggle (strateji notları)
-- Tag çipleri, pin, arama (zaten var) — paylaşılan notlar her iki tarafta görünür
-- Markdown desteği
+**Düzenlenecek (2 temel + ~17 spot-fix):**
+- `src/components/ui/dialog.tsx` — mobilde bottom-sheet davranışı
+- `src/components/ui/alert-dialog.tsx` — mobilde bottom-sheet davranışı
+- Yukarıdaki kritik modallerde `max-w-*` / sabit yükseklik düzeltmeleri
 
-## 10. Mesaj/belge entegrasyonu
+**Yeni:**
+- `src/components/ui/responsive-dialog.tsx` — opsiyonel: gelecekteki yeni modallerin Drawer+Dialog hibridi olarak kullanması için
 
-- Görev → "Mesaj olarak gönder" butonu (SecureMessaging'e prefill)
-- Belge talebi görevi → DocumentSuggestionsPanel'den şablon
-- Timeline'a "X belgesi yüklendi" otomatik düşer (mevcut `documents` insert trigger'ı genişletilir)
+**Test:**
+- Preview'da viewport'u 390x844'e küçültüp `LawyerRequiredDocuments`, `AppointmentBooking`, `KVKKConsent`, `DepositPaymentModal` ekranlarını gözle doğrula.
 
-## 11. Migrasyon kartı güncellemesi
+## Kapsam Dışı
 
-`BackendMigrationCard` artık şunu da yapar:
-- Mevcut local satırlar için **dava seçtir** (hangi appointment'a bağlanacak)
-- Bağlanmayanlar `appointment_id=null` kişisel kalır
+- Toast'lar (zaten mobil-uyumlu)
+- Sayfa-içi `Popover`/`HoverCard` (modal değil)
+- Sidebar `Sheet` (zaten yan-açılır, mobilde sorun yok)
 
-## 12. UI/Performans
-
-- Skeleton yükleme, optimistic update
-- Realtime ile gelen değişikliklere subtle highlight (2sn pulse)
-- Boş durum: "Bu davada henüz görev yok — ilk görevi siz oluşturun"
-
-## Teknik detaylar
-
-**DB migrasyonları (1 dosya, idempotent)**
-- ALTER TABLE × 4 (yeni kolonlar)
-- Backfill UPDATE (mevcut satırlar için lawyer/client_user_id doldur)
-- DROP POLICY eski tek-kullanıcılı → CREATE POLICY iki-taraflı
-- CREATE FUNCTION `get_appointment_parties`, `hub_set_parties_on_insert` (trigger)
-- CREATE FUNCTION `hub_notify_counterparty` (trigger 4 tablo)
-- CREATE TRIGGER × her tabloda (insert/update)
-- ALTER PUBLICATION supabase_realtime ADD TABLE × 4
-- ALTER TABLE … REPLICA IDENTITY FULL × 4
-- pg_cron job: deadline reminder (varsa cron extension; yoksa edge cron önerisi)
-
-**Yeni dosyalar**
-- `src/components/cases-hub/CaseContextSwitcher.tsx`
-- `src/components/cases-hub/useHubRealtime.ts`
-- `src/components/cases-hub/CalendarView.tsx`
-- `supabase/functions/hub-ics/index.ts`
-- `supabase/functions/hub-reminders/index.ts`
-
-**Güncellenen dosyalar**
-- `dataAdapter.ts` — appointmentId param + party injection
-- 4 tab componenti — context switcher + realtime hook + atama UI
-- `BackendMigrationCard.tsx` — dava eşleştirme adımı
-- `LawyerDashboard.tsx`, `ClientCases.tsx` — switcher entegrasyonu
-
-## Açık karar noktaları (uygulamadan önce sorulacak)
-
-1. **Görsel — ayrı sekme mi, üstte global "Aktif Dava" seçici mi?** Önerim: üstte global switcher.
-2. **Avukatın özel notları varsayılan paylaşımlı mı, özel mi?** Önerim: shared default, "Sadece bana" toggle.
-3. **E-posta hatırlatma istiyor musun yoksa sadece in-app + push yeterli mi?** (Resend dev modunda kilitli — sadece test mail gider.)
-4. **Takvim görünümü Day/Week/Month hepsi mi yoksa sadece Month + liste mi?**
-
-Onay verirsen migration + kod değişikliklerini sırayla uygulayacağım.
+Onayladığında uygulamaya başlarım.
