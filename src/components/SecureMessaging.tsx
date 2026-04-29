@@ -21,6 +21,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { validateLawyerText } from "@/lib/compliance/advertisingBan";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { MessageReadStatus } from "./MessageReadStatus";
+import DocumentSuggestionsPanel from "./documents/DocumentSuggestionsPanel";
 
 // Simple encryption utilities using Web Crypto API
 const ENCRYPTION_KEY_NAME = 'secure_messaging_key';
