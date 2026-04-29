@@ -2,9 +2,20 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { IconTabs, IconTabsList, IconTabsContent, type TabItem } from "@/components/ui/icon-tabs";
-import { Scale, FileText } from "lucide-react";
+import {
+  Scale,
+  FileText,
+  CalendarClock,
+  ListTodo,
+  StickyNote,
+  History,
+} from "lucide-react";
 import { CaseTracker } from "@/components/DashboardExtensions";
 import CaseListings from "@/components/CaseListings";
+import HearingsDeadlinesTab from "@/components/cases-hub/HearingsDeadlinesTab";
+import TasksTab from "@/components/cases-hub/TasksTab";
+import NotesTab from "@/components/cases-hub/NotesTab";
+import TimelineTab from "@/components/cases-hub/TimelineTab";
 
 const ClientCases = () => {
   const { isTestMode } = useTestMode();
@@ -25,6 +36,10 @@ const ClientCases = () => {
   const casesTabItems: TabItem[] = [
     { value: "aktif", label: "Aktif Davalar", icon: <Scale className="h-4 w-4" /> },
     { value: "ilanlarim", label: "İlanlarım", icon: <FileText className="h-4 w-4" /> },
+    { value: "hearings", label: "Duruşmalar & Süreler", icon: <CalendarClock className="h-4 w-4" /> },
+    { value: "tasks", label: "Görevler", icon: <ListTodo className="h-4 w-4" /> },
+    { value: "notes", label: "Notlar", icon: <StickyNote className="h-4 w-4" /> },
+    { value: "timeline", label: "Zaman Çizelgesi", icon: <History className="h-4 w-4" /> },
   ];
 
   return (
@@ -51,6 +66,22 @@ const ClientCases = () => {
 
           <IconTabsContent value="ilanlarim">
             <CaseListings userType="client" />
+          </IconTabsContent>
+
+          <IconTabsContent value="hearings">
+            <HearingsDeadlinesTab viewerRole="client" />
+          </IconTabsContent>
+
+          <IconTabsContent value="tasks">
+            <TasksTab viewerRole="client" />
+          </IconTabsContent>
+
+          <IconTabsContent value="notes">
+            <NotesTab viewerRole="client" />
+          </IconTabsContent>
+
+          <IconTabsContent value="timeline">
+            <TimelineTab viewerRole="client" />
           </IconTabsContent>
         </IconTabs>
       </div>
