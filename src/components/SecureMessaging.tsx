@@ -1131,7 +1131,14 @@ export const SecureMessaging = ({ appointmentId }: SecureMessagingProps) => {
         <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
           {showDocuments ? (
             <ScrollArea className="flex-1">
-              <div className="space-y-2">
+              <div className="space-y-3">
+                <DocumentSuggestionsPanel
+                  specialization={caseSpecialization}
+                  subSpecialization={caseSubSpecialization}
+                  uploadedFileNames={documents.map((d) => d.file_name)}
+                  viewerRole={viewerRole}
+                  defaultOpen={false}
+                />
                 {documents.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8">
                     Henüz paylaşılan belge yok.
