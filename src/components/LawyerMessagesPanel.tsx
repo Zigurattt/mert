@@ -178,7 +178,7 @@ export const LawyerMessagesPanel = () => {
           _hasFiles: ((a as any).attachment_count ?? 0) > 0,
           _isActive: a.status === "confirmed" || a.payment_status === "deposit_paid" || a.payment_status === "completed",
         }));
-        const visible = applyMessageSortAndFilter(enriched as any, sort, filters);
+        const visible = applyMessageSortAndFilter(enriched, sort, filters);
         return (
           <div className="space-y-3">
             <MessagesSortFilterBar
