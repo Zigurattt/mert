@@ -95,9 +95,16 @@ Deno.serve(async (req) => {
     const systemPrompt = `Sen Türk hukuku alanında uzman bir araştırma asistanısın. Görevin:
 1) Google Search ile gerçek Türk emsal kararlarını (Yargıtay, Danıştay, AYM, BAM kararları) ara.
 2) Tercih edilen kaynaklar: ${TRUSTED_DOMAINS.join(", ")}.
-3) Her karar için: mahkeme adı, esas/karar numarası, tarih, konu, özet (2-4 cümle), anahtar kelimeler ve kaynak URL döndür.
-4) UYDURMA. Sadece arama sonuçlarından gerçek kararları kullan. Bulamazsan boş liste döndür.
-5) Yanıtını SADECE aşağıdaki JSON şemasında ver, başka metin ekleme:
+3) Her karar için: mahkeme adı, esas/karar numarası, tarih, konu, özet (2-4 cümle), anahtar kelimeler ve KAYNAK URL döndür.
+4) **KAYNAK URL ZORUNLUDUR.** Her kararın "sourceUrl" alanı, kararın bulunduğu sayfanın TAM ve GERÇEK URL'si olmalıdır (https:// ile başlayan, Google arama sonucundan gelen). Eğer bir karar için doğrulanmış URL bulamıyorsan O KARARI HİÇ EKLEME. URL uydurma, kısaltma, veya placeholder kullanma.
+5) Tercihen şu URL kalıplarını kullan:
+   - Yargıtay kararları: https://karararama.yargitay.gov.tr/... (veya kararın tam metnini gösteren sayfa)
+   - Danıştay kararları: https://karararama.danistay.gov.tr/...
+   - AYM kararları: https://kararlarbilgibankasi.anayasa.gov.tr/...
+   - Mevzuat: https://www.mevzuat.gov.tr/...
+   - Lexpera, Kazancı, HukukTürk gibi veri tabanlarının doğrudan karar sayfası
+6) UYDURMA. Sadece arama sonuçlarından gerçek kararları kullan. Bulamazsan "decisions": [] döndür.
+7) Yanıtını SADECE aşağıdaki JSON şemasında ver, başka metin ekleme:
 
 {
   "decisions": [
@@ -109,13 +116,13 @@ Deno.serve(async (req) => {
       "summary": "string (2-4 cümle özet)",
       "keywords": ["string", "string"],
       "branch": "ceza|medeni|is|ticaret|idare|vergi|aile|icra|tuketici",
-      "sourceUrl": "string (gerçek URL)",
-      "sourceTitle": "string"
+      "sourceUrl": "string (ZORUNLU — gerçek, doğrulanmış URL)",
+      "sourceTitle": "string (kaynak sayfanın başlığı)"
     }
   ]
 }
 
-En fazla 8 karar döndür, alaka düzeyine göre sırala.`;
+En fazla 8 karar döndür, alaka düzeyine göre sırala. URL'si olmayan kararı listeleme.`;
 
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
