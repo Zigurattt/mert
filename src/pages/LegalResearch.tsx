@@ -618,7 +618,7 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                 <CardContent>
                   <div className="space-y-2">
                     {savedDecisions.map(id => {
-                      const decision = [...SAMPLE_DECISIONS, ...searchResults].find(d => d.id === id);
+                      const decision = searchResults.find(d => d.id === id);
                       if (!decision) return null;
                       return (
                         <div 
