@@ -703,6 +703,15 @@ export const ClientDocumentsTab = ({
         </CardContent>
       </Card>
 
+      {/* Dava türüne özel önerilen belgeler */}
+      <DocumentSuggestionsPanel
+        specialization={specialization}
+        subSpecialization={subSpecialization}
+        uploadedFileNames={documents.map((d) => d.file_name)}
+        viewerRole={viewerRole}
+        defaultOpen={false}
+      />
+
       {/* Belgeler listesi */}
       <Card>
         <CardContent className="p-3">
