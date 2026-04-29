@@ -12,7 +12,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "w-full border-b border-border flex items-center gap-x-3 overflow-x-auto text-sm",
+      "w-full border-b-2 border-[hsl(var(--bordo))] flex items-center gap-x-3 overflow-x-auto text-sm",
       className
     )}
     {...props}
@@ -27,15 +27,15 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "group outline-none py-1.5 border-b-2 border-transparent text-muted-foreground",
-      "data-[state=active]:border-primary data-[state=active]:text-primary",
+      "group outline-none py-1.5 -mb-[2px] border-b-2 border-transparent text-muted-foreground",
+      "data-[state=active]:border-[hsl(var(--bordo))] data-[state=active]:text-[hsl(var(--bordo))]",
       "inline-flex items-center whitespace-nowrap font-medium transition-colors",
       "focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
       className
     )}
     {...props}
   >
-    <div className="flex items-center gap-x-2 py-1.5 px-3 rounded-lg duration-150 group-hover:text-primary group-hover:bg-muted/50 group-active:bg-muted font-medium">
+    <div className="flex items-center gap-x-2 py-1.5 px-3 rounded-lg duration-150 group-hover:text-[hsl(var(--bordo))] group-hover:bg-[hsl(var(--bordo)/0.06)] group-active:bg-[hsl(var(--bordo)/0.1)] font-medium">
       {children}
     </div>
   </TabsPrimitive.Trigger>
