@@ -704,6 +704,16 @@ export const ClientFullDetailView = ({
             clientId={clientId}
             isDemo={isDemo}
             onChanged={() => data.refetch?.()}
+            specialization={
+              caseFiles[0]?.case_type
+                ? getCaseTypeLabel(caseFiles[0].case_type)
+                : null
+            }
+            subSpecialization={
+              caseFiles[0]?.case_type && caseFiles[0]?.case_subtype
+                ? getCaseSubtypeLabel(caseFiles[0].case_type, caseFiles[0].case_subtype)
+                : null
+            }
           />
         </TabsContent>
 
