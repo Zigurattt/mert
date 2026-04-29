@@ -237,7 +237,7 @@ const VideoMeetingLink = ({
 
       {/* Meeting Dialog */}
       <Dialog open={showMeeting} onOpenChange={setShowMeeting}>
-        <DialogContent className="max-w-4xl h-[80vh]">
+        <DialogContent className="max-w-4xl h-[80vh] max-md:!h-auto">
           <DialogHeader>
             <DialogTitle>Video Görüşme - {lawyerName}</DialogTitle>
           </DialogHeader>

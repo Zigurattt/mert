@@ -791,7 +791,7 @@ export const ClientDocumentsTab = ({
           }
         }}
       >
-        <DialogContent className="max-w-4xl h-[85vh] flex flex-col">
+        <DialogContent className="max-w-4xl h-[85vh] flex flex-col max-md:!h-auto max-md:!max-h-[90vh]">
           <DialogHeader>
             <DialogTitle className="text-sm truncate pr-8">{previewDoc?.name}</DialogTitle>
           </DialogHeader>

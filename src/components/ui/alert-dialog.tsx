@@ -38,13 +38,17 @@ const AlertDialogContent = React.forwardRef<
         "fixed z-50 grid gap-4 border bg-background shadow-lg duration-200",
         "md:left-[50%] md:top-[50%] md:w-full md:max-w-lg md:translate-x-[-50%] md:translate-y-[-50%] md:p-6 md:sm:rounded-lg md:max-h-[85vh] md:overflow-y-auto",
         "md:data-[state=open]:animate-in md:data-[state=closed]:animate-out md:data-[state=closed]:fade-out-0 md:data-[state=open]:fade-in-0 md:data-[state=closed]:zoom-out-95 md:data-[state=open]:zoom-in-95 md:data-[state=closed]:slide-out-to-left-1/2 md:data-[state=closed]:slide-out-to-top-[48%] md:data-[state=open]:slide-in-from-left-1/2 md:data-[state=open]:slide-in-from-top-[48%]",
-        // Mobil bottom-sheet (alert-dialog'ta swipe-to-dismiss yok)
-        "max-md:!inset-x-0 max-md:!bottom-0 max-md:!top-auto max-md:!left-0 max-md:!right-0 max-md:!translate-x-0 max-md:!translate-y-0 max-md:!w-full max-md:!max-w-full max-md:!h-auto max-md:!max-h-[90vh] max-md:!overflow-y-auto max-md:!rounded-t-2xl max-md:!rounded-b-none max-md:!border-x-0 max-md:!border-b-0 max-md:!px-4 max-md:!pt-4 max-md:!pb-[max(1rem,env(safe-area-inset-bottom))]",
+        // Mobil bottom-sheet (alert-dialog'ta swipe-to-dismiss yok — kullanıcı eylem seçmeli)
+        "max-md:!inset-x-0 max-md:!bottom-0 max-md:!top-auto max-md:!left-0 max-md:!right-0 max-md:!translate-x-0 max-md:!translate-y-0 max-md:!w-full max-md:!max-w-full max-md:!h-auto max-md:!max-h-[90vh] max-md:!overflow-y-auto max-md:!rounded-t-2xl max-md:!rounded-b-none max-md:!border-x-0 max-md:!border-b-0 max-md:!px-4 max-md:!pt-4 max-md:!pb-[max(1rem,env(safe-area-inset-bottom))] max-md:!gap-3",
         "max-md:data-[state=open]:animate-in max-md:data-[state=closed]:animate-out max-md:data-[state=closed]:fade-out-0 max-md:data-[state=open]:fade-in-0 max-md:data-[state=closed]:slide-out-to-bottom max-md:data-[state=open]:slide-in-from-bottom",
+        "max-md:[&_h2]:text-base max-md:[&_h2]:leading-snug",
         className
       )}
       {...props}
     >
+      {/* Üstte küçük görsel ipucu (alert-dialog'da swipe yok ama görsel tutarlılık) */}
+      <div aria-hidden="true" className="md:hidden mx-auto -mt-1 mb-1 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
+      {children}
       {children}
     </AlertDialogPrimitive.Content>
   </AlertDialogPortal>
@@ -72,7 +76,8 @@ const AlertDialogFooter = ({
   <div
     className={cn(
       "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:space-x-2 sm:gap-0",
-      "max-md:sticky max-md:bottom-0 max-md:bg-background max-md:pt-3 max-md:-mx-4 max-md:px-4 max-md:pb-1 max-md:[&>button]:w-full",
+      "max-md:sticky max-md:bottom-0 max-md:bg-background max-md:pt-3 max-md:-mx-4 max-md:px-4 max-md:pb-1 max-md:border-t max-md:border-border/50",
+      "max-md:[&>button]:w-full max-md:[&>button]:min-h-[44px] max-md:[&>button]:text-sm max-md:[&>button]:font-medium",
       className
     )}
     {...props}

@@ -463,7 +463,7 @@ export const LocationMapModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl w-[95vw] h-[85vh] max-h-[800px] p-0 !flex !flex-col !gap-0 overflow-hidden">
+      <DialogContent className="max-w-4xl w-[95vw] h-[85vh] max-h-[800px] p-0 !flex !flex-col !gap-0 overflow-hidden max-md:!h-auto max-md:!max-h-[90vh] max-md:!w-full">
         {/* Header */}
         <DialogHeader className="p-4 pb-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="flex items-center justify-between">
