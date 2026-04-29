@@ -25,6 +25,12 @@ import { tr } from "date-fns/locale";
 import { SecureMessaging } from "./SecureMessaging";
 import { DemoSecureMessaging } from "./DemoSecureMessaging";
 import { VideoCallModal } from "./VideoCallModal";
+import {
+  MessagesSortFilterBar,
+  applyMessageSortAndFilter,
+  type SortKey,
+  type FilterChip,
+} from "./messages/MessagesSortFilterBar";
 
 interface Appointment {
   id: string;
