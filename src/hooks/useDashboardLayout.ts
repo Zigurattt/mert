@@ -11,7 +11,7 @@ export interface DashboardLayoutState {
   widgets: WidgetLayout[];
 }
 
-const STORAGE_PREFIX = "dashboard:layout";
+const STORAGE_PREFIX = "dashboard:layout:v2";
 
 function storageKey(role: "lawyer" | "client", userId: string | null | undefined) {
   return `${STORAGE_PREFIX}:${role}:${userId || "anon"}`;

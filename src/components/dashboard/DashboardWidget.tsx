@@ -65,7 +65,7 @@ export function DashboardWidget({
       {...(editMode ? listeners : {})}
       animate={
         editMode && !isDragging
-          ? { rotate: [-0.6, 0.6, -0.6], transition: { repeat: Infinity, duration: 0.45, ease: "easeInOut" } }
+          ? { rotate: [-0.25, 0.25, -0.25], transition: { repeat: Infinity, duration: 1.6, ease: "easeInOut" } }
           : { rotate: 0 }
       }
     >
