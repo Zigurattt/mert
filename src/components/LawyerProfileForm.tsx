@@ -15,6 +15,7 @@ import { uploadImage, uploadDocument, deleteFile } from "@/utils/fileUpload";
 import { TURKISH_PROVINCES, PROVINCE_LIST } from "@/constants/turkishLocations";
 import { TURKISH_LAW_FACULTIES, getBarEntryYears } from "@/constants/turkishLawFaculties";
 import LawyerWorkModeAddress, { type AddressData } from "@/components/LawyerWorkModeAddress";
+import LawyerFirmFields, { type FirmData } from "@/components/lawyer/LawyerFirmFields";
 import { validateLawyerText, COMPLIANCE_NOTICE } from "@/lib/compliance/advertisingBan";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ShieldAlert } from "lucide-react";
@@ -88,6 +89,14 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
     officeLng: null,
   });
   const [addressValid, setAddressValid] = useState(true);
+
+  const [firmData, setFirmData] = useState<FirmData>({
+    firm_name: null,
+    firm_role: null,
+    firm_address: null,
+    firm_website: null,
+  });
+  const handleFirmChange = useCallback((d: FirmData) => setFirmData(d), []);
 
   const handleAddressChange = useCallback((data: AddressData) => {
     setAddressData(data);
@@ -362,6 +371,11 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
           address_full: addressData.workMode !== 'online' ? addressData.addressFull : null,
           office_lat: addressData.workMode !== 'online' ? addressData.officeLat : null,
           office_lng: addressData.workMode !== 'online' ? addressData.officeLng : null,
+          // Optional law firm fields
+          firm_name: firmData.firm_name,
+          firm_role: firmData.firm_role,
+          firm_address: firmData.firm_address,
+          firm_website: firmData.firm_website,
         });
 
       if (error) {
@@ -674,6 +688,9 @@ export const LawyerProfileForm = ({ onSave }: LawyerProfileFormProps) => {
         onChange={handleAddressChange}
         onValidation={handleAddressValidation}
       />
+
+      {/* Optional law firm */}
+      <LawyerFirmFields onChange={handleFirmChange} />
 
       <Card>
         <CardHeader>

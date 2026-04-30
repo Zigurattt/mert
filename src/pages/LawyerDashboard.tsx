@@ -42,6 +42,7 @@ import QuickActions from "@/components/QuickActions";
 import LawyerCalendar from "@/components/LawyerCalendar";
 import { GoogleCalendarIntegration } from "@/components/GoogleCalendarIntegration";
 import { LawyerSidebar } from "@/components/LawyerSidebar";
+import LawyerMobileBottomTab from "@/components/lawyer/LawyerMobileBottomTab";
 import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { LawyerPairingPanel } from "@/components/pairing/LawyerPairingPanel";
 import { usePairingAutoConsume } from "@/hooks/usePairingAutoConsume";
@@ -375,7 +376,7 @@ const LawyerDashboardInner = () => {
       <div className="min-h-screen bg-transparent flex flex-col pt-16">
         <Header />
         <div className="flex min-h-screen w-full">
-          <div>
+          <div className="hidden md:block">
             <LawyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
           </div>
           <div className="flex-1 flex flex-col w-full min-w-0">
@@ -837,6 +838,7 @@ const LawyerDashboardInner = () => {
           onSignOut={() => setShowMFAForDemoExit(false)}
         />
       )}
+      <LawyerMobileBottomTab activeTab={activeTab} setActiveTab={setActiveTab} />
     </MeshGradientBackground>
   );
 };
