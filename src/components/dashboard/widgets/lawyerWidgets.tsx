@@ -102,13 +102,16 @@ export function TodayTasksWidget({ onTabChange }: CommonProps) {
 }
 
 export function KpiWidget({ displayStats, isTestMode }: CommonProps) {
+  // TBB Reklam Yasağı: "Ort. Puan", "Profil Görüntülenme" gibi avukat
+  // başarı/övgü göstergeleri kamuya benzer biçimde gösterilemez. Yerine
+  // tarafsız operasyonel metrikler kullanıyoruz.
   const kpiCards = [
     { label: "Aktif Davalar", value: isTestMode ? "12" : String(displayStats.totalAppointments), icon: Gavel, color: "text-bordo", bg: "bg-bordo/10", delta: "+2 bu ay" },
     { label: "Toplam Müvekkil", value: isTestMode ? "34" : String(displayStats.completedAppointments), icon: Users, color: "text-bordo", bg: "bg-bordo/10", delta: "+5 bu ay" },
     { label: "Bekleyen Teklif", value: isTestMode ? "4" : String(displayStats.pendingAppointments), icon: FileText, color: "text-charcoal", bg: "bg-charcoal/10", delta: "2 acil" },
     { label: "Bu Ayki Gelir", value: `${displayStats.monthlyEarnings.toLocaleString('tr-TR')}₺`, icon: TrendingUp, color: "text-green-500", bg: "bg-green-500/10", delta: displayStats.lastMonthEarnings ? `%${Math.abs(((displayStats.monthlyEarnings - displayStats.lastMonthEarnings) / (displayStats.lastMonthEarnings || 1)) * 100).toFixed(0)} ${displayStats.monthlyEarnings >= displayStats.lastMonthEarnings ? "↑" : "↓"}` : "İlk ay" },
-    { label: "Ort. Puan", value: isTestMode ? "4.8" : "—", icon: Star, color: "text-charcoal", bg: "bg-charcoal/10", delta: "18 değerlendirme" },
-    { label: "Profil Görüntülenme", value: isTestMode ? "247" : "—", icon: Eye, color: "text-bordo", bg: "bg-bordo/10", delta: "Son 30 gün" },
+    { label: "Bu Hafta Görüşme", value: isTestMode ? "8" : "—", icon: Calendar, color: "text-primary", bg: "bg-primary/10", delta: "Önümüzdeki 7 gün" },
+    { label: "Yanıt Süresi", value: isTestMode ? "2 sa" : "—", icon: Clock, color: "text-charcoal", bg: "bg-charcoal/10", delta: "Ort. yanıt" },
   ];
   return (
     <Card className="h-full">
