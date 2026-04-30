@@ -25,6 +25,8 @@ import { tr } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { ClientPairingPanel } from "@/components/pairing/ClientPairingPanel";
 import { usePairingAutoConsume } from "@/hooks/usePairingAutoConsume";
+import { DashboardGrid, WidgetDefinition } from "@/components/dashboard/DashboardGrid";
+import { Card as UiCard, CardContent as UiCardContent } from "@/components/ui/card";
 
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
