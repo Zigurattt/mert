@@ -681,5 +681,204 @@ const ClientDashboardInner = () => {
   );
 };
 
+interface ClientWidgetGridProps {
+  userId: string | null;
+  displayCases: any[];
+  displayAppointments: any[];
+  displayMessages: RecentMessage[];
+  displayUnread: number;
+  displayBalance: number;
+  totalPaid: number;
+  pendingAmount: number;
+  pendingPaymentsCount: number;
+  hasDocumentRequest: boolean;
+  lastTx: { amount: number; type: string; date: string } | null;
+  trustChecks: TrustItem[];
+  latestPairing: any;
+  dismissPairing: () => void;
+  navigate: (p: string) => void;
+}
+
+const ClientDashboardWidgetGrid = ({
+  userId,
+  displayCases,
+  displayAppointments,
+  displayMessages,
+  displayUnread,
+  displayBalance,
+  totalPaid,
+  pendingAmount,
+  pendingPaymentsCount,
+  hasDocumentRequest,
+  lastTx,
+  trustChecks,
+  latestPairing,
+  dismissPairing,
+  navigate,
+}: ClientWidgetGridProps) => {
+  const widgets: WidgetDefinition[] = useMemo(() => {
+    const kpis = [
+      { icon: Scale, label: "Aktif Dava", value: displayCases.filter((c: any) => c.status !== "completed" && c.status !== "cancelled").length, color: "text-primary", bg: "bg-primary/10", path: "/musvekkil-davalarim" },
+      { icon: Calendar, label: "Randevu", value: displayAppointments.length, color: "text-bordo", bg: "bg-bordo/10", path: "/musvekkil-randevular" },
+      { icon: MessageSquare, label: "Okunmamış", value: displayUnread, color: "text-bordo", bg: "bg-bordo/10", path: "/musvekkil-mesajlar" },
+      { icon: Wallet, label: "Bakiye", value: `${displayBalance.toLocaleString("tr-TR")} ₺`, color: "text-green-600 dark:text-green-400", bg: "bg-green-500/10", path: "/musvekkil-finans" },
+    ];
+
+    return [
+      {
+        id: "kpi",
+        title: "Hızlı Bakış",
+        description: "Aktif dava, randevu, mesaj, bakiye",
+        icon: Scale,
+        defaultSize: "l",
+        render: () => (
+          <Card className="h-full">
+            <CardHeader className="pb-2 pt-4 px-4">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Scale className="w-4 h-4 text-primary" />Hızlı Bakış
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {kpis.map((kpi, i) => {
+                  const Icon = kpi.icon;
+                  return (
+                    <button key={i} onClick={() => navigate(kpi.path)}
+                      className="text-left p-2.5 rounded-xl border bg-card hover:border-primary/30 hover:shadow-sm transition-colors">
+                      <div className={`p-1.5 rounded-lg ${kpi.bg} w-fit mb-1.5`}>
+                        <Icon className={`w-3.5 h-3.5 ${kpi.color}`} />
+                      </div>
+                      <p className="text-[10px] text-muted-foreground">{kpi.label}</p>
+                      <p className={`text-base font-bold ${kpi.color}`}>{kpi.value}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        id: "active-case",
+        title: "Aktif Dosyam",
+        description: "Davanızın güncel adımı",
+        icon: Scale,
+        defaultSize: "l",
+        render: () => <ActiveCaseCard cases={displayCases} navigate={navigate} />,
+      },
+      {
+        id: "alerts",
+        title: "Uyarılar",
+        description: "Yaklaşan randevu, mesaj, ödeme uyarıları",
+        icon: AlertTriangle,
+        defaultSize: "l",
+        render: () => (
+          <Card className="h-full">
+            <CardHeader className="pb-2 pt-4 px-4">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-primary" />Uyarılar
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <AlertsSection
+                appointments={displayAppointments}
+                unreadMessages={displayUnread}
+                pendingPayments={pendingPaymentsCount}
+                hasDocumentRequest={hasDocumentRequest}
+                navigate={navigate}
+              />
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        id: "quick-actions",
+        title: "Hızlı Aksiyonlar",
+        icon: Plus,
+        defaultSize: "l",
+        render: () => (
+          <Card className="h-full">
+            <CardHeader className="pb-2 pt-4 px-4">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Plus className="w-4 h-4 text-primary" />Hızlı Aksiyonlar
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <QuickActions navigate={navigate} />
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        id: "calendar",
+        title: "Yaklaşan Randevular",
+        icon: CalendarDays,
+        defaultSize: "m",
+        render: () => <UpcomingCalendarCard appointments={displayAppointments} navigate={navigate} />,
+      },
+      {
+        id: "messages",
+        title: "Son Mesajlar",
+        icon: MessageSquare,
+        defaultSize: "m",
+        render: () => <MessagesCard messages={displayMessages} navigate={navigate} />,
+      },
+      {
+        id: "finance",
+        title: "Finans Özeti",
+        icon: Wallet,
+        defaultSize: "m",
+        render: () => (
+          <FinanceCard
+            balance={displayBalance}
+            totalPaid={totalPaid}
+            pendingAmount={pendingAmount}
+            lastTx={lastTx}
+            navigate={navigate}
+          />
+        ),
+      },
+      {
+        id: "trust",
+        title: "Güven Skoru",
+        icon: Star,
+        defaultSize: "m",
+        render: () => <TrustScore checks={trustChecks} />,
+      },
+      {
+        id: "pairing",
+        title: "Avukatımla Eşleşme",
+        description: "Eşleşme kodu ve davet",
+        icon: KeyRound,
+        defaultSize: "l",
+        render: () => (
+          <Card className="h-full">
+            <CardHeader className="pb-2 pt-4 px-4">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-bordo" />Avukatımla Eşleşme
+                </CardTitle>
+                {latestPairing && (
+                  <button onClick={dismissPairing}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 text-[10px] font-medium text-green-700 dark:text-green-400">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
+                    {latestPairing.source === "referral" ? "Davet bağlantısı" : "Yeni eşleşme"}
+                  </button>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <ClientPairingPanel />
+            </CardContent>
+          </Card>
+        ),
+      },
+    ];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayCases, displayAppointments, displayMessages, displayUnread, displayBalance, totalPaid, pendingAmount, pendingPaymentsCount, hasDocumentRequest, lastTx, trustChecks, latestPairing]);
+
+  return <DashboardGrid role="client" userId={userId} widgets={widgets} />;
+};
+
 const ClientDashboard = () => <ClientDashboardInner />;
 export default ClientDashboard;
