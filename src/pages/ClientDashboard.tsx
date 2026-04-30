@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -26,7 +26,6 @@ import { motion } from "framer-motion";
 import { ClientPairingPanel } from "@/components/pairing/ClientPairingPanel";
 import { usePairingAutoConsume } from "@/hooks/usePairingAutoConsume";
 import { DashboardGrid, WidgetDefinition } from "@/components/dashboard/DashboardGrid";
-import { useMemo } from "react";
 
 // ─── Status helpers ───────────────────────────────────────────────
 function statusLabel(s: string) {
