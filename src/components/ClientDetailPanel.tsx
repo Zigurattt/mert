@@ -165,6 +165,15 @@ const AppointmentCard = ({
   );
 };
 
+type DetailTab =
+  | "workflow"
+  | "case-info"
+  | "case-files"
+  | "appointments"
+  | "messages"
+  | "documents"
+  | "notes";
+
 export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPanelProps) => {
   const { user } = useAuth();
   const [client, setClient] = useState<ClientInfo | null>(null);
@@ -174,6 +183,7 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
   const [newNote, setNewNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [savingNote, setSavingNote] = useState(false);
+  const [activeTab, setActiveTab] = useState<DetailTab>("workflow");
 
   useEffect(() => {
     fetchClientData();
