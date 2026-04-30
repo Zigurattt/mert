@@ -1,7 +1,21 @@
 import React, { useState } from "react";
 import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
-import { 
-  Search, Calendar, User, LogOut, MessageSquare, Scale, HelpCircle, CreditCard, Briefcase, CalendarDays, ChevronDown, ChevronRight, FileText, PlusCircle, Wallet, Sparkles
+import {
+  LayoutDashboard,
+  Search,
+  Calendar,
+  User,
+  LogOut,
+  MessageSquare,
+  Scale,
+  HelpCircle,
+  CreditCard,
+  Briefcase,
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  PlusCircle,
+  Sparkles,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -18,9 +32,10 @@ interface SidebarGroupProps {
   children: { label: string; icon: React.ReactNode; action: () => void }[];
   isOpen: boolean;
   onToggle: () => void;
+  highlight?: boolean;
 }
 
-function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupProps) {
+function SidebarGroup({ label, icon, children, isOpen, onToggle, highlight }: SidebarGroupProps) {
   const { open, animate } = useSidebar();
 
   return (
@@ -28,7 +43,9 @@ function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupP
       <button
         type="button"
         onClick={onToggle}
-        className={`flex items-center gap-3 group/sidebar py-3 w-full text-left hover:bg-muted rounded-lg px-3 transition-colors cursor-pointer ${open ? "justify-start" : "justify-center"}`}
+        className={`flex items-center gap-3 py-2.5 w-full text-left rounded-lg px-3 transition-colors cursor-pointer ${
+          open ? "justify-start" : "justify-center"
+        } ${highlight ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted"}`}
       >
         {icon}
         <motion.span
@@ -52,10 +69,10 @@ function SidebarGroup({ label, icon, children, isOpen, onToggle }: SidebarGroupP
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             className="overflow-hidden"
           >
-            <div className="ml-4 pl-3 border-l border-border space-y-0.5">
+            <div className="ml-4 pl-3 border-l border-border space-y-0.5 py-1">
               {children.map((child, idx) => (
                 <button
                   key={idx}
@@ -82,7 +99,9 @@ export function ClientSidebar() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const { unreadCount } = useUnreadMessages();
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    matters: true,
+  });
 
   const toggleGroup = (key: string) => {
     setOpenGroups(prev => ({ ...prev, [key]: !prev[key] }));
@@ -93,7 +112,7 @@ export function ClientSidebar() {
       await signOut();
       toast({ title: t('auth.logoutSuccess'), description: t('auth.logoutSuccess') });
       navigate('/', { replace: true });
-    } catch (error) {
+    } catch {
       toast({ title: t('common.error'), description: t('common.error'), variant: "destructive" });
     }
   };
@@ -107,33 +126,50 @@ export function ClientSidebar() {
         <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
           {open ? <Logo /> : <LogoIcon />}
           <div className="mt-8 flex flex-col gap-0.5">
-            {/* Davalar grubu */}
+            {/* 1. Genel Bakış */}
+            <SidebarLink link={{
+              label: "Genel Bakış",
+              href: "/musvekkil-dashboard",
+              icon: <LayoutDashboard className={iconClass} />,
+              action: () => navigate("/musvekkil-dashboard"),
+            }} />
+
+            {/* 2. Hukuki Süreçlerim — TEK GİRİŞ */}
             <SidebarGroup
-              label="Davalarım"
+              label="Hukuki Süreçlerim"
               icon={<Scale className={iconClass} />}
-              isOpen={!!openGroups["cases"]}
-              onToggle={() => toggleGroup("cases")}
+              isOpen={!!openGroups["matters"]}
+              onToggle={() => toggleGroup("matters")}
+              highlight
               children={[
-                { label: "Davalarım", icon: <Scale className={subIconClass} />, action: () => navigate("/musvekkil-davalarim") },
-                { label: "Dava Talebi Oluştur", icon: <PlusCircle className={subIconClass} />, action: () => navigate("/musvekkil-dava-talebi") },
-                { label: "Danışmanlık Taleplerim", icon: <FileText className={subIconClass} />, action: () => navigate("/musvekkil-davalarim?tab=ilanlarim") },
-                { label: "Ön Değerlendirmeler", icon: <Briefcase className={subIconClass} />, action: () => navigate("/basvurularim") },
+                { label: "Aktif Davalarım", icon: <Scale className={subIconClass} />, action: () => navigate("/musvekkil-davalarim?tab=aktif") },
+                { label: "Talep & Ön Değerlendirmeler", icon: <FileText className={subIconClass} />, action: () => navigate("/musvekkil-davalarim?tab=ilanlarim") },
+                { label: "Stratejik Görüşmelerim", icon: <Sparkles className={subIconClass} />, action: () => navigate("/stratejik-gorusmelerim") },
+                { label: "Yeni Talep Oluştur", icon: <PlusCircle className={subIconClass} />, action: () => navigate("/musvekkil-dava-talebi") },
               ]}
             />
 
-            {/* Randevular grubu */}
+            {/* 3. Randevular & Takvim */}
             <SidebarGroup
-              label="Randevular"
+              label="Randevular & Takvim"
               icon={<Calendar className={iconClass} />}
-              isOpen={!!openGroups["appointments"]}
-              onToggle={() => toggleGroup("appointments")}
+              isOpen={!!openGroups["schedule"]}
+              onToggle={() => toggleGroup("schedule")}
               children={[
                 { label: "Randevularım", icon: <Calendar className={subIconClass} />, action: () => navigate("/musvekkil-randevular") },
-                { label: "Takvim", icon: <CalendarDays className={subIconClass} />, action: () => navigate("/musvekkil-takvim") },
+                { label: "Takvim", icon: <Calendar className={subIconClass} />, action: () => navigate("/musvekkil-takvim") },
               ]}
             />
 
-            {/* Mesajlar */}
+            {/* 4. Avukat Bul */}
+            <SidebarLink link={{
+              label: "Avukat Bul",
+              href: "/musvekkil-avukat-ara",
+              icon: <Search className={iconClass} />,
+              action: () => navigate("/musvekkil-avukat-ara"),
+            }} />
+
+            {/* 5. Mesajlar */}
             <SidebarLink link={{
               label: "Mesajlar",
               href: "/musvekkil-mesajlar",
@@ -147,28 +183,25 @@ export function ClientSidebar() {
                   )}
                 </div>
               ),
-              action: () => navigate("/musvekkil-mesajlar")
+              action: () => navigate("/musvekkil-mesajlar"),
             }} />
 
-            {/* Avukat Ara */}
-            <SidebarLink link={{ label: "Avukat Ara", href: "/musvekkil-avukat-ara", icon: <Search className={iconClass} />, action: () => navigate("/musvekkil-avukat-ara") }} />
-
-            {/* Finans */}
-            <SidebarLink link={{ label: "Finans", href: "/musvekkil-finans", icon: <CreditCard className={iconClass} />, action: () => navigate("/musvekkil-finans") }} />
-
-            {/* Ödeme Planlarım */}
-            <SidebarLink link={{ label: "Ödeme Planlarım", href: "/odeme-planlarim", icon: <Wallet className={iconClass} />, action: () => navigate("/odeme-planlarim") }} />
-            {/* Stratejik Görüşmelerim */}
-            <SidebarLink link={{ label: "Stratejik Görüşmelerim", href: "/stratejik-gorusmelerim", icon: <Sparkles className={iconClass} />, action: () => navigate("/stratejik-gorusmelerim") }} />
-
-            {/* Yardım */}
-            <SidebarLink link={{ label: "Yardım", href: "/musvekkil-yardim", icon: <HelpCircle className={iconClass} />, action: () => navigate("/musvekkil-yardim") }} />
-
-            {/* Separator */}
             <div className="my-3 border-t border-border" />
 
-            {/* Bottom */}
+            {/* Finans birleşik */}
+            <SidebarGroup
+              label="Finans"
+              icon={<CreditCard className={iconClass} />}
+              isOpen={!!openGroups["finance"]}
+              onToggle={() => toggleGroup("finance")}
+              children={[
+                { label: "Ödeme Geçmişim", icon: <CreditCard className={subIconClass} />, action: () => navigate("/musvekkil-finans") },
+                { label: "Ödeme Planlarım", icon: <Briefcase className={subIconClass} />, action: () => navigate("/odeme-planlarim") },
+              ]}
+            />
+
             <SidebarLink link={{ label: "Profil", href: "/profil", icon: <User className={iconClass} />, action: () => navigate("/profil") }} />
+            <SidebarLink link={{ label: "Yardım", href: "/musvekkil-yardim", icon: <HelpCircle className={iconClass} />, action: () => navigate("/musvekkil-yardim") }} />
             <SidebarLink link={{ label: t('nav.logout'), href: "#", icon: <LogOut className={iconClass} />, action: handleSignOut, isLogout: true }} />
           </div>
         </div>
