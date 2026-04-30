@@ -3595,6 +3595,10 @@ export type Database = {
           emergency_ready_since: string | null
           emergency_suspended_until: string | null
           experience: number
+          firm_address: string | null
+          firm_name: string | null
+          firm_role: string | null
+          firm_website: string | null
           foreign_languages: string[] | null
           id: string
           is_active: boolean | null
@@ -3643,6 +3647,10 @@ export type Database = {
           emergency_ready_since?: string | null
           emergency_suspended_until?: string | null
           experience: number
+          firm_address?: string | null
+          firm_name?: string | null
+          firm_role?: string | null
+          firm_website?: string | null
           foreign_languages?: string[] | null
           id?: string
           is_active?: boolean | null
@@ -3691,6 +3699,10 @@ export type Database = {
           emergency_ready_since?: string | null
           emergency_suspended_until?: string | null
           experience?: number
+          firm_address?: string | null
+          firm_name?: string | null
+          firm_role?: string | null
+          firm_website?: string | null
           foreign_languages?: string[] | null
           id?: string
           is_active?: boolean | null

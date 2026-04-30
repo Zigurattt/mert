@@ -387,19 +387,26 @@ const LawyerDashboardInner = () => {
             overview: { title: `Hoş geldin, ${userName}`, description: "Avukat panelinize genel bir bakış" },
             appointments: { title: "Randevular", description: "Danışmanlık randevularınızı takip edin ve yönetin" },
             "appointments-hub": { title: "Görüşmelerim", description: "Aktif ve geçmiş görüşmelerinizi buradan yönetin" },
-            // Faz 3: "appointments-hub-urgent" sekmesi TBB doğrudan yönlendirme yasağı uyumu için kaldırıldı
             "appointments-hub-calendar": { title: "Takvim", description: "Randevu takviminizi görüntüleyin ve düzenleyin" },
             "appointments-hub-gcal": { title: "Google Takvim", description: "Google Takvim entegrasyonunuzu yönetin" },
             "appointments-hub-availability": { title: "Müsaitlik Ayarları", description: "Çalışma saatlerinizi ve müsaitliğinizi düzenleyin" },
-            "cases-hub": { title: "Davalarım", description: "Aktif ve geçmiş dava dosyalarınızı takip edin" },
-            "cases-hub-clients": { title: "Müvekkillerim", description: "Müvekkil listenizdeki kişileri görüntüleyin ve yönetin" },
-            "cases-hub-files": { title: "Tüm Dosyalarım", description: "Tüm dava dosyalarınıza buradan erişin" },
-            "cases-hub-hearings": { title: "Duruşmalar & Süreler", description: "Yaklaşan duruşmalar ve hak düşürücü sürelerinizi takip edin" },
+            // ===== Workspace (yeni IA) =====
+            "workspace-clients": { title: "Müvekkillerim", description: "Müvekkillerinizi seçin ve 360° görünüme erişin" },
+            "workspace-cases": { title: "Davalar & Dosyalar", description: "Müvekkilden bağımsız tüm dava dosyalarınız" },
+            "workspace-hearings": { title: "Duruşmalar & Süreler", description: "Yaklaşan duruşmalar ve hak düşürücü süreler" },
+            "workspace-services": { title: "Hizmet Kataloğum", description: "Sunduğunuz hukuki hizmetleri düzenleyin ve fiyatlandırın" },
+            // Eski cases-hub-* alias'ları (geriye dönük uyum)
+            "cases-hub": { title: "Müvekkillerim", description: "Müvekkillerinizi seçin ve 360° görünüme erişin" },
+            "cases-hub-clients": { title: "Müvekkillerim", description: "Müvekkillerinizi seçin ve 360° görünüme erişin" },
+            "cases-hub-files": { title: "Davalar & Dosyalar", description: "Tüm dava dosyalarınıza buradan erişin" },
+            "cases-hub-hearings": { title: "Duruşmalar & Süreler", description: "Yaklaşan duruşmalar ve hak düşürücü süreler" },
             "cases-hub-tasks": { title: "Görevler", description: "Dava bazlı yapılacaklar listesi" },
             "cases-hub-notes": { title: "Notlar", description: "Dava özelinde özel notlarınız" },
             "cases-hub-timeline": { title: "Zaman Çizelgesi", description: "Dava süreçlerinizin kronolojik özeti" },
-            "listings-hub": { title: "Dava İlanları", description: "Yeni dava ilanlarını inceleyin ve teklifinizi gönderin" },
-            "listings-hub-offers": { title: "Tekliflerim", description: "Gönderdiğiniz tekliflerin durumunu takip edin" },
+            "listings-hub": { title: "Danışmanlık Talepleri", description: "Yeni talepleri inceleyin ve ön değerlendirmenizi gönderin" },
+            "listings-hub-offers": { title: "Ön Değerlendirmelerim", description: "Gönderdiğiniz ön değerlendirmelerin durumunu takip edin" },
+            "listings-hub-strategy": { title: "Stratejik Görüşmeler", description: "Aktif strateji görüşmelerinizi yönetin" },
+            "listings-hub-plans": { title: "Plan Önerileri", description: "Müvekkillere sunduğunuz ödeme plan teklifleri" },
             "tools-hub": { title: "Dilekçe & Sözleşme", description: "UYAP uyumlu dilekçe ve sözleşme taslakları oluşturun" },
             "tools-hub-docs": { title: "Dilekçe & Sözleşme", description: "UYAP uyumlu dilekçe ve sözleşme taslakları oluşturun" },
             "tools-hub-research": { title: "Emsal Karar Arama", description: "Mahkeme kararlarını ve içtihatları arayın" },
@@ -414,7 +421,7 @@ const LawyerDashboardInner = () => {
             "finance-subscription": { title: "Abonelik & Paketler", description: "Mevcut planınızı yönetin ve yükseltme yapın" },
             services: { title: "Hizmetlerim", description: "Sunduğunuz hukuki hizmetleri düzenleyin ve fiyatlandırın" },
             documents: { title: "Zorunlu Belgeler", description: "Platform tarafından istenen belgeleri yükleyin ve yönetin" },
-            profile: { title: "Profil & Belgeler", description: "Profil bilgileriniz ve zorunlu belgelerinizi tek yerden yönetin" },
+            profile: { title: "Profil & Büro", description: "Profil bilgileriniz, hukuk büronuz ve zorunlu belgelerinizi tek yerden yönetin" },
             settings: { title: "Hesap Ayarları", description: "Güvenlik, bildirim ve hesap tercihlerinizi yönetin" },
             help: { title: "Yardım Merkezi", description: "Sıkça sorulan sorular ve destek rehberine ulaşın" },
             calendar: { title: "Takvim", description: "Randevu takviminizi görüntüleyin ve düzenleyin" },
@@ -580,90 +587,107 @@ const LawyerDashboardInner = () => {
             </div>
           )}
 
-          {/* ===== DAVALAR HUB ===== */}
-          {(activeTab === "cases-hub" ||
-            activeTab === "cases-hub-clients" ||
-            activeTab === "cases-hub-files" ||
-            activeTab === "cases-hub-hearings" ||
-            activeTab === "cases-hub-tasks" ||
-            activeTab === "cases-hub-notes" ||
-            activeTab === "cases-hub-timeline") && (
-            <div className="mt-3 md:mt-6">
-              <SectionTabs
-                items={[
-                  { value: "cases-hub", label: "Davalarım", icon: <Gavel className="w-4 h-4" /> },
-                  { value: "cases-hub-clients", label: "Müvekkillerim", icon: <Users className="w-4 h-4" /> },
-                  { value: "cases-hub-files", label: "Tüm Dosyalarım", icon: <FolderOpen className="w-4 h-4" /> },
-                  { value: "cases-hub-hearings", label: "Duruşmalar & Süreler", icon: <CalendarClock className="w-4 h-4" /> },
-                  { value: "cases-hub-tasks", label: "Görevler", icon: <ListTodo className="w-4 h-4" /> },
-                  { value: "cases-hub-notes", label: "Notlar", icon: <StickyNote className="w-4 h-4" /> },
-                  { value: "cases-hub-timeline", label: "Zaman Çizelgesi", icon: <History className="w-4 h-4" /> },
-                ]}
-                value={activeTab}
-                onValueChange={(val) => setActiveTab(val)}
-              >
-                <SectionTabPanel value="cases-hub">
-                  <Suspense fallback={<EmbeddedLoader />}>
-                    <LawyerMyCasesEmbedded embedded embeddedLawyerId={lawyerData?.id} />
-                  </Suspense>
-                </SectionTabPanel>
-                <SectionTabPanel value="cases-hub-clients">
-                  {selectedClientId ? (
-                    <ClientDetailPanel
-                      clientId={selectedClientId}
-                      lawyerId={lawyerData?.id}
-                      onBack={() => setSelectedClientId(null)}
-                    />
-                  ) : (
-                    <div className="space-y-6">
-                      <LawyerPairingPanel
-                        onPairingCreated={() => {
-                          // Force LawyerClientsGrid to refetch by toggling its key
-                          setActiveTab("cases-hub-clients");
-                        }}
-                      />
-                      <LawyerClientsGrid
-                        key={`clients-${latestPairing?.pairing_id ?? "init"}`}
+          {/* ===== İŞ AKIŞI HUB (Workspace — yeni IA) ===== */}
+          {(() => {
+            // Eski cases-hub-* keylerini workspace-* karşılığına remap et
+            const aliasMap: Record<string, string> = {
+              "cases-hub": "workspace-clients",
+              "cases-hub-clients": "workspace-clients",
+              "cases-hub-files": "workspace-cases",
+              "cases-hub-hearings": "workspace-hearings",
+              "cases-hub-tasks": "workspace-hearings",
+              "cases-hub-notes": "workspace-hearings",
+              "cases-hub-timeline": "workspace-hearings",
+            };
+            const wsTab = aliasMap[activeTab] ?? activeTab;
+            const isWorkspace =
+              wsTab === "workspace-clients" ||
+              wsTab === "workspace-cases" ||
+              wsTab === "workspace-hearings" ||
+              wsTab === "workspace-services";
+            if (!isWorkspace) return null;
+
+            return (
+              <div className="mt-3 md:mt-6">
+                <SectionTabs
+                  items={[
+                    { value: "workspace-clients", label: "Müvekkillerim", icon: <Users className="w-4 h-4" /> },
+                    { value: "workspace-cases", label: "Davalar & Dosyalar", icon: <FolderOpen className="w-4 h-4" /> },
+                    { value: "workspace-hearings", label: "Duruşmalar & Süreler", icon: <CalendarClock className="w-4 h-4" /> },
+                    { value: "workspace-services", label: "Hizmet Kataloğum", icon: <Briefcase className="w-4 h-4" /> },
+                  ]}
+                  value={wsTab}
+                  onValueChange={(val) => setActiveTab(val)}
+                >
+                  <SectionTabPanel value="workspace-clients">
+                    {selectedClientId ? (
+                      <ClientDetailPanel
+                        clientId={selectedClientId}
                         lawyerId={lawyerData?.id}
-                        onSelectClient={(clientId) => setSelectedClientId(clientId)}
+                        onBack={() => setSelectedClientId(null)}
                       />
+                    ) : (
+                      <div className="space-y-6">
+                        <LawyerPairingPanel
+                          onPairingCreated={() => setActiveTab("workspace-clients")}
+                        />
+                        <LawyerClientsGrid
+                          key={`clients-${latestPairing?.pairing_id ?? "init"}`}
+                          lawyerId={lawyerData?.id}
+                          onSelectClient={(clientId) => setSelectedClientId(clientId)}
+                        />
+                      </div>
+                    )}
+                  </SectionTabPanel>
+                  <SectionTabPanel value="workspace-cases">
+                    <div className="space-y-6">
+                      <Suspense fallback={<EmbeddedLoader />}>
+                        <LawyerMyCasesEmbedded embedded embeddedLawyerId={lawyerData?.id} />
+                      </Suspense>
+                      {lawyerData?.id && <AllCaseFilesList lawyerId={lawyerData.id} />}
                     </div>
-                  )}
-                </SectionTabPanel>
-                <SectionTabPanel value="cases-hub-files">
-                  {lawyerData?.id && <AllCaseFilesList lawyerId={lawyerData.id} />}
-                </SectionTabPanel>
-                <SectionTabPanel value="cases-hub-hearings">
-                  <div className="space-y-4">
-                    <BackendMigrationCard />
-                    <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
-                    <HearingsDeadlinesTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
-                  </div>
-                </SectionTabPanel>
-                <SectionTabPanel value="cases-hub-tasks">
-                  <div className="space-y-4">
-                    <BackendMigrationCard />
-                    <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
-                    <TasksTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
-                  </div>
-                </SectionTabPanel>
-                <SectionTabPanel value="cases-hub-notes">
-                  <div className="space-y-4">
-                    <BackendMigrationCard />
-                    <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
-                    <NotesTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
-                  </div>
-                </SectionTabPanel>
-                <SectionTabPanel value="cases-hub-timeline">
-                  <div className="space-y-4">
-                    <BackendMigrationCard />
-                    <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
-                    <TimelineTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
-                  </div>
-                </SectionTabPanel>
-              </SectionTabs>
-            </div>
-          )}
+                  </SectionTabPanel>
+                  <SectionTabPanel value="workspace-hearings">
+                    <div className="space-y-4">
+                      <BackendMigrationCard />
+                      <CaseContextSwitcher viewerRole="lawyer" value={hubAppointmentId} onChange={setHubAppointmentId} />
+                      <Tabs defaultValue="hearings" className="w-full">
+                        <TabsList className="grid grid-cols-4 w-full">
+                          <TabsTrigger value="hearings" className="text-xs sm:text-sm">
+                            <CalendarClock className="h-3.5 w-3.5 mr-1.5" /> Duruşmalar
+                          </TabsTrigger>
+                          <TabsTrigger value="tasks" className="text-xs sm:text-sm">
+                            <ListTodo className="h-3.5 w-3.5 mr-1.5" /> Görevler
+                          </TabsTrigger>
+                          <TabsTrigger value="notes" className="text-xs sm:text-sm">
+                            <StickyNote className="h-3.5 w-3.5 mr-1.5" /> Notlar
+                          </TabsTrigger>
+                          <TabsTrigger value="timeline" className="text-xs sm:text-sm">
+                            <History className="h-3.5 w-3.5 mr-1.5" /> Zaman Çizelgesi
+                          </TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="hearings" className="mt-4">
+                          <HearingsDeadlinesTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
+                        </TabsContent>
+                        <TabsContent value="tasks" className="mt-4">
+                          <TasksTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
+                        </TabsContent>
+                        <TabsContent value="notes" className="mt-4">
+                          <NotesTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
+                        </TabsContent>
+                        <TabsContent value="timeline" className="mt-4">
+                          <TimelineTab viewerRole="lawyer" appointmentId={hubAppointmentId} />
+                        </TabsContent>
+                      </Tabs>
+                    </div>
+                  </SectionTabPanel>
+                  <SectionTabPanel value="workspace-services">
+                    <LawyerServicesManager />
+                  </SectionTabPanel>
+                </SectionTabs>
+              </div>
+            );
+          })()}
 
           {/* ===== İLANLAR & TEKLİFLER HUB ===== */}
           {(activeTab === "listings-hub" || activeTab === "listings-hub-offers" || activeTab === "listings-hub-plans" || activeTab === "listings-hub-strategy") && (
