@@ -359,82 +359,121 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
     );
   }
 
+  // Compute summary metrics for the sticky header card
+  const totalPaid = appointments
+    .filter((a) => a.payment_status === "paid")
+    .reduce((sum, a) => sum + Number(a.grand_total ?? a.lawyer_net_amount ?? 0), 0);
+  const lastAppointment = appointments[0]?.appointment_date;
+  const activeAppointmentForMessages = appointments.find(
+    (apt) => apt.status === "confirmed" && apt.payment_status === "paid"
+  );
+
+  const navItems = [
+    { value: "workflow", label: "Genel Bakış", icon: <Scale className="h-4 w-4" /> },
+    { value: "case-info", label: "Davalar", icon: <FileText className="h-4 w-4" />, badge: appointments.length || undefined },
+    { value: "case-files", label: "Dosyalar", icon: <FolderOpen className="h-4 w-4" /> },
+    { value: "appointments", label: "Seanslar", icon: <Calendar className="h-4 w-4" />, badge: appointments.length || undefined },
+    { value: "messages", label: "Mesajlar", icon: <MessageSquare className="h-4 w-4" /> },
+    { value: "documents", label: "Belgeler", icon: <FileText className="h-4 w-4" />, badge: documents.length || undefined },
+    { value: "notes", label: "Notlar", icon: <StickyNote className="h-4 w-4" />, badge: notes.length || undefined },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={onBack}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div className="flex items-center gap-4 flex-1">
-          <Avatar className="h-16 w-16 ring-2 ring-primary/20">
-            <AvatarImage
-              src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`}
-            />
+    <div className="space-y-4">
+      {/* ===== Sticky summary header (Müvekkil 360) ===== */}
+      <div className="sticky top-16 z-20 -mx-2 sm:-mx-4 px-2 sm:px-4 py-3 bg-background/85 backdrop-blur-md border-b border-border">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={onBack} aria-label="Geri">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <Avatar className="h-12 w-12 sm:h-14 sm:w-14 ring-2 ring-primary/20 flex-shrink-0">
+            <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`} />
             <AvatarFallback>
-              {client.name
-                .split(" ")
-                .map((n) => n[0])
-                .join("")
-                .toUpperCase()}
+              {client.name.split(" ").map((n) => n[0]).join("").toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <div>
-            <h2 className="text-2xl font-bold">{client.name}</h2>
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Mail className="h-4 w-4" />
-                {client.email}
-                <CopyButton value={client.email} tooltipText="E-postayı kopyala" />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base sm:text-lg font-semibold leading-tight truncate">{client.name}</h2>
+            <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-muted-foreground flex-wrap mt-0.5">
+              <span className="flex items-center gap-1 min-w-0">
+                <Mail className="h-3.5 w-3.5 flex-shrink-0" />
+                <span className="truncate max-w-[160px]">{client.email}</span>
+                <CopyButton value={client.email} tooltipText="E-posta kopyala" />
               </span>
               {client.phone && (
                 <span className="flex items-center gap-1">
-                  <Phone className="h-4 w-4" />
+                  <Phone className="h-3.5 w-3.5 flex-shrink-0" />
                   {client.phone}
-                  <CopyButton value={client.phone} tooltipText="Telefonu kopyala" />
+                  <CopyButton value={client.phone} tooltipText="Telefon kopyala" />
                 </span>
               )}
             </div>
           </div>
+          <div className="hidden md:flex items-center gap-4 flex-shrink-0">
+            <div className="text-right">
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Toplam Ödeme</p>
+              <p className="text-sm font-bold text-primary">{totalPaid.toLocaleString("tr-TR")}₺</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Randevu</p>
+              <p className="text-sm font-bold">{appointments.length}</p>
+            </div>
+            {lastAppointment && (
+              <div className="text-right">
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Son Seans</p>
+                <p className="text-xs font-medium">{format(parseISO(lastAppointment), "dd MMM", { locale: tr })}</p>
+              </div>
+            )}
+          </div>
         </div>
-        <div className="text-right">
-          <p className="text-sm text-muted-foreground">Toplam Randevu</p>
-          <p className="text-2xl font-bold">{appointments.length}</p>
+
+        {/* Quick action bar */}
+        <div className="mt-3">
+          <QuickActionBar
+            actions={[
+              {
+                key: "msg",
+                label: "Mesaj",
+                icon: <MessageSquare className="h-4 w-4" />,
+                onClick: () => setActiveTab("messages"),
+                variant: activeAppointmentForMessages ? "primary" : "default",
+                disabled: !activeAppointmentForMessages,
+              },
+              { key: "files", label: "Dosya", icon: <Upload className="h-4 w-4" />, onClick: () => setActiveTab("case-files") },
+              { key: "note", label: "Not", icon: <StickyNote className="h-4 w-4" />, onClick: () => setActiveTab("notes") },
+              { key: "appt", label: "Randevu", icon: <CalendarPlus className="h-4 w-4" />, onClick: () => setActiveTab("appointments") },
+              { key: "tl", label: "Zaman Çizelgesi", icon: <History className="h-4 w-4" />, onClick: () => setActiveTab("workflow") },
+            ]}
+          />
+        </div>
+
+        {/* Segmented nav (replaces nested TabsList) */}
+        <div className="mt-2">
+          <SegmentedNav
+            id="client-detail"
+            items={navItems}
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as DetailTab)}
+          />
         </div>
       </div>
 
-      {/* Main Content */}
-      <Tabs defaultValue="workflow" className="w-full">
-        <TabsList className="grid w-full grid-cols-7">
-          <TabsTrigger value="workflow">
-            <Scale className="h-4 w-4 mr-2" />
-            Dava İlerleyiş
-          </TabsTrigger>
-          <TabsTrigger value="case-info">
-            <FileText className="h-4 w-4 mr-2" />
-            Dava Bilgileri
-          </TabsTrigger>
-          <TabsTrigger value="case-files">
-            <FolderOpen className="h-4 w-4 mr-2" />
-            Dosyalar
-          </TabsTrigger>
-          <TabsTrigger value="appointments">
-            <Calendar className="h-4 w-4 mr-2" />
-            Seanslar
-          </TabsTrigger>
-          <TabsTrigger value="messages">
-            <MessageSquare className="h-4 w-4 mr-2" />
-            Mesajlar
-          </TabsTrigger>
-          <TabsTrigger value="documents">
-            <FileText className="h-4 w-4 mr-2" />
-            Belgeler
-          </TabsTrigger>
-          <TabsTrigger value="notes">
-            <StickyNote className="h-4 w-4 mr-2" />
-            Notlar
-          </TabsTrigger>
-        </TabsList>
+      {/* ===== Animated section content ===== */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18 }}
+          className="mt-4"
+        >
+          {activeTab === "workflow" && (
+            <CaseWorkflowList
+              appointments={appointments.map(apt => ({ ...apt, clients: { name: client.name } }))}
+              userType="lawyer"
+            />
+          )}
 
         {/* Workflow Timeline Tab */}
         <TabsContent value="workflow" className="mt-6">
