@@ -56,6 +56,10 @@ interface LawyerRow {
   address_full: string | null;
   office_lat: number | null;
   office_lng: number | null;
+  firm_name: string | null;
+  firm_role: string | null;
+  firm_address: string | null;
+  firm_website: string | null;
 }
 
 interface ArticleRow {
@@ -89,7 +93,7 @@ const LawyerGuideProfile = () => {
       const { data, error } = await supabase
         .from("lawyers")
         .select(
-          "id, name, slug, specialization, bar_association, bar_registry_number, university, experience, foreign_languages, phone, profile_image, cv_file, work_mode, address_city, address_district, address_full, office_lat, office_lng"
+          "id, name, slug, specialization, bar_association, bar_registry_number, university, experience, foreign_languages, phone, profile_image, cv_file, work_mode, address_city, address_district, address_full, office_lat, office_lng, firm_name, firm_role, firm_address, firm_website"
         )
         .eq("slug", slug)
         .eq("approval_status", "approved")
