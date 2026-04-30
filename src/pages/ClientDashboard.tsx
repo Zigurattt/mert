@@ -643,116 +643,23 @@ const ClientDashboardInner = () => {
                 </button>
               </div>
 
-              {/* KPI row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-5">
-                {[
-                  { icon: Scale,         label: "Aktif Dava",   value: displayCases.filter((c: any) => c.status !== "completed" && c.status !== "cancelled").length, color: "text-primary",                           bg: "bg-primary/10",      path: "/musvekkil-davalarim" },
-                  { icon: Calendar,      label: "Randevu",      value: displayAppointments.length,                                                                                                                        color: "text-bordo", bg: "bg-bordo/10",  path: "/musvekkil-randevular" },
-                  { icon: MessageSquare, label: "Okunmamış",    value: displayUnread,                                                                                                                                     color: "text-bordo", bg: "bg-bordo/10", path: "/musvekkil-mesajlar" },
-                  { icon: Wallet,        label: "Bakiye",        value: `${displayBalance.toLocaleString("tr-TR")} ₺`,                                                                                                   color: "text-green-600 dark:text-green-400", bg: "bg-green-500/10",  path: "/musvekkil-finans" },
-                ].map((kpi, i) => {
-                  const Icon = kpi.icon;
-                  return (
-                    <motion.div key={i}
-                      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ delay: i * 0.08, type: "spring" as const, stiffness: 260, damping: 22 }}
-                      whileHover={{ y: -4, scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <Card className="hover:shadow-md hover:border-primary/30 transition-colors cursor-pointer" onClick={() => navigate(kpi.path)}>
-                        <CardContent className="p-3 sm:p-4">
-                          <div className="flex items-center gap-3">
-                            <motion.div className={`p-2 rounded-lg ${kpi.bg} flex-shrink-0`} whileHover={{ rotate: 360 }} transition={{ duration: 0.5 }}>
-                              <Icon className={`w-4 h-4 ${kpi.color}`} />
-                            </motion.div>
-                            <div className="min-w-0">
-                              <p className="text-[10px] sm:text-xs text-muted-foreground">{kpi.label}</p>
-                              <p className={`text-base sm:text-xl font-bold ${kpi.color}`}>{kpi.value}</p>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {/* Active case */}
-              <div className="mb-4">
-                <ActiveCaseCard cases={displayCases} navigate={navigate} />
-              </div>
-
-              {/* Alerts */}
-              <motion.div className="mb-4" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, type: "spring" as const }}>
-                <AlertsSection
-                  appointments={displayAppointments}
-                  unreadMessages={displayUnread}
-                  pendingPayments={pendingPaymentsCount}
-                  hasDocumentRequest={hasDocumentRequest}
-                  navigate={navigate}
-                />
-              </motion.div>
-
-              {/* Quick actions */}
-              <motion.div className="mb-5" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, type: "spring" as const }}>
-                <QuickActions navigate={navigate} />
-              </motion.div>
-
-              {/* Calendar + Messages */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-                <motion.div initial={{ opacity: 0, x: -25 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, type: "spring" as const, stiffness: 200 }}>
-                  <UpcomingCalendarCard appointments={displayAppointments} navigate={navigate} />
-                </motion.div>
-                <motion.div initial={{ opacity: 0, x: 25 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.45, type: "spring" as const, stiffness: 200 }}>
-                  <MessagesCard messages={displayMessages} navigate={navigate} />
-                </motion.div>
-              </div>
-
-              {/* Finance + Trust */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, type: "spring" as const }}>
-                  <FinanceCard
-                    balance={displayBalance}
-                    totalPaid={totalPaid}
-                    pendingAmount={pendingAmount}
-                    lastTx={lastTx}
-                    navigate={navigate}
-                  />
-                </motion.div>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, type: "spring" as const }}>
-                  <TrustScore checks={trustChecks} />
-                </motion.div>
-              </div>
-
-              {/* Pairing — connect with your lawyer */}
-              <motion.div
-                className="mb-5"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6, type: "spring" as const }}
-              >
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <KeyRound className="h-4 w-4 text-bordo" />
-                    <h2 className="text-sm sm:text-base font-semibold text-foreground">
-                      Avukatımla Eşleşme
-                    </h2>
-                  </div>
-                  {latestPairing && (
-                    <button
-                      onClick={dismissPairing}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[11px] font-medium text-green-700 dark:text-green-400 transition-colors hover:bg-green-500/15"
-                    >
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
-                      {latestPairing.source === "referral"
-                        ? "Davet bağlantısıyla eşleştiniz"
-                        : "Yeni eşleşme aktif"}
-                    </button>
-                  )}
-                </div>
-                <ClientPairingPanel />
-              </motion.div>
+              <ClientDashboardWidgetGrid
+                userId={user?.id ?? null}
+                displayCases={displayCases}
+                displayAppointments={displayAppointments}
+                displayMessages={displayMessages}
+                displayUnread={displayUnread}
+                displayBalance={displayBalance}
+                totalPaid={totalPaid}
+                pendingAmount={pendingAmount}
+                pendingPaymentsCount={pendingPaymentsCount}
+                hasDocumentRequest={hasDocumentRequest}
+                lastTx={lastTx}
+                trustChecks={trustChecks}
+                latestPairing={latestPairing}
+                dismissPairing={dismissPairing}
+                navigate={navigate}
+              />
 
             </div>
           </div>
