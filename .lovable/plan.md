@@ -1,133 +1,96 @@
+# Modern, Düzenlenebilir Dashboard Widget Sistemi
 
-# Panel IA Yenileme — Müvekkil & Avukat
+Hem avukat hem müvekkil panelinin **ilk giriş (overview)** ekranını iOS ana ekranı tarzında **drag & drop ile yeniden düzenlenebilir, boyutlandırılabilir, kaldırılabilir widget grid'e** dönüştürüyoruz. Tek "Düzenle" butonu ile tüm widget'lar wiggle animasyonuna girer; kullanıcı yerlerini değiştirir, boyutlarını seçer (S/M/L), gizler — tüm değişiklikler kişiye özel kaydedilir. Mobilde tek kolon, dokunarak basılı tutma ile aynı düzenleme moduna geçilir.
 
-## Sorun (mevcut durum analizi)
+## Görsel & Etkileşim
 
-**Avukat panelinde tespit edilen tekrarlar / karışıklık:**
-- "Davalarım", "Müvekkillerim", "Tüm Dosyalarım" üç ayrı sekme — ama müvekkile tıklayınca o müvekkilin davaları, dosyaları, mesajları, randevuları, notları zaten geliyor → **2 kez tab kazma**.
-- Sidebar'da "Davalarım" + "Danışmanlık Talepleri" + "Randevular" altında 4-5'er alt sekme → görsel gürültü.
-- "Strateji Görüşmeleri" hem `Danışmanlık Talepleri` altında hem de aslında bir randevu türü → mantıksal yanlış yerde.
-- "Hizmetlerim" Finans altında — kavramsal olarak hizmet sunumu finanstan ayrı.
-- Üst tab + alt SectionTabs + ClientDetailPanel'in kendi tab'ı → **3 katlı tab katmanı**.
-- "Mesajlar" sidebar'da ayrı bir link ama Müvekkil 360 içinde de aynı thread var.
+- **Normal mod:** Şık glass/gradient kartlar, framer-motion ile fade-in + stagger, hover'da hafif lift, sayılarda count-up animasyonu, mini sparkline grafikler (recharts) gelir/randevu trendleri için.
+- **Düzenleme modu:** Apple tarzı sürekli "wiggle" (±1° rotate, 0.4s loop), her kartın sol-üstünde **−** (kaldır) ve sağ-altında **boyut seçici** (S=1col, M=2col, L=tam genişlik) ikonları, kartlar drag handle'sız tüm gövdeden sürüklenir.
+- **Üst aksiyon barı:** Sağda "Düzenle" → tıklayınca "Bitti" + "Sıfırla" + "Widget Ekle" butonları belirir (slide+fade).
+- **Widget Ekle paneli:** Bottom-sheet (mobil) / dropdown (desktop) — gizlenmiş widget'lar listelenir, tıkla/sürükle ile grid'e eklenir.
+- **Mobil:** Tek kolon, basılı tutma (long-press 500ms) ile düzenleme modu, haptic feedback (`navigator.vibrate(15)`), yumuşak swap animasyonu.
 
-**Müvekkil panelinde:**
-- "Davalarım" sayfasında 6 üst tab (Aktif / İlanlarım / Duruşmalar / Görevler / Notlar / Zaman Çizelgesi) — duruşma, görev, not, zaman çizelgesi aslında **belirli bir davanın detayı**, üst seviye tab olmamalı.
-- "Ön Değerlendirmeler", "Stratejik Görüşmelerim", "Ödeme Planlarım", "Randevular", "Takvim" sidebar'da ayrı 5 link → Hepsi aynı "danışmanlık akışı"nın aşamaları.
-- "Avukat Ara" + "Dava Talebi Oluştur" iki farklı giriş kapısı; kullanıcı hangisini ne zaman seçeceğini bilmiyor.
+## Widget Kataloğu
 
-**Eksik:** Hukuk bürosu (firm) alanı yok — solo + büro avukatları aynı görünüyor.
+**Avukat (8 widget):** Bugün Yapılacaklar · KPI Kartları (split) · Yaklaşan Randevular · Son Mesajlar · Aktif Davalar · Finans Özeti + Mini Grafik · Profil Güç Skoru · Hızlı Aksiyon Çubuğu (yeni)
 
----
+**Müvekkil (7 widget):** Aktif Davam (progress) · Yaklaşan Randevu · Bakiye/Ödeme · Son Mesajlar · Avukat Bul (CTA) · Belge Durumu · Hızlı Aksiyonlar
 
-## Yeni Bilgi Mimarisi
+Her widget bağımsız bir bileşen, `id`, `defaultSize`, `minSize`, `maxSize`, `category` metadata'sı ile.
 
-### Avukat Sidebar (eski 6 grup → 5 ana giriş)
+## Teknik Plan
 
-```text
-1. Genel Bakış         (overview)
-2. İş Akışı            (workspace)        ← Davalar + Müvekkiller + Dosyalar TEK YER
-   • Müvekkillerim   ← varsayılan görünüm
-   • Davalar/Dosyalar ← müvekkilden bağımsız liste
-   • Duruşmalar & Süreler  (cross-cutting takvim view)
-3. Talepler & Görüşmeler  (pipeline)      ← Danışmanlık Talepleri + Strateji + Plan Önerileri
-4. Randevular & Takvim  (schedule)        ← Görüşmelerim + Takvim + Müsaitlik + Google
-5. Hukuki Araçlar       (tools, mevcut hali iyi)
-6. Finans               (finance)
-   • Hizmetlerim BURADAN ÇIKARILIP "İş Akışı" içinde "Hizmet Kataloğum" sekmesine alınır
-─────────
-Profil & Büro (NEW)
-Ayarlar
-Yardım
-Çıkış
+### Bağımlılık
+- `@dnd-kit/core` + `@dnd-kit/sortable` + `@dnd-kit/modifiers` (touch & klavye destekli, Apple tarzı için ideal)
+- `recharts` (zaten varsa kullan, yoksa ekle) — mini sparkline'lar için
+
+### Yeni Dosyalar
+```
+src/components/dashboard/
+  DashboardGrid.tsx              # ana orchestrator: edit mode, dnd context, layout state
+  DashboardWidget.tsx            # tek widget wrapper: wiggle, resize, remove
+  WidgetPicker.tsx               # gizli widget'ları geri ekleme paneli
+  EditModeToolbar.tsx            # Düzenle/Bitti/Sıfırla/Ekle barı
+  widgets/
+    lawyer/TodayTasksWidget.tsx
+    lawyer/KpiWidget.tsx
+    lawyer/UpcomingWidget.tsx
+    lawyer/MessagesWidget.tsx
+    lawyer/CasesWidget.tsx
+    lawyer/FinanceWidget.tsx     # + mini sparkline
+    lawyer/ProfileScoreWidget.tsx
+    lawyer/QuickActionsWidget.tsx
+    client/ActiveCaseWidget.tsx
+    client/AppointmentWidget.tsx
+    client/BalanceWidget.tsx
+    client/MessagesWidget.tsx
+    client/FindLawyerWidget.tsx
+    client/DocumentsWidget.tsx
+    client/QuickActionsWidget.tsx
+src/hooks/useDashboardLayout.ts  # layout persist (localStorage + opsiyonel Supabase senk)
+src/hooks/useLongPress.ts        # mobil long-press → edit mode
 ```
 
-**"İş Akışı" hub'ı (workspace)** — Müvekkil-merkezli tasarım:
-- Sol panel (büyük): Müvekkil listesi + arama + "Yeni Pairing" butonu
-- Müvekkile tıklayınca **Müvekkil 360** (tab yerine accordion-card şeritleri):
-  - Üst şerit: Özet kartı (ad, iletişim, toplam ödeme, aktif dava sayısı, son görüşme) + hızlı eylem butonları (Mesaj • Görüşme Aç • Dosya Yükle • Not • Randevu Ekle)
-  - Sekmeler tab değil **horizontal pill nav** (Cal.com tarzı, tek satır, animasyonlu underline): Genel Bakış · Davalar · Belgeler · Notlar · Mesajlar · Ödemeler · Zaman Çizelgesi
-  - Müvekkil seçilmediğinde sağ panel "Müvekkilinizi seçin" ipucu + en son aktif 3 müvekkil kartı.
-
-### Müvekkil Sidebar (eski 7+ link → 5 ana giriş)
-
-```text
-1. Genel Bakış          (dashboard)
-2. Hukuki Süreçlerim    (matters)         ← TEK GİRİŞ
-   • Aktif Davalarım
-   • Talep & Ön Değerlendirmeler          ← İlanlarım + Avukat ön değerlendirmeleri
-   • Stratejik Görüşmelerim
-3. Randevular & Takvim
-4. Avukat Bul                              ← (Avukat Ara) — ana CTA "Hızlı talep oluştur" yan butonu
-5. Mesajlar
-─────────
-Finans (Ödeme planları + ödeme geçmişi BİRLEŞİR)
-Profil
-Yardım
-Çıkış
+### Layout State Modeli
+```ts
+type WidgetSize = "s" | "m" | "l";  // 1col / 2col / 3col (desktop), mobilde hep tam
+type WidgetLayout = { id: string; size: WidgetSize; visible: boolean; order: number };
+type DashboardLayout = { version: 1; widgets: WidgetLayout[] };
 ```
 
-**"Hukuki Süreçlerim" sayfası**: Tek üst pill-nav (3 sekme), her sekmenin **içindeki** detay sayfasına girince tab DEĞİL "geri" butonu + aşamaları breadcrumb olarak gösteren CaseProgressBar (ön değerlendirme → sözleşme → görüşme → ödeme → tamamlandı).
+- `localStorage` anahtarı: `dashboard:layout:lawyer:{userId}` ve `dashboard:layout:client:{userId}`
+- İlk yüklemede default layout, sonra kullanıcı değişiklikleri kaydedilir.
+- "Sıfırla" → defaulta döner, onay dialog'u ile.
 
-### Hukuk bürosu (firm) — opsiyonel alan
+### Grid Sistemi
+- Desktop: CSS grid `grid-cols-3` (lg) / `grid-cols-2` (md) / `grid-cols-1` (sm)
+- Widget boyutu: S=`col-span-1`, M=`col-span-2`, L=`col-span-3`
+- @dnd-kit `SortableContext` + `rectSortingStrategy`, `arrayMove` ile reorder
+- Resize → boyut butonuna tıklayınca framer `layout` prop'u smooth geçiş yapar
 
-- Avukat profili → "Profil & Büro" sekmesinde:
-  - `firm_name` (string, opsiyonel), `firm_role` (Kurucu/Ortak/Avukat/Stajyer), `firm_address`, `firm_website`
-  - DB: `lawyers` tablosuna 4 nullable kolon migration'ı.
-- Public rehber sayfası (`/rehber/:slug`) — eğer firma doluysa "Bağlı Olduğu Büro" satırı gösterilir; boşsa hiç gösterilmez.
-- Ana sayfa hero formunda kayıt olurken "Bireysel avukatım / Bir büroda çalışıyorum" toggle (opsiyonel) — seçilirse büro adı sorulur. (TBB reklam kalkanı validateLawyerText filtresi büro adına da uygulanır.)
+### Entegrasyon
+- `LawyerDashboardOverview.tsx` → eski monolit yapı `widgets/lawyer/*` parçalarına bölünür, `DashboardGrid` içine sokulur.
+- `ClientDashboard.tsx`'in overview bölümü (mevcut Active Case + appointments + balance kartları) `widgets/client/*` parçalarına bölünür, ana sayfa `<DashboardGrid role="client" />` çağırır.
+- Mevcut `onTabChange` / navigate çağrıları widget prop'larıyla pass-through.
 
----
+### Erişilebilirlik & Mobil
+- @dnd-kit klavye sensörü (Tab + Space + ok tuşları) aktif
+- Edit mode'da `aria-grabbed`, kartlarda `aria-label="Widget'ı sürükleyerek taşı"`
+- Mobil: `TouchSensor` activation distance 8px, long-press 500ms ile mode aç
+- Edit mode'da ana sayfa kaydırması iOS misali yumuşak; widget sürüklenirken `overflow-hidden` body'de değil, scroll lock kapalı
 
-## Etkilenen dosyalar
+### Performans
+- `motion.layout` ile smooth resize/reorder, ancak çok widget olmadığı için maliyet düşük
+- Sparkline verileri lazy (görünür olunca fetch)
+- Her widget kendi `React.memo`'lu
 
-**Yeniden yazılacak / büyük güncelleme:**
-- `src/components/LawyerSidebar.tsx` — 6 grup → 5 ana giriş yapısı.
-- `src/components/ClientSidebar.tsx` — 7+ link → 5 ana giriş.
-- `src/pages/LawyerDashboard.tsx` — `cases-hub` ve `listings-hub` SectionTabs blokları → tek `workspace` görünümüne taşı.
-- `src/components/ClientDetailPanel.tsx` — TabsList → horizontal pill-nav (`SegmentedNav` yeni component) + sticky özet şeridi + hızlı eylem barı.
-- `src/pages/ClientCases.tsx` → `ClientMatters.tsx` (yeni isim mantığı), 6 tab → 3 tab + alt detay drill-down.
+### QA / Kabul Kriterleri
+- Düzenle → wiggle başlar, sürükle → konum değişir, − → kaldır → Widget Ekle'den geri eklenebilir
+- Boyut değişince diğer widget'lar smooth yeniden akar
+- Sayfa yenilenince layout korunur
+- Mobilde long-press ile mode açılır, tek kolon, drag çalışır
+- "Sıfırla" default'a döner
+- Edit mode'da widget içleri tıklanabilir değildir (sadece reorder/resize/remove)
+- Tüm mevcut özellikler (KPI'lar, randevular, mesajlar, davalar, finans, profil skoru, müvekkil aktif dava timeline'ı) korunur — sadece sarmalayıcı değişir.
 
-**Yeni dosyalar:**
-- `src/components/ui/segmented-nav.tsx` — Cal.com tarzı animasyonlu pill-nav (framer-motion `layoutId`).
-- `src/components/ui/quick-action-bar.tsx` — sticky hızlı eylem butonları (Müvekkil 360 üstü).
-- `src/components/lawyer/LawyerWorkspace.tsx` — yeni "İş Akışı" hub container.
-- `src/components/lawyer/LawyerFirmFields.tsx` — büro alanları formu.
-- `src/components/client/MattersHub.tsx` — Müvekkil "Hukuki Süreçlerim" container.
-- `src/components/client/CaseProgressBar.tsx` — 5-aşama breadcrumb.
-
-**Veri tabanı (migration):**
-- `lawyers` tablosuna: `firm_name text`, `firm_role text`, `firm_address text`, `firm_website text` (hepsi nullable).
-- `validateLawyerText` trigger'ı `firm_name` alanına da uygulanır.
-
-**Ana sayfa:**
-- `src/components/CaseListingHero.tsx` (kayıt formu) → opsiyonel "Bağlı olduğum büro" toggle.
-
----
-
-## Etkileşim / animasyon detayları
-
-- **Pill-nav**: framer-motion `layoutId="active-pill"` ile underline kayar, 220ms spring.
-- **Müvekkil 360 quick actions**: hover'da koyu bordo (sistem token'ı), `tap` scale 0.97.
-- **Sayfa geçişleri**: `AnimatePresence mode="wait"` + 12ms stagger.
-- **Drill-down (müvekkil → dava detayı)**: shared layout ID ile kart "büyür" geçişi.
-- Mobilde sidebar grupları akordeon → tek seviye sticky bottom-tab (5 ikon: Genel/İş/Talepler/Randevu/Profil).
-
----
-
-## Korunacak özellikler (silinmeyecek)
-
-Hiç bir mevcut özellik kaldırılmayacak — sadece bulundukları yer değişiyor:
-- UYAP belgeleri, Diploma upload, KYC, Abonelik, Acil talepler (avukat acil talep paneli silinmedi, "Talepler & Görüşmeler" altında "Acil Konsültasyon" sekmesinde kalır), Demo modu, MFA, Pairing kodları, Hak ediş raporları, Google Calendar entegrasyonu, Hukuki araçlar (Dilekçe / Emsal / Akademik / Arabuluculuk / Sözleşme analizi / Transkript), Yardım merkezi, Ayarlar.
-
-## Onay sonrası uygulama sırası
-
-1. DB migration (büro alanları).
-2. Yeni `segmented-nav` + `quick-action-bar` + `case-progress-bar` UI primitive'leri.
-3. Avukat: `LawyerWorkspace` hub + `ClientDetailPanel` yenilenmesi + `LawyerSidebar` sadeleşme.
-4. Müvekkil: `MattersHub` + `ClientSidebar` sadeleşme + `ClientCases` 3 tab'a indirme.
-5. Profil & Büro alanlarının `LawyerProfileForm` + `/rehber/:slug` entegrasyonu.
-6. Ana sayfa kayıt formuna opsiyonel büro toggle'ı.
-7. Mobil bottom-tab + dashboard tour metinlerini yeni IA'ya göre güncelleme.
-
-Onaylarsanız adım adım uygularım.
+Onaylarsan `@dnd-kit` kurulumu + dosya iskeleti + avukat panelinden başlayıp müvekkile geçiyorum.
