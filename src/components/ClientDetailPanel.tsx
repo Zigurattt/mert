@@ -5,27 +5,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/ui/copy-button";
-import { 
-  ArrowLeft, 
-  User, 
-  MessageSquare, 
-  FileText, 
-  Calendar, 
+import { SegmentedNav } from "@/components/ui/segmented-nav";
+import { QuickActionBar } from "@/components/ui/quick-action-bar";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  MessageSquare,
+  FileText,
+  Calendar,
   StickyNote,
   Save,
   Download,
   Phone,
   Mail,
-  Plus,
   Trash2,
   Video,
-  Eye,
   FolderOpen,
-  Scale
+  Scale,
+  Upload,
+  CalendarPlus,
+  History,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
