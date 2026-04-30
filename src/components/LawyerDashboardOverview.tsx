@@ -52,7 +52,7 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
       title: "Aktif Davalar",
       description: "Devam eden ve cevap bekleyen dosyalar",
       icon: Gavel,
-      defaultSize: "m",
+      defaultSize: "l",
       render: () => <CasesWidget {...common} />,
     },
     {
@@ -62,6 +62,14 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
       icon: CreditCard,
       defaultSize: "m",
       render: () => <FinanceWidget {...common} />,
+    },
+    {
+      id: "profile-score",
+      title: "Profil Güç Skoru",
+      description: "Profil tamamlanma rehberi",
+      icon: Award,
+      defaultSize: "s",
+      render: () => <ProfileScoreWidget {...common} />,
     },
     {
       id: "upcoming",
@@ -86,14 +94,6 @@ export const LawyerDashboardOverview = ({ lawyerData, displayStats, servicesCoun
       icon: BarChart3,
       defaultSize: "l",
       render: () => <KpiWidget {...common} />,
-    },
-    {
-      id: "profile-score",
-      title: "Profil Güç Skoru",
-      description: "Profil tamamlanma rehberi",
-      icon: Award,
-      defaultSize: "m",
-      render: () => <ProfileScoreWidget {...common} />,
     },
     {
       id: "today-tasks",
