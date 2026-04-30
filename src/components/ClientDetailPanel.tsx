@@ -475,292 +475,220 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
             />
           )}
 
-        {/* Workflow Timeline Tab */}
-        <TabsContent value="workflow" className="mt-6">
-          <CaseWorkflowList 
-            appointments={appointments.map(apt => ({
-              ...apt,
-              clients: { name: client.name }
-            }))} 
-            userType="lawyer" 
-          />
-        </TabsContent>
-
-        {/* Case Info Tab */}
-        <TabsContent value="case-info" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Scale className="h-5 w-5" />
-                Dava Bilgileri
-              </CardTitle>
-              <CardDescription>
-                Müvekkilinize ait dava ve taraf bilgileri
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {appointments.length === 0 ? (
-                <div className="text-center py-8">
-                  <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Bu müvekkilinizle henüz randevunuz bulunmamaktadır
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {appointments.map((apt) => (
-                    <Card key={apt.id} className="border-l-4 border-l-primary">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between mb-4">
-                          <div>
-                            <p className="font-semibold text-lg">
-                              {format(parseISO(apt.appointment_date), "dd MMMM yyyy", { locale: tr })}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              {apt.consultation_type === "online" ? "Online Görüşme" : "Yüz yüze Görüşme"}
-                            </p>
-                          </div>
-                          <Badge className={`${getStatusColor(apt.status || '')} text-white`}>
-                            {getStatusText(apt.status || '')}
-                          </Badge>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <p className="text-sm font-medium text-muted-foreground">Müvekkil</p>
-                            <p className="font-medium">{client.name}</p>
-                          </div>
-                          <div className="space-y-2">
-                            <p className="text-sm font-medium text-muted-foreground">İletişim</p>
-                            <div className="flex items-center gap-1 text-sm">
-                              {client.email}
-                              <CopyButton value={client.email} tooltipText="E-postayı kopyala" />
+          {activeTab === "case-info" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Scale className="h-5 w-5" />
+                  Dava Bilgileri
+                </CardTitle>
+                <CardDescription>Müvekkilinize ait dava ve taraf bilgileri</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {appointments.length === 0 ? (
+                  <div className="text-center py-8">
+                    <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">Bu müvekkilinizle henüz randevunuz bulunmamaktadır</p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {appointments.map((apt) => (
+                      <Card key={apt.id} className="border-l-4 border-l-primary">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <p className="font-semibold text-lg">
+                                {format(parseISO(apt.appointment_date), "dd MMMM yyyy", { locale: tr })}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                {apt.consultation_type === "online" ? "Online Görüşme" : "Yüz yüze Görüşme"}
+                              </p>
                             </div>
-                            {client.phone && (
-                              <div className="flex items-center gap-1 text-sm">
-                                {client.phone}
-                                <CopyButton value={client.phone} tooltipText="Telefonu kopyala" />
+                            <Badge className={`${getStatusColor(apt.status || '')} text-white`}>
+                              {getStatusText(apt.status || '')}
+                            </Badge>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <p className="text-sm font-medium text-muted-foreground">Müvekkil</p>
+                              <p className="font-medium">{client.name}</p>
+                            </div>
+                            <div className="space-y-2">
+                              <p className="text-sm font-medium text-muted-foreground">Ücret</p>
+                              <p className="font-semibold text-primary">{Number(apt.grand_total ?? apt.lawyer_net_amount).toLocaleString("tr-TR")}₺</p>
+                            </div>
+                            <div className="space-y-2">
+                              <p className="text-sm font-medium text-muted-foreground">Ödeme Durumu</p>
+                              <Badge variant={apt.payment_status === "paid" ? "default" : "secondary"}>
+                                {apt.payment_status === "paid" ? "Ödendi" : "Bekliyor"}
+                              </Badge>
+                            </div>
+                            {apt.workflow_status && (
+                              <div className="space-y-2">
+                                <p className="text-sm font-medium text-muted-foreground">İş Akışı</p>
+                                <Badge variant="outline">{apt.workflow_status}</Badge>
+                              </div>
+                            )}
+                            {apt.notes && (
+                              <div className="col-span-2 space-y-2">
+                                <p className="text-sm font-medium text-muted-foreground">Notlar</p>
+                                <p className="text-sm bg-muted p-3 rounded-md">{apt.notes}</p>
                               </div>
                             )}
                           </div>
-                          <div className="space-y-2">
-                            <p className="text-sm font-medium text-muted-foreground">Ücret</p>
-                            <p className="font-semibold text-primary">{Number(apt.grand_total ?? apt.lawyer_net_amount).toLocaleString("tr-TR")}₺</p>
-                          </div>
-                          <div className="space-y-2">
-                            <p className="text-sm font-medium text-muted-foreground">Ödeme Durumu</p>
-                            <Badge variant={apt.payment_status === "paid" ? "default" : "secondary"}>
-                              {apt.payment_status === "paid" ? "Ödendi" : "Bekliyor"}
-                            </Badge>
-                          </div>
-                          {apt.workflow_status && (
-                            <div className="col-span-2 space-y-2">
-                              <p className="text-sm font-medium text-muted-foreground">İş Akışı Durumu</p>
-                              <Badge variant="outline">{apt.workflow_status}</Badge>
-                            </div>
-                          )}
-                          {apt.notes && (
-                            <div className="col-span-2 space-y-2">
-                              <p className="text-sm font-medium text-muted-foreground">Notlar</p>
-                              <p className="text-sm bg-muted p-3 rounded-md">{apt.notes}</p>
-                            </div>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {activeTab === "case-files" && (
+            <CaseFilesList lawyerId={lawyerId} clientId={clientId} clientName={client.name} />
+          )}
+
+          {activeTab === "appointments" && (
+            <div className="space-y-4">
+              {appointments.length === 0 ? (
+                <Card>
+                  <CardContent className="py-8 text-center">
+                    <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">Bu müvekkilinizle henüz randevunuz bulunmamaktadır</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                appointments.map((apt) => (
+                  <AppointmentCard
+                    key={apt.id}
+                    appointment={apt}
+                    client={client}
+                    lawyerId={lawyerId}
+                    getStatusColor={getStatusColor}
+                    getStatusText={getStatusText}
+                  />
+                ))
               )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+            </div>
+          )}
 
-        {/* Case Files Tab */}
-        <TabsContent value="case-files" className="mt-6">
-          <CaseFilesList
-            lawyerId={lawyerId}
-            clientId={clientId}
-            clientName={client.name}
-          />
-        </TabsContent>
-
-        {/* Appointments Tab */}
-        <TabsContent value="appointments" className="mt-6">
-          <div className="space-y-4">
-            {appointments.length === 0 ? (
+          {activeTab === "messages" && (
+            !activeAppointmentForMessages ? (
               <Card>
                 <CardContent className="py-8 text-center">
-                  <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                   <p className="text-muted-foreground">
-                    Bu müvekkilinizle henüz randevunuz bulunmamaktadır
+                    {appointments.length === 0
+                      ? "Mesajlaşma için önce bir randevu gereklidir"
+                      : "Mesajlaşma için onaylanmış ve ödenmiş bir randevu gereklidir"}
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              appointments.map((apt) => (
-                <AppointmentCard 
-                  key={apt.id} 
-                  appointment={apt} 
-                  client={client}
-                  lawyerId={lawyerId}
-                  getStatusColor={getStatusColor}
-                  getStatusText={getStatusText}
-                />
-              ))
-            )}
-          </div>
-        </TabsContent>
+              <SecureMessaging appointmentId={activeAppointmentForMessages.id} />
+            )
+          )}
 
-        {/* Messages Tab */}
-        <TabsContent value="messages" className="mt-6">
-          {(() => {
-            // En son onaylanmış ve ödenmiş randevuyu bul
-            const activeAppointment = appointments.find(
-              (apt) => apt.status === "confirmed" && apt.payment_status === "paid"
-            );
-            
-            if (!activeAppointment) {
-              return (
-                <Card>
-                  <CardContent className="py-8 text-center">
-                    <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">
-                      {appointments.length === 0
-                        ? "Mesajlaşma için önce bir randevu gereklidir"
-                        : "Mesajlaşma için onaylanmış ve ödenmiş bir randevu gereklidir"}
-                    </p>
-                  </CardContent>
-                </Card>
-              );
-            }
-            
-            return <SecureMessaging appointmentId={activeAppointment.id} />;
-          })()}
-        </TabsContent>
-
-        {/* Documents Tab */}
-        <TabsContent value="documents" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Paylaşılan Belgeler</CardTitle>
-              <CardDescription>
-                Bu müvekkilinizle paylaşılan tüm belgeler
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {documents.length === 0 ? (
-                <div className="text-center py-8">
-                  <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Henüz paylaşılan belge bulunmamaktadır
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {documents.map((doc) => (
-                    <div
-                      key={doc.id}
-                      className="flex items-center justify-between p-3 bg-muted rounded-lg"
-                    >
-                      <div className="flex items-center gap-3">
-                        <FileText className="h-5 w-5 text-primary" />
-                        <div>
-                          <p className="font-medium truncate max-w-[300px]">
-                            {doc.file_name}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {formatFileSize(doc.file_size)} •{" "}
-                            {format(new Date(doc.created_at), "dd MMM yyyy HH:mm", { locale: tr })}
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => downloadDocument(doc)}
-                      >
-                        <Download className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Notes Tab */}
-        <TabsContent value="notes" className="mt-6">
-          <div className="space-y-4">
+          {activeTab === "documents" && (
             <Card>
               <CardHeader>
-                <CardTitle>Yeni Not Ekle</CardTitle>
+                <CardTitle>Paylaşılan Belgeler</CardTitle>
+                <CardDescription>Bu müvekkilinizle paylaşılan tüm belgeler</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <Textarea
-                    placeholder="Müvekkiliniz hakkında not yazın..."
-                    value={newNote}
-                    onChange={(e) => setNewNote(e.target.value)}
-                    rows={4}
-                  />
-                  <Button onClick={saveNote} disabled={!newNote.trim() || savingNote}>
-                    <Save className="h-4 w-4 mr-2" />
-                    {savingNote ? "Kaydediliyor..." : "Kaydet"}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Notlar</CardTitle>
-                <CardDescription>
-                  Bu müvekkiliniz hakkındaki notlarınız
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {notes.length === 0 ? (
+                {documents.length === 0 ? (
                   <div className="text-center py-8">
-                    <StickyNote className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">
-                      Henüz not eklenmemiş
-                    </p>
+                    <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">Henüz paylaşılan belge bulunmamaktadır</p>
                   </div>
                 ) : (
-                  <ScrollArea className="h-[400px]">
-                    <div className="space-y-3">
-                      {notes.map((note) => (
-                        <div
-                          key={note.id}
-                          className="p-4 bg-muted rounded-lg group"
-                        >
-                          <div className="flex justify-between items-start">
-                            <p className="text-sm whitespace-pre-wrap flex-1">
-                              {note.content}
+                  <div className="space-y-2">
+                    {documents.map((doc) => (
+                      <div key={doc.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <FileText className="h-5 w-5 text-primary flex-shrink-0" />
+                          <div className="min-w-0">
+                            <p className="font-medium truncate max-w-[300px]">{doc.file_name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {formatFileSize(doc.file_size)} • {format(new Date(doc.created_at), "dd MMM yyyy HH:mm", { locale: tr })}
                             </p>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => deleteNote(note.id)}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
                           </div>
-                          <p className="text-xs text-muted-foreground mt-2">
-                            {format(new Date(note.created_at), "dd MMM yyyy HH:mm", { locale: tr })}
-                          </p>
                         </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
+                        <Button variant="ghost" size="icon" onClick={() => downloadDocument(doc)}>
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </CardContent>
             </Card>
-          </div>
-        </TabsContent>
-      </Tabs>
+          )}
+
+          {activeTab === "notes" && (
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Yeni Not Ekle</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <Textarea
+                      placeholder="Müvekkiliniz hakkında not yazın..."
+                      value={newNote}
+                      onChange={(e) => setNewNote(e.target.value)}
+                      rows={4}
+                    />
+                    <Button onClick={saveNote} disabled={!newNote.trim() || savingNote}>
+                      <Save className="h-4 w-4 mr-2" />
+                      {savingNote ? "Kaydediliyor..." : "Kaydet"}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Notlar</CardTitle>
+                  <CardDescription>Bu müvekkiliniz hakkındaki notlarınız</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {notes.length === 0 ? (
+                    <div className="text-center py-8">
+                      <StickyNote className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                      <p className="text-muted-foreground">Henüz not eklenmemiş</p>
+                    </div>
+                  ) : (
+                    <ScrollArea className="h-[400px]">
+                      <div className="space-y-3">
+                        {notes.map((note) => (
+                          <div key={note.id} className="p-4 bg-muted rounded-lg group">
+                            <div className="flex justify-between items-start">
+                              <p className="text-sm whitespace-pre-wrap flex-1">{note.content}</p>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={() => deleteNote(note.id)}
+                              >
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-2">
+                              {format(new Date(note.created_at), "dd MMM yyyy HH:mm", { locale: tr })}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };
