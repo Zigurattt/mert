@@ -616,6 +616,52 @@ const LawyerGuideProfile = () => {
           </dl>
         </motion.section>
 
+        {/* Bağlı Olduğu Büro — yalnızca firma adı doluysa göster */}
+        {lawyer?.firm_name && (
+          <motion.section
+            {...fadeInUp}
+            className="container max-w-4xl mx-auto px-4 py-8 border-t border-border/40"
+          >
+            <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-4">
+              Bağlı Olduğu Büro
+            </h2>
+            <div className="rounded-lg border border-border/60 bg-muted/20 p-5 space-y-3">
+              <div className="flex items-start gap-3">
+                <Building className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="text-base font-semibold text-foreground">
+                      {lawyer.firm_name}
+                    </span>
+                    {lawyer.firm_role && (
+                      <span className="text-xs text-muted-foreground">
+                        — {lawyer.firm_role}
+                      </span>
+                    )}
+                  </div>
+                  {lawyer.firm_address && (
+                    <p className="text-sm text-muted-foreground mt-1.5 flex items-start gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
+                      {lawyer.firm_address}
+                    </p>
+                  )}
+                  {lawyer.firm_website && (
+                    <a
+                      href={lawyer.firm_website.startsWith("http") ? lawyer.firm_website : `https://${lawyer.firm_website}`}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="text-sm text-primary hover:underline mt-1.5 inline-flex items-center gap-1"
+                    >
+                      <Navigation className="h-3.5 w-3.5" />
+                      {lawyer.firm_website.replace(/^https?:\/\//, "")}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
         {/* Çalışma Alanları — özet etiketler */}
         <motion.section
           {...fadeInUp}
