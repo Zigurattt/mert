@@ -19,7 +19,7 @@ import { PRICE_MODIFIERS, calculateFinalPrice, NISPI_BRACKETS } from "@/constant
 import { caseListingSchema } from "@/lib/validations/case-listing";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import CaseListingFeeModal from "@/components/CaseListingFeeModal";
+// CaseListingFeeModal kaldırıldı (Faz 6)
 import type { ZodError } from "zod";
 
 // Dil seçenekleri
@@ -83,9 +83,7 @@ const CaseListingForm = () => {
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['tr']);
   const [selectedService, setSelectedService] = useState<SelectedService | null>(null);
   const [nispiAmount, setNispiAmount] = useState<number>(0);
-  const [feeModalOpen, setFeeModalOpen] = useState(false);
-  const [createdListingId, setCreatedListingId] = useState<string | null>(null);
-  const [createdSpecialization, setCreatedSpecialization] = useState<string>("");
+  // Faz 6: fee modal & bütçe akışı kaldırıldı
 
   const specializations = SPECIALIZATIONS;
 
