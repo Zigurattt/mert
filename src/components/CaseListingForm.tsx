@@ -776,44 +776,14 @@ const CaseListingForm = () => {
             </div>
           )}
 
-          {/* Bütçe */}
-          <div className="space-y-2">
-            <Label htmlFor="budget">
-              Bütçe (TL) *
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <HelpCircle className="w-4 h-4 ml-1 inline text-muted-foreground" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="max-w-xs">2025-2026 AAÜT tarifesine göre belirlenen minimum tutar üzerinde bir bütçe girmelisiniz</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </Label>
-            <Input
-              id="budget"
-              type="number"
-              placeholder="Bütçenizi girin"
-              value={formData.budget}
-              onChange={(e) => setFormData(prev => ({ ...prev, budget: e.target.value }))}
-              min={minPrice}
-            />
-            {formData.specialization && (
-              <p className="text-xs text-muted-foreground">
-                2025-2026 AAÜT minimum: <span className="font-semibold text-primary">{minPrice.toLocaleString('tr-TR')} TL</span>
-                {selectedService && ` (${selectedService.name})`}
-                {!selectedService && formData.subSpecialization && ` (${formData.subSpecialization})`}
-              </p>
-            )}
-          </div>
+          {/* Faz 6: Bütçe alanı kaldırıldı (TBB Reklam Yasağı uyumu). */}
 
           {/* Açıklama */}
           <div className="space-y-2">
             <Label htmlFor="description">Açıklama *</Label>
             <Textarea
               id="description"
-              placeholder="Dava veya hukuki sorununuzu detaylı açıklayın. Telefon numarası ve e-posta adresi paylaşamazsınız."
+              placeholder="Hukuki sorununuzu detaylı açıklayın. Telefon numarası ve e-posta adresi paylaşamazsınız."
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={5}
@@ -822,25 +792,17 @@ const CaseListingForm = () => {
             <p className="text-xs text-muted-foreground">{formData.description.length}/5000 karakter</p>
           </div>
 
+          <div className="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
+            Vaka kaydınız özel olarak saklanır ve hiçbir avukat havuzunda yer almaz.
+            Bir sonraki adımda rehberden seçeceğiniz <strong>tek bir avukata</strong> "Strateji Görüşmesi Talebi" göndereceksiniz.
+          </div>
+
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Oluşturuluyor..." : "İlan Oluştur"}
+            {loading ? "Kaydediliyor..." : "Vaka Kaydını Oluştur ve Avukat Seç"}
           </Button>
         </form>
       </CardContent>
     </Card>
-    <CaseListingFeeModal
-      open={feeModalOpen}
-      onClose={() => {
-        setFeeModalOpen(false);
-        setCanCreateToday(false);
-      }}
-      caseListingId={createdListingId}
-      specialization={createdSpecialization}
-      onPaid={() => {
-        setFeeModalOpen(false);
-        setCanCreateToday(false);
-      }}
-    />
     </>
   );
 };
