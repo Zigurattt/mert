@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,7 @@ interface SelectedService {
 const CaseListingForm = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   
   const [loading, setLoading] = useState(false);
   const [canCreateToday, setCanCreateToday] = useState(true);
@@ -293,21 +295,10 @@ const CaseListingForm = () => {
 
     try {
       const validatedData = caseListingSchema.parse(formData);
-      
-      const minPrice = getMinPrice(validatedData.specialization, validatedData.subSpecialization);
-      const budget = parseFloat(validatedData.budget);
 
-      if (budget < minPrice) {
-        toast({
-          title: "Yetersiz Bütçe",
-          description: `${validatedData.subSpecialization || validatedData.specialization} için 2025-2026 AAÜT minimum bütçe ${minPrice.toLocaleString('tr-TR')} TL olmalıdır`,
-          variant: "destructive"
-        });
-        setLoading(false);
-        return;
-      }
+      // Faz 6: Bütçe artık alınmıyor; iç hesap için tahmini ücret aralığı yeterli.
+      // Vaka kaydı her zaman 'draft' + private kaydedilir; havuza düşmez.
 
-      // Meta verileri hazırla
       const metadata = {
         languages: selectedLanguages,
         factors: factorAnswers,
@@ -326,39 +317,25 @@ const CaseListingForm = () => {
           title: validatedData.title,
           description: validatedData.description,
           specialization: validatedData.subSpecialization || validatedData.specialization,
-          budget: budget,
+          // budget alanı tabloda mevcut (geriye uyum); 0 yazıyoruz, UI'da kullanılmaz
+          budget: 0,
           status: 'draft',
+          // visibility kolonu DEFAULT 'private' ile gelir
           metadata: metadata as any
         }])
         .select('id, specialization')
         .single();
 
       if (error) throw error;
-      if (!inserted) throw new Error("İlan oluşturulamadı");
-
-      // Open fee modal — listing stays 'draft' until payment completes
-      setCreatedListingId(inserted.id);
-      setCreatedSpecialization(inserted.specialization);
-      setFeeModalOpen(true);
+      if (!inserted) throw new Error("Vaka kaydı oluşturulamadı");
 
       toast({
-        title: "Taslak Oluşturuldu",
-        description: "İlanınızın aktive olması için sistem giriş bedelini ödeyin."
+        title: "Vaka Kaydınız Oluşturuldu",
+        description: "Şimdi rehberden bir avukat seçip Strateji Görüşmesi Talebi gönderebilirsiniz."
       });
 
-      // Reset form (modal stays open)
-      setFormData({
-        title: "",
-        description: "",
-        specialization: "",
-        subSpecialization: "",
-        budget: ""
-      });
-      setFactorAnswers([]);
-      setQuestionAnswers([]);
-      setSelectedLanguages(['tr']);
-      setSelectedService(null);
-      setNispiAmount(0);
+      // Yeni akış: doğrudan avukat seçim ekranına git
+      navigate(`/musvekkil-avukat-sec/${inserted.id}`);
     } catch (error) {
       if ((error as any)?.issues) {
         const zodError = error as ZodError;
