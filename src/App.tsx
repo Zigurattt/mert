@@ -30,9 +30,11 @@ import CookiePolicy from "./pages/CookiePolicy";
 import DistanceSalesAgreement from "./pages/DistanceSalesAgreement";
 import LawyerSearch from "./pages/LawyerSearch";
 import LawyerGuideProfile from "./pages/LawyerGuideProfile";
-import CaseListingsPage from "./pages/CaseListingsPage";
-import CreateCaseListing from "./pages/CreateCaseListing";
+// Faz 6: CaseListingsPage / CreateCaseListing (havuz) kaldırıldı
 import MyCaseListings from "./pages/MyCaseListings";
+import LawyerIncomingRequests from "./pages/LawyerIncomingRequests";
+import ClientLawyerPicker from "./pages/ClientLawyerPicker";
+import ClientMyRequests from "./pages/ClientMyRequests";
 import LawyerMyCases from "./pages/LawyerMyCases";
 import { GoogleCalendarCallback } from "./pages/GoogleCalendarCallback";
 import ProfileSettings from "./pages/ProfileSettings";
@@ -44,7 +46,7 @@ import Mediation from "./pages/Mediation";
 import MyMeetings from "./pages/MyMeetings";
 import TranscriptVerification from "./pages/TranscriptVerification";
 import MyAppointments from "./pages/MyAppointments";
-import MyApplications from "./pages/MyApplications";
+// Faz 6: MyApplications kaldırıldı (avukat başvurusu yok)
 import MyCaseTracker from "./pages/MyCaseTracker";
 import ClientCases from "./pages/ClientCases";
 import ClientNewCaseListing from "./pages/ClientNewCaseListing";
@@ -99,10 +101,10 @@ const App = () => (
                   <Route path="/mesafeli-satis-sozlesmesi" element={<DistanceSalesAgreement />} />
                   <Route path="/avukat-ara" element={<LawyerSearch />} />
                   <Route path="/rehber/:slug" element={<LawyerGuideProfile />} />
-                  <Route path="/dava-ilanlari" element={<CaseListingsPage />} />
-                  <Route path="/dava-ilani-olustur" element={<CreateCaseListing />} />
+                  {/* Faz 6: /dava-ilanlari ve /dava-ilani-olustur kaldırıldı (havuz modeli sona erdi) */}
                   <Route path="/dava-ilanlarim" element={<MyCaseListings />} />
                   <Route path="/davalarim" element={<LawyerMyCases />} />
+                  <Route path="/avukat-gelen-talepler" element={<LawyerIncomingRequests />} />
                   <Route path="/auth/callback" element={<GoogleCalendarCallback />} />
                   {/* /profil now lives inside ClientLayout (see below) */}
                   <Route path="/ayarlar" element={<Settings />} />
@@ -124,7 +126,9 @@ const App = () => (
                     <Route path="/musvekkil-takvim" element={<ClientCalendarPage />} />
                     <Route path="/musvekkil-yardim" element={<ClientHelp />} />
                     <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
-                    <Route path="/basvurularim" element={<MyApplications />} />
+                    {/* Faz 6: /basvurularim kaldırıldı; yerine taleplerim */}
+                    <Route path="/musvekkil-taleplerim" element={<ClientMyRequests />} />
+                    <Route path="/musvekkil-avukat-sec/:caseId" element={<ClientLawyerPicker />} />
                     <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
                     <Route path="/stratejik-gorusmelerim" element={<ClientStrategySessions />} />
                     <Route path="/dava-takip" element={<MyCaseTracker />} />
