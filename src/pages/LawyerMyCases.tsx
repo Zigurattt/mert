@@ -919,7 +919,7 @@ const LawyerMyCases = ({ embedded = false, embeddedLawyerId }: LawyerMyCasesProp
                 <p className="text-muted-foreground mb-4">
                   Dava ilanlarına göz atarak yeni müvekkiller bulabilirsiniz.
                 </p>
-                <Button onClick={() => navigate("/dava-ilanlari")}>
+                <Button onClick={() => navigate("/avukat-gelen-talepler")}>
                   Dava İlanlarına Git
                 </Button>
               </CardContent>
