@@ -32,10 +32,10 @@ export const caseListingSchema = z.object({
   budget: z
     .string()
     .trim()
-    .min(1, { message: "Bütçe giriniz" })
-    .refine((val) => !isNaN(Number(val)), { message: "Geçerli bir bütçe giriniz" })
-    .refine((val) => Number(val) >= 500, { message: "Minimum bütçe 500 TL olmalıdır" })
-    .refine((val) => Number(val) <= 10000000, { message: "Bütçe çok yüksek" })
+    .optional()
+    .or(z.literal(""))
+    .transform((val) => (val ?? "").toString())
+
 });
 
 export type CaseListingFormData = z.infer<typeof caseListingSchema>;
