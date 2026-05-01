@@ -63,11 +63,8 @@ const ClientMyRequests = () => {
             icon={Inbox}
             title="Henüz talebiniz yok"
             description="Bir vaka kaydı oluşturup rehberden bir avukat seçerek başlayabilirsiniz."
-            action={
-              <Button onClick={() => navigate("/musvekkil-dava-talebi")} className="gap-2">
-                Vaka Kaydı Oluştur <ArrowRight className="w-4 h-4" />
-              </Button>
-            }
+            actionLabel="Vaka Kaydı Oluştur"
+            onAction={() => navigate("/musvekkil-dava-talebi")}
           />
         ) : (
           <div className="space-y-3">
