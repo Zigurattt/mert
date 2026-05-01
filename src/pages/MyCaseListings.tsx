@@ -218,7 +218,7 @@ const MyCaseListings = () => {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <Button onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
+              <Button onClick={() => navigate('/musvekkil-dava-talebi')} className="gap-2">
                 <PlusCircle className="w-4 h-4" />
                 Yeni Talep Oluştur
               </Button>
@@ -304,7 +304,7 @@ const MyCaseListings = () => {
                     <p className="text-muted-foreground mb-4">
                       Hukuki sorununuz için bir danışmanlık talebi oluşturun.
                     </p>
-                    <Button onClick={() => navigate('/dava-ilani-olustur')} className="gap-2">
+                    <Button onClick={() => navigate('/musvekkil-dava-talebi')} className="gap-2">
                       <PlusCircle className="w-4 h-4" />
                       Talep Oluştur
                     </Button>

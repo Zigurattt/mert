@@ -1015,10 +1015,12 @@ export type Database = {
           id: string
           lawyer_id: string | null
           metadata: Json | null
+          selected_lawyer_id: string | null
           specialization: string
           status: string
           title: string
           updated_at: string
+          visibility: string
         }
         Insert: {
           budget: number
@@ -1029,10 +1031,12 @@ export type Database = {
           id?: string
           lawyer_id?: string | null
           metadata?: Json | null
+          selected_lawyer_id?: string | null
           specialization: string
           status?: string
           title: string
           updated_at?: string
+          visibility?: string
         }
         Update: {
           budget?: number
@@ -1043,12 +1047,29 @@ export type Database = {
           id?: string
           lawyer_id?: string | null
           metadata?: Json | null
+          selected_lawyer_id?: string | null
           specialization?: string
           status?: string
           title?: string
           updated_at?: string
+          visibility?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "case_listings_selected_lawyer_id_fkey"
+            columns: ["selected_lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_listings_selected_lawyer_id_fkey"
+            columns: ["selected_lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       case_party_info: {
         Row: {
@@ -1651,6 +1672,77 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lawyer_client_appointments"
             referencedColumns: ["appointment_id"]
+          },
+        ]
+      }
+      consultation_requests: {
+        Row: {
+          case_listing_id: string
+          client_id: string
+          client_message: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          lawyer_id: string
+          lawyer_response: string | null
+          responded_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          case_listing_id: string
+          client_id: string
+          client_message?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          lawyer_id: string
+          lawyer_response?: string | null
+          responded_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          case_listing_id?: string
+          client_id?: string
+          client_message?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          lawyer_id?: string
+          lawyer_response?: string | null
+          responded_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultation_requests_case_listing_id_fkey"
+            columns: ["case_listing_id"]
+            isOneToOne: false
+            referencedRelation: "case_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_requests_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultation_requests_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -5744,6 +5836,7 @@ export type Database = {
       decrypt_token: { Args: { encrypted_token: string }; Returns: string }
       encrypt_field: { Args: { plain_text: string }; Returns: string }
       encrypt_token: { Args: { token: string }; Returns: string }
+      expire_consultation_requests: { Args: never; Returns: number }
       expire_urgent_consultations: { Args: never; Returns: number }
       expire_urgent_no_show: { Args: never; Returns: number }
       generate_admin_otp: {

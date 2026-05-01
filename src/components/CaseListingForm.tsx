@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,7 @@ import { PRICE_MODIFIERS, calculateFinalPrice, NISPI_BRACKETS } from "@/constant
 import { caseListingSchema } from "@/lib/validations/case-listing";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import CaseListingFeeModal from "@/components/CaseListingFeeModal";
+// CaseListingFeeModal kaldırıldı (Faz 6)
 import type { ZodError } from "zod";
 
 // Dil seçenekleri
@@ -58,6 +59,7 @@ interface SelectedService {
 const CaseListingForm = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   
   const [loading, setLoading] = useState(false);
   const [canCreateToday, setCanCreateToday] = useState(true);
@@ -81,9 +83,7 @@ const CaseListingForm = () => {
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['tr']);
   const [selectedService, setSelectedService] = useState<SelectedService | null>(null);
   const [nispiAmount, setNispiAmount] = useState<number>(0);
-  const [feeModalOpen, setFeeModalOpen] = useState(false);
-  const [createdListingId, setCreatedListingId] = useState<string | null>(null);
-  const [createdSpecialization, setCreatedSpecialization] = useState<string>("");
+  // Faz 6: fee modal & bütçe akışı kaldırıldı
 
   const specializations = SPECIALIZATIONS;
 
@@ -293,21 +293,10 @@ const CaseListingForm = () => {
 
     try {
       const validatedData = caseListingSchema.parse(formData);
-      
-      const minPrice = getMinPrice(validatedData.specialization, validatedData.subSpecialization);
-      const budget = parseFloat(validatedData.budget);
 
-      if (budget < minPrice) {
-        toast({
-          title: "Yetersiz Bütçe",
-          description: `${validatedData.subSpecialization || validatedData.specialization} için 2025-2026 AAÜT minimum bütçe ${minPrice.toLocaleString('tr-TR')} TL olmalıdır`,
-          variant: "destructive"
-        });
-        setLoading(false);
-        return;
-      }
+      // Faz 6: Bütçe artık alınmıyor; iç hesap için tahmini ücret aralığı yeterli.
+      // Vaka kaydı her zaman 'draft' + private kaydedilir; havuza düşmez.
 
-      // Meta verileri hazırla
       const metadata = {
         languages: selectedLanguages,
         factors: factorAnswers,
@@ -326,39 +315,25 @@ const CaseListingForm = () => {
           title: validatedData.title,
           description: validatedData.description,
           specialization: validatedData.subSpecialization || validatedData.specialization,
-          budget: budget,
+          // budget alanı tabloda mevcut (geriye uyum); 0 yazıyoruz, UI'da kullanılmaz
+          budget: 0,
           status: 'draft',
+          // visibility kolonu DEFAULT 'private' ile gelir
           metadata: metadata as any
         }])
         .select('id, specialization')
         .single();
 
       if (error) throw error;
-      if (!inserted) throw new Error("İlan oluşturulamadı");
-
-      // Open fee modal — listing stays 'draft' until payment completes
-      setCreatedListingId(inserted.id);
-      setCreatedSpecialization(inserted.specialization);
-      setFeeModalOpen(true);
+      if (!inserted) throw new Error("Vaka kaydı oluşturulamadı");
 
       toast({
-        title: "Taslak Oluşturuldu",
-        description: "İlanınızın aktive olması için sistem giriş bedelini ödeyin."
+        title: "Vaka Kaydınız Oluşturuldu",
+        description: "Şimdi rehberden bir avukat seçip Strateji Görüşmesi Talebi gönderebilirsiniz."
       });
 
-      // Reset form (modal stays open)
-      setFormData({
-        title: "",
-        description: "",
-        specialization: "",
-        subSpecialization: "",
-        budget: ""
-      });
-      setFactorAnswers([]);
-      setQuestionAnswers([]);
-      setSelectedLanguages(['tr']);
-      setSelectedService(null);
-      setNispiAmount(0);
+      // Yeni akış: doğrudan avukat seçim ekranına git
+      navigate(`/musvekkil-avukat-sec/${inserted.id}`);
     } catch (error) {
       if ((error as any)?.issues) {
         const zodError = error as ZodError;
@@ -799,44 +774,14 @@ const CaseListingForm = () => {
             </div>
           )}
 
-          {/* Bütçe */}
-          <div className="space-y-2">
-            <Label htmlFor="budget">
-              Bütçe (TL) *
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <HelpCircle className="w-4 h-4 ml-1 inline text-muted-foreground" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="max-w-xs">2025-2026 AAÜT tarifesine göre belirlenen minimum tutar üzerinde bir bütçe girmelisiniz</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </Label>
-            <Input
-              id="budget"
-              type="number"
-              placeholder="Bütçenizi girin"
-              value={formData.budget}
-              onChange={(e) => setFormData(prev => ({ ...prev, budget: e.target.value }))}
-              min={minPrice}
-            />
-            {formData.specialization && (
-              <p className="text-xs text-muted-foreground">
-                2025-2026 AAÜT minimum: <span className="font-semibold text-primary">{minPrice.toLocaleString('tr-TR')} TL</span>
-                {selectedService && ` (${selectedService.name})`}
-                {!selectedService && formData.subSpecialization && ` (${formData.subSpecialization})`}
-              </p>
-            )}
-          </div>
+          {/* Faz 6: Bütçe alanı kaldırıldı (TBB Reklam Yasağı uyumu). */}
 
           {/* Açıklama */}
           <div className="space-y-2">
             <Label htmlFor="description">Açıklama *</Label>
             <Textarea
               id="description"
-              placeholder="Dava veya hukuki sorununuzu detaylı açıklayın. Telefon numarası ve e-posta adresi paylaşamazsınız."
+              placeholder="Hukuki sorununuzu detaylı açıklayın. Telefon numarası ve e-posta adresi paylaşamazsınız."
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={5}
@@ -845,25 +790,17 @@ const CaseListingForm = () => {
             <p className="text-xs text-muted-foreground">{formData.description.length}/5000 karakter</p>
           </div>
 
+          <div className="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
+            Vaka kaydınız özel olarak saklanır ve hiçbir avukat havuzunda yer almaz.
+            Bir sonraki adımda rehberden seçeceğiniz <strong>tek bir avukata</strong> "Strateji Görüşmesi Talebi" göndereceksiniz.
+          </div>
+
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Oluşturuluyor..." : "İlan Oluştur"}
+            {loading ? "Kaydediliyor..." : "Vaka Kaydını Oluştur ve Avukat Seç"}
           </Button>
         </form>
       </CardContent>
     </Card>
-    <CaseListingFeeModal
-      open={feeModalOpen}
-      onClose={() => {
-        setFeeModalOpen(false);
-        setCanCreateToday(false);
-      }}
-      caseListingId={createdListingId}
-      specialization={createdSpecialization}
-      onPaid={() => {
-        setFeeModalOpen(false);
-        setCanCreateToday(false);
-      }}
-    />
     </>
   );
 };

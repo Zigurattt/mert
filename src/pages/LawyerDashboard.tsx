@@ -87,7 +87,7 @@ import LawyerPaymentPlanProposalsPanel from "@/components/payment/LawyerPaymentP
 import LawyerStrategySessionsPanel from "@/components/payment/LawyerStrategySessionsPanel";
 
 // Lazy load embedded page components
-const CaseListingsPage = lazy(() => import("@/pages/CaseListingsPage"));
+const CaseListingsPage = lazy(() => import("@/pages/LawyerIncomingRequests"));
 const LawyerMyCasesEmbedded = lazy(() => import("@/pages/LawyerMyCases"));
 const LegalResearch = lazy(() => import("@/pages/LegalResearch"));
 const DocumentGenerator = lazy(() => import("@/pages/DocumentGenerator"));
@@ -705,7 +705,7 @@ const LawyerDashboardInner = () => {
               >
                 <SectionTabPanel value="listings-hub">
                   <Suspense fallback={<EmbeddedLoader />}>
-                    <CaseListingsPage embedded />
+                    <CaseListingsPage />
                   </Suspense>
                 </SectionTabPanel>
                 <SectionTabPanel value="listings-hub-offers">

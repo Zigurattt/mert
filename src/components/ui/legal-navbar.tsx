@@ -106,7 +106,7 @@ const clientDashboardItems: { title: string; action?: string; url?: string; icon
   { title: "Mesajlar", url: "/musvekkil-mesajlar", icon: <MessageSquare className="size-5 shrink-0" /> },
   { title: "Avukat Ara", url: "/musvekkil-avukat-ara", icon: <Search className="size-5 shrink-0" /> },
   { title: "Finans", url: "/musvekkil-finans", icon: <CreditCard className="size-5 shrink-0" /> },
-  { title: "Ön Değerlendirmeler", url: "/basvurularim", icon: <Briefcase className="size-5 shrink-0" /> },
+  { title: "Strateji Görüşmesi Talepleri", url: "/musvekkil-taleplerim", icon: <Briefcase className="size-5 shrink-0" /> },
   { title: "Takvim", url: "/musvekkil-takvim", icon: <CalendarDays className="size-5 shrink-0" /> },
   { title: "Yardım", url: "/musvekkil-yardim", icon: <Search className="size-5 shrink-0" /> },
   { title: "Profil", url: "/profil", icon: <User className="size-5 shrink-0" /> },
@@ -361,8 +361,8 @@ const LegalNavbar = ({
         icon: <PlusCircle className="size-5 shrink-0" />,
       },
       {
-        title: "Ön Değerlendirmeler",
-        url: "/basvurularim",
+        title: "Strateji Görüşmesi Talepleri",
+        url: "/musvekkil-taleplerim",
         icon: <Briefcase className="size-5 shrink-0" />,
       },
       {
@@ -571,7 +571,7 @@ const LegalNavbar = ({
                       icon={<Scale className="size-5" />}
                       items={[
                         { label: "Aktif Davalar", icon: <Scale className="h-4 w-4" />, action: () => { setSheetOpen(false); } },
-                        { label: "Başvurularım", icon: <Briefcase className="h-4 w-4" />, action: () => { setSheetOpen(false); window.location.href = "/basvurularim"; } },
+                        { label: "Taleplerim", icon: <Briefcase className="h-4 w-4" />, action: () => { setSheetOpen(false); window.location.href = "/musvekkil-taleplerim"; } },
                       ]}
                     />
 
