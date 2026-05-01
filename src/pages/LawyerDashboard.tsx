@@ -705,7 +705,7 @@ const LawyerDashboardInner = () => {
               >
                 <SectionTabPanel value="listings-hub">
                   <Suspense fallback={<EmbeddedLoader />}>
-                    <CaseListingsPage embedded />
+                    <CaseListingsPage />
                   </Suspense>
                 </SectionTabPanel>
                 <SectionTabPanel value="listings-hub-offers">
