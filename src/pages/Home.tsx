@@ -4,7 +4,7 @@ import PricingSection from "@/components/PricingSection";
 import BlogSection from "@/components/BlogSection";
 import { HowItWorks } from "@/components/ui/how-it-works";
 
-import { CinematicPlatformHero } from "@/components/ui/cinematic-platform-hero";
+import InteractiveDemoShowcase from "@/components/home/InteractiveDemoShowcase";
 import PlatformShowcase from "@/components/PlatformShowcase";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -36,9 +36,9 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Cinematic "Tek Platformda" — masaüstünde laptop, mobilde telefon mockup */}
+        {/* Interactive Demo — Avukat / Müvekkil rol seçimli, tıklanabilir sidebar + açıklama pop-up'lı canlı önizleme */}
         <section className="relative">
-          <CinematicPlatformHero />
+          <InteractiveDemoShowcase />
         </section>
 
         {/* Elegant divider between Cinematic hero and Platform Showcase */}
