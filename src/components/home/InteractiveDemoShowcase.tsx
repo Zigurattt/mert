@@ -1,0 +1,895 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
+} from "recharts";
+import {
+  ArrowRight, ArrowUpRight, Bell, Calendar, CheckCircle2, ChevronRight,
+  CreditCard, Download, Edit3, Eye, FileText, Filter, Lock, MessageSquare,
+  PlusCircle, Search, Send, Settings, Sparkles, Upload, UserPlus, Video,
+  XCircle, Phone, Briefcase,
+} from "lucide-react";
+import { DemoActionDialog } from "./demo/DemoActionDialog";
+import {
+  LAWYER_SIDEBAR, CLIENT_SIDEBAR, type SidebarItem,
+  LAWYER_KPIS, LAWYER_WEEKLY_CHART, LAWYER_RECENT_ACTIVITY,
+  LAWYER_REQUESTS, LAWYER_CASES, LAWYER_APPOINTMENTS, LAWYER_THREADS,
+  LAWYER_DOCS, LAWYER_PAYOUTS,
+  CLIENT_KPIS, CLIENT_CASES, CLIENT_LAWYERS, CLIENT_APPOINTMENTS,
+  CLIENT_THREADS, CLIENT_DOCS, CLIENT_PAYMENTS,
+} from "./demo/mockData";
+
+type Role = "lawyer" | "client";
+
+export default function InteractiveDemoShowcase() {
+  const [role, setRole] = useState<Role>("lawyer");
+  const [activeKey, setActiveKey] = useState<string>("overview");
+  const [actionId, setActionId] = useState<string | null>(null);
+
+  const items = role === "lawyer" ? LAWYER_SIDEBAR : CLIENT_SIDEBAR;
+
+  const handleRoleChange = (v: string) => {
+    setRole(v as Role);
+    setActiveKey("overview");
+  };
+
+  const fire = (id: string) => setActionId(id);
+
+  return (
+    <section className="relative py-12 sm:py-20 px-3 sm:px-4">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-6 sm:mb-10 space-y-3">
+          <Badge variant="outline" className="border-foreground/20 bg-foreground/5">
+            <Sparkles className="h-3 w-3 mr-1.5" /> Canlı Demo Önizleme
+          </Badge>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
+            Panelinizi şimdi keşfedin
+          </h2>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
+            Avukat veya müvekkil panelini seçin, sol menüden gezin, butonlara tıklayın —
+            her özellik ne işe yaradığını size anlatsın.
+          </p>
+        </div>
+
+        {/* Role tabs */}
+        <div className="flex justify-center mb-4 sm:mb-6">
+          <Tabs value={role} onValueChange={handleRoleChange}>
+            <TabsList className="h-11">
+              <TabsTrigger value="lawyer" className="px-6 text-sm">Avukat Paneli</TabsTrigger>
+              <TabsTrigger value="client" className="px-6 text-sm">Müvekkil Paneli</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+
+        {/* Browser frame */}
+        <div className="rounded-xl sm:rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
+          {/* mac toolbar */}
+          <div className="flex items-center gap-2 px-3 sm:px-4 py-2.5 border-b border-border bg-muted/30">
+            <div className="flex gap-1.5">
+              <span className="h-3 w-3 rounded-full bg-red-400/80" />
+              <span className="h-3 w-3 rounded-full bg-yellow-400/80" />
+              <span className="h-3 w-3 rounded-full bg-green-400/80" />
+            </div>
+            <div className="flex-1 flex justify-center">
+              <div className="px-3 py-1 rounded-md bg-background/60 text-[11px] text-muted-foreground border border-border/50 max-w-xs truncate">
+                avukatimdan.com / {role === "lawyer" ? "avukat-paneli" : "musvekkil-paneli"} / {activeKey}
+              </div>
+            </div>
+            <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-400 bg-amber-500/10">
+              DEMO
+            </Badge>
+          </div>
+
+          {/* body */}
+          <div className="flex flex-col md:flex-row min-h-[520px] md:min-h-[580px]">
+            {/* sidebar */}
+            <DemoSidebar items={items} activeKey={activeKey} onSelect={setActiveKey} />
+
+            {/* panel */}
+            <div className="flex-1 bg-background/40 p-4 sm:p-6 overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${role}-${activeKey}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  {renderPanel(role, activeKey, fire)}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* footer cta */}
+          <div className="border-t border-border bg-muted/20 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              Bu görünüm tamamen demo verilerle hazırlanmıştır. Gerçek hesabınızda kendi verilerinizle karşılaşırsınız.
+            </p>
+            <Button size="sm" className="gap-2" onClick={() => fire("new-request")}>
+              Hesap aç ve dene <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <DemoActionDialog actionId={actionId} onClose={() => setActionId(null)} />
+    </section>
+  );
+}
+
+// ─── Sidebar ──────────────────────────────────────────────────────────
+
+function DemoSidebar({ items, activeKey, onSelect }: { items: SidebarItem[]; activeKey: string; onSelect: (k: string) => void }) {
+  return (
+    <>
+      {/* desktop sidebar */}
+      <aside className="hidden md:flex md:flex-col w-56 lg:w-60 border-r border-border bg-muted/20 p-3 gap-0.5">
+        <div className="px-2 py-3 mb-2 flex items-center gap-2">
+          <div className="h-7 w-8 bg-foreground rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm" />
+          <span className="font-semibold text-sm">Avukatımdan</span>
+        </div>
+        {items.map((it) => {
+          const Icon = it.icon;
+          const active = activeKey === it.key;
+          return (
+            <button
+              key={it.key}
+              onClick={() => onSelect(it.key)}
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors text-left ${
+                active ? "bg-primary/10 text-foreground font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="flex-1 truncate">{it.label}</span>
+              {it.badge && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">{it.badge}</Badge>}
+            </button>
+          );
+        })}
+      </aside>
+
+      {/* mobile chip nav */}
+      <div className="md:hidden border-b border-border bg-muted/20 overflow-x-auto">
+        <div className="flex gap-1.5 p-2 min-w-max">
+          {items.map((it) => {
+            const Icon = it.icon;
+            const active = activeKey === it.key;
+            return (
+              <button
+                key={it.key}
+                onClick={() => onSelect(it.key)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition ${
+                  active ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground border border-border"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {it.label}
+                {it.badge && <span className="ml-0.5 text-[10px] opacity-80">({it.badge})</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─── Panel router ─────────────────────────────────────────────────────
+
+function renderPanel(role: Role, key: string, fire: (id: string) => void) {
+  if (role === "lawyer") {
+    switch (key) {
+      case "overview": return <LawyerOverview fire={fire} />;
+      case "requests": return <LawyerRequests fire={fire} />;
+      case "cases": return <LawyerCases fire={fire} />;
+      case "appointments": return <LawyerAppointments fire={fire} />;
+      case "messages": return <LawyerMessages fire={fire} />;
+      case "documents": return <DocumentsPanel role="lawyer" fire={fire} />;
+      case "finance": return <LawyerFinance fire={fire} />;
+      case "profile": return <LawyerProfile fire={fire} />;
+    }
+  } else {
+    switch (key) {
+      case "overview": return <ClientOverview fire={fire} />;
+      case "cases": return <ClientCases fire={fire} />;
+      case "new-request": return <ClientNewRequest fire={fire} />;
+      case "lawyer-search": return <ClientLawyerSearch fire={fire} />;
+      case "appointments": return <ClientAppointments fire={fire} />;
+      case "messages": return <ClientMessages fire={fire} />;
+      case "documents": return <DocumentsPanel role="client" fire={fire} />;
+      case "finance": return <ClientFinance fire={fire} />;
+      case "profile": return <ClientProfile fire={fire} />;
+    }
+  }
+  return null;
+}
+
+// ─── shared bits ─────
+
+function PanelHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4 sm:mb-5">
+      <div>
+        <h3 className="text-lg sm:text-xl font-semibold">{title}</h3>
+        {subtitle && <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
+    </div>
+  );
+}
+
+// ─── LAWYER PANELS ────────────────────────────────────────────────────
+
+function LawyerOverview({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader
+        title="Genel Bakış"
+        subtitle="Bugünkü işlerinize hızlı bir bakış"
+        actions={
+          <>
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("notifications")}>
+              <Bell className="h-3.5 w-3.5" /> Bildirimler
+            </Button>
+            <Button size="sm" className="gap-1.5" onClick={() => fire("new-case")}>
+              <PlusCircle className="h-3.5 w-3.5" /> Yeni Dava
+            </Button>
+          </>
+        }
+      />
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+        {LAWYER_KPIS.map((k) => (
+          <Card key={k.label} className="p-3 sm:p-4">
+            <p className="text-[11px] sm:text-xs text-muted-foreground">{k.label}</p>
+            <p className="text-lg sm:text-2xl font-bold mt-1">{k.value}</p>
+            <p className="text-[10px] sm:text-xs text-emerald-500 mt-1 flex items-center gap-0.5">
+              <ArrowUpRight className="h-3 w-3" /> {k.trend}
+            </p>
+          </Card>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <Card className="p-3 sm:p-4 lg:col-span-2">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium">Haftalık Tahsilat</p>
+            <Badge variant="outline" className="text-[10px]">Bu hafta</Badge>
+          </div>
+          <div className="h-36 sm:h-44">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={LAWYER_WEEKLY_CHART}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                <XAxis dataKey="d" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
+                <YAxis hide />
+                <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                <Bar dataKey="v" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+        <Card className="p-3 sm:p-4">
+          <p className="text-sm font-medium mb-2">Son Etkinlikler</p>
+          <ul className="space-y-2.5">
+            {LAWYER_RECENT_ACTIVITY.map((a, i) => (
+              <li key={i} className="flex items-start gap-2 text-xs">
+                <div className="h-6 w-6 rounded bg-muted flex items-center justify-center shrink-0 mt-0.5">
+                  {a.icon === "case" && <Briefcase className="h-3 w-3" />}
+                  {a.icon === "msg" && <MessageSquare className="h-3 w-3" />}
+                  {a.icon === "pay" && <CreditCard className="h-3 w-3" />}
+                </div>
+                <div className="flex-1">
+                  <p className="leading-tight">{a.text}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">{a.time}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function LawyerRequests({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Gelen Talepler" subtitle="Müvekkillerden gelen Strateji Görüşmesi Talepleri (TBB uyumlu — siz başvurmuyorsunuz, talep size geliyor)" />
+      <div className="space-y-2">
+        {LAWYER_REQUESTS.map((r) => (
+          <Card key={r.id} className="p-3 sm:p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <Badge variant="outline" className="text-[10px]">{r.id}</Badge>
+                  <span className="text-[11px] text-muted-foreground">{r.city} · {r.time}</span>
+                </div>
+                <p className="text-sm font-medium truncate">{r.title}</p>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("decline-request")}>
+                  <XCircle className="h-3.5 w-3.5" /> Reddet
+                </Button>
+                <Button size="sm" className="gap-1.5" onClick={() => fire("accept-request")}>
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Kabul Et
+                </Button>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LawyerCases({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader
+        title="Davalarım"
+        subtitle={`${LAWYER_CASES.length} aktif dosya`}
+        actions={
+          <>
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("filter")}>
+              <Filter className="h-3.5 w-3.5" /> Filtre
+            </Button>
+            <Button size="sm" className="gap-1.5" onClick={() => fire("new-case")}>
+              <PlusCircle className="h-3.5 w-3.5" /> Yeni Dava
+            </Button>
+          </>
+        }
+      />
+      <Card className="overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs sm:text-sm">
+            <thead className="bg-muted/40 text-[10px] sm:text-xs text-muted-foreground uppercase">
+              <tr>
+                <th className="text-left px-3 py-2.5">Dosya No</th>
+                <th className="text-left px-3 py-2.5">Başlık</th>
+                <th className="text-left px-3 py-2.5 hidden sm:table-cell">Müvekkil</th>
+                <th className="text-left px-3 py-2.5">Tür</th>
+                <th className="text-left px-3 py-2.5 hidden md:table-cell">Mahkeme</th>
+                <th className="text-left px-3 py-2.5 hidden md:table-cell">Tarih</th>
+                <th className="text-left px-3 py-2.5">Durum</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LAWYER_CASES.map((c) => (
+                <tr key={c.no} className="border-t border-border hover:bg-muted/30 cursor-pointer" onClick={() => fire("view-case")}>
+                  <td className="px-3 py-2.5 font-mono text-[11px]">{c.no}</td>
+                  <td className="px-3 py-2.5 font-medium">{c.title}</td>
+                  <td className="px-3 py-2.5 hidden sm:table-cell text-muted-foreground">{c.client}</td>
+                  <td className="px-3 py-2.5"><Badge variant="secondary" className="text-[10px]">{c.type}</Badge></td>
+                  <td className="px-3 py-2.5 hidden md:table-cell text-muted-foreground">{c.court}</td>
+                  <td className="px-3 py-2.5 hidden md:table-cell text-muted-foreground">{c.date}</td>
+                  <td className="px-3 py-2.5"><Badge className="text-[10px]">{c.status}</Badge></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function LawyerAppointments({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader
+        title="Randevular"
+        subtitle="Bugünkü ve gelecek randevularınız"
+        actions={
+          <Button size="sm" className="gap-1.5" onClick={() => fire("schedule-appointment")}>
+            <Calendar className="h-3.5 w-3.5" /> Yeni Randevu
+          </Button>
+        }
+      />
+      <div className="grid gap-2">
+        {LAWYER_APPOINTMENTS.map((a, i) => (
+          <Card key={i} className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="text-center sm:w-20">
+              <p className="text-base sm:text-lg font-semibold">{a.time}</p>
+              <p className="text-[10px] text-muted-foreground">{a.duration}</p>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{a.with}</p>
+              <p className="text-xs text-muted-foreground truncate">{a.topic}</p>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("view-case")}>
+                <Eye className="h-3.5 w-3.5" /> Detay
+              </Button>
+              {a.today && (
+                <Button size="sm" className="gap-1.5" onClick={() => fire("join-meeting")}>
+                  <Video className="h-3.5 w-3.5" /> Katıl
+                </Button>
+              )}
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LawyerMessages({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Mesajlar" subtitle="Uçtan uca şifreli iletişim" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <Card className="p-2 md:col-span-1">
+          {LAWYER_THREADS.map((t, i) => (
+            <button
+              key={i}
+              onClick={() => fire("send-message")}
+              className={`w-full text-left p-2.5 rounded-md hover:bg-muted ${i === 0 ? "bg-muted/60" : ""}`}
+            >
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <p className="text-sm font-medium truncate">{t.name}</p>
+                <span className="text-[10px] text-muted-foreground shrink-0">{t.time}</span>
+              </div>
+              <p className="text-xs text-muted-foreground truncate">{t.last}</p>
+              {t.unread > 0 && <Badge className="mt-1 h-4 text-[10px]">{t.unread} yeni</Badge>}
+            </button>
+          ))}
+        </Card>
+        <Card className="p-3 md:col-span-2 flex flex-col min-h-[280px]">
+          <div className="border-b border-border pb-2 mb-2 flex items-center justify-between">
+            <p className="text-sm font-medium">{LAWYER_THREADS[0].name}</p>
+            <Button size="sm" variant="ghost" className="h-7 gap-1.5" onClick={() => fire("video-call")}>
+              <Phone className="h-3.5 w-3.5" /> Ara
+            </Button>
+          </div>
+          <div className="flex-1 space-y-2 mb-3">
+            <div className="bg-muted rounded-lg p-2.5 text-xs max-w-[80%]">Merhaba, sözleşme taslağını paylaşır mısınız?</div>
+            <div className="bg-primary text-primary-foreground rounded-lg p-2.5 text-xs max-w-[80%] ml-auto">Tabii, hemen iletiyorum.</div>
+            <div className="bg-muted rounded-lg p-2.5 text-xs max-w-[80%]">Sözleşme taslağını inceledim, küçük bir revizyon önerim var.</div>
+          </div>
+          <div className="flex gap-2">
+            <Input placeholder="Mesajınızı yazın…" className="h-9 text-xs" onClick={() => fire("send-message")} readOnly />
+            <Button size="sm" className="h-9 gap-1.5" onClick={() => fire("send-message")}>
+              <Send className="h-3.5 w-3.5" /> Gönder
+            </Button>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function LawyerFinance({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader
+        title="Finans"
+        subtitle="Escrow bakiyesi ve haftalık ödemeler"
+        actions={
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("view-invoice")}>
+            <FileText className="h-3.5 w-3.5" /> Fatura
+          </Button>
+        }
+      />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <Card className="p-3 sm:p-4">
+          <p className="text-xs text-muted-foreground">Escrow Bakiye</p>
+          <p className="text-2xl font-bold mt-1">₺34.700</p>
+          <p className="text-[10px] text-muted-foreground mt-1">3 dosyada bekliyor</p>
+        </Card>
+        <Card className="p-3 sm:p-4">
+          <p className="text-xs text-muted-foreground">Sonraki Ödeme</p>
+          <p className="text-2xl font-bold mt-1">Cuma</p>
+          <p className="text-[10px] text-muted-foreground mt-1">Haftalık otomatik aktarım</p>
+        </Card>
+        <Card className="p-3 sm:p-4">
+          <p className="text-xs text-muted-foreground">Bu Yıl Toplam</p>
+          <p className="text-2xl font-bold mt-1">₺512.300</p>
+          <p className="text-[10px] text-emerald-500 mt-1">+%24 geçen yıla göre</p>
+        </Card>
+      </div>
+      <Card className="overflow-hidden">
+        <div className="px-3 py-2.5 border-b border-border bg-muted/30 text-xs font-medium">Son Aktarımlar</div>
+        {LAWYER_PAYOUTS.map((p) => (
+          <div key={p.ref} className="px-3 py-2.5 border-b border-border last:border-0 flex items-center justify-between text-xs">
+            <div>
+              <p className="font-mono">{p.ref}</p>
+              <p className="text-[10px] text-muted-foreground">{p.date}</p>
+            </div>
+            <div className="text-right">
+              <p className="font-semibold">{p.amount}</p>
+              <Badge variant={p.status === "Ödendi" ? "default" : "secondary"} className="text-[10px] mt-0.5">{p.status}</Badge>
+            </div>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+function LawyerProfile({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader
+        title="Rehber Profilim"
+        subtitle="Dijital Kartvizit + Bilgi Bankası — TBB uyumlu (fiyat / yıldız / yorum gösterilmez)"
+        actions={
+          <>
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("view-profile")}>
+              <Eye className="h-3.5 w-3.5" /> Önizle
+            </Button>
+            <Button size="sm" className="gap-1.5" onClick={() => fire("edit-profile")}>
+              <Edit3 className="h-3.5 w-3.5" /> Düzenle
+            </Button>
+          </>
+        }
+      />
+      <Card className="p-4 sm:p-6">
+        <div className="flex items-start gap-4">
+          <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center text-xl font-bold">
+            AD
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-base sm:text-lg font-semibold">Av. A. Demir (Demo)</p>
+            <p className="text-xs text-muted-foreground">İstanbul Barosu · Sicil 00000</p>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {["İş Hukuku", "Sözleşmeler", "Tüketici"].map((s) => (
+                <Badge key={s} variant="secondary" className="text-[10px]">{s}</Badge>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 pt-4 border-t border-border">
+          <p className="text-xs font-medium mb-2">Yayınlanan Bilgi Makaleleri (Demo)</p>
+          <ul className="space-y-1.5">
+            {["Kıdem Tazminatında Hesaplama Esasları", "İhbar Süreleri ve İade Davası", "Tüketici Hakem Heyeti Süreçleri"].map((t) => (
+              <li key={t} className="flex items-center justify-between text-xs hover:bg-muted/50 rounded p-1.5 cursor-pointer" onClick={() => fire("view-profile")}>
+                <span className="truncate">{t}</span>
+                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+// ─── CLIENT PANELS ────────────────────────────────────────────────────
+
+function ClientOverview({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader
+        title="Hoş geldiniz"
+        subtitle="Hukuki süreçlerinize hızlı bir bakış"
+        actions={
+          <Button size="sm" className="gap-1.5" onClick={() => fire("new-request")}>
+            <Sparkles className="h-3.5 w-3.5" /> Yeni Talep
+          </Button>
+        }
+      />
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+        {CLIENT_KPIS.map((k) => (
+          <Card key={k.label} className="p-3 sm:p-4">
+            <p className="text-[11px] sm:text-xs text-muted-foreground">{k.label}</p>
+            <p className="text-lg sm:text-2xl font-bold mt-1">{k.value}</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">{k.trend}</p>
+          </Card>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <Card className="p-3 sm:p-4">
+          <p className="text-sm font-medium mb-2">Aktif Dosyalarım</p>
+          <ul className="space-y-2">
+            {CLIENT_CASES.map((c) => (
+              <li key={c.no} className="text-xs hover:bg-muted/50 rounded p-2 cursor-pointer" onClick={() => fire("view-case")}>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-medium truncate">{c.title}</span>
+                  <span className="font-mono text-[10px] text-muted-foreground shrink-0 ml-2">{c.no}</span>
+                </div>
+                <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1">
+                  <div className="h-full bg-primary" style={{ width: `${c.progress}%` }} />
+                </div>
+                <p className="text-[10px] text-muted-foreground">Sıradaki: {c.nextStep}</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card className="p-3 sm:p-4">
+          <p className="text-sm font-medium mb-2">Yaklaşan Randevu</p>
+          <div className="rounded-lg bg-muted/40 p-3">
+            <p className="text-sm font-semibold">{CLIENT_APPOINTMENTS[0].with}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{CLIENT_APPOINTMENTS[0].topic}</p>
+            <p className="text-xs mt-2 flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> {CLIENT_APPOINTMENTS[0].time}</p>
+            <Button size="sm" className="mt-3 w-full gap-1.5" onClick={() => fire("join-meeting")}>
+              <Video className="h-3.5 w-3.5" /> Görüşmeye Katıl
+            </Button>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function ClientCases({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Hukuki Süreçlerim" subtitle="Aktif dosyalarınız ve ilerleme durumu" />
+      <div className="space-y-2">
+        {CLIENT_CASES.map((c) => (
+          <Card key={c.no} className="p-3 sm:p-4">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <div className="flex items-center gap-2 mb-0.5">
+                  <Badge variant="outline" className="text-[10px] font-mono">{c.no}</Badge>
+                  <span className="text-xs text-muted-foreground">{c.lawyer}</span>
+                </div>
+                <p className="text-sm font-medium">{c.title}</p>
+              </div>
+              <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("view-case")}>
+                <Eye className="h-3.5 w-3.5" /> Detay
+              </Button>
+            </div>
+            <div className="h-2 bg-muted rounded-full overflow-hidden">
+              <div className="h-full bg-primary" style={{ width: `${c.progress}%` }} />
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-1.5">İlerleme %{c.progress} · Sıradaki: {c.nextStep}</p>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ClientNewRequest({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Yeni Danışmanlık Talebi" subtitle="Hukuki sorununuzu kısaca anlatın — sistem en uygun avukatları alfabetik olarak gösterecek" />
+      <Card className="p-4 sm:p-6 space-y-4">
+        <div>
+          <label className="text-xs font-medium block mb-1.5">Hukuk Alanı</label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {["Aile", "İş", "Tüketici", "Borçlar"].map((s, i) => (
+              <button key={s} onClick={() => fire("new-request")}
+                className={`px-3 py-2 rounded-md border text-xs ${i === 0 ? "bg-primary/10 border-primary/30 font-medium" : "border-border hover:bg-muted"}`}>
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className="text-xs font-medium block mb-1.5">Sorun Özeti</label>
+          <textarea
+            readOnly
+            onClick={() => fire("new-request")}
+            value="Demo: 5 yıldır çalıştığım iş yerinden haksız çıkışım yapıldı. Kıdem tazminatı talep etmek istiyorum…"
+            className="w-full h-20 rounded-md border border-border bg-background px-3 py-2 text-xs cursor-pointer"
+          />
+        </div>
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-border">
+          <p className="text-[11px] text-muted-foreground">AAÜT 2025-2026 baz alınarak ön değerlendirme yapılır.</p>
+          <Button size="sm" className="gap-1.5" onClick={() => fire("new-request")}>
+            Devam Et <ArrowRight className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function ClientLawyerSearch({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Avukat Bul" subtitle="TBB uyumlu alfabetik dizin · fiyat / yıldız gösterilmez" />
+      <div className="flex gap-2 mb-3">
+        <Input placeholder="Şehir veya uzmanlık…" className="h-9 text-xs" onClick={() => fire("search-lawyer")} readOnly />
+        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("filter")}>
+          <Filter className="h-3.5 w-3.5" /> Filtre
+        </Button>
+      </div>
+      <div className="space-y-2">
+        {CLIENT_LAWYERS.map((l) => (
+          <Card key={l.name} className="p-3 sm:p-4 flex items-center gap-3">
+            <div className="h-11 w-11 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center text-sm font-bold shrink-0">
+              {l.name.split(" ").slice(-1)[0][0]}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium">{l.name} <span className="text-[10px] text-muted-foreground font-normal">(Demo)</span></p>
+              <p className="text-xs text-muted-foreground truncate">{l.spec}</p>
+              <p className="text-[10px] text-muted-foreground">{l.city} · {l.bar}</p>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Button size="sm" variant="outline" className="h-7 gap-1.5" onClick={() => fire("view-profile")}>
+                <Eye className="h-3 w-3" /> Profil
+              </Button>
+              <Button size="sm" className="h-7 gap-1.5" onClick={() => fire("select-lawyer")}>
+                <UserPlus className="h-3 w-3" /> Seç
+              </Button>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ClientAppointments({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Randevularım" subtitle="Onaylı ve bekleyen görüşmeleriniz" />
+      <div className="space-y-2">
+        {CLIENT_APPOINTMENTS.map((a, i) => (
+          <Card key={i} className="p-3 sm:p-4 flex items-center gap-3">
+            <Calendar className="h-5 w-5 text-muted-foreground shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{a.with}</p>
+              <p className="text-xs text-muted-foreground">{a.topic}</p>
+              <p className="text-[11px] mt-0.5">{a.time}</p>
+            </div>
+            <div className="flex flex-col items-end gap-1.5">
+              <Badge variant={a.status === "Onaylı" ? "default" : "secondary"} className="text-[10px]">{a.status}</Badge>
+              {a.status === "Onaylı" && (
+                <Button size="sm" className="h-7 gap-1.5" onClick={() => fire("join-meeting")}>
+                  <Video className="h-3 w-3" /> Katıl
+                </Button>
+              )}
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ClientMessages({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Mesajlar" subtitle="Avukatınızla şifreli iletişim" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <Card className="p-2 md:col-span-1">
+          {CLIENT_THREADS.map((t, i) => (
+            <button key={i} onClick={() => fire("send-message")}
+              className={`w-full text-left p-2.5 rounded-md hover:bg-muted ${i === 0 ? "bg-muted/60" : ""}`}>
+              <div className="flex items-center justify-between mb-0.5">
+                <p className="text-sm font-medium truncate">{t.name}</p>
+                <span className="text-[10px] text-muted-foreground shrink-0">{t.time}</span>
+              </div>
+              <p className="text-xs text-muted-foreground truncate">{t.last}</p>
+              {t.unread > 0 && <Badge className="mt-1 h-4 text-[10px]">{t.unread} yeni</Badge>}
+            </button>
+          ))}
+        </Card>
+        <Card className="p-3 md:col-span-2 flex flex-col min-h-[280px]">
+          <div className="border-b border-border pb-2 mb-2">
+            <p className="text-sm font-medium">{CLIENT_THREADS[0].name}</p>
+          </div>
+          <div className="flex-1 space-y-2 mb-3">
+            <div className="bg-primary text-primary-foreground rounded-lg p-2.5 text-xs max-w-[80%] ml-auto">Belgeleri yükledim, bakar mısınız?</div>
+            <div className="bg-muted rounded-lg p-2.5 text-xs max-w-[80%]">Belgeleri inceledim, yarın detayını konuşalım.</div>
+          </div>
+          <div className="flex gap-2">
+            <Input placeholder="Mesajınızı yazın…" className="h-9 text-xs" onClick={() => fire("send-message")} readOnly />
+            <Button size="sm" className="h-9 gap-1.5" onClick={() => fire("send-message")}>
+              <Send className="h-3.5 w-3.5" /> Gönder
+            </Button>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function DocumentsPanel({ role, fire }: { role: Role; fire: (id: string) => void }) {
+  const docs = role === "lawyer" ? LAWYER_DOCS : CLIENT_DOCS;
+  return (
+    <div>
+      <PanelHeader
+        title={role === "lawyer" ? "Belgeler" : "Belgelerim"}
+        subtitle="3 katmanlı antivirüs taraması · imzalı URL'ler 15 dk"
+        actions={
+          <Button size="sm" className="gap-1.5" onClick={() => fire("upload-doc")}>
+            <Upload className="h-3.5 w-3.5" /> Yükle
+          </Button>
+        }
+      />
+      <Card className="overflow-hidden">
+        {docs.map((d, i) => (
+          <div key={i} className="px-3 py-2.5 border-b border-border last:border-0 flex items-center gap-3">
+            <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium truncate">{d.name}</p>
+              <p className="text-[10px] text-muted-foreground">{d.type} · {d.size} · {d.date}</p>
+            </div>
+            <Button size="sm" variant="ghost" className="h-7 gap-1.5" onClick={() => fire("download-doc")}>
+              <Download className="h-3.5 w-3.5" /> İndir
+            </Button>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+function ClientFinance({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader
+        title="Ödemelerim"
+        subtitle="Escrow korumalı ödeme — itiraz olmazsa 48 saatte avukata aktarılır"
+        actions={
+          <Button size="sm" className="gap-1.5" onClick={() => fire("pay-now")}>
+            <CreditCard className="h-3.5 w-3.5" /> Şimdi Öde
+          </Button>
+        }
+      />
+      <div className="space-y-2">
+        {CLIENT_PAYMENTS.map((p) => (
+          <Card key={p.ref} className="p-3 sm:p-4 flex items-center gap-3">
+            <div className="h-9 w-9 rounded-md bg-muted flex items-center justify-center shrink-0">
+              <CreditCard className="h-4 w-4" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium">{p.amount}</p>
+              <p className="text-[11px] text-muted-foreground truncate">{p.note} · <span className="font-mono">{p.ref}</span></p>
+            </div>
+            <div className="flex flex-col items-end gap-1.5">
+              <Badge variant={p.status === "Aktarıldı" ? "default" : "secondary"} className="text-[10px]">{p.status}</Badge>
+              <Button size="sm" variant="ghost" className="h-6 text-[10px] gap-1" onClick={() => fire("view-invoice")}>
+                <FileText className="h-3 w-3" /> Fatura
+              </Button>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ClientProfile({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader
+        title="Profilim"
+        subtitle="KVKK uyumlu kişisel bilgileriniz"
+        actions={
+          <>
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("settings")}>
+              <Settings className="h-3.5 w-3.5" /> Ayarlar
+            </Button>
+            <Button size="sm" className="gap-1.5" onClick={() => fire("edit-profile")}>
+              <Edit3 className="h-3.5 w-3.5" /> Düzenle
+            </Button>
+          </>
+        }
+      />
+      <Card className="p-4 sm:p-6">
+        <div className="flex items-center gap-4 mb-4">
+          <div className="h-16 w-16 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center text-lg font-bold">DM</div>
+          <div>
+            <p className="text-base font-semibold">Demo Müvekkil 1</p>
+            <p className="text-xs text-muted-foreground">demo@avukatimdan.com</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          {[
+            { l: "TC Kimlik", v: "•••• •••• 4521", lock: true },
+            { l: "Telefon", v: "+90 5•• ••• 12 34" },
+            { l: "Şehir", v: "İstanbul" },
+            { l: "Bildirim", v: "E-posta + SMS" },
+          ].map((f) => (
+            <div key={f.l} className="rounded-md border border-border p-2.5">
+              <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+                {f.lock && <Lock className="h-3 w-3" />} {f.l}
+              </p>
+              <p className="font-medium mt-0.5">{f.v}</p>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
