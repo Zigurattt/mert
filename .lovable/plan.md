@@ -1,133 +1,94 @@
+## Ana Sayfa İnteraktif Demo Paneli
 
-# Faz 6: "İş Arama / İş Getirme" Yasağına Tam Uyum
+Ana sayfadaki mock/önizleme alanını, ekran görüntüsündeki "canlı önizleme" mantığında çalışan **interaktif demo cihazına** çeviriyorum: üstte **Avukat / Müvekkil** sekmesi, içeride o role özel sidebar + panel, sidebar tıklanınca ilgili "demo sayfa" yükleniyor bu bildigimiz sistem panelini demo verilerle dolu halini aktraricam , side bar haric herhangi bir butona tıklayınca ne işe yaradığını anlatan açıklama pop‑up'ı çıkıyor (gerçek navigasyon yok — yalnızca tanıtım).
 
-## Sorun
+### Yerleşim
 
-Bugün sistem şöyle işliyor:
-1. Müvekkil `/dava-ilani-olustur` ile bir vaka **ilanı** açıyor.
-2. İlan, `case_listings` tablosunda **tüm avukatlara açık genel havuza** düşüyor (`/dava-ilanlari` sayfası).
-3. Avukatlar bu havuzu görüp `case_applications` üzerinden **başvuru / teklif** veriyor.
-4. Müvekkil gelen "başvuruları" `/basvurularim` ekranında karşılaştırıp seçim yapıyor.
+`Home.tsx` içinde mevcut `<CinematicPlatformHero />` bloğunun yerine yeni bir `<InteractiveDemoShowcase />` bileşeni geliyor (`PlatformShowcase` ve diğer bölümler aynı kalıyor). Cinematic hero kaldırılmıyor, alt bir bölüm olarak korunabilir veya tamamen kaldırılabilir — varsayılan olarak **kaldırıyorum** çünkü aynı amaca hizmet ediyor ve sayfa şişiyor.
 
-Bu akış TBB Reklam Yasağı Yönetmeliği'nin (09.08.2024) `7/e` ve "iş arama / iş getirme" hükümleri açısından **doğrudan ihlal** sayılıyor: ihale/pazarlık ortamı yaratıyor, avukat "başvuran" konumuna düşüyor, platform "aracı" konumuna geçiyor.
-
-## Hedef Model: "Müvekkil Seçer, Avukat Kabul Eder"
+### Yapı
 
 ```text
-[Müvekkil]                                        [Avukat]
-   │                                                  │
-   ├─ Vaka detaylarını girer (özel, havuza düşmez) ──►│  (görmez)
-   │                                                  │
-   ├─ Rehber → Alfabetik avukat listesi (filtre OK)   │
-   │                                                  │
-   ├─ Seçtiği avukata "Strateji Görüşmesi Talebi" ───►│  (gelen kutusu)
-   │                                                  │
-   │◄────────── Avukat: KABUL / RET / KOTA ───────────┤
-   │                                                  │
-   └─ Kabul → randevu + ön görüşme (mevcut akış)      │
+┌──────────────────────────────────────────────────────────────┐
+│  [ Avukat Paneli ]  [ Müvekkil Paneli ]   ← sekme toggle    │
+├──────────────────────────────────────────────────────────────┤
+│ ╔══════════════ Browser Frame (mac dots) ═══════════════╗   │
+│ ║ ┌─ Sidebar ─┐  ┌──────── Demo Panel ─────────────┐    ║   │
+│ ║ │ • Genel   │  │  Başlık + Demo veriler          │    ║   │
+│ ║ │ • Davalar │  │  Kartlar / tablo / grafik       │    ║   │
+│ ║ │ • Mesajlar│  │  Butonlar (tıklanınca pop-up)   │    ║   │
+│ ║ │ • ...     │  │                                 │    ║   │
+│ ║ └───────────┘  └──────────────────────────────────┘    ║   │
+│ ╚════════════════════════════════════════════════════════╝   │
+│        "Bu bir demo önizlemedir — Hesap aç →"               │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-## Yapılacaklar
+### Davranış
 
-### 1. Avukat tarafından "iş havuzunu" tamamen kaldır
-- **Sil**: `/dava-ilanlari` route ve `CaseListingsPage`, `CaseListings.tsx`, `CaseListingHero.tsx`, `CaseApplicationModal.tsx`, `CaseApplications.tsx`, `MyApplications.tsx`, `/basvurularim` route.
-- `LawyerSidebar` ve `LawyerDashboard`'tan "Vaka Havuzu / İlanlar / Başvurularım" linklerini kaldır.
-- `case_listings` tablosundaki RLS politikalarını sıkılaştır: avukatlar **hiçbir şartta** başka müvekkilin `case_listings` satırını okuyamaz (sadece kendi `assigned_lawyer_id`'si eşleşen ve müvekkil tarafından **aday gösterilmiş** kayıtları görür).
-- `case_applications` tablosunu **deprecate** et: yeni satır INSERT engelleyen RLS + UI'dan tüm referansları sök. Eski veriyi korumak için tabloyu silmiyoruz, sadece yazma kapatılıyor.
+1. **Sekme**: Avukat ↔ Müvekkil. Geçişte sidebar item listesi ve demo panel içerikleri rol uyumlu olarak değişir.
+2. **Sidebar tıklama**: Gerçek route'a gitmez; demo paneli o sayfanın **mock görselini** gösterecek şekilde değişir (ör. "Davalarım", "Mesajlar", "Randevular", "Finans", "Belgeler", "Profil"). Aktif item vurgulanır.
+3. **Eylem butonları** (örn. "+ Yeni Dava", "Mesaj Yaz", "Randevu Oluştur", "Belgeyi İndir"): Tıklanınca **Dialog/Popover açılır**. İçerik: ikon + kısa başlık + 2-3 cümle açıklama + tek bir CTA "Hesap aç ve dene" → `/auth`.
+4. **Mobil**: Sidebar üstte yatay scroll'lu chip listesine dönüşür, panel altta kalır.
+5. Tüm veriler statik **mock**; isimler "Demo Müvekkil 1", dosya no "2025-0002" gibi açıkça demo etiketli. Uyarı: küçük amber rozet "DEMO" panelin sağ üstünde.
 
-### 2. Müvekkil tarafında akışı yeniden tasarla
-- `/musvekkil-dava-talebi` (ClientNewCaseListing) artık **iki adımlı** olur:
-  1. **Adım 1 — Vaka Bilgisi**: Mevcut `CaseListingForm` (başlık, açıklama, uzmanlık, ClientQuestionsForm). `case_listings.status = 'draft'` olarak kaydedilir, **havuza açılmaz**, görünürlük yalnızca müvekkil + sonradan seçilen avukat.
-  2. **Adım 2 — Avukat Seç**: Vakadaki uzmanlık + (varsa) konum filtresine göre `/rehber` mantığıyla **alfabetik** avukat listesi gösterilir. Müvekkil **tek bir avukat** seçer ve "Strateji Görüşmesi Talebi Gönder" butonuna basar.
-- "Bütçe" alanını client-facing UI'dan kaldır (pazarlık imasını yok etmek için). Backend'de tutulabilir ama avukat asla görmez; ücret yalnızca AAÜT + avukatın kendi `lawyer_services` fiyatından hesaplanır.
+### Avukat panelinde demo sayfaları
 
-### 3. Yeni veri modeli: `consultation_requests`
-Yeni tablo (case_applications'ın yerine geçecek):
+- **Genel Bakış**: 3 KPI kartı (Aktif Dava 12 / Bekleyen Talep 4 / Bu Ay Tahsilat ₺48.500), küçük çubuk grafik, son 3 etkinlik.
+- **Gelen Talepler**: 3 satırlık liste (anonimleştirilmiş başlık + şehir + "Kabul Et / Reddet" butonları → pop-up).
+- **Davalarım**: Ekteki ekran görüntüsüne benzer tablo (Dosya No, Başlık, Müvekkil, Tür, Mahkeme, Tarih, Durum).
+- **Randevular**: Bugün/Bu hafta time-slot kartları.
+- **Mesajlar**: 3 konuşma listesi + sağda örnek thread (kilitli görünüm).
+- **Finans**: Haftalık ödeme grafiği + "Sonraki ödeme: Cuma" satırı.
+- **Profil/Rehber**: Avukat kartı önizlemesi (TBB uyumlu — fiyat/yıldız yok).
 
-```text
-consultation_requests
-├─ id              uuid pk
-├─ case_listing_id uuid → case_listings (müvekkilin oluşturduğu, status='draft')
-├─ client_id       uuid
-├─ lawyer_id       uuid               ← müvekkilin seçtiği TEK avukat
-├─ status          text               ← 'pending' | 'accepted' | 'declined' | 'expired'
-├─ client_message  text               ← müvekkil → avukat kısa not (opsiyonel)
-├─ lawyer_response text               ← avukat kabul/red açıklaması
-├─ created_at, responded_at, expires_at (72 saat)
-└─ unique(case_listing_id, lawyer_id) ← aynı vaka için aynı avukata tek talep
-```
+### Müvekkil panelinde demo sayfaları
 
-RLS:
-- INSERT: yalnızca `client_id = auth.uid()`.
-- SELECT: müvekkil kendi taleplerini; avukat `lawyer_id` eşleşen talepleri.
-- UPDATE (status): yalnızca `lawyer_id` sahibi avukat (accepted/declined).
-- Avukat reddederse müvekkil **başka bir avukata** yeni talep gönderebilir; aynı vaka için **aynı anda** sadece bir `pending` talep olabilir (kısmi unique index).
+- **Genel Bakış**: Aktif dava sayısı, yaklaşan randevu, son mesaj kartları.
+- **Hukuki Süreçlerim**: Aktif dava listesi + ilerleme barı.
+- **Avukat Bul**: Alfabetik mock avukat dizini (3 kart).
+- **Talep Oluştur**: Form önizlemesi (alanlar disabled, "Gönder" butonu pop-up açıyor).
+- **Mesajlar / Randevular / Finans / Profil**: Avukat tarafıyla simetrik, müvekkil bakışıyla.
 
-### 4. Avukat panelinde "Gelen Talepler" sekmesi
-- `LawyerDashboard` içine **Gelen Strateji Görüşmesi Talepleri** widget'ı (mevcut "Action Alerts" benzeri).
-- Yeni sayfa: `/avukat-gelen-talepler` → talep kartları (müvekkil adı, vaka özeti, uzmanlık), tek butonla **Kabul Et / Reddet**. Reddetme aylık kotaya (mevcut `lawyer-monthly-rejection-quota` kuralı) sayılır.
-- Kabul edilince mevcut "ön görüşme / appointment" akışı tetiklenir (zaten var: `consultation-deposit-checkout`, `appointment-system-comprehensive`).
+### Pop‑up içerik standardı
 
-### 5. Müvekkil panelinde "Taleplerim" sekmesi
-- `/basvurularim` yerine `/stratejik-gorusmelerim` (zaten var, içerik güncellenecek): müvekkil kendi gönderdiği talepleri ve durumlarını görür ("Yanıt bekleniyor", "Kabul edildi → randevu", "Reddedildi → başka avukat seç").
-- Reddedildiğinde tek tıkla aynı vaka için alfabetik listeden **başka bir avukat seçme** akışı.
+Her eylem için kısa şablon:
 
-### 6. Dil ve etiketler (KRITIK)
-LanguageContext (TR/EN/DE/FR) içinde aşağıdaki kelimeleri **hiçbir client-facing yerde kullanma**, hepsini değiştir:
-- "ilan" → "vaka kaydı / dosya"
-- "başvuru / başvuran avukat" → "strateji görüşmesi talebi / kabul eden avukat"
-- "teklif / pazarlık / bütçe" → kaldır; yerine "AAÜT temelli tahmini ücret aralığı"
-- "havuz / aday avukatlar" → "rehberden seçtiğiniz avukat"
-- Sayfa başlıkları: "Dava İlanı Oluştur" → "Vaka Kaydı Oluştur ve Avukat Seç".
+> **[İkon] Yeni Dava Oluştur**
+> Bu butona tıkladığınızda, dava türü ve tarafları seçerek dijital dava klasörü açabilirsiniz. AI yardımıyla başlık ve özet otomatik üretilir, KVKK uyumlu olarak şifrelenir.
+> [Hesap aç ve dene →]
 
-### 7. SEO / Reklam yasağı kalkanı
-- `index.html` ve route metaları: avukat ismi/uzmanlık içeren meta keywords'leri kaldır. Yalnızca **bilgi içerikli** sayfa başlıkları kalır (mevcut `LegalLiteracy` modeli).
-- `/rehber/:slug` zaten standart şablon (mem://legal/lawyer-guide-profile-page). Doğrulandı, değişiklik yok.
-- `robots.txt`: avukat profil sayfaları `Allow`, fakat sitemap'e **alfabetik** eklensin; "öne çıkar" işareti yok.
+### Teknik Detaylar
 
-### 8. Veri taşıma (migration)
-- Mevcut `case_listings` satırları için varsayılan `visibility = 'private'` kolonu eklenir; eski veri otomatik private olur.
-- Mevcut `case_applications` satırları okunabilir (geçmiş referans), fakat `INSERT/UPDATE` RLS ile bloklanır. UI'da artık gösterilmez.
+**Yeni dosyalar**
 
-## Teknik Detaylar (geliştirici için)
+- `src/components/home/InteractiveDemoShowcase.tsx` — ana kapsayıcı, sekme yönetimi, browser-frame.
+- `src/components/home/demo/DemoSidebar.tsx` — rol bazlı sidebar (lawyer/client item listesi prop).
+- `src/components/home/demo/DemoPanelRouter.tsx` — `activeKey`'e göre alt panel render eder.
+- `src/components/home/demo/panels/` altında küçük statik panel bileşenleri:
+  - `LawyerOverviewPanel.tsx`, `LawyerCasesPanel.tsx`, `LawyerRequestsPanel.tsx`, `LawyerAppointmentsPanel.tsx`, `LawyerMessagesPanel.tsx`, `LawyerFinancePanel.tsx`, `LawyerProfilePanel.tsx`
+  - `ClientOverviewPanel.tsx`, `ClientCasesPanel.tsx`, `ClientLawyerSearchPanel.tsx`, `ClientNewRequestPanel.tsx`, `ClientMessagesPanel.tsx`, `ClientAppointmentsPanel.tsx`, `ClientFinancePanel.tsx`, `ClientProfilePanel.tsx`
+- `src/components/home/demo/DemoActionDialog.tsx` — tek bir merkezi `Dialog`; `{ icon, title, description, cta }` alır.
+- `src/components/home/demo/demoActions.ts` — `actionId → { icon, title, description }` haritası, tek noktadan içerik yönetimi.
+- `src/components/home/demo/mockData.ts` — tüm statik liste/satır/grafik verileri.
 
-### Migration özeti
-```sql
--- 1) case_listings: visibility kolonu + RLS sıkılaştırma
-ALTER TABLE case_listings
-  ADD COLUMN visibility text NOT NULL DEFAULT 'private',
-  ADD COLUMN selected_lawyer_id uuid REFERENCES lawyers(id);
--- "active/public" havuzunu kapat:
-UPDATE case_listings SET visibility = 'private', status = 'draft'
-  WHERE status = 'active';
--- RLS: avukat sadece selected_lawyer_id = auth lawyer ise SELECT
+**Düzenlenecek dosyalar**
 
--- 2) case_applications: yazma kilidi
-DROP POLICY IF EXISTS "lawyers_insert_applications" ON case_applications;
-CREATE POLICY "deprecated_no_insert" ON case_applications
-  FOR INSERT WITH CHECK (false);
+- `src/pages/Home.tsx` — `<CinematicPlatformHero />` kaldırılır, yerine `<InteractiveDemoShowcase />` eklenir; `import` temizliği.
 
--- 3) consultation_requests yeni tablo + RLS + 72h expiry trigger
--- 4) unique partial index: (case_listing_id) WHERE status='pending'
-```
+**Bağımlılıklar**: Mevcut `shadcn/ui` (`Dialog`, `Tabs`, `Card`, `Button`, `ScrollArea`, `Badge`), `lucide-react`, `recharts` (zaten yüklü). Yeni paket gerekmez.
 
-### Dosya etkisi (yaklaşık)
-- **Silinecek**: `CaseListings.tsx`, `CaseListingHero.tsx`, `CaseApplicationModal.tsx`, `CaseApplications.tsx`, `MyApplications.tsx`, `CaseListingsPage.tsx`, `CreateCaseListing.tsx` (public), route'lar.
-- **Yeniden yazılacak**: `ClientNewCaseListing.tsx` (2 adımlı wizard), `ClientStrategySessions.tsx` (talep listesi), `LawyerDashboard.tsx` (Gelen Talepler widget'ı), `LawyerSidebar.tsx`/`ClientSidebar.tsx` menü temizliği.
-- **Yeni**: `LawyerIncomingRequests.tsx`, `ClientLawyerPickerStep.tsx`, hook `useConsultationRequests.ts`, edge function `consultation-request-respond` (ret/kabul + bildirim + mevcut quota & bildirim entegrasyonu).
-- **Güncellenecek**: `LanguageContext.tsx` (4 dil, tüm "ilan/başvuru" kelimeleri), `App.tsx` route tablosu, `Header`/`Footer` linkleri.
+**Erişilebilirlik / Performans**:
 
-### Bildirimler
-- Müvekkil → Avukat talep: Resend (kilitli mail) + in-app notification.
-- Avukat yanıtı → Müvekkil: in-app + email.
-- 72 saat içinde yanıt yoksa `pg_cron` ile `status='expired'`, müvekkile "başka avukat seçin" bildirimi.
+- Sekme `Tabs` (Radix) kullanır → klavye navigasyonu hazır.
+- Panel geçişlerinde `framer-motion` `AnimatePresence` ile 150ms fade (mide bulandırıcı sallanma yok — yalnızca `opacity`).
+- Tüm grafikler `recharts` ile, animasyon `isAnimationActive={false}` (hafiflik için).
+- Reduced-motion uyarısına saygı.
 
-### Memory güncellenecek
-- Core'a satır: "Avukatlar vaka havuzu görmez. Müvekkil rehberden alfabetik tek avukat seçip Strateji Görüşmesi Talebi gönderir; avukat sadece Kabul/Ret yapar. 'İlan/başvuru/havuz/teklif' kelimeleri yasak."
-- Yeni memory dosyası: `mem://legal/no-lawyer-bidding-pull-only-model`.
-- Eski `case-applications-display-logic` memory dosyası "DEPRECATED" işaretiyle güncellenir.
+**Memory/uyum**: TBB reklam yasağı uyumu — avukat panellerinde fiyat/yıldız/yorum gösterilmez, "Avukat Bul" yalnızca alfabetik dizin gösterir, demo etiketleri amber `(Demo)` olarak işaretlenir (proje hafıza kuralı).
 
-## Onayınıza Sunulanlar
-1. `case_listings` tablosundaki **mevcut tüm aktif ilanlar** otomatik `private/draft` yapılacak (avukatlar artık göremeyecek). Onay?
-2. Eski `case_applications` verisi **silinmeyecek** ama yeni başvuru alınmayacak. Tamam mı?
-3. "Bütçe" alanı tamamen kaldırılsın mı, yoksa sadece avukatın görmediği iç metadata olarak kalsın mı?
+### Kapsam dışı
+
+- Gerçek auth/route entegrasyonu (her şey sadece demo, tek route /auth'a CTA).
+- Drag-drop / edit mode (gerçek dashboard'daki widget sistemi burada yok).
+- Dil desteği — şimdilik Türkçe; daha sonra `LanguageContext`'e taşınabilir.
