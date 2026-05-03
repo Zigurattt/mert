@@ -1,94 +1,90 @@
-## Ana Sayfa İnteraktif Demo Paneli
+## Hedef
+Ana sayfadaki "Panelinizi şimdi keşfedin" bölümündeki demo önizlemesini, gerçek `LawyerSidebar` ve `ClientSidebar` yapılarıyla birebir aynı yap. Sidebar'daki her madde (ana ve alt menüler) tıklanabilir olsun; ya o panele ait demo görünümü göstersin ya da o işlemin ne yaptığını anlatan pop-up açsın. Demo veriler dolu kalmaya devam etsin (KPI'lar, grafikler, listeler, mesajlar).
 
-Ana sayfadaki mock/önizleme alanını, ekran görüntüsündeki "canlı önizleme" mantığında çalışan **interaktif demo cihazına** çeviriyorum: üstte **Avukat / Müvekkil** sekmesi, içeride o role özel sidebar + panel, sidebar tıklanınca ilgili "demo sayfa" yükleniyor bu bildigimiz sistem panelini demo verilerle dolu halini aktraricam , side bar haric herhangi bir butona tıklayınca ne işe yaradığını anlatan açıklama pop‑up'ı çıkıyor (gerçek navigasyon yok — yalnızca tanıtım).
+## Yapılacaklar
 
-### Yerleşim
+### 1) Sidebar yapısını gerçek panellerle eşle
+`src/components/home/demo/mockData.ts` içindeki `LAWYER_SIDEBAR` ve `CLIENT_SIDEBAR` listelerini, `LawyerSidebar.tsx` ve `ClientSidebar.tsx` ile aynı hiyerarşide yeniden tanımla — gruplandırılmış (collapsible) yapı + alt maddeler.
 
-`Home.tsx` içinde mevcut `<CinematicPlatformHero />` bloğunun yerine yeni bir `<InteractiveDemoShowcase />` bileşeni geliyor (`PlatformShowcase` ve diğer bölümler aynı kalıyor). Cinematic hero kaldırılmıyor, alt bir bölüm olarak korunabilir veya tamamen kaldırılabilir — varsayılan olarak **kaldırıyorum** çünkü aynı amaca hizmet ediyor ve sayfa şişiyor.
+**Avukat sidebar (gerçek):**
+- Genel Bakış
+- İş Akışı (highlight): Müvekkillerim · Davalar & Dosyalar · Duruşmalar & Süreler · Hizmet Kataloğum
+- Talepler & Görüşmeler: Danışmanlık Talepleri · Ön Değerlendirmelerim · Stratejik Görüşmeler · Plan Önerileri
+- Randevular & Takvim: Görüşmelerim · Takvim · Google Takvim · Müsaitlik
+- Mesajlar
+- Hukuki Araçlar: Dilekçe & Sözleşme · Emsal Karar · Sözleşme Analizi · Transkript Doğrula · Akademik Not · Arabuluculuk
+- Finans: Gelir & Kazanç · Haftalık Hakediş · KYC · Abonelik
+- Profil & Büro · Hesap Ayarları · Yardım
 
-### Yapı
+**Müvekkil sidebar (gerçek):**
+- Genel Bakış
+- Hukuki Süreçlerim (highlight): Aktif Davalarım · Talep & Ön Değerlendirmeler · Stratejik Görüşmelerim · Yeni Talep Oluştur
+- Randevular & Takvim: Randevularım · Takvim
+- Avukat Bul
+- Mesajlar
+- Finans: Ödeme Geçmişim · Ödeme Planlarım
+- Profil · Yardım
 
-```text
-┌──────────────────────────────────────────────────────────────┐
-│  [ Avukat Paneli ]  [ Müvekkil Paneli ]   ← sekme toggle    │
-├──────────────────────────────────────────────────────────────┤
-│ ╔══════════════ Browser Frame (mac dots) ═══════════════╗   │
-│ ║ ┌─ Sidebar ─┐  ┌──────── Demo Panel ─────────────┐    ║   │
-│ ║ │ • Genel   │  │  Başlık + Demo veriler          │    ║   │
-│ ║ │ • Davalar │  │  Kartlar / tablo / grafik       │    ║   │
-│ ║ │ • Mesajlar│  │  Butonlar (tıklanınca pop-up)   │    ║   │
-│ ║ │ • ...     │  │                                 │    ║   │
-│ ║ └───────────┘  └──────────────────────────────────┘    ║   │
-│ ╚════════════════════════════════════════════════════════╝   │
-│        "Bu bir demo önizlemedir — Hesap aç →"               │
-└──────────────────────────────────────────────────────────────┘
+Tipi şuna evrilt:
+```ts
+type DemoSidebarItem = {
+  key: string; label: string; icon: LucideIcon; badge?: string;
+  highlight?: boolean;
+  children?: { key: string; label: string; icon: LucideIcon }[];
+};
 ```
 
-### Davranış
+### 2) DemoSidebar'ı collapsible gruplara çevir
+`src/components/home/InteractiveDemoShowcase.tsx` içindeki `DemoSidebar` komponentini şu şekilde güncelle:
+- Tek seviyeli `SidebarItem` yerine yukarıdaki `DemoSidebarItem`'i kullan
+- Grup başlığına tıklayınca `ChevronDown/Right` ile aç/kapa (gerçek sidebar gibi)
+- Alt maddeler `ml-4 pl-3 border-l` indent + küçük ikon
+- Aktif madde `bg-primary/10` ile vurgulansın; `highlight` gruplar `bg-primary/5`
+- Mobilde mevcut chip-nav'i koru ama alt maddeleri de chip olarak (grup adı: alt) listele
 
-1. **Sekme**: Avukat ↔ Müvekkil. Geçişte sidebar item listesi ve demo panel içerikleri rol uyumlu olarak değişir.
-2. **Sidebar tıklama**: Gerçek route'a gitmez; demo paneli o sayfanın **mock görselini** gösterecek şekilde değişir (ör. "Davalarım", "Mesajlar", "Randevular", "Finans", "Belgeler", "Profil"). Aktif item vurgulanır.
-3. **Eylem butonları** (örn. "+ Yeni Dava", "Mesaj Yaz", "Randevu Oluştur", "Belgeyi İndir"): Tıklanınca **Dialog/Popover açılır**. İçerik: ikon + kısa başlık + 2-3 cümle açıklama + tek bir CTA "Hesap aç ve dene" → `/auth`.
-4. **Mobil**: Sidebar üstte yatay scroll'lu chip listesine dönüşür, panel altta kalır.
-5. Tüm veriler statik **mock**; isimler "Demo Müvekkil 1", dosya no "2025-0002" gibi açıkça demo etiketli. Uyarı: küçük amber rozet "DEMO" panelin sağ üstünde.
+### 3) Panel router'ı genişlet
+`renderPanel(role, key, fire)` switch'ini her yeni `key` (alt menüler dahil) için kapsasın:
+- Mevcut ana panelleri (overview, requests/cases/appointments/messages/finance/profile/documents) yeniden kullan
+- Yeni alt key'ler için ya **specific demo panel** ya da **generic placeholder panel**:
+  - `GenericFeaturePanel({ title, subtitle, fire, actionId })` — içinde başlık, kısa açıklama, "Bu özelliği dene" butonu (popup açar) ve ilgili demo veriden mini bir kart (örn. son 3 müvekkil, son 3 hakediş)
+- Mapping örnekleri:
+  - lawyer `workspace-clients` → mevcut müvekkil listesi mockuna dayanan grid
+  - lawyer `workspace-cases` → mevcut `LawyerCases` paneli
+  - lawyer `workspace-hearings` → yeni demo: yaklaşan duruşmalar listesi
+  - lawyer `listings-hub` → mevcut `LawyerRequests`
+  - lawyer `appointments-hub-calendar/gcal/availability` → generic + popup
+  - lawyer `tools-hub-*` → generic + popup ("Bu araç dilekçe/sözleşme/emsal arar...")
+  - lawyer `finance-payouts/kyc/subscription` → generic + popup
+  - client `matters-aktif/ilanlarim/strateji/yeni-talep` → mevcut ClientCases / ClientNewRequest panelleri
+  - client `schedule-*` → mevcut ClientAppointments
+  - client `finance-*` → mevcut ClientFinance
 
-### Avukat panelinde demo sayfaları
+### 4) Tıklanan her şey pop-up açsın
+- **Sidebar alt maddesi**: önce panel görünümünü göster, üstte küçük "ℹ Bu sayfa ne yapar?" linki — `fire(key)` ile `DemoActionDialog` açar
+- **Panel içi butonlar**: zaten `fire(actionId)` çağırıyor — yeni eklenenler için `demoActions.ts` içine yeni `id`'ler ekle:
+  - `workspace-clients`, `workspace-hearings`, `tools-petition`, `tools-research`, `tools-contract-analysis`, `tools-transcript`, `tools-academic`, `tools-mediation`, `finance-payouts`, `finance-kyc`, `finance-subscription`, `gcal-connect`, `availability-edit`, `client-strategy-sessions`, `client-payment-plans`, `help-center` vs.
+- Her actionId için `title`, `description`, `icon`, `bullets[]`, `cta` (CTA = "Hesap aç ve dene")
 
-- **Genel Bakış**: 3 KPI kartı (Aktif Dava 12 / Bekleyen Talep 4 / Bu Ay Tahsilat ₺48.500), küçük çubuk grafik, son 3 etkinlik.
-- **Gelen Talepler**: 3 satırlık liste (anonimleştirilmiş başlık + şehir + "Kabul Et / Reddet" butonları → pop-up).
-- **Davalarım**: Ekteki ekran görüntüsüne benzer tablo (Dosya No, Başlık, Müvekkil, Tür, Mahkeme, Tarih, Durum).
-- **Randevular**: Bugün/Bu hafta time-slot kartları.
-- **Mesajlar**: 3 konuşma listesi + sağda örnek thread (kilitli görünüm).
-- **Finans**: Haftalık ödeme grafiği + "Sonraki ödeme: Cuma" satırı.
-- **Profil/Rehber**: Avukat kartı önizlemesi (TBB uyumlu — fiyat/yıldız yok).
+### 5) "Bu sayfa ne yapar?" otomatik popup
+Her panel render edildiğinde, kullanıcı sidebar'dan ilk seçimde **otomatik popup ÇIKMASIN**; sadece ufak bir bilgi rozeti üstte dursun (ör. `Badge` "Bu sayfa demo · Detay için tıkla"). Tıklayınca `fire(activeKey)` çalışır. Bu sayede gezinme akıcı kalır.
 
-### Müvekkil panelinde demo sayfaları
+### 6) Mock verileri çoğalt
+`mockData.ts`'e ekle:
+- `LAWYER_HEARINGS` (yaklaşan duruşmalar — 5 satır)
+- `LAWYER_CLIENTS` (10 müvekkil grid'i için)
+- `LAWYER_SERVICES` (hizmet kataloğu kartları)
+- `LAWYER_PAYMENT_PLANS`
+- `CLIENT_PAYMENT_PLANS`
+- `CLIENT_STRATEGY_SESSIONS`
 
-- **Genel Bakış**: Aktif dava sayısı, yaklaşan randevu, son mesaj kartları.
-- **Hukuki Süreçlerim**: Aktif dava listesi + ilerleme barı.
-- **Avukat Bul**: Alfabetik mock avukat dizini (3 kart).
-- **Talep Oluştur**: Form önizlemesi (alanlar disabled, "Gönder" butonu pop-up açıyor).
-- **Mesajlar / Randevular / Finans / Profil**: Avukat tarafıyla simetrik, müvekkil bakışıyla.
+## Etkilenecek dosyalar
+- `src/components/home/demo/mockData.ts` — sidebar yapısını grupla, ek mock veriler
+- `src/components/home/InteractiveDemoShowcase.tsx` — DemoSidebar'ı gruplu/collapsible yap, router'ı genişlet, GenericFeaturePanel ekle, "Bu sayfa ne yapar?" rozeti
+- `src/components/home/demo/demoActions.ts` — yeni actionId tanımları
+- (opsiyonel) `src/components/home/demo/GenericFeaturePanel.tsx` — yeni dosya
 
-### Pop‑up içerik standardı
-
-Her eylem için kısa şablon:
-
-> **[İkon] Yeni Dava Oluştur**
-> Bu butona tıkladığınızda, dava türü ve tarafları seçerek dijital dava klasörü açabilirsiniz. AI yardımıyla başlık ve özet otomatik üretilir, KVKK uyumlu olarak şifrelenir.
-> [Hesap aç ve dene →]
-
-### Teknik Detaylar
-
-**Yeni dosyalar**
-
-- `src/components/home/InteractiveDemoShowcase.tsx` — ana kapsayıcı, sekme yönetimi, browser-frame.
-- `src/components/home/demo/DemoSidebar.tsx` — rol bazlı sidebar (lawyer/client item listesi prop).
-- `src/components/home/demo/DemoPanelRouter.tsx` — `activeKey`'e göre alt panel render eder.
-- `src/components/home/demo/panels/` altında küçük statik panel bileşenleri:
-  - `LawyerOverviewPanel.tsx`, `LawyerCasesPanel.tsx`, `LawyerRequestsPanel.tsx`, `LawyerAppointmentsPanel.tsx`, `LawyerMessagesPanel.tsx`, `LawyerFinancePanel.tsx`, `LawyerProfilePanel.tsx`
-  - `ClientOverviewPanel.tsx`, `ClientCasesPanel.tsx`, `ClientLawyerSearchPanel.tsx`, `ClientNewRequestPanel.tsx`, `ClientMessagesPanel.tsx`, `ClientAppointmentsPanel.tsx`, `ClientFinancePanel.tsx`, `ClientProfilePanel.tsx`
-- `src/components/home/demo/DemoActionDialog.tsx` — tek bir merkezi `Dialog`; `{ icon, title, description, cta }` alır.
-- `src/components/home/demo/demoActions.ts` — `actionId → { icon, title, description }` haritası, tek noktadan içerik yönetimi.
-- `src/components/home/demo/mockData.ts` — tüm statik liste/satır/grafik verileri.
-
-**Düzenlenecek dosyalar**
-
-- `src/pages/Home.tsx` — `<CinematicPlatformHero />` kaldırılır, yerine `<InteractiveDemoShowcase />` eklenir; `import` temizliği.
-
-**Bağımlılıklar**: Mevcut `shadcn/ui` (`Dialog`, `Tabs`, `Card`, `Button`, `ScrollArea`, `Badge`), `lucide-react`, `recharts` (zaten yüklü). Yeni paket gerekmez.
-
-**Erişilebilirlik / Performans**:
-
-- Sekme `Tabs` (Radix) kullanır → klavye navigasyonu hazır.
-- Panel geçişlerinde `framer-motion` `AnimatePresence` ile 150ms fade (mide bulandırıcı sallanma yok — yalnızca `opacity`).
-- Tüm grafikler `recharts` ile, animasyon `isAnimationActive={false}` (hafiflik için).
-- Reduced-motion uyarısına saygı.
-
-**Memory/uyum**: TBB reklam yasağı uyumu — avukat panellerinde fiyat/yıldız/yorum gösterilmez, "Avukat Bul" yalnızca alfabetik dizin gösterir, demo etiketleri amber `(Demo)` olarak işaretlenir (proje hafıza kuralı).
-
-### Kapsam dışı
-
-- Gerçek auth/route entegrasyonu (her şey sadece demo, tek route /auth'a CTA).
-- Drag-drop / edit mode (gerçek dashboard'daki widget sistemi burada yok).
-- Dil desteği — şimdilik Türkçe; daha sonra `LanguageContext`'e taşınabilir.
+## Compliance notları (korunacak)
+- Avukat sıralaması yok, fiyat/yıldız gösterimi yok
+- Mock isimler "(Demo)" etiketli kalacak
+- "ihale/başvuru/komisyon" terminolojisi yok — yalnızca "talep/ön değerlendirme/danışmanlık"
+- DEMO badge browser frame'in üst sağında
