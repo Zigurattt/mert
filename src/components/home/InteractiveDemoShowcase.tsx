@@ -15,14 +15,18 @@ import {
   XCircle, Phone, Briefcase,
 } from "lucide-react";
 import { DemoActionDialog } from "./demo/DemoActionDialog";
+import { DEMO_ACTIONS } from "./demo/demoActions";
 import {
-  LAWYER_SIDEBAR, CLIENT_SIDEBAR, type SidebarItem,
+  LAWYER_SIDEBAR, CLIENT_SIDEBAR, type DemoSidebarItem,
   LAWYER_KPIS, LAWYER_WEEKLY_CHART, LAWYER_RECENT_ACTIVITY,
   LAWYER_REQUESTS, LAWYER_CASES, LAWYER_APPOINTMENTS, LAWYER_THREADS,
-  LAWYER_DOCS, LAWYER_PAYOUTS,
+  LAWYER_DOCS, LAWYER_PAYOUTS, LAWYER_HEARINGS, LAWYER_CLIENTS_GRID,
+  LAWYER_SERVICES, LAWYER_PAYMENT_PLANS,
   CLIENT_KPIS, CLIENT_CASES, CLIENT_LAWYERS, CLIENT_APPOINTMENTS,
   CLIENT_THREADS, CLIENT_DOCS, CLIENT_PAYMENTS,
+  CLIENT_PAYMENT_PLANS, CLIENT_STRATEGY_SESSIONS,
 } from "./demo/mockData";
+import { ChevronDown, Info } from "lucide-react";
 
 type Role = "lawyer" | "client";
 
