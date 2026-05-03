@@ -150,4 +150,30 @@ export const DEMO_ACTIONS: Record<string, DemoAction> = {
     description:
       "Bu özellik, müvekkil ve avukat eşleştikten ve ön ödeme tamamlandıktan sonra otomatik açılır. KVKK ve müvekkil mahremiyeti gereği önceden erişilemez.",
   },
+
+  // ─── Sidebar nav action explainers ────────────────────────────────────
+  "workspace-clients":   { icon: Briefcase, title: "Müvekkillerim",            description: "Tüm müvekkillerinizi tek listede görür, dosya geçmişlerine ve iletişim notlarına erişirsiniz." },
+  "workspace-hearings":  { icon: Scale,     title: "Duruşmalar & Süreler",     description: "Yaklaşan duruşmalarınız ve yasal süreleriniz tek takvimde toplanır; otomatik hatırlatmalar e-posta ve SMS ile gönderilir." },
+  "workspace-services":  { icon: Briefcase, title: "Hizmet Kataloğum",         description: "Sunduğunuz hizmetleri (görüşme, sözleşme inceleme vs.) AAÜT minimumlarıyla listelersiniz; müvekkil sayfanızda bu kalemlerden seçer." },
+  "pipeline-offers":     { icon: Send,      title: "Ön Değerlendirmelerim",    description: "Müvekkillere ilettiğiniz ön değerlendirme yanıtlarını ve durumlarını takip edersiniz." },
+  "pipeline-strategy":   { icon: Sparkles,  title: "Stratejik Görüşmeler",     description: "Onaylı stratejik görüşmelerinizi yönetir, görüşme öncesi belge ve gündem paylaşırsınız." },
+  "pipeline-plans":      { icon: CreditCard,title: "Plan Önerileri",           description: "Müvekkille çift onaylı ödeme planı önerirsiniz; karşı taraf onaylayınca taksitler escrow'a bağlanır." },
+  "schedule-calendar":   { icon: FileText,  title: "Takvim",                   description: "Tüm randevu, duruşma ve görevlerinizi tek takvimde görürsünüz; haftalık/aylık görünüm desteklenir." },
+  "schedule-gcal":       { icon: FileText,  title: "Google Takvim Entegrasyonu", description: "Google Takviminizi bağlayın; randevular iki yönlü senkronize edilir, çakışmalar engellenir." },
+  "schedule-availability": { icon: FileText, title: "Müsaitlik",               description: "Hangi gün/saatlerde randevu kabul ettiğinizi belirlersiniz; müvekkiller yalnızca müsait slotları görebilir." },
+  "tools-petition":      { icon: FileText,  title: "Dilekçe & Sözleşme Üreteci", description: "AI destekli A4 editör ile 7 farklı belge türünde Times/Arial 12pt taslak üretirsiniz; çıktı sizin onayınızdan sonra geçerlidir." },
+  "tools-research":      { icon: FileText,  title: "Emsal Karar Arama",        description: "Yargıtay/Danıştay kararlarında semantik arama; ilgili paragraflar vurgulanır ve atıf bilgileri kopyalanabilir." },
+  "tools-contract":      { icon: FileText,  title: "Sözleşme Analizi",         description: "Yüklediğiniz sözleşmeyi AI risk skorları ve madde özetleriyle analiz eder; kritik hükümleri işaretler." },
+  "tools-transcript":    { icon: FileText,  title: "Transkript Doğrulama",     description: "VRF-XXX kodu veya HMAC-SHA256 imzasıyla görüşme transkriptlerinin orijinalliğini doğrularsınız." },
+  "tools-academic":      { icon: FileText,  title: "Akademik Bilgi Notu",      description: "Müvekkile sunulacak akademik tonda bilgilendirme notu üretir; KVKK ve TBB uyumlu şablonla dışa aktarır." },
+  "tools-mediation":     { icon: FileText,  title: "Arabuluculuk Modülü",      description: "Arabuluculuk süreci için tutanak ve anlaşma belgelerini hazır şablonlarla oluşturursunuz." },
+  "finance-payouts":     { icon: CreditCard,title: "Haftalık Hakediş",         description: "Cuma günleri serbest bırakılan escrow tutarları otomatik toplanır; admin EFT'yi gerçekleştirince 'Aktarıldı' olur." },
+  "finance-kyc":         { icon: Lock,      title: "KYC / Finansal Profil",    description: "IBAN ve vergi numaranız AES-256 ile şifrelenir; admin doğrulamasından sonra ödeme almaya başlarsınız." },
+  "finance-subscription":{ icon: Sparkles,  title: "Abonelik & Paketler",      description: "SaaS paketleri yazılım özelliklerini açar; ücretli sıralama veya öne çıkarma YOKTUR — bu TBB uyumu gereğidir." },
+  "matters-requests":    { icon: FileText,  title: "Talep & Ön Değerlendirmeler", description: "Avukatlara gönderdiğiniz talepleri ve aldığınız ön değerlendirme yanıtlarını izlersiniz." },
+  "matters-strategy":    { icon: Sparkles,  title: "Stratejik Görüşmelerim",   description: "Planlanmış ve tamamlanmış stratejik görüşmelerinizi tek liste hâlinde görür, transkriptlerine erişirsiniz." },
+  "finance-plans":       { icon: CreditCard,title: "Ödeme Planlarım",          description: "Avukatınızla anlaştığınız taksit planlarını görür, ödeme gününde tek tıkla ödersiniz." },
+  
+  "help":                { icon: Search,    title: "Yardım Merkezi",           description: "SSS, video rehberler ve canlı destek bağlantısı tek ekranda toplanır." },
+  "panel-info-overview": { icon: Eye,       title: "Genel Bakış Sayfası",      description: "Bu sayfa size özel KPI'ları, son etkinlikleri ve kısa yolları toparlar; demo veriler sizinkine göre güncellenir." },
 };
