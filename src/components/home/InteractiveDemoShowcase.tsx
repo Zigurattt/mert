@@ -130,53 +130,122 @@ export default function InteractiveDemoShowcase() {
 
 // ─── Sidebar ──────────────────────────────────────────────────────────
 
-function DemoSidebar({ items, activeKey, onSelect }: { items: SidebarItem[]; activeKey: string; onSelect: (k: string) => void }) {
+function DemoSidebar({ items, activeKey, onSelect }: { items: DemoSidebarItem[]; activeKey: string; onSelect: (k: string) => void }) {
+  // Auto-open the group that contains the active key, plus any user-toggled
+  const initialOpen: Record<string, boolean> = {};
+  items.forEach((i) => {
+    if (i.children) {
+      initialOpen[i.key] = !!i.highlight || i.children.some((c) => c.key === activeKey);
+    }
+  });
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(initialOpen);
+  const toggle = (k: string) => setOpenGroups((p) => ({ ...p, [k]: !p[k] }));
+
   return (
     <>
       {/* desktop sidebar */}
-      <aside className="hidden md:flex md:flex-col w-56 lg:w-60 border-r border-border bg-muted/20 p-3 gap-0.5">
+      <aside className="hidden md:flex md:flex-col w-60 lg:w-64 border-r border-border bg-muted/20 p-3 gap-0.5 overflow-y-auto max-h-[640px]">
         <div className="px-2 py-3 mb-2 flex items-center gap-2">
           <div className="h-7 w-8 bg-foreground rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm" />
           <span className="font-semibold text-sm">Avukatımdan</span>
         </div>
         {items.map((it) => {
           const Icon = it.icon;
+          const isLeaf = !it.children;
           const active = activeKey === it.key;
-          return (
-            <button
-              key={it.key}
-              onClick={() => onSelect(it.key)}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors text-left ${
-                active ? "bg-primary/10 text-foreground font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="flex-1 truncate">{it.label}</span>
-              {it.badge && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">{it.badge}</Badge>}
-            </button>
-          );
-        })}
-      </aside>
-
-      {/* mobile chip nav */}
-      <div className="md:hidden border-b border-border bg-muted/20 overflow-x-auto">
-        <div className="flex gap-1.5 p-2 min-w-max">
-          {items.map((it) => {
-            const Icon = it.icon;
-            const active = activeKey === it.key;
+          if (isLeaf) {
             return (
               <button
                 key={it.key}
                 onClick={() => onSelect(it.key)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition ${
-                  active ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground border border-border"
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors text-left ${
+                  active ? "bg-primary/10 text-foreground font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {it.label}
-                {it.badge && <span className="ml-0.5 text-[10px] opacity-80">({it.badge})</span>}
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="flex-1 truncate">{it.label}</span>
+                {it.badge && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">{it.badge}</Badge>}
               </button>
             );
+          }
+          const isOpen = !!openGroups[it.key];
+          const groupHasActive = it.children!.some((c) => c.key === activeKey);
+          return (
+            <div key={it.key}>
+              <button
+                onClick={() => toggle(it.key)}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors text-left w-full ${
+                  it.highlight ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted"
+                } ${groupHasActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="flex-1 truncate font-medium">{it.label}</span>
+                {it.badge && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">{it.badge}</Badge>}
+                {isOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+              </button>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="ml-4 pl-3 border-l border-border space-y-0.5 py-1">
+                      {it.children!.map((c) => {
+                        const CIcon = c.icon;
+                        const cActive = activeKey === c.key;
+                        return (
+                          <button
+                            key={c.key}
+                            onClick={() => onSelect(c.key)}
+                            className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs w-full text-left transition-colors ${
+                              cActive ? "bg-primary/10 text-foreground font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                            }`}
+                          >
+                            <CIcon className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">{c.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
+      </aside>
+
+      {/* mobile chip nav — flatten groups */}
+      <div className="md:hidden border-b border-border bg-muted/20 overflow-x-auto">
+        <div className="flex gap-1.5 p-2 min-w-max">
+          {items.flatMap((it) => {
+            const Icon = it.icon;
+            if (!it.children) {
+              const active = activeKey === it.key;
+              return [(
+                <button key={it.key} onClick={() => onSelect(it.key)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition ${
+                    active ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground border border-border"
+                  }`}>
+                  <Icon className="h-3.5 w-3.5" />{it.label}
+                </button>
+              )];
+            }
+            return it.children.map((c) => {
+              const CIcon = c.icon;
+              const active = activeKey === c.key;
+              return (
+                <button key={c.key} onClick={() => onSelect(c.key)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition ${
+                    active ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground border border-border"
+                  }`}>
+                  <CIcon className="h-3.5 w-3.5" />{c.label}
+                </button>
+              );
+            });
           })}
         </div>
       </div>
@@ -197,6 +266,15 @@ function renderPanel(role: Role, key: string, fire: (id: string) => void) {
       case "documents": return <DocumentsPanel role="lawyer" fire={fire} />;
       case "finance": return <LawyerFinance fire={fire} />;
       case "profile": return <LawyerProfile fire={fire} />;
+      case "workspace-clients": return <LawyerClientsPanel fire={fire} />;
+      case "workspace-hearings": return <LawyerHearingsPanel fire={fire} />;
+      case "workspace-services": return <LawyerServicesPanel fire={fire} />;
+      case "pipeline-offers":
+      case "pipeline-strategy":
+        return <LawyerRequests fire={fire} />;
+      case "pipeline-plans": return <LawyerPaymentPlansPanel fire={fire} />;
+      default:
+        return <GenericFeaturePanel fire={fire} actionId={key} />;
     }
   } else {
     switch (key) {
@@ -209,9 +287,204 @@ function renderPanel(role: Role, key: string, fire: (id: string) => void) {
       case "documents": return <DocumentsPanel role="client" fire={fire} />;
       case "finance": return <ClientFinance fire={fire} />;
       case "profile": return <ClientProfile fire={fire} />;
+      case "matters-requests": return <ClientCases fire={fire} />;
+      case "matters-strategy": return <ClientStrategySessionsPanel fire={fire} />;
+      case "finance-plans": return <ClientPaymentPlansPanel fire={fire} />;
+      default:
+        return <GenericFeaturePanel fire={fire} actionId={key} />;
     }
   }
-  return null;
+}
+
+// ─── Generic panel for explainer-only features ────────────────────────
+
+function GenericFeaturePanel({ fire, actionId }: { fire: (id: string) => void; actionId: string }) {
+  const meta = DEMO_ACTIONS[actionId];
+  const Icon = meta?.icon ?? Sparkles;
+  const title = meta?.title ?? "Özellik";
+  const description = meta?.description ?? "Bu özellik gerçek hesabınızda etkinleşir.";
+  return (
+    <div>
+      <PanelHeader title={title} subtitle="Demo önizleme · Gerçek panelinizde aktif olarak kullanılır" actions={
+        <Button size="sm" className="gap-1.5" onClick={() => fire(actionId)}>
+          <Info className="h-3.5 w-3.5" /> Bu özellik ne yapar?
+        </Button>
+      } />
+      <Card className="p-5 sm:p-7">
+        <div className="flex items-start gap-4">
+          <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+            <Icon className="h-6 w-6 text-primary" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-semibold mb-1">{title}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{description}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire(actionId)}>
+                <Eye className="h-3.5 w-3.5" /> Detayı Gör
+              </Button>
+              <Button size="sm" className="gap-1.5" onClick={() => fire("new-request")}>
+                Hesap aç ve dene <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+// ─── New lawyer panels ────────────────────────────────────────────────
+
+function LawyerClientsPanel({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Müvekkillerim" subtitle={`${LAWYER_CLIENTS_GRID.length} aktif müvekkil`} actions={
+        <Button size="sm" className="gap-1.5" onClick={() => fire("workspace-clients")}>
+          <Info className="h-3.5 w-3.5" /> Bu sayfa ne yapar?
+        </Button>
+      } />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        {LAWYER_CLIENTS_GRID.map((c) => (
+          <Card key={c.name} className="p-3 flex items-center gap-3 cursor-pointer hover:bg-muted/40" onClick={() => fire("send-message")}>
+            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center text-sm font-bold shrink-0">
+              {c.name.split(" ").slice(-1)[0][0]}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{c.name}</p>
+              <p className="text-[11px] text-muted-foreground">{c.city} · {c.files} dosya · {c.since}</p>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LawyerHearingsPanel({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Duruşmalar & Süreler" subtitle="Otomatik hatırlatma · e-posta + SMS" actions={
+        <Button size="sm" className="gap-1.5" onClick={() => fire("workspace-hearings")}>
+          <Info className="h-3.5 w-3.5" /> Bu sayfa ne yapar?
+        </Button>
+      } />
+      <Card className="overflow-hidden">
+        {LAWYER_HEARINGS.map((h, i) => (
+          <div key={i} className="px-3 py-3 border-b border-border last:border-0 flex items-center gap-3 hover:bg-muted/30 cursor-pointer" onClick={() => fire("view-case")}>
+            <div className="h-9 w-9 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+              <Calendar className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium">{h.subject}</p>
+              <p className="text-[11px] text-muted-foreground">{h.court} · Dosya {h.file}</p>
+            </div>
+            <Badge variant="outline" className="text-[10px]">{h.date}</Badge>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+function LawyerServicesPanel({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Hizmet Kataloğum" subtitle="AAÜT 2025-2026 minimumları üzerinden tanımlanır" actions={
+        <Button size="sm" className="gap-1.5" onClick={() => fire("workspace-services")}>
+          <Info className="h-3.5 w-3.5" /> Bu sayfa ne yapar?
+        </Button>
+      } />
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        {LAWYER_SERVICES.map((s) => (
+          <Card key={s.name} className="p-3.5">
+            <div className="flex items-center gap-2 mb-1.5">
+              <Briefcase className="h-4 w-4 text-primary" />
+              <Badge variant="outline" className="text-[10px]">{s.duration}</Badge>
+            </div>
+            <p className="text-sm font-medium leading-tight">{s.name}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{s.range}</p>
+            <Button size="sm" variant="outline" className="mt-3 w-full gap-1.5 h-7 text-xs" onClick={() => fire("edit-profile")}>
+              <Edit3 className="h-3 w-3" /> Düzenle
+            </Button>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LawyerPaymentPlansPanel({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Plan Önerileri" subtitle="Çift onaylı taksit planları" actions={
+        <Button size="sm" className="gap-1.5" onClick={() => fire("pipeline-plans")}>
+          <Info className="h-3.5 w-3.5" /> Bu sayfa ne yapar?
+        </Button>
+      } />
+      <div className="space-y-2">
+        {LAWYER_PAYMENT_PLANS.map((p, i) => (
+          <Card key={i} className="p-3.5 flex items-center gap-3">
+            <CreditCard className="h-5 w-5 text-muted-foreground shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{p.client} · {p.file}</p>
+              <p className="text-[11px] text-muted-foreground">{p.taksit} · {p.total}</p>
+            </div>
+            <Badge variant="secondary" className="text-[10px]">{p.status}</Badge>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ClientStrategySessionsPanel({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Stratejik Görüşmelerim" subtitle="Planlanmış ve tamamlanmış görüşmeler" actions={
+        <Button size="sm" className="gap-1.5" onClick={() => fire("matters-strategy")}>
+          <Info className="h-3.5 w-3.5" /> Bu sayfa ne yapar?
+        </Button>
+      } />
+      <div className="space-y-2">
+        {CLIENT_STRATEGY_SESSIONS.map((s, i) => (
+          <Card key={i} className="p-3.5 flex items-center gap-3">
+            <Sparkles className="h-5 w-5 text-primary shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{s.lawyer}</p>
+              <p className="text-[11px] text-muted-foreground">{s.topic} · {s.date}</p>
+            </div>
+            <Badge variant={s.status === "Tamamlandı" ? "default" : "secondary"} className="text-[10px]">{s.status}</Badge>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ClientPaymentPlansPanel({ fire }: { fire: (id: string) => void }) {
+  return (
+    <div>
+      <PanelHeader title="Ödeme Planlarım" subtitle="Avukatınızla çift onaylı taksit anlaşmaları" actions={
+        <Button size="sm" className="gap-1.5" onClick={() => fire("finance-plans")}>
+          <Info className="h-3.5 w-3.5" /> Bu sayfa ne yapar?
+        </Button>
+      } />
+      <div className="space-y-2">
+        {CLIENT_PAYMENT_PLANS.map((p, i) => (
+          <Card key={i} className="p-3.5">
+            <div className="flex items-center justify-between mb-1.5">
+              <p className="text-sm font-medium truncate">{p.lawyer} · {p.file}</p>
+              <Badge variant="outline" className="text-[10px]">{p.total}</Badge>
+            </div>
+            <p className="text-[11px] text-muted-foreground">{p.taksit} · Ödenen: {p.paid}</p>
+            <Button size="sm" className="mt-2.5 gap-1.5 h-7 text-xs" onClick={() => fire("pay-now")}>
+              <CreditCard className="h-3 w-3" /> Şimdi Öde
+            </Button>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 // ─── shared bits ─────
