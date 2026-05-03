@@ -1,38 +1,112 @@
-import { ReactNode } from "react";
 import {
   LayoutDashboard, Inbox, Briefcase, CalendarDays, MessageSquare,
-  Wallet, FileText, User, Search, PlusCircle, Scale, BookOpen,
-  type LucideIcon,
+  Wallet, FileText, User, Search, PlusCircle, Scale, Users,
+  CalendarCheck, Calendar, Clock, Send, Sparkles, CreditCard,
+  ShieldCheck, Zap, FileSignature, BookOpen, Video,
+  Settings, HelpCircle, type LucideIcon,
 } from "lucide-react";
 
-export interface SidebarItem {
+export interface DemoSidebarChild {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+export interface DemoSidebarItem {
   key: string;
   label: string;
   icon: LucideIcon;
   badge?: string;
+  highlight?: boolean;
+  children?: DemoSidebarChild[];
 }
 
-export const LAWYER_SIDEBAR: SidebarItem[] = [
+export const LAWYER_SIDEBAR: DemoSidebarItem[] = [
   { key: "overview", label: "Genel Bakış", icon: LayoutDashboard },
-  { key: "requests", label: "Gelen Talepler", icon: Inbox, badge: "4" },
-  { key: "cases", label: "Davalarım", icon: Briefcase },
-  { key: "appointments", label: "Randevular", icon: CalendarDays },
+  {
+    key: "workspace", label: "İş Akışı", icon: Briefcase, highlight: true,
+    children: [
+      { key: "workspace-clients", label: "Müvekkillerim", icon: Users },
+      { key: "cases", label: "Davalar & Dosyalar", icon: Scale },
+      { key: "workspace-hearings", label: "Duruşmalar & Süreler", icon: CalendarCheck },
+      { key: "workspace-services", label: "Hizmet Kataloğum", icon: Briefcase },
+    ],
+  },
+  {
+    key: "pipeline", label: "Talepler & Görüşmeler", icon: Inbox, badge: "4",
+    children: [
+      { key: "requests", label: "Danışmanlık Talepleri", icon: FileText },
+      { key: "pipeline-offers", label: "Ön Değerlendirmelerim", icon: Send },
+      { key: "pipeline-strategy", label: "Stratejik Görüşmeler", icon: Sparkles },
+      { key: "pipeline-plans", label: "Plan Önerileri", icon: CreditCard },
+    ],
+  },
+  {
+    key: "schedule", label: "Randevular & Takvim", icon: Calendar,
+    children: [
+      { key: "appointments", label: "Görüşmelerim", icon: Video },
+      { key: "schedule-calendar", label: "Takvim", icon: Calendar },
+      { key: "schedule-gcal", label: "Google Takvim", icon: CalendarCheck },
+      { key: "schedule-availability", label: "Müsaitlik", icon: Clock },
+    ],
+  },
   { key: "messages", label: "Mesajlar", icon: MessageSquare, badge: "2" },
+  {
+    key: "tools", label: "Hukuki Araçlar", icon: FileSignature,
+    children: [
+      { key: "tools-petition", label: "Dilekçe & Sözleşme", icon: FileSignature },
+      { key: "tools-research", label: "Emsal Karar Arama", icon: BookOpen },
+      { key: "tools-contract", label: "Sözleşme Analizi", icon: FileText },
+      { key: "tools-transcript", label: "Transkript Doğrula", icon: ShieldCheck },
+      { key: "tools-academic", label: "Akademik Bilgi Notu", icon: BookOpen },
+      { key: "tools-mediation", label: "Arabuluculuk", icon: Scale },
+    ],
+  },
+  {
+    key: "finance", label: "Finans", icon: Wallet,
+    children: [
+      { key: "finance", label: "Gelir & Kazanç", icon: Wallet },
+      { key: "finance-payouts", label: "Haftalık Hakediş", icon: Send },
+      { key: "finance-kyc", label: "KYC / Finansal Profil", icon: ShieldCheck },
+      { key: "finance-subscription", label: "Abonelik & Paketler", icon: Zap },
+    ],
+  },
   { key: "documents", label: "Belgeler", icon: FileText },
-  { key: "finance", label: "Finans", icon: Wallet },
-  { key: "profile", label: "Rehber Profilim", icon: User },
+  { key: "profile", label: "Profil & Büro", icon: User },
+  { key: "settings", label: "Hesap Ayarları", icon: Settings },
+  { key: "help", label: "Yardım", icon: HelpCircle },
 ];
 
-export const CLIENT_SIDEBAR: SidebarItem[] = [
+export const CLIENT_SIDEBAR: DemoSidebarItem[] = [
   { key: "overview", label: "Genel Bakış", icon: LayoutDashboard },
-  { key: "cases", label: "Hukuki Süreçlerim", icon: Scale },
-  { key: "new-request", label: "Yeni Talep Oluştur", icon: PlusCircle },
+  {
+    key: "matters", label: "Hukuki Süreçlerim", icon: Scale, highlight: true,
+    children: [
+      { key: "cases", label: "Aktif Davalarım", icon: Scale },
+      { key: "matters-requests", label: "Talep & Ön Değerlendirmeler", icon: FileText },
+      { key: "matters-strategy", label: "Stratejik Görüşmelerim", icon: Sparkles },
+      { key: "new-request", label: "Yeni Talep Oluştur", icon: PlusCircle },
+    ],
+  },
+  {
+    key: "schedule", label: "Randevular & Takvim", icon: Calendar,
+    children: [
+      { key: "appointments", label: "Randevularım", icon: Calendar },
+      { key: "schedule-calendar", label: "Takvim", icon: CalendarDays },
+    ],
+  },
   { key: "lawyer-search", label: "Avukat Bul", icon: Search },
-  { key: "appointments", label: "Randevularım", icon: CalendarDays },
   { key: "messages", label: "Mesajlar", icon: MessageSquare, badge: "1" },
+  {
+    key: "finance", label: "Finans", icon: Wallet,
+    children: [
+      { key: "finance", label: "Ödeme Geçmişim", icon: CreditCard },
+      { key: "finance-plans", label: "Ödeme Planlarım", icon: Briefcase },
+    ],
+  },
   { key: "documents", label: "Belgelerim", icon: FileText },
-  { key: "finance", label: "Ödemelerim", icon: Wallet },
   { key: "profile", label: "Profilim", icon: User },
+  { key: "help", label: "Yardım", icon: HelpCircle },
 ];
 
 // ─── Mock data ───────────────────────────────────────────────────────────
@@ -92,6 +166,33 @@ export const LAWYER_PAYOUTS = [
   { ref: "PAY-2026-016", amount: "₺11.300", status: "Ödendi", date: "24.04.26" },
 ];
 
+export const LAWYER_HEARINGS = [
+  { date: "08.05.26 10:30", court: "İstanbul İş Mah. 4", file: "2025-0042", subject: "Tanık dinleme" },
+  { date: "12.05.26 14:00", court: "Ankara Aile Mah. 2", file: "2025-0038", subject: "Ön inceleme" },
+  { date: "15.05.26 09:30", court: "İzmir Tüketici Mah.", file: "2025-0035", subject: "Karar duruşması" },
+  { date: "21.05.26 11:15", court: "Bursa Sulh Hukuk 1", file: "2025-0031", subject: "İlk celse" },
+];
+
+export const LAWYER_CLIENTS_GRID = [
+  { name: "Demo Müvekkil 1", since: "Mart 2025", files: 2, city: "İstanbul" },
+  { name: "Demo Müvekkil 2", since: "Şubat 2025", files: 1, city: "Ankara" },
+  { name: "Demo Kurumsal A.Ş.", since: "Ocak 2025", files: 4, city: "İstanbul" },
+  { name: "Demo Müvekkil 4", since: "Nisan 2025", files: 1, city: "Bursa" },
+  { name: "Demo Müvekkil 5", since: "Mart 2025", files: 1, city: "İzmir" },
+  { name: "Demo Müvekkil 7", since: "Nisan 2025", files: 1, city: "Antalya" },
+];
+
+export const LAWYER_SERVICES = [
+  { name: "İş Hukuku Strateji Görüşmesi", duration: "30 dk", range: "AAÜT min." },
+  { name: "Sözleşme İncelemesi", duration: "45 dk", range: "AAÜT min." },
+  { name: "Tüketici Hakemi Süreci", duration: "60 dk", range: "AAÜT min." },
+];
+
+export const LAWYER_PAYMENT_PLANS = [
+  { client: "Demo Müvekkil 1", file: "2025-0042", total: "₺18.000", status: "Onaylandı", taksit: "3 taksit" },
+  { client: "Demo Müvekkil 2", file: "2025-0038", total: "₺24.000", status: "Müvekkil onayı bekleniyor", taksit: "6 taksit" },
+];
+
 // ─── Client mock data ─────
 
 export const CLIENT_KPIS = [
@@ -130,4 +231,14 @@ export const CLIENT_PAYMENTS = [
   { ref: "ESC-2026-042", amount: "₺7.500", status: "Escrow'da", note: "Kıdem davası — 1. taksit" },
   { ref: "ESC-2026-041", amount: "₺2.500", status: "Vade: Cuma", note: "Belge inceleme — kalan" },
   { ref: "ESC-2026-040", amount: "₺5.000", status: "Aktarıldı", note: "Strateji görüşmesi" },
+];
+
+export const CLIENT_PAYMENT_PLANS = [
+  { lawyer: "Av. A. Demir (Demo)", file: "2025-0042", total: "₺18.000", paid: "₺6.000", taksit: "1/3 ödendi" },
+  { lawyer: "Av. B. Yılmaz (Demo)", file: "2025-0038", total: "₺24.000", paid: "—", taksit: "Onayınız bekleniyor" },
+];
+
+export const CLIENT_STRATEGY_SESSIONS = [
+  { lawyer: "Av. A. Demir (Demo)", date: "02.05.26", topic: "İlk değerlendirme", status: "Tamamlandı" },
+  { lawyer: "Av. C. Kaya (Demo)", date: "09.05.26", topic: "Tüketici süreci", status: "Planlandı" },
 ];
