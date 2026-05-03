@@ -173,7 +173,7 @@ export const DEMO_ACTIONS: Record<string, DemoAction> = {
   "matters-requests":    { icon: FileText,  title: "Talep & Ön Değerlendirmeler", description: "Avukatlara gönderdiğiniz talepleri ve aldığınız ön değerlendirme yanıtlarını izlersiniz." },
   "matters-strategy":    { icon: Sparkles,  title: "Stratejik Görüşmelerim",   description: "Planlanmış ve tamamlanmış stratejik görüşmelerinizi tek liste hâlinde görür, transkriptlerine erişirsiniz." },
   "finance-plans":       { icon: CreditCard,title: "Ödeme Planlarım",          description: "Avukatınızla anlaştığınız taksit planlarını görür, ödeme gününde tek tıkla ödersiniz." },
-  "settings":            { icon: Settings,  title: "Hesap Ayarları",           description: "Profil, gizlilik (KVKK), bildirim, MFA ve banka/IBAN bilgilerinizi yönetirsiniz." },
+  
   "help":                { icon: Search,    title: "Yardım Merkezi",           description: "SSS, video rehberler ve canlı destek bağlantısı tek ekranda toplanır." },
   "panel-info-overview": { icon: Eye,       title: "Genel Bakış Sayfası",      description: "Bu sayfa size özel KPI'ları, son etkinlikleri ve kısa yolları toparlar; demo veriler sizinkine göre güncellenir." },
 };
