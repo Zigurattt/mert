@@ -12,7 +12,8 @@ import {
   ArrowRight, ArrowUpRight, Bell, Calendar, CheckCircle2, ChevronRight,
   CreditCard, Download, Edit3, Eye, FileText, Filter, Lock, MessageSquare,
   PlusCircle, Search, Send, Settings, Sparkles, Upload, UserPlus, Video,
-  XCircle, Phone, Briefcase,
+  XCircle, Phone, Briefcase, AlertTriangle, Wallet, Scale, Star, User,
+  Clock, CalendarDays, Award, CheckCircle,
 } from "lucide-react";
 import { DemoActionDialog } from "./demo/DemoActionDialog";
 import { DEMO_ACTIONS } from "./demo/demoActions";
@@ -22,9 +23,11 @@ import {
   LAWYER_REQUESTS, LAWYER_CASES, LAWYER_APPOINTMENTS, LAWYER_THREADS,
   LAWYER_DOCS, LAWYER_PAYOUTS, LAWYER_HEARINGS, LAWYER_CLIENTS_GRID,
   LAWYER_SERVICES, LAWYER_PAYMENT_PLANS,
+  LAWYER_ACTION_ALERTS, LAWYER_PROFILE_CHECKS,
   CLIENT_KPIS, CLIENT_CASES, CLIENT_LAWYERS, CLIENT_APPOINTMENTS,
   CLIENT_THREADS, CLIENT_DOCS, CLIENT_PAYMENTS,
   CLIENT_PAYMENT_PLANS, CLIENT_STRATEGY_SESSIONS,
+  CLIENT_QUICK_KPIS, CLIENT_ALERTS, CLIENT_TIMELINE_STEPS, CLIENT_TRUST_CHECKS,
 } from "./demo/mockData";
 import { ChevronDown, Info } from "lucide-react";
 
@@ -504,11 +507,19 @@ function PanelHeader({ title, subtitle, actions }: { title: string; subtitle?: s
 // ─── LAWYER PANELS ────────────────────────────────────────────────────
 
 function LawyerOverview({ fire }: { fire: (id: string) => void }) {
+  const alertColors: Record<string, { bg: string; fg: string }> = {
+    urgent: { bg: "bg-red-500/10",   fg: "text-red-600 dark:text-red-400" },
+    warn:   { bg: "bg-amber-500/10", fg: "text-amber-600 dark:text-amber-400" },
+    info:   { bg: "bg-primary/10",   fg: "text-primary" },
+  };
+  const alertIcon = (k: string) => k === "alert" ? AlertTriangle : k === "clock" ? Clock : k === "msg" ? MessageSquare : Wallet;
+  const score = Math.round((LAWYER_PROFILE_CHECKS.filter(c => c.done).length / LAWYER_PROFILE_CHECKS.length) * 100);
+
   return (
     <div>
       <PanelHeader
-        title="Genel Bakış"
-        subtitle="Bugünkü işlerinize hızlı bir bakış"
+        title="Hoş geldin, Av. Demo 👋"
+        subtitle="Avukat panelinize genel bir bakış"
         actions={
           <>
             <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("notifications")}>
@@ -520,7 +531,35 @@ function LawyerOverview({ fire }: { fire: (id: string) => void }) {
           </>
         }
       />
-      <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+
+      {/* Action Alerts — "Bugün Ne Yapmam Gerek?" */}
+      <div className="mb-3">
+        <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1.5">
+          <AlertTriangle className="h-3.5 w-3.5 text-amber-500" /> Bugün Ne Yapmam Gerek?
+        </p>
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
+          {LAWYER_ACTION_ALERTS.map((a, i) => {
+            const Icon = alertIcon(a.icon);
+            const c = alertColors[a.type];
+            return (
+              <button key={i} onClick={() => fire(a.action)}
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition text-left">
+                <div className={`p-1.5 rounded-lg ${c.bg} shrink-0`}>
+                  <Icon className={`h-3.5 w-3.5 ${c.fg}`} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] text-muted-foreground">{a.title}</p>
+                  <p className="text-[11px] font-semibold truncate">{a.value}</p>
+                </div>
+                <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* KPI cards */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-3">
         {LAWYER_KPIS.map((k) => (
           <Card key={k.label} className="p-3 sm:p-4">
             <p className="text-[11px] sm:text-xs text-muted-foreground">{k.label}</p>
@@ -531,41 +570,130 @@ function LawyerOverview({ fire }: { fire: (id: string) => void }) {
           </Card>
         ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+
+      {/* Main grid: Aktif Davalar | Finans + Profil Skoru */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
         <Card className="p-3 sm:p-4 lg:col-span-2">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium">Haftalık Tahsilat</p>
-            <Badge variant="outline" className="text-[10px]">Bu hafta</Badge>
+            <p className="text-sm font-medium flex items-center gap-1.5"><Scale className="h-4 w-4 text-primary" /> Aktif Davalar</p>
+            <button onClick={() => fire("cases")} className="text-[11px] text-primary hover:underline">Tümünü Gör →</button>
           </div>
-          <div className="h-36 sm:h-44">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={LAWYER_WEEKLY_CHART}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="d" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
-                <YAxis hide />
-                <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
-                <Bar dataKey="v" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-        <Card className="p-3 sm:p-4">
-          <p className="text-sm font-medium mb-2">Son Etkinlikler</p>
-          <ul className="space-y-2.5">
-            {LAWYER_RECENT_ACTIVITY.map((a, i) => (
-              <li key={i} className="flex items-start gap-2 text-xs">
-                <div className="h-6 w-6 rounded bg-muted flex items-center justify-center shrink-0 mt-0.5">
-                  {a.icon === "case" && <Briefcase className="h-3 w-3" />}
-                  {a.icon === "msg" && <MessageSquare className="h-3 w-3" />}
-                  {a.icon === "pay" && <CreditCard className="h-3 w-3" />}
+          <ul className="space-y-1.5">
+            {LAWYER_CASES.slice(0, 3).map((c) => (
+              <li key={c.no} onClick={() => fire("view-case")}
+                  className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/40 cursor-pointer">
+                <Badge variant="outline" className="text-[10px] font-mono shrink-0">{c.no}</Badge>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium truncate">{c.title}</p>
+                  <p className="text-[10px] text-muted-foreground truncate">{c.client} · {c.court}</p>
                 </div>
-                <div className="flex-1">
-                  <p className="leading-tight">{a.text}</p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{a.time}</p>
+                <Badge className="text-[10px] shrink-0">{c.status}</Badge>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <div className="space-y-3">
+          <Card className="p-3 sm:p-4">
+            <p className="text-sm font-medium flex items-center gap-1.5 mb-2"><CreditCard className="h-4 w-4 text-primary" /> Finans Özeti</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              <div className="text-center p-2 rounded-lg bg-muted/40">
+                <p className="text-[9px] text-muted-foreground">Bu Ay</p>
+                <p className="text-xs font-bold text-primary">₺48.5K</p>
+              </div>
+              <div className="text-center p-2 rounded-lg bg-muted/40">
+                <p className="text-[9px] text-muted-foreground">Net</p>
+                <p className="text-xs font-bold text-emerald-500">₺41.2K</p>
+              </div>
+              <div className="text-center p-2 rounded-lg bg-muted/40">
+                <p className="text-[9px] text-muted-foreground">Escrow</p>
+                <p className="text-xs font-bold text-amber-500">₺34.7K</p>
+              </div>
+            </div>
+            <button onClick={() => fire("finance")} className="mt-2 w-full text-[10px] text-primary hover:underline">Detay →</button>
+          </Card>
+          <Card className="p-3 sm:p-4">
+            <p className="text-sm font-medium flex items-center gap-1.5 mb-2"><Award className="h-4 w-4 text-primary" /> Profil Skoru</p>
+            <div className="flex items-center gap-3">
+              <div className="relative w-12 h-12 shrink-0">
+                <svg viewBox="0 0 56 56" className="w-full h-full -rotate-90">
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="hsl(var(--muted))" strokeWidth="5" />
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="hsl(var(--primary))" strokeWidth="5"
+                    strokeDasharray={`${2 * Math.PI * 22}`}
+                    strokeDashoffset={`${2 * Math.PI * 22 * (1 - score / 100)}`} strokeLinecap="round" />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-primary">{score}%</div>
+              </div>
+              <div className="flex-1 space-y-1">
+                {LAWYER_PROFILE_CHECKS.slice(0, 3).map((c, i) => (
+                  <div key={i} className="flex items-center gap-1.5 text-[10px]">
+                    <CheckCircle className={`w-2.5 h-2.5 ${c.done ? "text-green-500" : "text-muted-foreground"}`} />
+                    <span className={c.done ? "" : "text-muted-foreground"}>{c.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* Yaklaşan + Mesajlar + Performans Chart */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <Card className="p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-primary" /> Yaklaşan</p>
+            <button onClick={() => fire("appointments")} className="text-[11px] text-primary hover:underline">→</button>
+          </div>
+          <ul className="space-y-1.5">
+            {LAWYER_APPOINTMENTS.map((a, i) => (
+              <li key={i} onClick={() => fire("view-case")} className="flex items-center gap-2 p-1.5 rounded-md hover:bg-muted/40 cursor-pointer">
+                <div className="text-center min-w-[36px]">
+                  <p className="text-[10px] font-bold text-primary leading-none">{a.time.split(" ")[0]}</p>
+                  <p className="text-[9px] text-muted-foreground">{a.duration}</p>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] font-medium truncate">{a.with}</p>
+                  <p className="text-[10px] text-muted-foreground truncate">{a.topic}</p>
                 </div>
               </li>
             ))}
           </ul>
+        </Card>
+        <Card className="p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium flex items-center gap-1.5"><MessageSquare className="h-4 w-4 text-primary" /> Son Mesajlar</p>
+            <button onClick={() => fire("messages")} className="text-[11px] text-primary hover:underline">→</button>
+          </div>
+          <ul className="space-y-1.5">
+            {LAWYER_THREADS.map((t, i) => (
+              <li key={i} onClick={() => fire("send-message")} className="flex items-start gap-2 p-1.5 rounded-md hover:bg-muted/40 cursor-pointer">
+                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <User className="w-3 h-3 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[11px] font-semibold truncate">{t.name}</p>
+                    <span className="text-[9px] text-muted-foreground">{t.time}</span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground truncate">{t.last}</p>
+                </div>
+                {t.unread > 0 && <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1 shrink-0" />}
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card className="p-3 sm:p-4">
+          <p className="text-sm font-medium mb-2">Haftalık Tahsilat</p>
+          <div className="h-32">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={LAWYER_WEEKLY_CHART}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                <XAxis dataKey="d" tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
+                <YAxis hide />
+                <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 11 }} />
+                <Bar dataKey="v" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </Card>
       </div>
     </div>
@@ -838,55 +966,205 @@ function LawyerProfile({ fire }: { fire: (id: string) => void }) {
 // ─── CLIENT PANELS ────────────────────────────────────────────────────
 
 function ClientOverview({ fire }: { fire: (id: string) => void }) {
+  const kpiColor: Record<string, { bg: string; fg: string }> = {
+    primary: { bg: "bg-primary/10",   fg: "text-primary" },
+    bordo:   { bg: "bg-bordo/10",     fg: "text-bordo" },
+    green:   { bg: "bg-green-500/10", fg: "text-green-600 dark:text-green-400" },
+  };
+  const alertIcon: Record<string, any> = { appt: Calendar, msg: MessageSquare, pay: Wallet, doc: FileText };
+  const main = CLIENT_CASES[0];
+  const stepIdx = 2; // demo: "Dava Açıldı"
+  const trustScore = Math.round((CLIENT_TRUST_CHECKS.filter(c => c.done).length / CLIENT_TRUST_CHECKS.length) * 100);
+
   return (
     <div>
       <PanelHeader
-        title="Hoş geldiniz"
-        subtitle="Hukuki süreçlerinize hızlı bir bakış"
+        title="İyi günler, Demo Müvekkil 👋"
+        subtitle="Bugün ne yapmam gerekiyor?"
         actions={
           <Button size="sm" className="gap-1.5" onClick={() => fire("new-request")}>
             <Sparkles className="h-3.5 w-3.5" /> Yeni Talep
           </Button>
         }
       />
-      <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
-        {CLIENT_KPIS.map((k) => (
-          <Card key={k.label} className="p-3 sm:p-4">
-            <p className="text-[11px] sm:text-xs text-muted-foreground">{k.label}</p>
-            <p className="text-lg sm:text-2xl font-bold mt-1">{k.value}</p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">{k.trend}</p>
-          </Card>
-        ))}
+
+      {/* Hızlı Bakış — 4'lü KPI */}
+      <Card className="p-3 sm:p-4 mb-3">
+        <p className="text-sm font-medium flex items-center gap-1.5 mb-2"><Scale className="h-4 w-4 text-primary" /> Hızlı Bakış</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {CLIENT_QUICK_KPIS.map((k, i) => {
+            const c = kpiColor[k.color];
+            const Icon = [Scale, Calendar, MessageSquare, Wallet][i];
+            return (
+              <button key={i} onClick={() => fire(["cases","appointments","messages","finance"][i])}
+                className="text-left p-2.5 rounded-xl border bg-card hover:border-primary/30 hover:shadow-sm transition">
+                <div className={`p-1.5 rounded-lg ${c.bg} w-fit mb-1.5`}>
+                  <Icon className={`w-3.5 h-3.5 ${c.fg}`} />
+                </div>
+                <p className="text-[10px] text-muted-foreground">{k.label}</p>
+                <p className={`text-base font-bold ${c.fg}`}>{k.value}</p>
+                <p className="text-[9px] text-muted-foreground">{k.sub}</p>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+
+      {/* Uyarı kartları */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 mb-3">
+        {CLIENT_ALERTS.map((a, i) => {
+          const Icon = alertIcon[a.kind] || Bell;
+          return (
+            <button key={i} onClick={() => fire(a.action)}
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition text-left">
+              <div className="p-1.5 rounded-lg bg-bordo/10 shrink-0"><Icon className="h-3.5 w-3.5 text-bordo" /></div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] text-muted-foreground">{a.title}</p>
+                <p className="text-[11px] font-semibold truncate">{a.value}</p>
+              </div>
+              <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
+            </button>
+          );
+        })}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+
+      {/* Aktif Dava — timeline */}
+      <Card className="border-primary/20 mb-3">
+        <div className="px-4 pt-3 pb-2 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Aktif Dosya</span>
+          </div>
+          <Badge className="text-[10px]">Devam Ediyor</Badge>
+        </div>
+        <div className="px-4 pb-4">
+          <h3 className="text-sm font-bold leading-tight">{main.title}</h3>
+          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground mb-3 mt-1">
+            <span className="flex items-center gap-1"><User className="w-3 h-3" /> {main.lawyer}</span>
+            <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> 2 saat önce</span>
+          </div>
+          <div className="flex items-center gap-1 mb-3 overflow-x-auto pb-1">
+            {CLIENT_TIMELINE_STEPS.map((step, i) => {
+              const done = i < stepIdx;
+              const active = i === stepIdx;
+              return (
+                <div key={i} className="flex items-center gap-1 flex-shrink-0">
+                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-medium whitespace-nowrap ${
+                    done ? "bg-primary/10 text-primary" : active ? "bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/40" : "bg-muted text-muted-foreground"
+                  }`}>
+                    {done ? <CheckCircle className="w-2.5 h-2.5" /> : active ? <Clock className="w-2.5 h-2.5" /> : <div className="w-2.5 h-2.5 rounded-full border border-current" />}
+                    <span className="hidden sm:inline">{step}</span>
+                  </div>
+                  {i < CLIENT_TIMELINE_STEPS.length - 1 && <div className={`w-2 h-px ${done ? "bg-primary/40" : "bg-border"}`} />}
+                </div>
+              );
+            })}
+          </div>
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => fire("view-case")}>
+            Detaya Git <ArrowRight className="h-3 w-3" />
+          </Button>
+        </div>
+      </Card>
+
+      {/* Yaklaşan Randevular | Mesajlar | Finans + Güven Skoru */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <Card className="p-3 sm:p-4">
-          <p className="text-sm font-medium mb-2">Aktif Dosyalarım</p>
-          <ul className="space-y-2">
-            {CLIENT_CASES.map((c) => (
-              <li key={c.no} className="text-xs hover:bg-muted/50 rounded p-2 cursor-pointer" onClick={() => fire("view-case")}>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-medium truncate">{c.title}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground shrink-0 ml-2">{c.no}</span>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-primary" /> Yaklaşan Randevular</p>
+            <button onClick={() => fire("appointments")} className="text-[11px] text-primary hover:underline">→</button>
+          </div>
+          <ul className="space-y-1.5">
+            {CLIENT_APPOINTMENTS.map((a, i) => (
+              <li key={i} onClick={() => fire("appointments")} className="flex items-center gap-2 p-1.5 rounded-md bg-muted/40 hover:bg-muted/60 cursor-pointer">
+                <div className="text-center min-w-[36px]">
+                  <p className="text-[10px] font-bold text-primary leading-none">{a.time.split(" ")[0]}</p>
+                  <p className="text-[9px] text-muted-foreground">{a.time.split(" ")[1] || ""}</p>
                 </div>
-                <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1">
-                  <div className="h-full bg-primary" style={{ width: `${c.progress}%` }} />
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] font-medium truncate">{a.with}</p>
+                  <p className="text-[10px] text-muted-foreground truncate">{a.topic}</p>
                 </div>
-                <p className="text-[10px] text-muted-foreground">Sıradaki: {c.nextStep}</p>
+                <Badge variant={a.status === "Onaylı" ? "default" : "secondary"} className="text-[9px] shrink-0">{a.status}</Badge>
+              </li>
+            ))}
+          </ul>
+          <Button size="sm" variant="outline" className="w-full mt-2 text-[11px] h-7 gap-1.5" onClick={() => fire("appointments")}>
+            <PlusCircle className="h-3 w-3" /> Randevu Al
+          </Button>
+        </Card>
+
+        <Card className="p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium flex items-center gap-1.5"><MessageSquare className="h-4 w-4 text-primary" /> Son Mesajlar</p>
+            <button onClick={() => fire("messages")} className="text-[11px] text-primary hover:underline">→</button>
+          </div>
+          <ul className="space-y-1.5">
+            {CLIENT_THREADS.map((t, i) => (
+              <li key={i} onClick={() => fire("messages")} className="flex items-start gap-2 p-1.5 rounded-md hover:bg-muted/40 cursor-pointer">
+                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <User className="w-3 h-3 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[11px] font-semibold truncate">{t.name}</p>
+                    <span className="text-[9px] text-muted-foreground">{t.time}</span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground truncate">{t.last}</p>
+                </div>
+                {t.unread > 0 && <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1 shrink-0" />}
               </li>
             ))}
           </ul>
         </Card>
-        <Card className="p-3 sm:p-4">
-          <p className="text-sm font-medium mb-2">Yaklaşan Randevu</p>
-          <div className="rounded-lg bg-muted/40 p-3">
-            <p className="text-sm font-semibold">{CLIENT_APPOINTMENTS[0].with}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{CLIENT_APPOINTMENTS[0].topic}</p>
-            <p className="text-xs mt-2 flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> {CLIENT_APPOINTMENTS[0].time}</p>
-            <Button size="sm" className="mt-3 w-full gap-1.5" onClick={() => fire("join-meeting")}>
-              <Video className="h-3.5 w-3.5" /> Görüşmeye Katıl
-            </Button>
-          </div>
-        </Card>
+
+        <div className="space-y-3">
+          <Card className="p-3 sm:p-4">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm font-medium flex items-center gap-1.5"><CreditCard className="h-4 w-4 text-primary" /> Finans Özeti</p>
+              <button onClick={() => fire("finance")} className="text-[11px] text-primary hover:underline">→</button>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 mb-2">
+              <div className="text-center p-1.5 rounded-lg bg-muted/40">
+                <p className="text-[9px] text-muted-foreground">Bakiye</p>
+                <p className="text-xs font-bold text-primary">₺7.5K</p>
+              </div>
+              <div className="text-center p-1.5 rounded-lg bg-muted/40">
+                <p className="text-[9px] text-muted-foreground">Ödenen</p>
+                <p className="text-xs font-bold text-emerald-500">₺5K</p>
+              </div>
+              <div className="text-center p-1.5 rounded-lg bg-muted/40">
+                <p className="text-[9px] text-muted-foreground">Bekleyen</p>
+                <p className="text-xs font-bold text-amber-500">₺2.5K</p>
+              </div>
+            </div>
+            <button onClick={() => fire("pay-now")} className="w-full flex items-center justify-between px-2 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-700 dark:text-amber-400 hover:bg-amber-500/15">
+              <span className="flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> Bekleyen ödeme</span>
+              <ChevronRight className="h-3 w-3" />
+            </button>
+          </Card>
+          <Card className="p-3 sm:p-4">
+            <p className="text-sm font-medium flex items-center gap-1.5 mb-2"><Star className="h-4 w-4 text-primary" /> Güven Skoru</p>
+            <div className="flex items-center gap-3">
+              <div className="relative w-12 h-12 shrink-0">
+                <svg viewBox="0 0 56 56" className="w-full h-full -rotate-90">
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="hsl(var(--muted))" strokeWidth="5" />
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="hsl(var(--primary))" strokeWidth="5"
+                    strokeDasharray={`${2 * Math.PI * 22}`}
+                    strokeDashoffset={`${2 * Math.PI * 22 * (1 - trustScore / 100)}`} strokeLinecap="round" />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-primary">{trustScore}%</div>
+              </div>
+              <div className="flex-1 space-y-0.5">
+                {CLIENT_TRUST_CHECKS.slice(0, 3).map((c, i) => (
+                  <div key={i} className="flex items-center gap-1.5 text-[9px]">
+                    <CheckCircle className={`w-2.5 h-2.5 ${c.done ? "text-green-500" : "text-muted-foreground"}`} />
+                    <span className={c.done ? "" : "text-muted-foreground"}>{c.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   );
