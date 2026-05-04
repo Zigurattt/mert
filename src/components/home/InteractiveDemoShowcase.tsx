@@ -12,7 +12,8 @@ import {
   ArrowRight, ArrowUpRight, Bell, Calendar, CheckCircle2, ChevronRight,
   CreditCard, Download, Edit3, Eye, FileText, Filter, Lock, MessageSquare,
   PlusCircle, Search, Send, Settings, Sparkles, Upload, UserPlus, Video,
-  XCircle, Phone, Briefcase,
+  XCircle, Phone, Briefcase, AlertTriangle, Wallet, Scale, Star, User,
+  Clock, CalendarDays, Award, CheckCircle,
 } from "lucide-react";
 import { DemoActionDialog } from "./demo/DemoActionDialog";
 import { DEMO_ACTIONS } from "./demo/demoActions";
@@ -22,9 +23,11 @@ import {
   LAWYER_REQUESTS, LAWYER_CASES, LAWYER_APPOINTMENTS, LAWYER_THREADS,
   LAWYER_DOCS, LAWYER_PAYOUTS, LAWYER_HEARINGS, LAWYER_CLIENTS_GRID,
   LAWYER_SERVICES, LAWYER_PAYMENT_PLANS,
+  LAWYER_ACTION_ALERTS, LAWYER_PROFILE_CHECKS,
   CLIENT_KPIS, CLIENT_CASES, CLIENT_LAWYERS, CLIENT_APPOINTMENTS,
   CLIENT_THREADS, CLIENT_DOCS, CLIENT_PAYMENTS,
   CLIENT_PAYMENT_PLANS, CLIENT_STRATEGY_SESSIONS,
+  CLIENT_QUICK_KPIS, CLIENT_ALERTS, CLIENT_TIMELINE_STEPS, CLIENT_TRUST_CHECKS,
 } from "./demo/mockData";
 import { ChevronDown, Info } from "lucide-react";
 
