@@ -242,3 +242,45 @@ export const CLIENT_STRATEGY_SESSIONS = [
   { lawyer: "Av. A. Demir (Demo)", date: "02.05.26", topic: "İlk değerlendirme", status: "Tamamlandı" },
   { lawyer: "Av. C. Kaya (Demo)", date: "09.05.26", topic: "Tüketici süreci", status: "Planlandı" },
 ];
+
+// ─── Lawyer overview (gerçek panele eşit) ─────────
+export const LAWYER_ACTION_ALERTS = [
+  { type: "urgent", icon: "alert", title: "Bugün duruşma", value: "İş Mah. 4 · 10:30", action: "view-case" },
+  { type: "warn",   icon: "clock", title: "Cevap süresi", value: "2 dosyada 3 gün kaldı", action: "view-case" },
+  { type: "info",   icon: "msg",   title: "Yeni mesaj",   value: "2 müvekkil bekliyor",  action: "send-message" },
+  { type: "info",   icon: "pay",   title: "Hakediş",      value: "Cuma ₺14.800 aktarılacak", action: "finance-payouts" },
+];
+
+export const LAWYER_PROFILE_CHECKS = [
+  { label: "Baro kaydı doğrulandı",     done: true },
+  { label: "KYC ve IBAN onaylı",        done: true },
+  { label: "Hizmet kataloğu hazır",     done: true },
+  { label: "Profil fotoğrafı eklendi",  done: true },
+  { label: "Akademik bilgi notu",       done: false },
+];
+
+// ─── Client overview (gerçek panele eşit) ─────────
+export const CLIENT_QUICK_KPIS = [
+  { label: "Aktif Dava",   value: "2",       sub: "İlerliyor",       color: "primary" },
+  { label: "Randevu",      value: "2",       sub: "1 bugün",         color: "bordo" },
+  { label: "Okunmamış",    value: "1",       sub: "Mesaj",           color: "bordo" },
+  { label: "Bakiye",       value: "₺7.500",  sub: "Escrow'da",       color: "green" },
+];
+
+export const CLIENT_ALERTS = [
+  { kind: "appt", title: "Yaklaşan Randevu", value: "Bugün · 14:30",        action: "appointments" },
+  { kind: "msg",  title: "Okunmamış Mesaj",  value: "1 yeni mesaj",         action: "messages" },
+  { kind: "pay",  title: "Ödeme Bekleniyor", value: "₺2.500 · Cuma vade",   action: "finance" },
+  { kind: "doc",  title: "Belge Bekleniyor", value: "Avukatınız belge istedi", action: "documents" },
+];
+
+export const CLIENT_TIMELINE_STEPS = [
+  "Başvuru Yapıldı", "Avukat Atandı", "Dava Açıldı", "Duruşma Bekleniyor", "Karar Aşaması",
+];
+
+export const CLIENT_TRUST_CHECKS = [
+  { label: "Avukatınız 24 saat içinde yanıt verdi", done: true },
+  { label: "Dosyanız aktif olarak ilerliyor",        done: true },
+  { label: "Belgeleriniz tamamlandı",                done: false },
+  { label: "Ödeme bilgileriniz güncel",              done: true },
+];
