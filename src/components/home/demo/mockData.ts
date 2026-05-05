@@ -71,7 +71,6 @@ export const LAWYER_SIDEBAR: DemoSidebarItem[] = [
       { key: "finance-subscription", label: "Abonelik & Paketler", icon: Zap },
     ],
   },
-  { key: "documents", label: "Belgeler", icon: FileText },
   { key: "profile", label: "Profil & Büro", icon: User },
   { key: "settings", label: "Hesap Ayarları", icon: Settings },
   { key: "help", label: "Yardım", icon: HelpCircle },
@@ -104,7 +103,6 @@ export const CLIENT_SIDEBAR: DemoSidebarItem[] = [
       { key: "finance-plans", label: "Ödeme Planlarım", icon: Briefcase },
     ],
   },
-  { key: "documents", label: "Belgelerim", icon: FileText },
   { key: "profile", label: "Profilim", icon: User },
   { key: "help", label: "Yardım", icon: HelpCircle },
 ];
