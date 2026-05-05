@@ -281,6 +281,21 @@ function renderPanel(role: Role, key: string, fire: (id: string) => void) {
       case "pipeline-strategy":
         return <LawyerRequests fire={fire} />;
       case "pipeline-plans": return <LawyerPaymentPlansPanel fire={fire} />;
+      case "schedule-calendar": return <ScheduleCalendarPanel fire={fire} />;
+      case "schedule-gcal": return <ScheduleGCalPanel fire={fire} />;
+      case "schedule-availability": return <ScheduleAvailabilityPanel fire={fire} />;
+      case "tools-petition":
+      case "tools-research":
+      case "tools-contract":
+      case "tools-transcript":
+      case "tools-academic":
+      case "tools-mediation":
+        return <ToolPanel k={key} fire={fire} />;
+      case "finance-payouts": return <FinancePayoutsPanel fire={fire} />;
+      case "finance-kyc": return <FinanceKycPanel fire={fire} />;
+      case "finance-subscription": return <FinanceSubscriptionPanel fire={fire} />;
+      case "settings": return <SettingsPanel fire={fire} />;
+      case "help": return <HelpPanel fire={fire} />;
       default:
         return <GenericFeaturePanel fire={fire} actionId={key} />;
     }
@@ -298,6 +313,9 @@ function renderPanel(role: Role, key: string, fire: (id: string) => void) {
       case "matters-requests": return <ClientCases fire={fire} />;
       case "matters-strategy": return <ClientStrategySessionsPanel fire={fire} />;
       case "finance-plans": return <ClientPaymentPlansPanel fire={fire} />;
+      case "schedule-calendar": return <ScheduleCalendarPanel fire={fire} />;
+      case "settings": return <SettingsPanel fire={fire} />;
+      case "help": return <HelpPanel fire={fire} />;
       default:
         return <GenericFeaturePanel fire={fire} actionId={key} />;
     }
