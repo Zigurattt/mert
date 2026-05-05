@@ -30,6 +30,11 @@ import {
   CLIENT_QUICK_KPIS, CLIENT_ALERTS, CLIENT_TIMELINE_STEPS, CLIENT_TRUST_CHECKS,
 } from "./demo/mockData";
 import { ChevronDown, Info } from "lucide-react";
+import {
+  ScheduleCalendarPanel, ScheduleGCalPanel, ScheduleAvailabilityPanel,
+  ToolPanel, FinancePayoutsPanel, FinanceKycPanel, FinanceSubscriptionPanel,
+  SettingsPanel, HelpPanel,
+} from "./demo/SidebarMockPanels";
 
 type Role = "lawyer" | "client";
 
