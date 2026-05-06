@@ -1,90 +1,90 @@
-## Hedef
-Ana sayfadaki "Panelinizi şimdi keşfedin" bölümündeki demo önizlemesini, gerçek `LawyerSidebar` ve `ClientSidebar` yapılarıyla birebir aynı yap. Sidebar'daki her madde (ana ve alt menüler) tıklanabilir olsun; ya o panele ait demo görünümü göstersin ya da o işlemin ne yaptığını anlatan pop-up açsın. Demo veriler dolu kalmaya devam etsin (KPI'lar, grafikler, listeler, mesajlar).
+# Otomatik Dava Belgesi Üretim Sistemi — 4 Fazlı Plan
 
-## Yapılacaklar
+Avukat dava türünü seçtiğinde, o davaya özgü tüm dilekçe/sözleşme/talep belgelerinin (boşlukları doldurulmuş, AAÜT ve UYAP uyumlu, doğru başlık-mahkeme formatlı) otomatik üretildiği bir sistem kuracağız. Avukat sadece dava + taraf bilgilerini girer; sistem hem hangi belgelerin avukat tarafından yazılacağını hem hangi belgelerin UYAP/e-Devlet/müvekkilden alınacağını ayırır ve ilkleri kendisi üretir.
 
-### 1) Sidebar yapısını gerçek panellerle eşle
-`src/components/home/demo/mockData.ts` içindeki `LAWYER_SIDEBAR` ve `CLIENT_SIDEBAR` listelerini, `LawyerSidebar.tsx` ve `ClientSidebar.tsx` ile aynı hiyerarşide yeniden tanımla — gruplandırılmış (collapsible) yapı + alt maddeler.
+Mevcut altyapı: `caseWorkflows.ts` (6 ana dava türü, ~25 alt tür, adım bazlı `requiredDocuments`), `legalServices.ts`, `petitionTemplates.ts`, `LawyerRequiredDocuments` (UYAP belge yükleme), `DocumentGenerator` sayfası, `LawyerMyCases` / `MyCaseTracker`. AI altyapısı: Lovable AI Gateway (LOVABLE_API_KEY mevcut). Bu plan üstüne genişletilecek.
 
-**Avukat sidebar (gerçek):**
-- Genel Bakış
-- İş Akışı (highlight): Müvekkillerim · Davalar & Dosyalar · Duruşmalar & Süreler · Hizmet Kataloğum
-- Talepler & Görüşmeler: Danışmanlık Talepleri · Ön Değerlendirmelerim · Stratejik Görüşmeler · Plan Önerileri
-- Randevular & Takvim: Görüşmelerim · Takvim · Google Takvim · Müsaitlik
-- Mesajlar
-- Hukuki Araçlar: Dilekçe & Sözleşme · Emsal Karar · Sözleşme Analizi · Transkript Doğrula · Akademik Not · Arabuluculuk
-- Finans: Gelir & Kazanç · Haftalık Hakediş · KYC · Abonelik
-- Profil & Büro · Hesap Ayarları · Yardım
+---
 
-**Müvekkil sidebar (gerçek):**
-- Genel Bakış
-- Hukuki Süreçlerim (highlight): Aktif Davalarım · Talep & Ön Değerlendirmeler · Stratejik Görüşmelerim · Yeni Talep Oluştur
-- Randevular & Takvim: Randevularım · Takvim
-- Avukat Bul
-- Mesajlar
-- Finans: Ödeme Geçmişim · Ödeme Planlarım
-- Profil · Yardım
+## Faz 1 — Belge Şablon Kütüphanesi (içerik tarama + formatlama)
 
-Tipi şuna evrilt:
-```ts
-type DemoSidebarItem = {
-  key: string; label: string; icon: LucideIcon; badge?: string;
-  highlight?: boolean;
-  children?: { key: string; label: string; icon: LucideIcon }[];
-};
-```
+**Hedef:** Tüm uzmanlık alanları × alt dava türleri için "avukatın kendi yazacağı" belgelerin yapısal şablonlarını oluşturmak.
 
-### 2) DemoSidebar'ı collapsible gruplara çevir
-`src/components/home/InteractiveDemoShowcase.tsx` içindeki `DemoSidebar` komponentini şu şekilde güncelle:
-- Tek seviyeli `SidebarItem` yerine yukarıdaki `DemoSidebarItem`'i kullan
-- Grup başlığına tıklayınca `ChevronDown/Right` ile aç/kapa (gerçek sidebar gibi)
-- Alt maddeler `ml-4 pl-3 border-l` indent + küçük ikon
-- Aktif madde `bg-primary/10` ile vurgulansın; `highlight` gruplar `bg-primary/5`
-- Mobilde mevcut chip-nav'i koru ama alt maddeleri de chip olarak (grup adı: alt) listele
+- Yeni klasör: `src/constants/documentTemplates/` — uzmanlık alanı bazlı dosyalar:
+  - `aile.ts` (boşanma — anlaşmalı/çekişmeli, nafaka, velayet, mal rejimi, tedbir)
+  - `is.ts` (işe iade, kıdem-ihbar, fazla mesai, mobbing, hizmet tespiti)
+  - `icra.ts` (genel haciz, kambiyo, ipotek/rehin, kira, itirazın iptali/kaldırılması)
+  - `ceza.ts` (şikayet dilekçesi, savunma, müdafi beyanı, itiraz, tazminat — CMK 141)
+  - `idare.ts` (iptal, tam yargı, vergi, yürütme durdurma)
+  - `ticaret.ts` (alacak, menfi tespit, tasarrufun iptali, şirket genel kurul iptali)
+  - `tuketici.ts`, `gayrimenkul.ts`, `miras.ts`, `kira.ts`, `tazminat.ts`, `bilisim.ts`, `saglik.ts`, `sigorta.ts`, `vergi.ts`, `insaat.ts`
+- Her şablon TypeScript objesi:
+  ```ts
+  {
+    id, title, category, subType,
+    requiredFields: [{ key, label, type, validation, example, source: 'lawyer'|'client'|'uyap'|'edevlet' }],
+    sections: [{ heading, body }],   // {{placeholder}} sözdizimi
+    legalBasis: ['HMK 119', 'TMK 166', ...],
+    courtType, attachments: [...],
+    aiPromptHint: '...'             // Faz 3 için
+  }
+  ```
+- Tarama: Resmi kaynaklara (`adalet.gov.tr`, `uyap.gov.tr`, TBB, Yargıtay, Mevzuat.gov.tr, baroların örnek dilekçeleri, KGK örnek sözleşmeler) `code--fetch_website` ile erişilip her belge türünün zorunlu unsurları (HMK 119, CMK, İİK 58, İYUK 3 gibi maddelerle uyumlu başlıklar) çıkarılır. Çıktı yukarıdaki şablon dosyalarına kodlanır. Toplam ~120-150 belge türü hedeflenir.
+- `caseWorkflows.ts` içindeki `WorkflowStep.requiredDocuments` her bir belge ID'sine `templateId` ile bağlanır (yeni opsiyonel alan: `generableTemplates: string[]`).
+- Belge kaynak ayrımı: `source: 'uyap'` (Vekâlet kaydı, tensip, taraf sorgu — sadece "yükle" akışı, halihazırdaki `LawyerRequiredDocuments` tetiklenir), `source: 'edevlet'` (nüfus, adres, SGK), `source: 'client'` (tapu, sözleşme), `source: 'lawyer'` (sistem üretir).
 
-### 3) Panel router'ı genişlet
-`renderPanel(role, key, fire)` switch'ini her yeni `key` (alt menüler dahil) için kapsasın:
-- Mevcut ana panelleri (overview, requests/cases/appointments/messages/finance/profile/documents) yeniden kullan
-- Yeni alt key'ler için ya **specific demo panel** ya da **generic placeholder panel**:
-  - `GenericFeaturePanel({ title, subtitle, fire, actionId })` — içinde başlık, kısa açıklama, "Bu özelliği dene" butonu (popup açar) ve ilgili demo veriden mini bir kart (örn. son 3 müvekkil, son 3 hakediş)
-- Mapping örnekleri:
-  - lawyer `workspace-clients` → mevcut müvekkil listesi mockuna dayanan grid
-  - lawyer `workspace-cases` → mevcut `LawyerCases` paneli
-  - lawyer `workspace-hearings` → yeni demo: yaklaşan duruşmalar listesi
-  - lawyer `listings-hub` → mevcut `LawyerRequests`
-  - lawyer `appointments-hub-calendar/gcal/availability` → generic + popup
-  - lawyer `tools-hub-*` → generic + popup ("Bu araç dilekçe/sözleşme/emsal arar...")
-  - lawyer `finance-payouts/kyc/subscription` → generic + popup
-  - client `matters-aktif/ilanlarim/strateji/yeni-talep` → mevcut ClientCases / ClientNewRequest panelleri
-  - client `schedule-*` → mevcut ClientAppointments
-  - client `finance-*` → mevcut ClientFinance
+## Faz 2 — Veritabanı + İş Akışı Entegrasyonu
 
-### 4) Tıklanan her şey pop-up açsın
-- **Sidebar alt maddesi**: önce panel görünümünü göster, üstte küçük "ℹ Bu sayfa ne yapar?" linki — `fire(key)` ile `DemoActionDialog` açar
-- **Panel içi butonlar**: zaten `fire(actionId)` çağırıyor — yeni eklenenler için `demoActions.ts` içine yeni `id`'ler ekle:
-  - `workspace-clients`, `workspace-hearings`, `tools-petition`, `tools-research`, `tools-contract-analysis`, `tools-transcript`, `tools-academic`, `tools-mediation`, `finance-payouts`, `finance-kyc`, `finance-subscription`, `gcal-connect`, `availability-edit`, `client-strategy-sessions`, `client-payment-plans`, `help-center` vs.
-- Her actionId için `title`, `description`, `icon`, `bullets[]`, `cta` (CTA = "Hesap aç ve dene")
+- Yeni tablolar (migration):
+  - `case_document_templates` — yukarıdaki TS şablonlarının runtime versiyon takibi (admin'in canlıda güncelleyebilmesi için; ilk seed TS dosyalarından).
+  - `generated_case_documents` — `case_listing_id` / `lawyer_case_file_id` / `appointment_id` referanslı, `template_id`, `field_values jsonb`, `content_html`, `content_md`, `version`, `status` (`draft`|`finalized`|`signed`), `created_by`, `ai_model`, `ai_tokens`. RLS: sadece davayla ilişkili avukat ve müvekkil okuyabilir; üretim yalnızca avukat.
+  - `document_field_collection` — eksik alanların avukat/müvekkilden hangi formla istendiğini tutar (müvekkilden bilgi talebi akışıyla bağlanır — mevcut `request_documents_from_client` RPC'si).
+- `useCaseDocuments(caseId)` hook'u — şablonları workflow adımına göre listeler, üretilenleri/üretilmemişleri gösterir.
 
-### 5) "Bu sayfa ne yapar?" otomatik popup
-Her panel render edildiğinde, kullanıcı sidebar'dan ilk seçimde **otomatik popup ÇIKMASIN**; sadece ufak bir bilgi rozeti üstte dursun (ör. `Badge` "Bu sayfa demo · Detay için tıkla"). Tıklayınca `fire(activeKey)` çalışır. Bu sayede gezinme akıcı kalır.
+## Faz 3 — AI Üretim Motoru (Lovable AI Gateway)
 
-### 6) Mock verileri çoğalt
-`mockData.ts`'e ekle:
-- `LAWYER_HEARINGS` (yaklaşan duruşmalar — 5 satır)
-- `LAWYER_CLIENTS` (10 müvekkil grid'i için)
-- `LAWYER_SERVICES` (hizmet kataloğu kartları)
-- `LAWYER_PAYMENT_PLANS`
-- `CLIENT_PAYMENT_PLANS`
-- `CLIENT_STRATEGY_SESSIONS`
+- Edge function: `supabase/functions/generate-case-document/index.ts`
+  - Girdi: `{ templateId, caseId, fieldValues, tone, lawyerProfile }`
+  - JWT doğrulama + yetki: avukat o davanın sahibi mi (`is_lawyer_for_case_file` benzeri RPC).
+  - Sistem prompt'u: "Türk hukuku, AAÜT uyumlu, HMK/CMK/İİK madde referansları, resmi dilekçe formatı, belgenin zorunlu unsurları (HMK 119/CMK 158 vb), uydurma içtihat yasak, sadece verilen olgulardan hareket et" — şablonun `legalBasis` ve `aiPromptHint` alanları enjekte edilir.
+  - Model: `google/gemini-3-flash-preview` (varsayılan, hızlı/çevik) + opsiyonel `google/gemini-2.5-pro` ("uzun dilekçe" / karmaşık ceza savunması için kullanıcı seçebilir).
+  - Streaming SSE; ön yüzde token-by-token render.
+  - Çıktı şablon `sections`'ı doldurur, eksik veriler `[ALAN: …]` etiketiyle açık bırakılır → ön yüzde kırmızı vurgu.
+  - Rate-limit (429) ve credit (402) hataları toast olarak yüzeylenir.
+- Frontend: `DocumentGenerator` sayfasına yeni 3. tab — **"Dava Belgesi Üretici"** (otomatik mod). Aynı zamanda `LawyerMyCases` → dava detayında "Belgeleri Otomatik Hazırla" butonu, bir wizard açar:
+  1. Şablon seç (workflow adımına göre filtrelenmiş)
+  2. Alanları doldur (zaten `case_party_info`, `lawyer_financial_profiles`, `case_listings` ve mevcut UYAP belgelerinden okunan değerler ön-doldurulur — boş kalan alanlar için müvekkile tek tıkla "Bilgi Talep Et")
+  3. AI üret → düzenle (`RichTextEditor`) → kaydet/PDF (mevcut `window.print()` Türkçe destekli akış).
+- "UYAP/e-Devlet'ten alınacaklar" ayrı kart olarak listelenir (üretilmez, sadece yükleme/checklist).
 
-## Etkilenecek dosyalar
-- `src/components/home/demo/mockData.ts` — sidebar yapısını grupla, ek mock veriler
-- `src/components/home/InteractiveDemoShowcase.tsx` — DemoSidebar'ı gruplu/collapsible yap, router'ı genişlet, GenericFeaturePanel ekle, "Bu sayfa ne yapar?" rozeti
-- `src/components/home/demo/demoActions.ts` — yeni actionId tanımları
-- (opsiyonel) `src/components/home/demo/GenericFeaturePanel.tsx` — yeni dosya
+## Faz 4 — Panel Sayfaları + Ana Sayfa Vitrin
 
-## Compliance notları (korunacak)
-- Avukat sıralaması yok, fiyat/yıldız gösterimi yok
-- Mock isimler "(Demo)" etiketli kalacak
-- "ihale/başvuru/komisyon" terminolojisi yok — yalnızca "talep/ön değerlendirme/danışmanlık"
-- DEMO badge browser frame'in üst sağında
+- Yeni avukat sayfası: `src/pages/LawyerDocumentAutomation.tsx` (sidebar'a "Belge Otomasyonu" eklenir) — tüm aktif davalar listelenir, her biri için "kaç belge üretildi / kaç eksik / kaç müvekkil bilgisi bekliyor" özet kartları.
+- `LawyerMyCases` dava detayına "Belgeler" sekmesi (üretilen + bekleyen + UYAP yüklenecek).
+- Müvekkil panelinde `ClientCases` → "Avukatım Sizden Şunları İstedi" kutusu (mevcut request_documents_from_client ile birleşir).
+- **Ana sayfa vitrin** (`src/components/home/`): yeni belirgin section `DocumentAutomationShowcase.tsx` — `Home.tsx`'te `InteractiveDemoShowcase` ile `PlatformShowcase` arasına yerleştirilir. İçerik:
+  - Sol: animasyonlu "Avukat dava türünü seçer → form doldurur → 12 belge 8 saniyede hazır" timeline
+  - Sağ: canlı mini demo (örnek boşanma davası — placeholder doldurulurken metin canlı yazılıyor görünümü, mock; gerçek AI çağrısı yapmaz, marketing amaçlı).
+  - Alt: "Sistemin sizin için yaptıkları" listesi (12+ uzmanlık alanı, 150+ şablon, AAÜT uyumlu vs).
+- `InteractiveDemoShowcase` içindeki `SidebarMockPanels` → yeni "Belge Otomasyonu" mock paneli eklenir.
+
+---
+
+## Teknik Notlar
+
+- AI sadece edge function üzerinden çağrılır; client'a key sızdırılmaz.
+- Şablonlar TS sabit + DB versiyonlu — admin paneli ileride canlı güncelleme için.
+- Üretilen tüm belgeler `generated_case_documents` ile audit edilir; KVKK için 5 yıl saklama.
+- Hukuki uyarı banner'ı her üretilen belgenin başına: "AI taslağıdır; avukat incelemesi zorunludur" (mevcut `ai-regulatory-framework` memory'siyle uyumlu).
+- Test verisi için Faz 1 başında 3 örnek tam şablon (boşanma dilekçesi, işe iade, genel haciz takibi) ile pilot; sonra ölçeklenir.
+
+---
+
+## Faz Sırası
+
+1. **Faz 1**: Şablon kütüphanesi (en yoğun iş — internet taraması + 1000 şablon kodlaması, parça parça verilebilir)
+2. **Faz 2**: DB migration + workflow bağlama
+3. **Faz 3**: Edge function + wizard UI + AI entegrasyonu
+4. **Faz 4**: Panel sayfaları + ana sayfa vitrin
+
+Her fazın sonunda gözden geçirme yapılır. Onaylarsan Faz 1 ile başlıyorum (önce 15 uzmanlık alanı için şablon iskeletini ve 3 pilot şablonun tam içeriğini hazırlarım, ardından kalan şablonları batch'ler halinde dolduracağım).
