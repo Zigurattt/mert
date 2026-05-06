@@ -78,3 +78,6 @@ verify_jwt = false
 [functions.iyzico-subscription-callback]
 verify_jwt = false
 
+[functions.generate-case-document]
+verify_jwt = true
+

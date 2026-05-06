@@ -5,6 +5,7 @@ import BlogSection from "@/components/BlogSection";
 import { HowItWorks } from "@/components/ui/how-it-works";
 
 import InteractiveDemoShowcase from "@/components/home/InteractiveDemoShowcase";
+import DocumentAutomationShowcase from "@/components/home/DocumentAutomationShowcase";
 import PlatformShowcase from "@/components/PlatformShowcase";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,11 @@ const Home = () => {
         {/* Interactive Demo — Avukat / Müvekkil rol seçimli, tıklanabilir sidebar + açıklama pop-up'lı canlı önizleme */}
         <section className="relative">
           <InteractiveDemoShowcase />
+        </section>
+
+        {/* Otomatik Belge Üretim Sistemi vitrin */}
+        <section className="relative">
+          <DocumentAutomationShowcase />
         </section>
 
         {/* Elegant divider between Cinematic hero and Platform Showcase */}
