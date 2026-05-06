@@ -1,0 +1,87 @@
+// İcra & İflas Hukuku belge şablonları
+import { DocumentTemplate, registerTemplates } from './types';
+
+const TEMPLATES: DocumentTemplate[] = [
+  {
+    id: 'icra_genel_haciz_takip_talebi',
+    title: 'Genel Haciz Yoluyla İcra Takip Talebi (Örnek 1)',
+    category: 'takip_talebi',
+    specialization: 'İcra İflas Hukuku',
+    caseSubType: 'general',
+    description: 'İlamsız icra — genel haciz yoluyla takip talebi (İİK 58).',
+    legalBasis: ['İİK 42', 'İİK 58', 'İİK 60', 'İİK 62'],
+    requiredFields: [
+      { key: 'icra_dairesi', label: 'İcra Dairesi', type: 'text', source: 'lawyer', required: true, example: 'İstanbul 5. İcra Müdürlüğü' },
+      { key: 'alacakli_name', label: 'Alacaklı Adı', type: 'text', source: 'client', required: true },
+      { key: 'alacakli_tc', label: 'Alacaklı T.C./Vergi No', type: 'text', source: 'client', required: true },
+      { key: 'alacakli_adres', label: 'Alacaklı Adres', type: 'textarea', source: 'client', required: true },
+      { key: 'borclu_name', label: 'Borçlu Adı', type: 'text', source: 'client', required: true },
+      { key: 'borclu_tc', label: 'Borçlu T.C./Vergi No', type: 'text', source: 'client', required: false },
+      { key: 'borclu_adres', label: 'Borçlu Adres', type: 'textarea', source: 'client', required: true },
+      { key: 'lawyer_name', label: 'Vekil Av.', type: 'text', source: 'lawyer', required: true },
+      { key: 'lawyer_bar_no', label: 'Baro Sicil', type: 'text', source: 'lawyer', required: true },
+      { key: 'borc_tutari', label: 'Asıl Alacak (TL)', type: 'currency', source: 'client', required: true },
+      { key: 'faiz_basl_tarih', label: 'Faiz Başlangıç Tarihi', type: 'date', source: 'lawyer', required: true },
+      { key: 'faiz_orani', label: 'Faiz Türü', type: 'select', source: 'lawyer', required: true, options: ['Yasal faiz', 'Avans faizi (TBK 120)', 'Ticari temerrüt faizi', 'Sözleşmesel faiz'] },
+      { key: 'borc_sebebi', label: 'Borcun Sebebi', type: 'textarea', source: 'lawyer', required: true, helpText: 'Örn: 12.05.2024 tarihli faturadan kaynaklı, sözleşmeden, çekten vb.' },
+    ],
+    sections: [
+      { heading: 'İCRA DAİRESİ', body: '{{icra_dairesi}}\'NE' },
+      { heading: 'ALACAKLI', body: '{{alacakli_name}} (T.C./V.No: {{alacakli_tc}}) — {{alacakli_adres}}\nVekili: Av. {{lawyer_name}} (Sicil: {{lawyer_bar_no}})' },
+      { heading: 'BORÇLU', body: '{{borclu_name}} (T.C./V.No: {{borclu_tc}}) — {{borclu_adres}}' },
+      { heading: 'TAKİP YOLU', body: 'Genel Haciz Yolu (İİK 42 vd.) — Örnek No: 7 (Ödeme Emri)' },
+      { heading: 'ALACAĞIN MİKTARI', body: 'Asıl alacak: {{borc_tutari}} TL\nFaiz: {{faiz_basl_tarih}} tarihinden itibaren {{faiz_orani}}\nİcra masrafları ve vekâlet ücreti.' },
+      { heading: 'ALACAĞIN SEBEBİ', body: '{{borc_sebebi}}', aiExpand: true },
+      { heading: 'TALEP', body: 'Yukarıda yazılı alacağın tahsili için borçluya İİK 60 uyarınca ödeme emri tebliğine, itiraz halinde takibin İİK 67 uyarınca itirazın iptali davasına konu edileceği ihtarına; itiraz edilmediği takdirde takibin kesinleşmesine karar verilmesini talep ederiz.' },
+    ],
+    attachments: ['Vekâletname', 'Alacağa ilişkin belge (fatura/sözleşme/çek vb.)'],
+    externalDocuments: [
+      { name: 'Borçlu MERNİS adresi', source: 'edevlet', description: 'UYAP üzerinden adres sorgu', required: true },
+      { name: 'Alacak belgeleri', source: 'client', description: 'Müvekkilden — fatura, sözleşme, dekont vb.', required: true },
+    ],
+    aiPromptHint: 'Borcun sebebini İİK 58/3 uyarınca yeterli somutlukta açıkla — tarih, miktar, hukuki ilişkinin türü. Faiz türünün dayanağını (TBK 120 ticari, kanuni vb.) belirt. Kısa ve teknik tut.',
+  },
+  {
+    id: 'icra_itirazin_iptali_davasi',
+    title: 'İtirazın İptali Davası Dilekçesi',
+    category: 'dilekce',
+    specialization: 'İcra İflas Hukuku',
+    description: 'İİK 67 uyarınca borçlunun ödeme emrine itirazının iptali ve takibin devamı talebi (%20 icra inkâr tazminatı).',
+    courtType: 'Asliye Hukuk Mahkemesi (alacağın türüne göre)',
+    legalBasis: ['İİK 67', 'İİK 68', 'TBK 120'],
+    requiredFields: [
+      { key: 'court_city', label: 'Mahkeme Şehri', type: 'text', source: 'lawyer', required: true },
+      { key: 'mahkeme_turu', label: 'Mahkeme Türü', type: 'select', source: 'lawyer', required: true, options: ['Asliye Hukuk', 'Tüketici', 'Ticaret', 'İş Mahkemesi', 'Sulh Hukuk'] },
+      { key: 'plaintiff_name', label: 'Davacı/Alacaklı', type: 'text', source: 'client', required: true },
+      { key: 'plaintiff_tc', label: 'Davacı T.C./V.No', type: 'text', source: 'client', required: true },
+      { key: 'defendant_name', label: 'Davalı/Borçlu', type: 'text', source: 'client', required: true },
+      { key: 'defendant_tc', label: 'Davalı T.C./V.No', type: 'text', source: 'client', required: false },
+      { key: 'lawyer_name', label: 'Vekil Av.', type: 'text', source: 'lawyer', required: true },
+      { key: 'lawyer_bar_no', label: 'Baro Sicil', type: 'text', source: 'lawyer', required: true },
+      { key: 'icra_dosya_no', label: 'İcra Dosya No', type: 'text', source: 'lawyer', required: true },
+      { key: 'odeme_emri_teblig', label: 'Ödeme Emri Tebliğ Tarihi', type: 'date', source: 'lawyer', required: true },
+      { key: 'itiraz_tarihi', label: 'İtirazın Tebliğ Tarihi', type: 'date', source: 'lawyer', required: true },
+      { key: 'alacak_tutari', label: 'Alacak Tutarı (TL)', type: 'currency', source: 'lawyer', required: true },
+      { key: 'borc_iliskisi', label: 'Borç İlişkisi Açıklaması', type: 'textarea', source: 'lawyer', required: true },
+    ],
+    sections: [
+      { heading: 'MAHKEMEYE', body: '{{court_city}} NÖBETÇİ {{mahkeme_turu}} MAHKEMESİ HÂKİMLİĞİ\'NE' },
+      { heading: 'DAVACI / VEKİLİ', body: '{{plaintiff_name}} (T.C./V.No: {{plaintiff_tc}}) vekili Av. {{lawyer_name}} (Sicil: {{lawyer_bar_no}})' },
+      { heading: 'DAVALI', body: '{{defendant_name}} (T.C./V.No: {{defendant_tc}})' },
+      { heading: 'KONU', body: '{{icra_dosya_no}} sayılı icra takibine karşı borçlunun itirazının İPTALİ ile takibin devamına; haksız itiraz nedeniyle %20\'den az olmamak üzere İCRA İNKÂR TAZMİNATINA hükmedilmesi talebidir.' },
+      { heading: 'AÇIKLAMALAR', body: 'Müvekkil aleyhine yürütülen {{icra_dosya_no}} sayılı takipte ödeme emri {{odeme_emri_teblig}} tarihinde tebliğ edilmiş; borçlu süresi içinde itiraz etmiş ve itiraz {{itiraz_tarihi}} tarihinde tarafımıza tebliğ edilmiştir. Borç ilişkisi: {{borc_iliskisi}}', aiExpand: true },
+      { heading: 'HUKUKİ NEDENLER', body: 'İİK 67, 68, TBK ve ilgili mevzuat.' },
+      { heading: 'TALEP VE SONUÇ', body: '1. Borçlunun itirazının İPTALİNE,\n2. {{icra_dosya_no}} sayılı takibin DEVAMINA,\n3. Asıl alacağın %20\'sinden az olmamak üzere İCRA İNKÂR TAZMİNATINA,\n4. Yargılama gideri ve vekâlet ücretinin davalıya yükletilmesine karar verilmesini talep ederiz.' },
+    ],
+    attachments: ['İcra dosyası onaylı sureti', 'Vekâletname', 'Alacağa esas belgeler'],
+    externalDocuments: [
+      { name: 'İcra dosyası UYAP onaylı sureti', source: 'uyap', description: 'UYAP üzerinden indirilir', required: true },
+      { name: 'Ödeme emri tebliğ mazbatası', source: 'uyap', description: 'UYAP', required: true },
+      { name: 'İtiraz tutanağı', source: 'uyap', description: 'UYAP', required: true },
+    ],
+    aiPromptHint: 'İİK 67 dava şartlarını (1 yıllık hak düşürücü süre — itirazın tebliğinden), %20 icra inkâr tazminatı için "alacağın likit olması" şartını AÇIKLAMALAR\'a yedir. Görevli mahkemeyi alacağın türüne göre seç (ticari ise Ticaret Mahkemesi, tüketici ise Tüketici Mahkemesi).',
+  },
+];
+
+registerTemplates(...TEMPLATES);
+export default TEMPLATES;
