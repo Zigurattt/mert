@@ -1776,6 +1776,75 @@ export type Database = {
         }
         Relationships: []
       }
+      document_field_collection: {
+        Row: {
+          answer_value: string | null
+          answered_at: string | null
+          case_listing_id: string | null
+          client_id: string
+          created_at: string
+          field_key: string
+          field_label: string
+          field_type: string
+          generated_document_id: string | null
+          help_text: string | null
+          id: string
+          lawyer_id: string
+          status: string
+          template_id: string
+          updated_at: string
+        }
+        Insert: {
+          answer_value?: string | null
+          answered_at?: string | null
+          case_listing_id?: string | null
+          client_id: string
+          created_at?: string
+          field_key: string
+          field_label: string
+          field_type: string
+          generated_document_id?: string | null
+          help_text?: string | null
+          id?: string
+          lawyer_id: string
+          status?: string
+          template_id: string
+          updated_at?: string
+        }
+        Update: {
+          answer_value?: string | null
+          answered_at?: string | null
+          case_listing_id?: string | null
+          client_id?: string
+          created_at?: string
+          field_key?: string
+          field_label?: string
+          field_type?: string
+          generated_document_id?: string | null
+          help_text?: string | null
+          id?: string
+          lawyer_id?: string
+          status?: string
+          template_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_field_collection_case_listing_id_fkey"
+            columns: ["case_listing_id"]
+            isOneToOne: false
+            referencedRelation: "case_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_field_collection_generated_document_id_fkey"
+            columns: ["generated_document_id"]
+            isOneToOne: false
+            referencedRelation: "generated_case_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       eft_payment_requests: {
         Row: {
           amount: number
@@ -2124,6 +2193,110 @@ export type Database = {
           virus_scan_status?: string | null
         }
         Relationships: []
+      }
+      generated_case_documents: {
+        Row: {
+          ai_completion_tokens: number | null
+          ai_model: string | null
+          ai_prompt_tokens: number | null
+          appointment_id: string | null
+          case_file_id: string | null
+          case_listing_id: string | null
+          client_id: string | null
+          content_html: string | null
+          content_markdown: string | null
+          created_at: string
+          field_values: Json
+          finalized_at: string | null
+          generation_ms: number | null
+          id: string
+          lawyer_id: string
+          specialization: string
+          status: string
+          template_category: string
+          template_id: string
+          template_title: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          ai_completion_tokens?: number | null
+          ai_model?: string | null
+          ai_prompt_tokens?: number | null
+          appointment_id?: string | null
+          case_file_id?: string | null
+          case_listing_id?: string | null
+          client_id?: string | null
+          content_html?: string | null
+          content_markdown?: string | null
+          created_at?: string
+          field_values?: Json
+          finalized_at?: string | null
+          generation_ms?: number | null
+          id?: string
+          lawyer_id: string
+          specialization: string
+          status?: string
+          template_category: string
+          template_id: string
+          template_title: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          ai_completion_tokens?: number | null
+          ai_model?: string | null
+          ai_prompt_tokens?: number | null
+          appointment_id?: string | null
+          case_file_id?: string | null
+          case_listing_id?: string | null
+          client_id?: string | null
+          content_html?: string | null
+          content_markdown?: string | null
+          created_at?: string
+          field_values?: Json
+          finalized_at?: string | null
+          generation_ms?: number | null
+          id?: string
+          lawyer_id?: string
+          specialization?: string
+          status?: string
+          template_category?: string
+          template_id?: string
+          template_title?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "generated_case_documents_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generated_case_documents_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_client_appointments"
+            referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "generated_case_documents_case_file_id_fkey"
+            columns: ["case_file_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_case_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generated_case_documents_case_listing_id_fkey"
+            columns: ["case_listing_id"]
+            isOneToOne: false
+            referencedRelation: "case_listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       google_tokens: {
         Row: {
