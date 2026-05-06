@@ -36,6 +36,7 @@ import LawyerIncomingRequests from "./pages/LawyerIncomingRequests";
 import ClientLawyerPicker from "./pages/ClientLawyerPicker";
 import ClientMyRequests from "./pages/ClientMyRequests";
 import LawyerMyCases from "./pages/LawyerMyCases";
+import LawyerDocumentAutomation from "./pages/LawyerDocumentAutomation";
 import { GoogleCalendarCallback } from "./pages/GoogleCalendarCallback";
 import ProfileSettings from "./pages/ProfileSettings";
 import Settings from "./pages/Settings";
@@ -84,6 +85,7 @@ const App = () => (
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/avukat-dashboard" element={<LawyerDashboard />} />
+                  <Route path="/avukat-belge-otomasyonu" element={<LawyerDocumentAutomation />} />
                   <Route path="/musvekkil-dashboard" element={<ClientDashboard />} />
                   <Route path="/admin-dashboard" element={<AdminDashboard />} />
                   <Route path="/arama-sonuclari" element={<SearchResults />} />
