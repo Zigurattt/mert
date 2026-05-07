@@ -17,8 +17,8 @@ import {
   WidthType,
   BorderStyle,
 } from "docx";
-import type { DocAlign, DocBlock, DocModel, DocRun } from "./docModel";
-import { flattenRuns } from "./docModel";
+import type { DocAlign, DocBlock, DocModel, DocRun } from "../docModel";
+import { flattenRuns } from "../docModel";
 
 const FONT = "Times New Roman";
 const FONT_SIZE = 24; // 12pt (half-points)
