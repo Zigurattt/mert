@@ -94,6 +94,8 @@ export const DocumentWizard = ({
       if (!data?.success) throw new Error(data?.error || "Üretim başarısız");
       setGeneratedHtml(data.html);
       setGeneratedDocId(data.document?.id || "");
+      const dm: DocModel = data.docModel ?? plainTextToDocModel(data.markdown || "", selectedTemplate.title);
+      setDocModel(dm);
       setStep("result");
       toast.success("Belge taslağı oluşturuldu");
     } catch (e: any) {
@@ -103,13 +105,20 @@ export const DocumentWizard = ({
     }
   };
 
-  const handlePrint = () => {
-    const w = window.open("", "_blank");
-    if (!w) return;
-    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${selectedTemplate?.title || "Belge"}</title></head><body>${generatedHtml}</body></html>`);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
+  const handleExport = async (format: ExportFormat) => {
+    if (!docModel) {
+      toast.error("Belge modeli yüklenemedi");
+      return;
+    }
+    setExporting(format);
+    try {
+      await exportDocument(docModel, format);
+      toast.success(`${format.toUpperCase()} indirildi`);
+    } catch (e: any) {
+      toast.error(e?.message || `${format.toUpperCase()} dışa aktarımı başarısız`);
+    } finally {
+      setExporting(null);
+    }
   };
 
   const reset = () => {
@@ -118,6 +127,7 @@ export const DocumentWizard = ({
     setFieldValues({});
     setGeneratedHtml("");
     setGeneratedDocId("");
+    setDocModel(null);
   };
 
   return (
