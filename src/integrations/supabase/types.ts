@@ -2206,10 +2206,14 @@ export type Database = {
           content_html: string | null
           content_markdown: string | null
           created_at: string
+          doc_model: Json | null
+          download_count: number
           field_values: Json
           finalized_at: string | null
           generation_ms: number | null
           id: string
+          last_downloaded_at: string | null
+          last_downloaded_format: string | null
           lawyer_id: string
           specialization: string
           status: string
@@ -2230,10 +2234,14 @@ export type Database = {
           content_html?: string | null
           content_markdown?: string | null
           created_at?: string
+          doc_model?: Json | null
+          download_count?: number
           field_values?: Json
           finalized_at?: string | null
           generation_ms?: number | null
           id?: string
+          last_downloaded_at?: string | null
+          last_downloaded_format?: string | null
           lawyer_id: string
           specialization: string
           status?: string
@@ -2254,10 +2262,14 @@ export type Database = {
           content_html?: string | null
           content_markdown?: string | null
           created_at?: string
+          doc_model?: Json | null
+          download_count?: number
           field_values?: Json
           finalized_at?: string | null
           generation_ms?: number | null
           id?: string
+          last_downloaded_at?: string | null
+          last_downloaded_format?: string | null
           lawyer_id?: string
           specialization?: string
           status?: string
