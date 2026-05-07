@@ -45,6 +45,8 @@ export const DocumentWizard = ({
   const [generating, setGenerating] = useState(false);
   const [generatedHtml, setGeneratedHtml] = useState<string>("");
   const [generatedDocId, setGeneratedDocId] = useState<string>("");
+  const [docModel, setDocModel] = useState<DocModel | null>(null);
+  const [exporting, setExporting] = useState<ExportFormat | null>(null);
 
   const templates = useMemo(() => {
     if (specFilter === "all") return getAllTemplates();
