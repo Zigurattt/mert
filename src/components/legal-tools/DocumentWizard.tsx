@@ -248,6 +248,14 @@ export const DocumentWizard = ({
                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" />
                 <p className="text-xs">Bu çıktı AI taslağıdır. KVKK, TBB Reklam Yasağı ve dava özelliklerine uyum açısından mutlaka inceleyip düzenleyin. İmzalı evraka dönüştürmeden önce avukat denetimi zorunludur.</p>
               </Card>
+              <Card className="p-3 bg-blue-500/5 border-blue-500/30 text-xs flex items-start gap-2">
+                <FileText className="w-4 h-4 text-blue-600 mt-0.5" />
+                <div>
+                  <strong>Çoklu format:</strong> Word (.docx) düzenleme, PDF arşivleme/sunum, UDF doğrudan UYAP'a yükleme içindir.
+                  Tüm formatlar A4, 2.5 cm marj, Times New Roman 12 pt resmi yazışma standardına göre üretilir.
+                  UDF çıktısı topluluk tersine mühendisliğine dayanır; UYAP Editör tarafından açılmazsa Word formatını tercih edin.
+                </div>
+              </Card>
               <div className="border rounded-lg p-4 bg-white" dangerouslySetInnerHTML={{ __html: generatedHtml }} />
             </div>
           )}
