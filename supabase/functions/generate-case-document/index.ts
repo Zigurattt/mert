@@ -1,5 +1,6 @@
 // Otomatik dava belgesi üretim edge function
-// Lovable AI Gateway → google/gemini-3-flash-preview (varsayılan)
+// Lovable AI Gateway → google/gemini-3-flash-preview
+// Faz 3.5: AI artık structured DocModel JSON döndürür (tool calling).
 
 import { corsHeaders } from "https://esm.sh/@supabase/supabase-js@2.95.0/cors";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
@@ -21,38 +22,156 @@ interface GenerateRequest {
   model?: string;
 }
 
-const SYSTEM_PROMPT = `Sen Türkiye'de baroya kayıtlı deneyimli bir avukat tarafından kullanılan bir hukuki belge yazma asistanısın.
+const SYSTEM_PROMPT = `Sen Türkiye'de baroya kayıtlı deneyimli bir avukatın hukuki belge yazma asistanısın.
 
 KURALLAR:
 - Türk hukuk mevzuatına (HMK, CMK, İİK, TMK, TBK, TCK, 4857 SK, AAÜT 2026) tam uyum.
 - UYAP ve mahkeme uygulamasında kabul edilen resmi dilekçe formatı ve dili (üçüncü tekil şahıs, "müvekkil", "saygılarımla arz ederim").
-- ASLA içtihat numarası, Yargıtay kararı veya mahkeme dosya numarası uydurma. Genel ilkeler ("Yargıtay yerleşik içtihadı uyarınca" gibi numara olmadan) kullanabilirsin.
+- ASLA içtihat numarası, Yargıtay kararı veya mahkeme dosya numarası uydurma. Genel ilkeler kullan.
 - Eksik bilgi varsa [ALAN: alan_açıklaması] formatında köşeli parantez bırak — UYDURMA.
 - Olayları abartma, duygusal dil kullanma; teknik ve ölçülü ol.
-- Her bölüm için verilen başlığı (ALL CAPS) koru, sonra içeriği yaz.
-- Çıktı düz metin (Markdown DEĞİL) — bölümler arasında bir boş satır.
-- Hukuki uyarı: Bu çıktı taslaktır, avukat incelemesi ve onayı zorunludur.`;
+- Çıktı yapılandırılmış JSON (DocModel) — \`return_document\` aracını çağırmalısın.
+- ASLA markdown sembolü (*, **, #, _, -) kullanma; biçimlendirmeyi run.bold/italic ile yap.
+- Bölüm başlıkları "heading" bloğu (level 2) olarak verilir; "ALL CAPS" görünüm runs[].uppercase=true ile sağlanır.
+- Belgenin sonuna mutlaka bir "signature" bloğu ekle (avukat imza yeri).`;
+
+const DOC_MODEL_SCHEMA = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    blocks: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          type: { type: "string", enum: ["heading", "paragraph", "list", "signature"] },
+          level: { type: "number" },
+          align: { type: "string", enum: ["left", "right", "center", "justify"] },
+          indent: { type: "boolean" },
+          ordered: { type: "boolean" },
+          name: { type: "string" },
+          title: { type: "string" },
+          date: { type: "string" },
+          runs: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                text: { type: "string" },
+                bold: { type: "boolean" },
+                italic: { type: "boolean" },
+                underline: { type: "boolean" },
+                uppercase: { type: "boolean" },
+              },
+              required: ["text"],
+            },
+          },
+          items: {
+            type: "array",
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { text: { type: "string" } },
+                required: ["text"],
+              },
+            },
+          },
+        },
+        required: ["type"],
+      },
+    },
+  },
+  required: ["title", "blocks"],
+};
+
+function stripMd(s: string): string {
+  return s
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/(^|\s)[*_]([^*_\n]+)[*_](\s|$)/g, "$1$2$3")
+    .replace(/^#{1,6}\s+/gm, "");
+}
+
+function sanitizeModel(m: any): any {
+  if (!m || !Array.isArray(m.blocks)) return m;
+  for (const b of m.blocks) {
+    if (Array.isArray(b.runs)) {
+      for (const r of b.runs) if (typeof r.text === "string") r.text = stripMd(r.text);
+    }
+    if (Array.isArray(b.items)) {
+      for (const it of b.items) {
+        if (Array.isArray(it)) for (const r of it) if (typeof r.text === "string") r.text = stripMd(r.text);
+      }
+    }
+  }
+  // Üst banner ve imza ekle (yoksa)
+  const hasBanner = m.blocks.some((b: any) => b.type === "banner");
+  if (!hasBanner) {
+    m.blocks.unshift({
+      type: "banner",
+      variant: "warning",
+      text: "Bu belge yapay zekâ destekli bir taslaktır. Avukat incelemesi ve onayı olmadan resmi olarak kullanılmamalıdır.",
+    });
+  }
+  return m;
+}
+
+function modelToHtml(model: any): string {
+  const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const runs = (rs: any[]) => (rs || []).map((r) => {
+    let t = esc(r.uppercase ? String(r.text).toLocaleUpperCase("tr-TR") : r.text);
+    if (r.bold) t = `<strong>${t}</strong>`;
+    if (r.italic) t = `<em>${t}</em>`;
+    return t;
+  }).join("");
+  const parts: string[] = [`<div style="font-family:'Times New Roman',serif;font-size:12pt;line-height:1.5;">`];
+  for (const b of model.blocks || []) {
+    if (b.type === "banner") {
+      parts.push(`<div style="background:#FEF3C7;border:1px solid #F59E0B;padding:8px;margin-bottom:16px;font-size:10pt;">⚠ ${esc(b.text)}</div>`);
+    } else if (b.type === "heading") {
+      const lvl = b.level || 2;
+      parts.push(`<h${lvl} style="text-align:${b.align || (lvl === 1 ? "center" : "left")};">${runs(b.runs)}</h${lvl}>`);
+    } else if (b.type === "paragraph") {
+      parts.push(`<p style="text-align:${b.align || "justify"};${b.indent ? "text-indent:1.25cm;" : ""}">${runs(b.runs)}</p>`);
+    } else if (b.type === "list") {
+      const tag = b.ordered ? "ol" : "ul";
+      parts.push(`<${tag}>${(b.items || []).map((it: any) => `<li>${runs(it)}</li>`).join("")}</${tag}>`);
+    } else if (b.type === "signature") {
+      parts.push(`<div style="margin-top:36pt;text-align:right;"><div>${esc(b.date || "")}</div><div><strong>${esc(b.title ? b.title + " " : "")}${esc(b.name || "")}</strong></div></div>`);
+    }
+  }
+  parts.push("</div>");
+  return parts.join("\n");
+}
+
+function modelToMarkdown(model: any): string {
+  const out: string[] = [`# ${model.title}\n`];
+  for (const b of model.blocks || []) {
+    if (b.type === "banner") out.push(`> ⚠ ${b.text}\n`);
+    else if (b.type === "heading") out.push(`${"#".repeat(b.level || 2)} ${(b.runs || []).map((r: any) => r.text).join("")}\n`);
+    else if (b.type === "paragraph") out.push(`${(b.runs || []).map((r: any) => r.text).join("")}\n`);
+    else if (b.type === "list") out.push((b.items || []).map((it: any, i: number) => `${b.ordered ? `${i + 1}.` : "-"} ${it.map((r: any) => r.text).join("")}`).join("\n") + "\n");
+    else if (b.type === "signature") out.push(`\n${b.date || ""}\n**${b.title ? b.title + " " : ""}${b.name || ""}**\n`);
+  }
+  return out.join("\n");
+}
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       return new Response(JSON.stringify({ error: "AI gateway not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
       });
     }
 
-    // Auth
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
       });
     }
 
@@ -64,48 +183,31 @@ Deno.serve(async (req: Request) => {
     const { data: userRes, error: userErr } = await supabase.auth.getUser();
     if (userErr || !userRes.user) {
       return new Response(JSON.stringify({ error: "Invalid session" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
       });
     }
     const userId = userRes.user.id;
 
-    // Avukat rolü doğrula
-    const { data: roleData } = await supabase.rpc("has_role", {
-      _user_id: userId,
-      _role: "lawyer",
-    });
+    const { data: roleData } = await supabase.rpc("has_role", { _user_id: userId, _role: "lawyer" });
     if (!roleData) {
       return new Response(JSON.stringify({ error: "Lawyer role required" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
       });
     }
 
     const body: GenerateRequest = await req.json();
-
     if (!body.templateId || !body.sectionsBlueprint?.length) {
       return new Response(JSON.stringify({ error: "Invalid template payload" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
       });
     }
 
     const t0 = Date.now();
-
-    // Bölümleri kullanıcı promptuna dönüştür
-    const fieldsTxt = Object.entries(body.fieldValues)
-      .map(([k, v]) => `- ${k}: ${v || "[BOŞ]"}`)
-      .join("\n");
-
-    const sectionsTxt = body.sectionsBlueprint
-      .map((s, i) => {
-        const expand = s.aiExpand
-          ? "[Bu bölümü hukuki gerekçe ve olgulara dayanarak detaylandır]"
-          : "[Şablon metnini koruyarak alanları doldur]";
-        return `### Bölüm ${i + 1}: ${s.heading} ${expand}\nŞablon: ${s.body}`;
-      })
-      .join("\n\n");
+    const fieldsTxt = Object.entries(body.fieldValues).map(([k, v]) => `- ${k}: ${v || "[BOŞ]"}`).join("\n");
+    const sectionsTxt = body.sectionsBlueprint.map((s, i) => {
+      const expand = s.aiExpand ? "[Bu bölümü hukuki gerekçe ve olgulara dayanarak detaylandır]" : "[Şablon metnini koruyarak alanları doldur]";
+      return `### Bölüm ${i + 1}: ${s.heading} ${expand}\nŞablon: ${s.body}`;
+    }).join("\n\n");
 
     const userPrompt = `BELGE: ${body.templateTitle}
 UZMANLIK: ${body.specialization}
@@ -116,78 +218,80 @@ HUKUKİ DAYANAK: ${body.legalBasis.join(", ")}
 ŞABLON ÖZEL TALİMAT:
 ${body.aiPromptHint}
 
-TARAFLARIN VE OLAYLARIN VERİLERİ:
+TARAFLAR VE OLAYLAR:
 ${fieldsTxt}
 
-DOLDURULACAK BÖLÜMLER (sırayla, her birinin başlığını ALL CAPS olarak yaz, ardından içerik):
+DOLDURULACAK BÖLÜMLER:
 ${sectionsTxt}
 
-Her bölümü {{placeholder}} sözdizimi olmadan, gerçek değerlerle doldurarak yaz. Bilgi eksikse [ALAN: ...] bırak.`;
+Her bölümü "heading" (level 2, runs[0].uppercase=true) ardından bir veya birden fazla "paragraph" bloğu olarak yapılandır.
+Belgenin sonuna avukatın imza atacağı bir "signature" bloğu ekle (name=[ALAN: avukat_adi], title="Av.", date=bugünün tarihi).
+return_document aracını çağır.`;
 
     const model = body.model || "google/gemini-3-flash-preview";
 
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPrompt },
         ],
+        tools: [{
+          type: "function",
+          function: {
+            name: "return_document",
+            description: "Yapılandırılmış belge modelini döndür.",
+            parameters: DOC_MODEL_SCHEMA,
+          },
+        }],
+        tool_choice: { type: "function", function: { name: "return_document" } },
       }),
     });
 
     if (!aiResp.ok) {
-      if (aiResp.status === 429) {
-        return new Response(JSON.stringify({ error: "AI istek limiti aşıldı, lütfen birkaç saniye sonra tekrar deneyin." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (aiResp.status === 402) {
-        return new Response(JSON.stringify({ error: "AI kredisi tükendi. Lovable AI workspace'e kredi yükleyin." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+      if (aiResp.status === 429) return new Response(JSON.stringify({ error: "AI istek limiti aşıldı, birkaç saniye sonra tekrar deneyin." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" } });
+      if (aiResp.status === 402) return new Response(JSON.stringify({ error: "AI kredisi tükendi. Lovable AI workspace'e kredi yükleyin." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" } });
       const errTxt = await aiResp.text();
       console.error("AI gateway error:", aiResp.status, errTxt);
-      return new Response(JSON.stringify({ error: "AI üretimi başarısız" }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return new Response(JSON.stringify({ error: "AI üretimi başarısız" }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" } });
     }
 
     const aiJson = await aiResp.json();
-    const content: string = aiJson.choices?.[0]?.message?.content ?? "";
+    const toolCall = aiJson.choices?.[0]?.message?.tool_calls?.[0];
+    let docModel: any = null;
+    if (toolCall?.function?.arguments) {
+      try { docModel = JSON.parse(toolCall.function.arguments); }
+      catch (e) { console.error("tool args parse:", e); }
+    }
+    if (!docModel) {
+      // Fallback: düz metin içerik
+      const content: string = aiJson.choices?.[0]?.message?.content ?? "";
+      docModel = {
+        title: body.templateTitle,
+        blocks: stripMd(content).split(/\n\n+/).filter(Boolean).map((p) => ({
+          type: "paragraph", runs: [{ text: p.trim() }], align: "justify", indent: true,
+        })),
+      };
+    }
+
+    docModel.title = docModel.title || body.templateTitle;
+    docModel.meta = {
+      docType: body.templateCategory,
+      legalBasis: body.legalBasis,
+      generatedAt: new Date().toISOString(),
+      aiModel: model,
+    };
+    docModel = sanitizeModel(docModel);
+
+    const html = modelToHtml(docModel);
+    const markdown = modelToMarkdown(docModel);
     const promptTokens = aiJson.usage?.prompt_tokens ?? 0;
     const completionTokens = aiJson.usage?.completion_tokens ?? 0;
     const ms = Date.now() - t0;
 
-    // HTML'e çevir (basit: paragrafları koru, heading'leri <h3> yap)
-    const lines = content.split("\n");
-    const htmlParts: string[] = [
-      `<div style="font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.5;">`,
-      `<div style="background:#FEF3C7;border:1px solid #F59E0B;padding:8px;margin-bottom:16px;font-size:10pt;">⚠ Bu belge yapay zekâ destekli taslaktır; avukat incelemesi ve onayı olmadan resmi olarak kullanılmamalıdır.</div>`,
-    ];
-    for (const ln of lines) {
-      const trimmed = ln.trim();
-      if (!trimmed) {
-        htmlParts.push("<p>&nbsp;</p>");
-      } else if (/^[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ\s\d.,()/-]{4,}$/.test(trimmed) && trimmed.length < 100) {
-        htmlParts.push(`<h3 style="margin:16px 0 8px 0;font-size:13pt;">${escapeHtml(trimmed)}</h3>`);
-      } else {
-        htmlParts.push(`<p style="margin:4px 0;text-align:justify;">${escapeHtml(trimmed)}</p>`);
-      }
-    }
-    htmlParts.push("</div>");
-    const html = htmlParts.join("\n");
-
-    // Veritabanına kaydet (lawyer_id explicit, RLS kontrol eder)
     const { data: saved, error: saveErr } = await supabase
       .from("generated_case_documents")
       .insert({
@@ -202,7 +306,8 @@ Her bölümü {{placeholder}} sözdizimi olmadan, gerçek değerlerle doldurarak
         client_id: body.clientId ?? null,
         field_values: body.fieldValues,
         content_html: html,
-        content_markdown: content,
+        content_markdown: markdown,
+        doc_model: docModel,
         status: "draft",
         ai_model: model,
         ai_prompt_tokens: promptTokens,
@@ -214,35 +319,20 @@ Her bölümü {{placeholder}} sözdizimi olmadan, gerçek değerlerle doldurarak
 
     if (saveErr) {
       console.error("Save error:", saveErr);
-      // Yine de içeriği döndür
       return new Response(JSON.stringify({
-        success: true,
-        content,
-        html,
+        success: true, docModel, html, markdown,
         warning: "Veritabanına kaydedilemedi: " + saveErr.message,
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" } });
     }
 
     return new Response(JSON.stringify({
-      success: true,
-      document: saved,
-      content,
-      html,
+      success: true, document: saved, docModel, html, markdown,
       stats: { promptTokens, completionTokens, ms, model },
-    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }), { headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" } });
   } catch (e) {
     console.error("generate-case-document error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
     });
   }
 });
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
