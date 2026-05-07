@@ -8,7 +8,7 @@ import { renderHtmlFromModel } from "./renderers/htmlRenderer";
 export type ExportFormat = "docx" | "pdf" | "udf" | "html";
 
 function downloadBytes(bytes: Uint8Array | Blob, filename: string, mime: string) {
-  const blob = bytes instanceof Blob ? bytes : new Blob([bytes], { type: mime });
+  const blob = bytes instanceof Blob ? bytes : new Blob([bytes as BlobPart], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
