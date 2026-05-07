@@ -266,7 +266,18 @@ export const DocumentWizard = ({
             )}
             {step === "result" && (
               <>
-                <Button variant="outline" onClick={handlePrint} className="gap-2"><Download className="w-4 h-4" />PDF / Yazdır</Button>
+                <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("docx")} className="gap-2">
+                  {exporting === "docx" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileType2 className="w-4 h-4" />}
+                  Word (.docx)
+                </Button>
+                <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("pdf")} className="gap-2">
+                  {exporting === "pdf" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                  PDF
+                </Button>
+                <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("udf")} className="gap-2" title="UYAP Doküman Formatı (deneysel)">
+                  {exporting === "udf" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileCode2 className="w-4 h-4" />}
+                  UDF (UYAP)
+                </Button>
                 <Button onClick={() => onOpenChange(false)} className="gap-2"><CheckCircle2 className="w-4 h-4" />Kapat</Button>
               </>
             )}
