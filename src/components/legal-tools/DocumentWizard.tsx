@@ -8,11 +8,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DocumentTemplate, getAllTemplates, getTemplatesBySpecialization } from "@/constants/documentTemplates";
 import "@/constants/documentTemplates"; // register
+import { exportDocument, type ExportFormat } from "@/lib/documents/exportService";
+import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
 
 interface DocumentWizardProps {
   open: boolean;
@@ -43,6 +45,8 @@ export const DocumentWizard = ({
   const [generating, setGenerating] = useState(false);
   const [generatedHtml, setGeneratedHtml] = useState<string>("");
   const [generatedDocId, setGeneratedDocId] = useState<string>("");
+  const [docModel, setDocModel] = useState<DocModel | null>(null);
+  const [exporting, setExporting] = useState<ExportFormat | null>(null);
 
   const templates = useMemo(() => {
     if (specFilter === "all") return getAllTemplates();
@@ -90,6 +94,8 @@ export const DocumentWizard = ({
       if (!data?.success) throw new Error(data?.error || "Üretim başarısız");
       setGeneratedHtml(data.html);
       setGeneratedDocId(data.document?.id || "");
+      const dm: DocModel = data.docModel ?? plainTextToDocModel(data.markdown || "", selectedTemplate.title);
+      setDocModel(dm);
       setStep("result");
       toast.success("Belge taslağı oluşturuldu");
     } catch (e: any) {
@@ -99,13 +105,20 @@ export const DocumentWizard = ({
     }
   };
 
-  const handlePrint = () => {
-    const w = window.open("", "_blank");
-    if (!w) return;
-    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${selectedTemplate?.title || "Belge"}</title></head><body>${generatedHtml}</body></html>`);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
+  const handleExport = async (format: ExportFormat) => {
+    if (!docModel) {
+      toast.error("Belge modeli yüklenemedi");
+      return;
+    }
+    setExporting(format);
+    try {
+      await exportDocument(docModel, format);
+      toast.success(`${format.toUpperCase()} indirildi`);
+    } catch (e: any) {
+      toast.error(e?.message || `${format.toUpperCase()} dışa aktarımı başarısız`);
+    } finally {
+      setExporting(null);
+    }
   };
 
   const reset = () => {
@@ -114,6 +127,7 @@ export const DocumentWizard = ({
     setFieldValues({});
     setGeneratedHtml("");
     setGeneratedDocId("");
+    setDocModel(null);
   };
 
   return (
@@ -234,6 +248,14 @@ export const DocumentWizard = ({
                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" />
                 <p className="text-xs">Bu çıktı AI taslağıdır. KVKK, TBB Reklam Yasağı ve dava özelliklerine uyum açısından mutlaka inceleyip düzenleyin. İmzalı evraka dönüştürmeden önce avukat denetimi zorunludur.</p>
               </Card>
+              <Card className="p-3 bg-blue-500/5 border-blue-500/30 text-xs flex items-start gap-2">
+                <FileText className="w-4 h-4 text-blue-600 mt-0.5" />
+                <div>
+                  <strong>Çoklu format:</strong> Word (.docx) düzenleme, PDF arşivleme/sunum, UDF doğrudan UYAP'a yükleme içindir.
+                  Tüm formatlar A4, 2.5 cm marj, Times New Roman 12 pt resmi yazışma standardına göre üretilir.
+                  UDF çıktısı topluluk tersine mühendisliğine dayanır; UYAP Editör tarafından açılmazsa Word formatını tercih edin.
+                </div>
+              </Card>
               <div className="border rounded-lg p-4 bg-white" dangerouslySetInnerHTML={{ __html: generatedHtml }} />
             </div>
           )}
@@ -252,7 +274,18 @@ export const DocumentWizard = ({
             )}
             {step === "result" && (
               <>
-                <Button variant="outline" onClick={handlePrint} className="gap-2"><Download className="w-4 h-4" />PDF / Yazdır</Button>
+                <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("docx")} className="gap-2">
+                  {exporting === "docx" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileType2 className="w-4 h-4" />}
+                  Word (.docx)
+                </Button>
+                <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("pdf")} className="gap-2">
+                  {exporting === "pdf" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                  PDF
+                </Button>
+                <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("udf")} className="gap-2" title="UYAP Doküman Formatı (deneysel)">
+                  {exporting === "udf" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileCode2 className="w-4 h-4" />}
+                  UDF (UYAP)
+                </Button>
                 <Button onClick={() => onOpenChange(false)} className="gap-2"><CheckCircle2 className="w-4 h-4" />Kapat</Button>
               </>
             )}
