@@ -1,10 +1,19 @@
 // Document Templates — merkezi giriş
-// Tüm uzmanlık alanı dosyalarını import etmek registerTemplates'i tetikler.
-
 import './aile';
 import './is';
 import './icra';
 import './ceza';
 import './genel';
+import './idare';
+import './ticaret';
+import './gayrimenkul';
+import './miras';
+import './tuketici';
+import './kira';
+import './saglik';
+import './sigorta';
+import './vergi';
+import './insaat';
+import './bilisim';
 
 export * from './types';
