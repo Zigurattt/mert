@@ -1,0 +1,102 @@
+// Sağlık Hukuku — 10 şablon
+import { registerTemplates } from './types';
+import { buildTemplate } from './_shared';
+
+const T = [
+  buildTemplate({ id:'saglik_malpraktis_tazminat', title:'Hekim Hatası (Malpraktis) Tazminat Davası', category:'dilekce', specialization:'Sağlık Hukuku',
+    description:'TBK 49, 56 haksız fiil & manevi tazminat.', courtType:'Asliye Hukuk Mahkemesi', courtTitle:'ASLİYE HUKUK MAHKEMESİ',
+    legalBasis:['TBK 49','TBK 50','TBK 56'], konu:'Hekim hatası nedeniyle maddi/manevi tazminat talebidir.',
+    facts:'{{olay_tarihi}} tarihli tıbbi müdahale standartlara aykırıdır ve müvekkile zarar vermiştir. {{olaylar}}',
+    hukuki:'TBK 49, 50, 56; Hasta Hakları Yönetmeliği.', talep:'{{maddi}} TL maddi, {{manevi}} TL manevi tazminata hükmedilmesini talep ederim.',
+    extraFields:[
+      { key:'olay_tarihi', label:'Olay Tarihi', type:'date', source:'client', required:true },
+      { key:'maddi', label:'Maddi Tazminat (TL)', type:'currency', source:'lawyer', required:true },
+      { key:'manevi', label:'Manevi Tazminat (TL)', type:'currency', source:'lawyer', required:true },
+      { key:'olaylar', label:'Olaylar', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'Komplikasyon-malpraktis ayrımını ve aydınlatılmış onam sorununu özellikle vurgula.', }),
+  buildTemplate({ id:'saglik_aydinlatilmis_onam_iptal', title:'Aydınlatılmış Onamın Yokluğu / Geçersizliği Beyanı', category:'beyan', specialization:'Sağlık Hukuku',
+    description:'Hasta Hakları Yönetmeliği m.15.', courtType:'Sağlık Müdürlüğü', courtTitle:'İL SAĞLIK MÜDÜRLÜĞÜ',
+    legalBasis:['Hasta Hakları Yönetmeliği 15','TBK 49'], konu:'Onamın yokluğunun tespiti talebidir.',
+    facts:'Müvekkile riskler/alternatifler anlatılmamış; onam belgesi gereği gibi alınmamıştır. {{olaylar}}',
+    hukuki:'Hasta Hakları Yönetmeliği 15.', talep:'Konunun soruşturulması talep olunur.',
+    extraFields:[
+      { key:'olaylar', label:'Olaylar', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'Acil durum istisnası dışında onam zorunluluğunu öne çıkar.', }),
+  buildTemplate({ id:'saglik_estetik_eksik_ifa', title:'Estetik Operasyon Eksik İfa Davası', category:'dilekce', specialization:'Sağlık Hukuku',
+    description:'Eser sözleşmesi & malpraktis karışımı.', courtType:'Tüketici Mahkemesi', courtTitle:'TÜKETİCİ MAHKEMESİ',
+    legalBasis:['TBK 470','TKHK 13'], konu:'Estetik operasyonun ayıplı/eksik ifası nedeniyle bedel iadesi ve tazminat talebidir.',
+    facts:'Beklenen estetik sonuç sağlanamamıştır. {{olaylar}}',
+    hukuki:'TBK 470 vd., TKHK 13.', talep:'Bedel iadesi, ek müdahale maliyeti ve manevi tazminata hükmedilmesini talep ederim.',
+    extraFields:[
+      { key:'olaylar', label:'Olaylar', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'Estetik müdahalenin eser sözleşmesi sayıldığı çoğunluk görüşünü vurgula.', }),
+  buildTemplate({ id:'saglik_sgk_red_itiraz', title:'SGK Tedavi/Reçete Red İşlemine İtiraz', category:'itiraz', specialization:'Sağlık Hukuku',
+    description:'SUT kapsamı dışı bırakılan tedavi.', courtType:'İş Mahkemesi', courtTitle:'İŞ MAHKEMESİ',
+    legalBasis:['5510 SK 63','SUT'], konu:'Tedavi giderinin SGK\'ca karşılanması talebidir.',
+    facts:'Tedavi tıbbi zorunluluk arz etmektedir; SUT dışında olsa da karşılanmalıdır. {{olaylar}}',
+    hukuki:'5510 SK 63, Anayasa 17, 56.', talep:'Tedavi giderinin SGK\'dan tahsiline karar verilmesini talep ederim.',
+    extraFields:[
+      { key:'olaylar', label:'Tıbbi Açıklama', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'Yargıtay 21. HD ve 10. HD\'nin yaşam hakkı eksenli içtihatlarına uygun argüman üret.', }),
+  buildTemplate({ id:'saglik_hastane_kayit_talebi', title:'Hastane Kayıtlarının Verilmesi Talebi', category:'dilekce', specialization:'Sağlık Hukuku',
+    description:'Hasta Hakları Yönetmeliği m.16.', courtType:'Hastane Başhekimliği', courtTitle:'HASTANE BAŞHEKİMLİĞİNE',
+    legalBasis:['Hasta Hakları Yönetmeliği 16','KVKK 11'], konu:'Tıbbi kayıt ve görüntülerin tarafımıza verilmesi talebidir.',
+    facts:'Müvekkilin tıbbi kayıtlarına erişim hakkı vardır.',
+    hukuki:'Hasta Hakları Yönetmeliği 16, KVKK 11.', talep:'Talep edilen tüm kayıtların 30 gün içinde tarafımıza verilmesini rica ederim.',
+    extraFields:[
+      { key:'olaylar', label:'Talep Edilen Kayıtlar', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'KVKK ücretsiz erişim hakkına atıf yap.', }),
+  buildTemplate({ id:'saglik_tip_etik_kurul_sikayet', title:'Hekim Etik Kuruluna Şikayet', category:'sikayet', specialization:'Sağlık Hukuku',
+    description:'TTB Hekimlik Meslek Etiği Kuralları.', courtType:'İl Sağlık Müdürlüğü / Tabip Odası', courtTitle:'TABİP ODASI BAŞKANLIĞINA',
+    legalBasis:['TTB Etik Kuralları','1219 SK'], konu:'Hekim hakkında etik soruşturma açılması talebidir.',
+    facts:'Hekim, etik kurallara aykırı davranmıştır. {{olaylar}}',
+    hukuki:'1219 SK, TTB Etik Kuralları.', talep:'Soruşturma açılması ve gereken yaptırımın uygulanması talep olunur.',
+    extraFields:[
+      { key:'olaylar', label:'Olaylar', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'TTB disiplin yönetmeliği yaptırım ölçeğini ima et.', }),
+  buildTemplate({ id:'saglik_ilac_yan_etki_tazminat', title:'İlaç Yan Etkisi Nedeniyle Tazminat', category:'dilekce', specialization:'Sağlık Hukuku',
+    description:'Üretici sorumluluğu (TKHK 56).', courtType:'Tüketici Mahkemesi', courtTitle:'TÜKETİCİ MAHKEMESİ',
+    legalBasis:['TKHK 56','TBK 49'], konu:'İlaç yan etkisi nedeniyle tazminat talebidir.',
+    facts:'Beklenmeyen yan etki sonucu sağlık sorunu doğmuştur. {{olaylar}}',
+    hukuki:'TKHK 56, TBK 49.', talep:'Maddi/manevi tazminata hükmedilmesini talep ederim.',
+    extraFields:[
+      { key:'olaylar', label:'Olaylar', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'Üreticinin objektif sorumluluğunu (kusursuz sorumluluk) vurgula.', }),
+  buildTemplate({ id:'saglik_kvkk_hasta_veri_basvurusu', title:'KVKK Sağlık Verisi Erişim Başvurusu', category:'dilekce', specialization:'Sağlık Hukuku',
+    description:'KVKK 11 hasta veri erişimi.', courtType:'Veri Sorumlusu Hastane', courtTitle:'VERİ SORUMLUSUNA',
+    legalBasis:['KVKK 11','KVKK 13'], konu:'Sağlık verilerine erişim ve düzeltme talebidir.',
+    facts:'Müvekkil, kendisine ait sağlık verilerine erişmek istemektedir.',
+    hukuki:'KVKK 11, 13.', talep:'30 gün içinde başvurunun yanıtlanması talep olunur.',
+    extraFields:[
+      { key:'olaylar', label:'Talep Konusu', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'Özel nitelikli veri statüsünü ve KVKK kuruluna şikayet hakkını hatırlat.', }),
+  buildTemplate({ id:'saglik_zorla_yatirma_itiraz', title:'Zorla Yatırma Kararına İtiraz', category:'itiraz', specialization:'Sağlık Hukuku',
+    description:'TMK 432 koruma amaçlı özgürlük kısıtlama.', courtType:'Sulh Hukuk Mahkemesi', courtTitle:'SULH HUKUK MAHKEMESİ',
+    legalBasis:['TMK 432','TMK 437'], konu:'Zorla yatırma kararının kaldırılması talebidir.',
+    facts:'Zorla yatırma kararı ölçüsüz ve yanlıştır. {{olaylar}}',
+    hukuki:'TMK 432, 437.', talep:'Kararın kaldırılmasına karar verilmesini talep ederim.',
+    extraFields:[
+      { key:'olaylar', label:'Olaylar', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'Anayasa 19 ve AİHS 5 ile özgürlük güvencesini öne çıkar.', }),
+  buildTemplate({ id:'saglik_doping_savunma', title:'Sporcu Doping Disiplinine Savunma', category:'beyan', specialization:'Sağlık Hukuku',
+    description:'WADA Kuralları & TFDK.', courtType:'Tahkim Kurulu', courtTitle:'TAHKİM KURULUNA',
+    legalBasis:['WADA','3289 SK'], konu:'Doping iddialarına karşı savunmadır.',
+    facts:'Pozitif numune teknik/biyolojik açıdan tartışmalıdır. {{olaylar}}',
+    hukuki:'WADA Kuralları, 3289 SK.', talep:'Disiplin cezasının kaldırılması talep olunur.',
+    extraFields:[
+      { key:'olaylar', label:'Olaylar', type:'textarea', source:'client', required:true },
+    ],
+    aiHint:'TUE belgesi, kontaminasyon ve numune zinciri argümanlarını ele al.', }),
+];
+
+registerTemplates(...T);
+export default T;
