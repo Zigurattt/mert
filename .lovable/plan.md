@@ -1,94 +1,42 @@
-# Faz 3.5 — Profesyonel Belge Üretim & Çoklu Format Dönüşüm Hattı
+## Faz 4 — Belge Otomasyonu Tamamlama
 
-Kalan 140 şablonu beklet. Önce mevcut AI taslak akışını "kurumsal kalite, resmi yazışma uyumlu, çoklu format (DOCX / PDF / UDF)" üreten bir mühendislik hattına dönüştürelim. Bu faz 4 mantıksal katmandan oluşur.
+Dört iş paketini sırayla uygulayacağım. Her biri bağımsız çalışır, ama hepsi DocModel hattının üstüne kurulur.
 
----
+### 1) 140 Şablon Toplu İçe Aktarım
+- `src/constants/documentTemplates/` altına yeni uzmanlık dosyaları:
+  `idare.ts`, `ticaret.ts`, `gayrimenkul.ts`, `miras.ts`, `tuketici.ts`, `kira.ts`, `saglik.ts`, `sigorta.ts`, `vergi.ts`, `insaat.ts`, `bilisim.ts`, ek `aile2.ts`, `is2.ts`, `icra2.ts`, `ceza2.ts`.
+- Her şablon: `id`, `title`, `category`, `specialization`, `legalBasis`, ~5-10 `requiredFields`, ~4-8 `sections`, `aiPromptHint`.
+- `index.ts` tüm dosyaları import edecek (registerTemplates lazy çağrılır).
+- Hedef: toplam **150+** şablon, mevcut tip sözleşmesini bozmadan.
 
-## 1. İçerik Soyutlama Katmanı (AI çıktı → MDAST → Belge Modeli)
+### 2) Sayfalı Belge Önizleme (Sonuç Adımı)
+- Yeni bileşen: `src/components/legal-tools/DocumentPreviewPager.tsx`.
+- A4 sayfa simülasyonu (210×297 mm @ 96 DPI ≈ 794×1123 px), 2.5 cm marj, Times New Roman 12pt.
+- DocModel bloklarını sayfaya akıt; içerik taşarsa otomatik **page-break** (yükseklik ölçen `useLayoutEffect` + DOM ölçümü; pratik yaklaşım: bloğu ekle, scrollHeight > sayfa yüksekliği ise yeni sayfaya taşı).
+- Sayfa numarası, üst/alt çubuk; yakınlaştırma (50/75/100/125%) ve ileri/geri sayfa kontrolleri.
+- `DocumentWizard` Adım 3'te indirme butonlarının üstüne entegre.
 
-Şu an `generate-case-document` edge function düz HTML/markdown döndürüyor. Bunu yapısal hale getireceğiz:
+### 3) DocModel Şema Doğrulama + Anlaşılır Hata Raporlama
+- Yeni dosya: `src/lib/documents/docModelSchema.ts` — Zod ile `DocModel` şeması (heading/paragraph/list/table/signature/banner/pageBreak), `DocRun` ile alignment/level kısıtları.
+- `validateDocModel(model)` → `{ ok: true } | { ok: false, issues: HumanIssue[] }`.
+  Her sorun için: `path` (örn. "blocks[3].runs[0].text"), `message` (TR), `severity` (`error|warn`), `hint` (nasıl düzeltilir).
+- Edge function (`generate-case-document`): tool args parse sonrası `safeParse`; başarısızsa AI'dan tek seferlik retry (hata listesini prompt'a koyarak), yine başarısızsa `plainTextToDocModel` fallback + `validation_warnings` döner.
+- Frontend: `DocumentWizard` üretim sonrası warning varsa `Alert` ile listeler (toggleable detay).
 
-- AI tool-calling ile **structured output** (JSON: `{sections:[{heading, level, paragraphs:[{type, runs:[{text, bold, italic}]}], lists, tables}]}`). Yıldız/diyez sembolleri AI prompt seviyesinde yasaklanır + post-processing ile temizlenir.
-- `src/lib/documents/docModel.ts` — kanonik belge modeli (DocBlock union: `heading | paragraph | list | table | pageBreak | signatureBlock`).
-- `src/lib/documents/markdownToDocModel.ts` — `unified` + `remark-parse` + `remark-gfm` ile MDAST → DocModel köprüsü (geriye uyum için, mevcut taslaklar).
-- `src/lib/documents/sanitize.ts` — `*`, `**`, `#`, `__` artifaktlarını tarayıp DocModel'e çevirir veya uyarı verir.
+### 4) Sürümleme + İndirme Geçmişi
+- DB değişiklikleri (migration):
+  - `generated_case_documents` üzerine `version int default 1`, `parent_document_id uuid null`.
+  - Yeni tablo `document_versions` (snapshot bazlı: `id, document_id, version, doc_model jsonb, content_html, created_by, created_at`).
+  - Yeni tablo `document_downloads` (`id, document_id, format text, downloaded_by uuid, downloaded_at, byte_size int`).
+  - RLS: tüm okuma/yazma yalnızca belgeyi oluşturan avukata (mevcut `lawyer_id` üzerinden); admin görebilir.
+  - Trigger: `generated_case_documents` UPDATE sonrası eski satırın snapshot'ını `document_versions`'a yazar; UPDATE'te `version = version + 1`.
+- `exportService` her başarılı indirme sonrası `document_downloads` insert eder (format + bayt sayısı).
+- UI: `LawyerDocumentAutomation` sayfasına "Geçmiş" sekmesi — her belgenin sürüm listesi, her sürümü "Önizle / İndir / Geri yükle" butonları; indirme geçmişi alt tablo.
 
-## 2. Format Üreticileri (Renderers)
+### Teknik Notlar
+- Sayfa kırılımında performans: blok başına ölçüm O(n); 50+ bloklu belgelerde iyi ölçüm.
+- Zod çıktısı edge function'da Deno uyumlu (npm:zod@3) ile çalışır.
+- Versiyon geri yükleme aslında yeni bir UPDATE → otomatik yeni versiyon yaratır (lineer geçmiş, branch yok).
+- Mevcut Phase 3.5 hattı (DOCX/PDF/UDF) değişmez; sadece tetikleyici noktalara hook eklenir.
 
-Tek DocModel'den üç çıktı:
-
-### a) DOCX — `docx` (npm) ile
-
-- `src/lib/documents/renderers/docxRenderer.ts`
-- Resmi Yazışma Yönetmeliği değerleri **sabit**: A4 (11906×16838 DXA), 2.5 cm marj (1417 DXA), Times New Roman 12pt, 1.25 cm paragraf girintisi (709 DXA), justified, paragraf öncesi/sonrası 6nk.
-- Heading stilleri (Heading1/2/3) outlineLevel'lı — TOC için.
-- TOC opsiyonu (`includeTOC` true ise `TableOfContents` enjekte).
-- İmza bloğu helper'ı (sağ-yaslı tab stop ile tarih/avukat/imza).
-- Türkçe karakter güvencesi: tüm `TextRun`'lara `font: "Times New Roman"`.
-
-### b) PDF — Edge function + Gotenberg yaklaşımı
-
-- Frontend tarafında **mevcut `window.print()` akışı** korunur (hızlı, ücretsiz).
-- "Profesyonel PDF" seçeneği: yeni edge function `convert-document` → DocModel'i HTML'e (Tailwind print CSS, `@page A4` margins 2.5cm, `latin-ext` subset Google Font) basar, Gotenberg yerine **ilk aşamada `puppeteer-core` Deno paketi yerine** sunucu-yan Chromium çalıştırmak Lovable Cloud'da pratik değil — bu nedenle:
-  - Pratik plan: HTML çıktısını client'a göndeririz, client headless yerine `**html2pdf.js**` veya `**pdf-lib` + browser print** kullanır. Gotenberg/Carbone entegrasyonu opsiyonel "ileri" adım olarak `INTEGRATIONS.md`'ye not.
-- Türkçe için: PDF üretiminde `Noto Serif` (latin-ext subset) `@font-face` ile gömülür.
-
-### c) UDF (UYAP Doküman Formatı)
-
-- `src/lib/documents/renderers/udfRenderer.ts` — Saf TS, dış bağımlılıksız (sadece `jszip`).
-- ZIP içeriği:
-  - `content.xml` — `<template format_id="1.7">` kök, `<content>` içinde **CDATA** ile RTF gövde + `<elements>` altında **rune-offset tabanlı** stil tanımları (start/length).
-  - `metadata.xml` — yazar, oluşturma tarihi, doküman türü, AI taslak işareti.
-  - `styles` bölümü — Times New Roman 12pt default.
-- Karakter sayımı kritik: `\n` → `\r\n` normalize, surrogate pair'ler için JS `Array.from(str).length` kullan, ofset hesabı tek noktadan (`computeOffsets()`).
-- XSD doğrulama edge function'da yapılmaz (ağır); bunun yerine **şema kurallarını TS validator** ile uygula (zorunlu attribute'lar, font.id referans bütünlüğü).
-- Not: UDF API'sı yok; format **tersine mühendislik** referansına göre yazılacak; `INTEGRATIONS.md`'de bu risk belgelenir.
-
-## 3. Edge Function Refaktörü
-
-- Mevcut `generate-case-document/index.ts`:
-  - AI çağrısını **tool-calling** ile structured DocModel JSON döndürecek şekilde değiştir (sistem promptu güncellenir, "asla markdown sembolü kullanma" kuralı eklenir).
-  - Dönüş: `{ docModel, html (legacy), markdown (legacy) }` — geriye uyum.
-- Yeni edge function `convert-document/index.ts`:
-  - Girdi: `{ docModelOrHtml, format: 'docx'|'pdf'|'udf', options }`.
-  - JWT doğrulama + `is_lawyer_for_case_file` yetki kontrolü.
-  - DOCX/UDF üretimini Deno içinde yapar (npm `docx`, `jszip`), bytes döndürür (base64).
-  - `generated_case_documents` tablosuna `format`, `byte_size`, `download_count` kolonları (migration).
-  - Üretilen dosya `case-documents` storage bucket'ına yazılır, **15 dk imzalı URL** ile döner.
-
-## 4. Frontend Entegrasyonu
-
-- `DocumentWizard.tsx` Step 3'te tek "PDF İndir" butonu yerine **format seçici**: `[Word (.docx)] [PDF] [UDF (UYAP)]`. Her biri `convert-document` çağırır, blob indirir.
-- Her belgenin başına otomatik banner: "AI taslağıdır; avukat incelemesi zorunludur" (DocModel ilk bloğu).
-- `LawyerDocumentAutomation.tsx`'te belge listesinde 3 format ikonu.
-- Ön izleme: DocModel → React render (mevcut `RichTextEditor` veya basit prose component) — düzenleme sonrası tekrar export.
-
-## 5. Encoding & Kalite Güvencesi
-
-- Tüm edge function response'ları: `Content-Type: ...; charset=utf-8`.
-- Storage upload `contentType` doğru set edilir (`application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `application/pdf`, `application/octet-stream` UDF için).
-- Otomatik test: `src/lib/documents/__tests__/` — DocModel snapshot, UDF ofset hesabı, Türkçe karakter round-trip (`ğüşıİÖÇ` üretildi → ZIP'ten okundu, eşit).
-
----
-
-## Teslim Sırası
-
-1. DocModel + sanitize + markdown bridge + tests
-2. DOCX renderer + edge function entegrasyonu (en yüksek değer, en az risk)
-3. UDF renderer + ofset birim testleri
-4. PDF profesyonel yol (HTML/print CSS, latin-ext font) — `window.print()` korunur, üst seviye olarak eklenir
-5. Wizard format seçici + storage upload + indirme akışı
-6. AI prompt güncellemesi (markdown sembolü yasağı, structured tool output)
-7. Migration: `generated_case_documents` kolon eklemeleri
-
-Bu faz tamamlandıktan **sonra** 140 şablonun batch doldurulmasına dönülür — o aşamada her şablon zaten yeni hattı kullanır, ekstra iş çıkmaz.
-
----
-
-## Açık Riskler / Kararlar
-
-- **Gotenberg/Carbone**: bu sistemlerin muadlilleini ve sisteme tam entegre olucak sekilde  Lovable Cloud edge ortamında Docker yok. Bu serviler self-host gerektirir; ilk versiyonda **dahil etmiyoruz**, hook noktasını (`pdfBackend: 'browser'|'gotenberg'`) bırakmayalim ve sistem icinde calisacsak sekilde baska sistemelrle entegre edip ekleyelim.
-- **UDF**: Resmi spec yok; tersine mühendislik referansına dayanıyor. UYAP Editör 2.x ile manuel test gerekir; çıktı bozulursa fallback olarak DOCX önerilir (UI'da uyarı).
-- **CKEditor pagination**: Bu fazda dahil etmiyoruz; `window.print()` ile sayfa sonu tarayıcıya bırakılır.
-
-Onaylarsan adım 1'den başlıyorum.
+Sıra: 1 → 3 → 2 → 4 (şablonlar genişlik, doğrulama edge function'ı stabilize eder, önizleme UI ile gelir, geçmiş en son DB değişikliklerini içerir).
