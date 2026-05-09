@@ -23,6 +23,8 @@ import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import AiGenerationProgress from "./AiGenerationProgress";
 import AiGenerationSuccess from "./AiGenerationSuccess";
 import PrecedentContextStep, { type PrecedentChoice } from "./PrecedentContextStep";
+import AutoPrecedentAssistant from "./AutoPrecedentAssistant";
+import { categoryLabel } from "@/constants/documentTemplates/categoryLabels";
 
 interface DocumentWizardProps {
   open: boolean;
@@ -317,7 +319,7 @@ export const DocumentWizard = ({
                     <Card key={tpl.id} className="p-4 hover:border-primary transition-colors flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <h3 className="font-medium text-sm cursor-pointer hover:text-primary line-clamp-2" onClick={() => handleSelect(tpl)}>{tpl.title}</h3>
-                        <Badge variant="outline" className="text-[10px] shrink-0">{tpl.category}</Badge>
+                        <Badge variant="outline" className="text-[10px] shrink-0">{categoryLabel(tpl.category)}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mb-2 cursor-pointer line-clamp-2" onClick={() => handleSelect(tpl)}>{tpl.description}</p>
                       <div className="flex flex-wrap gap-1 mb-3">
@@ -372,6 +374,14 @@ export const DocumentWizard = ({
 
           {step === "fill" && selectedTemplate && (
             <div className="space-y-4">
+              {/* 🎯 Otomatik Emsal Karar Asistanı — alanların hemen üstünde */}
+              <AutoPrecedentAssistant
+                template={selectedTemplate}
+                fieldValues={fieldValues}
+                selected={selectedPrecedents}
+                onSelectedChange={setSelectedPrecedents}
+              />
+
               {(generating || genError) && (
                 <AiGenerationProgress active={generating} error={genError} />
               )}

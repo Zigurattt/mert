@@ -56,6 +56,7 @@ interface QuickTpl {
   attachments?: string[];
   external?: ExternalDocument[];
   caseSubType?: string;
+  subSpecialization?: string;
 }
 
 export function buildTemplate(q: QuickTpl): DocumentTemplate {
@@ -64,6 +65,7 @@ export function buildTemplate(q: QuickTpl): DocumentTemplate {
     title: q.title,
     category: q.category,
     specialization: q.specialization,
+    subSpecialization: q.subSpecialization || q.caseSubType,
     caseSubType: q.caseSubType,
     description: q.description,
     courtType: q.courtType,
