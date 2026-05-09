@@ -45,7 +45,7 @@ export const RichDocEditor = ({ model, onChange, readOnly = false }: Props) => {
     if (!editor) return;
     const currentJson = JSON.stringify(editor.getJSON());
     const nextJson = JSON.stringify(initial);
-    if (currentJson !== nextJson) editor.commands.setContent(initial as any, false);
+    if (currentJson !== nextJson) editor.commands.setContent(initial as any, { emitUpdate: false });
   }, [editor, initial]);
 
   if (!editor) return null;
