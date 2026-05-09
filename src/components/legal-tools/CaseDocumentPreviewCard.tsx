@@ -1,13 +1,14 @@
-// Müvekkil 360 — Dava biletinin altında: iş akışına göre üretilecek belgeleri listele,
-// avukat dava türünü/alt türünü buradan değiştirebilsin, tek tıkla belge sihirbazını açsın.
+// Müvekkil 360 — Dava biletinin altında: iş akışına göre üretilecek/yüklenecek belgeleri
+// iki sütunlu (AI ile Üretilecek / Sisteme Yüklenecek) listele. Avukat dava türünü/alt türünü
+// buradan değiştirebilir, tek tıkla belge sihirbazını ilgili şablonla açabilir.
 import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Sparkles, Pencil, Save, CheckCircle2, ListChecks } from "lucide-react";
+import { FileText, Sparkles, Pencil, Save, CheckCircle2, ListChecks, Upload, HelpCircle } from "lucide-react";
 import { CASE_TYPES, CASE_SUBTYPES, getWorkflowForCase, getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
-import { getAllTemplates } from "@/constants/documentTemplates";
+import { getAllTemplates, type DocumentTemplate } from "@/constants/documentTemplates";
 import DocumentWizard from "./DocumentWizard";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -19,15 +20,36 @@ interface Props {
   onUpdated?: () => void;
 }
 
-// Dava türü → şablon uzmanlık alanı eşlemesi (geniş)
+// Dava türü → şablon uzmanlık alanı eşlemesi
 const CASE_TO_SPECIALIZATIONS: Record<string, string[]> = {
-  civil_case: ["Aile Hukuku", "Borçlar Hukuku", "Tüketici Hukuku", "Miras Hukuku", "Gayrimenkul Hukuku", "İş Hukuku"],
+  civil_case: ["Aile Hukuku", "Borçlar Hukuku", "Tüketici Hukuku", "Miras Hukuku", "Gayrimenkul Hukuku", "İş Hukuku", "Kira Hukuku"],
   execution: ["İcra ve İflas Hukuku"],
   criminal: ["Ceza Hukuku"],
   administrative: ["İdare Hukuku", "Vergi Hukuku"],
   mediation: ["İş Hukuku", "Aile Hukuku", "Ticaret Hukuku", "Tüketici Hukuku"],
   reconciliation: ["Ceza Hukuku"],
 };
+
+type Row = {
+  name: string;
+  stepOrder: number;
+  template?: DocumentTemplate;
+  mode: "ai" | "upload" | "unknown";
+};
+
+function tr(s: string) { return s.toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim(); }
+
+function matchTemplate(name: string, pool: DocumentTemplate[]): DocumentTemplate | undefined {
+  const n = tr(name);
+  // önce başlık birebir/contains
+  let m = pool.find((t) => tr(t.title) === n);
+  if (m) return m;
+  m = pool.find((t) => tr(t.title).includes(n) || n.includes(tr(t.title)));
+  if (m) return m;
+  // tag eşleşmesi
+  m = pool.find((t) => (t.tags || []).some((g) => n.includes(tr(g))));
+  return m;
+}
 
 export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated }: Props) => {
   const [editing, setEditing] = useState(false);
@@ -36,22 +58,34 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [saving, setSaving] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [presetSpec, setPresetSpec] = useState<string | undefined>(undefined);
+  const [presetTpl, setPresetTpl] = useState<string | undefined>(undefined);
+  const [presetMode, setPresetMode] = useState<"ai" | "upload">("ai");
 
   const workflow = useMemo(() => getWorkflowForCase(type, subtype), [type, subtype]);
 
-  // İş akışındaki gerekli belgeleri AI şablonlarımızla eşleştir
-  const matchedTemplates = useMemo(() => {
+  const { aiRows, uploadRows } = useMemo(() => {
     const allTpls = getAllTemplates();
     const specs = CASE_TO_SPECIALIZATIONS[type] || [];
-    const inSpec = allTpls.filter((t) => specs.includes(t.specialization));
-    const docNames = workflow.flatMap((s) => s.requiredDocuments);
-    const matches = new Map<string, { name: string; template?: any }>();
-    for (const name of docNames) {
-      const norm = name.toLocaleLowerCase("tr-TR");
-      const tpl = inSpec.find((t) => t.title.toLocaleLowerCase("tr-TR").includes(norm) || norm.includes(t.title.toLocaleLowerCase("tr-TR").slice(0, 12)));
-      matches.set(name, { name, template: tpl });
+    const inSpec = specs.length ? allTpls.filter((t) => specs.includes(t.specialization)) : allTpls;
+
+    const ai: Row[] = [];
+    const up: Row[] = [];
+    let order = 0;
+    const seen = new Set<string>();
+
+    for (const step of workflow) {
+      for (const docName of step.requiredDocuments) {
+        const key = tr(docName);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const tpl = matchTemplate(docName, inSpec);
+        const mode: Row["mode"] = tpl ? (tpl.productionMode || "ai") : "unknown";
+        const row: Row = { name: docName, stepOrder: order++, template: tpl, mode };
+        // bilinmeyenler default AI tarafına
+        if (mode === "upload") up.push(row); else ai.push(row);
+      }
     }
-    return Array.from(matches.values());
+    return { aiRows: ai, uploadRows: up };
   }, [type, workflow]);
 
   const subtypes = CASE_SUBTYPES[type] || [];
@@ -72,7 +106,51 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
     finally { setSaving(false); }
   };
 
-  const openWizard = (spec?: string) => { setPresetSpec(spec); setWizardOpen(true); };
+  const open = (row: Row, mode: "ai" | "upload") => {
+    setPresetSpec(row.template?.specialization);
+    setPresetTpl(row.template?.id);
+    setPresetMode(mode);
+    setWizardOpen(true);
+  };
+
+  const Column = ({
+    title, icon, rows, mode, emptyText,
+  }: { title: string; icon: React.ReactNode; rows: Row[]; mode: "ai" | "upload"; emptyText: string }) => (
+    <div className="rounded-md border bg-background/60 p-2 flex flex-col min-h-[120px]">
+      <div className="flex items-center gap-1.5 px-1 pb-1.5 mb-1.5 border-b">
+        {icon}
+        <span className="text-[11px] font-semibold">{title}</span>
+        <Badge variant="outline" className="ml-auto text-[9px] h-4 px-1">{rows.length}</Badge>
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-[11px] text-muted-foreground text-center py-3">{emptyText}</p>
+      ) : (
+        <ul className="space-y-1">
+          {rows.map((r, i) => (
+            <li key={i} className="flex items-center justify-between gap-2 px-1.5 py-1 rounded hover:bg-muted/40">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-[10px] text-muted-foreground tabular-nums w-4 shrink-0">{r.stepOrder + 1}.</span>
+                {r.template ? <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" /> : <HelpCircle className="w-3 h-3 text-muted-foreground shrink-0" />}
+                <span className="text-[11px] truncate" title={r.name}>{r.name}</span>
+                {r.template && r.mode === "unknown" && <Badge variant="secondary" className="text-[9px] h-4">eşleşti</Badge>}
+              </div>
+              <Button
+                size="sm"
+                variant={r.template ? "default" : "outline"}
+                className="h-6 text-[10px] px-2 shrink-0"
+                onClick={() => open(r, mode)}
+              >
+                {mode === "ai" ? <Sparkles className="w-3 h-3 mr-1" /> : <Upload className="w-3 h-3 mr-1" />}
+                {mode === "ai" ? "Üret" : "Yükle"}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+
+  const total = aiRows.length + uploadRows.length;
 
   return (
     <Card className="p-3 bg-gradient-to-br from-primary/5 via-transparent to-transparent border-primary/20">
@@ -82,7 +160,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           <div className="min-w-0">
             <div className="text-xs font-semibold text-foreground">Otomatik Belge Üretim Önizlemesi</div>
             <div className="text-[10px] text-muted-foreground truncate">
-              {getCaseTypeLabel(type)}{subtype && ` · ${getCaseSubtypeLabel(type, subtype)}`} iş akışı
+              {getCaseTypeLabel(type)}{subtype && ` · ${getCaseSubtypeLabel(type, subtype)}`} iş akışı · {total} belge
             </div>
           </div>
         </div>
@@ -113,30 +191,31 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
 
       <div className="flex items-center gap-1.5 mb-2 text-[11px] text-muted-foreground">
         <ListChecks className="w-3.5 h-3.5" />
-        Bu dava için iş akışında üretilecek <strong className="text-foreground">{matchedTemplates.length}</strong> belge tespit edildi.
+        İş akışı sırasına göre — soldakiler AI ile, sağdakiler kaynaktan yüklenecek.
       </div>
 
-      <ul className="space-y-1.5">
-        {matchedTemplates.map((m, i) => (
-          <li key={i} className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-md bg-background/50 border border-border/50">
-            <div className="flex items-center gap-2 min-w-0">
-              {m.template ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> : <FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
-              <span className="text-xs truncate">{m.name}</span>
-              {m.template && <Badge variant="secondary" className="text-[9px] hidden sm:inline-flex">AI hazır</Badge>}
-            </div>
-            <Button
-              size="sm" variant={m.template ? "default" : "outline"}
-              className="h-6 text-[10px] px-2"
-              onClick={() => openWizard(m.template?.specialization)}
-            >
-              <Sparkles className="w-3 h-3 mr-1" /> Üret
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <Column
+          title="AI ile Üretilecek"
+          icon={<Sparkles className="w-3.5 h-3.5 text-primary" />}
+          rows={aiRows}
+          mode="ai"
+          emptyText="Bu dava türü için AI ile üretilecek belge yok."
+        />
+        <Column
+          title="Sisteme Yüklenecek"
+          icon={<Upload className="w-3.5 h-3.5 text-amber-600" />}
+          rows={uploadRows}
+          mode="upload"
+          emptyText="Bu dava türü için yüklenecek dış belge yok."
+        />
+      </div>
 
-      <div className="mt-3 pt-2 border-t flex justify-end">
-        <Button size="sm" onClick={() => openWizard()} className="h-7 text-[11px]">
+      <div className="mt-3 pt-2 border-t flex justify-between items-center">
+        <span className="text-[10px] text-muted-foreground inline-flex items-center gap-1">
+          <FileText className="w-3 h-3" /> Eşleşmeyen belgeler için sihirbazda manuel arayın.
+        </span>
+        <Button size="sm" onClick={() => { setPresetSpec(undefined); setPresetTpl(undefined); setPresetMode("ai"); setWizardOpen(true); }} className="h-7 text-[11px]">
           <Sparkles className="w-3.5 h-3.5 mr-1" /> Belge Sihirbazını Aç
         </Button>
       </div>
@@ -147,6 +226,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
         clientId={clientId}
         caseFileId={caseFile.id}
         defaultSpecialization={presetSpec}
+        defaultTemplateId={presetTpl}
+        defaultMode={presetMode}
       />
     </Card>
   );
