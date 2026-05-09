@@ -238,6 +238,62 @@ Deno.serve(async (req: Request) => {
       return `### Bölüm ${i + 1}: ${s.heading} ${expand}\nŞablon: ${s.body}`;
     }).join("\n\n");
 
+    // ----- Yargı MCP: ilgili emsal kararları çek (best-effort) -----
+    let precedentsTxt = "";
+    const precedentsForLog: any[] = [];
+    try {
+      const mcpQuery = [
+        body.specialization,
+        body.templateCategory,
+        Object.values(body.fieldValues).filter((v) => typeof v === "string" && v.length > 4 && v.length < 120).slice(0, 3).join(" "),
+      ].filter(Boolean).join(" ").slice(0, 220);
+
+      if (mcpQuery && mcpQuery.length > 4) {
+        const mcpUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/yargi-mcp-proxy`;
+        const mcpResp = await fetch(mcpUrl, {
+          method: "POST",
+          headers: { Authorization: authHeader, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tool: "search_bedesten_unified",
+            args: {
+              phrase: mcpQuery,
+              court_types: ["YARGITAYKARARI", "DANISTAYKARAR", "ISTINAFHUKUK"],
+              pageSize: 5,
+              pageNumber: 1,
+            },
+          }),
+        });
+        if (mcpResp.ok) {
+          const mcpJson = await mcpResp.json();
+          const text: string | undefined = mcpJson?.result?.content?.[0]?.text;
+          let parsed: any = null;
+          if (text && (text.trim().startsWith("{") || text.trim().startsWith("["))) {
+            try { parsed = JSON.parse(text); } catch { /* noop */ }
+          }
+          const list: any[] = Array.isArray(parsed) ? parsed
+            : Array.isArray(parsed?.results) ? parsed.results
+            : Array.isArray(parsed?.decisions) ? parsed.decisions
+            : Array.isArray(parsed?.items) ? parsed.items
+            : [];
+          const top = list.slice(0, 5);
+          if (top.length) {
+            precedentsTxt = top.map((d: any, i: number) => {
+              const court = d.itemType || d.kararTuru || d.court || "Mahkeme";
+              const birim = d.birimAdi || d.daire || "";
+              const esas = d.esasNo ? `${d.esasNo} E.` : "";
+              const karar = d.kararNo ? `${d.kararNo} K.` : "";
+              const tarih = d.kararTarihi || d.tarih || "";
+              const ozet = (d.summary || d.ozet || d.snippet || "").toString().slice(0, 240);
+              precedentsForLog.push({ court, birim, esas, karar, tarih, documentId: d.documentId || d.id });
+              return `${i + 1}) ${court} ${birim} ${esas} ${karar} ${tarih}\n   ${ozet}`;
+            }).join("\n");
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("MCP precedent fetch failed:", e);
+    }
+
     const userPrompt = `BELGE: ${body.templateTitle}
 UZMANLIK: ${body.specialization}
 KATEGORİ: ${body.templateCategory}
@@ -250,7 +306,12 @@ ${body.aiPromptHint}
 TARAFLAR VE OLAYLAR:
 ${fieldsTxt}
 
-DOLDURULACAK BÖLÜMLER:
+${precedentsTxt ? `İLGİLİ EMSAL KARARLAR (Yargı MCP — gerçek, uydurma değil):
+${precedentsTxt}
+
+KURAL: Bu kararları "HUKUKİ GEREKÇELER" bölümünde mahkeme + esas/karar no + tarih ile DOĞRU şekilde anabilirsin. Yukarıda olmayan numara ya da daire UYDURMA.
+
+` : ""}DOLDURULACAK BÖLÜMLER:
 ${sectionsTxt}
 
 Her bölümü "heading" (level 2, runs[0].uppercase=true) ardından bir veya birden fazla "paragraph" bloğu olarak yapılandır.
