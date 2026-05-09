@@ -5,8 +5,9 @@ import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Sparkles, Pencil, Save, CheckCircle2, ListChecks, Upload, HelpCircle } from "lucide-react";
+import { FileText, Sparkles, Save, CheckCircle2, ListChecks, Upload, HelpCircle } from "lucide-react";
 import { CASE_TYPES, CASE_SUBTYPES, getWorkflowForCase, getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
 import { getAllTemplates, type DocumentTemplate } from "@/constants/documentTemplates";
 import DocumentWizard from "./DocumentWizard";
@@ -52,7 +53,6 @@ function matchTemplate(name: string, pool: DocumentTemplate[]): DocumentTemplate
 }
 
 export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated }: Props) => {
-  const [editing, setEditing] = useState(false);
   const [type, setType] = useState(caseFile.case_type);
   const [subtype, setSubtype] = useState(caseFile.case_subtype || "");
   const [saving, setSaving] = useState(false);
@@ -60,6 +60,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [presetSpec, setPresetSpec] = useState<string | undefined>(undefined);
   const [presetTpl, setPresetTpl] = useState<string | undefined>(undefined);
   const [presetMode, setPresetMode] = useState<"ai" | "upload">("ai");
+  const [dirty, setDirty] = useState(false);
 
   const workflow = useMemo(() => getWorkflowForCase(type, subtype), [type, subtype]);
 
@@ -79,9 +80,10 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
         if (seen.has(key)) continue;
         seen.add(key);
         const tpl = matchTemplate(docName, inSpec);
-        const mode: Row["mode"] = tpl ? (tpl.productionMode || "ai") : "unknown";
+        // Belge adından upload mu AI mı tahmin et
+        const looksLikeUpload = /vekaletname|nüfus|tapu|fatura|dekont|sgk|tebligat|rapor|belge|kimlik|sözleşme örneği|noter/i.test(docName);
+        const mode: Row["mode"] = tpl ? (tpl.productionMode || "ai") : (looksLikeUpload ? "upload" : "ai");
         const row: Row = { name: docName, stepOrder: order++, template: tpl, mode };
-        // bilinmeyenler default AI tarafına
         if (mode === "upload") up.push(row); else ai.push(row);
       }
     }
@@ -91,7 +93,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const subtypes = CASE_SUBTYPES[type] || [];
 
   const save = async () => {
-    if (isDemo) { toast.info("Demo modunda dava türü değiştirilemez"); setEditing(false); return; }
+    if (isDemo) { toast.info("Demo modunda dava türü değiştirilemez"); setDirty(false); return; }
     setSaving(true);
     try {
       const { error } = await supabase
@@ -100,7 +102,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
         .eq("id", caseFile.id);
       if (error) throw error;
       toast.success("Dava türü güncellendi");
-      setEditing(false);
+      setDirty(false);
       onUpdated?.();
     } catch (e: any) { toast.error("Güncellenemedi: " + (e?.message || "")); }
     finally { setSaving(false); }
@@ -160,34 +162,39 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           <div className="min-w-0">
             <div className="text-xs font-semibold text-foreground">Otomatik Belge Üretim Önizlemesi</div>
             <div className="text-[10px] text-muted-foreground truncate">
-              {getCaseTypeLabel(type)}{subtype && ` · ${getCaseSubtypeLabel(type, subtype)}`} iş akışı · {total} belge
+              {getCaseTypeLabel(type)}{subtype && ` · ${getCaseSubtypeLabel(type, subtype)}`} · {total} belge
             </div>
           </div>
         </div>
-        <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setEditing((e) => !e)}>
-          <Pencil className="w-3 h-3 mr-1" /> {editing ? "İptal" : "Dava türünü değiştir"}
-        </Button>
       </div>
 
-      {editing && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3 p-2 bg-background/60 rounded-md border">
-          <Select value={type} onValueChange={(v) => { setType(v); setSubtype(""); }}>
+      {/* Ana hukuk alanı + alt alan seçici — her zaman görünür */}
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-2 mb-3 p-2 bg-background/60 rounded-md border">
+        <div>
+          <Label className="text-[10px] text-muted-foreground">Ana hukuk alanı</Label>
+          <Select value={type} onValueChange={(v) => { setType(v); setSubtype(""); setDirty(true); }}>
             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {CASE_TYPES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Select value={subtype} onValueChange={setSubtype}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Alt tür (ops.)" /></SelectTrigger>
+        </div>
+        <div>
+          <Label className="text-[10px] text-muted-foreground">Alt alan</Label>
+          <Select value={subtype || "none"} onValueChange={(v) => { setSubtype(v === "none" ? "" : v); setDirty(true); }}>
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Tümü" /></SelectTrigger>
             <SelectContent>
+              <SelectItem value="none">Tümü</SelectItem>
               {subtypes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button size="sm" className="h-8 text-xs" onClick={save} disabled={saving}>
-            <Save className="w-3.5 h-3.5 mr-1" /> {saving ? "Kaydediliyor…" : "Kaydet"}
+        </div>
+        <div className="flex items-end">
+          <Button size="sm" className="h-8 text-xs w-full md:w-auto" onClick={save} disabled={saving || !dirty}>
+            <Save className="w-3.5 h-3.5 mr-1" /> {saving ? "Kaydediliyor…" : "Davaya Kaydet"}
           </Button>
         </div>
-      )}
+      </div>
 
       <div className="flex items-center gap-1.5 mb-2 text-[11px] text-muted-foreground">
         <ListChecks className="w-3.5 h-3.5" />

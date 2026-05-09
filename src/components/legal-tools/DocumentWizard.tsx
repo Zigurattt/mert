@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,20 +82,25 @@ export const DocumentWizard = ({
     return list.sort(compareTemplates);
   }, [all, mode, specFilter, subFilter]);
 
-  // defaultTemplateId varsa otomatik seç
-  useMemo(() => {
-    if (open && defaultTemplateId) {
+  // Diyalog her açıldığında preset'i uygula (Üret/Yükle butonundan gelen şablona göre)
+  useEffect(() => {
+    if (!open) return;
+    if (defaultSpecialization) setSpecFilter(defaultSpecialization);
+    if (defaultSubSpecialization) setSubFilter(defaultSubSpecialization);
+    setMode(defaultMode);
+    if (defaultTemplateId) {
       const tpl = all.find((t) => t.id === defaultTemplateId);
       if (tpl) {
         setSelectedTemplate(tpl);
-        if ((tpl.productionMode || "ai") === "upload") {
-          setMode("upload"); setStep("upload");
-        } else {
-          setMode("ai"); setStep("fill");
-        }
+        const m = (tpl.productionMode || "ai");
+        setMode(m);
+        setStep(m === "upload" ? "upload" : "fill");
+        return;
       }
     }
-  }, [open, defaultTemplateId, all]);
+    // şablon yoksa ama upload modu istendiyse — seçim ekranında upload sekmesi açık kalsın
+    setStep("select");
+  }, [open, defaultTemplateId, defaultSpecialization, defaultSubSpecialization, defaultMode, all]);
 
   const handleSelect = (tpl: DocumentTemplate) => {
     setSelectedTemplate(tpl);
@@ -174,7 +179,7 @@ export const DocumentWizard = ({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}>
-      <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0 gap-0">
+      <DialogContent className="max-w-4xl md:!max-h-[90vh] md:!h-[90vh] md:!overflow-hidden flex flex-col p-0 gap-0">
         <DialogHeader className="px-6 pt-6 pb-3 border-b shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
