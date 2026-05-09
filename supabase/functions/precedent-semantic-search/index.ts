@@ -10,15 +10,20 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const LOVABLE_KEY = Deno.env.get("LOVABLE_API_KEY")!;
 
-async function embed(text: string): Promise<number[]> {
+async function embed(text: string): Promise<{ vec: number[]; unavailable?: boolean; status?: number }> {
+  if (!LOVABLE_KEY) return { vec: [], unavailable: true };
   const r = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
     method: "POST",
     headers: { Authorization: `Bearer ${LOVABLE_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ model: "google/text-embedding-004", input: text.slice(0, 8000) }),
   });
+  if (r.status === 404 || r.status === 402 || r.status === 403) {
+    // embeddings not enabled for this workspace — fall back gracefully
+    return { vec: [], unavailable: true, status: r.status };
+  }
   if (!r.ok) throw new Error(`embed http ${r.status}`);
   const j = await r.json();
-  return j.data?.[0]?.embedding ?? [];
+  return { vec: j.data?.[0]?.embedding ?? [] };
 }
 
 Deno.serve(async (req) => {
@@ -33,7 +38,12 @@ Deno.serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const vec = await embed(query);
+    const { vec, unavailable } = await embed(query);
+    if (unavailable) {
+      return new Response(JSON.stringify({ matches: [], semanticUnavailable: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     if (!vec.length) {
       return new Response(JSON.stringify({ matches: [] }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
