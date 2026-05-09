@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Printer, X, FileText } from "lucide-react";
 import type { DocumentTemplate } from "@/constants/documentTemplates";
+import { categoryLabel, categoryTheme } from "@/constants/documentTemplates/categoryLabels";
 
 interface Props {
   open: boolean;
