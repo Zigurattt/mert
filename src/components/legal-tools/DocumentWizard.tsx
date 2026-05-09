@@ -299,6 +299,9 @@ export const DocumentWizard = ({
 
           {step === "fill" && selectedTemplate && (
             <div className="space-y-4">
+              {(generating || genError) && (
+                <AiGenerationProgress active={generating} error={genError} />
+              )}
               {selectedTemplate.externalDocuments.length > 0 && (
                 <Card className="p-3 bg-amber-500/5 border-amber-500/30">
                   <div className="flex items-start gap-2">
