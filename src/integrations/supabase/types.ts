@@ -2971,7 +2971,9 @@ export type Database = {
       lawyer_case_documents: {
         Row: {
           appointment_id: string | null
+          case_file_id: string | null
           case_listing_id: string | null
+          category_label: string | null
           correction_attempts: number | null
           created_at: string
           document_type: string
@@ -2982,6 +2984,9 @@ export type Database = {
           last_rejection_reason: string | null
           lawyer_id: string
           mime_type: string
+          production_mode: string | null
+          source_label: string | null
+          template_id: string | null
           updated_at: string
           verification_notes: string | null
           verification_status: string
@@ -2990,7 +2995,9 @@ export type Database = {
         }
         Insert: {
           appointment_id?: string | null
+          case_file_id?: string | null
           case_listing_id?: string | null
+          category_label?: string | null
           correction_attempts?: number | null
           created_at?: string
           document_type: string
@@ -3001,6 +3008,9 @@ export type Database = {
           last_rejection_reason?: string | null
           lawyer_id: string
           mime_type: string
+          production_mode?: string | null
+          source_label?: string | null
+          template_id?: string | null
           updated_at?: string
           verification_notes?: string | null
           verification_status?: string
@@ -3009,7 +3019,9 @@ export type Database = {
         }
         Update: {
           appointment_id?: string | null
+          case_file_id?: string | null
           case_listing_id?: string | null
+          category_label?: string | null
           correction_attempts?: number | null
           created_at?: string
           document_type?: string
@@ -3020,6 +3032,9 @@ export type Database = {
           last_rejection_reason?: string | null
           lawyer_id?: string
           mime_type?: string
+          production_mode?: string | null
+          source_label?: string | null
+          template_id?: string | null
           updated_at?: string
           verification_notes?: string | null
           verification_status?: string
@@ -3040,6 +3055,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lawyer_client_appointments"
             referencedColumns: ["appointment_id"]
+          },
+          {
+            foreignKeyName: "lawyer_case_documents_case_file_id_fkey"
+            columns: ["case_file_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_case_files"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "lawyer_case_documents_case_listing_id_fkey"
