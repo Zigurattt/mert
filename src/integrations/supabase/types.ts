@@ -1880,6 +1880,56 @@ export type Database = {
           },
         ]
       }
+      document_precedent_citations: {
+        Row: {
+          case_number: string | null
+          cite_index: number
+          court: string | null
+          created_at: string
+          decision_date: string | null
+          document_id: string | null
+          excerpt: string | null
+          generated_document_id: string
+          id: string
+          source: string | null
+          source_url: string | null
+        }
+        Insert: {
+          case_number?: string | null
+          cite_index: number
+          court?: string | null
+          created_at?: string
+          decision_date?: string | null
+          document_id?: string | null
+          excerpt?: string | null
+          generated_document_id: string
+          id?: string
+          source?: string | null
+          source_url?: string | null
+        }
+        Update: {
+          case_number?: string | null
+          cite_index?: number
+          court?: string | null
+          created_at?: string
+          decision_date?: string | null
+          document_id?: string | null
+          excerpt?: string | null
+          generated_document_id?: string
+          id?: string
+          source?: string | null
+          source_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_precedent_citations_generated_document_id_fkey"
+            columns: ["generated_document_id"]
+            isOneToOne: false
+            referencedRelation: "generated_case_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_versions: {
         Row: {
           content_html: string | null
@@ -4118,6 +4168,39 @@ export type Database = {
         }
         Relationships: []
       }
+      legal_research_exports: {
+        Row: {
+          created_at: string
+          format: string
+          id: string
+          query: string | null
+          result_count: number
+          storage_path: string | null
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          format: string
+          id?: string
+          query?: string | null
+          result_count?: number
+          storage_path?: string | null
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          format?: string
+          id?: string
+          query?: string | null
+          result_count?: number
+          storage_path?: string | null
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       mcp_query_log: {
         Row: {
           args_hash: string | null
@@ -5308,6 +5391,7 @@ export type Database = {
           court: string | null
           created_at: string
           decision_date: string | null
+          device_label: string | null
           document_id: string | null
           id: string
           markdown_excerpt: string | null
@@ -5325,6 +5409,7 @@ export type Database = {
           court?: string | null
           created_at?: string
           decision_date?: string | null
+          device_label?: string | null
           document_id?: string | null
           id?: string
           markdown_excerpt?: string | null
@@ -5342,6 +5427,7 @@ export type Database = {
           court?: string | null
           created_at?: string
           decision_date?: string | null
+          device_label?: string | null
           document_id?: string | null
           id?: string
           markdown_excerpt?: string | null
