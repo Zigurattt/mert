@@ -90,9 +90,9 @@ export const DocumentWizard = ({
     // Akıllı (RAG-benzeri) arama: Türkçe normalizasyon + token skoru + eş-anlamlı genişletme.
     const norm = (s: string) =>
       s.toLocaleLowerCase("tr-TR")
-        .replaceAll("ı", "i").replaceAll("İ", "i")
-        .replaceAll("ç", "c").replaceAll("ş", "s").replaceAll("ğ", "g")
-        .replaceAll("ü", "u").replaceAll("ö", "o")
+        .replace(/ı/g, "i").replace(/İ/g, "i")
+        .replace(/ç/g, "c").replace(/ş/g, "s").replace(/ğ/g, "g")
+        .replace(/ü/g, "u").replace(/ö/g, "o")
         .replace(/[^a-z0-9\s]/g, " ");
     const SYN: Record<string, string[]> = {
       bosanma: ["ayrilik", "tmk166", "anlasmali"],
