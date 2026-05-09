@@ -11,6 +11,7 @@ import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, Alert
 import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
 import { buildAutoQuery, planPlacements, placementLabel } from "@/lib/yargi-mcp/autoSuggest";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
+import { getPrecedentPack } from "@/lib/yargi-mcp/precedentMap";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
 import type { DocumentTemplate } from "@/constants/documentTemplates";
 import type { PrecedentChoice } from "./PrecedentContextStep";
@@ -31,13 +32,36 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
   const [previewDoc, setPreviewDoc] = useState<PrecedentChoice | null>(null);
   const [favIds, setFavIds] = useState<Set<string>>(new Set());
 
-  const query = useMemo(() => buildAutoQuery(template, fieldValues), [template, fieldValues]);
+  const pack = useMemo(
+    () => getPrecedentPack(template.id, template.specialization, template.subSpecialization || template.caseSubType),
+    [template.id, template.specialization, template.subSpecialization, template.caseSubType],
+  );
+  const baseQuery = useMemo(() => buildAutoQuery(template, fieldValues), [template, fieldValues]);
+  const query = useMemo(() => (pack?.queries?.[0] || baseQuery), [pack, baseQuery]);
+
+  const seedDecisions: PrecedentChoice[] = useMemo(() => {
+    if (!pack?.keyDecisions?.length) return [];
+    return pack.keyDecisions.map((d, i) => ({
+      documentId: `seed-${template.id}-${i}`,
+      court: d.court,
+      caseNumber: d.esas && d.karar ? `${d.esas} E. - ${d.karar} K.` : (d.karar || d.esas || null),
+      date: d.date ?? null,
+      title: d.topic,
+      summary: d.topic,
+      sourceUrl: null,
+    }));
+  }, [pack, template.id]);
 
   const run = async () => {
     setLoading(true); setError(null);
     try {
-      const list = await searchBedestenUnified({ query, pageSize: 5 });
-      setResults(list.map((d) => ({
+      const list = await searchBedestenUnified({
+        query,
+        pageSize: 5,
+        birimAdi: pack?.birimAdi,
+        courtTypes: pack?.courtTypes as any,
+      });
+      const live: PrecedentChoice[] = list.map((d) => ({
         documentId: d.documentId ?? d.id,
         court: d.court,
         caseNumber: d.caseNumber ?? null,
@@ -45,8 +69,18 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
         title: d.title,
         summary: d.summary ?? null,
         sourceUrl: d.sourceUrl ?? null,
-      })));
+      }));
+      const seen = new Set<string>();
+      const merged: PrecedentChoice[] = [];
+      for (const p of [...seedDecisions, ...live]) {
+        const k = (p.caseNumber || p.documentId || p.title || "").toString();
+        if (seen.has(k)) continue;
+        seen.add(k);
+        merged.push(p);
+      }
+      setResults(merged);
     } catch (e: any) {
+      if (seedDecisions.length) setResults(seedDecisions);
       setError(e?.message || "MCP araması başarısız");
     } finally {
       setLoading(false);
