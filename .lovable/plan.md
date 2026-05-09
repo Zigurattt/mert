@@ -1,87 +1,140 @@
-## Hedef
-Belge otomasyon sistemini ciddi biçimde genişletmek: (1) yüzlerce hazır şablon, (2) her şablon için PDF önizleme, (3) AI üretim sırasında zengin "üretiliyor" animasyonu, (4) AI/Upload sütunlarında bağımsız sıralama + checklist durumu.
+## Yargı MCP Entegrasyonu — Tüm Sistem Derin Entegrasyonu
 
-## Kapsam
+Türk hukuk veritabanlarına (Yargıtay, Danıştay, AYM, KVKK, KİK, Rekabet, Sayıştay, BDDK, GİB, Uyuşmazlık, Sigorta Tahkim, Emsal/UYAP) tek tıkla erişim için Yargı MCP'yi (`https://yargimcp.surucu.dev/mcp`) sisteme uçtan uca bağlıyoruz. Hem **Karar Arama** sayfası gerçek MCP sonuçlarına döner, hem **Belge Otomasyonu** üretim sırasında ilgili içtihatları otomatik çekip dilekçeye işler, hem de **AI Asistan / Strateji** akışları aynı kaynaktan beslenir.
 
-### 1) Şablon Kütüphanesi Genişletme (yüzlerce belge)
-Her hukuk alanı için 30-80 arası şablon ekle. Toplam hedef ~600-800 şablon.
+---
 
-- **Aile**: boşanma türleri (anlaşmalı/çekişmeli/terk/şiddet), velayet, nafaka (iştirak/yoksulluk/tedbir), mal rejimi, soybağı, evlat edinme, koruma kararı, kişisel ilişki — ~60
-- **İş**: işe iade, kıdem/ihbar, fazla mesai, mobbing, iş kazası, hizmet tespiti, sendikal tazminat, arabuluculuk son tutanağı — ~50
-- **İcra/İflas**: ilamlı/ilamsız takip talebi, kambiyo, kira, rehnin paraya çevrilmesi, itiraz, itirazın iptali/kaldırılması, istihkak, haciz, satış, iflas/konkordato — ~70
-- **Ceza**: şikayet, müşteki beyanı, sanık savunma, tahliye, itiraz, istinaf, temyiz, uzlaştırma, hükmün açıklanması geri bırakılması, koruma tedbirleri — ~60
-- **Tüketici**: hakem heyeti, tüketici mahkemesi davası, ayıplı mal/hizmet, mesafeli sözleşme cayma, kredi kartı/banka — ~40
-- **Ticaret**: cari hesap, faturaya itiraz, ticari satım, acente, ortaklıktan çıkma/çıkarılma, haksız rekabet, marka/patent, çek/bono — ~60
-- **Gayrimenkul/Kira**: tahliye (temerrüt/ihtiyaç/yeni malik), kira tespit, ecrimisil, müdahalenin meni, tapu iptali/tescili, izaleyi şüyu, kat mülkiyeti — ~50
-- **İdare/Vergi**: iptal davası, tam yargı, yürütmenin durdurulması, vergi/ceza ihbarnamesine itiraz, uzlaşma talebi, düzeltme-şikayet — ~45
-- **Miras**: mirasçılık belgesi, reddi miras, tenkis, muris muvazaası, terekenin tespiti, vasiyetname — ~30
-- **Sağlık/Sigorta/İnşaat/Bilişim**: malpraktis, hasta hakları, trafik tazminatı, KASKO, eser sözleşmesi uyuşmazlığı, kişisel veri ihlali, e-ticaret — ~80
-- **Genel/Sözleşme/İhtarname**: 50+ sözleşme + 30+ ihtarname örnekleri
+### 1) Backend — MCP Köprüsü (Supabase Edge Functions)
 
-Üretim yöntemi: `_shared.ts buildTemplate()` jeneratörünü ölçekleyen veri tabloları (her dosyada `const TEMPLATES = [...]; TEMPLATES.map(buildTemplate)`). Her satır 5-10 satır TR meta veriyle ifade edilir.
+**a. `yargi-mcp-proxy` (yeni)**
+Tek bir edge function tüm MCP çağrılarını proxy eder.
+- POST `/yargi-mcp-proxy` → body: `{ tool: string, args: object }`
+- Streamable HTTP MCP isteği yapar:
+  - `Content-Type: application/json`
+  - **`Accept: application/json, text/event-stream`** (zorunlu — yoksa 406)
+- JSON-RPC `tools/call` mesajı gönderir, hem JSON hem SSE yanıtını yakalar.
+- Auth: `verify_jwt` aktif; sadece giriş yapmış avukatlar erişebilir.
+- Rate limit: kullanıcı başına dakikada 30 çağrı (in-memory fallback + Supabase tablo).
+- Audit log: `mcp_query_log` tablosuna kaydeder (tool, args hash, user_id, latency, status).
 
-### 2) Upload Şablonları
-Her ana alan için "sisteme yüklenecek" ek 20-40 öğe (vekaletname türleri, MERNİS çıktısı, tapu kayıt örneği, banka dekontları, SGK hizmet dökümü, fatura, polis tutanağı, hastane raporu, eksperdiz vs.). `_upload.ts buildUploadTemplate()` üzerinden ~250 satır.
+**b. `yargi-mcp-tools` (yeni — discovery)**
+Açılışta `tools/list` çağırır, sonucu 1 saat KV cache'ler. Frontend dropdown/filtreyi buradan besler.
 
-### 3) Şablon PDF Önizleme
-Her belge için "Üret" butonunun yanına **göz ikonu (Önizle)**. Tıklayınca:
-- Modal açılır (`TemplatePreviewDialog`).
-- Şablon `sections` alanı + `{{placeholder}}` formunu örnek metinle doldurarak A4 düzeninde HTML render edilir (mevcut `htmlRenderer`).
-- Üst sağda "PDF olarak indir" (window.print A4) ve "Bu belgeyi üret" butonu.
-- AI üretmeden, salt görsel referans.
+**c. `search-precedents` (revize)**
+Mevcut Lovable AI gateway tabanlı arama yerine **Yargı MCP'yi birincil kaynak** yapar:
+1. Kullanıcı sorgusu → `search_bedesten_unified` (mahkeme filtreleri ile) çağrılır.
+2. Dönen kararlar normalize edilir → `PrecedentDecision[]`.
+3. Opsiyonel: ilk 5 karar için `get_bedesten_document_markdown` ile özet çekilir.
+4. Lovable AI yalnızca **özetleme/anlamsal sıralama** için kullanılır (kaynak hâlâ MCP).
 
-### 4) AI Üretim Tamamlanma Ekranı
-`DocumentWizard` AI akışında mevcut spinner yerine zengin progres:
-- 4 adımlı pipeline kartı: "Şablon hazırlanıyor → Müvekkil verisi çekiliyor → AAÜT/UYAP kontrolü → AI yazımı". Her adım sırayla yeşil tikleniyor (250-1500 ms aralıkları, gerçek fetch süresine bağlı).
-- Üstte ilerleme barı (`Progress`), altında tahmini token sayacı.
-- Bitince "Belge hazır" başarı kartı: belge adı, sayfa sayısı, indirilebilir önizleme, "Düzenleyiciyi aç" CTA.
-- Hata durumunda kırmızı durum + tekrar dene.
+**d. `generate-case-document` (revize)**
+AI dilekçe üretirken:
+1. Belge başlığı + müvekkil olay özetinden anahtar kelimeler çıkar.
+2. `yargi-mcp-proxy` üzerinden **paralel** çağrılar:
+   - `search_bedesten_unified` (Yargıtay + Danıştay + İstinaf, son 5 yıl)
+   - `search_emsal_detailed_decisions`
+   - Konuya göre branş bazlı: KVKK için `search_kvkk_decisions`, vergi için `search_gib_ozelge`, ihale için `search_kik_decisions`, rekabet için `search_rekabet_kurumu_decisions` vb.
+3. En alakalı 3-5 karar AI prompt'una "İçtihat Bağlamı" olarak enjekte edilir.
+4. Üretilen dilekçenin "HUKUKİ NEDENLER" / "EMSAL KARARLAR" bölümlerine kaynak linkleriyle birlikte yerleşir.
 
-### 5) Sıralama + Checklist (CaseDocumentPreviewCard)
-- AI ve Upload sütunları artık bağımsız sıralı: her sütunda kendi `1, 2, 3…` numarası.
-- Sütun başlığında özet: `3/8 hazır` rozeti.
-- Her satırda checkbox durumu:
-  - **AI**: `lawyer_case_documents` tablosunda `template_id + case_file_id` eşleşmesi varsa "✓ üretildi" (yeşil tik) yoksa boş daire.
-  - **Upload**: aynı tabloda `production_mode='upload'` kayıt varsa "✓ yüklendi" + dosya adı + tarih.
-- Tamamlanma yüzdesi en üstte ilerleme barıyla.
-- "Eksikleri filtrele" toggle.
+---
 
-## Teknik Detaylar
+### 2) Veritabanı
 
-### Dosya Yapısı
-```text
-src/constants/documentTemplates/
-  aile.ts, is.ts, icra.ts, ceza.ts, ...    // genişletilecek
-  uploads/
-    aile-upload.ts, is-upload.ts, ...      // yeni alt klasör
-  index.ts                                 // tüm registerTemplates
-src/components/legal-tools/
-  TemplatePreviewDialog.tsx                // yeni — şablon PDF önizleme
-  AiGenerationProgress.tsx                 // yeni — pipeline animasyonu
-  AiGenerationSuccess.tsx                  // yeni — başarı kartı
-  CaseDocumentPreviewCard.tsx              // checklist + bağımsız sıra
-  DocumentWizard.tsx                       // önizleme butonu + progres bağlama
-```
+Migration ile iki tablo:
+- `mcp_query_log` (id, user_id, tool, args_hash, status, latency_ms, created_at) — RLS: kullanıcı kendi loglarını okur, admin hepsini.
+- `saved_legal_decisions` (id, user_id, source, court, case_number, date, title, summary, document_id, source_url, tags[], created_at) — avukatın "favori karar" listesi.
 
-### Veri Akışı
-- Önizleme: `htmlRenderer(template, mockData)` → iframe srcDoc.
-- Checklist: `useEffect` ile `lawyer_case_documents.select(template_id, production_mode, file_url, created_at).eq('case_file_id', X)` → Map'e indirgenir.
-- Progres: `generate-case-document` edge fonksiyonunun adımları client'ta zamanlayıcıyla simüle edilir; gerçek tamamlanma `await` sonrası yeşil tikle son adımı kapatır.
+---
 
-### Performans
-- 600+ şablon → tek seferlik `registerTemplates` ~300 KB. Kabul edilebilir; istenirse alan başına lazy import (route düzeyinde) sonradan eklenir.
-- Önizleme iframe sandbox + `allow-same-origin` yok.
+### 3) Frontend — `LegalResearch.tsx` Modernizasyonu
 
-### Migrasyon
-Yok — `lawyer_case_documents` zaten `template_id`, `production_mode`, `case_file_id` alanlarını içeriyor (Faz 5 migrasyonunda eklendi).
+**Yeni "Veri Kaynağı" sekmesi:** 15 hukuki kurumu kategorize eder
+- Yüksek Mahkemeler: Yargıtay, Danıştay, AYM, Uyuşmazlık
+- Düzenleyici Kurumlar: KVKK, BDDK, KİK, Rekabet, Sayıştay
+- Vergi & Sigorta: GİB Özelgeleri, Sigorta Tahkim
+- Yerel: İstinaf, Yerel Hukuk, KYB, Emsal/UYAP
 
-## Çıktılar
-1. ~600 yeni AI şablonu + ~250 upload şablonu (alan dosyalarına bölünmüş).
-2. `TemplatePreviewDialog` ve sihirbaz/CaseDocumentPreviewCard'a göz butonu.
-3. `AiGenerationProgress` + `AiGenerationSuccess` bileşenleri ve sihirbaza entegrasyon.
-4. `CaseDocumentPreviewCard`'da bağımsız sıralama, checklist, tamamlanma yüzdesi.
+**Gelişmiş Filtreler:**
+- 79 daire/kurul seçimi (52 Yargıtay + 27 Danıştay)
+- Tarih aralığı (ISO 8601 picker)
+- "Kesin cümle" toggle → sorguyu `"..."` ile sarar
+- Sayfalama (Bedesten 20'şerli)
 
-## Kapsam Dışı
-- Şablonların gerçek hukuki revizyonu (ilk sürüm AAÜT/temel kanun atıfları).
-- Sunucu tarafı PDF render (mevcut `window.print` yeterli).
-- Şablon arama/etiket gelişmiş arayüzü (mevcut filtre korunur).
+**Sonuç Kartı:**
+- "Tam Metni Görüntüle" → Dialog içinde `get_*_document_markdown` ile sayfalanmış markdown render
+- "Dilekçeye Ekle" → mevcut DocumentWizard'a referans gönderir
+- "Kaydet" → `saved_legal_decisions`
+- "Kopyala / Aç (resmi link)"
+
+**MCP Durum Göstergesi:** Header'da yeşil "Yargı MCP bağlı" rozeti, `tools/list` ping'i ile.
+
+---
+
+### 4) Frontend — Belge Otomasyonu (DocumentWizard)
+
+Üretim akışına yeni adım: **"İçtihat Bağlamı"**
+- Otomatik bulunan 5 emsal karar checkbox'lı liste olarak gösterilir.
+- Avukat dahil etmek istediklerini seçer (default: ilk 3 işaretli).
+- "Görüntüle" → markdown önizleme.
+- "Daha fazla ara" → LegalResearch sayfasına query ile derin link.
+- Seçilen kararlar AI prompt'una ve final dilekçenin emsal bölümüne işlenir.
+
+---
+
+### 5) Diğer Modül Entegrasyonları
+
+- **Strateji Oturumu / AI Asistan** (varsa chat): Aynı `yargi-mcp-proxy` araç olarak AI SDK `tool()` ile bağlanır → AI gerektiğinde içtihat çağırır (AI SDK `stopWhen: stepCountIs(50)`).
+- **Müvekkil Yol Haritası** (`legalRoadmap`): Konu başına ilgili emsalleri "Bilgi Bankası" sekmesinde gösterir.
+- **Davam İçin Hazırlık** ekranlarında: dava türüne göre otomatik 5 emsal karar widget'ı.
+
+---
+
+### 6) Hata Yönetimi & UX
+
+- 406/timeout → kullanıcıya "Yargı MCP geçici yanıt vermiyor, tekrar deneyin" toast.
+- 429 → 30 sn cooldown göstergesi.
+- MCP çıktısı boşsa → mevcut Lovable AI fallback (web search grounding) devreye girer.
+- Tüm uzun çağrılar `AbortController` + 25 sn timeout.
+- Loading state: skeleton + "Yargıtay'da aranıyor..." progressive log.
+
+---
+
+### 7) Teknik Detaylar (geliştirici notu)
+
+- MCP transport: Streamable HTTP, oturum başına `Mcp-Session-Id` header tutulur (KV).
+- Tüm araç çağrıları server-side; client doğrudan MCP'ye gitmez (CORS + auth).
+- Cache: aynı sorgu + filtre kombinasyonu için 5 dk Supabase cache (`mcp_cache` tablosu, opsiyonel).
+- Çevre değişkeni gerekmez (public MCP), ancak API key destekleyen sürüme geçildiğinde `YARGIMCP_API_KEY` runtime secret olarak eklenir.
+
+---
+
+### Etkilenen / Yeni Dosyalar
+
+**Yeni:**
+- `supabase/functions/yargi-mcp-proxy/index.ts`
+- `supabase/functions/yargi-mcp-tools/index.ts`
+- `supabase/migrations/*_yargi_mcp.sql` (mcp_query_log + saved_legal_decisions + RLS)
+- `src/lib/yargi-mcp/client.ts` (frontend wrapper, `callTool`/`searchUnified`/`getDocument`)
+- `src/lib/yargi-mcp/types.ts`
+- `src/lib/yargi-mcp/tools.ts` (24 araç enum + parametre şemaları)
+- `src/components/legal-research/CourtFilterPanel.tsx` (79 daire seçici)
+- `src/components/legal-research/DecisionDetailDialog.tsx` (markdown önizleme + sayfalama)
+- `src/components/legal-tools/PrecedentContextStep.tsx` (DocumentWizard yeni adımı)
+
+**Revize:**
+- `supabase/functions/search-precedents/index.ts` → MCP-first
+- `supabase/functions/generate-case-document/index.ts` → emsal enjeksiyonu
+- `src/pages/LegalResearch.tsx` → yeni filtreler, kaynak sekmeleri, MCP rozeti
+- `src/components/legal-tools/DocumentWizard.tsx` → İçtihat Bağlamı adımı
+- `mem://index.md` → "Yargı MCP Entegrasyonu" memory eklenir
+
+---
+
+### Onayınıza Sunulanlar
+
+1. Yargı MCP **public uçtan** (`yargimcp.surucu.dev/mcp`) tüketilecek — şimdilik kimlik doğrulama yok, sadece bizim edge function'da kullanıcı doğrulanır. Onay?
+2. Lovable AI gateway **sadece özetleme/sıralama** için yedekte kalacak; birincil kaynak MCP. Onay?
+3. Karar arama, belge üretimi ve (varsa) AI asistan üçü birden tek MCP altyapısını paylaşacak. Onay?
+
+Onaylarsanız implementasyona başlıyorum.
