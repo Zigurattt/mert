@@ -1,106 +1,75 @@
-# Otomatik Dava Belgesi Üretici — Emsal Entegrasyonu & Şablon Görsel Yenilemesi
+## Hedef
 
-Amaç: Dilekçe seçildiği anda ilgili Yargıtay/Danıştay emsalleri otomatik çekilsin, hangi bölüme nasıl ekleneceği animasyonlu bir kart ile gösterilsin; şablon önizlemeleri kategoriye göre görsel olarak farklılaşsın; küçük UX/yazım hatalarını düzeltelim.
+Her ana hukuk alanı ve her alt alan için AI ile üretilebilen geniş şablon kataloğu kurmak; her şablona Yargı MCP üzerinden çekilen "en çok kullanılan / kurucu" emsal kararları bağlamak; üretilen belgelerin gövdesine bu emsallerin otomatik gerekçe olarak işlenmesini sağlamak.
 
-## 1) Belge Üretici Pop-up — Otomatik Emsal Asistanı
+## Mevcut durum (envanter)
 
-**Yer:** `src/components/legal-tools/DocumentWizard.tsx`, `step === "fill"` ekranı, alanların **hemen yukarısı**.
+`src/constants/documentTemplates/` altında 14 hukuk alanı dosyası + `bulk.ts`/`bulk2.ts`/`uploads.ts` var; toplam ~80 şablon. Alt-alan kapsaması düzensiz: bazı alanlarda 13-16 şablon, bazılarında 2. `legalServices.ts` her ana alan için resmi alt hizmet listesini taşıyor — buradan eksikleri tespit edeceğim. Yargı MCP istemcisi (`src/lib/yargi-mcp/client.ts`) çalışır durumda; `fetchPrecedentsForDocument({query, specialization, limit})` zaten var, `AutoPrecedentAssistant` ile UI'da gösteriliyor.
 
-**Yeni bileşen:** `src/components/legal-tools/AutoPrecedentAssistant.tsx`
-- Şablon seçilir seçilmez `useEffect` ile MCP'ye sorgu atar (`searchBedestenUnified` — `tools.ts`):
-  - `query = [tpl.title, tpl.specialization, tpl.subSpecialization, tpl.legalBasis[0]].join(" ")`
-- Loader animasyonu: "🔎 Yargı MCP'den emsal taranıyor…" + dönen `Sparkles` + framer-motion benzeri Tailwind `animate-pulse` / `animate-fade-in`.
-- Sonuç hazır olunca otomatik **şerit kart**: 
-  - "✨ Şablonunuz için **5 emsal karar** bulundu — savunmanızı güçlendirmek için aşağıdaki bölümlere otomatik atıf yapabiliriz" başlığı.
-  - Her emsal için satır: mahkeme + esas/karar no + tarih + 1 satır özet, ek: hangi bölüme gideceğine dair etiket (heuristik):
-    - `HUKUKİ NEDENLER` → bütün kararlar
-    - `AÇIKLAMA` → en güncel 2 karar
-    - `EMSAL KARARLAR / KAYNAKÇA` → hepsi
-  - Sağda: ⭐ Favorile (sync — `favorites.ts addFavorite`), 👁 Önizle (`DecisionDetailDialog`), ☑ Seç (state'e ekler).
-- "Hepsini seç" + "Manuel seç" butonu; seçilenler `selectedPrecedents` state'ine yazılır → mevcut `handleGenerate` payload'ı zaten bunu gönderiyor.
-- Kart açılır/kapanır (`Collapsible`) — varsayılan açık, başlık animasyonlu.
-- Eski `precedents` ayrı adımı opsiyonel hale getirilir: artık fill ekranı içinde göründüğü için "İçtihat Bağlamına Geç" butonu yerine direkt "AI ile Üret" gösterilir; "Detaylı seçim" linki tıklanınca `PrecedentContextStep` adımına gider (geri uyumluluk).
+## Yapılacaklar
 
-**Edge function güçlendirme** (`supabase/functions/generate-case-document/index.ts`):
-- Prompt'a şu yönerge eklenir: "Verilen `selectedPrecedents` listesini AÇIKLAMA bölümünde olayla bağlantılı olarak (`[K1]`, `[K2]` ile) ve HUKUKİ NEDENLER bölümünde dayanak olarak kullan; ayrıca KAYNAKÇA başlığında tam künyeyi listele." — zaten kısmen var, "AÇIKLAMA içine de yerleştir" bölümü güçlendirilecek.
+### 1) Kapsam haritası
+- `legalServices.ts` ile mevcut şablonları çapraz karşılaştırıp her ana alan × alt alan için eksik şablon listesini çıkar.
+- 14 ana alan: Aile, İş, İcra-İflas, Ceza, İdare, Ticaret, Gayrimenkul, Miras, Tüketici, Kira, Sağlık, Sigorta, Vergi, İnşaat, Bilişim + Genel.
+- Hedef yoğunluk: her alt alan için en az 4 şablon (dilekçe ailesi: dava, cevap, itiraz, ihtar/şikayet/temyiz/istinaf, sözleşme/protokol — alt alana uygun olanlar).
 
-## 2) Şablon Önizleme Görsellerini Çeşitlendir
+### 2) Şablon üretimi (toplu genişletme)
+- Her ana alan için yeni dosya `*.expand.ts` (mevcut dosyalar kısa ve karışmasın) — `buildTemplate` ve `_shared` üzerinden.
+- Eksik kalan tipler için ortak fabrikalar ekle (`makeDavaDilekcesi`, `makeCevapDilekcesi`, `makeIstinaf`, `makeTemyiz`, `makeIhtarname`, `makeSikayet`, `makeItiraz`, `makeSozlesme`).
+- Her şablona `subSpecialization` + `caseSubType` + `tags` + `order` zorunlu doldur; `legalBasis` kanun maddeleriyle gerçek referanslar.
+- Beklenen yeni şablon sayısı: ~180 (toplam ~260).
 
-**Dosya:** `src/components/legal-tools/TemplatePreviewDialog.tsx`
-
-- `tpl.category` bazında tema haritası ekle:
+### 3) Yargı MCP emsal eşlemesi
+- Yeni dosya `src/lib/yargi-mcp/precedentMap.ts`: her şablon `id` (veya alt alan + şablon türü) için 3-8 elemanlı emsal sorgu paketi:
+  ```ts
+  type PrecedentPack = {
+    keyDecisions: { court: 'Yargıtay'|'Danıştay'|'AYM'|'BAM'; esas: string; karar: string; date?: string; topic: string; }[];
+    queries: string[];      // MCP'ye atılacak phrase'ler
+    courtTypes?: string[];  // YARGITAYKARARI / DANISTAYKARAR / ISTINAFHUKUK
+    birimAdi?: string;      // örn. "12. Hukuk Dairesi"
+  };
+  export const PRECEDENT_MAP: Record<string, PrecedentPack> = { ... };
+  export function getPrecedentPack(templateId: string, sub?: string): PrecedentPack | undefined;
   ```
-  dilekce      → indigo başlık, ⚖
-  ihtarname    → amber başlık, ✉
-  sozlesme     → emerald başlık, 📜
-  sikayet      → red başlık, 🛡
-  itiraz       → purple başlık, ↺
-  takip_talebi → slate başlık, 💼
-  beyan        → teal başlık, 🗣
-  tutanak      → cyan başlık, 📝
-  vekaletname  → rose başlık, 🖋
-  ```
-- Her tema farklı: H1 üst rengi, üst sol köşe ikonu, watermark metni ("İHTARNAME / DİLEKÇE / SÖZLEŞME"), `meta` şerit rengi.
-- Sarı banner küçültülecek: `font-size: 8.5pt`, padding azalt, metin: `(Önizleme — örnek niteliğindedir, üretimde müvekkil bilgileriyle güncellenir)` (parantezli, "sarı" kelimesi geçmiyor; arka plan nötr `#F3F4F6`, sol kenar 3px primary border).
-- Watermark "ÖRNEK / TASLAK" `opacity 0.04` → kategoriye göre kelime değişir.
+- Tohum veri: her alt alan için elle seçilmiş "kurucu içtihat" listesi (örn. boşanmada İBK 1969/2-1968/14, işçilik alacaklarında 9. HD ilkeleri, kira tespitinde 3. HD %25 sınırı, kambiyo itirazında 12. HD vb.).
+- Çalışma anında `searchBedestenUnified` ile `phrase + birimAdi + court_types` çağrılarak güncel içtihatlar da çekilecek; tohum + canlı sonuçlar `dedupeByCaseNumber` ile birleştirilecek.
 
-## 3) Kart Başlığı / Badge Düzeltmesi (Dilekçe, İhtarname…)
+### 4) Belge üretimine entegrasyon
+- `supabase/functions/generate-case-document/index.ts`: prompt'a `EMSAL KARARLAR` bloğu enjekte et (template'in pack'i + opsiyonel canlı sonuçlar). Sistem mesajına: "AÇIKLAMALAR ve HUKUKİ NEDENLER bölümlerinde aşağıdaki emsal kararları (Esas/Karar no ile) güçlü gerekçe olarak kullan. Uydurma yapma."
+- Frontend `DocumentWizard`: şablon seçildikten sonra `getPrecedentPack` + `fetchPrecedentsForDocument` paralel çağrılır; kullanıcıya "Önerilen Emsaller" listesi (favori toggle), seçilenler edge function'a `selectedPrecedents` olarak gönderilir.
+- `AutoPrecedentAssistant` güncelle: pack tabanlı sıcak öneriler önce, MCP canlı sonuçlar altında.
 
-**Dosya:** `src/components/legal-tools/DocumentWizard.tsx` (her iki Tab içinde sağ üstteki `<Badge>{tpl.category}</Badge>`)
+### 5) Favori + UI rötuşları
+- `yargi-mcp/favorites.ts` zaten var; şablon detayında "Bu şablona kalıcı emsal ekle" butonu — favori ile şablon arasında bağ (`localStorage` namespace `template-precedent:{id}`).
+- Kategori rozeti (`Dilekçe`, `İhtarname` vb.) `categoryLabels.ts` üzerinden Türkçe büyük harfle render edildiğinden emin ol; tüm yeni şablonlar `category` doğru set etsin.
 
-- Yeni helper `src/constants/documentTemplates/categoryLabels.ts`:
-  ```
-  dilekce → "Dilekçe", ihtarname → "İhtarname", sozlesme → "Sözleşme",
-  sikayet → "Şikayet", beyan → "Beyan", itiraz → "İtiraz",
-  takip_talebi → "Takip Talebi", tutanak → "Tutanak", vekaletname → "Vekaletname"
-  ```
-- Tüm `{tpl.category}` görünüm yerlerinde `categoryLabel(tpl.category)` kullan (DocumentWizard, CaseDocumentPreviewCard, TemplatePreviewDialog, LawyerDocumentAutomation).
+### 6) Doğrulama
+- `getAllTemplates().length` artışını test eden bir vitest case'i (`src/constants/documentTemplates/__tests__/coverage.test.ts`): her ana alan için min şablon sayısı, her şablon için `legalBasis.length>=1` ve `requiredFields` includes `partyFields`.
+- `precedentMap` smoke test: her template id'nin pack'i varsa `keyDecisions[0].esas` regex `\d+/\d+`.
 
-## 4) Alt Alan (subSpecialization) Eşleşmeleri
+## Teknik notlar
 
-**Dosyalar:** `src/constants/documentTemplates/aile.ts`, `is.ts`, `icra.ts`, `ceza.ts`, `idare.ts`, `ticaret.ts`, `gayrimenkul.ts`, `miras.ts`, `tuketici.ts`, `kira.ts`, `saglik.ts`, `sigorta.ts`, `vergi.ts`, `insaat.ts`, `bilisim.ts`, `bulk.ts`, `bulk2.ts`, `genel.ts`.
+- Yeni dosyalar yalnızca `_shared.ts` üzerinden `registerTemplates(buildTemplate({...}))` çağırır → otomatik kayıt.
+- Edge function değişikliği geriye dönük uyumlu: `selectedPrecedents` boşsa eski davranış.
+- MCP sorguları cache'lensin (`sessionStorage`, 30 dk) — kota dostu.
+- Hiçbir client-facing UI'a komisyon/aracılık ifadesi eklenmiyor; sadece avukat paneli.
 
-- Eksik `subSpecialization` alanları doldurulacak. Ölçek büyük olduğundan **otomatik script** ile (heuristik: title içinde "boşanma"→"Boşanma", "nafaka"→"Nafaka", "kıdem"→"Kıdem-İhbar" vs.). Script `tools/fill-subspec.mjs` lokal çalıştırılır, çıktı dosyalara yazılır; manuel gözden geçirme gerektirenler için TODO yorum bırakılır.
-- Wizard alt-alan filtresi zaten alt alanı kullanıyor, dolu olunca otomatik aktifleşir.
+## Çıktı dosyaları
 
-## 5) Favoriler Sync (Asistan + Wizard)
+- `src/constants/documentTemplates/aile.expand.ts` … `bilisim.expand.ts` (14 dosya)
+- `src/constants/documentTemplates/_factories.ts` (ortak şablon fabrikaları)
+- `src/constants/documentTemplates/index.ts` (yeni dosyaları import et)
+- `src/lib/yargi-mcp/precedentMap.ts`
+- `src/lib/yargi-mcp/precedentLoader.ts` (tohum + canlı birleşim, cache)
+- `src/components/legal-tools/DocumentWizard.tsx` (entegrasyon)
+- `src/components/legal-tools/AutoPrecedentAssistant.tsx` (pack desteği)
+- `supabase/functions/generate-case-document/index.ts` (prompt güncelleme)
+- `src/constants/documentTemplates/__tests__/coverage.test.ts`
 
-- `AutoPrecedentAssistant` ve `PrecedentContextStep` aynı `favorites.ts` API'sini kullanır.
-- Asistan kartında ⭐ ikonu favori durumunu yansıtır; toggle Supabase'e yazar (cihaz etiketi otomatik).
+## Onay sonrası iş sırası
 
-## 6) Animasyon Detayları
-
-- Asistan giriş: `animate-fade-in` + `animate-scale-in`.
-- Loader: `Sparkles` `animate-spin` + ardışık 3 nokta CSS keyframe.
-- "Bulundu" durumu: emerald şerit `animate-fade-in`, her satır 60ms gecikmeli `staggered` (Tailwind `[animation-delay:60ms]` inline style ile).
-- Bölüm yerleşim önizleme yazısı (örn. "→ HUKUKİ NEDENLER bölümüne `[K3]` olarak yerleştirilecek") küçük badge.
-
-## 7) Teknik Detaylar (özet)
-
-```text
-src/
-  components/legal-tools/
-    AutoPrecedentAssistant.tsx        (yeni)
-    DocumentWizard.tsx                (fill step üstüne asistan, badge label)
-    TemplatePreviewDialog.tsx         (kategori temaları, banner küçültme)
-    CaseDocumentPreviewCard.tsx       (badge label kullanımı)
-  constants/documentTemplates/
-    categoryLabels.ts                 (yeni)
-    *.ts                              (subSpecialization doldurma — script destekli)
-  lib/yargi-mcp/
-    autoSuggest.ts                    (yeni — şablona göre query üretici)
-supabase/functions/
-  generate-case-document/index.ts     (AÇIKLAMA içine emsal yerleştirme prompt güçlendirmesi)
-```
-
-DB değişikliği yok; mevcut `selectedPrecedents` payload'ı yeniden kullanılır.
-
-## Onay Sonrası Sıra
-
-1. `categoryLabels.ts` + tüm görüntüleme yerleri.
-2. `TemplatePreviewDialog` kategori temaları + banner küçültme.
-3. `AutoPrecedentAssistant` bileşeni + Wizard fill step entegrasyonu + animasyonlar.
-4. `generate-case-document` prompt güçlendirme.
-5. Alt alan doldurma scripti + manuel gözden geçirme.
-
-Onaylarsan sırayla uygulayıp her adımda kısa özet veririm.
+1. Fabrikalar + 14 expand dosyası (en büyük blok)
+2. precedentMap tohum verisi
+3. precedentLoader + Wizard entegrasyonu
+4. Edge function prompt güncellemesi
+5. Test + sayım doğrulama
