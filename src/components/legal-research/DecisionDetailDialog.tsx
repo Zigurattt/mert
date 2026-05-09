@@ -260,6 +260,9 @@ export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) =>
             <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!markdown}>
               <Copy className="w-4 h-4 mr-1.5" /> Kopyala
             </Button>
+            <Button variant="outline" size="sm" onClick={exportPdf} disabled={!markdown}>
+              <Printer className="w-4 h-4 mr-1.5" /> PDF
+            </Button>
             <Button size="sm" onClick={toggleFavorite} disabled={saving} variant={favorited ? "secondary" : "default"}>
               <Bookmark className={`w-4 h-4 mr-1.5 ${favorited ? "fill-current" : ""}`} />
               {saving ? "..." : favorited ? "Favorilerde" : "Favorilere Ekle"}
