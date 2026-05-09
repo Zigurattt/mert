@@ -5,6 +5,16 @@
 import { corsHeaders } from "https://esm.sh/@supabase/supabase-js@2.95.0/cors";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 
+interface SelectedPrecedent {
+  documentId?: string;
+  court?: string;
+  caseNumber?: string;
+  date?: string;
+  sourceUrl?: string;
+  title?: string;
+  summary?: string;
+}
+
 interface GenerateRequest {
   templateId: string;
   templateTitle: string;
@@ -20,6 +30,8 @@ interface GenerateRequest {
   aiPromptHint: string;
   tone?: "kisa" | "teknik" | "akademik";
   model?: string;
+  /** Avukatın "İçtihat Bağlamı" adımında seçtiği MCP kararları. Boşsa otomatik MCP araması yapılır. */
+  selectedPrecedents?: SelectedPrecedent[];
 }
 
 const SYSTEM_PROMPT = `Sen Türkiye'de baroya kayıtlı deneyimli bir avukatın hukuki belge yazma asistanısın.
