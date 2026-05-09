@@ -245,6 +245,15 @@ export const DocumentWizard = ({
                 <Badge variant="outline" className="ml-auto text-[10px]">{filteredTemplates.length} belge</Badge>
               </div>
 
+              <div className="mb-3">
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Belge başlığı, açıklama veya kanun maddesi ile ara… (örn. tahliye, TBK 138, ihtarname)"
+                  className="h-9 text-sm"
+                />
+              </div>
+
               <TabsContent value="ai" className="m-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {filteredTemplates.map((tpl) => (
