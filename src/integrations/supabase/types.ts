@@ -1776,6 +1776,41 @@ export type Database = {
         }
         Relationships: []
       }
+      document_downloads: {
+        Row: {
+          byte_size: number | null
+          document_id: string
+          downloaded_at: string
+          downloaded_by: string | null
+          format: string
+          id: string
+        }
+        Insert: {
+          byte_size?: number | null
+          document_id: string
+          downloaded_at?: string
+          downloaded_by?: string | null
+          format: string
+          id?: string
+        }
+        Update: {
+          byte_size?: number | null
+          document_id?: string
+          downloaded_at?: string
+          downloaded_by?: string | null
+          format?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_downloads_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "generated_case_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_field_collection: {
         Row: {
           answer_value: string | null
@@ -1839,6 +1874,53 @@ export type Database = {
           {
             foreignKeyName: "document_field_collection_generated_document_id_fkey"
             columns: ["generated_document_id"]
+            isOneToOne: false
+            referencedRelation: "generated_case_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_versions: {
+        Row: {
+          content_html: string | null
+          content_markdown: string | null
+          created_at: string
+          created_by: string | null
+          doc_model: Json | null
+          document_id: string
+          field_values: Json | null
+          id: string
+          status: string | null
+          version: number
+        }
+        Insert: {
+          content_html?: string | null
+          content_markdown?: string | null
+          created_at?: string
+          created_by?: string | null
+          doc_model?: Json | null
+          document_id: string
+          field_values?: Json | null
+          id?: string
+          status?: string | null
+          version: number
+        }
+        Update: {
+          content_html?: string | null
+          content_markdown?: string | null
+          created_at?: string
+          created_by?: string | null
+          doc_model?: Json | null
+          document_id?: string
+          field_values?: Json | null
+          id?: string
+          status?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_versions_document_id_fkey"
+            columns: ["document_id"]
             isOneToOne: false
             referencedRelation: "generated_case_documents"
             referencedColumns: ["id"]
@@ -2215,6 +2297,7 @@ export type Database = {
           last_downloaded_at: string | null
           last_downloaded_format: string | null
           lawyer_id: string
+          parent_document_id: string | null
           specialization: string
           status: string
           template_category: string
@@ -2243,6 +2326,7 @@ export type Database = {
           last_downloaded_at?: string | null
           last_downloaded_format?: string | null
           lawyer_id: string
+          parent_document_id?: string | null
           specialization: string
           status?: string
           template_category: string
@@ -2271,6 +2355,7 @@ export type Database = {
           last_downloaded_at?: string | null
           last_downloaded_format?: string | null
           lawyer_id?: string
+          parent_document_id?: string | null
           specialization?: string
           status?: string
           template_category?: string
@@ -2306,6 +2391,13 @@ export type Database = {
             columns: ["case_listing_id"]
             isOneToOne: false
             referencedRelation: "case_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generated_case_documents_parent_document_id_fkey"
+            columns: ["parent_document_id"]
+            isOneToOne: false
+            referencedRelation: "generated_case_documents"
             referencedColumns: ["id"]
           },
         ]
