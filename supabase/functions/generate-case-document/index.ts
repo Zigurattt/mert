@@ -314,6 +314,39 @@ return_document aracını çağır.`;
       aiModel: model,
     };
     docModel = sanitizeModel(docModel);
+    let validation = validateDocModel(docModel);
+    if (!validation.ok) {
+      console.warn("DocModel invalid, retrying once with feedback:", validation.issues);
+      const fixPrompt = `Önceki çıktın aşağıdaki şema hatalarını içeriyor:\n${validation.issues.map((i) => `- ${i.path}: ${i.message}`).join("\n")}\nLütfen return_document aracını DocModel şemasına TAM uygun şekilde tekrar çağır.`;
+      const retryResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: userPrompt },
+            { role: "assistant", content: JSON.stringify(docModel) },
+            { role: "user", content: fixPrompt },
+          ],
+          tools: [{ type: "function", function: { name: "return_document", description: "Yapılandırılmış belge modelini döndür.", parameters: DOC_MODEL_SCHEMA } }],
+          tool_choice: { type: "function", function: { name: "return_document" } },
+        }),
+      });
+      if (retryResp.ok) {
+        const retryJson = await retryResp.json();
+        const tc = retryJson.choices?.[0]?.message?.tool_calls?.[0];
+        if (tc?.function?.arguments) {
+          try {
+            const retried = JSON.parse(tc.function.arguments);
+            retried.title = retried.title || docModel.title;
+            retried.meta = docModel.meta;
+            docModel = sanitizeModel(retried);
+            validation = validateDocModel(docModel);
+          } catch (e) { console.error("retry parse:", e); }
+        }
+      }
+    }
 
     const html = modelToHtml(docModel);
     const markdown = modelToMarkdown(docModel);
