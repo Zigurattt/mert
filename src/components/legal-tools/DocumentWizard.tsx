@@ -8,13 +8,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DocumentTemplate, getAllTemplates, getTemplatesBySpecialization } from "@/constants/documentTemplates";
 import "@/constants/documentTemplates"; // register
 import { exportDocument, type ExportFormat } from "@/lib/documents/exportService";
 import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
+import { validateDocModel, type ValidationIssue } from "@/lib/documents/docModelSchema";
+import DocumentPreviewPager from "./DocumentPreviewPager";
 
 interface DocumentWizardProps {
   open: boolean;
@@ -47,6 +50,9 @@ export const DocumentWizard = ({
   const [generatedDocId, setGeneratedDocId] = useState<string>("");
   const [docModel, setDocModel] = useState<DocModel | null>(null);
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
+  const [warnings, setWarnings] = useState<ValidationIssue[]>([]);
+  const [showWarnings, setShowWarnings] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"pager" | "scroll">("pager");
 
   const templates = useMemo(() => {
     if (specFilter === "all") return getAllTemplates();
@@ -96,6 +102,14 @@ export const DocumentWizard = ({
       setGeneratedDocId(data.document?.id || "");
       const dm: DocModel = data.docModel ?? plainTextToDocModel(data.markdown || "", selectedTemplate.title);
       setDocModel(dm);
+      // Sunucu doğrulaması + istemci tarafı çapraz kontrol
+      const serverWarnings: ValidationIssue[] = [
+        ...(data.validation?.issues || []),
+        ...(data.validation?.warnings || []),
+      ];
+      const local = validateDocModel(dm);
+      const localIssues: ValidationIssue[] = local.ok === true ? local.warnings : (local as any).issues;
+      setWarnings([...serverWarnings, ...localIssues]);
       setStep("result");
       toast.success("Belge taslağı oluşturuldu");
     } catch (e: any) {
@@ -113,6 +127,14 @@ export const DocumentWizard = ({
     setExporting(format);
     try {
       await exportDocument(docModel, format);
+      if (generatedDocId) {
+        // Best-effort indirme kaydı (RLS lawyer-only)
+        await supabase.from("document_downloads" as any).insert({
+          document_id: generatedDocId,
+          format,
+          downloaded_by: (await supabase.auth.getUser()).data.user?.id ?? null,
+        });
+      }
       toast.success(`${format.toUpperCase()} indirildi`);
     } catch (e: any) {
       toast.error(e?.message || `${format.toUpperCase()} dışa aktarımı başarısız`);
@@ -248,15 +270,44 @@ export const DocumentWizard = ({
                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" />
                 <p className="text-xs">Bu çıktı AI taslağıdır. KVKK, TBB Reklam Yasağı ve dava özelliklerine uyum açısından mutlaka inceleyip düzenleyin. İmzalı evraka dönüştürmeden önce avukat denetimi zorunludur.</p>
               </Card>
-              <Card className="p-3 bg-blue-500/5 border-blue-500/30 text-xs flex items-start gap-2">
-                <FileText className="w-4 h-4 text-blue-600 mt-0.5" />
-                <div>
-                  <strong>Çoklu format:</strong> Word (.docx) düzenleme, PDF arşivleme/sunum, UDF doğrudan UYAP'a yükleme içindir.
-                  Tüm formatlar A4, 2.5 cm marj, Times New Roman 12 pt resmi yazışma standardına göre üretilir.
-                  UDF çıktısı topluluk tersine mühendisliğine dayanır; UYAP Editör tarafından açılmazsa Word formatını tercih edin.
-                </div>
-              </Card>
-              <div className="border rounded-lg p-4 bg-white" dangerouslySetInnerHTML={{ __html: generatedHtml }} />
+
+              {warnings.length > 0 && (
+                <Alert variant={warnings.some((w) => w.severity === "error") ? "destructive" : "default"}>
+                  <ShieldAlert className="w-4 h-4" />
+                  <AlertTitle className="flex items-center justify-between">
+                    <span>Şema doğrulama: {warnings.length} uyarı</span>
+                    <Button size="sm" variant="ghost" className="h-6 text-[11px]" onClick={() => setShowWarnings((s) => !s)}>
+                      {showWarnings ? "Gizle" : "Detay"}
+                    </Button>
+                  </AlertTitle>
+                  {showWarnings && (
+                    <AlertDescription>
+                      <ul className="text-[11px] space-y-1 mt-1 max-h-40 overflow-auto">
+                        {warnings.map((w, i) => (
+                          <li key={i}>
+                            <code className="text-[10px] bg-muted px-1 rounded">{w.path}</code>{" "}
+                            <Badge variant="outline" className="text-[9px]">{w.severity}</Badge>{" "}
+                            {w.message}
+                            {w.hint && <div className="text-muted-foreground italic">{w.hint}</div>}
+                          </li>
+                        ))}
+                      </ul>
+                    </AlertDescription>
+                  )}
+                </Alert>
+              )}
+
+              <div className="flex items-center justify-end gap-1">
+                <Label className="text-[11px] text-muted-foreground mr-1">Önizleme:</Label>
+                <Button size="sm" variant={previewMode === "pager" ? "default" : "outline"} onClick={() => setPreviewMode("pager")}>A4 Sayfalı</Button>
+                <Button size="sm" variant={previewMode === "scroll" ? "default" : "outline"} onClick={() => setPreviewMode("scroll")}>Düz</Button>
+              </div>
+
+              {previewMode === "pager" && docModel ? (
+                <DocumentPreviewPager model={docModel} />
+              ) : (
+                <div className="border rounded-lg p-4 bg-white" dangerouslySetInnerHTML={{ __html: generatedHtml }} />
+              )}
             </div>
           )}
         </ScrollArea>

@@ -4,8 +4,10 @@ import MeshGradientBackground from "@/components/ui/mesh-gradient-background";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Sparkles, FileText } from "lucide-react";
+import { Sparkles, FileText, History } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import DocumentWizard from "@/components/legal-tools/DocumentWizard";
+import DocumentHistoryList from "@/components/legal-tools/DocumentHistoryList";
 import { getAllTemplates } from "@/constants/documentTemplates";
 
 const LawyerDocumentAutomation = () => {
@@ -41,20 +43,33 @@ const LawyerDocumentAutomation = () => {
           </div>
         </Card>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {templates.map((tpl) => (
-            <Card key={tpl.id} className="p-4">
-              <div className="flex items-start gap-2 mb-2">
-                <FileText className="w-4 h-4 text-primary mt-0.5" />
-                <div className="flex-1">
-                  <h3 className="font-medium text-sm">{tpl.title}</h3>
-                  <p className="text-[11px] text-muted-foreground">{tpl.specialization}</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground line-clamp-2">{tpl.description}</p>
-            </Card>
-          ))}
-        </div>
+        <Tabs defaultValue="templates">
+          <TabsList>
+            <TabsTrigger value="templates"><FileText className="w-4 h-4 mr-1.5" /> Şablonlar</TabsTrigger>
+            <TabsTrigger value="history"><History className="w-4 h-4 mr-1.5" /> Geçmiş</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="templates" className="mt-4">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {templates.map((tpl) => (
+                <Card key={tpl.id} className="p-4">
+                  <div className="flex items-start gap-2 mb-2">
+                    <FileText className="w-4 h-4 text-primary mt-0.5" />
+                    <div className="flex-1">
+                      <h3 className="font-medium text-sm">{tpl.title}</h3>
+                      <p className="text-[11px] text-muted-foreground">{tpl.specialization}</p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{tpl.description}</p>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="history" className="mt-4">
+            {user?.id ? <DocumentHistoryList lawyerId={user.id} /> : <p className="text-sm text-muted-foreground">Giriş yapın.</p>}
+          </TabsContent>
+        </Tabs>
 
         <DocumentWizard open={open} onOpenChange={setOpen} clientId={user?.id} />
       </main>
