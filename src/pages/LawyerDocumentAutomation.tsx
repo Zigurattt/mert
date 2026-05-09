@@ -71,7 +71,7 @@ const LawyerDocumentAutomation = () => {
           </TabsContent>
         </Tabs>
 
-        <DocumentWizard open={open} onOpenChange={setOpen} clientId={user?.id} />
+        <DocumentWizard open={open} onOpenChange={setOpen} />
       </main>
     </MeshGradientBackground>
   );
