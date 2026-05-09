@@ -437,6 +437,14 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
               </CardContent>
             </Card>
 
+            {/* Live progress */}
+            {(isSearching || progress > 0) && (
+              <div className="mt-4 space-y-1.5">
+                <Progress value={progress} className="h-1.5" />
+                <p className="text-xs text-muted-foreground">{progressLabel}</p>
+              </div>
+            )}
+
             {/* Search Results */}
             {searchResults.length > 0 && (
               <Card className="mt-6">
@@ -446,13 +454,18 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                       <BookOpen className="h-5 w-5" />
                       Arama Sonuçları
                     </span>
-                    <Badge variant="secondary">{searchResults.length} sonuç</Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary">{searchResults.length} sonuç</Badge>
+                      <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
+                        <Download className="h-4 w-4 mr-1.5" /> Raporla ve indir
+                      </Button>
+                    </div>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ScrollArea className="h-[500px] pr-4">
                     <div className="space-y-4">
-                      {searchResults.map((decision) => (
+                      {searchResults.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((decision) => (
                         <Card 
                           key={decision.id} 
                           className={`cursor-pointer transition-all hover:shadow-md ${
