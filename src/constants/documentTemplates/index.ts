@@ -18,5 +18,6 @@ import './bilisim';
 import './uploads';
 import './bulk';
 import './bulk2';
+import './bulk3';
 
 export * from './types';
