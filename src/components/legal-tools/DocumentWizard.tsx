@@ -68,6 +68,7 @@ export const DocumentWizard = ({
   const [previewTpl, setPreviewTpl] = useState<DocumentTemplate | null>(null);
   const [genError, setGenError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [query, setQuery] = useState("");
 
   const all = useMemo(() => getAllTemplates(), []);
 
