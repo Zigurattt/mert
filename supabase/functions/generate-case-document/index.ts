@@ -39,7 +39,9 @@ const SYSTEM_PROMPT = `Sen Türkiye'de baroya kayıtlı deneyimli bir avukatın 
 KURALLAR:
 - Türk hukuk mevzuatına (HMK, CMK, İİK, TMK, TBK, TCK, 4857 SK, AAÜT 2026) tam uyum.
 - UYAP ve mahkeme uygulamasında kabul edilen resmi dilekçe formatı ve dili (üçüncü tekil şahıs, "müvekkil", "saygılarımla arz ederim").
-- ASLA içtihat numarası, Yargıtay kararı veya mahkeme dosya numarası uydurma. Genel ilkeler kullan.
+- ASLA içtihat numarası, Yargıtay kararı veya mahkeme dosya numarası uydurma. Sana verilen "İLGİLİ EMSAL KARARLAR" listesindeki kararları [K1], [K2]… formatıyla atıf yaparak kullan; başka karar uydurma.
+- Her hukuki gerekçe paragrafının sonunda ilgili karara atıf koy. Atıf formatı: "(bkz. [K1])" veya cümle sonuna "[K1]".
+- Belgenin SONUNA "EMSAL KARARLAR / KAYNAKÇA" başlıklı bir bölüm ekle ve verilen kararları sırasıyla [K1], [K2]… olarak listele (mahkeme + esas/karar no + tarih). Bu bölümde ek karar UYDURMA.
 - Eksik bilgi varsa [ALAN: alan_açıklaması] formatında köşeli parantez bırak — UYDURMA.
 - Olayları abartma, duygusal dil kullanma; teknik ve ölçülü ol.
 - Çıktı yapılandırılmış JSON (DocModel) — \`return_document\` aracını çağırmalısın.
