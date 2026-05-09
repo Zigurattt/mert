@@ -1,14 +1,21 @@
 // Karar Tam Metni Önizleme Dialog'u — Yargı MCP üzerinden markdown render.
-import { useEffect, useState } from "react";
+// Faz 2 yenilikleri: (1) iki aşamalı yükleme (özet → tam metin),
+// (2) doküman içi arama + highlight + ileri/geri,
+// (3) favori senkron (Supabase, çoklu cihaz).
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, ExternalLink, Bookmark, Copy, FileText, AlertCircle } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Loader2, ExternalLink, Bookmark, Copy, FileText, AlertCircle,
+  Search as SearchIcon, ChevronUp, ChevronDown, X,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getBedestenDocument } from "@/lib/yargi-mcp/client";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
+import { addFavorite, removeFavorite, isFavorite } from "@/lib/yargi-mcp/favorites";
 
 interface Props {
   open: boolean;
@@ -26,28 +33,42 @@ interface Props {
   } | null;
 }
 
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) => {
   const { toast } = useToast();
-  const { user } = useAuth();
   const [markdown, setMarkdown] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [favorited, setFavorited] = useState(false);
 
+  // Doküman içi arama
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeMatch, setActiveMatch] = useState(0);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // İki aşamalı: dialog açıldığında summary hemen, MCP içeriği arkadan yükle
   useEffect(() => {
     if (!open || !decision) return;
     const docId = decision.documentId ?? decision.id;
+    setMarkdown("");
+    setError(null);
+    setSearchTerm("");
+    setActiveMatch(0);
     if (!docId) {
       setError("Belge tanımlayıcısı yok.");
       return;
     }
     setLoading(true);
-    setError(null);
-    setMarkdown("");
     getBedestenDocument(docId)
       .then((md) => setMarkdown(md))
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
+    // Favori durumu
+    isFavorite(docId).then(setFavorited).catch(() => setFavorited(false));
   }, [open, decision]);
 
   const copyToClipboard = async () => {
@@ -55,28 +76,76 @@ export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) =>
     toast({ title: "Kopyalandı", description: "Karar metni panoya alındı." });
   };
 
-  const saveDecision = async () => {
-    if (!decision || !user) return;
+  const toggleFavorite = async () => {
+    if (!decision) return;
+    const docId = decision.documentId ?? decision.id;
     setSaving(true);
-    const { error } = await supabase.from("saved_legal_decisions").insert({
-      user_id: user.id,
-      source: decision.source ?? "yargi-mcp",
-      court: decision.court,
-      case_number: decision.caseNumber ?? null,
-      decision_date: decision.date ?? null,
-      title: decision.title,
-      summary: decision.summary ?? null,
-      document_id: decision.documentId ?? decision.id,
-      source_url: decision.sourceUrl ?? null,
-      markdown_excerpt: markdown.slice(0, 4000),
-    });
-    setSaving(false);
-    if (error) {
-      toast({ title: "Hata", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Kaydedildi", description: "Karar 'Favori Kararlarım' listenize eklendi." });
+    try {
+      if (favorited) {
+        await removeFavorite(docId);
+        setFavorited(false);
+        toast({ title: "Favorilerden kaldırıldı" });
+      } else {
+        await addFavorite({
+          documentId: docId,
+          source: decision.source ?? "yargi-mcp",
+          court: decision.court,
+          caseNumber: decision.caseNumber ?? null,
+          decisionDate: decision.date ?? null,
+          title: decision.title,
+          summary: decision.summary ?? null,
+          sourceUrl: decision.sourceUrl ?? null,
+          markdownExcerpt: markdown.slice(0, 4000),
+        });
+        setFavorited(true);
+        toast({ title: "Favorilere eklendi" });
+      }
+    } catch (e: any) {
+      toast({ title: "Hata", description: e.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
     }
   };
+
+  // Highlight render: arama terimi varsa eşleşmeleri <mark> ile sarar
+  const { rendered, matchCount } = useMemo(() => {
+    if (!markdown) return { rendered: null as React.ReactNode, matchCount: 0 };
+    const term = searchTerm.trim();
+    if (!term) return { rendered: markdown, matchCount: 0 };
+    const re = new RegExp(escapeRegExp(term), "gi");
+    const parts: React.ReactNode[] = [];
+    let last = 0; let i = 0; let m: RegExpExecArray | null;
+    while ((m = re.exec(markdown)) !== null) {
+      if (m.index > last) parts.push(markdown.slice(last, m.index));
+      const isActive = i === activeMatch;
+      parts.push(
+        <mark
+          key={`m-${i}`}
+          data-match-index={i}
+          className={isActive ? "bg-primary text-primary-foreground rounded-sm px-0.5" : "bg-yellow-300/70 dark:bg-yellow-500/40 rounded-sm px-0.5"}
+        >
+          {m[0]}
+        </mark>,
+      );
+      last = m.index + m[0].length;
+      i++;
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    if (last < markdown.length) parts.push(markdown.slice(last));
+    return { rendered: parts, matchCount: i };
+  }, [markdown, searchTerm, activeMatch]);
+
+  // Aktif eşleşmeyi görünüme kaydır
+  useEffect(() => {
+    if (!searchTerm) return;
+    const el = contentRef.current?.querySelector(`mark[data-match-index="${activeMatch}"]`);
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [activeMatch, searchTerm, rendered]);
+
+  useEffect(() => { setActiveMatch(0); }, [searchTerm]);
+
+  const next = () => matchCount > 0 && setActiveMatch((i) => (i + 1) % matchCount);
+  const prev = () => matchCount > 0 && setActiveMatch((i) => (i - 1 + matchCount) % matchCount);
 
   if (!decision) return null;
 
@@ -96,10 +165,48 @@ export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) =>
           </DialogDescription>
         </DialogHeader>
 
+        {/* Aşama 1: özet hemen */}
+        {decision.summary && (
+          <div className="px-6 py-3 border-b bg-muted/30 shrink-0">
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1">Önizleme (özet)</p>
+            <p className="text-sm leading-relaxed line-clamp-3">{decision.summary}</p>
+          </div>
+        )}
+
+        {/* Doküman içi arama */}
+        <div className="flex items-center gap-2 px-6 py-2 border-b shrink-0 bg-background">
+          <SearchIcon className="w-4 h-4 text-muted-foreground" />
+          <Input
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") (e.shiftKey ? prev : next)(); }}
+            placeholder="Karar metni içinde ara…"
+            className="h-8 text-sm flex-1"
+            disabled={!markdown}
+          />
+          <span className="text-xs text-muted-foreground tabular-nums w-20 text-right">
+            {searchTerm ? `${matchCount === 0 ? 0 : activeMatch + 1} / ${matchCount}` : ""}
+          </span>
+          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={prev} disabled={matchCount === 0}><ChevronUp className="w-4 h-4" /></Button>
+          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={next} disabled={matchCount === 0}><ChevronDown className="w-4 h-4" /></Button>
+          {searchTerm && (
+            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setSearchTerm("")}><X className="w-4 h-4" /></Button>
+          )}
+        </div>
+
         <ScrollArea className="flex-1 px-6 py-4">
+          {/* Aşama 2: tam metin */}
           {loading && (
-            <div className="flex items-center justify-center h-64 text-muted-foreground">
-              <Loader2 className="w-5 h-5 animate-spin mr-2" /> Karar metni yükleniyor...
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                <Loader2 className="w-4 h-4 animate-spin" /> Tam metin Yargı MCP'den yükleniyor…
+              </div>
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-11/12" />
+              <Skeleton className="h-3 w-10/12" />
+              <Skeleton className="h-3 w-9/12" />
+              <Skeleton className="h-3 w-11/12" />
+              <Skeleton className="h-3 w-8/12" />
             </div>
           )}
           {error && (
@@ -109,9 +216,11 @@ export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) =>
             </div>
           )}
           {!loading && !error && markdown && (
-            <pre className="whitespace-pre-wrap font-serif text-sm leading-relaxed text-foreground/90">
-              {markdown}
-            </pre>
+            <div ref={contentRef}>
+              <pre className="whitespace-pre-wrap font-serif text-sm leading-relaxed text-foreground/90">
+                {rendered ?? markdown}
+              </pre>
+            </div>
           )}
         </ScrollArea>
 
@@ -128,9 +237,9 @@ export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) =>
             <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!markdown}>
               <Copy className="w-4 h-4 mr-1.5" /> Kopyala
             </Button>
-            <Button size="sm" onClick={saveDecision} disabled={saving || !user}>
-              <Bookmark className="w-4 h-4 mr-1.5" />
-              {saving ? "Kaydediliyor..." : "Favorilere Ekle"}
+            <Button size="sm" onClick={toggleFavorite} disabled={saving} variant={favorited ? "secondary" : "default"}>
+              <Bookmark className={`w-4 h-4 mr-1.5 ${favorited ? "fill-current" : ""}`} />
+              {saving ? "..." : favorited ? "Favorilerde" : "Favorilere Ekle"}
             </Button>
           </div>
         </div>

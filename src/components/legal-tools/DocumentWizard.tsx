@@ -22,6 +22,7 @@ import DocumentUploadPanel from "./DocumentUploadPanel";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import AiGenerationProgress from "./AiGenerationProgress";
 import AiGenerationSuccess from "./AiGenerationSuccess";
+import PrecedentContextStep, { type PrecedentChoice } from "./PrecedentContextStep";
 
 interface DocumentWizardProps {
   open: boolean;
@@ -50,7 +51,8 @@ export const DocumentWizard = ({
   defaultMode = "ai",
   prefilledFields = {},
 }: DocumentWizardProps) => {
-  const [step, setStep] = useState<"select" | "fill" | "result" | "upload">("select");
+  const [step, setStep] = useState<"select" | "fill" | "precedents" | "result" | "upload">("select");
+  const [selectedPrecedents, setSelectedPrecedents] = useState<PrecedentChoice[]>([]);
   const [mode, setMode] = useState<"ai" | "upload">(defaultMode);
   const [specFilter, setSpecFilter] = useState<string>(defaultSpecialization || "all");
   const [subFilter, setSubFilter] = useState<string>(defaultSubSpecialization || "all");
@@ -183,6 +185,7 @@ export const DocumentWizard = ({
           legalBasis: selectedTemplate.legalBasis,
           aiPromptHint: selectedTemplate.aiPromptHint,
           tone,
+          selectedPrecedents,
         },
       });
       if (error) throw error;
@@ -241,6 +244,7 @@ export const DocumentWizard = ({
           <DialogDescription>
             {step === "select" && "Üretmek istediğiniz belgeyi seçin. AI ile üretebilir ya da kaynaktan alınanları sisteme yükleyebilirsiniz."}
             {step === "fill" && "Belgenin alanlarını doldurun. Boş alanlar AI tarafından [ALAN: ...] olarak işaretlenir."}
+            {step === "precedents" && "İçtihat bağlamı: belgenize atıf yapılacak emsal kararları seçin (önerilen 3-5 karar)."}
             {step === "upload" && "Bu belge AI ile üretilemez — kaynaktan alıp sisteme yükleyin."}
             {step === "result" && "Belge taslağınız hazır. AI çıktısı taslaktır — incelemeden imzalamayın."}
           </DialogDescription>
@@ -432,6 +436,13 @@ export const DocumentWizard = ({
             </div>
           )}
 
+          {step === "precedents" && selectedTemplate && (
+            <PrecedentContextStep
+              initialQuery={[selectedTemplate.specialization, selectedTemplate.category, ...Object.values(fieldValues).slice(0, 2)].filter(Boolean).join(" ").slice(0, 200)}
+              onChange={setSelectedPrecedents}
+            />
+          )}
+
           {step === "result" && (
             <div className="space-y-3">
               {showSuccess && selectedTemplate && (
@@ -489,16 +500,22 @@ export const DocumentWizard = ({
         <div className="flex justify-between items-center px-6 py-3 border-t shrink-0 bg-background">
           <Button variant="ghost" onClick={() => {
             if (step === "fill" || step === "upload") setStep("select");
-            else if (step === "result") setStep("fill");
+            else if (step === "precedents") setStep("fill");
+            else if (step === "result") setStep("precedents");
             else onOpenChange(false);
           }}>
             {step === "select" ? "Kapat" : "Geri"}
           </Button>
           <div className="flex gap-2">
             {step === "fill" && (
+              <Button onClick={() => setStep("precedents")} className="gap-2">
+                <Sparkles className="w-4 h-4" /> İçtihat Bağlamına Geç
+              </Button>
+            )}
+            {step === "precedents" && (
               <Button onClick={handleGenerate} disabled={generating} className="gap-2">
                 {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                {generating ? "AI üretiyor..." : "AI ile Üret"}
+                {generating ? "AI üretiyor..." : `AI ile Üret${selectedPrecedents.length ? ` (${selectedPrecedents.length} emsal)` : ""}`}
               </Button>
             )}
             {step === "result" && (

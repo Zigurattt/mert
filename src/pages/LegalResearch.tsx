@@ -35,6 +35,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
+import { MCPStatusCard } from "@/components/legal-research/MCPStatusCard";
+import { ExportReportDialog } from "@/components/legal-research/ExportReportDialog";
+import { Progress } from "@/components/ui/progress";
 
 type PrecedentDecision = {
   id: string;
@@ -126,11 +129,26 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
   const [selectedDecision, setSelectedDecision] = useState<PrecedentDecision | null>(null);
   const [fullTextDecision, setFullTextDecision] = useState<PrecedentDecision | null>(null);
   const [groundingSources, setGroundingSources] = useState<Array<{ uri: string; title?: string }>>([]);
+  const [page, setPage] = useState(1);
+  const [progress, setProgress] = useState(0);
+  const [progressLabel, setProgressLabel] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const PAGE_SIZE = 10;
 
   const runRemoteSearch = async (mode: "manual" | "semantic") => {
     setIsSearching(true);
     setSearchResults([]);
     setGroundingSources([]);
+    setPage(1);
+    setProgress(8);
+    setProgressLabel("Sorgu hazırlanıyor…");
+    const stages = ["Yargıtay aranıyor…", "Danıştay aranıyor…", "BAM/İstinaf taranıyor…", "AI alaka skorlanıyor…"];
+    let stageIdx = 0;
+    const tick = setInterval(() => {
+      setProgress((p) => Math.min(85, p + 7));
+      setProgressLabel(stages[stageIdx % stages.length]);
+      stageIdx++;
+    }, 700);
     try {
       const { data, error } = await supabase.functions.invoke("search-precedents", {
         body: {
@@ -147,6 +165,8 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
       const decisions: PrecedentDecision[] = data?.decisions ?? [];
       setSearchResults(decisions);
       setGroundingSources(data?.sources ?? []);
+      setProgress(100);
+      setProgressLabel("Tamamlandı");
 
       if (decisions.length === 0) {
         toast({
@@ -167,7 +187,9 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
         variant: "destructive",
       });
     } finally {
+      clearInterval(tick);
       setIsSearching(false);
+      setTimeout(() => { setProgress(0); setProgressLabel(""); }, 800);
     }
   };
 
@@ -415,6 +437,14 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
               </CardContent>
             </Card>
 
+            {/* Live progress */}
+            {(isSearching || progress > 0) && (
+              <div className="mt-4 space-y-1.5">
+                <Progress value={progress} className="h-1.5" />
+                <p className="text-xs text-muted-foreground">{progressLabel}</p>
+              </div>
+            )}
+
             {/* Search Results */}
             {searchResults.length > 0 && (
               <Card className="mt-6">
@@ -424,13 +454,18 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                       <BookOpen className="h-5 w-5" />
                       Arama Sonuçları
                     </span>
-                    <Badge variant="secondary">{searchResults.length} sonuç</Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary">{searchResults.length} sonuç</Badge>
+                      <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
+                        <Download className="h-4 w-4 mr-1.5" /> Raporla ve indir
+                      </Button>
+                    </div>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ScrollArea className="h-[500px] pr-4">
                     <div className="space-y-4">
-                      {searchResults.map((decision) => (
+                      {searchResults.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((decision) => (
                         <Card 
                           key={decision.id} 
                           className={`cursor-pointer transition-all hover:shadow-md ${
@@ -531,6 +566,17 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                       ))}
                     </div>
                   </ScrollArea>
+                  {searchResults.length > PAGE_SIZE && (
+                    <div className="flex items-center justify-between pt-3 mt-3 border-t text-xs">
+                      <span className="text-muted-foreground">
+                        Sayfa {page} / {Math.ceil(searchResults.length / PAGE_SIZE)}
+                      </span>
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Önceki</Button>
+                        <Button size="sm" variant="outline" disabled={page >= Math.ceil(searchResults.length / PAGE_SIZE)} onClick={() => setPage((p) => p + 1)}>Sonraki</Button>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             )}
@@ -702,6 +748,9 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                 </CardContent>
               </Card>
             )}
+
+            {/* Yargı MCP Status */}
+            <MCPStatusCard />
           </div>
         </div>
       </main>
@@ -722,6 +771,22 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
           summary: fullTextDecision.summary,
           source: "yargi-mcp",
         } : null}
+      />
+
+      <ExportReportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        decisions={searchResults.map((d) => ({
+          documentId: d.id,
+          title: d.subject,
+          court: d.court,
+          caseNumber: d.caseNumber,
+          date: d.date,
+          sourceUrl: d.sourceUrl,
+          summary: d.summary,
+          keywords: d.keywords,
+        }))}
+        query={activeTab === "manual" ? searchQuery : semanticQuery}
       />
     </div>
   );
