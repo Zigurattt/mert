@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2, ShieldAlert, Upload } from "lucide-react";
+import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2, ShieldAlert, Upload, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DocumentTemplate, getAllTemplates, compareTemplates } from "@/constants/documentTemplates";
@@ -19,6 +19,9 @@ import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
 import { validateDocModel, type ValidationIssue } from "@/lib/documents/docModelSchema";
 import DocumentPreviewPager from "./DocumentPreviewPager";
 import DocumentUploadPanel from "./DocumentUploadPanel";
+import TemplatePreviewDialog from "./TemplatePreviewDialog";
+import AiGenerationProgress from "./AiGenerationProgress";
+import AiGenerationSuccess from "./AiGenerationSuccess";
 
 interface DocumentWizardProps {
   open: boolean;
@@ -62,6 +65,9 @@ export const DocumentWizard = ({
   const [warnings, setWarnings] = useState<ValidationIssue[]>([]);
   const [showWarnings, setShowWarnings] = useState(false);
   const [previewMode, setPreviewMode] = useState<"pager" | "scroll">("pager");
+  const [previewTpl, setPreviewTpl] = useState<DocumentTemplate | null>(null);
+  const [genError, setGenError] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const all = useMemo(() => getAllTemplates(), []);
 
@@ -118,7 +124,7 @@ export const DocumentWizard = ({
 
   const handleGenerate = async () => {
     if (!selectedTemplate) return;
-    setGenerating(true);
+    setGenerating(true); setGenError(null); setShowSuccess(false);
     try {
       const { data, error } = await supabase.functions.invoke("generate-case-document", {
         body: {
@@ -148,8 +154,10 @@ export const DocumentWizard = ({
       const localIssues: ValidationIssue[] = local.ok === true ? local.warnings : (local as any).issues;
       setWarnings([...serverWarnings, ...localIssues]);
       setStep("result");
+      setShowSuccess(true);
       toast.success("Belge taslağı oluşturuldu");
     } catch (e: any) {
+      setGenError(e?.message || "Belge üretilemedi");
       toast.error(e.message || "Belge üretilemedi");
     } finally { setGenerating(false); }
   };
@@ -231,15 +239,25 @@ export const DocumentWizard = ({
               <TabsContent value="ai" className="m-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {filteredTemplates.map((tpl) => (
-                    <Card key={tpl.id} className="p-4 cursor-pointer hover:border-primary transition-colors" onClick={() => handleSelect(tpl)}>
+                    <Card key={tpl.id} className="p-4 hover:border-primary transition-colors group">
                       <div className="flex items-start justify-between gap-2 mb-2">
-                        <h3 className="font-medium text-sm">{tpl.title}</h3>
+                        <h3 className="font-medium text-sm cursor-pointer hover:text-primary" onClick={() => handleSelect(tpl)}>{tpl.title}</h3>
                         <Badge variant="outline" className="text-[10px]">{tpl.category}</Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground mb-2">{tpl.description}</p>
-                      <div className="flex flex-wrap gap-1">
-                        <Badge variant="secondary" className="text-[10px]">{tpl.specialization}</Badge>
-                        {tpl.subSpecialization && <Badge variant="outline" className="text-[10px]">{tpl.subSpecialization}</Badge>}
+                      <p className="text-xs text-muted-foreground mb-2 cursor-pointer" onClick={() => handleSelect(tpl)}>{tpl.description}</p>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="secondary" className="text-[10px]">{tpl.specialization}</Badge>
+                          {tpl.subSpecialization && <Badge variant="outline" className="text-[10px]">{tpl.subSpecialization}</Badge>}
+                        </div>
+                        <div className="flex gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+                          <Button size="sm" variant="ghost" className="h-7 px-2 text-[10px] gap-1" onClick={(e) => { e.stopPropagation(); setPreviewTpl(tpl); }}>
+                            <Eye className="w-3 h-3" /> Önizle
+                          </Button>
+                          <Button size="sm" className="h-7 px-2 text-[10px] gap-1" onClick={(e) => { e.stopPropagation(); handleSelect(tpl); }}>
+                            <Sparkles className="w-3 h-3" /> Üret
+                          </Button>
+                        </div>
                       </div>
                     </Card>
                   ))}
@@ -250,13 +268,23 @@ export const DocumentWizard = ({
               <TabsContent value="upload" className="m-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {filteredTemplates.map((tpl) => (
-                    <Card key={tpl.id} className="p-4 cursor-pointer hover:border-primary transition-colors" onClick={() => handleSelect(tpl)}>
+                    <Card key={tpl.id} className="p-4 hover:border-primary transition-colors group">
                       <div className="flex items-start justify-between gap-2 mb-2">
-                        <h3 className="font-medium text-sm flex items-center gap-1.5"><Upload className="w-3.5 h-3.5" />{tpl.title}</h3>
+                        <h3 className="font-medium text-sm flex items-center gap-1.5 cursor-pointer hover:text-primary" onClick={() => handleSelect(tpl)}>
+                          <Upload className="w-3.5 h-3.5" />{tpl.title}
+                        </h3>
                         {tpl.uploadHints?.source && <Badge variant="outline" className="text-[10px]">{tpl.uploadHints.source}</Badge>}
                       </div>
-                      <p className="text-xs text-muted-foreground">{tpl.description}</p>
+                      <p className="text-xs text-muted-foreground cursor-pointer" onClick={() => handleSelect(tpl)}>{tpl.description}</p>
                       {tpl.uploadHints?.whereToGet && <p className="text-[10px] text-primary mt-1">Kaynak: {tpl.uploadHints.whereToGet}</p>}
+                      <div className="flex justify-end gap-1 mt-2 opacity-70 group-hover:opacity-100 transition-opacity">
+                        <Button size="sm" variant="ghost" className="h-7 px-2 text-[10px] gap-1" onClick={(e) => { e.stopPropagation(); setPreviewTpl(tpl); }}>
+                          <Eye className="w-3 h-3" /> Önizle
+                        </Button>
+                        <Button size="sm" className="h-7 px-2 text-[10px] gap-1" onClick={(e) => { e.stopPropagation(); handleSelect(tpl); }}>
+                          <Upload className="w-3 h-3" /> Yükle
+                        </Button>
+                      </div>
                     </Card>
                   ))}
                   {filteredTemplates.length === 0 && <p className="text-sm text-muted-foreground col-span-2 text-center py-8">Bu filtre için yüklenecek belge yok.</p>}
@@ -271,6 +299,9 @@ export const DocumentWizard = ({
 
           {step === "fill" && selectedTemplate && (
             <div className="space-y-4">
+              {(generating || genError) && (
+                <AiGenerationProgress active={generating} error={genError} />
+              )}
               {selectedTemplate.externalDocuments.length > 0 && (
                 <Card className="p-3 bg-amber-500/5 border-amber-500/30">
                   <div className="flex items-start gap-2">
@@ -334,6 +365,14 @@ export const DocumentWizard = ({
 
           {step === "result" && (
             <div className="space-y-3">
+              {showSuccess && selectedTemplate && (
+                <AiGenerationSuccess
+                  title={selectedTemplate.title}
+                  pageCount={docModel?.blocks ? Math.max(1, Math.ceil(docModel.blocks.length / 18)) : undefined}
+                  warningCount={warnings.length}
+                  onClose={() => setShowSuccess(false)}
+                />
+              )}
               <Card className="p-3 bg-amber-500/10 border-amber-500/30 flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" />
                 <p className="text-xs">Bu çıktı AI taslağıdır. KVKK, TBB Reklam Yasağı ve dava özelliklerine uyum açısından mutlaka inceleyip düzenleyin.</p>
@@ -413,6 +452,12 @@ export const DocumentWizard = ({
           </div>
         </div>
       </DialogContent>
+      <TemplatePreviewDialog
+        open={!!previewTpl}
+        onOpenChange={(o) => { if (!o) setPreviewTpl(null); }}
+        template={previewTpl}
+        onGenerate={(tpl) => { handleSelect(tpl); }}
+      />
     </Dialog>
   );
 };
