@@ -93,6 +93,17 @@ export async function getBedestenDocument(documentId: string): Promise<string> {
   const inflight = _docInflight.get(documentId);
   if (inflight) return inflight;
   const p = (async () => {
+    // DB-backed cache first
+    try {
+      const { data: dbResp } = await supabase.functions.invoke("precedent-fetch", { body: { documentId } });
+      const md = (dbResp as any)?.markdown;
+      if (typeof md === "string" && md.trim()) {
+        _docCache.set(documentId, { md, ts: Date.now() });
+        return md;
+      }
+    } catch (e) {
+      console.warn("[precedent-fetch] cache call failed, falling back to MCP:", e);
+    }
     const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_DOC, { documentId });
     if (!resp.ok) throw new Error(resp.error || "Belge alınamadı");
     const md = extractMarkdown(parseToolResult(resp.result));
