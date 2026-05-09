@@ -50,6 +50,9 @@ export const DocumentWizard = ({
   const [generatedDocId, setGeneratedDocId] = useState<string>("");
   const [docModel, setDocModel] = useState<DocModel | null>(null);
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
+  const [warnings, setWarnings] = useState<ValidationIssue[]>([]);
+  const [showWarnings, setShowWarnings] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"pager" | "scroll">("pager");
 
   const templates = useMemo(() => {
     if (specFilter === "all") return getAllTemplates();
