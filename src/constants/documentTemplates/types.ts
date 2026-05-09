@@ -50,21 +50,36 @@ export type DocumentCategory =
   | 'tutanak'        // Arabuluculuk / uzlaştırma tutanağı
   | 'vekaletname';
 
+export type ProductionMode = 'ai' | 'upload';
+
+export interface UploadHints {
+  source: 'uyap' | 'edevlet' | 'noter' | 'tapu' | 'sgk' | 'mahkeme' | 'client' | 'banka' | 'kurum' | 'other';
+  fileTypes: string[];     // ['pdf','jpg','png']
+  description: string;     // Avukatın ne yapması gerektiği (kısa)
+  whereToGet?: string;     // 'e-Devlet > Nüfus Müd.' gibi yönerge
+}
+
 export interface DocumentTemplate {
-  id: string;                       // global benzersiz, snake_case
-  title: string;                    // İnsan-okunur başlık
+  id: string;
+  title: string;
   category: DocumentCategory;
-  specialization: string;           // 'Aile Hukuku' vb. — `legalServices.ts` ile uyumlu
-  caseSubType?: string;             // `caseWorkflows.ts` CASE_SUBTYPES value'su (opsiyonel eşleme)
+  specialization: string;            // Ana hukuk alanı (örn. "Aile Hukuku")
+  subSpecialization?: string;        // Alt alan (örn. "Boşanma", "Velayet")
+  caseSubType?: string;
   description: string;
-  courtType?: string;               // 'Aile Mahkemesi', 'İş Mahkemesi' vs.
-  legalBasis: string[];             // ['HMK 119', 'TMK 166/3', 'AAÜT 2026']
+  courtType?: string;
+  legalBasis: string[];
   requiredFields: TemplateField[];
   sections: TemplateSection[];
-  attachments: string[];            // Dilekçeye eklenecekler
-  externalDocuments: ExternalDocument[]; // UYAP/e-Devlet/müvekkilden alınacaklar
-  aiPromptHint: string;             // AI'ya özel talimat
+  attachments: string[];
+  externalDocuments: ExternalDocument[];
+  aiPromptHint: string;
   estimatedTokens?: number;
+  // Faz 5
+  productionMode?: ProductionMode;   // Varsayılan: 'ai'
+  uploadHints?: UploadHints;         // productionMode==='upload' iken zorunlu mantıken
+  order?: number;                    // Sıralama (düşük = önce)
+  tags?: string[];                   // 'fatura', 'tutanak', 'beyan'
 }
 
 // Şablon kayıt sistemi (lazy register)
