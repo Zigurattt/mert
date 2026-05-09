@@ -34,6 +34,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
+import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
 
 type PrecedentDecision = {
   id: string;
@@ -123,6 +124,7 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
   const [isSearching, setIsSearching] = useState(false);
   const [savedDecisions, setSavedDecisions] = useState<string[]>([]);
   const [selectedDecision, setSelectedDecision] = useState<PrecedentDecision | null>(null);
+  const [fullTextDecision, setFullTextDecision] = useState<PrecedentDecision | null>(null);
   const [groundingSources, setGroundingSources] = useState<Array<{ uri: string; title?: string }>>([]);
 
   const runRemoteSearch = async (mode: "manual" | "semantic") => {
@@ -468,6 +470,17 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                                 <Button
                                   size="icon"
                                   variant="ghost"
+                                  title="Tam metni göster"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setFullTextDecision(decision);
+                                  }}
+                                >
+                                  <FileText className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleSaveDecision(decision.id);
@@ -571,6 +584,14 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                     >
                       <Copy className="h-4 w-4 mr-2" />
                       Metni Kopyala
+                    </Button>
+                    <Button
+                      variant="default"
+                      className="w-full justify-start"
+                      onClick={() => setFullTextDecision(selectedDecision)}
+                    >
+                      <FileText className="h-4 w-4 mr-2" />
+                      Tam Metni Görüntüle (Yargı MCP)
                     </Button>
                     <Button 
                       variant="outline" 
@@ -686,6 +707,22 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
       </main>
       
       {!embedded && <Footer />}
+
+      <DecisionDetailDialog
+        open={!!fullTextDecision}
+        onOpenChange={(o) => { if (!o) setFullTextDecision(null); }}
+        decision={fullTextDecision ? {
+          id: fullTextDecision.id,
+          documentId: fullTextDecision.id,
+          title: fullTextDecision.subject,
+          court: fullTextDecision.court,
+          caseNumber: fullTextDecision.caseNumber,
+          date: fullTextDecision.date,
+          sourceUrl: fullTextDecision.sourceUrl,
+          summary: fullTextDecision.summary,
+          source: "yargi-mcp",
+        } : null}
+      />
     </div>
   );
 
