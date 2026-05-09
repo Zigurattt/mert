@@ -485,6 +485,27 @@ return_document aracını çağır.`;
       }), { headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" } });
     }
 
+    // Kaynakça satırlarını ayrı tabloya yaz (best-effort)
+    if (saved?.id && precedentsForLog.length) {
+      try {
+        await supabase.from("document_precedent_citations").insert(
+          precedentsForLog.map((p) => ({
+            generated_document_id: saved.id,
+            cite_index: p.index,
+            document_id: p.documentId ?? null,
+            court: p.court,
+            case_number: p.caseNumber ?? null,
+            decision_date: p.date ?? null,
+            source_url: p.sourceUrl ?? null,
+            excerpt: p.excerpt ?? null,
+            source: "yargi-mcp",
+          })),
+        );
+      } catch (e) {
+        console.warn("citation insert failed:", e);
+      }
+    }
+
     return new Response(JSON.stringify({
       success: true, document: saved, docModel, html, markdown,
       validation: { ok: validation.ok, issues: validation.issues, warnings: validation.warnings },
