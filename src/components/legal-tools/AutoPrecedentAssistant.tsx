@@ -241,11 +241,25 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
               <p className="text-xs text-muted-foreground text-center py-4">Bu şablon için otomatik emsal bulunamadı. Manuel arama yapabilirsiniz.</p>
             )}
 
-            {!loading && placements.length > 0 && (
+            {!loading && scored.length > 0 && (
               <ul className="space-y-1.5">
-                {placements.map((p, i) => {
+                {scored.map((p, i) => {
                   const isSel = selectedSet.has(p.documentId);
                   const isFav = favIds.has(p.documentId);
+                  // Tekrar engelle: title içinde court/caseNumber/date geçiyorsa kırp
+                  const stripDup = (t: string) => {
+                    let s = t || "";
+                    for (const part of [p.court, p.caseNumber, p.date].filter(Boolean) as string[]) {
+                      s = s.split(part).join("").trim();
+                    }
+                    return s.replace(/^[\s•·\-—,|]+|[\s•·\-—,|]+$/g, "") || (p.court || "Karar");
+                  };
+                  const cleanTitle = stripDup(p.title);
+                  const cleanSummary = p.summary && p.summary.trim() !== p.title?.trim() ? stripDup(p.summary) : "";
+                  const score = p._score;
+                  const tone = score >= 75 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                    : score >= 55 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                    : "bg-muted text-muted-foreground border-border";
                   return (
                     <li
                       key={p.documentId}
@@ -259,18 +273,18 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
                             <Badge variant="secondary" className="text-[9px] h-4 px-1.5">{p.court}</Badge>
                             {p.caseNumber && <Badge variant="outline" className="text-[9px] h-4 px-1.5">{p.caseNumber}</Badge>}
                             {p.date && <Badge variant="outline" className="text-[9px] h-4 px-1.5">{p.date}</Badge>}
-                            <Badge variant="default" className="text-[9px] h-4 px-1.5 ml-auto">[K{p.index}]</Badge>
+                            <Badge className={`text-[9px] h-4 px-1.5 ml-auto border ${tone}`} title="Şablonla anahtar kelime eşleşme oranı">
+                              %{score} eşleşme
+                            </Badge>
                           </div>
-                          <p className="text-xs font-medium mt-1 line-clamp-1">{p.title}</p>
-                          {p.summary && <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{p.summary}</p>}
+                          {cleanTitle && <p className="text-xs font-medium mt-1 line-clamp-1">{cleanTitle}</p>}
+                          {cleanSummary && <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{cleanSummary}</p>}
                           <div className="flex items-center gap-1 mt-1.5 flex-wrap">
                             <BookMarked className="w-3 h-3 text-primary/70" />
-                            <span className="text-[10px] text-muted-foreground">Yerleştirme:</span>
-                            {p.placements.map((pl) => (
-                              <Badge key={pl} variant="outline" className="text-[9px] h-4 px-1 border-primary/30 text-primary">
-                                → {placementLabel(pl)}
-                              </Badge>
-                            ))}
+                            <span className="text-[10px] text-muted-foreground">Konu:</span>
+                            <Badge variant="outline" className="text-[9px] h-4 px-1 border-primary/30 text-primary">
+                              {subjectLabel}
+                            </Badge>
                           </div>
                         </div>
                         <div className="flex flex-col gap-1 shrink-0">
