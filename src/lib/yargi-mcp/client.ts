@@ -60,17 +60,41 @@ export async function searchBedestenUnified(
   if (filters.kararTarihiStart) args.kararTarihiStart = filters.kararTarihiStart;
   if (filters.kararTarihiEnd) args.kararTarihiEnd = filters.kararTarihiEnd;
 
+  const cacheKey = JSON.stringify(args);
+  const cached = _searchCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < SEARCH_TTL_MS) return cached.data;
+
   const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_SEARCH, args);
   if (!resp.ok) throw new Error(resp.error || "Yargı MCP arama hatası");
-  return normalizeBedestenResults(parseToolResult(resp.result));
+  const out = normalizeBedestenResults(parseToolResult(resp.result));
+  _searchCache.set(cacheKey, { ts: Date.now(), data: out });
+  return out;
 }
 
+// In-memory cache: tam metin çekimi yavaş; aynı oturumda aynı belgeyi tekrar çağırma.
+const _docCache = new Map<string, { md: string; ts: number }>();
+const _docInflight = new Map<string, Promise<string>>();
+const DOC_TTL_MS = 30 * 60 * 1000;
+
 export async function getBedestenDocument(documentId: string): Promise<string> {
-  const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_DOC, { documentId });
-  if (!resp.ok) throw new Error(resp.error || "Belge alınamadı");
-  const parsed = parseToolResult(resp.result);
-  return extractMarkdown(parsed);
+  const hit = _docCache.get(documentId);
+  if (hit && Date.now() - hit.ts < DOC_TTL_MS) return hit.md;
+  const inflight = _docInflight.get(documentId);
+  if (inflight) return inflight;
+  const p = (async () => {
+    const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_DOC, { documentId });
+    if (!resp.ok) throw new Error(resp.error || "Belge alınamadı");
+    const md = extractMarkdown(parseToolResult(resp.result));
+    _docCache.set(documentId, { md, ts: Date.now() });
+    return md;
+  })().finally(() => _docInflight.delete(documentId));
+  _docInflight.set(documentId, p);
+  return p;
 }
+
+// Search cache (kısa TTL): aynı sorgu kısa sürede tekrar çağrıldığında anında dön.
+const _searchCache = new Map<string, { ts: number; data: NormalizedDecision[] }>();
+const SEARCH_TTL_MS = 5 * 60 * 1000;
 
 /** MCP belge yanıtından okunabilir markdown/metin çıkarır; meta alanları yok sayar. */
 function extractMarkdown(parsed: any): string {

@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, AlertTriangle, Search, RefreshCw } from "lucide-react";
 import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
-import { buildAutoQuery, planPlacements, placementLabel } from "@/lib/yargi-mcp/autoSuggest";
+import { buildAutoQuery } from "@/lib/yargi-mcp/autoSuggest";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { getPrecedentPack } from "@/lib/yargi-mcp/precedentMap";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
@@ -52,8 +52,48 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
     }));
   }, [pack, template.id]);
 
+  // Türkçe normalize + token
+  const tokenize = (s: string) =>
+    (s || "")
+      .toLocaleLowerCase("tr-TR")
+      .replace(/ı/g, "i").replace(/ç/g, "c").replace(/ş/g, "s")
+      .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/).filter((t) => t.length >= 3);
+
+  const referenceTokens = useMemo(() => {
+    const ref = [
+      template.title, template.subSpecialization || template.specialization,
+      template.caseSubType || "", baseQuery,
+      ...(pack?.queries || []),
+      ...(template.legalBasis || []),
+    ].join(" ");
+    return new Set(tokenize(ref));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [template.id, baseQuery, pack]);
+
+  const scoreOf = (p: PrecedentChoice): number => {
+    const hay = new Set(tokenize([p.title, p.summary, p.court, p.caseNumber].filter(Boolean).join(" ")));
+    if (referenceTokens.size === 0 || hay.size === 0) return 0;
+    let hits = 0;
+    referenceTokens.forEach((t) => { if (hay.has(t)) hits++; });
+    // Jaccard tabanlı + boost: küçük setlerde de anlamlı
+    const denom = Math.max(6, Math.min(referenceTokens.size, 14));
+    const pct = Math.round((hits / denom) * 100);
+    return Math.max(20, Math.min(99, pct + (p.documentId.startsWith("seed-") ? 8 : 0)));
+  };
+
+  const subjectLabel = useMemo(() => {
+    return template.subSpecialization || template.caseSubType || template.title;
+  }, [template]);
+
+  const sortByScore = (list: PrecedentChoice[]) =>
+    [...list].sort((a, b) => scoreOf(b) - scoreOf(a));
+
   const run = async () => {
     setLoading(true); setError(null);
+    // Seedleri ANINDA göster — kullanıcı boşa beklemesin
+    if (seedDecisions.length) setResults(sortByScore(seedDecisions));
     try {
       const list = await searchBedestenUnified({
         query,
@@ -78,9 +118,9 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
         seen.add(k);
         merged.push(p);
       }
-      setResults(merged);
+      setResults(sortByScore(merged));
     } catch (e: any) {
-      if (seedDecisions.length) setResults(seedDecisions);
+      if (seedDecisions.length) setResults(sortByScore(seedDecisions));
       setError(e?.message || "MCP araması başarısız");
     } finally {
       setLoading(false);
@@ -93,7 +133,11 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [template.id]);
 
-  const placements = useMemo(() => planPlacements(results), [results]);
+  const scored = useMemo(
+    () => results.map((p) => ({ ...p, _score: scoreOf(p) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [results, referenceTokens],
+  );
   const selectedSet = useMemo(() => new Set(selected.map((s) => s.documentId)), [selected]);
 
   const toggle = (p: PrecedentChoice) => {
@@ -197,11 +241,25 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
               <p className="text-xs text-muted-foreground text-center py-4">Bu şablon için otomatik emsal bulunamadı. Manuel arama yapabilirsiniz.</p>
             )}
 
-            {!loading && placements.length > 0 && (
+            {!loading && scored.length > 0 && (
               <ul className="space-y-1.5">
-                {placements.map((p, i) => {
+                {scored.map((p, i) => {
                   const isSel = selectedSet.has(p.documentId);
                   const isFav = favIds.has(p.documentId);
+                  // Tekrar engelle: title içinde court/caseNumber/date geçiyorsa kırp
+                  const stripDup = (t: string) => {
+                    let s = t || "";
+                    for (const part of [p.court, p.caseNumber, p.date].filter(Boolean) as string[]) {
+                      s = s.split(part).join("").trim();
+                    }
+                    return s.replace(/^[\s•·\-—,|]+|[\s•·\-—,|]+$/g, "") || (p.court || "Karar");
+                  };
+                  const cleanTitle = stripDup(p.title);
+                  const cleanSummary = p.summary && p.summary.trim() !== p.title?.trim() ? stripDup(p.summary) : "";
+                  const score = p._score;
+                  const tone = score >= 75 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                    : score >= 55 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                    : "bg-muted text-muted-foreground border-border";
                   return (
                     <li
                       key={p.documentId}
@@ -215,18 +273,18 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
                             <Badge variant="secondary" className="text-[9px] h-4 px-1.5">{p.court}</Badge>
                             {p.caseNumber && <Badge variant="outline" className="text-[9px] h-4 px-1.5">{p.caseNumber}</Badge>}
                             {p.date && <Badge variant="outline" className="text-[9px] h-4 px-1.5">{p.date}</Badge>}
-                            <Badge variant="default" className="text-[9px] h-4 px-1.5 ml-auto">[K{p.index}]</Badge>
+                            <Badge className={`text-[9px] h-4 px-1.5 ml-auto border ${tone}`} title="Şablonla anahtar kelime eşleşme oranı">
+                              %{score} eşleşme
+                            </Badge>
                           </div>
-                          <p className="text-xs font-medium mt-1 line-clamp-1">{p.title}</p>
-                          {p.summary && <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{p.summary}</p>}
+                          {cleanTitle && <p className="text-xs font-medium mt-1 line-clamp-1">{cleanTitle}</p>}
+                          {cleanSummary && <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{cleanSummary}</p>}
                           <div className="flex items-center gap-1 mt-1.5 flex-wrap">
                             <BookMarked className="w-3 h-3 text-primary/70" />
-                            <span className="text-[10px] text-muted-foreground">Yerleştirme:</span>
-                            {p.placements.map((pl) => (
-                              <Badge key={pl} variant="outline" className="text-[9px] h-4 px-1 border-primary/30 text-primary">
-                                → {placementLabel(pl)}
-                              </Badge>
-                            ))}
+                            <span className="text-[10px] text-muted-foreground">Konu:</span>
+                            <Badge variant="outline" className="text-[9px] h-4 px-1 border-primary/30 text-primary">
+                              {subjectLabel}
+                            </Badge>
                           </div>
                         </div>
                         <div className="flex flex-col gap-1 shrink-0">
