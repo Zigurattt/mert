@@ -60,9 +60,15 @@ export async function searchBedestenUnified(
   if (filters.kararTarihiStart) args.kararTarihiStart = filters.kararTarihiStart;
   if (filters.kararTarihiEnd) args.kararTarihiEnd = filters.kararTarihiEnd;
 
+  const cacheKey = JSON.stringify(args);
+  const cached = _searchCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < SEARCH_TTL_MS) return cached.data;
+
   const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_SEARCH, args);
   if (!resp.ok) throw new Error(resp.error || "Yargı MCP arama hatası");
-  return normalizeBedestenResults(parseToolResult(resp.result));
+  const out = normalizeBedestenResults(parseToolResult(resp.result));
+  _searchCache.set(cacheKey, { ts: Date.now(), data: out });
+  return out;
 }
 
 // In-memory cache: tam metin çekimi yavaş; aynı oturumda aynı belgeyi tekrar çağırma.
