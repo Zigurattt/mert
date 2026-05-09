@@ -38,7 +38,12 @@ Deno.serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const vec = await embed(query);
+    const { vec, unavailable } = await embed(query);
+    if (unavailable) {
+      return new Response(JSON.stringify({ matches: [], semanticUnavailable: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     if (!vec.length) {
       return new Response(JSON.stringify({ matches: [] }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
