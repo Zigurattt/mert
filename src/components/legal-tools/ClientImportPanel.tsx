@@ -2,18 +2,21 @@
 // - Mevcut 360 müvekkili tek tıkla Davacı/Davalı olarak aktarır.
 // - "+" ile diğer müvekkilleri seçip aktarır veya 360 sayfasına yönlendirir.
 // - Test modunda demo verilerle de doldurabilir.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { generateDemoLawyerClients } from "@/utils/demoDataGenerator";
+import { TURKISH_PROVINCES } from "@/constants/turkishLocations";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { UserPlus, Users, Sparkles, ExternalLink, Search, Wand2, CheckCircle2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { UserPlus, Users, Sparkles, ExternalLink, Search, Wand2, CheckCircle2, Building2, Briefcase } from "lucide-react";
 import { toast } from "sonner";
 
 interface MiniClient {
