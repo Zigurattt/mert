@@ -86,13 +86,49 @@ export const DocumentWizard = ({
     let list = all.filter((t) => (t.productionMode || "ai") === mode);
     if (specFilter !== "all") list = list.filter((t) => t.specialization === specFilter);
     if (subFilter !== "all") list = list.filter((t) => t.subSpecialization === subFilter);
-    const q = query.trim().toLocaleLowerCase("tr-TR");
+
+    // Akıllı (RAG-benzeri) arama: Türkçe normalizasyon + token skoru + eş-anlamlı genişletme.
+    const norm = (s: string) =>
+      s.toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i").replace(/İ/g, "i")
+        .replace(/ç/g, "c").replace(/ş/g, "s").replace(/ğ/g, "g")
+        .replace(/ü/g, "u").replace(/ö/g, "o")
+        .replace(/[^a-z0-9\s]/g, " ");
+    const SYN: Record<string, string[]> = {
+      bosanma: ["ayrilik", "tmk166", "anlasmali"],
+      tahliye: ["cikarma", "tahliye", "kira"],
+      kira: ["kiraci", "kiralayan", "ev sahibi"],
+      icra: ["takip", "haciz", "iik"],
+      tazminat: ["alacak", "zarar", "manevi", "maddi"],
+      ihtarname: ["uyari", "ihtar", "noter"],
+      vekalet: ["vekaletname", "vekil", "noter"],
+      nafaka: ["yoksulluk", "istirak", "tedbir"],
+      sikayet: ["suc duyurusu", "ihbar", "savcilik"],
+      itiraz: ["temyiz", "istinaf", "karara"],
+      sozlesme: ["protokol", "akit", "kontrat"],
+      tutanak: ["zabt", "tespit"],
+    };
+    const q = query.trim();
     if (q) {
-      list = list.filter((t) =>
-        [t.title, t.description, t.specialization, t.subSpecialization, t.category, ...(t.legalBasis || [])]
-          .filter(Boolean)
-          .some((s) => String(s).toLocaleLowerCase("tr-TR").includes(q))
-      );
+      const tokens = norm(q).split(/\s+/).filter((t) => t.length >= 2);
+      const expand = new Set<string>(tokens);
+      tokens.forEach((t) => SYN[t]?.forEach((s) => expand.add(s)));
+      const scored = list.map((t) => {
+        const hay = norm(
+          [t.title, t.description, t.specialization, t.subSpecialization || "", t.category, (t.legalBasis || []).join(" ")].join(" ")
+        );
+        let score = 0;
+        for (const tk of expand) {
+          if (!tk) continue;
+          if (hay.includes(tk)) score += tk.length >= 4 ? 3 : 2;
+        }
+        // Tam başlık eşleşmesine bonus
+        if (norm(t.title).includes(norm(q))) score += 5;
+        return { t, score };
+      }).filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score || compareTemplates(a.t, b.t))
+        .map((x) => x.t);
+      return scored;
     }
     return list.sort(compareTemplates);
   }, [all, mode, specFilter, subFilter, query]);
@@ -196,7 +232,7 @@ export const DocumentWizard = ({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}>
-      <DialogContent className="max-w-4xl md:!max-h-[90vh] md:!h-[90vh] md:!overflow-hidden flex flex-col p-0 gap-0">
+      <DialogContent className="max-w-[1400px] w-[95vw] md:!max-h-[92vh] md:!h-[92vh] md:!overflow-hidden flex flex-col p-0 gap-0">
         <DialogHeader className="px-6 pt-6 pb-3 border-b shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
@@ -245,17 +281,23 @@ export const DocumentWizard = ({
                 <Badge variant="outline" className="ml-auto text-[10px]">{filteredTemplates.length} belge</Badge>
               </div>
 
-              <div className="mb-3">
+              <div className="mb-3 relative">
+                <Sparkles className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Belge başlığı, açıklama veya kanun maddesi ile ara… (örn. tahliye, TBK 138, ihtarname)"
-                  className="h-9 text-sm"
+                  placeholder="Akıllı arama: doğal cümle, sinonim ve kanun maddesi ile ara… (örn. ev sahibi tahliye, TBK 138, kıdem ihtarı)"
+                  className="h-10 text-sm pl-9"
                 />
+                {query && (
+                  <p className="text-[10px] text-muted-foreground mt-1 pl-1">
+                    RAG-benzeri skor: {filteredTemplates.length} sonuç bulundu — en alakalı belgeler önce gösterilir.
+                  </p>
+                )}
               </div>
 
               <TabsContent value="ai" className="m-0">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {filteredTemplates.map((tpl) => (
                     <Card key={tpl.id} className="p-4 hover:border-primary transition-colors flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2">
@@ -282,7 +324,7 @@ export const DocumentWizard = ({
               </TabsContent>
 
               <TabsContent value="upload" className="m-0">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {filteredTemplates.map((tpl) => (
                     <Card key={tpl.id} className="p-4 hover:border-primary transition-colors flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2">
