@@ -254,55 +254,76 @@ Deno.serve(async (req: Request) => {
 
     // ----- Yargı MCP: ilgili emsal kararları çek (best-effort) -----
     let precedentsTxt = "";
-    const precedentsForLog: any[] = [];
-    try {
-      const mcpQuery = [
-        body.specialization,
-        body.templateCategory,
-        Object.values(body.fieldValues).filter((v) => typeof v === "string" && v.length > 4 && v.length < 120).slice(0, 3).join(" "),
-      ].filter(Boolean).join(" ").slice(0, 220);
+    interface PrecedentRow {
+      index: number; documentId?: string; court: string; caseNumber?: string;
+      date?: string; sourceUrl?: string; title?: string; excerpt?: string;
+    }
+    const precedentsForLog: PrecedentRow[] = [];
 
-      if (mcpQuery && mcpQuery.length > 4) {
-        const mcpUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/yargi-mcp-proxy`;
-        const mcpResp = await fetch(mcpUrl, {
-          method: "POST",
-          headers: { Authorization: authHeader, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tool: "search_bedesten_unified",
-            args: {
-              phrase: mcpQuery,
-              court_types: ["YARGITAYKARARI", "DANISTAYKARAR", "ISTINAFHUKUK"],
-              pageSize: 5,
-              pageNumber: 1,
-            },
-          }),
-        });
-        if (mcpResp.ok) {
-          const mcpJson = await mcpResp.json();
-          const text: string | undefined = mcpJson?.result?.content?.[0]?.text;
-          let parsed: any = null;
-          if (text && (text.trim().startsWith("{") || text.trim().startsWith("["))) {
-            try { parsed = JSON.parse(text); } catch { /* noop */ }
-          }
-          const list: any[] = Array.isArray(parsed) ? parsed
-            : Array.isArray(parsed?.results) ? parsed.results
-            : Array.isArray(parsed?.decisions) ? parsed.decisions
-            : Array.isArray(parsed?.items) ? parsed.items
-            : [];
-          const top = list.slice(0, 5);
-          if (top.length) {
-            precedentsTxt = top.map((d: any, i: number) => {
-              const court = d.itemType || d.kararTuru || d.court || "Mahkeme";
-              const birim = d.birimAdi || d.daire || "";
-              const esas = d.esasNo ? `${d.esasNo} E.` : "";
-              const karar = d.kararNo ? `${d.kararNo} K.` : "";
-              const tarih = d.kararTarihi || d.tarih || "";
-              const ozet = (d.summary || d.ozet || d.snippet || "").toString().slice(0, 240);
-              precedentsForLog.push({ court, birim, esas, karar, tarih, documentId: d.documentId || d.id });
-              return `${i + 1}) ${court} ${birim} ${esas} ${karar} ${tarih}\n   ${ozet}`;
-            }).join("\n");
+    const pushPrecedent = (d: any, idx: number) => {
+      const court = d.court || d.itemType || d.kararTuru || "Mahkeme";
+      const birim = d.birim || d.birimAdi || d.daire || "";
+      const courtFull = birim && !String(court).includes(birim) ? `${court} ${birim}`.trim() : String(court);
+      const esas = d.esasNo ? `${d.esasNo} E.` : "";
+      const karar = d.kararNo ? `${d.kararNo} K.` : "";
+      const caseNumber = d.caseNumber || [esas, karar].filter(Boolean).join(" - ") || undefined;
+      const date = d.date || d.kararTarihi || d.tarih || undefined;
+      const documentId = d.documentId || d.id || undefined;
+      const sourceUrl = d.sourceUrl || d.url || undefined;
+      const title = d.title || undefined;
+      const excerpt = (d.excerpt || d.summary || d.ozet || d.snippet || "").toString().slice(0, 320);
+      precedentsForLog.push({ index: idx, documentId, court: courtFull, caseNumber, date, sourceUrl, title, excerpt });
+    };
+
+    try {
+      // 1) Avukat seçtiyse onları kullan
+      if (Array.isArray(body.selectedPrecedents) && body.selectedPrecedents.length > 0) {
+        body.selectedPrecedents.slice(0, 10).forEach((p, i) => pushPrecedent(p, i + 1));
+      } else {
+        // 2) Otomatik MCP araması
+        const mcpQuery = [
+          body.specialization,
+          body.templateCategory,
+          Object.values(body.fieldValues).filter((v) => typeof v === "string" && v.length > 4 && v.length < 120).slice(0, 3).join(" "),
+        ].filter(Boolean).join(" ").slice(0, 220);
+
+        if (mcpQuery && mcpQuery.length > 4) {
+          const mcpUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/yargi-mcp-proxy`;
+          const mcpResp = await fetch(mcpUrl, {
+            method: "POST",
+            headers: { Authorization: authHeader, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tool: "search_bedesten_unified",
+              args: {
+                phrase: mcpQuery,
+                court_types: ["YARGITAYKARARI", "DANISTAYKARAR", "ISTINAFHUKUK"],
+                pageSize: 5,
+                pageNumber: 1,
+              },
+            }),
+          });
+          if (mcpResp.ok) {
+            const mcpJson = await mcpResp.json();
+            const text: string | undefined = mcpJson?.result?.content?.[0]?.text;
+            let parsed: any = null;
+            if (text && (text.trim().startsWith("{") || text.trim().startsWith("["))) {
+              try { parsed = JSON.parse(text); } catch { /* noop */ }
+            }
+            const list: any[] = Array.isArray(parsed) ? parsed
+              : Array.isArray(parsed?.results) ? parsed.results
+              : Array.isArray(parsed?.decisions) ? parsed.decisions
+              : Array.isArray(parsed?.items) ? parsed.items
+              : [];
+            list.slice(0, 5).forEach((d, i) => pushPrecedent(d, i + 1));
           }
         }
+      }
+
+      if (precedentsForLog.length) {
+        precedentsTxt = precedentsForLog.map((p) => {
+          const meta = [p.court, p.caseNumber, p.date].filter(Boolean).join(", ");
+          return `[K${p.index}] ${meta}\n   ${p.excerpt || p.title || ""}`;
+        }).join("\n");
       }
     } catch (e) {
       console.warn("MCP precedent fetch failed:", e);
@@ -323,7 +344,9 @@ ${fieldsTxt}
 ${precedentsTxt ? `İLGİLİ EMSAL KARARLAR (Yargı MCP — gerçek, uydurma değil):
 ${precedentsTxt}
 
-KURAL: Bu kararları "HUKUKİ GEREKÇELER" bölümünde mahkeme + esas/karar no + tarih ile DOĞRU şekilde anabilirsin. Yukarıda olmayan numara ya da daire UYDURMA.
+KURALLAR:
+- Hukuki gerekçe paragraflarında ilgili kararlara [K1], [K2]… formatıyla atıf koy.
+- Belgenin sonuna "EMSAL KARARLAR / KAYNAKÇA" başlıklı bir bölüm ekle ve YALNIZCA yukarıdaki kararları sırasıyla [K1], [K2]… olarak yaz (mahkeme + esas/karar no + tarih). Ek karar uydurma.
 
 ` : ""}DOLDURULACAK BÖLÜMLER:
 ${sectionsTxt}
