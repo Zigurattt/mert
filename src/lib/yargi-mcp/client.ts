@@ -64,9 +64,20 @@ export async function searchBedestenUnified(
   const cached = _searchCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < SEARCH_TTL_MS) return cached.data;
 
-  const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_SEARCH, args);
-  if (!resp.ok) throw new Error(resp.error || "Yargı MCP arama hatası");
-  const out = normalizeBedestenResults(parseToolResult(resp.result));
+  // Try DB-backed cache first (24h TTL across users), then MCP.
+  let parsed: unknown = null;
+  try {
+    const { data: dbResp } = await supabase.functions.invoke("precedent-search", { body: { args } });
+    if (dbResp && (dbResp as any).result) parsed = (dbResp as any).result;
+  } catch (e) {
+    console.warn("[precedent-search] cache call failed, falling back:", e);
+  }
+  if (!parsed) {
+    const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_SEARCH, args);
+    if (!resp.ok) throw new Error(resp.error || "Yargı MCP arama hatası");
+    parsed = parseToolResult(resp.result);
+  }
+  const out = normalizeBedestenResults(parsed);
   _searchCache.set(cacheKey, { ts: Date.now(), data: out });
   return out;
 }
@@ -82,6 +93,17 @@ export async function getBedestenDocument(documentId: string): Promise<string> {
   const inflight = _docInflight.get(documentId);
   if (inflight) return inflight;
   const p = (async () => {
+    // DB-backed cache first
+    try {
+      const { data: dbResp } = await supabase.functions.invoke("precedent-fetch", { body: { documentId } });
+      const md = (dbResp as any)?.markdown;
+      if (typeof md === "string" && md.trim()) {
+        _docCache.set(documentId, { md, ts: Date.now() });
+        return md;
+      }
+    } catch (e) {
+      console.warn("[precedent-fetch] cache call failed, falling back to MCP:", e);
+    }
     const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_DOC, { documentId });
     if (!resp.ok) throw new Error(resp.error || "Belge alınamadı");
     const md = extractMarkdown(parseToolResult(resp.result));
