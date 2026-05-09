@@ -25,6 +25,7 @@ import AiGenerationProgress from "./AiGenerationProgress";
 import AiGenerationSuccess from "./AiGenerationSuccess";
 import PrecedentContextStep, { type PrecedentChoice } from "./PrecedentContextStep";
 import AutoPrecedentAssistant from "./AutoPrecedentAssistant";
+import ClientImportPanel from "./ClientImportPanel";
 import { categoryLabel } from "@/constants/documentTemplates/categoryLabels";
 
 interface DocumentWizardProps {
@@ -375,7 +376,14 @@ export const DocumentWizard = ({
 
           {step === "fill" && selectedTemplate && (
             <div className="space-y-4">
-              {/* 🎯 Otomatik Emsal Karar Asistanı — alanların hemen üstünde */}
+              {/* 👤 Müvekkil bilgilerini hızlı aktarım + demo */}
+              <ClientImportPanel
+                currentClientId={clientId}
+                fieldKeys={selectedTemplate.requiredFields.map((f) => f.key)}
+                onApply={(patch) => setFieldValues((p) => ({ ...p, ...patch }))}
+              />
+
+              {/* 🎯 Otomatik Emsal Karar Asistanı */}
               <AutoPrecedentAssistant
                 template={selectedTemplate}
                 fieldValues={fieldValues}

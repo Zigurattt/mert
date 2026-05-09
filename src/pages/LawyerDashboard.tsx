@@ -130,7 +130,6 @@ const LawyerDashboardInner = () => {
   // Listen for tab switch events from profile completion component
   useEffect(() => {
     const handleSwitchTab = (event: CustomEvent) => {
-      // Backwards-compat: detail can be a string OR { tab: string }
       const detail = event.detail;
       const next =
         typeof detail === "string"
@@ -139,8 +138,12 @@ const LawyerDashboardInner = () => {
             ? detail.tab
             : null;
       if (next) setActiveTab(next);
+      // İsteğe bağlı: belirli bir müvekkilin 360°'ına aç
+      if (detail && typeof detail === "object" && typeof detail.clientId === "string") {
+        setSelectedClientId(detail.clientId);
+      }
     };
-    
+
     window.addEventListener('switchTab', handleSwitchTab as EventListener);
     return () => {
       window.removeEventListener('switchTab', handleSwitchTab as EventListener);
