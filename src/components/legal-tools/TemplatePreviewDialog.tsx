@@ -27,40 +27,73 @@ function buildPreviewHtml(tpl: DocumentTemplate): string {
       return ex || `[${lab || key}]`;
     });
 
-  const sections = tpl.sections
-    .map((s) => {
-      const body = replaceTokens(s.body)
-        .split("\n")
-        .map((ln) => `<p>${ln.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`)
-        .join("");
-      return `<section class="sec"><h3>${s.heading}</h3>${body}${s.aiExpand ? `<p class="ai-note">↳ Bu bölüm AI tarafından detaylandırılır.</p>` : ""}</section>`;
-    })
-    .join("");
+  // Bölüm gövdesini gerçekçi kılmak için açıklama paragrafları ekle.
+  const enrich = (heading: string, body: string, aiExpand?: boolean): string => {
+    const h = heading.toUpperCase();
+    const extras: string[] = [];
+    if (h.includes("AÇIKLAMA")) {
+      extras.push(
+        "1- Müvekkilim ile karşı taraf arasında [olay tarihi] tarihinde meydana gelen olaylar nedeniyle işbu dava açılma zarureti hâsıl olmuştur.",
+        "2- Karşı tarafın hukuka aykırı tutum ve davranışları neticesinde müvekkilim maddi ve manevi zarara uğramış; defaatle sulh yoluna yönelinmesine rağmen müsbet sonuç alınamamıştır.",
+        "3- Yargıtay'ın yerleşik içtihatları ve doktrindeki baskın görüş, somut olayda müvekkilimin haklılığını ortaya koymaktadır (bkz. Y. HGK ve ilgili Daire kararları).",
+        "4- Tüm bu nedenlerle işbu davanın açılması zorunlu hale gelmiş olup, aşağıda hukuki dayanaklarıyla birlikte sayın mahkemenizden talebimizi arz ederiz."
+      );
+    } else if (h.includes("HUKUKİ NEDEN")) {
+      extras.push("HMK, TMK, TBK, TTK, ilgili özel kanunlar, Anayasa, AİHS ve sair mevzuat hükümleri.");
+    } else if (h.includes("DELİL")) {
+      extras.push("Sözleşme, fatura, dekont, banka kayıtları, e-posta yazışmaları, WhatsApp/SMS kayıtları, tanık beyanları, bilirkişi incelemesi, keşif, yemin ve sair her türlü yasal delil.");
+    } else if (h.includes("TALEP") || h.includes("SONUÇ")) {
+      extras.push("Yukarıda arz edilen ve sayın mahkemece resen göz önünde bulundurulacak sebeplerle; davamızın KABULÜ ile yargılama gideri ve vekâlet ücretinin karşı tarafa yükletilmesine karar verilmesini saygılarımla arz ve talep ederim.");
+    }
+    const merged = [body, ...extras].filter(Boolean).join("\n");
+    const html = replaceTokens(merged)
+      .split("\n")
+      .map((ln) => `<p>${ln.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`)
+      .join("");
+    return `<section class="sec"><h3>${heading}</h3>${html}${aiExpand ? `<p class="ai-note">↳ Bu bölüm AI tarafından müvekkil verilerine göre detaylandırılır.</p>` : ""}</section>`;
+  };
+
+  const sections = tpl.sections.map((s) => enrich(s.heading, s.body, s.aiExpand)).join("");
+  const today = new Date().toLocaleDateString("tr-TR", { day: "2-digit", month: "long", year: "numeric" });
+  const courtTop = tpl.courtType ? tpl.courtType.toLocaleUpperCase("tr-TR") : "MAHKEMESİ";
 
   return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${tpl.title}</title>
 <style>
 @page { size: A4; margin: 2.5cm; }
-html,body{background:#f3f4f6;margin:0;padding:24px;font-family:'Times New Roman',Georgia,serif;color:#111;}
-.page{background:#fff;max-width:21cm;margin:0 auto 16px;padding:2.5cm;box-sizing:border-box;box-shadow:0 4px 16px rgba(0,0,0,.1);min-height:29.7cm;}
-h1{font-size:16pt;text-align:center;margin:0 0 16pt;border-bottom:1px solid #ddd;padding-bottom:8pt;}
-h3{font-size:12pt;text-transform:uppercase;letter-spacing:.5px;margin:14pt 0 6pt;color:#1f2937;}
-.sec{margin-bottom:12pt;}
-p{margin:4pt 0;font-size:11pt;line-height:1.55;text-align:justify;}
-.banner{background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;padding:8pt 12pt;margin-bottom:16pt;font-size:10pt;text-align:center;border-radius:4px;}
-.ai-note{color:#9333ea;font-style:italic;font-size:10pt;}
-.meta{color:#6b7280;font-size:10pt;text-align:center;margin-bottom:14pt;}
+html,body{background:#e5e7eb;margin:0;padding:24px;font-family:'Times New Roman',Georgia,serif;color:#111;}
+.page{background:#fff;max-width:21cm;margin:0 auto 20px;padding:2.5cm;box-sizing:border-box;box-shadow:0 8px 28px rgba(0,0,0,.18);min-height:29.7cm;position:relative;}
+.page::after{content:"ÖRNEK / TASLAK";position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:80pt;color:rgba(220,38,38,.06);font-weight:900;letter-spacing:8pt;pointer-events:none;}
+h1{font-size:15pt;text-align:center;margin:0 0 6pt;text-transform:uppercase;letter-spacing:.5pt;}
+.court-top{text-align:center;font-size:12pt;font-weight:bold;margin:0 0 18pt;text-decoration:underline;}
+h3{font-size:11pt;text-transform:uppercase;letter-spacing:.4px;margin:14pt 0 4pt;color:#111;border-bottom:1px solid #d1d5db;padding-bottom:2pt;}
+.sec{margin-bottom:10pt;}
+p{margin:3pt 0;font-size:11pt;line-height:1.65;text-align:justify;text-indent:0;}
+.banner{background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;padding:8pt 12pt;margin-bottom:14pt;font-size:10pt;text-align:center;border-radius:4px;}
+.ai-note{color:#7c3aed;font-style:italic;font-size:10pt;background:#f5f3ff;padding:6pt 10pt;border-left:3px solid #7c3aed;margin-top:6pt;}
+.meta{color:#374151;font-size:10pt;text-align:center;margin-bottom:14pt;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;padding:6pt 0;}
 .attach{background:#f9fafb;border-left:3px solid #6366f1;padding:8pt 12pt;margin-top:18pt;font-size:10pt;}
 .attach b{display:block;margin-bottom:4pt;}
 ul{margin:4pt 0;padding-left:18pt;}
 li{font-size:10pt;margin:2pt 0;}
+.signature{margin-top:36pt;text-align:right;font-size:11pt;}
+.signature .date{margin-bottom:18pt;}
+.signature .name{font-weight:bold;text-decoration:overline;padding-top:2pt;}
+.footer-note{margin-top:24pt;font-size:9pt;color:#6b7280;text-align:center;border-top:1px dashed #d1d5db;padding-top:8pt;}
 </style></head><body>
 <div class="page">
-<div class="banner">📄 ŞABLON ÖNİZLEMESİ — Alanlar müvekkil bilgileriyle doldurulduğunda gerçek belge oluşur.</div>
+<div class="banner">📄 ŞABLON ÖNİZLEMESİ — Aşağıdaki içerik avukata fikir vermesi için zenginleştirilmiş örnektir. Üretim sırasında müvekkil bilgileri ve AI ile son hâline kavuşur.</div>
+<p class="court-top">${tpl.courtType ? `${courtTop}'NE` : `[GÖREVLİ MAHKEME]`}<br/>${"&nbsp;".repeat(40)}</p>
 <h1>${tpl.title}</h1>
-<div class="meta">${tpl.specialization}${tpl.subSpecialization ? " · " + tpl.subSpecialization : ""}${tpl.courtType ? " · " + tpl.courtType : ""}</div>
+<div class="meta"><b>Hukuk Alanı:</b> ${tpl.specialization}${tpl.subSpecialization ? " · " + tpl.subSpecialization : ""} &nbsp;|&nbsp; <b>Belge Türü:</b> ${tpl.category} &nbsp;|&nbsp; <b>Düzenleme Tarihi:</b> ${today}</div>
 ${sections}
-${tpl.attachments.length ? `<div class="attach"><b>EKLER</b><ul>${tpl.attachments.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : ""}
 ${tpl.legalBasis.length ? `<div class="attach"><b>HUKUKİ DAYANAK</b><ul>${tpl.legalBasis.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : ""}
+${tpl.attachments.length ? `<div class="attach"><b>EKLER</b><ul>${tpl.attachments.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : ""}
+<div class="signature">
+  <div class="date">${today}</div>
+  <div>Saygılarımla,</div>
+  <div class="name">Av. [Vekil Adı Soyadı]<br/>Baro Sicil No: [Sicil]</div>
+</div>
+<div class="footer-note">Bu belge ${tpl.title.toLocaleUpperCase("tr-TR")} için hazırlanmış örnek bir şablondur — TBB Reklam Yasağı, KVKK ve Avukatlık Kanunu kapsamında avukat denetiminden geçirilmelidir.</div>
 </div>
 </body></html>`;
 }
