@@ -93,6 +93,35 @@ function stripMd(s: string): string {
     .replace(/^#{1,6}\s+/gm, "");
 }
 
+interface ValidationIssue { path: string; message: string; severity: "error" | "warn"; hint?: string }
+
+function validateDocModel(m: any): { ok: boolean; issues: ValidationIssue[]; warnings: ValidationIssue[] } {
+  const issues: ValidationIssue[] = [];
+  const warnings: ValidationIssue[] = [];
+  if (!m || typeof m !== "object") {
+    return { ok: false, issues: [{ path: "(kök)", message: "Belge modeli bir nesne değil", severity: "error" }], warnings };
+  }
+  if (typeof m.title !== "string" || !m.title.trim()) issues.push({ path: "title", message: "Belge başlığı boş", severity: "error", hint: "Şablon başlığı varsayılan olarak kullanılacak." });
+  if (!Array.isArray(m.blocks) || m.blocks.length === 0) {
+    issues.push({ path: "blocks", message: "blocks dizisi boş", severity: "error" });
+    return { ok: false, issues, warnings };
+  }
+  const allowed = new Set(["heading","paragraph","list","table","signature","banner","pageBreak"]);
+  m.blocks.forEach((b: any, i: number) => {
+    if (!b || typeof b !== "object" || !allowed.has(b.type)) {
+      issues.push({ path: `blocks[${i}].type`, message: `Geçersiz blok türü: ${b?.type}`, severity: "error" });
+      return;
+    }
+    if ((b.type === "heading" || b.type === "paragraph") && (!Array.isArray(b.runs) || b.runs.length === 0)) {
+      issues.push({ path: `blocks[${i}].runs`, message: "runs boş olamaz", severity: "error" });
+    }
+    if (b.type === "list" && !Array.isArray(b.items)) issues.push({ path: `blocks[${i}].items`, message: "list.items eksik", severity: "error" });
+    if (b.type === "signature" && (typeof b.name !== "string" || !b.name)) issues.push({ path: `blocks[${i}].name`, message: "imza adı boş", severity: "error" });
+  });
+  if (!m.blocks.some((b: any) => b.type === "signature")) warnings.push({ path: "blocks", message: "İmza bloğu eksik", severity: "warn", hint: "Resmi yazışmalar için sona avukat imza alanı önerilir." });
+  return { ok: issues.length === 0, issues, warnings };
+}
+
 function sanitizeModel(m: any): any {
   if (!m || !Array.isArray(m.blocks)) return m;
   for (const b of m.blocks) {
