@@ -127,6 +127,14 @@ export const DocumentWizard = ({
     setExporting(format);
     try {
       await exportDocument(docModel, format);
+      if (generatedDocId) {
+        // Best-effort indirme kaydı (RLS lawyer-only)
+        await supabase.from("document_downloads" as any).insert({
+          document_id: generatedDocId,
+          format,
+          downloaded_by: (await supabase.auth.getUser()).data.user?.id ?? null,
+        });
+      }
       toast.success(`${format.toUpperCase()} indirildi`);
     } catch (e: any) {
       toast.error(e?.message || `${format.toUpperCase()} dışa aktarımı başarısız`);
