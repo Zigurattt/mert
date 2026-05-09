@@ -1,75 +1,107 @@
-## Hedef
+# Hukuk Otomasyon Süper-Entegrasyon Planı
 
-Her ana hukuk alanı ve her alt alan için AI ile üretilebilen geniş şablon kataloğu kurmak; her şablona Yargı MCP üzerinden çekilen "en çok kullanılan / kurucu" emsal kararları bağlamak; üretilen belgelerin gövdesine bu emsallerin otomatik gerekçe olarak işlenmesini sağlamak.
+Bu plan, dış GitHub kaynaklarını + Yargıtay/Bedesten verisini + semantik (vektör) emsal eşleştirmesini + UDF çıktısını + gelişmiş web editörünü mevcut sisteme bağlar. Mevcut altyapıyı (yargi-mcp-proxy, generate-case-document, AutoPrecedentAssistant, documentTemplates, precedentMap, docModel) **bozmadan**, üzerine 6 modül halinde inşa edilir.
 
-## Mevcut durum (envanter)
+## 1) Şablon Havuzu Genişletme (GitHub kaynakları → iç format)
 
-`src/constants/documentTemplates/` altında 14 hukuk alanı dosyası + `bulk.ts`/`bulk2.ts`/`uploads.ts` var; toplam ~80 şablon. Alt-alan kapsaması düzensiz: bazı alanlarda 13-16 şablon, bazılarında 2. `legalServices.ts` her ana alan için resmi alt hizmet listesini taşıyor — buradan eksikleri tespit edeceğim. Yargı MCP istemcisi (`src/lib/yargi-mcp/client.ts`) çalışır durumda; `fetchPrecedentsForDocument({query, specialization, limit})` zaten var, `AutoPrecedentAssistant` ile UI'da gösteriliyor.
+**Amaç:** v-lawyer-docs, snturk/petition-generator, legalmarkdown, Anayasa-Repo verilerini tek seferlik build script ile çekip mevcut `DocumentTemplate` şemasına dönüştürmek ve hespinden yararlanip en mükemme l belge olusturma sistemini entegre sekilde kullanmak.
 
-## Yapılacaklar
+- `scripts/import-templates/` (Node, repoda durur, runtime değil):
+  - `fetch-v-lawyer-docs.ts` — raw GitHub'dan `.docx/.md` indir, mammoth/markdown-it ile section parse, `buildTemplate(...)` çağrısına serileştir.
+  - `fetch-petition-generator.ts` — Java şablonlarındaki placeholder'ları (`${person.name}` vb.) `fields[]` üret.
+  - `fetch-legalmarkdown.ts` — YAML/JSON front-matter → `fields` + body → `sectionsBlueprint`.
+  - `fetch-anayasa.ts` — Anayasa maddelerini `src/constants/legalCorpus/anayasa.json` olarak indir; `legalBasis` autocomplete ve "Anayasal Dayanak Ekle" butonunu besler.
+- Çıktı: `src/constants/documentTemplates/imported/*.ts` — mevcut `getAllTemplates()` aynı yoldan toplar.
+- Lisans uyumu: her import kaydının `source`, `license`, `sourceUrl` alanları tutulur (UI'da küçük "kaynak" rozeti).
 
-### 1) Kapsam haritası
-- `legalServices.ts` ile mevcut şablonları çapraz karşılaştırıp her ana alan × alt alan için eksik şablon listesini çıkar.
-- 14 ana alan: Aile, İş, İcra-İflas, Ceza, İdare, Ticaret, Gayrimenkul, Miras, Tüketici, Kira, Sağlık, Sigorta, Vergi, İnşaat, Bilişim + Genel.
-- Hedef yoğunluk: her alt alan için en az 4 şablon (dilekçe ailesi: dava, cevap, itiraz, ihtar/şikayet/temyiz/istinaf, sözleşme/protokol — alt alana uygun olanlar).
+## 2) Bedesten + Yargı-MCP Veri Tarafı (cache + arşiv)
 
-### 2) Şablon üretimi (toplu genişletme)
-- Her ana alan için yeni dosya `*.expand.ts` (mevcut dosyalar kısa ve karışmasın) — `buildTemplate` ve `_shared` üzerinden.
-- Eksik kalan tipler için ortak fabrikalar ekle (`makeDavaDilekcesi`, `makeCevapDilekcesi`, `makeIstinaf`, `makeTemyiz`, `makeIhtarname`, `makeSikayet`, `makeItiraz`, `makeSozlesme`).
-- Her şablona `subSpecialization` + `caseSubType` + `tags` + `order` zorunlu doldur; `legalBasis` kanun maddeleriyle gerçek referanslar.
-- Beklenen yeni şablon sayısı: ~180 (toplam ~260).
+**Amaç:** "yavaş + tekrarlı" MCP çağrılarını veritabanı destekli kalıcı cache + arka plan ısıtma ile hızlandırmak; ileride vektör arama için ham metin biriktirmek.
 
-### 3) Yargı MCP emsal eşlemesi
-- Yeni dosya `src/lib/yargi-mcp/precedentMap.ts`: her şablon `id` (veya alt alan + şablon türü) için 3-8 elemanlı emsal sorgu paketi:
-  ```ts
-  type PrecedentPack = {
-    keyDecisions: { court: 'Yargıtay'|'Danıştay'|'AYM'|'BAM'; esas: string; karar: string; date?: string; topic: string; }[];
-    queries: string[];      // MCP'ye atılacak phrase'ler
-    courtTypes?: string[];  // YARGITAYKARARI / DANISTAYKARAR / ISTINAFHUKUK
-    birimAdi?: string;      // örn. "12. Hukuk Dairesi"
-  };
-  export const PRECEDENT_MAP: Record<string, PrecedentPack> = { ... };
-  export function getPrecedentPack(templateId: string, sub?: string): PrecedentPack | undefined;
-  ```
-- Tohum veri: her alt alan için elle seçilmiş "kurucu içtihat" listesi (örn. boşanmada İBK 1969/2-1968/14, işçilik alacaklarında 9. HD ilkeleri, kira tespitinde 3. HD %25 sınırı, kambiyo itirazında 12. HD vb.).
-- Çalışma anında `searchBedestenUnified` ile `phrase + birimAdi + court_types` çağrılarak güncel içtihatlar da çekilecek; tohum + canlı sonuçlar `dedupeByCaseNumber` ile birleştirilecek.
+Yeni tablolar (Supabase migration):
 
-### 4) Belge üretimine entegrasyon
-- `supabase/functions/generate-case-document/index.ts`: prompt'a `EMSAL KARARLAR` bloğu enjekte et (template'in pack'i + opsiyonel canlı sonuçlar). Sistem mesajına: "AÇIKLAMALAR ve HUKUKİ NEDENLER bölümlerinde aşağıdaki emsal kararları (Esas/Karar no ile) güçlü gerekçe olarak kullan. Uydurma yapma."
-- Frontend `DocumentWizard`: şablon seçildikten sonra `getPrecedentPack` + `fetchPrecedentsForDocument` paralel çağrılır; kullanıcıya "Önerilen Emsaller" listesi (favori toggle), seçilenler edge function'a `selectedPrecedents` olarak gönderilir.
-- `AutoPrecedentAssistant` güncelle: pack tabanlı sıcak öneriler önce, MCP canlı sonuçlar altında.
+- `precedent_cache` — `document_id PK, court, chamber, case_number, decision_date, court_type, raw_md, summary, fetched_at, embedding vector(768)?`
+- `precedent_search_cache` — `query_hash PK, args jsonb, result jsonb, fetched_at` (TTL 24h)
+- `corpus_documents` — Anayasa/Kanun maddeleri (RAG için).
 
-### 5) Favori + UI rötuşları
-- `yargi-mcp/favorites.ts` zaten var; şablon detayında "Bu şablona kalıcı emsal ekle" butonu — favori ile şablon arasında bağ (`localStorage` namespace `template-precedent:{id}`).
-- Kategori rozeti (`Dilekçe`, `İhtarname` vb.) `categoryLabels.ts` üzerinden Türkçe büyük harfle render edildiğinden emin ol; tüm yeni şablonlar `category` doğru set etsin.
+Yeni edge functions:
 
-### 6) Doğrulama
-- `getAllTemplates().length` artışını test eden bir vitest case'i (`src/constants/documentTemplates/__tests__/coverage.test.ts`): her ana alan için min şablon sayısı, her şablon için `legalBasis.length>=1` ve `requiredFields` includes `partyFields`.
-- `precedentMap` smoke test: her template id'nin pack'i varsa `keyDecisions[0].esas` regex `\d+/\d+`.
+- `precedent-fetch` — `documentId` alır → cache miss ise `yargi-mcp-proxy` çağırır, parse edip `precedent_cache`'e yazar; her zaman temiz markdown döner. Mevcut `getBedestenDocument` client fn bunu çağırır (MCP fallback korunur).
+- `precedent-search` — `searchBedestenUnified` argümanları → cache → MCP. 5 dk TTL.
+- `precedent-warm` (cron, gece) — `precedentMap.ts`'teki tüm seed kararları arka planda çekip cache'e basar; "yavaş ilk açılış" sorunu kalkar.
 
-## Teknik notlar
+## 3) Semantik Emsal Eşleştirme (HukukBERT yerine pgvector + Lovable AI embeddings)
 
-- Yeni dosyalar yalnızca `_shared.ts` üzerinden `registerTemplates(buildTemplate({...}))` çağırır → otomatik kayıt.
-- Edge function değişikliği geriye dönük uyumlu: `selectedPrecedents` boşsa eski davranış.
-- MCP sorguları cache'lensin (`sessionStorage`, 30 dk) — kota dostu.
-- Hiçbir client-facing UI'a komisyon/aracılık ifadesi eklenmiyor; sadece avukat paneli.
+HukukBERT'i kendi sunucumuzda host etmek pahalı; aynı sonucu **Lovable AI Gateway embedding modeli + pgvector** ile alırız. (Kullanıcı isterse ileride HF inference endpoint'e geçilebilir; kontrat aynı kalır.)
 
-## Çıktı dosyaları
+- `pgvector` extension aç, `precedent_cache.embedding vector(1536)` ekle.
+- Edge fn `precedent-embed` — yeni cache satırına trigger ile embedding üretir (`text-embedding` çağrısı).
+- Edge fn `precedent-semantic-search` — kullanıcı dilekçe taslağı (olaylar + talep) → embedding → `<=>` cosine search → top-K + mevcut keyword skoru ile **hibrit re-rank**.
+- `AutoPrecedentAssistant` mevcut Jaccard skoruna ek olarak "anlamsal %" rozeti gösterir; final skor = 0.6·semantic + 0.4·jaccard.
+- "Ratio decidendi" çıkarımı: `generate-case-document` zaten emsalleri prompt'a koyuyor; bunun öncesinde küçük bir LLM çağrısı (`extract-ratio`) her seçili emsalden 2-3 cümlelik gerekçe özeti çıkarır → token tasarrufu + alıntı kalitesi.
 
-- `src/constants/documentTemplates/aile.expand.ts` … `bilisim.expand.ts` (14 dosya)
-- `src/constants/documentTemplates/_factories.ts` (ortak şablon fabrikaları)
-- `src/constants/documentTemplates/index.ts` (yeni dosyaları import et)
-- `src/lib/yargi-mcp/precedentMap.ts`
-- `src/lib/yargi-mcp/precedentLoader.ts` (tohum + canlı birleşim, cache)
-- `src/components/legal-tools/DocumentWizard.tsx` (entegrasyon)
-- `src/components/legal-tools/AutoPrecedentAssistant.tsx` (pack desteği)
-- `supabase/functions/generate-case-document/index.ts` (prompt güncelleme)
-- `src/constants/documentTemplates/__tests__/coverage.test.ts`
+## 4) UDF Export (UYAP uyumu)
 
-## Onay sonrası iş sırası
+**Amaç:** Üretilen `docModel`'i `.udf` paketine çevirmek.
 
-1. Fabrikalar + 14 expand dosyası (en büyük blok)
-2. precedentMap tohum verisi
-3. precedentLoader + Wizard entegrasyonu
-4. Edge function prompt güncellemesi
-5. Test + sayım doğrulama
+- Yeni edge fn `export-udf` (Deno):
+  - `docModel` → minimal UDF XML (paragraf/run/tablo/imza) üretir.
+  - `content.xml` + `META-INF/...` ile ZIP'ler (Deno `zip` esm).
+  - UDF-Toolkit Python tarafı **çalıştırılmaz** (Edge'de Python yok); mantığı TS'e port edilir; karmaşık bileşenler (resim, tablo) için minimal şema yeterli — UYAP Editör açar.
+- `exportService.ts`'e `exportUdf(docModel)` eklenir; mevcut DOCX/PDF/HTML butonlarının yanına "UYAP (.udf)" butonu.
+
+## 5) Gelişmiş Web Editör (TipTap, A4)
+
+Syncfusion ve Nutrient lisanslı/ağır. **TipTap (MIT)** + özel A4 CSS ile aynı UX'i ücretsiz veriyoruz; mevcut `docModel` şemasıyla iki yönlü çevrim:
+
+- `src/components/legal-tools/RichDocEditor.tsx` — TipTap StarterKit + Table + Image + PageBreak.
+- `docModel ⇄ TipTap JSON` adapter (`src/lib/documents/tiptapAdapter.ts`).
+- A4 görünüm: 21cm genişlik, sayfa kenarlıkları, baskıda `@page A4`.
+- Mevcut basit textarea editörü feature-flag ile değiştirilir; geri dönüş garantili.
+
+## 6) Hukuki & Etik Kalkan (TBB 2024 uyumu — mevcut kalkana ek)
+
+- "Yapay Zekâ ile üretilmiştir — avukat onayı gerekir" şeridi **PDF/DOCX/UDF** çıktılarında zorunlu (zaten DocModel banner'ı var; UDF/PDF'te de garanti et).
+- Şablonlardan otomatik çıkan metinde `validateLawyerText` filtresi (mevcut TBB kalkanı) uygulanır.
+- "Aracılık/iş getirme" izlenimi vermeyen UI dili korunur (mevcut Core memory).
+
+---
+
+## Teknik Detaylar (kısa)
+
+**Yeni dosyalar (özet):**
+
+- `scripts/import-templates/*.ts` (build-time)
+- `src/constants/documentTemplates/imported/*.ts` (üretilmiş)
+- `src/constants/legalCorpus/anayasa.json`
+- `supabase/migrations/<ts>_precedent_cache.sql` (pgvector + 3 tablo + RLS: lawyer-only read, service-role write)
+- `supabase/functions/precedent-fetch/index.ts`
+- `supabase/functions/precedent-search/index.ts`
+- `supabase/functions/precedent-warm/index.ts` (cron)
+- `supabase/functions/precedent-embed/index.ts`
+- `supabase/functions/precedent-semantic-search/index.ts`
+- `supabase/functions/extract-ratio/index.ts`
+- `supabase/functions/export-udf/index.ts`
+- `src/lib/yargi-mcp/cache.ts` (client → yeni edge fn'ler)
+- `src/lib/yargi-mcp/semanticSearch.ts`
+- `src/lib/documents/renderers/udfRenderer.ts` (UDF XML — mevcut dosyayı genişlet)
+- `src/lib/documents/tiptapAdapter.ts`
+- `src/components/legal-tools/RichDocEditor.tsx`
+
+**Değiştirilen:**
+
+- `src/lib/yargi-mcp/client.ts` → cache uçlarını çağır
+- `src/components/legal-tools/AutoPrecedentAssistant.tsx` → hibrit skor
+- `supabase/functions/generate-case-document/index.ts` → ratio decidendi enjeksiyonu
+- `src/lib/documents/exportService.ts` → UDF butonu
+- `src/pages/LawyerDocumentAutomation.tsx` → yeni editör
+
+**Sırayla uygulama:** 1 → 2 → 4 → 6 → 3 → 5 (her adım bağımsız çalışır; 3 ve 5 daha büyük olduğu için sona).
+
+**Riskler / kabuller:**
+
+- Dış GitHub repolarının lisansı çoğunlukla MIT/CC; her belge için kaynak rozet zorunlu.
+- pgvector + embedding maliyeti: sadece **cache'e ilk yazımda** üretilir, tekrar tekrar değil.
+- UDF: minimal şema UYAP Editör'de açılır; karmaşık tablo/imza için sonraki sprintte zenginleştirilir.
+
+Onaylarsan 1. modülden başlayıp her tamamlanan modül için kısa özet vereceğim.
