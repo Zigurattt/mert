@@ -748,6 +748,9 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                 </CardContent>
               </Card>
             )}
+
+            {/* Yargı MCP Status */}
+            <MCPStatusCard />
           </div>
         </div>
       </main>
