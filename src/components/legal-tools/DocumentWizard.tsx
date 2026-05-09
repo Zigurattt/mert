@@ -472,11 +472,6 @@ export const DocumentWizard = ({
                   onClose={() => setShowSuccess(false)}
                 />
               )}
-              <Card className="p-3 bg-amber-500/10 border-amber-500/30 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" />
-                <p className="text-xs">Bu çıktı AI taslağıdır. KVKK, TBB Reklam Yasağı ve dava özelliklerine uyum açısından mutlaka inceleyip düzenleyin.</p>
-              </Card>
-
               {warnings.length > 0 && (
                 <Alert variant={warnings.some((w) => w.severity === "error") ? "destructive" : "default"}>
                   <ShieldAlert className="w-4 h-4" />
@@ -503,8 +498,8 @@ export const DocumentWizard = ({
 
               <div className="flex items-center justify-end gap-1">
                 <Label className="text-[11px] text-muted-foreground mr-1">Önizleme:</Label>
-                <Button size="sm" variant={previewMode === "pager" ? "default" : "outline"} onClick={() => setPreviewMode("pager")}>A4 Sayfalı</Button>
                 <Button size="sm" variant={previewMode === "edit" ? "default" : "outline"} onClick={() => setPreviewMode("edit" as any)}>Düzenle</Button>
+                <Button size="sm" variant={previewMode === "pager" ? "default" : "outline"} onClick={() => setPreviewMode("pager")}>A4 Sayfalı</Button>
                 <Button size="sm" variant={previewMode === "scroll" ? "default" : "outline"} onClick={() => setPreviewMode("scroll")}>Düz</Button>
               </div>
 
