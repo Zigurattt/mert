@@ -61,6 +61,107 @@ const TRUSTED_DOMAINS = [
   "barobirlik.org.tr",
 ];
 
+// ───────────────────────────────────────────────────────────────────────────
+// YARGI MCP — Birincil kaynak. AI Gateway yalnızca yedek olarak kullanılır.
+// ───────────────────────────────────────────────────────────────────────────
+const YARGIMCP_URL = Deno.env.get("YARGIMCP_URL") ?? "https://yargimcp.surucu.dev/mcp";
+
+function parseSSE(text: string): any | null {
+  for (const line of text.split(/\r?\n/)) {
+    if (line.startsWith("data:")) {
+      const p = line.slice(5).trim();
+      if (!p || p === "[DONE]") continue;
+      try { return JSON.parse(p); } catch { /* skip */ }
+    }
+  }
+  return null;
+}
+
+async function mcpRpc(method: string, params: unknown, sid?: string) {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+  };
+  if (sid) headers["Mcp-Session-Id"] = sid;
+  const res = await fetch(YARGIMCP_URL, {
+    method: "POST", headers,
+    body: JSON.stringify({ jsonrpc: "2.0", id: crypto.randomUUID(), method, params }),
+  });
+  const newSid = res.headers.get("Mcp-Session-Id") ?? sid;
+  const ct = res.headers.get("content-type") ?? "";
+  const text = await res.text();
+  if (!res.ok) throw new Error(`MCP HTTP ${res.status}: ${text.slice(0, 200)}`);
+  const data = ct.includes("text/event-stream") ? parseSSE(text) : JSON.parse(text);
+  return { data, sid: newSid };
+}
+
+async function searchViaMcp(body: SearchBody): Promise<PrecedentDecision[]> {
+  try {
+    const init = await mcpRpc("initialize", {
+      protocolVersion: "2024-11-05", capabilities: {},
+      clientInfo: { name: "lovable-search-precedents", version: "1.0.0" },
+    });
+    const sid = init.sid ?? undefined;
+    try {
+      await fetch(YARGIMCP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...(sid ? { "Mcp-Session-Id": sid } : {}) },
+        body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized", params: {} }),
+      });
+    } catch { /* notification */ }
+
+    const courtMap: Record<string, string> = {
+      yargitay: "YARGITAYKARARI",
+      danistay: "DANISTAYKARAR",
+      bam: "ISTINAFHUKUK",
+      bidm: "ISTINAFHUKUK",
+    };
+    const ct = courtMap[body.courtType ?? "all"];
+    const courtTypes = ct ? [ct] : ["YARGITAYKARARI", "DANISTAYKARAR", "ISTINAFHUKUK"];
+    const args: Record<string, unknown> = {
+      phrase: body.query,
+      court_types: courtTypes,
+      pageSize: 10, pageNumber: 1,
+    };
+    if (body.dateFrom) args.kararTarihiStart = `${body.dateFrom}T00:00:00.000Z`;
+    if (body.dateTo) args.kararTarihiEnd = `${body.dateTo}T23:59:59.999Z`;
+
+    const call = await mcpRpc("tools/call", { name: "search_bedesten_unified", arguments: args }, sid);
+    if (call.data?.error) throw new Error(call.data.error.message);
+    const txt: string | undefined = call.data?.result?.content?.[0]?.text;
+    if (!txt) return [];
+    let parsed: any; try { parsed = JSON.parse(txt); } catch { return []; }
+    const list: any[] = Array.isArray(parsed) ? parsed
+      : Array.isArray(parsed.results) ? parsed.results
+      : Array.isArray(parsed.decisions) ? parsed.decisions
+      : Array.isArray(parsed.data) ? parsed.data : [];
+
+    return list.slice(0, 8).map((d: any, i: number) => {
+      const court = String(d.itemType ?? d.court ?? "Mahkeme");
+      const birim = d.birimAdi ?? d.daire ?? "";
+      const caseNum = (d.esasNo && d.kararNo) ? `${d.esasNo} E. - ${d.kararNo} K.` : (d.kararNo ?? d.esasNo ?? "—");
+      const date = String(d.kararTarihi ?? d.tarih ?? "").slice(0, 10);
+      const docId = d.documentId ?? d.id ?? `mcp-${i}`;
+      return {
+        id: `mcp-${docId}-${i}`,
+        court: birim ? `${court} - ${birim}` : court,
+        caseNumber: caseNum,
+        date,
+        subject: String(d.title ?? d.kararBasligi ?? `${court} ${birim}`).slice(0, 200),
+        summary: String(d.summary ?? d.ozet ?? d.snippet ?? "Yargı MCP üzerinden gerçek karar — tam metni görüntüleyin."),
+        relevanceScore: Math.max(60, 100 - i * 5),
+        keywords: [],
+        branch: body.legalBranch ?? "all",
+        sourceUrl: d.url ?? `https://yargimcp.surucu.dev/document/${encodeURIComponent(String(docId))}`,
+        sourceTitle: birim ? `${court} ${birim}` : court,
+      } as PrecedentDecision;
+    });
+  } catch (err) {
+    console.warn("[search-precedents] MCP fallback:", (err as Error).message);
+    return [];
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -80,6 +181,16 @@ Deno.serve(async (req) => {
       );
     }
 
+    // 1) Birincil: Yargı MCP — gerçek Bedesten kararları
+    const mcpDecisions = await searchViaMcp(body);
+    if (mcpDecisions.length > 0) {
+      return new Response(
+        JSON.stringify({ decisions: mcpDecisions, sources: [], count: mcpDecisions.length, source: "yargi-mcp" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // 2) Yedek: Lovable AI + Google Search grounding (mevcut akış)
     const courtLabel = COURT_LABELS[body.courtType || "all"] ?? "tüm mahkemeler";
     const branchLabel = BRANCH_LABELS[body.legalBranch || "all"] ?? "tüm hukuk dalları";
     const dateFilter =
