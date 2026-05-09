@@ -22,6 +22,7 @@ import DocumentUploadPanel from "./DocumentUploadPanel";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import AiGenerationProgress from "./AiGenerationProgress";
 import AiGenerationSuccess from "./AiGenerationSuccess";
+import PrecedentContextStep, { type PrecedentChoice } from "./PrecedentContextStep";
 
 interface DocumentWizardProps {
   open: boolean;
