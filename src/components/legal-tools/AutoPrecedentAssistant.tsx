@@ -133,7 +133,11 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [template.id]);
 
-  const placements = useMemo(() => planPlacements(results), [results]);
+  const scored = useMemo(
+    () => results.map((p) => ({ ...p, _score: scoreOf(p) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [results, referenceTokens],
+  );
   const selectedSet = useMemo(() => new Set(selected.map((s) => s.documentId)), [selected]);
 
   const toggle = (p: PrecedentChoice) => {
