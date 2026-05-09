@@ -1746,6 +1746,36 @@ export type Database = {
           },
         ]
       }
+      corpus_documents: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          identifier: string
+          meta: Json | null
+          source: string
+          title: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          identifier: string
+          meta?: Json | null
+          source: string
+          title?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          identifier?: string
+          meta?: Json | null
+          source?: string
+          title?: string | null
+        }
+        Relationships: []
+      }
       data_retention_policies: {
         Row: {
           created_at: string
@@ -5231,6 +5261,69 @@ export type Database = {
           status?: string
           transferred_at?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      precedent_cache: {
+        Row: {
+          case_number: string | null
+          chamber: string | null
+          court: string | null
+          court_type: string | null
+          decision_date: string | null
+          document_id: string
+          fetched_at: string
+          raw_md: string | null
+          source_url: string | null
+          summary: string | null
+          title: string | null
+        }
+        Insert: {
+          case_number?: string | null
+          chamber?: string | null
+          court?: string | null
+          court_type?: string | null
+          decision_date?: string | null
+          document_id: string
+          fetched_at?: string
+          raw_md?: string | null
+          source_url?: string | null
+          summary?: string | null
+          title?: string | null
+        }
+        Update: {
+          case_number?: string | null
+          chamber?: string | null
+          court?: string | null
+          court_type?: string | null
+          decision_date?: string | null
+          document_id?: string
+          fetched_at?: string
+          raw_md?: string | null
+          source_url?: string | null
+          summary?: string | null
+          title?: string | null
+        }
+        Relationships: []
+      }
+      precedent_search_cache: {
+        Row: {
+          args: Json
+          fetched_at: string
+          query_hash: string
+          result: Json
+        }
+        Insert: {
+          args: Json
+          fetched_at?: string
+          query_hash: string
+          result: Json
+        }
+        Update: {
+          args?: Json
+          fetched_at?: string
+          query_hash?: string
+          result?: Json
         }
         Relationships: []
       }
