@@ -34,6 +34,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
+import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
 
 type PrecedentDecision = {
   id: string;
