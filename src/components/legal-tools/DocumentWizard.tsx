@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2, ShieldAlert, Upload } from "lucide-react";
+import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2, ShieldAlert, Upload, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DocumentTemplate, getAllTemplates, compareTemplates } from "@/constants/documentTemplates";
@@ -19,6 +19,9 @@ import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
 import { validateDocModel, type ValidationIssue } from "@/lib/documents/docModelSchema";
 import DocumentPreviewPager from "./DocumentPreviewPager";
 import DocumentUploadPanel from "./DocumentUploadPanel";
+import TemplatePreviewDialog from "./TemplatePreviewDialog";
+import AiGenerationProgress from "./AiGenerationProgress";
+import AiGenerationSuccess from "./AiGenerationSuccess";
 
 interface DocumentWizardProps {
   open: boolean;
