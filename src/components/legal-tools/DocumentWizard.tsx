@@ -500,16 +500,22 @@ export const DocumentWizard = ({
         <div className="flex justify-between items-center px-6 py-3 border-t shrink-0 bg-background">
           <Button variant="ghost" onClick={() => {
             if (step === "fill" || step === "upload") setStep("select");
-            else if (step === "result") setStep("fill");
+            else if (step === "precedents") setStep("fill");
+            else if (step === "result") setStep("precedents");
             else onOpenChange(false);
           }}>
             {step === "select" ? "Kapat" : "Geri"}
           </Button>
           <div className="flex gap-2">
             {step === "fill" && (
+              <Button onClick={() => setStep("precedents")} className="gap-2">
+                <Sparkles className="w-4 h-4" /> İçtihat Bağlamına Geç
+              </Button>
+            )}
+            {step === "precedents" && (
               <Button onClick={handleGenerate} disabled={generating} className="gap-2">
                 {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                {generating ? "AI üretiyor..." : "AI ile Üret"}
+                {generating ? "AI üretiyor..." : `AI ile Üret${selectedPrecedents.length ? ` (${selectedPrecedents.length} emsal)` : ""}`}
               </Button>
             )}
             {step === "result" && (
