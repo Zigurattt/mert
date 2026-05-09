@@ -443,7 +443,7 @@ export const DocumentWizard = ({
             />
           )}
 
-
+          {step === "result" && (
             <div className="space-y-3">
               {showSuccess && selectedTemplate && (
                 <AiGenerationSuccess
