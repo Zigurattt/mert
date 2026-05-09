@@ -124,6 +124,7 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
   const [isSearching, setIsSearching] = useState(false);
   const [savedDecisions, setSavedDecisions] = useState<string[]>([]);
   const [selectedDecision, setSelectedDecision] = useState<PrecedentDecision | null>(null);
+  const [fullTextDecision, setFullTextDecision] = useState<PrecedentDecision | null>(null);
   const [groundingSources, setGroundingSources] = useState<Array<{ uri: string; title?: string }>>([]);
 
   const runRemoteSearch = async (mode: "manual" | "semantic") => {
