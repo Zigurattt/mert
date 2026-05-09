@@ -244,6 +244,7 @@ export const DocumentWizard = ({
           <DialogDescription>
             {step === "select" && "Üretmek istediğiniz belgeyi seçin. AI ile üretebilir ya da kaynaktan alınanları sisteme yükleyebilirsiniz."}
             {step === "fill" && "Belgenin alanlarını doldurun. Boş alanlar AI tarafından [ALAN: ...] olarak işaretlenir."}
+            {step === "precedents" && "İçtihat bağlamı: belgenize atıf yapılacak emsal kararları seçin (önerilen 3-5 karar)."}
             {step === "upload" && "Bu belge AI ile üretilemez — kaynaktan alıp sisteme yükleyin."}
             {step === "result" && "Belge taslağınız hazır. AI çıktısı taslaktır — incelemeden imzalamayın."}
           </DialogDescription>
