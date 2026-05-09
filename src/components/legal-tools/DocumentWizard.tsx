@@ -124,7 +124,7 @@ export const DocumentWizard = ({
 
   const handleGenerate = async () => {
     if (!selectedTemplate) return;
-    setGenerating(true);
+    setGenerating(true); setGenError(null); setShowSuccess(false);
     try {
       const { data, error } = await supabase.functions.invoke("generate-case-document", {
         body: {
@@ -154,8 +154,10 @@ export const DocumentWizard = ({
       const localIssues: ValidationIssue[] = local.ok === true ? local.warnings : (local as any).issues;
       setWarnings([...serverWarnings, ...localIssues]);
       setStep("result");
+      setShowSuccess(true);
       toast.success("Belge taslağı oluşturuldu");
     } catch (e: any) {
+      setGenError(e?.message || "Belge üretilemedi");
       toast.error(e.message || "Belge üretilemedi");
     } finally { setGenerating(false); }
   };
