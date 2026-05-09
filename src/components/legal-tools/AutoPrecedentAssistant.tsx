@@ -80,14 +80,14 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
         setFavIds((s) => { const c = new Set(s); c.delete(p.documentId); return c; });
       } else {
         await addFavorite({
-          document_id: p.documentId,
+          documentId: p.documentId,
           source: "yargi-mcp",
           court: p.court,
-          case_number: p.caseNumber ?? null,
-          decision_date: p.date ?? null,
+          caseNumber: p.caseNumber ?? null,
+          decisionDate: p.date ?? null,
           title: p.title,
           summary: p.summary ?? null,
-          source_url: p.sourceUrl ?? null,
+          sourceUrl: p.sourceUrl ?? null,
         });
         setFavIds((s) => new Set(s).add(p.documentId));
         toast.success("Favorilere eklendi");
