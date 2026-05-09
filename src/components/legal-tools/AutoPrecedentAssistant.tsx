@@ -129,6 +129,18 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
         seen.add(k);
         merged.push(p);
       }
+
+      // Hibrit re-rank: anlamsal benzerlik haritasını oluştur (paralel, hatada sessizce skip).
+      semanticSearchPrecedents(query, { limit: 20, minSimilarity: 0.5 })
+        .then((matches) => {
+          if (!matches.length) return;
+          const map: Record<string, number> = {};
+          for (const m of matches) map[m.document_id] = m.similarity;
+          setSemanticMap(map);
+          setResults((cur) => sortByScore(cur));
+        })
+        .catch(() => {});
+
       setResults(sortByScore(merged));
     } catch (e: any) {
       if (seedDecisions.length) setResults(sortByScore(seedDecisions));
