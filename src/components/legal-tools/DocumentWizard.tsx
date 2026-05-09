@@ -65,6 +65,9 @@ export const DocumentWizard = ({
   const [warnings, setWarnings] = useState<ValidationIssue[]>([]);
   const [showWarnings, setShowWarnings] = useState(false);
   const [previewMode, setPreviewMode] = useState<"pager" | "scroll">("pager");
+  const [previewTpl, setPreviewTpl] = useState<DocumentTemplate | null>(null);
+  const [genError, setGenError] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const all = useMemo(() => getAllTemplates(), []);
 
