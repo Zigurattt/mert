@@ -1750,6 +1750,7 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          embedding: string | null
           id: string
           identifier: string
           meta: Json | null
@@ -1759,6 +1760,7 @@ export type Database = {
         Insert: {
           body: string
           created_at?: string
+          embedding?: string | null
           id?: string
           identifier: string
           meta?: Json | null
@@ -1768,6 +1770,7 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          embedding?: string | null
           id?: string
           identifier?: string
           meta?: Json | null
@@ -5272,6 +5275,7 @@ export type Database = {
           court_type: string | null
           decision_date: string | null
           document_id: string
+          embedding: string | null
           fetched_at: string
           raw_md: string | null
           source_url: string | null
@@ -5285,6 +5289,7 @@ export type Database = {
           court_type?: string | null
           decision_date?: string | null
           document_id: string
+          embedding?: string | null
           fetched_at?: string
           raw_md?: string | null
           source_url?: string | null
@@ -5298,6 +5303,7 @@ export type Database = {
           court_type?: string | null
           decision_date?: string | null
           document_id?: string
+          embedding?: string | null
           fetched_at?: string
           raw_md?: string | null
           source_url?: string | null
@@ -6546,6 +6552,23 @@ export type Database = {
           p_transfer_reference: string
         }
         Returns: boolean
+      }
+      match_precedents: {
+        Args: {
+          match_count?: number
+          min_similarity?: number
+          query_embedding: string
+        }
+        Returns: {
+          case_number: string
+          chamber: string
+          court: string
+          court_type: string
+          decision_date: string
+          document_id: string
+          similarity: number
+          summary: string
+        }[]
       }
       owns_storage_path: { Args: { _path: string }; Returns: boolean }
       propose_consultation_fee: {
