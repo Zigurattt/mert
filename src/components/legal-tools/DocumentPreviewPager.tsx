@@ -89,14 +89,23 @@ export const DocumentPreviewPager = ({ model }: Props) => {
 
   const total = pages.length;
 
+  const PageNav = ({ className = "" }: { className?: string }) => (
+    <div className={`flex items-center gap-1 ${className}`}>
+      <Button size="sm" variant="outline" disabled={page===0} onClick={()=>setPage((p)=>Math.max(0,p-1))}>
+        <ChevronLeft className="w-4 h-4"/>
+      </Button>
+      <span className="text-xs font-mono px-2">Sayfa {page+1} / {total||1}</span>
+      <Button size="sm" variant="outline" disabled={page>=total-1} onClick={()=>setPage((p)=>Math.min(total-1,p+1))}>
+        <ChevronRight className="w-4 h-4"/>
+      </Button>
+    </div>
+  );
+
   return (
     <div className="space-y-2">
+      {/* Üst: sol = sayfa nav, sağ = zoom */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1">
-          <Button size="sm" variant="outline" disabled={page===0} onClick={()=>setPage((p)=>Math.max(0,p-1))}><ChevronLeft className="w-4 h-4"/></Button>
-          <span className="text-xs font-mono px-2">Sayfa {page+1} / {total||1}</span>
-          <Button size="sm" variant="outline" disabled={page>=total-1} onClick={()=>setPage((p)=>Math.min(total-1,p+1))}><ChevronRight className="w-4 h-4"/></Button>
-        </div>
+        <PageNav />
         <div className="flex items-center gap-1">
           <Button size="sm" variant="outline" onClick={()=>setZoom((z)=>Math.max(0.5,z-0.1))}><ZoomOut className="w-4 h-4"/></Button>
           <span className="text-xs font-mono w-12 text-center">{Math.round(zoom*100)}%</span>
@@ -109,6 +118,11 @@ export const DocumentPreviewPager = ({ model }: Props) => {
           <div style={{ width: PAGE_W_PX, height: PAGE_H_PX, background:"white", boxShadow:"0 4px 12px rgba(0,0,0,0.15)", padding: MARGIN_PX, fontFamily:"'Times New Roman', serif", fontSize:"12pt", lineHeight:1.5, color:"#000", boxSizing:"border-box", overflow:"hidden" }}
             dangerouslySetInnerHTML={{ __html: pages[page] || "" }} />
         </div>
+      </div>
+
+      {/* Alt: ortada sayfa nav */}
+      <div className="flex justify-center pt-1">
+        <PageNav />
       </div>
 
       {/* gizli ölçüm alanı */}

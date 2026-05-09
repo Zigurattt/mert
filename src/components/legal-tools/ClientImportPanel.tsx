@@ -2,18 +2,21 @@
 // - Mevcut 360 müvekkili tek tıkla Davacı/Davalı olarak aktarır.
 // - "+" ile diğer müvekkilleri seçip aktarır veya 360 sayfasına yönlendirir.
 // - Test modunda demo verilerle de doldurabilir.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestMode } from "@/contexts/TestModeContext";
 import { generateDemoLawyerClients } from "@/utils/demoDataGenerator";
+import { TURKISH_PROVINCES } from "@/constants/turkishLocations";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { UserPlus, Users, Sparkles, ExternalLink, Search, Wand2, CheckCircle2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { UserPlus, Users, Sparkles, ExternalLink, Search, Wand2, CheckCircle2, Building2, Briefcase } from "lucide-react";
 import { toast } from "sonner";
 
 interface MiniClient {
@@ -70,6 +73,53 @@ export const ClientImportPanel = ({ currentClientId, fieldKeys, onApply }: Props
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [lawyerCity, setLawyerCity] = useState<string>("");
+  const lawyerAutoFilledRef = useRef(false);
+
+  const PROVINCES = useMemo(() => Object.keys(TURKISH_PROVINCES).sort((a, b) => a.localeCompare(b, "tr-TR")), []);
+
+  // Avukatın kendi bilgilerini otomatik aktar (lawyer_name, lawyer_bar_no, lawyer_address, court_city)
+  useEffect(() => {
+    if (lawyerAutoFilledRef.current) return;
+    const apply = (patch: Record<string, string>, city: string) => {
+      lawyerAutoFilledRef.current = true;
+      if (city) setLawyerCity(city);
+      if (Object.keys(patch).length) onApply(patch);
+    };
+    if (isTestMode) {
+      const patch: Record<string, string> = {};
+      if (fieldKeys.includes("lawyer_name")) patch.lawyer_name = "Av. Demo Hesap";
+      if (fieldKeys.includes("lawyer_bar_no")) patch.lawyer_bar_no = "İstanbul Barosu / 12345";
+      if (fieldKeys.includes("lawyer_address")) patch.lawyer_address = "Levent Mah. Büyükdere Cad. No:185 Şişli / İstanbul";
+      if (fieldKeys.includes("court_city")) patch.court_city = "İstanbul";
+      apply(patch, "İstanbul");
+      return;
+    }
+    if (!user?.id) return;
+    supabase.from("lawyers")
+      .select("name,bar_association,bar_registry_number,address_city,address_full,firm_address,location")
+      .eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => {
+        if (!data) return;
+        const patch: Record<string, string> = {};
+        if (fieldKeys.includes("lawyer_name")) patch.lawyer_name = `Av. ${data.name || ""}`.trim();
+        if (fieldKeys.includes("lawyer_bar_no")) {
+          patch.lawyer_bar_no = [data.bar_association, data.bar_registry_number].filter(Boolean).join(" / ");
+        }
+        if (fieldKeys.includes("lawyer_address")) {
+          patch.lawyer_address = data.address_full || data.firm_address || data.location || "";
+        }
+        const city = data.address_city || "";
+        if (city && fieldKeys.includes("court_city")) patch.court_city = city;
+        apply(patch, city);
+      });
+  }, [user?.id, isTestMode, fieldKeys, onApply]);
+
+  const onCityChange = (city: string) => {
+    setLawyerCity(city);
+    if (fieldKeys.includes("court_city")) onApply({ court_city: city });
+  };
+
 
   // Listeyi getir (real veya demo)
   useEffect(() => {
@@ -171,6 +221,24 @@ export const ClientImportPanel = ({ currentClientId, fieldKeys, onApply }: Props
           <Wand2 className="w-3 h-3" /> Demo verilerle doldur
         </Button>
       </div>
+
+      {/* Avukat bilgisi + Mahkeme şehri (81 il) */}
+      {fieldKeys.includes("court_city") && (
+        <div className="flex items-center gap-2 flex-wrap mb-2 pb-2 border-b border-primary/10">
+          <Briefcase className="w-3.5 h-3.5 text-muted-foreground" />
+          <span className="text-[11px] text-muted-foreground">Avukat bilgileriniz otomatik dolduruldu.</span>
+          <div className="flex items-center gap-1.5 ml-auto">
+            <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
+            <Label className="text-[11px]">Mahkeme şehri:</Label>
+            <Select value={lawyerCity} onValueChange={onCityChange}>
+              <SelectTrigger className="h-7 w-40 text-[11px]"><SelectValue placeholder="İl seçin" /></SelectTrigger>
+              <SelectContent className="max-h-72">
+                {PROVINCES.map((p) => <SelectItem key={p} value={p} className="text-xs">{p}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center gap-2 flex-wrap">
         {current ? (
