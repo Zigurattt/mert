@@ -129,6 +129,11 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
   const [selectedDecision, setSelectedDecision] = useState<PrecedentDecision | null>(null);
   const [fullTextDecision, setFullTextDecision] = useState<PrecedentDecision | null>(null);
   const [groundingSources, setGroundingSources] = useState<Array<{ uri: string; title?: string }>>([]);
+  const [page, setPage] = useState(1);
+  const [progress, setProgress] = useState(0);
+  const [progressLabel, setProgressLabel] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const PAGE_SIZE = 10;
 
   const runRemoteSearch = async (mode: "manual" | "semantic") => {
     setIsSearching(true);
