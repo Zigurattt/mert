@@ -1,0 +1,242 @@
+// AutoPrecedentAssistant — Şablon seçilince otomatik MCP'den emsal getirir,
+// hangi bölüme nasıl ekleneceğini animasyonlu şekilde gösterir.
+import { useEffect, useMemo, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, AlertTriangle, Search, RefreshCw } from "lucide-react";
+import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
+import { buildAutoQuery, planPlacements, placementLabel } from "@/lib/yargi-mcp/autoSuggest";
+import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
+import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
+import type { DocumentTemplate } from "@/constants/documentTemplates";
+import type { PrecedentChoice } from "./PrecedentContextStep";
+import { toast } from "sonner";
+
+interface Props {
+  template: DocumentTemplate;
+  fieldValues?: Record<string, string>;
+  selected: PrecedentChoice[];
+  onSelectedChange: (s: PrecedentChoice[]) => void;
+}
+
+export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSelectedChange }: Props) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [results, setResults] = useState<PrecedentChoice[]>([]);
+  const [open, setOpen] = useState(true);
+  const [previewDoc, setPreviewDoc] = useState<PrecedentChoice | null>(null);
+  const [favIds, setFavIds] = useState<Set<string>>(new Set());
+
+  const query = useMemo(() => buildAutoQuery(template, fieldValues), [template, fieldValues]);
+
+  const run = async () => {
+    setLoading(true); setError(null);
+    try {
+      const list = await searchBedestenUnified({ query, pageSize: 5 });
+      setResults(list.map((d) => ({
+        documentId: d.documentId ?? d.id,
+        court: d.court,
+        caseNumber: d.caseNumber ?? null,
+        date: d.date ?? null,
+        title: d.title,
+        summary: d.summary ?? null,
+        sourceUrl: d.sourceUrl ?? null,
+      })));
+    } catch (e: any) {
+      setError(e?.message || "MCP araması başarısız");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    run();
+    listFavorites().then((favs) => setFavIds(new Set(favs.map((f) => f.document_id)))).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [template.id]);
+
+  const placements = useMemo(() => planPlacements(results), [results]);
+  const selectedSet = useMemo(() => new Set(selected.map((s) => s.documentId)), [selected]);
+
+  const toggle = (p: PrecedentChoice) => {
+    if (selectedSet.has(p.documentId)) onSelectedChange(selected.filter((x) => x.documentId !== p.documentId));
+    else onSelectedChange([...selected, p]);
+  };
+
+  const selectAll = () => {
+    const merged = [...selected];
+    for (const p of results) if (!selectedSet.has(p.documentId)) merged.push(p);
+    onSelectedChange(merged);
+  };
+
+  const toggleFav = async (p: PrecedentChoice) => {
+    try {
+      if (favIds.has(p.documentId)) {
+        await removeFavorite(p.documentId);
+        setFavIds((s) => { const c = new Set(s); c.delete(p.documentId); return c; });
+      } else {
+        await addFavorite({
+          document_id: p.documentId,
+          source: "yargi-mcp",
+          court: p.court,
+          case_number: p.caseNumber ?? null,
+          decision_date: p.date ?? null,
+          title: p.title,
+          summary: p.summary ?? null,
+          source_url: p.sourceUrl ?? null,
+        });
+        setFavIds((s) => new Set(s).add(p.documentId));
+        toast.success("Favorilere eklendi");
+      }
+    } catch (e: any) {
+      toast.error(e?.message || "Favori güncellenemedi");
+    }
+  };
+
+  return (
+    <Card className="overflow-hidden border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent animate-fade-in">
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CollapsibleTrigger asChild>
+          <button className="w-full flex items-center justify-between gap-2 px-4 py-3 hover:bg-primary/5 transition-colors">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="relative shrink-0">
+                <Sparkles className={`w-5 h-5 text-primary ${loading ? "animate-spin" : "animate-pulse"}`} />
+                {loading && <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full animate-ping" />}
+              </div>
+              <div className="text-left min-w-0">
+                <div className="text-sm font-semibold truncate">
+                  {loading ? "Yargı MCP'den emsal kararlar taranıyor…" :
+                   error ? "Emsal araması yapılamadı" :
+                   results.length > 0 ? `✨ ${results.length} ilgili emsal karar bulundu` :
+                   "Otomatik Emsal Karar Asistanı"}
+                </div>
+                <div className="text-[11px] text-muted-foreground truncate">
+                  {loading ? "Yargıtay · Danıştay · Anayasa Mahkemesi · KVKK · Sayıştay…" :
+                   results.length > 0 ? `${selected.length}/${results.length} seçili — savunmanızı güçlendirmek için aşağıdaki bölümlere otomatik atıf yapılır` :
+                   "Şablon türünüze göre içtihat tarama"}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {selected.length > 0 && <Badge variant="default" className="text-[10px]">{selected.length} seçili</Badge>}
+              {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+            </div>
+          </button>
+        </CollapsibleTrigger>
+
+        <CollapsibleContent>
+          <div className="px-4 pb-4 space-y-3">
+            {/* Sorgu satırı + yenile */}
+            <div className="flex items-center gap-2 text-[11px] text-muted-foreground bg-muted/30 rounded-md px-2 py-1.5">
+              <Search className="w-3 h-3 shrink-0" />
+              <span className="truncate flex-1" title={query}>MCP sorgusu: <code className="text-foreground/80">{query}</code></span>
+              <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={run} disabled={loading}>
+                <RefreshCw className={`w-3 h-3 mr-1 ${loading ? "animate-spin" : ""}`} /> Yenile
+              </Button>
+              {results.length > 0 && (
+                <Button size="sm" variant="outline" className="h-6 px-2 text-[10px]" onClick={selectAll}>
+                  Hepsini seç
+                </Button>
+              )}
+            </div>
+
+            {error && (
+              <Alert variant="destructive" className="py-2">
+                <AlertTriangle className="w-4 h-4" />
+                <AlertDescription className="text-xs">{error}</AlertDescription>
+              </Alert>
+            )}
+
+            {loading && (
+              <div className="space-y-2">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="h-14 rounded-lg bg-muted/40 animate-pulse" style={{ animationDelay: `${i * 80}ms` }} />
+                ))}
+              </div>
+            )}
+
+            {!loading && results.length === 0 && !error && (
+              <p className="text-xs text-muted-foreground text-center py-4">Bu şablon için otomatik emsal bulunamadı. Manuel arama yapabilirsiniz.</p>
+            )}
+
+            {!loading && placements.length > 0 && (
+              <ul className="space-y-1.5">
+                {placements.map((p, i) => {
+                  const isSel = selectedSet.has(p.documentId);
+                  const isFav = favIds.has(p.documentId);
+                  return (
+                    <li
+                      key={p.documentId}
+                      className={`group rounded-lg border p-2.5 transition-all animate-fade-in ${isSel ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/50 hover:bg-muted/30"}`}
+                      style={{ animationDelay: `${i * 60}ms`, animationFillMode: "backwards" }}
+                    >
+                      <div className="flex items-start gap-2">
+                        <Checkbox checked={isSel} onCheckedChange={() => toggle(p)} className="mt-1" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <Badge variant="secondary" className="text-[9px] h-4 px-1.5">{p.court}</Badge>
+                            {p.caseNumber && <Badge variant="outline" className="text-[9px] h-4 px-1.5">{p.caseNumber}</Badge>}
+                            {p.date && <Badge variant="outline" className="text-[9px] h-4 px-1.5">{p.date}</Badge>}
+                            <Badge variant="default" className="text-[9px] h-4 px-1.5 ml-auto">[K{p.index}]</Badge>
+                          </div>
+                          <p className="text-xs font-medium mt-1 line-clamp-1">{p.title}</p>
+                          {p.summary && <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{p.summary}</p>}
+                          <div className="flex items-center gap-1 mt-1.5 flex-wrap">
+                            <BookMarked className="w-3 h-3 text-primary/70" />
+                            <span className="text-[10px] text-muted-foreground">Yerleştirme:</span>
+                            {p.placements.map((pl) => (
+                              <Badge key={pl} variant="outline" className="text-[9px] h-4 px-1 border-primary/30 text-primary">
+                                → {placementLabel(pl)}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-1 shrink-0">
+                          <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => toggleFav(p)} title={isFav ? "Favoriden çıkar" : "Favorile"}>
+                            <Star className={`w-3.5 h-3.5 ${isFav ? "fill-amber-400 text-amber-500" : "text-muted-foreground"}`} />
+                          </Button>
+                          <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setPreviewDoc(p)} title="Tam metin">
+                            <Eye className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {selected.length > 0 && (
+              <div className="text-[10px] text-muted-foreground italic flex items-center gap-1 pt-1 border-t">
+                <Sparkles className="w-3 h-3 text-primary" />
+                Seçilen kararlar belge üretildiğinde <code className="text-foreground/80">[K1]…[K{selected.length}]</code> formatında ilgili bölümlere otomatik yerleştirilir.
+              </div>
+            )}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      <DecisionDetailDialog
+        open={!!previewDoc}
+        onOpenChange={(o) => { if (!o) setPreviewDoc(null); }}
+        decision={previewDoc ? {
+          id: previewDoc.documentId,
+          documentId: previewDoc.documentId,
+          title: previewDoc.title,
+          court: previewDoc.court,
+          caseNumber: previewDoc.caseNumber ?? undefined,
+          date: previewDoc.date ?? undefined,
+          sourceUrl: previewDoc.sourceUrl ?? undefined,
+          summary: previewDoc.summary ?? undefined,
+          source: "yargi-mcp",
+        } : null}
+      />
+    </Card>
+  );
+};
+
+export default AutoPrecedentAssistant;
