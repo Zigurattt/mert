@@ -11,10 +11,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Loader2, ExternalLink, Bookmark, Copy, FileText, AlertCircle,
-  Search as SearchIcon, ChevronUp, ChevronDown, X,
+  Search as SearchIcon, ChevronUp, ChevronDown, X, Printer,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getBedestenDocument } from "@/lib/yargi-mcp/client";
+import { openPrintablePdf } from "@/lib/yargi-mcp/export";
 import { addFavorite, removeFavorite, isFavorite } from "@/lib/yargi-mcp/favorites";
 
 interface Props {
