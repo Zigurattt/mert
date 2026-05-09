@@ -281,13 +281,19 @@ export const DocumentWizard = ({
                 <Badge variant="outline" className="ml-auto text-[10px]">{filteredTemplates.length} belge</Badge>
               </div>
 
-              <div className="mb-3">
+              <div className="mb-3 relative">
+                <Sparkles className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Belge başlığı, açıklama veya kanun maddesi ile ara… (örn. tahliye, TBK 138, ihtarname)"
-                  className="h-9 text-sm"
+                  placeholder="Akıllı arama: doğal cümle, sinonim ve kanun maddesi ile ara… (örn. ev sahibi tahliye, TBK 138, kıdem ihtarı)"
+                  className="h-10 text-sm pl-9"
                 />
+                {query && (
+                  <p className="text-[10px] text-muted-foreground mt-1 pl-1">
+                    RAG-benzeri skor: {filteredTemplates.length} sonuç bulundu — en alakalı belgeler önce gösterilir.
+                  </p>
+                )}
               </div>
 
               <TabsContent value="ai" className="m-0">
