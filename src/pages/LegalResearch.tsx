@@ -139,6 +139,16 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
     setIsSearching(true);
     setSearchResults([]);
     setGroundingSources([]);
+    setPage(1);
+    setProgress(8);
+    setProgressLabel("Sorgu hazırlanıyor…");
+    const stages = ["Yargıtay aranıyor…", "Danıştay aranıyor…", "BAM/İstinaf taranıyor…", "AI alaka skorlanıyor…"];
+    let stageIdx = 0;
+    const tick = setInterval(() => {
+      setProgress((p) => Math.min(85, p + 7));
+      setProgressLabel(stages[stageIdx % stages.length]);
+      stageIdx++;
+    }, 700);
     try {
       const { data, error } = await supabase.functions.invoke("search-precedents", {
         body: {
@@ -155,6 +165,8 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
       const decisions: PrecedentDecision[] = data?.decisions ?? [];
       setSearchResults(decisions);
       setGroundingSources(data?.sources ?? []);
+      setProgress(100);
+      setProgressLabel("Tamamlandı");
 
       if (decisions.length === 0) {
         toast({
@@ -175,7 +187,9 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
         variant: "destructive",
       });
     } finally {
+      clearInterval(tick);
       setIsSearching(false);
+      setTimeout(() => { setProgress(0); setProgressLabel(""); }, 800);
     }
   };
 
