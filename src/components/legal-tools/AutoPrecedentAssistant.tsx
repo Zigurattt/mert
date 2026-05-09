@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, AlertTriangle, Search, RefreshCw } from "lucide-react";
 import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
-import { buildAutoQuery, planPlacements, placementLabel } from "@/lib/yargi-mcp/autoSuggest";
+import { buildAutoQuery } from "@/lib/yargi-mcp/autoSuggest";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { getPrecedentPack } from "@/lib/yargi-mcp/precedentMap";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
