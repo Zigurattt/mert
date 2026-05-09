@@ -566,6 +566,17 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                       ))}
                     </div>
                   </ScrollArea>
+                  {searchResults.length > PAGE_SIZE && (
+                    <div className="flex items-center justify-between pt-3 mt-3 border-t text-xs">
+                      <span className="text-muted-foreground">
+                        Sayfa {page} / {Math.ceil(searchResults.length / PAGE_SIZE)}
+                      </span>
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Önceki</Button>
+                        <Button size="sm" variant="outline" disabled={page >= Math.ceil(searchResults.length / PAGE_SIZE)} onClick={() => setPage((p) => p + 1)}>Sonraki</Button>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             )}
