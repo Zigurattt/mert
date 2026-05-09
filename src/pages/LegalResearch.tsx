@@ -772,6 +772,22 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
           source: "yargi-mcp",
         } : null}
       />
+
+      <ExportReportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        decisions={searchResults.map((d) => ({
+          documentId: d.id,
+          title: d.subject,
+          court: d.court,
+          caseNumber: d.caseNumber,
+          date: d.date,
+          sourceUrl: d.sourceUrl,
+          summary: d.summary,
+          keywords: d.keywords,
+        }))}
+        query={activeTab === "manual" ? searchQuery : semanticQuery}
+      />
     </div>
   );
 
