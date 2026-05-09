@@ -407,6 +407,41 @@ return_document aracını çağır.`;
       aiModel: model,
     };
     docModel = sanitizeModel(docModel);
+    // Modül 6 — TBB Reklam Yasağı kalkanı: AI çıktısında yasak ifadeleri tara
+    const SHIELD_PATTERNS: { p: RegExp; label: string }[] = [
+      { p: /\ben\s+iyi\b/i, label: '"en iyi"' },
+      { p: /garanti(li)?/i, label: '"garanti"' },
+      { p: /%\s*100\s+(başarı|kazan)/i, label: '"%100 başarı"' },
+      { p: /başarı\s+oran/i, label: '"başarı oranı"' },
+      { p: /\breferans(lar)?\b/i, label: '"referans"' },
+      { p: /eski\s+(savcı|hakim|yarg[ıi][çc]|noter|milletvekili|bakan)/i, label: '"eski kamu görevi unvanı"' },
+      { p: /emekli\s+(savcı|hakim|yarg[ıi][çc])/i, label: '"emekli kamu görevi"' },
+      { p: /lider\s+avukat|numara\s*1\s+avukat|şampiyon/i, label: '"lider/şampiyon"' },
+    ];
+    const shieldHits: string[] = [];
+    const scanRuns = (runs: any[]) => {
+      for (const r of runs || []) {
+        if (typeof r?.text !== "string") continue;
+        for (const { p, label } of SHIELD_PATTERNS) {
+          if (p.test(r.text)) {
+            if (!shieldHits.includes(label)) shieldHits.push(label);
+            r.text = r.text.replace(p, "[REKLAM YASAĞI ⛔]");
+          }
+        }
+      }
+    };
+    for (const b of docModel.blocks || []) {
+      if (b.type === "paragraph" || b.type === "heading") scanRuns(b.runs);
+      else if (b.type === "list") (b.items || []).forEach((it: any) => scanRuns(it));
+      else if (b.type === "table") (b.rows || []).forEach((row: any) => row.forEach((c: any) => scanRuns(c)));
+    }
+    if (shieldHits.length) {
+      docModel.blocks.unshift({
+        type: "banner",
+        variant: "warning",
+        text: `TBB Reklam Yasağı kalkanı: ${shieldHits.join(", ")} ifadeleri AI çıktısından çıkarıldı. Avukat denetimi zorunlu.`,
+      });
+    }
     let validation = validateDocModel(docModel);
     if (!validation.ok) {
       console.warn("DocModel invalid, retrying once with feedback:", validation.issues);
