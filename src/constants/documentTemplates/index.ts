@@ -17,5 +17,6 @@ import './insaat';
 import './bilisim';
 import './uploads';
 import './bulk';
+import './bulk2';
 
 export * from './types';
