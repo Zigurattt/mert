@@ -291,7 +291,7 @@ export const DocumentWizard = ({
               </div>
 
               <TabsContent value="ai" className="m-0">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {filteredTemplates.map((tpl) => (
                     <Card key={tpl.id} className="p-4 hover:border-primary transition-colors flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2">
@@ -318,7 +318,7 @@ export const DocumentWizard = ({
               </TabsContent>
 
               <TabsContent value="upload" className="m-0">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {filteredTemplates.map((tpl) => (
                     <Card key={tpl.id} className="p-4 hover:border-primary transition-colors flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2">
