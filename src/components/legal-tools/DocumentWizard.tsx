@@ -365,6 +365,14 @@ export const DocumentWizard = ({
 
           {step === "result" && (
             <div className="space-y-3">
+              {showSuccess && selectedTemplate && (
+                <AiGenerationSuccess
+                  title={selectedTemplate.title}
+                  pageCount={docModel?.blocks ? Math.max(1, Math.ceil(docModel.blocks.length / 18)) : undefined}
+                  warningCount={warnings.length}
+                  onClose={() => setShowSuccess(false)}
+                />
+              )}
               <Card className="p-3 bg-amber-500/10 border-amber-500/30 flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" />
                 <p className="text-xs">Bu çıktı AI taslağıdır. KVKK, TBB Reklam Yasağı ve dava özelliklerine uyum açısından mutlaka inceleyip düzenleyin.</p>
