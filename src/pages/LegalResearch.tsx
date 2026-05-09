@@ -585,6 +585,14 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                       <Copy className="h-4 w-4 mr-2" />
                       Metni Kopyala
                     </Button>
+                    <Button
+                      variant="default"
+                      className="w-full justify-start"
+                      onClick={() => setFullTextDecision(selectedDecision)}
+                    >
+                      <FileText className="h-4 w-4 mr-2" />
+                      Tam Metni Görüntüle (Yargı MCP)
+                    </Button>
                     <Button 
                       variant="outline" 
                       className="w-full justify-start"
