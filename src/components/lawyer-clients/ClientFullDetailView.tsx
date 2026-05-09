@@ -406,6 +406,19 @@ export const ClientFullDetailView = ({
                       </div>
                     ))}
                   </div>
+
+                  {/* Otomatik Belge Üretim Önizlemesi (her dava bileti için) */}
+                  <div className="space-y-2 pt-2">
+                    {caseFiles.map((cf: any) => (
+                      <CaseDocumentPreviewCard
+                        key={`docprev-${cf.id}`}
+                        caseFile={{ id: cf.id, title: cf.title, case_type: cf.case_type, case_subtype: cf.case_subtype }}
+                        clientId={clientId}
+                        isDemo={isDemo}
+                        onUpdated={() => data.refetch?.()}
+                      />
+                    ))}
+                  </div>
                 </div>
               )}
 
