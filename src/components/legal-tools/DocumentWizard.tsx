@@ -86,13 +86,49 @@ export const DocumentWizard = ({
     let list = all.filter((t) => (t.productionMode || "ai") === mode);
     if (specFilter !== "all") list = list.filter((t) => t.specialization === specFilter);
     if (subFilter !== "all") list = list.filter((t) => t.subSpecialization === subFilter);
-    const q = query.trim().toLocaleLowerCase("tr-TR");
+
+    // Akıllı (RAG-benzeri) arama: Türkçe normalizasyon + token skoru + eş-anlamlı genişletme.
+    const norm = (s: string) =>
+      s.toLocaleLowerCase("tr-TR")
+        .replaceAll("ı", "i").replaceAll("İ", "i")
+        .replaceAll("ç", "c").replaceAll("ş", "s").replaceAll("ğ", "g")
+        .replaceAll("ü", "u").replaceAll("ö", "o")
+        .replace(/[^a-z0-9\s]/g, " ");
+    const SYN: Record<string, string[]> = {
+      bosanma: ["ayrilik", "tmk166", "anlasmali"],
+      tahliye: ["cikarma", "tahliye", "kira"],
+      kira: ["kiraci", "kiralayan", "ev sahibi"],
+      icra: ["takip", "haciz", "iik"],
+      tazminat: ["alacak", "zarar", "manevi", "maddi"],
+      ihtarname: ["uyari", "ihtar", "noter"],
+      vekalet: ["vekaletname", "vekil", "noter"],
+      nafaka: ["yoksulluk", "istirak", "tedbir"],
+      sikayet: ["suc duyurusu", "ihbar", "savcilik"],
+      itiraz: ["temyiz", "istinaf", "karara"],
+      sozlesme: ["protokol", "akit", "kontrat"],
+      tutanak: ["zabt", "tespit"],
+    };
+    const q = query.trim();
     if (q) {
-      list = list.filter((t) =>
-        [t.title, t.description, t.specialization, t.subSpecialization, t.category, ...(t.legalBasis || [])]
-          .filter(Boolean)
-          .some((s) => String(s).toLocaleLowerCase("tr-TR").includes(q))
-      );
+      const tokens = norm(q).split(/\s+/).filter((t) => t.length >= 2);
+      const expand = new Set<string>(tokens);
+      tokens.forEach((t) => SYN[t]?.forEach((s) => expand.add(s)));
+      const scored = list.map((t) => {
+        const hay = norm(
+          [t.title, t.description, t.specialization, t.subSpecialization || "", t.category, (t.legalBasis || []).join(" ")].join(" ")
+        );
+        let score = 0;
+        for (const tk of expand) {
+          if (!tk) continue;
+          if (hay.includes(tk)) score += tk.length >= 4 ? 3 : 2;
+        }
+        // Tam başlık eşleşmesine bonus
+        if (norm(t.title).includes(norm(q))) score += 5;
+        return { t, score };
+      }).filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score || compareTemplates(a.t, b.t))
+        .map((x) => x.t);
+      return scored;
     }
     return list.sort(compareTemplates);
   }, [all, mode, specFilter, subFilter, query]);
