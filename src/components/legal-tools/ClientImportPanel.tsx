@@ -73,6 +73,53 @@ export const ClientImportPanel = ({ currentClientId, fieldKeys, onApply }: Props
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [lawyerCity, setLawyerCity] = useState<string>("");
+  const lawyerAutoFilledRef = useRef(false);
+
+  const PROVINCES = useMemo(() => Object.keys(TURKISH_PROVINCES).sort((a, b) => a.localeCompare(b, "tr-TR")), []);
+
+  // Avukatın kendi bilgilerini otomatik aktar (lawyer_name, lawyer_bar_no, lawyer_address, court_city)
+  useEffect(() => {
+    if (lawyerAutoFilledRef.current) return;
+    const apply = (patch: Record<string, string>, city: string) => {
+      lawyerAutoFilledRef.current = true;
+      if (city) setLawyerCity(city);
+      if (Object.keys(patch).length) onApply(patch);
+    };
+    if (isTestMode) {
+      const patch: Record<string, string> = {};
+      if (fieldKeys.includes("lawyer_name")) patch.lawyer_name = "Av. Demo Hesap";
+      if (fieldKeys.includes("lawyer_bar_no")) patch.lawyer_bar_no = "İstanbul Barosu / 12345";
+      if (fieldKeys.includes("lawyer_address")) patch.lawyer_address = "Levent Mah. Büyükdere Cad. No:185 Şişli / İstanbul";
+      if (fieldKeys.includes("court_city")) patch.court_city = "İstanbul";
+      apply(patch, "İstanbul");
+      return;
+    }
+    if (!user?.id) return;
+    supabase.from("lawyers")
+      .select("name,bar_association,bar_registry_number,address_city,address_full,firm_address,location")
+      .eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => {
+        if (!data) return;
+        const patch: Record<string, string> = {};
+        if (fieldKeys.includes("lawyer_name")) patch.lawyer_name = `Av. ${data.name || ""}`.trim();
+        if (fieldKeys.includes("lawyer_bar_no")) {
+          patch.lawyer_bar_no = [data.bar_association, data.bar_registry_number].filter(Boolean).join(" / ");
+        }
+        if (fieldKeys.includes("lawyer_address")) {
+          patch.lawyer_address = data.address_full || data.firm_address || data.location || "";
+        }
+        const city = data.address_city || "";
+        if (city && fieldKeys.includes("court_city")) patch.court_city = city;
+        apply(patch, city);
+      });
+  }, [user?.id, isTestMode, fieldKeys, onApply]);
+
+  const onCityChange = (city: string) => {
+    setLawyerCity(city);
+    if (fieldKeys.includes("court_city")) onApply({ court_city: city });
+  };
+
 
   // Listeyi getir (real veya demo)
   useEffect(() => {
