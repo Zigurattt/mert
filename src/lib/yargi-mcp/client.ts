@@ -46,12 +46,14 @@ export async function searchBedestenUnified(
   filters: YargiSearchFilters,
 ): Promise<NormalizedDecision[]> {
   const phrase = filters.exactPhrase ? `"${filters.query}"` : filters.query;
+  // NOT: search_bedesten_unified yalnız `phrase`, `court_types`, `pageNumber`,
+  // `birimAdi`, `kararTarihiStart`, `kararTarihiEnd` parametrelerini kabul eder.
+  // `pageSize` MCP server tarafında yok — gönderirsek 422 / isError döner.
   const args: Record<string, unknown> = {
     phrase,
     court_types: filters.courtTypes && filters.courtTypes.length
       ? filters.courtTypes
       : ["YARGITAYKARARI", "DANISTAYKARAR", "ISTINAFHUKUK"],
-    pageSize: filters.pageSize ?? 10,
     pageNumber: filters.page ?? 1,
   };
   if (filters.birimAdi) args.birimAdi = filters.birimAdi;
