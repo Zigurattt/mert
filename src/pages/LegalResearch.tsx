@@ -470,6 +470,17 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
                                 <Button
                                   size="icon"
                                   variant="ghost"
+                                  title="Tam metni göster"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setFullTextDecision(decision);
+                                  }}
+                                >
+                                  <FileText className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleSaveDecision(decision.id);
