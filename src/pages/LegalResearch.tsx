@@ -707,6 +707,22 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
       </main>
       
       {!embedded && <Footer />}
+
+      <DecisionDetailDialog
+        open={!!fullTextDecision}
+        onOpenChange={(o) => { if (!o) setFullTextDecision(null); }}
+        decision={fullTextDecision ? {
+          id: fullTextDecision.id,
+          documentId: fullTextDecision.id,
+          title: fullTextDecision.subject,
+          court: fullTextDecision.court,
+          caseNumber: fullTextDecision.caseNumber,
+          date: fullTextDecision.date,
+          sourceUrl: fullTextDecision.sourceUrl,
+          summary: fullTextDecision.summary,
+          source: "yargi-mcp",
+        } : null}
+      />
     </div>
   );
 
