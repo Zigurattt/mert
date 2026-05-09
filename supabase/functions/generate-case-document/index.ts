@@ -451,6 +451,7 @@ return_document aracını çağır.`;
     return new Response(JSON.stringify({
       success: true, document: saved, docModel, html, markdown,
       validation: { ok: validation.ok, issues: validation.issues, warnings: validation.warnings },
+      precedents: precedentsForLog,
       stats: { promptTokens, completionTokens, ms, model },
     }), { headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" } });
   } catch (e) {
