@@ -92,7 +92,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const subtypes = CASE_SUBTYPES[type] || [];
 
   const save = async () => {
-    if (isDemo) { toast.info("Demo modunda dava türü değiştirilemez"); setEditing(false); return; }
+    if (isDemo) { toast.info("Demo modunda dava türü değiştirilemez"); setDirty(false); return; }
     setSaving(true);
     try {
       const { error } = await supabase
@@ -101,7 +101,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
         .eq("id", caseFile.id);
       if (error) throw error;
       toast.success("Dava türü güncellendi");
-      setEditing(false);
+      setDirty(false);
       onUpdated?.();
     } catch (e: any) { toast.error("Güncellenemedi: " + (e?.message || "")); }
     finally { setSaving(false); }
