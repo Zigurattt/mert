@@ -8,13 +8,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DocumentTemplate, getAllTemplates, getTemplatesBySpecialization } from "@/constants/documentTemplates";
 import "@/constants/documentTemplates"; // register
 import { exportDocument, type ExportFormat } from "@/lib/documents/exportService";
 import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
+import { validateDocModel, type ValidationIssue } from "@/lib/documents/docModelSchema";
+import DocumentPreviewPager from "./DocumentPreviewPager";
 
 interface DocumentWizardProps {
   open: boolean;
