@@ -5333,6 +5333,39 @@ export type Database = {
         }
         Relationships: []
       }
+      precedent_warm_runs: {
+        Row: {
+          created_at: string
+          details: Json | null
+          duration_ms: number
+          failed_count: number
+          id: string
+          ok_count: number
+          total: number
+          triggered_by: string
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          duration_ms?: number
+          failed_count?: number
+          id?: string
+          ok_count?: number
+          total?: number
+          triggered_by: string
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          duration_ms?: number
+          failed_count?: number
+          id?: string
+          ok_count?: number
+          total?: number
+          triggered_by?: string
+        }
+        Relationships: []
+      }
       qr_scan_logs: {
         Row: {
           created_at: string
