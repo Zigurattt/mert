@@ -12,6 +12,7 @@ import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
 import { buildAutoQuery } from "@/lib/yargi-mcp/autoSuggest";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { getPrecedentPack } from "@/lib/yargi-mcp/precedentMap";
+import { semanticSearchPrecedents } from "@/lib/yargi-mcp/semanticSearch";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
 import type { DocumentTemplate } from "@/constants/documentTemplates";
 import type { PrecedentChoice } from "./PrecedentContextStep";
@@ -72,14 +73,24 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [template.id, baseQuery, pack]);
 
-  const scoreOf = (p: PrecedentChoice): number => {
+  // Anlamsal benzerlik haritası: documentId → 0..1 cosine similarity
+  const [semanticMap, setSemanticMap] = useState<Record<string, number>>({});
+
+  const jaccardOf = (p: PrecedentChoice): number => {
     const hay = new Set(tokenize([p.title, p.summary, p.court, p.caseNumber].filter(Boolean).join(" ")));
     if (referenceTokens.size === 0 || hay.size === 0) return 0;
     let hits = 0;
     referenceTokens.forEach((t) => { if (hay.has(t)) hits++; });
-    // Jaccard tabanlı + boost: küçük setlerde de anlamlı
     const denom = Math.max(6, Math.min(referenceTokens.size, 14));
-    const pct = Math.round((hits / denom) * 100);
+    return Math.min(1, hits / denom);
+  };
+
+  // Hibrit skor: 0.6 · semantic + 0.4 · jaccard, 20..99 aralığına ölçeklenir.
+  const scoreOf = (p: PrecedentChoice): number => {
+    const sem = semanticMap[p.documentId] ?? 0;
+    const jac = jaccardOf(p);
+    const hybrid = sem > 0 ? 0.6 * sem + 0.4 * jac : jac;
+    const pct = Math.round(hybrid * 100);
     return Math.max(20, Math.min(99, pct + (p.documentId.startsWith("seed-") ? 8 : 0)));
   };
 
