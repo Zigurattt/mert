@@ -161,34 +161,39 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           <div className="min-w-0">
             <div className="text-xs font-semibold text-foreground">Otomatik Belge Üretim Önizlemesi</div>
             <div className="text-[10px] text-muted-foreground truncate">
-              {getCaseTypeLabel(type)}{subtype && ` · ${getCaseSubtypeLabel(type, subtype)}`} iş akışı · {total} belge
+              {getCaseTypeLabel(type)}{subtype && ` · ${getCaseSubtypeLabel(type, subtype)}`} · {total} belge
             </div>
           </div>
         </div>
-        <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setEditing((e) => !e)}>
-          <Pencil className="w-3 h-3 mr-1" /> {editing ? "İptal" : "Dava türünü değiştir"}
-        </Button>
       </div>
 
-      {editing && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3 p-2 bg-background/60 rounded-md border">
-          <Select value={type} onValueChange={(v) => { setType(v); setSubtype(""); }}>
+      {/* Ana hukuk alanı + alt alan seçici — her zaman görünür */}
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-2 mb-3 p-2 bg-background/60 rounded-md border">
+        <div>
+          <Label className="text-[10px] text-muted-foreground">Ana hukuk alanı</Label>
+          <Select value={type} onValueChange={(v) => { setType(v); setSubtype(""); setDirty(true); }}>
             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {CASE_TYPES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Select value={subtype} onValueChange={setSubtype}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Alt tür (ops.)" /></SelectTrigger>
+        </div>
+        <div>
+          <Label className="text-[10px] text-muted-foreground">Alt alan</Label>
+          <Select value={subtype || "none"} onValueChange={(v) => { setSubtype(v === "none" ? "" : v); setDirty(true); }}>
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Tümü" /></SelectTrigger>
             <SelectContent>
+              <SelectItem value="none">Tümü</SelectItem>
               {subtypes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button size="sm" className="h-8 text-xs" onClick={save} disabled={saving}>
-            <Save className="w-3.5 h-3.5 mr-1" /> {saving ? "Kaydediliyor…" : "Kaydet"}
+        </div>
+        <div className="flex items-end">
+          <Button size="sm" className="h-8 text-xs w-full md:w-auto" onClick={save} disabled={saving || !dirty}>
+            <Save className="w-3.5 h-3.5 mr-1" /> {saving ? "Kaydediliyor…" : "Davaya Kaydet"}
           </Button>
         </div>
-      )}
+      </div>
 
       <div className="flex items-center gap-1.5 mb-2 text-[11px] text-muted-foreground">
         <ListChecks className="w-3.5 h-3.5" />
