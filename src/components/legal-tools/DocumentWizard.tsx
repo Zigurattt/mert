@@ -452,6 +452,12 @@ export const DocumentWizard = ({
           </div>
         </div>
       </DialogContent>
+      <TemplatePreviewDialog
+        open={!!previewTpl}
+        onOpenChange={(o) => { if (!o) setPreviewTpl(null); }}
+        template={previewTpl}
+        onGenerate={(tpl) => { handleSelect(tpl); }}
+      />
     </Dialog>
   );
 };
