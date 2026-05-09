@@ -108,7 +108,7 @@ export const DocumentWizard = ({
         ...(data.validation?.warnings || []),
       ];
       const local = validateDocModel(dm);
-      const localIssues = local.ok ? local.warnings : local.issues;
+      const localIssues: ValidationIssue[] = local.ok ? local.warnings : local.issues;
       setWarnings([...serverWarnings, ...localIssues]);
       setStep("result");
       toast.success("Belge taslağı oluşturuldu");
