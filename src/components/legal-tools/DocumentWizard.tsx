@@ -436,7 +436,14 @@ export const DocumentWizard = ({
             </div>
           )}
 
-          {step === "result" && (
+          {step === "precedents" && selectedTemplate && (
+            <PrecedentContextStep
+              initialQuery={[selectedTemplate.specialization, selectedTemplate.category, ...Object.values(fieldValues).slice(0, 2)].filter(Boolean).join(" ").slice(0, 200)}
+              onChange={setSelectedPrecedents}
+            />
+          )}
+
+
             <div className="space-y-3">
               {showSuccess && selectedTemplate && (
                 <AiGenerationSuccess
