@@ -1,115 +1,87 @@
+## Hedef
+Belge otomasyon sistemini ciddi biçimde genişletmek: (1) yüzlerce hazır şablon, (2) her şablon için PDF önizleme, (3) AI üretim sırasında zengin "üretiliyor" animasyonu, (4) AI/Upload sütunlarında bağımsız sıralama + checklist durumu.
 
-# Faz 5 — Belge Otomasyonu UX & Kapsam Genişletme
+## Kapsam
 
-Bu faz sadece görselleri değil, sihirbazın iş akışını da yeniden düzenler. Dört blok halinde ilerleyeceğiz: (A) UX/scroll düzeltmeleri ve "AI / Sisteme Yükle" ayrımı, (B) ana hukuk alanı + alt alan tabanlı seçim mimarisi, (C) Müvekkil 360'ta ikili sütunlu önizleme, (D) ~20 ana hukuk alanı × alt alanlar için internetten örnek tarayarak kapsamlı şablon koleksiyonu.
+### 1) Şablon Kütüphanesi Genişletme (yüzlerce belge)
+Her hukuk alanı için 30-80 arası şablon ekle. Toplam hedef ~600-800 şablon.
 
-## A) Sihirbaz UX & Scroll Düzeltmeleri
+- **Aile**: boşanma türleri (anlaşmalı/çekişmeli/terk/şiddet), velayet, nafaka (iştirak/yoksulluk/tedbir), mal rejimi, soybağı, evlat edinme, koruma kararı, kişisel ilişki — ~60
+- **İş**: işe iade, kıdem/ihbar, fazla mesai, mobbing, iş kazası, hizmet tespiti, sendikal tazminat, arabuluculuk son tutanağı — ~50
+- **İcra/İflas**: ilamlı/ilamsız takip talebi, kambiyo, kira, rehnin paraya çevrilmesi, itiraz, itirazın iptali/kaldırılması, istihkak, haciz, satış, iflas/konkordato — ~70
+- **Ceza**: şikayet, müşteki beyanı, sanık savunma, tahliye, itiraz, istinaf, temyiz, uzlaştırma, hükmün açıklanması geri bırakılması, koruma tedbirleri — ~60
+- **Tüketici**: hakem heyeti, tüketici mahkemesi davası, ayıplı mal/hizmet, mesafeli sözleşme cayma, kredi kartı/banka — ~40
+- **Ticaret**: cari hesap, faturaya itiraz, ticari satım, acente, ortaklıktan çıkma/çıkarılma, haksız rekabet, marka/patent, çek/bono — ~60
+- **Gayrimenkul/Kira**: tahliye (temerrüt/ihtiyaç/yeni malik), kira tespit, ecrimisil, müdahalenin meni, tapu iptali/tescili, izaleyi şüyu, kat mülkiyeti — ~50
+- **İdare/Vergi**: iptal davası, tam yargı, yürütmenin durdurulması, vergi/ceza ihbarnamesine itiraz, uzlaşma talebi, düzeltme-şikayet — ~45
+- **Miras**: mirasçılık belgesi, reddi miras, tenkis, muris muvazaası, terekenin tespiti, vasiyetname — ~30
+- **Sağlık/Sigorta/İnşaat/Bilişim**: malpraktis, hasta hakları, trafik tazminatı, KASKO, eser sözleşmesi uyuşmazlığı, kişisel veri ihlali, e-ticaret — ~80
+- **Genel/Sözleşme/İhtarname**: 50+ sözleşme + 30+ ihtarname örnekleri
 
-Hatalar:
-- "Belge sihirbazı" diyaloğunda dilekçe listesi ve form adımı dikey kaydırılamıyor (ScrollArea üst Dialog yüksekliğine kilitlenmiş, max-h-[90vh] üst sınır ScrollArea'nın iç akışını ezmiyor).
-- Sonuç adımındaki A4 önizlemesi kendi içinde kaydırılamıyor.
+Üretim yöntemi: `_shared.ts buildTemplate()` jeneratörünü ölçekleyen veri tabloları (her dosyada `const TEMPLATES = [...]; TEMPLATES.map(buildTemplate)`). Her satır 5-10 satır TR meta veriyle ifade edilir.
 
-Yapılacak:
-- `DocumentWizard.tsx` DialogContent: `flex flex-col` + `min-h-0` + ScrollArea'ya `h-full` + `overflow-y-auto` (Radix ScrollArea Viewport'a min-h-0 zorla).
-- `DocumentPreviewPager` etrafına `max-h-[60vh] overflow-auto` sarmalayıcı.
-- Form adımında uzun textarea'lar için `Tab` ile sıradaki alana atlama, ve "Üret" butonu sticky-footer (zaten ayrı ama ScrollArea içeride takılıyor — düzeltilecek).
+### 2) Upload Şablonları
+Her ana alan için "sisteme yüklenecek" ek 20-40 öğe (vekaletname türleri, MERNİS çıktısı, tapu kayıt örneği, banka dekontları, SGK hizmet dökümü, fatura, polis tutanağı, hastane raporu, eksperdiz vs.). `_upload.ts buildUploadTemplate()` üzerinden ~250 satır.
 
-## B) Ana Hukuk Alanı + Alt Alan Tabanlı Seçim
+### 3) Şablon PDF Önizleme
+Her belge için "Üret" butonunun yanına **göz ikonu (Önizle)**. Tıklayınca:
+- Modal açılır (`TemplatePreviewDialog`).
+- Şablon `sections` alanı + `{{placeholder}}` formunu örnek metinle doldurarak A4 düzeninde HTML render edilir (mevcut `htmlRenderer`).
+- Üst sağda "PDF olarak indir" (window.print A4) ve "Bu belgeyi üret" butonu.
+- AI üretmeden, salt görsel referans.
 
-Bugün üst filtre "Uzmanlık alanı" tek seviyeli. Yeni model:
+### 4) AI Üretim Tamamlanma Ekranı
+`DocumentWizard` AI akışında mevcut spinner yerine zengin progres:
+- 4 adımlı pipeline kartı: "Şablon hazırlanıyor → Müvekkil verisi çekiliyor → AAÜT/UYAP kontrolü → AI yazımı". Her adım sırayla yeşil tikleniyor (250-1500 ms aralıkları, gerçek fetch süresine bağlı).
+- Üstte ilerleme barı (`Progress`), altında tahmini token sayacı.
+- Bitince "Belge hazır" başarı kartı: belge adı, sayfa sayısı, indirilebilir önizleme, "Düzenleyiciyi aç" CTA.
+- Hata durumunda kırmızı durum + tekrar dene.
 
-```
-[ Ana Hukuk Alanı ▼ ]   [ Alt Alan ▼ ]   [ Belge Türü filtreleri… ]
-   Aile Hukuku           Boşanma
-                         Velayet
-                         Nafaka
-```
+### 5) Sıralama + Checklist (CaseDocumentPreviewCard)
+- AI ve Upload sütunları artık bağımsız sıralı: her sütunda kendi `1, 2, 3…` numarası.
+- Sütun başlığında özet: `3/8 hazır` rozeti.
+- Her satırda checkbox durumu:
+  - **AI**: `lawyer_case_documents` tablosunda `template_id + case_file_id` eşleşmesi varsa "✓ üretildi" (yeşil tik) yoksa boş daire.
+  - **Upload**: aynı tabloda `production_mode='upload'` kayıt varsa "✓ yüklendi" + dosya adı + tarih.
+- Tamamlanma yüzdesi en üstte ilerleme barıyla.
+- "Eksikleri filtrele" toggle.
 
-Ana alanlar `LEGAL_SERVICES` anahtarlarından (Aile, İş, Ceza, İcra-İflas, İdare, Vergi, Ticaret, Gayrimenkul, Miras, Tüketici, Kira, Sağlık, Sigorta, İnşaat, Bilişim, Borçlar, Sermaye Piyasası, Fikri Mülkiyet, Spor, Çevre, Enerji…) türetilir. Alt alanlar `LEGAL_SERVICES[ana]` listesinden gelir.
+## Teknik Detaylar
 
-Şablon sınıflandırması zenginleştirilir:
-```ts
-DocumentTemplate {
-  productionMode: 'ai' | 'upload';     // YENİ: AI ile mi üretilecek yoksa kaynaktan mı yüklenecek
-  uploadHints?: { source: 'uyap'|'edevlet'|'noter'|'tapu'|'sgk'|'mahkeme'|'client'|'banka';
-                  fileTypes: string[]; description: string; };
-  subSpecialization?: string;          // Alt alan etiketi (LEGAL_SERVICES servis adı ile uyumlu)
-  order?: number;                      // Sıralama
-  tags?: string[];                     // 'fatura', 'tutanak', 'beyan' vb.
-}
-```
-
-Sihirbazda iki sekme:
-- **AI ile Üret** → `productionMode = 'ai'` şablonlar; tıklanınca form adımı.
-- **Sisteme Yükle** → `productionMode = 'upload'` şablonlar; tıklanınca dosya yükleme kartı (storage `case-documents` bucket'ı, mevcut `useSecureUpload` hook'u).
-
-CaseDocumentPreviewCard'a aktif ana alan + alt alan eşlemesi (mevcut `CASE_TO_SPECIALIZATIONS` haritası alt alan kırılımıyla genişletilir; dava türü değiştirilince üst filtreler otomatik seçili gelir).
-
-## C) Müvekkil 360 — İki Sütunlu Önizleme
-
-`CaseDocumentPreviewCard` revize:
-```
-┌─ Bu davada üretilecek belgeler ────────────────────┐
-│ AI ile Üretilecek          │ Sisteme Yüklenecek    │
-│ • Dava Dilekçesi  [Üret]  │ • Vekaletname [Yükle] │
-│ • Cevap Dilekçesi [Üret]  │ • Nüfus Kayıt [Yükle] │
-│ • İhtarname       [Üret]  │ • Tapu Senedi [Yükle] │
-│ …                          │ …                      │
-└────────────────────────────────────────────────────┘
-```
-Sıralama: iş akışı adımı (`workflow.requiredDocuments` sırası) → şablonun `order` alanı → başlık.
-
-"Üret" → `DocumentWizard` `defaultSpecialization` + `defaultSubSpecialization` + `defaultTemplateId` ile açılır.
-"Yükle" → mevcut `SecureFileUpload` (case_files bucket, RLS lawyer-only) ile dosya yükleme paneli açılır ve `case_documents` tablosuna kaydeder.
-
-## D) Şablon Koleksiyonunun Genişletilmesi (Internetten Tarama)
-
-Strateji:
-1. Ana alan listesi sabitlenir (≈20 alan).
-2. Her ana alan için alt alanlar `LEGAL_SERVICES`'ten gelir (örn. Aile: boşanma, velayet, nafaka, soybağı, mal rejimi…).
-3. Her alt alan için `websearch--web_search` + `code--fetch_website` ile UYAP, Barobirlik, resmi kaynaklar, "dilekçe örneği" kümeleri taranır; gerektiğinde Firecrawl scrape ile tam metin alınır.
-4. Avukatın ürettiği/yüklediği tipik dosya türleri sınıflandırılır:
-   - **AI ile üret**: dilekçeler, ihtarname, sözleşme, beyan, savunma, şikayet, takip talebi, cevap dilekçesi, temyiz/istinaf, bilirkişi itirazı, tutanak taslakları…
-   - **Sisteme yükle**: vekaletname (noter), nüfus kayıt, tapu senedi, fatura, hizmet sözleşmesi taraması, banka dekontu, SGK hizmet dökümü, e-Devlet çıktıları, mahkeme tebligatları, bilirkişi raporu, yer tespit tutanağı…
-5. Her şablon için `DocumentTemplate` (AI) veya hafif `DocumentTemplate { productionMode: 'upload' }` kaydı oluşturulur; min. ~12 belge/alt alan hedefi.
-6. Mevcut `_shared.ts` builder genişletilir (alt alan param + productionMode).
-
-Hacim hedefi: ~20 alan × ort. 6 alt alan × ~10 belge ≈ **1200+** kayıt. Bu Faz 5'te tek seferde değil, alan-alan PR'lar halinde işlenir; bu plan ilk dalga olarak **Aile + İş + İcra + Ceza + Tüketici + Kira + Gayrimenkul** alanlarını tam doldurur (ilk 7 alan ≈ 400 belge), kalanlar Faz 6'da.
-
-## Teknik Detaylar (Geliştirici Notları)
-
+### Dosya Yapısı
 ```text
-src/
-  constants/documentTemplates/
-    types.ts                  # productionMode, uploadHints, subSpecialization, order
-    _shared.ts                # builder + upload helper
-    aile.ts / is.ts / …       # her dosya: AI + UPLOAD kayıtlarını birlikte üretir
-    catalog.ts                # YENİ: ana alan → alt alan → templateIds dizini
-  components/legal-tools/
-    DocumentWizard.tsx        # iki sekme (AI/Yükle), iki seviyeli filtre, scroll fix
-    DocumentUploadPanel.tsx   # YENİ: SecureFileUpload sarmalayıcı, case_documents kaydı
-    CaseDocumentPreviewCard.tsx # iki sütunlu liste, defaultTemplateId desteği
+src/constants/documentTemplates/
+  aile.ts, is.ts, icra.ts, ceza.ts, ...    // genişletilecek
+  uploads/
+    aile-upload.ts, is-upload.ts, ...      // yeni alt klasör
+  index.ts                                 // tüm registerTemplates
+src/components/legal-tools/
+  TemplatePreviewDialog.tsx                // yeni — şablon PDF önizleme
+  AiGenerationProgress.tsx                 // yeni — pipeline animasyonu
+  AiGenerationSuccess.tsx                  // yeni — başarı kartı
+  CaseDocumentPreviewCard.tsx              // checklist + bağımsız sıra
+  DocumentWizard.tsx                       // önizleme butonu + progres bağlama
 ```
 
-DB:
-- `case_documents` tablosu yoksa migration: `id, case_file_id, lawyer_id, template_id (nullable), production_mode, file_path, mime, size, source, status, created_at` + RLS (lawyer-only).
-- Storage bucket `case-documents` (private) + RLS.
+### Veri Akışı
+- Önizleme: `htmlRenderer(template, mockData)` → iframe srcDoc.
+- Checklist: `useEffect` ile `lawyer_case_documents.select(template_id, production_mode, file_url, created_at).eq('case_file_id', X)` → Map'e indirgenir.
+- Progres: `generate-case-document` edge fonksiyonunun adımları client'ta zamanlayıcıyla simüle edilir; gerçek tamamlanma `await` sonrası yeşil tikle son adımı kapatır.
 
-Sıralama mantığı (ortak):
-```
-1) workflow step sırası (caseWorkflows.requiredDocuments index)
-2) template.order (manuel öncelik)
-3) productionMode === 'ai' önce, 'upload' sonra (Müvekkil 360 dışındaki listelerde)
-4) title alfabetik
-```
+### Performans
+- 600+ şablon → tek seferlik `registerTemplates` ~300 KB. Kabul edilebilir; istenirse alan başına lazy import (route düzeyinde) sonradan eklenir.
+- Önizleme iframe sandbox + `allow-same-origin` yok.
 
-## Uygulama Sırası
+### Migrasyon
+Yok — `lawyer_case_documents` zaten `template_id`, `production_mode`, `case_file_id` alanlarını içeriyor (Faz 5 migrasyonunda eklendi).
 
-1. `types.ts` + `_shared.ts` genişletme (productionMode, uploadHints).
-2. `DocumentWizard` scroll fix + iki sekme + iki seviyeli filtre.
-3. `DocumentUploadPanel` + `case_documents` migration + storage bucket.
-4. `CaseDocumentPreviewCard` iki sütunlu yeniden tasarım, defaultTemplateId akışı.
-5. İlk dalga şablon doldurma (Aile, İş, İcra, Ceza, Tüketici, Kira, Gayrimenkul) — her alt alan için web taraması + AI/Upload kayıtları.
-6. QA: scroll davranışı, filtre eşleşmesi, dava türü değişiminde otomatik seçim.
+## Çıktılar
+1. ~600 yeni AI şablonu + ~250 upload şablonu (alan dosyalarına bölünmüş).
+2. `TemplatePreviewDialog` ve sihirbaz/CaseDocumentPreviewCard'a göz butonu.
+3. `AiGenerationProgress` + `AiGenerationSuccess` bileşenleri ve sihirbaza entegrasyon.
+4. `CaseDocumentPreviewCard`'da bağımsız sıralama, checklist, tamamlanma yüzdesi.
 
-Onayınızla başlıyorum.
+## Kapsam Dışı
+- Şablonların gerçek hukuki revizyonu (ilk sürüm AAÜT/temel kanun atıfları).
+- Sunucu tarafı PDF render (mevcut `window.print` yeterli).
+- Şablon arama/etiket gelişmiş arayüzü (mevcut filtre korunur).
