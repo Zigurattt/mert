@@ -4118,6 +4118,42 @@ export type Database = {
         }
         Relationships: []
       }
+      mcp_query_log: {
+        Row: {
+          args_hash: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          latency_ms: number | null
+          result_count: number | null
+          status: string
+          tool: string
+          user_id: string
+        }
+        Insert: {
+          args_hash?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          latency_ms?: number | null
+          result_count?: number | null
+          status?: string
+          tool: string
+          user_id: string
+        }
+        Update: {
+          args_hash?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          latency_ms?: number | null
+          result_count?: number | null
+          status?: string
+          tool?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       meeting_participants: {
         Row: {
           created_at: string
@@ -5263,6 +5299,60 @@ export type Database = {
           created_at?: string
           id?: string
           lawyer_id?: string
+        }
+        Relationships: []
+      }
+      saved_legal_decisions: {
+        Row: {
+          case_number: string | null
+          court: string | null
+          created_at: string
+          decision_date: string | null
+          document_id: string | null
+          id: string
+          markdown_excerpt: string | null
+          notes: string | null
+          source: string
+          source_url: string | null
+          summary: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          case_number?: string | null
+          court?: string | null
+          created_at?: string
+          decision_date?: string | null
+          document_id?: string | null
+          id?: string
+          markdown_excerpt?: string | null
+          notes?: string | null
+          source: string
+          source_url?: string | null
+          summary?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          case_number?: string | null
+          court?: string | null
+          created_at?: string
+          decision_date?: string | null
+          document_id?: string | null
+          id?: string
+          markdown_excerpt?: string | null
+          notes?: string | null
+          source?: string
+          source_url?: string | null
+          summary?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
