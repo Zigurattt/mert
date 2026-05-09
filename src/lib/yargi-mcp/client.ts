@@ -85,19 +85,53 @@ function normalizeBedestenResults(parsed: any): NormalizedDecision[] {
     : Array.isArray(parsed.data) ? parsed.data
     : Array.isArray(parsed.items) ? parsed.items
     : [];
+  const COURT_LABEL: Record<string, string> = {
+    YARGITAYKARARI: "Yargıtay",
+    DANISTAYKARAR: "Danıştay",
+    ISTINAFHUKUK: "İstinaf (Hukuk)",
+    YERELHUKUK: "Yerel Mahkeme (Hukuk)",
+    KYB: "Kanun Yararına Bozma",
+    EMSAL: "Emsal",
+  };
+  const safeStr = (v: any): string | undefined => {
+    if (v == null) return undefined;
+    if (typeof v === "string") return v;
+    if (typeof v === "number" || typeof v === "boolean") return String(v);
+    if (typeof v === "object") {
+      return v.name || v.label || v.title || v.text || v.value || v.tr || undefined;
+    }
+    return undefined;
+  };
+  const fmtDate = (v: any): string | undefined => {
+    const s = safeStr(v);
+    if (!s) return undefined;
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      const [, y, mo, d2] = m;
+      // Geçersiz yılları (örn. 6006) düzelt: ilk 4 hane > 2100 ise son 4 haneyi al
+      const yy = Number(y) > 2100 ? y.slice(-4) : y;
+      return `${d2}.${mo}.${yy}`;
+    }
+    return s;
+  };
   return list.map((d: any, i: number) => {
-    const courtType = d.itemType || d.kararTuru || d.court || d.mahkeme || "Mahkeme";
+    const itemTypeRaw = safeStr(d.itemType) || safeStr(d.kararTuru) || safeStr(d.court) || safeStr(d.mahkeme) || "Mahkeme";
+    const courtLabel = COURT_LABEL[itemTypeRaw] || itemTypeRaw;
+    const birim = safeStr(d.birimAdi) || safeStr(d.daire);
+    const courtFull = birim ? `${courtLabel} — ${birim}` : courtLabel;
+    const esas = safeStr(d.esasNo);
+    const karar = safeStr(d.kararNo);
     return {
-      id: String(d.documentId ?? d.id ?? `${courtType}-${i}`),
-      source: String(courtType).toLowerCase(),
-      court: String(courtType),
-      caseNumber: d.esasNo && d.kararNo ? `${d.esasNo} E. - ${d.kararNo} K.` : (d.kararNo || d.esasNo || undefined),
-      date: d.kararTarihi || d.tarih || undefined,
-      birim: d.birimAdi || d.daire || undefined,
-      title: d.title || d.kararBasligi || `${courtType} ${d.birimAdi ?? ""}`.trim(),
-      summary: d.summary || d.ozet || d.snippet || undefined,
-      documentId: d.documentId || d.id,
-      sourceUrl: d.url || d.sourceUrl,
+      id: String(d.documentId ?? d.id ?? `${itemTypeRaw}-${i}`),
+      source: itemTypeRaw.toLowerCase(),
+      court: courtFull,
+      caseNumber: esas && karar ? `${esas} E. - ${karar} K.` : (karar || esas || undefined),
+      date: fmtDate(d.kararTarihi ?? d.tarih),
+      birim,
+      title: safeStr(d.title) || safeStr(d.kararBasligi) || courtFull,
+      summary: safeStr(d.summary) || safeStr(d.ozet) || safeStr(d.snippet),
+      documentId: safeStr(d.documentId) || safeStr(d.id),
+      sourceUrl: safeStr(d.url) || safeStr(d.sourceUrl),
       raw: d,
     } as NormalizedDecision;
   });
