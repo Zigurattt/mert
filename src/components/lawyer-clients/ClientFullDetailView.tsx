@@ -66,6 +66,7 @@ import { generateDemoClientFullDetails } from "@/utils/demoDataGenerator";
 import { Gavel, CalendarPlus as CalIcon, Pencil, ArrowRight, Scale, ChevronDown } from "lucide-react";
 import { getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
 import { CaseFileDetail } from "@/components/lawyer-case-files/CaseFileDetail";
+import { CaseDocumentPreviewCard } from "@/components/legal-tools/CaseDocumentPreviewCard";
 import {
   Collapsible,
   CollapsibleContent,
