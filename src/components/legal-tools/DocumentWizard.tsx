@@ -185,6 +185,7 @@ export const DocumentWizard = ({
           legalBasis: selectedTemplate.legalBasis,
           aiPromptHint: selectedTemplate.aiPromptHint,
           tone,
+          selectedPrecedents,
         },
       });
       if (error) throw error;
