@@ -86,8 +86,16 @@ export const DocumentWizard = ({
     let list = all.filter((t) => (t.productionMode || "ai") === mode);
     if (specFilter !== "all") list = list.filter((t) => t.specialization === specFilter);
     if (subFilter !== "all") list = list.filter((t) => t.subSpecialization === subFilter);
+    const q = query.trim().toLocaleLowerCase("tr-TR");
+    if (q) {
+      list = list.filter((t) =>
+        [t.title, t.description, t.specialization, t.subSpecialization, t.category, ...(t.legalBasis || [])]
+          .filter(Boolean)
+          .some((s) => String(s).toLocaleLowerCase("tr-TR").includes(q))
+      );
+    }
     return list.sort(compareTemplates);
-  }, [all, mode, specFilter, subFilter]);
+  }, [all, mode, specFilter, subFilter, query]);
 
   // Diyalog her açıldığında preset'i uygula (Üret/Yükle butonundan gelen şablona göre)
   useEffect(() => {
