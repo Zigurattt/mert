@@ -65,60 +65,95 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const authHeader = req.headers.get("Authorization") || "";
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Auth required" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const cronHeader = req.headers.get("x-cron-secret") || "";
+    const cronSecret = Deno.env.get("CRON_SECRET") || "";
+    const isCron = cronSecret && cronHeader === cronSecret;
+    let triggeredBy = "user";
 
-    // Yalnızca admin/avukat tetikleyebilir
-    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-    const allowed = (roles || []).some((r: any) => r.role === "admin" || r.role === "lawyer");
-    if (!allowed) {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // Cron tetikleyici DEĞİLSE: kullanıcının admin/avukat rolü olmalı.
+    if (!isCron) {
+      if (!authHeader) {
+        return new Response(JSON.stringify({ error: "Auth required" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const userClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
+      const { data: { user } } = await userClient.auth.getUser();
+      if (!user) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const { data: roles } = await userClient.from("user_roles").select("role").eq("user_id", user.id);
+      const allowed = (roles || []).some((r: any) => r.role === "admin" || r.role === "lawyer");
+      if (!allowed) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    } else {
+      triggeredBy = "cron";
     }
 
     const body = await req.json().catch(() => ({}));
     const limit: number = Math.min(Math.max(Number(body?.limit) || POPULAR_QUERIES.length, 1), POPULAR_QUERIES.length);
     const queries = POPULAR_QUERIES.slice(0, limit);
+
+    // Cron çağrılarında precedent-search'e service-role'la gitmek gerek (kullanıcı yok).
+    const callAuth = isCron
+      ? `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`
+      : authHeader;
     const cacheUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/precedent-search`;
 
+    const t_start = Date.now();
     const results: { phrase: string; ok: boolean; ms: number; error?: string }[] = [];
     for (const q of queries) {
       const t0 = Date.now();
       try {
         const r = await fetch(cacheUrl, {
           method: "POST",
-          headers: { Authorization: authHeader, "Content-Type": "application/json" },
+          headers: { Authorization: callAuth, "Content-Type": "application/json" },
           body: JSON.stringify({ args: { phrase: q.phrase, court_types: q.court_types, pageNumber: 1 } }),
         });
         results.push({ phrase: q.phrase, ok: r.ok, ms: Date.now() - t0, error: r.ok ? undefined : `HTTP ${r.status}` });
       } catch (e) {
         results.push({ phrase: q.phrase, ok: false, ms: Date.now() - t0, error: (e as Error).message });
       }
-      // MCP'yi boğmamak için küçük bir bekleme
       await new Promise((r) => setTimeout(r, 250));
     }
 
     const okCount = results.filter((r) => r.ok).length;
+    const totalMs = Date.now() - t_start;
+
+    // Çalıştırma raporunu service-role ile precedent_warm_runs tablosuna yaz.
+    try {
+      const sb = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      await sb.from("precedent_warm_runs").insert({
+        triggered_by: triggeredBy,
+        total: results.length,
+        ok_count: okCount,
+        failed_count: results.length - okCount,
+        duration_ms: totalMs,
+        details: results,
+      });
+    } catch (e) {
+      console.warn("[precedent-warm] could not log run:", e);
+    }
+
     return new Response(JSON.stringify({
       success: true,
+      triggeredBy,
       total: results.length,
       ok: okCount,
       failed: results.length - okCount,
+      durationMs: totalMs,
       results,
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {

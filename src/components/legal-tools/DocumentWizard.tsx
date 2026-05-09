@@ -18,6 +18,7 @@ import { exportDocument, type ExportFormat } from "@/lib/documents/exportService
 import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
 import { validateDocModel, type ValidationIssue } from "@/lib/documents/docModelSchema";
 import DocumentPreviewPager from "./DocumentPreviewPager";
+import RichDocEditor from "./RichDocEditor";
 import DocumentUploadPanel from "./DocumentUploadPanel";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import AiGenerationProgress from "./AiGenerationProgress";
@@ -68,7 +69,7 @@ export const DocumentWizard = ({
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [warnings, setWarnings] = useState<ValidationIssue[]>([]);
   const [showWarnings, setShowWarnings] = useState(false);
-  const [previewMode, setPreviewMode] = useState<"pager" | "scroll">("pager");
+  const [previewMode, setPreviewMode] = useState<"pager" | "scroll" | "edit">("pager");
   const [previewTpl, setPreviewTpl] = useState<DocumentTemplate | null>(null);
   const [genError, setGenError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -495,10 +496,13 @@ export const DocumentWizard = ({
               <div className="flex items-center justify-end gap-1">
                 <Label className="text-[11px] text-muted-foreground mr-1">Önizleme:</Label>
                 <Button size="sm" variant={previewMode === "pager" ? "default" : "outline"} onClick={() => setPreviewMode("pager")}>A4 Sayfalı</Button>
+                <Button size="sm" variant={previewMode === "edit" ? "default" : "outline"} onClick={() => setPreviewMode("edit" as any)}>Düzenle</Button>
                 <Button size="sm" variant={previewMode === "scroll" ? "default" : "outline"} onClick={() => setPreviewMode("scroll")}>Düz</Button>
               </div>
 
-              {previewMode === "pager" && docModel ? (
+              {previewMode === "edit" && docModel ? (
+                <RichDocEditor model={docModel} onChange={setDocModel} />
+              ) : previewMode === "pager" && docModel ? (
                 <DocumentPreviewPager model={docModel} />
               ) : (
                 <div className="border rounded-lg p-4 bg-white" dangerouslySetInnerHTML={{ __html: generatedHtml }} />
