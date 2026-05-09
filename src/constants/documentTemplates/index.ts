@@ -15,5 +15,6 @@ import './sigorta';
 import './vergi';
 import './insaat';
 import './bilisim';
+import './uploads';
 
 export * from './types';
