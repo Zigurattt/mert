@@ -52,7 +52,6 @@ function matchTemplate(name: string, pool: DocumentTemplate[]): DocumentTemplate
 }
 
 export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated }: Props) => {
-  const [editing, setEditing] = useState(false);
   const [type, setType] = useState(caseFile.case_type);
   const [subtype, setSubtype] = useState(caseFile.case_subtype || "");
   const [saving, setSaving] = useState(false);
@@ -60,6 +59,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [presetSpec, setPresetSpec] = useState<string | undefined>(undefined);
   const [presetTpl, setPresetTpl] = useState<string | undefined>(undefined);
   const [presetMode, setPresetMode] = useState<"ai" | "upload">("ai");
+  const [dirty, setDirty] = useState(false);
 
   const workflow = useMemo(() => getWorkflowForCase(type, subtype), [type, subtype]);
 
@@ -79,9 +79,10 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
         if (seen.has(key)) continue;
         seen.add(key);
         const tpl = matchTemplate(docName, inSpec);
-        const mode: Row["mode"] = tpl ? (tpl.productionMode || "ai") : "unknown";
+        // Belge adından upload mu AI mı tahmin et
+        const looksLikeUpload = /vekaletname|nüfus|tapu|fatura|dekont|sgk|tebligat|rapor|belge|kimlik|sözleşme örneği|noter/i.test(docName);
+        const mode: Row["mode"] = tpl ? (tpl.productionMode || "ai") : (looksLikeUpload ? "upload" : "ai");
         const row: Row = { name: docName, stepOrder: order++, template: tpl, mode };
-        // bilinmeyenler default AI tarafına
         if (mode === "upload") up.push(row); else ai.push(row);
       }
     }
