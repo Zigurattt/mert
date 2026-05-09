@@ -110,3 +110,18 @@ export function getTemplatesByCaseSubType(subType: string): DocumentTemplate[] {
 export function getAllTemplates(): DocumentTemplate[] {
   return Object.values(REGISTRY);
 }
+
+export function getTemplatesBySubSpecialization(spec: string, sub: string): DocumentTemplate[] {
+  return Object.values(REGISTRY).filter((t) => t.specialization === spec && t.subSpecialization === sub);
+}
+
+export function getTemplatesByMode(mode: ProductionMode): DocumentTemplate[] {
+  return Object.values(REGISTRY).filter((t) => (t.productionMode || 'ai') === mode);
+}
+
+export function compareTemplates(a: DocumentTemplate, b: DocumentTemplate): number {
+  const ao = a.order ?? 999;
+  const bo = b.order ?? 999;
+  if (ao !== bo) return ao - bo;
+  return a.title.localeCompare(b.title, 'tr-TR');
+}
