@@ -69,10 +69,43 @@ export async function getBedestenDocument(documentId: string): Promise<string> {
   const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_DOC, { documentId });
   if (!resp.ok) throw new Error(resp.error || "Belge alınamadı");
   const parsed = parseToolResult(resp.result);
-  if (typeof parsed === "string") return parsed;
-  if (parsed && typeof (parsed as any).markdown === "string") return (parsed as any).markdown;
-  if (parsed && typeof (parsed as any).content === "string") return (parsed as any).content;
-  return JSON.stringify(parsed, null, 2);
+  return extractMarkdown(parsed);
+}
+
+/** MCP belge yanıtından okunabilir markdown/metin çıkarır; meta alanları yok sayar. */
+function extractMarkdown(parsed: any): string {
+  if (parsed == null) return "";
+  if (typeof parsed === "string") {
+    // Bazen string içinde JSON gelir
+    const trimmed = parsed.trim();
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      try { return extractMarkdown(JSON.parse(trimmed)); } catch { /* noop */ }
+    }
+    return parsed;
+  }
+  if (Array.isArray(parsed)) {
+    return parsed.map(extractMarkdown).filter(Boolean).join("\n\n");
+  }
+  if (typeof parsed === "object") {
+    const keys = [
+      "markdown_content", "markdownContent", "markdown",
+      "content", "text", "body", "html", "data",
+    ];
+    for (const k of keys) {
+      const v = (parsed as any)[k];
+      if (typeof v === "string" && v.trim()) {
+        // HTML ise basit etiket temizliği
+        if (k === "html") return v.replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n").trim();
+        return v;
+      }
+      if (v && typeof v === "object") {
+        const nested = extractMarkdown(v);
+        if (nested) return nested;
+      }
+    }
+    return "";
+  }
+  return String(parsed);
 }
 
 /** Bedesten yanıtı çeşitli yapılarda gelebilir; tek tipe normalize eder. */

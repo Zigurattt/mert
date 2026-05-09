@@ -11,10 +11,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Loader2, ExternalLink, Bookmark, Copy, FileText, AlertCircle,
-  Search as SearchIcon, ChevronUp, ChevronDown, X,
+  Search as SearchIcon, ChevronUp, ChevronDown, X, Printer,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getBedestenDocument } from "@/lib/yargi-mcp/client";
+import { openPrintablePdf } from "@/lib/yargi-mcp/export";
 import { addFavorite, removeFavorite, isFavorite } from "@/lib/yargi-mcp/favorites";
 
 interface Props {
@@ -105,6 +106,28 @@ export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) =>
     } finally {
       setSaving(false);
     }
+  };
+
+  const exportPdf = () => {
+    if (!decision || !markdown) return;
+    const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const meta = [decision.court, decision.caseNumber, decision.date].filter(Boolean).map(esc).join(" • ");
+    const body = esc(markdown).replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br/>");
+    const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${esc(decision.title)}</title>
+      <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.55; color:#111; }
+        h1 { font-size: 16pt; margin: 0 0 6pt; }
+        .meta { color:#555; font-size: 10pt; margin-bottom: 14pt; border-bottom: 1px solid #ddd; padding-bottom: 8pt; }
+        p { text-align: justify; margin: 6pt 0; }
+      </style></head><body>
+      <h1>${esc(decision.title)}</h1>
+      <div class="meta">${meta}</div>
+      <p>${body}</p>
+      <script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
+    </body></html>`;
+    try { openPrintablePdf(html); }
+    catch (e: any) { toast({ title: "Hata", description: e.message, variant: "destructive" }); }
   };
 
   // Highlight render: arama terimi varsa eşleşmeleri <mark> ile sarar
@@ -236,6 +259,9 @@ export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) =>
             )}
             <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!markdown}>
               <Copy className="w-4 h-4 mr-1.5" /> Kopyala
+            </Button>
+            <Button variant="outline" size="sm" onClick={exportPdf} disabled={!markdown}>
+              <Printer className="w-4 h-4 mr-1.5" /> PDF
             </Button>
             <Button size="sm" onClick={toggleFavorite} disabled={saving} variant={favorited ? "secondary" : "default"}>
               <Bookmark className={`w-4 h-4 mr-1.5 ${favorited ? "fill-current" : ""}`} />
