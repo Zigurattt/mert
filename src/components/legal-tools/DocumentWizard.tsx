@@ -232,9 +232,9 @@ export const DocumentWizard = ({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}>
-      <DialogContent className="max-w-[1400px] w-[95vw] md:!max-h-[92vh] md:!h-[92vh] md:!overflow-hidden flex flex-col p-0 gap-0">
-        <DialogHeader className="px-6 pt-6 pb-3 border-b shrink-0">
-          <DialogTitle className="flex items-center gap-2">
+      <DialogContent className="!max-w-[1600px] w-[92vw] md:!max-h-[92vh] md:!h-[92vh] md:!overflow-hidden flex flex-col p-0 gap-0 rounded-2xl">
+        <DialogHeader className="px-8 pt-6 pb-4 border-b shrink-0">
+          <DialogTitle className="flex items-center gap-2 text-lg">
             <Sparkles className="w-5 h-5 text-primary" />
             Otomatik Dava Belgesi Üretici
           </DialogTitle>
@@ -247,19 +247,46 @@ export const DocumentWizard = ({
         </DialogHeader>
 
         {/* Scrollable middle */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
+        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6">
           {step === "select" && (
             <Tabs value={mode} onValueChange={(v) => { setMode(v as any); setSelectedTemplate(null); }}>
-              <TabsList className="mb-3">
+              <TabsList className="mb-4">
                 <TabsTrigger value="ai" className="gap-1.5"><Sparkles className="w-4 h-4" /> AI ile Üret</TabsTrigger>
                 <TabsTrigger value="upload" className="gap-1.5"><Upload className="w-4 h-4" /> Sisteme Yükle</TabsTrigger>
               </TabsList>
 
-              <div className="flex flex-wrap items-center gap-2 mb-3">
+              {/* Modern arama çubuğu */}
+              <div className="mb-4 rounded-2xl border bg-gradient-to-r from-primary/5 via-background to-primary/5 p-4 shadow-sm">
+                <div className="relative">
+                  <Sparkles className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
+                  <Input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Akıllı arama — doğal cümle yazın: 'ev sahibi tahliye', 'TBK 138 uyarlama', 'kıdem ihtarı'…"
+                    className="h-12 text-sm pl-11 pr-24 rounded-xl bg-background border-2 focus-visible:ring-2 focus-visible:ring-primary/50"
+                  />
+                  {query && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setQuery("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 h-8 px-2 text-xs"
+                    >Temizle</Button>
+                  )}
+                </div>
+                <div className="flex items-center justify-between mt-2.5 px-1 flex-wrap gap-2">
+                  <p className="text-[11px] text-muted-foreground">
+                    🔎 RAG-benzeri skorlama · Türkçe normalizasyon · sinonim genişletme · kanun maddesi eşleşmesi
+                  </p>
+                  <Badge variant="secondary" className="text-[10px]">{filteredTemplates.length} sonuç</Badge>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 mb-4">
                 <div className="flex items-center gap-1.5">
                   <Label className="text-xs">Ana Hukuk Alanı:</Label>
                   <Select value={specFilter} onValueChange={(v) => { setSpecFilter(v); setSubFilter("all"); }}>
-                    <SelectTrigger className="h-8 w-56 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-9 w-56 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Tümü</SelectItem>
                       {specializations.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -270,29 +297,13 @@ export const DocumentWizard = ({
                   <div className="flex items-center gap-1.5">
                     <Label className="text-xs">Alt Alan:</Label>
                     <Select value={subFilter} onValueChange={setSubFilter}>
-                      <SelectTrigger className="h-8 w-48 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="h-9 w-48 text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Tümü</SelectItem>
                         {subSpecializations.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
-                )}
-                <Badge variant="outline" className="ml-auto text-[10px]">{filteredTemplates.length} belge</Badge>
-              </div>
-
-              <div className="mb-3 relative">
-                <Sparkles className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Akıllı arama: doğal cümle, sinonim ve kanun maddesi ile ara… (örn. ev sahibi tahliye, TBK 138, kıdem ihtarı)"
-                  className="h-10 text-sm pl-9"
-                />
-                {query && (
-                  <p className="text-[10px] text-muted-foreground mt-1 pl-1">
-                    RAG-benzeri skor: {filteredTemplates.length} sonuç bulundu — en alakalı belgeler önce gösterilir.
-                  </p>
                 )}
               </div>
 
