@@ -289,27 +289,21 @@ Deno.serve(async (req: Request) => {
         ].filter(Boolean).join(" ").slice(0, 220);
 
         if (mcpQuery && mcpQuery.length > 4) {
-          const mcpUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/yargi-mcp-proxy`;
-          const mcpResp = await fetch(mcpUrl, {
+          // Use DB-backed cache (precedent-search) — falls through to MCP on miss.
+          const cacheUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/precedent-search`;
+          const args = {
+            phrase: mcpQuery,
+            court_types: ["YARGITAYKARARI", "DANISTAYKARAR", "ISTINAFHUKUK"],
+            pageNumber: 1,
+          };
+          const mcpResp = await fetch(cacheUrl, {
             method: "POST",
             headers: { Authorization: authHeader, "Content-Type": "application/json" },
-            body: JSON.stringify({
-              tool: "search_bedesten_unified",
-              args: {
-                phrase: mcpQuery,
-                court_types: ["YARGITAYKARARI", "DANISTAYKARAR", "ISTINAFHUKUK"],
-                pageSize: 5,
-                pageNumber: 1,
-              },
-            }),
+            body: JSON.stringify({ args }),
           });
           if (mcpResp.ok) {
             const mcpJson = await mcpResp.json();
-            const text: string | undefined = mcpJson?.result?.content?.[0]?.text;
-            let parsed: any = null;
-            if (text && (text.trim().startsWith("{") || text.trim().startsWith("["))) {
-              try { parsed = JSON.parse(text); } catch { /* noop */ }
-            }
+            const parsed = mcpJson?.result;
             const list: any[] = Array.isArray(parsed) ? parsed
               : Array.isArray(parsed?.results) ? parsed.results
               : Array.isArray(parsed?.decisions) ? parsed.decisions
