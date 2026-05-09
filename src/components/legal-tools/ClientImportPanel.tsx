@@ -222,6 +222,24 @@ export const ClientImportPanel = ({ currentClientId, fieldKeys, onApply }: Props
         </Button>
       </div>
 
+      {/* Avukat bilgisi + Mahkeme şehri (81 il) */}
+      {fieldKeys.includes("court_city") && (
+        <div className="flex items-center gap-2 flex-wrap mb-2 pb-2 border-b border-primary/10">
+          <Briefcase className="w-3.5 h-3.5 text-muted-foreground" />
+          <span className="text-[11px] text-muted-foreground">Avukat bilgileriniz otomatik dolduruldu.</span>
+          <div className="flex items-center gap-1.5 ml-auto">
+            <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
+            <Label className="text-[11px]">Mahkeme şehri:</Label>
+            <Select value={lawyerCity} onValueChange={onCityChange}>
+              <SelectTrigger className="h-7 w-40 text-[11px]"><SelectValue placeholder="İl seçin" /></SelectTrigger>
+              <SelectContent className="max-h-72">
+                {PROVINCES.map((p) => <SelectItem key={p} value={p} className="text-xs">{p}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center gap-2 flex-wrap">
         {current ? (
           <>
