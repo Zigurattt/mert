@@ -114,7 +114,12 @@ export const TemplatePreviewDialog = ({ open, onOpenChange, template, onGenerate
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl h-[90vh] flex flex-col p-0 gap-0">
+      <DialogContent
+        className="p-0 gap-0 flex flex-col
+          md:!left-auto md:!right-4 md:!top-1/2 md:!-translate-x-0 md:!-translate-y-1/2
+          md:!w-[46vw] md:!max-w-[820px] md:!h-[92vh] md:!max-h-[92vh] md:!rounded-xl
+          md:data-[state=open]:slide-in-from-right-8 md:data-[state=closed]:slide-out-to-right-8"
+      >
         <DialogHeader className="px-6 pt-6 pb-3 border-b shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-primary" />
