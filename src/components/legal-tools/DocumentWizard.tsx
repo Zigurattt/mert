@@ -7,17 +7,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2, ShieldAlert } from "lucide-react";
+import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, CheckCircle2, FileType2, FileCode2, ShieldAlert, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { DocumentTemplate, getAllTemplates, getTemplatesBySpecialization } from "@/constants/documentTemplates";
+import { DocumentTemplate, getAllTemplates, compareTemplates } from "@/constants/documentTemplates";
 import "@/constants/documentTemplates"; // register
 import { exportDocument, type ExportFormat } from "@/lib/documents/exportService";
 import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
 import { validateDocModel, type ValidationIssue } from "@/lib/documents/docModelSchema";
 import DocumentPreviewPager from "./DocumentPreviewPager";
+import DocumentUploadPanel from "./DocumentUploadPanel";
 
 interface DocumentWizardProps {
   open: boolean;
@@ -27,6 +28,9 @@ interface DocumentWizardProps {
   appointmentId?: string;
   clientId?: string;
   defaultSpecialization?: string;
+  defaultSubSpecialization?: string;
+  defaultTemplateId?: string;
+  defaultMode?: "ai" | "upload";
   prefilledFields?: Record<string, string>;
 }
 
@@ -38,10 +42,15 @@ export const DocumentWizard = ({
   appointmentId,
   clientId,
   defaultSpecialization,
+  defaultSubSpecialization,
+  defaultTemplateId,
+  defaultMode = "ai",
   prefilledFields = {},
 }: DocumentWizardProps) => {
-  const [step, setStep] = useState<"select" | "fill" | "result">("select");
+  const [step, setStep] = useState<"select" | "fill" | "result" | "upload">("select");
+  const [mode, setMode] = useState<"ai" | "upload">(defaultMode);
   const [specFilter, setSpecFilter] = useState<string>(defaultSpecialization || "all");
+  const [subFilter, setSubFilter] = useState<string>(defaultSubSpecialization || "all");
   const [selectedTemplate, setSelectedTemplate] = useState<DocumentTemplate | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(prefilledFields);
   const [tone, setTone] = useState<"kisa" | "teknik" | "akademik">("teknik");
@@ -54,19 +63,46 @@ export const DocumentWizard = ({
   const [showWarnings, setShowWarnings] = useState(false);
   const [previewMode, setPreviewMode] = useState<"pager" | "scroll">("pager");
 
-  const templates = useMemo(() => {
-    if (specFilter === "all") return getAllTemplates();
-    return getTemplatesBySpecialization(specFilter);
-  }, [specFilter]);
+  const all = useMemo(() => getAllTemplates(), []);
 
   const specializations = useMemo(() => {
-    const set = new Set(getAllTemplates().map((t) => t.specialization));
-    return Array.from(set);
-  }, []);
+    return Array.from(new Set(all.map((t) => t.specialization))).sort((a, b) => a.localeCompare(b, "tr-TR"));
+  }, [all]);
+
+  const subSpecializations = useMemo(() => {
+    if (specFilter === "all") return [];
+    const subs = all.filter((t) => t.specialization === specFilter).map((t) => t.subSpecialization).filter(Boolean) as string[];
+    return Array.from(new Set(subs)).sort((a, b) => a.localeCompare(b, "tr-TR"));
+  }, [all, specFilter]);
+
+  const filteredTemplates = useMemo(() => {
+    let list = all.filter((t) => (t.productionMode || "ai") === mode);
+    if (specFilter !== "all") list = list.filter((t) => t.specialization === specFilter);
+    if (subFilter !== "all") list = list.filter((t) => t.subSpecialization === subFilter);
+    return list.sort(compareTemplates);
+  }, [all, mode, specFilter, subFilter]);
+
+  // defaultTemplateId varsa otomatik seç
+  useMemo(() => {
+    if (open && defaultTemplateId) {
+      const tpl = all.find((t) => t.id === defaultTemplateId);
+      if (tpl) {
+        setSelectedTemplate(tpl);
+        if ((tpl.productionMode || "ai") === "upload") {
+          setMode("upload"); setStep("upload");
+        } else {
+          setMode("ai"); setStep("fill");
+        }
+      }
+    }
+  }, [open, defaultTemplateId, all]);
 
   const handleSelect = (tpl: DocumentTemplate) => {
     setSelectedTemplate(tpl);
-    // pre-fill from prefilledFields where keys match
+    if ((tpl.productionMode || "ai") === "upload") {
+      setStep("upload");
+      return;
+    }
     const preset: Record<string, string> = {};
     for (const f of tpl.requiredFields) {
       if (prefilledFields[f.key]) preset[f.key] = prefilledFields[f.key];
@@ -85,10 +121,7 @@ export const DocumentWizard = ({
           templateTitle: selectedTemplate.title,
           templateCategory: selectedTemplate.category,
           specialization: selectedTemplate.specialization,
-          caseListingId,
-          caseFileId,
-          appointmentId,
-          clientId,
+          caseListingId, caseFileId, appointmentId, clientId,
           fieldValues,
           sectionsBlueprint: selectedTemplate.sections,
           legalBasis: selectedTemplate.legalBasis,
@@ -102,7 +135,6 @@ export const DocumentWizard = ({
       setGeneratedDocId(data.document?.id || "");
       const dm: DocModel = data.docModel ?? plainTextToDocModel(data.markdown || "", selectedTemplate.title);
       setDocModel(dm);
-      // Sunucu doğrulaması + istemci tarafı çapraz kontrol
       const serverWarnings: ValidationIssue[] = [
         ...(data.validation?.issues || []),
         ...(data.validation?.warnings || []),
@@ -114,21 +146,15 @@ export const DocumentWizard = ({
       toast.success("Belge taslağı oluşturuldu");
     } catch (e: any) {
       toast.error(e.message || "Belge üretilemedi");
-    } finally {
-      setGenerating(false);
-    }
+    } finally { setGenerating(false); }
   };
 
   const handleExport = async (format: ExportFormat) => {
-    if (!docModel) {
-      toast.error("Belge modeli yüklenemedi");
-      return;
-    }
+    if (!docModel) { toast.error("Belge modeli yüklenemedi"); return; }
     setExporting(format);
     try {
       await exportDocument(docModel, format);
       if (generatedDocId) {
-        // Best-effort indirme kaydı (RLS lawyer-only)
         await supabase.from("document_downloads" as any).insert({
           document_id: generatedDocId,
           format,
@@ -138,67 +164,104 @@ export const DocumentWizard = ({
       toast.success(`${format.toUpperCase()} indirildi`);
     } catch (e: any) {
       toast.error(e?.message || `${format.toUpperCase()} dışa aktarımı başarısız`);
-    } finally {
-      setExporting(null);
-    }
+    } finally { setExporting(null); }
   };
 
   const reset = () => {
-    setStep("select");
-    setSelectedTemplate(null);
-    setFieldValues({});
-    setGeneratedHtml("");
-    setGeneratedDocId("");
-    setDocModel(null);
+    setStep("select"); setSelectedTemplate(null); setFieldValues({});
+    setGeneratedHtml(""); setGeneratedDocId(""); setDocModel(null); setWarnings([]);
   };
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}>
-      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
-        <DialogHeader>
+      <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0 gap-0">
+        <DialogHeader className="px-6 pt-6 pb-3 border-b shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
             Otomatik Dava Belgesi Üretici
           </DialogTitle>
           <DialogDescription>
-            {step === "select" && "Üretmek istediğiniz belge türünü seçin."}
-            {step === "fill" && "Belgenin alanlarını doldurun. Boş bırakılan alanlar AI tarafından [ALAN: ...] olarak işaretlenir."}
+            {step === "select" && "Üretmek istediğiniz belgeyi seçin. AI ile üretebilir ya da kaynaktan alınanları sisteme yükleyebilirsiniz."}
+            {step === "fill" && "Belgenin alanlarını doldurun. Boş alanlar AI tarafından [ALAN: ...] olarak işaretlenir."}
+            {step === "upload" && "Bu belge AI ile üretilemez — kaynaktan alıp sisteme yükleyin."}
             {step === "result" && "Belge taslağınız hazır. AI çıktısı taslaktır — incelemeden imzalamayın."}
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 pr-2">
+        {/* Scrollable middle */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
           {step === "select" && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Label className="text-xs">Uzmanlık alanı:</Label>
-                <Select value={specFilter} onValueChange={setSpecFilter}>
-                  <SelectTrigger className="w-60"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tümü</SelectItem>
-                    {specializations.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+            <Tabs value={mode} onValueChange={(v) => { setMode(v as any); setSelectedTemplate(null); }}>
+              <TabsList className="mb-3">
+                <TabsTrigger value="ai" className="gap-1.5"><Sparkles className="w-4 h-4" /> AI ile Üret</TabsTrigger>
+                <TabsTrigger value="upload" className="gap-1.5"><Upload className="w-4 h-4" /> Sisteme Yükle</TabsTrigger>
+              </TabsList>
+
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <div className="flex items-center gap-1.5">
+                  <Label className="text-xs">Ana Hukuk Alanı:</Label>
+                  <Select value={specFilter} onValueChange={(v) => { setSpecFilter(v); setSubFilter("all"); }}>
+                    <SelectTrigger className="h-8 w-56 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tümü</SelectItem>
+                      {specializations.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {specFilter !== "all" && subSpecializations.length > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <Label className="text-xs">Alt Alan:</Label>
+                    <Select value={subFilter} onValueChange={setSubFilter}>
+                      <SelectTrigger className="h-8 w-48 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tümü</SelectItem>
+                        {subSpecializations.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+                <Badge variant="outline" className="ml-auto text-[10px]">{filteredTemplates.length} belge</Badge>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {templates.map((tpl) => (
-                  <Card key={tpl.id} className="p-4 cursor-pointer hover:border-primary transition-colors" onClick={() => handleSelect(tpl)}>
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="font-medium text-sm">{tpl.title}</h3>
-                      <Badge variant="outline" className="text-[10px]">{tpl.category}</Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground mb-2">{tpl.description}</p>
-                    <div className="flex flex-wrap gap-1">
-                      <Badge variant="secondary" className="text-[10px]">{tpl.specialization}</Badge>
-                      {tpl.legalBasis.slice(0, 2).map((lb) => (
-                        <Badge key={lb} variant="outline" className="text-[10px]">{lb}</Badge>
-                      ))}
-                    </div>
-                  </Card>
-                ))}
-                {templates.length === 0 && <p className="text-sm text-muted-foreground col-span-2 text-center py-8">Bu uzmanlık alanı için henüz şablon yok.</p>}
-              </div>
-            </div>
+
+              <TabsContent value="ai" className="m-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {filteredTemplates.map((tpl) => (
+                    <Card key={tpl.id} className="p-4 cursor-pointer hover:border-primary transition-colors" onClick={() => handleSelect(tpl)}>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h3 className="font-medium text-sm">{tpl.title}</h3>
+                        <Badge variant="outline" className="text-[10px]">{tpl.category}</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-2">{tpl.description}</p>
+                      <div className="flex flex-wrap gap-1">
+                        <Badge variant="secondary" className="text-[10px]">{tpl.specialization}</Badge>
+                        {tpl.subSpecialization && <Badge variant="outline" className="text-[10px]">{tpl.subSpecialization}</Badge>}
+                      </div>
+                    </Card>
+                  ))}
+                  {filteredTemplates.length === 0 && <p className="text-sm text-muted-foreground col-span-2 text-center py-8">Bu filtre için şablon yok.</p>}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="upload" className="m-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {filteredTemplates.map((tpl) => (
+                    <Card key={tpl.id} className="p-4 cursor-pointer hover:border-primary transition-colors" onClick={() => handleSelect(tpl)}>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h3 className="font-medium text-sm flex items-center gap-1.5"><Upload className="w-3.5 h-3.5" />{tpl.title}</h3>
+                        {tpl.uploadHints?.source && <Badge variant="outline" className="text-[10px]">{tpl.uploadHints.source}</Badge>}
+                      </div>
+                      <p className="text-xs text-muted-foreground">{tpl.description}</p>
+                      {tpl.uploadHints?.whereToGet && <p className="text-[10px] text-primary mt-1">Kaynak: {tpl.uploadHints.whereToGet}</p>}
+                    </Card>
+                  ))}
+                  {filteredTemplates.length === 0 && <p className="text-sm text-muted-foreground col-span-2 text-center py-8">Bu filtre için yüklenecek belge yok.</p>}
+                </div>
+              </TabsContent>
+            </Tabs>
+          )}
+
+          {step === "upload" && selectedTemplate && (
+            <DocumentUploadPanel template={selectedTemplate} caseFileId={caseFileId} appointmentId={appointmentId} onUploaded={() => { toast.success("Yükleme tamamlandı"); onOpenChange(false); }} />
           )}
 
           {step === "fill" && selectedTemplate && (
@@ -268,7 +331,7 @@ export const DocumentWizard = ({
             <div className="space-y-3">
               <Card className="p-3 bg-amber-500/10 border-amber-500/30 flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" />
-                <p className="text-xs">Bu çıktı AI taslağıdır. KVKK, TBB Reklam Yasağı ve dava özelliklerine uyum açısından mutlaka inceleyip düzenleyin. İmzalı evraka dönüştürmeden önce avukat denetimi zorunludur.</p>
+                <p className="text-xs">Bu çıktı AI taslağıdır. KVKK, TBB Reklam Yasağı ve dava özelliklerine uyum açısından mutlaka inceleyip düzenleyin.</p>
               </Card>
 
               {warnings.length > 0 && (
@@ -276,9 +339,7 @@ export const DocumentWizard = ({
                   <ShieldAlert className="w-4 h-4" />
                   <AlertTitle className="flex items-center justify-between">
                     <span>Şema doğrulama: {warnings.length} uyarı</span>
-                    <Button size="sm" variant="ghost" className="h-6 text-[11px]" onClick={() => setShowWarnings((s) => !s)}>
-                      {showWarnings ? "Gizle" : "Detay"}
-                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 text-[11px]" onClick={() => setShowWarnings((s) => !s)}>{showWarnings ? "Gizle" : "Detay"}</Button>
                   </AlertTitle>
                   {showWarnings && (
                     <AlertDescription>
@@ -310,10 +371,14 @@ export const DocumentWizard = ({
               )}
             </div>
           )}
-        </ScrollArea>
+        </div>
 
-        <div className="flex justify-between items-center pt-3 border-t">
-          <Button variant="ghost" onClick={() => { if (step === "fill") setStep("select"); else if (step === "result") setStep("fill"); else onOpenChange(false); }}>
+        <div className="flex justify-between items-center px-6 py-3 border-t shrink-0 bg-background">
+          <Button variant="ghost" onClick={() => {
+            if (step === "fill" || step === "upload") setStep("select");
+            else if (step === "result") setStep("fill");
+            else onOpenChange(false);
+          }}>
             {step === "select" ? "Kapat" : "Geri"}
           </Button>
           <div className="flex gap-2">
@@ -327,15 +392,15 @@ export const DocumentWizard = ({
               <>
                 <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("docx")} className="gap-2">
                   {exporting === "docx" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileType2 className="w-4 h-4" />}
-                  Word (.docx)
+                  Word
                 </Button>
                 <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("pdf")} className="gap-2">
                   {exporting === "pdf" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                   PDF
                 </Button>
-                <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("udf")} className="gap-2" title="UYAP Doküman Formatı (deneysel)">
+                <Button variant="outline" disabled={!docModel || exporting !== null} onClick={() => handleExport("udf")} className="gap-2">
                   {exporting === "udf" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileCode2 className="w-4 h-4" />}
-                  UDF (UYAP)
+                  UDF
                 </Button>
                 <Button onClick={() => onOpenChange(false)} className="gap-2"><CheckCircle2 className="w-4 h-4" />Kapat</Button>
               </>
