@@ -61,6 +61,38 @@ const TRUSTED_DOMAINS = [
   "barobirlik.org.tr",
 ];
 
+// Mahkeme adından RESMİ portal arama URL'si üretir.
+// Yargıtay → karararama.yargitay, Danıştay → karararama.danistay,
+// AYM → kararlarbilgibankasi.anayasa, diğer (BAM/yerel/UYAP) → emsal.uyap.gov.tr
+function toOfficialSourceUrl(court: string, caseNumber?: string): string {
+  const q = encodeURIComponent(`${court ?? ""} ${caseNumber ?? ""}`.trim());
+  const c = (court ?? "").toLocaleLowerCase("tr-TR");
+  if (c.includes("yargıtay") || c.includes("yargitay")) {
+    return `https://karararama.yargitay.gov.tr/?aranan=${q}`;
+  }
+  if (c.includes("danıştay") || c.includes("danistay")) {
+    return `https://karararama.danistay.gov.tr/?aranan=${q}`;
+  }
+  if (c.includes("anayasa")) {
+    return `https://kararlarbilgibankasi.anayasa.gov.tr/?KararAra=${q}`;
+  }
+  // BAM, istinaf, yerel, UYAP, diğer → UYAP Emsal
+  return `https://emsal.uyap.gov.tr/#search/${q}`;
+}
+
+// 3. parti / güvenilmeyen URL'leri resmi portala yönlendir.
+function ensureOfficialUrl(url: string | undefined, court: string, caseNumber?: string): string {
+  try {
+    if (url) {
+      const host = new URL(url).hostname.replace(/^www\./, "");
+      if (TRUSTED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) {
+        return url;
+      }
+    }
+  } catch { /* fall through */ }
+  return toOfficialSourceUrl(court, caseNumber);
+}
+
 // ───────────────────────────────────────────────────────────────────────────
 // YARGI MCP — Birincil kaynak. AI Gateway yalnızca yedek olarak kullanılır.
 // ───────────────────────────────────────────────────────────────────────────
