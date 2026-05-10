@@ -643,11 +643,15 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
                       >
                         {formatCitation(d, i + 1)}
                       </button>
-                      {d.sourceUrl && (
-                        <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
+                      <a
+                        href={ensureOfficialSourceUrl(d.sourceUrl, d.court, d.caseNumber)}
+                        target="_blank" rel="noopener noreferrer"
+                        className="text-primary shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                        title={`Resmi kaynakta aç: ${officialSourceLabel(d.court)}`}
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
                       <button
                         type="button"
                         className="text-muted-foreground hover:text-destructive shrink-0 text-[10px]"
