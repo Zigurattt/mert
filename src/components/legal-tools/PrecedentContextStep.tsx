@@ -90,7 +90,9 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
 
   // Common
   const [favorites, setFavorites] = useState<FavoriteDecision[]>([]);
-  const [selected, setSelected] = useState<Record<string, PrecedentChoice>>({});
+  const [selected, setSelected] = useState<Record<string, PrecedentChoice>>(
+    () => Object.fromEntries(initialSelected.map((p) => [p.documentId, p])),
+  );
   const [previewDoc, setPreviewDoc] = useState<PrecedentChoice | null>(null);
 
   const runAutoSearch = async () => {
