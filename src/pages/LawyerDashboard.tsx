@@ -47,7 +47,7 @@ import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { LawyerPairingPanel } from "@/components/pairing/LawyerPairingPanel";
 import { usePairingAutoConsume } from "@/hooks/usePairingAutoConsume";
 import { LawyerMessagesPanel } from "@/components/LawyerMessagesPanel";
-import { ClientDetailPanel } from "@/components/ClientDetailPanel";
+import { ClientFullDetailView } from "@/components/lawyer-clients/ClientFullDetailView";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { HelpCenter } from "@/components/HelpCenter";
@@ -107,7 +107,9 @@ const LawyerDashboardInner = () => {
   const { isTestMode, toggleTestMode } = useTestMode();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
-  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(() => {
+    try { return sessionStorage.getItem("lawyer:selectedClientId") || null; } catch { return null; }
+  });
   const [hubAppointmentId, setHubAppointmentId] = useState<string | "all">("all");
   const [mfaSetupDone, setMfaSetupDone] = useState(false);
   const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
@@ -625,10 +627,14 @@ const LawyerDashboardInner = () => {
                 >
                   <SectionTabPanel value="workspace-clients">
                     {selectedClientId ? (
-                      <ClientDetailPanel
+                      <ClientFullDetailView
                         clientId={selectedClientId}
                         lawyerId={lawyerData?.id}
-                        onBack={() => setSelectedClientId(null)}
+                        isDemo={isTestMode}
+                        onBack={() => {
+                          try { sessionStorage.removeItem("lawyer:selectedClientId"); } catch {}
+                          setSelectedClientId(null);
+                        }}
                       />
                     ) : (
                       <div className="space-y-6">
@@ -638,7 +644,10 @@ const LawyerDashboardInner = () => {
                         <LawyerClientsGrid
                           key={`clients-${latestPairing?.pairing_id ?? "init"}`}
                           lawyerId={lawyerData?.id}
-                          onSelectClient={(clientId) => setSelectedClientId(clientId)}
+                          onSelectClient={(clientId) => {
+                            try { sessionStorage.setItem("lawyer:selectedClientId", clientId); } catch {}
+                            setSelectedClientId(clientId);
+                          }}
                         />
                       </div>
                     )}
