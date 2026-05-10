@@ -344,14 +344,21 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
         />
       ) : (
         <StaggerList className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredClients.map((client) => (
+          {filteredClients.map((client) => {
+            let lastSelected: string | null = null;
+            try { lastSelected = sessionStorage.getItem("lawyer:lastSelectedClientId"); } catch {}
+            const isLast = lastSelected === client.id;
+            return (
             <Card
               key={client.id}
+              data-client-id={client.id}
+              ref={isLast ? (el) => { el?.scrollIntoView({ behavior: "smooth", block: "center" }); try { sessionStorage.removeItem("lawyer:lastSelectedClientId"); } catch {} } : undefined}
               className={cn(
                 "cursor-pointer hover:shadow-md hover:border-primary/40 transition-all duration-200 hover:scale-[1.01] relative",
                 client.pairedOnly && "border-bordo/30 bg-gradient-to-br from-card via-card to-bordo/5 ring-1 ring-bordo/10",
+                isLast && "ring-2 ring-primary/60",
               )}
-              onClick={() => onSelectClient(client.id)}
+              onClick={() => { try { sessionStorage.setItem("lawyer:lastSelectedClientId", client.id); } catch {} ; onSelectClient(client.id); }}
             >
               {/* Top-right unread bubble */}
               {(unreadCounts[client.id] || 0) > 0 && (
