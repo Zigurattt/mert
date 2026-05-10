@@ -37,6 +37,7 @@ interface DocumentWizardProps {
   clientId?: string;
   defaultSpecialization?: string;
   defaultSubSpecialization?: string;
+  defaultCategory?: string;
   defaultTemplateId?: string;
   defaultMode?: "ai" | "upload";
   prefilledFields?: Record<string, string>;
@@ -51,6 +52,7 @@ export const DocumentWizard = ({
   clientId,
   defaultSpecialization,
   defaultSubSpecialization,
+  defaultCategory,
   defaultTemplateId,
   defaultMode = "ai",
   prefilledFields = {},
@@ -60,7 +62,7 @@ export const DocumentWizard = ({
   const [mode, setMode] = useState<"ai" | "upload">(defaultMode);
   const [specFilter, setSpecFilter] = useState<string>(defaultSpecialization || "all");
   const [subFilter, setSubFilter] = useState<string>(defaultSubSpecialization || "all");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>(defaultCategory || "all");
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 25;
   const [selectedTemplate, setSelectedTemplate] = useState<DocumentTemplate | null>(null);
@@ -159,12 +161,14 @@ export const DocumentWizard = ({
   // Diyalog her açıldığında preset'i uygula (Üret/Yükle butonundan gelen şablona göre)
   useEffect(() => {
     if (!open) return;
-    if (defaultSpecialization) setSpecFilter(defaultSpecialization);
-    if (defaultSubSpecialization) setSubFilter(defaultSubSpecialization);
     setMode(defaultMode);
     if (defaultTemplateId) {
       const tpl = all.find((t) => t.id === defaultTemplateId);
       if (tpl) {
+        // Filtreleri her zaman şablonun kendi alanlarına göre senkronize et
+        setSpecFilter(tpl.specialization || "all");
+        setSubFilter(tpl.subSpecialization || "all");
+        setCategoryFilter(tpl.category || "all");
         setSelectedTemplate(tpl);
         const m = (tpl.productionMode || "ai");
         setMode(m);
@@ -172,9 +176,12 @@ export const DocumentWizard = ({
         return;
       }
     }
-    // şablon yoksa ama upload modu istendiyse — seçim ekranında upload sekmesi açık kalsın
+    // Şablon eşleşmediyse: dışarıdan gelen filtreleri uygula
+    if (defaultSpecialization) setSpecFilter(defaultSpecialization);
+    if (defaultSubSpecialization) setSubFilter(defaultSubSpecialization);
+    if (defaultCategory) setCategoryFilter(defaultCategory);
     setStep("select");
-  }, [open, defaultTemplateId, defaultSpecialization, defaultSubSpecialization, defaultMode, all]);
+  }, [open, defaultTemplateId, defaultSpecialization, defaultSubSpecialization, defaultCategory, defaultMode, all]);
 
   const handleSelect = (tpl: DocumentTemplate) => {
     setSelectedTemplate(tpl);

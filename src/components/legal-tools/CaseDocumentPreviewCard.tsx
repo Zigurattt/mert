@@ -59,6 +59,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [saving, setSaving] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [presetSpec, setPresetSpec] = useState<string | undefined>();
+  const [presetSub, setPresetSub] = useState<string | undefined>();
+  const [presetCat, setPresetCat] = useState<string | undefined>();
   const [presetTpl, setPresetTpl] = useState<string | undefined>();
   const [presetMode, setPresetMode] = useState<"ai" | "upload">("ai");
   const [previewTpl, setPreviewTpl] = useState<DocumentTemplate | null>(null);
@@ -144,6 +146,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
 
   const open = (row: Row, mode: "ai" | "upload") => {
     setPresetSpec(row.template?.specialization);
+    setPresetSub(row.template?.subSpecialization);
+    setPresetCat(row.template?.category);
     setPresetTpl(row.template?.id);
     setPresetMode(mode);
     setWizardOpen(true);
@@ -291,7 +295,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
         <span className="text-[10px] text-muted-foreground inline-flex items-center gap-1">
           <FileText className="w-3 h-3" /> ✓ tamamlanan · ○ bekleyen · ? eşleşmeyen
         </span>
-        <Button size="sm" onClick={() => { setPresetSpec(undefined); setPresetTpl(undefined); setPresetMode("ai"); setWizardOpen(true); }} className="h-7 text-[11px]">
+        <Button size="sm" onClick={() => { setPresetSpec(undefined); setPresetSub(undefined); setPresetCat(undefined); setPresetTpl(undefined); setPresetMode("ai"); setWizardOpen(true); }} className="h-7 text-[11px]">
           <Sparkles className="w-3.5 h-3.5 mr-1" /> Belge Sihirbazını Aç
         </Button>
       </div>
@@ -302,6 +306,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
         clientId={clientId}
         caseFileId={caseFile.id}
         defaultSpecialization={presetSpec}
+        defaultSubSpecialization={presetSub}
+        defaultCategory={presetCat}
         defaultTemplateId={presetTpl}
         defaultMode={presetMode}
       />
@@ -312,6 +318,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
         template={previewTpl}
         onGenerate={(tpl) => {
           setPresetSpec(tpl.specialization);
+          setPresetSub(tpl.subSpecialization);
+          setPresetCat(tpl.category);
           setPresetTpl(tpl.id);
           setPresetMode((tpl.productionMode || "ai") as any);
           setPreviewTpl(null);
