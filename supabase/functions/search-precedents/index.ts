@@ -397,7 +397,7 @@ En fazla 8 karar döndür, alaka düzeyine göre sırala. URL'si olmayan kararı
           relevanceScore: Math.max(40, 95 - idx * 6),
           keywords: Array.isArray(d.keywords) ? d.keywords.slice(0, 6).map(String) : [],
           branch: String(d.branch ?? body.legalBranch ?? "all"),
-          sourceUrl: url,
+          sourceUrl: ensureOfficialUrl(url, court, caseNum),
           sourceTitle: title,
         };
       }
