@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, AlertTriangle, Search, RefreshCw } from "lucide-react";
+import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, AlertTriangle, Search, RefreshCw, ExternalLink, TrendingUp, FileText, Calendar } from "lucide-react";
 import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
 import { buildAutoQuery } from "@/lib/yargi-mcp/autoSuggest";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
@@ -265,11 +265,10 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
             )}
 
             {!loading && scored.length > 0 && (
-              <ul className="space-y-1.5">
+              <div className="space-y-3">
                 {scored.map((p, i) => {
                   const isSel = selectedSet.has(p.documentId);
                   const isFav = favIds.has(p.documentId);
-                  // Tekrar engelle: title içinde court/caseNumber/date geçiyorsa kırp
                   const stripDup = (t: string) => {
                     let s = t || "";
                     for (const part of [p.court, p.caseNumber, p.date].filter(Boolean) as string[]) {
@@ -280,49 +279,86 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
                   const cleanTitle = stripDup(p.title);
                   const cleanSummary = p.summary && p.summary.trim() !== p.title?.trim() ? stripDup(p.summary) : "";
                   const score = p._score;
-                  const tone = score >= 75 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
-                    : score >= 55 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
-                    : "bg-muted text-muted-foreground border-border";
                   return (
-                    <li
+                    <Card
                       key={p.documentId}
-                      className={`group rounded-lg border p-2.5 transition-all animate-fade-in ${isSel ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/50 hover:bg-muted/30"}`}
+                      onClick={() => toggle(p)}
+                      className={`cursor-pointer transition-all hover:shadow-md animate-fade-in ${isSel ? "ring-2 ring-primary" : ""}`}
                       style={{ animationDelay: `${i * 60}ms`, animationFillMode: "backwards" }}
                     >
-                      <div className="flex items-start gap-2">
-                        <Checkbox checked={isSel} onCheckedChange={() => toggle(p)} className="mt-1" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <Badge variant="secondary" className="text-[9px] h-4 px-1.5">{p.court}</Badge>
-                            {p.caseNumber && <Badge variant="outline" className="text-[9px] h-4 px-1.5">{p.caseNumber}</Badge>}
-                            {p.date && <Badge variant="outline" className="text-[9px] h-4 px-1.5">{p.date}</Badge>}
-                            <Badge className={`text-[9px] h-4 px-1.5 ml-auto border ${tone}`} title="Şablonla anahtar kelime eşleşme oranı">
-                              %{score} eşleşme
-                            </Badge>
+                      <div className="p-4">
+                        <div className="flex items-start justify-between mb-2 gap-2">
+                          <div className="min-w-0 flex items-start gap-2">
+                            <Checkbox checked={isSel} onCheckedChange={() => toggle(p)} onClick={(e) => e.stopPropagation()} className="mt-1" />
+                            <div className="min-w-0">
+                              <p className="font-semibold text-foreground text-sm">{p.court}</p>
+                              <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                                {p.caseNumber && <p className="text-xs text-muted-foreground">{p.caseNumber}</p>}
+                                {p.sourceUrl && (
+                                  <a
+                                    href={p.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-medium hover:bg-primary/20 transition-colors"
+                                  >
+                                    <ExternalLink className="h-3 w-3" />
+                                    Kaynak
+                                  </a>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                          {cleanTitle && <p className="text-xs font-medium mt-1 line-clamp-1">{cleanTitle}</p>}
-                          {cleanSummary && <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{cleanSummary}</p>}
-                          <div className="flex items-center gap-1 mt-1.5 flex-wrap">
-                            <BookMarked className="w-3 h-3 text-primary/70" />
-                            <span className="text-[10px] text-muted-foreground">Konu:</span>
-                            <Badge variant="outline" className="text-[9px] h-4 px-1 border-primary/30 text-primary">
-                              {subjectLabel}
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Badge
+                              variant={score >= 90 ? "default" : "secondary"}
+                              className="flex items-center gap-1 text-[10px]"
+                            >
+                              <TrendingUp className="h-3 w-3" />%{score}
                             </Badge>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7"
+                              title={isFav ? "Favoriden çıkar" : "Favorile"}
+                              onClick={(e) => { e.stopPropagation(); toggleFav(p); }}
+                            >
+                              <Star className={`h-3.5 w-3.5 ${isFav ? "fill-amber-400 text-amber-500" : ""}`} />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7"
+                              title="Tam metni göster"
+                              onClick={(e) => { e.stopPropagation(); setPreviewDoc(p); }}
+                            >
+                              <FileText className="h-3.5 w-3.5" />
+                            </Button>
                           </div>
                         </div>
-                        <div className="flex flex-col gap-1 shrink-0">
-                          <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => toggleFav(p)} title={isFav ? "Favoriden çıkar" : "Favorile"}>
-                            <Star className={`w-3.5 h-3.5 ${isFav ? "fill-amber-400 text-amber-500" : "text-muted-foreground"}`} />
-                          </Button>
-                          <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setPreviewDoc(p)} title="Tam metin">
-                            <Eye className="w-3.5 h-3.5" />
-                          </Button>
+
+                        {cleanTitle && <p className="font-medium text-primary text-sm mb-1.5">{cleanTitle}</p>}
+                        {cleanSummary && (
+                          <p className="text-xs text-muted-foreground line-clamp-2 mb-2.5">{cleanSummary}</p>
+                        )}
+
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                          <Badge variant="outline" className="text-[10px] border-primary/30 text-primary">
+                            <BookMarked className="w-2.5 h-2.5 mr-0.5" />
+                            {subjectLabel}
+                          </Badge>
+                          {p.date && (
+                            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              {p.date}
+                            </span>
+                          )}
                         </div>
                       </div>
-                    </li>
+                    </Card>
                   );
                 })}
-              </ul>
+              </div>
             )}
 
             {selected.length > 0 && (
