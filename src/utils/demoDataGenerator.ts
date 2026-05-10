@@ -1098,19 +1098,33 @@ export function generateDemoAvailability(lawyerId: string): { date: string; star
 
 // ─── Demo Clients for LawyerClientsGrid ──────────────────────────
 export function generateDemoLawyerClients() {
-  // BENZERSİZ ad/soyad — duplicate olmaz
-  const names = buildUniqueNames(8);
-  return names.map((n, i) => ({
-    id: `demo-client-grid-${i + 1}`,
-    name: `${n.first} ${n.last}`,
-    email: `${n.first.toLowerCase()}${i + 1}@ornek.com`,
-    phone: `+90 555 ${randInt(100, 999)} ${randInt(1000, 9999)}`,
-    appointmentCount: randInt(1, 6),
-    lastAppointment: new Date(Date.now() - randInt(1, 30) * 86400000).toISOString().split("T")[0],
-    totalPaid: randPrice(2000, 25000, 1000),
-    unreadMessageCount: Math.random() > 0.7 ? randInt(1, 4) : 0,
-    __isDemo: true,
-  }));
+  // Davalar/Dava Takip ile AYNI müvekkil havuzunu kullan (demo-client-lmc-*)
+  // ki "Müvekkillerim" → 360° detay → Davalar ekranlarındaki kayıtlar eşleşsin.
+  const clients = getDemoClients();
+  const appointments = generateLawyerMyCasesAppointments();
+
+  return clients.map((c) => {
+    const own = appointments.filter((a) => a.client.id === c.id);
+    const lastAppt = own
+      .map((a) => a.appointment_date)
+      .sort()
+      .reverse()[0];
+    const totalPaid = own
+      .filter((a) => a.payment_status === "paid")
+      .reduce((sum, a) => sum + (Number(a.lawyer_net_amount) || 0), 0);
+
+    return {
+      id: c.id,
+      name: c.name,
+      email: c.email,
+      phone: c.phone,
+      appointmentCount: own.length || randInt(1, 3),
+      lastAppointment: lastAppt ?? new Date(Date.now() - randInt(1, 30) * 86400000).toISOString().split("T")[0],
+      totalPaid: totalPaid > 0 ? totalPaid : randPrice(2000, 15000, 500),
+      unreadMessageCount: Math.random() > 0.7 ? randInt(1, 3) : 0,
+      __isDemo: true,
+    };
+  });
 }
 
 // ─── Demo Case File Detail (steps + documents) ───────────────────
