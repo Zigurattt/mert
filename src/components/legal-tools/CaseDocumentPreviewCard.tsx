@@ -140,15 +140,6 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [upPage, setUpPage] = useState(1);
   const PAGE_SIZE = 5;
 
-  // Başlangıç uzmanlık alanı: case_type'tan türet
-  const initialSpec = useMemo(() => {
-    const candidates = CASE_TO_SPECIALIZATIONS[caseFile.case_type] || [];
-    return candidates.find((s) => allSpecs.includes(s)) || allSpecs[0] || "";
-  }, [caseFile.case_type, allSpecs]);
-
-  const [specialization, setSpecialization] = useState<string>(initialSpec);
-  const [subSpecialization, setSubSpecialization] = useState<string>("");
-
   const [saving, setSaving] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [presetSpec, setPresetSpec] = useState<string | undefined>();
@@ -161,14 +152,11 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [showOnlyMissing, setShowOnlyMissing] = useState(false);
   const [statusMap, setStatusMap] = useState<Record<string, Status>>({});
 
-  // Seçilen uzmanlık için alt alanlar
+  // Seçilen uzmanlık için alt alanlar (cache'ten)
   const subSpecs = useMemo(() => {
     if (!specialization) return [];
-    const subs = getAllTemplates()
-      .filter((t) => t.specialization === specialization && t.subSpecialization)
-      .map((t) => t.subSpecialization as string);
-    return Array.from(new Set(subs)).sort((a, b) => a.localeCompare(b, "tr-TR"));
-  }, [specialization]);
+    return SPEC_INDEX.subBySpec.get(specialization) || [];
+  }, [specialization, SPEC_INDEX]);
 
   // Türetilen case_type (iş akışı + DB için)
   const derivedCaseType = useMemo(() => {
