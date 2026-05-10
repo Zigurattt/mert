@@ -53,9 +53,16 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
   const { user } = useAuth();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterMode, setFilterMode] = useState<FilterMode>("all");
+  const [searchTerm, setSearchTerm] = useState(() => {
+    try { return sessionStorage.getItem("lawyer:clientsGrid:search") || ""; } catch { return ""; }
+  });
+  const [filterMode, setFilterMode] = useState<FilterMode>(() => {
+    try { return (sessionStorage.getItem("lawyer:clientsGrid:filter") as FilterMode) || "all"; } catch { return "all"; }
+  });
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => { try { sessionStorage.setItem("lawyer:clientsGrid:search", searchTerm); } catch {} }, [searchTerm]);
+  useEffect(() => { try { sessionStorage.setItem("lawyer:clientsGrid:filter", filterMode); } catch {} }, [filterMode]);
 
   const { isTestMode } = useTestMode();
 
