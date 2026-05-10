@@ -49,17 +49,49 @@ const BRANCH_LABELS: Record<string, string> = {
   tuketici: "Tüketici Hukuku",
 };
 
+// Sadece RESMİ Türk hukuk kaynakları — 3. parti veri tabanları (Lexpera, Kazancı, HukukTürk vb.) KULLANILMAZ.
 const TRUSTED_DOMAINS = [
   "karararama.yargitay.gov.tr",
   "karararama.danistay.gov.tr",
   "kararlarbilgibankasi.anayasa.gov.tr",
+  "emsal.uyap.gov.tr",
   "mevzuat.gov.tr",
   "uyap.gov.tr",
-  "lexpera.com.tr",
-  "kazanci.com.tr",
-  "hukukturk.com",
+  "anayasa.gov.tr",
   "barobirlik.org.tr",
 ];
+
+// Mahkeme adından RESMİ portal arama URL'si üretir.
+// Yargıtay → karararama.yargitay, Danıştay → karararama.danistay,
+// AYM → kararlarbilgibankasi.anayasa, diğer (BAM/yerel/UYAP) → emsal.uyap.gov.tr
+function toOfficialSourceUrl(court: string, caseNumber?: string): string {
+  const q = encodeURIComponent(`${court ?? ""} ${caseNumber ?? ""}`.trim());
+  const c = (court ?? "").toLocaleLowerCase("tr-TR");
+  if (c.includes("yargıtay") || c.includes("yargitay")) {
+    return `https://karararama.yargitay.gov.tr/?aranan=${q}`;
+  }
+  if (c.includes("danıştay") || c.includes("danistay")) {
+    return `https://karararama.danistay.gov.tr/?aranan=${q}`;
+  }
+  if (c.includes("anayasa")) {
+    return `https://kararlarbilgibankasi.anayasa.gov.tr/?KararAra=${q}`;
+  }
+  // BAM, istinaf, yerel, UYAP, diğer → UYAP Emsal
+  return `https://emsal.uyap.gov.tr/#search/${q}`;
+}
+
+// 3. parti / güvenilmeyen URL'leri resmi portala yönlendir.
+function ensureOfficialUrl(url: string | undefined, court: string, caseNumber?: string): string {
+  try {
+    if (url) {
+      const host = new URL(url).hostname.replace(/^www\./, "");
+      if (TRUSTED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) {
+        return url;
+      }
+    }
+  } catch { /* fall through */ }
+  return toOfficialSourceUrl(court, caseNumber);
+}
 
 // ───────────────────────────────────────────────────────────────────────────
 // YARGI MCP — Birincil kaynak. AI Gateway yalnızca yedek olarak kullanılır.
@@ -152,7 +184,7 @@ async function searchViaMcp(body: SearchBody): Promise<PrecedentDecision[]> {
         relevanceScore: Math.max(60, 100 - i * 5),
         keywords: [],
         branch: body.legalBranch ?? "all",
-        sourceUrl: d.url ?? `https://yargimcp.surucu.dev/document/${encodeURIComponent(String(docId))}`,
+        sourceUrl: ensureOfficialUrl(d.url, birim ? `${court} ${birim}` : court, caseNum),
         sourceTitle: birim ? `${court} ${birim}` : court,
       } as PrecedentDecision;
     });
@@ -208,12 +240,12 @@ Deno.serve(async (req) => {
 2) Tercih edilen kaynaklar: ${TRUSTED_DOMAINS.join(", ")}.
 3) Her karar için: mahkeme adı, esas/karar numarası, tarih, konu, özet (2-4 cümle), anahtar kelimeler ve KAYNAK URL döndür.
 4) **KAYNAK URL ZORUNLUDUR.** Her kararın "sourceUrl" alanı, kararın bulunduğu sayfanın TAM ve GERÇEK URL'si olmalıdır (https:// ile başlayan, Google arama sonucundan gelen). Eğer bir karar için doğrulanmış URL bulamıyorsan O KARARI HİÇ EKLEME. URL uydurma, kısaltma, veya placeholder kullanma.
-5) Tercihen şu URL kalıplarını kullan:
-   - Yargıtay kararları: https://karararama.yargitay.gov.tr/... (veya kararın tam metnini gösteren sayfa)
+5) Tercihen şu URL kalıplarını kullan (SADECE RESMİ KAYNAKLAR — Lexpera, Kazancı, HukukTürk gibi 3. parti veri tabanlarını ASLA kullanma):
+   - Yargıtay kararları: https://karararama.yargitay.gov.tr/...
    - Danıştay kararları: https://karararama.danistay.gov.tr/...
    - AYM kararları: https://kararlarbilgibankasi.anayasa.gov.tr/...
+   - UYAP Emsal: https://emsal.uyap.gov.tr/...
    - Mevzuat: https://www.mevzuat.gov.tr/...
-   - Lexpera, Kazancı, HukukTürk gibi veri tabanlarının doğrudan karar sayfası
 6) UYDURMA. Sadece arama sonuçlarından gerçek kararları kullan. Bulamazsan "decisions": [] döndür.
 7) Yanıtını SADECE aşağıdaki JSON şemasında ver, başka metin ekleme:
 
@@ -323,8 +355,8 @@ En fazla 8 karar döndür, alaka düzeyine göre sırala. URL'si olmayan kararı
       if (c.includes("anayasa")) {
         return `https://kararlarbilgibankasi.anayasa.gov.tr/?KararAra=${q}`;
       }
-      // Generic Google search fallback restricted to trusted Turkish legal sources
-      return `https://www.google.com/search?q=${q}+site:yargitay.gov.tr+OR+site:danistay.gov.tr+OR+site:anayasa.gov.tr`;
+      // Diğer mahkemeler (BAM, istinaf, yerel) → UYAP Emsal
+      return `https://emsal.uyap.gov.tr/#search/${q}`;
     };
 
     const tryMatchCitation = (caseNumber: string): { uri: string; title?: string } | undefined => {
@@ -365,7 +397,7 @@ En fazla 8 karar döndür, alaka düzeyine göre sırala. URL'si olmayan kararı
           relevanceScore: Math.max(40, 95 - idx * 6),
           keywords: Array.isArray(d.keywords) ? d.keywords.slice(0, 6).map(String) : [],
           branch: String(d.branch ?? body.legalBranch ?? "all"),
-          sourceUrl: url,
+          sourceUrl: ensureOfficialUrl(url, court, caseNum),
           sourceTitle: title,
         };
       }

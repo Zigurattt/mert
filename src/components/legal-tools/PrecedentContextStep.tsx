@@ -23,6 +23,7 @@ import {
 import { searchBedestenUnified, getBedestenDocument } from "@/lib/yargi-mcp/client";
 import { listFavorites, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { formatCitation, validateCitations, type CitationLike } from "@/lib/yargi-mcp/citations";
+import { ensureOfficialSourceUrl, officialSourceLabel } from "@/lib/yargi-mcp/officialSource";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -407,15 +408,20 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
                 ))}
               </div>
               <div className="flex items-center gap-2">
-                {p.sourceUrl && (
-                  <a
-                    href={p.sourceUrl} target="_blank" rel="noopener noreferrer"
-                    className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <ExternalLink className="w-2.5 h-2.5" />Kaynak
-                  </a>
-                )}
+                {(() => {
+                  const u = ensureOfficialSourceUrl(p.sourceUrl, p.court, p.caseNumber);
+                  const lbl = officialSourceLabel(p.court);
+                  return (
+                    <a
+                      href={u} target="_blank" rel="noopener noreferrer"
+                      className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5"
+                      onClick={(e) => e.stopPropagation()}
+                      title={`Resmi kaynakta aç: ${lbl}`}
+                    >
+                      <ExternalLink className="w-2.5 h-2.5" />{lbl}
+                    </a>
+                  );
+                })()}
                 {p.date && (
                   <span className="text-[10px] text-muted-foreground inline-flex items-center gap-0.5">
                     <Calendar className="w-2.5 h-2.5" />{p.date}
@@ -637,11 +643,15 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
                       >
                         {formatCitation(d, i + 1)}
                       </button>
-                      {d.sourceUrl && (
-                        <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
+                      <a
+                        href={ensureOfficialSourceUrl(d.sourceUrl, d.court, d.caseNumber)}
+                        target="_blank" rel="noopener noreferrer"
+                        className="text-primary shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                        title={`Resmi kaynakta aç: ${officialSourceLabel(d.court)}`}
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
                       <button
                         type="button"
                         className="text-muted-foreground hover:text-destructive shrink-0 text-[10px]"
@@ -779,18 +789,22 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
                 </div>
               </ScrollArea>
 
-              {previewDoc.sourceUrl && (
-                <div className="px-3 py-2 border-t bg-background">
-                  <a
-                    href={previewDoc.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-primary hover:underline inline-flex items-center gap-1"
-                  >
-                    <ExternalLink className="w-3 h-3" /> Resmi kaynakta aç
-                  </a>
-                </div>
-              )}
+              {(() => {
+                const u = ensureOfficialSourceUrl(previewDoc.sourceUrl, previewDoc.court, previewDoc.caseNumber);
+                const lbl = officialSourceLabel(previewDoc.court);
+                return (
+                  <div className="px-3 py-2 border-t bg-background">
+                    <a
+                      href={u}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                    >
+                      <ExternalLink className="w-3 h-3" /> {lbl}'da aç
+                    </a>
+                  </div>
+                );
+              })()}
             </div>
           )}
         </Card>

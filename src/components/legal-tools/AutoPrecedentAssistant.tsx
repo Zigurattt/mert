@@ -11,6 +11,7 @@ import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, Alert
 import { supabase } from "@/integrations/supabase/client";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { getPrecedentPack } from "@/lib/yargi-mcp/precedentMap";
+import { ensureOfficialSourceUrl, officialSourceLabel } from "@/lib/yargi-mcp/officialSource";
 import { semanticSearchPrecedents } from "@/lib/yargi-mcp/semanticSearch";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
 import type { DocumentTemplate } from "@/constants/documentTemplates";
@@ -302,18 +303,23 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
                               <p className="font-semibold text-foreground text-sm">{p.court}</p>
                               <div className="flex items-center gap-2 flex-wrap mt-0.5">
                                 {p.caseNumber && <p className="text-xs text-muted-foreground">{p.caseNumber}</p>}
-                                {p.sourceUrl && (
-                                  <a
-                                    href={p.sourceUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-medium hover:bg-primary/20 transition-colors"
-                                  >
-                                    <ExternalLink className="h-3 w-3" />
-                                    Kaynak
-                                  </a>
-                                )}
+                                {(() => {
+                                  const officialUrl = ensureOfficialSourceUrl(p.sourceUrl, p.court, p.caseNumber);
+                                  const label = officialSourceLabel(p.court);
+                                  return (
+                                    <a
+                                      href={officialUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-medium hover:bg-primary/20 transition-colors"
+                                      title={`Resmi kaynakta aç: ${label}`}
+                                    >
+                                      <ExternalLink className="h-3 w-3" />
+                                      {label}
+                                    </a>
+                                  );
+                                })()}
                               </div>
                             </div>
                           </div>
