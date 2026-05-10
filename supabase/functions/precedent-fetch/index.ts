@@ -75,43 +75,88 @@ Deno.serve(async (req) => {
       const ageDays = (Date.now() - new Date(cached.fetched_at).getTime()) / 86400000;
       if (ageDays < TTL_DAYS) {
         return new Response(JSON.stringify({ cached: true, markdown: cached.raw_md, meta: cached }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },
         });
+      }
+    }
+
+    // Single-flight: çok sayıda paralel istek upstream'e tek seferde gitsin.
+    const inflightKey = `doc:${documentId}`;
+    const { data: acquired } = await supabase.rpc("precedent_inflight_acquire", {
+      _query_hash: inflightKey, _ttl_seconds: INFLIGHT_TTL_SEC,
+    });
+
+    if (acquired === false) {
+      const deadline = Date.now() + INFLIGHT_MAX_WAIT_MS;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, INFLIGHT_POLL_MS));
+        const { data: probe } = await supabase
+          .from("precedent_cache").select("raw_md, fetched_at")
+          .eq("document_id", documentId).maybeSingle();
+        if (probe?.raw_md) {
+          return new Response(JSON.stringify({ cached: true, coalesced: true, markdown: probe.raw_md }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
       }
     }
 
     // Cache miss → call yargi-mcp-proxy
     const mcpUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/yargi-mcp-proxy`;
-    const mcpResp = await fetch(mcpUrl, {
-      method: "POST",
-      headers: { Authorization: auth, "Content-Type": "application/json" },
-      body: JSON.stringify({ tool: "get_bedesten_document_markdown", args: { documentId } }),
-    });
-    if (!mcpResp.ok) {
-      return new Response(JSON.stringify({ error: "MCP fetch failed", status: mcpResp.status }), {
-        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const mcpJson = await mcpResp.json();
-    const text = mcpJson?.result?.content?.[0]?.text;
-    let parsed: any = text;
-    if (typeof text === "string" && (text.trim().startsWith("{") || text.trim().startsWith("["))) {
-      try { parsed = JSON.parse(text); } catch { /* noop */ }
-    }
-    const md = extractMarkdown(parsed);
-
-    // Persist (best-effort)
+    let upstreamFailed = false;
+    let md = "";
     try {
-      await supabase.from("precedent_cache").upsert({
-        document_id: documentId,
-        raw_md: md,
-        fetched_at: new Date().toISOString(),
+      const mcpResp = await fetch(mcpUrl, {
+        method: "POST",
+        headers: { Authorization: auth, "Content-Type": "application/json" },
+        body: JSON.stringify({ tool: "get_bedesten_document_markdown", args: { documentId } }),
       });
-    } catch (e) { console.warn("cache write failed:", e); }
+      if (!mcpResp.ok) {
+        upstreamFailed = true;
+      } else {
+        const mcpJson = await mcpResp.json();
+        const text = mcpJson?.result?.content?.[0]?.text;
+        let parsed: any = text;
+        if (typeof text === "string" && (text.trim().startsWith("{") || text.trim().startsWith("["))) {
+          try { parsed = JSON.parse(text); } catch { /* noop */ }
+        }
+        md = extractMarkdown(parsed);
+      }
+    } catch { upstreamFailed = true; }
+    finally {
+      await supabase.rpc("precedent_inflight_release", { _query_hash: inflightKey }).then(() => {}, () => {});
+    }
+
+    if (upstreamFailed || !md) {
+      // Bayat varsa onu döndür
+      if (cached?.raw_md) {
+        const ageDays = (Date.now() - new Date(cached.fetched_at).getTime()) / 86400000;
+        if (ageDays < STALE_MAX_DAYS) {
+          return new Response(JSON.stringify({
+            cached: true, stale: true, upstream_failed: true,
+            age_days: Math.round(ageDays), markdown: cached.raw_md,
+          }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+      }
+      return new Response(JSON.stringify({
+        error: "Belge şu anda alınamıyor. Lütfen kısa süre sonra tekrar deneyin.",
+        upstream_failed: true,
+      }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } });
+    }
+
+    waitUntil(supabase.from("precedent_cache").upsert({
+      document_id: documentId, raw_md: md, fetched_at: new Date().toISOString(),
+    }) as any);
 
     return new Response(JSON.stringify({ cached: false, markdown: md }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown" }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
   } catch (e) {
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
