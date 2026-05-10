@@ -1224,30 +1224,35 @@ const _ALL_FILE_STATUSES = ["active", "active", "active", "closed", "archived"] 
 const _LAWYER_ROLES = ["davacı_vekili", "davalı_vekili", "mediator", "reconciler"];
 
 export function generateDemoAllCaseFiles() {
-  // BENZERSİZ ad/soyad
-  const names = buildUniqueNames(8);
-  // Her dosyaya FARKLI popüler hukuk alanı ata — workflow checklist'leri test edilir
+  // Müvekkillerim ile AYNI havuzu kullan — her dava bir gerçek demo müvekkile bağlı
+  const clients = getDemoClients();
   const areas = [...POPULAR_LEGAL_AREAS].sort(() => Math.random() - 0.5);
-  return names.map((n, i) => {
-    const status = _ALL_FILE_STATUSES[i % _ALL_FILE_STATUSES.length];
-    const progress = status === "closed" ? 100 : randInt(10, 90);
-    const createdDaysAgo = randInt(5, 120);
-    const area = areas[i % areas.length];
-    return {
-      id: `demo-all-cf-${i + 1}`,
-      title: area.label,
-      file_number: `${2025}/${String(randInt(1, 999)).padStart(3, "0")}`,
-      lawyer_role: pick(_LAWYER_ROLES),
-      case_type: area.case_type,
-      case_subtype: area.case_subtype,
-      status,
-      progress_percentage: progress,
-      created_at: new Date(Date.now() - createdDaysAgo * 86400000).toISOString(),
-      updated_at: new Date(Date.now() - randInt(0, createdDaysAgo) * 86400000).toISOString(),
-      closed_at: status === "closed" ? new Date(Date.now() - randInt(1, 30) * 86400000).toISOString() : null,
-      client_id: `demo-client-grid-${(i % 8) + 1}`,
-      clients: { id: `demo-client-grid-${(i % 8) + 1}`, name: `${n.first} ${n.last}` },
-      __isDemo: true,
-    };
+  // Her müvekkile 2 dosya üret (toplam 8) → Davalar listesi Müvekkillerim ile birebir uyumlu
+  const files: any[] = [];
+  clients.forEach((c, ci) => {
+    for (let k = 0; k < 2; k++) {
+      const i = ci * 2 + k;
+      const status = _ALL_FILE_STATUSES[i % _ALL_FILE_STATUSES.length];
+      const progress = status === "closed" ? 100 : randInt(10, 90);
+      const createdDaysAgo = randInt(5, 120);
+      const area = areas[i % areas.length];
+      files.push({
+        id: `demo-all-cf-${i + 1}`,
+        title: area.label,
+        file_number: `${2025}/${String(randInt(1, 999)).padStart(3, "0")}`,
+        lawyer_role: pick(_LAWYER_ROLES),
+        case_type: area.case_type,
+        case_subtype: area.case_subtype,
+        status,
+        progress_percentage: progress,
+        created_at: new Date(Date.now() - createdDaysAgo * 86400000).toISOString(),
+        updated_at: new Date(Date.now() - randInt(0, createdDaysAgo) * 86400000).toISOString(),
+        closed_at: status === "closed" ? new Date(Date.now() - randInt(1, 30) * 86400000).toISOString() : null,
+        client_id: c.id,
+        clients: { id: c.id, name: c.name },
+        __isDemo: true,
+      });
+    }
   });
+  return files;
 }
