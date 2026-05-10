@@ -49,15 +49,15 @@ const BRANCH_LABELS: Record<string, string> = {
   tuketici: "Tüketici Hukuku",
 };
 
+// Sadece RESMİ Türk hukuk kaynakları — 3. parti veri tabanları (Lexpera, Kazancı, HukukTürk vb.) KULLANILMAZ.
 const TRUSTED_DOMAINS = [
   "karararama.yargitay.gov.tr",
   "karararama.danistay.gov.tr",
   "kararlarbilgibankasi.anayasa.gov.tr",
+  "emsal.uyap.gov.tr",
   "mevzuat.gov.tr",
   "uyap.gov.tr",
-  "lexpera.com.tr",
-  "kazanci.com.tr",
-  "hukukturk.com",
+  "anayasa.gov.tr",
   "barobirlik.org.tr",
 ];
 
