@@ -28,6 +28,42 @@ import AutoPrecedentAssistant from "./AutoPrecedentAssistant";
 import ClientImportPanel from "./ClientImportPanel";
 import { categoryLabel } from "@/constants/documentTemplates/categoryLabels";
 
+// ── Module-scope arama yardımcıları (her render'da yeniden tanımlanmasın) ──
+const normalizeTr = (s: string) =>
+  s.toLocaleLowerCase("tr-TR")
+    .replace(/ı/g, "i").replace(/İ/g, "i")
+    .replace(/ç/g, "c").replace(/ş/g, "s").replace(/ğ/g, "g")
+    .replace(/ü/g, "u").replace(/ö/g, "o")
+    .replace(/[^a-z0-9\s]/g, " ");
+
+const SYNONYMS: Record<string, string[]> = {
+  bosanma: ["ayrilik", "tmk166", "anlasmali"],
+  tahliye: ["cikarma", "tahliye", "kira"],
+  kira: ["kiraci", "kiralayan", "ev sahibi"],
+  icra: ["takip", "haciz", "iik"],
+  tazminat: ["alacak", "zarar", "manevi", "maddi"],
+  ihtarname: ["uyari", "ihtar", "noter"],
+  vekalet: ["vekaletname", "vekil", "noter"],
+  nafaka: ["yoksulluk", "istirak", "tedbir"],
+  sikayet: ["suc duyurusu", "ihbar", "savcilik"],
+  itiraz: ["temyiz", "istinaf", "karara"],
+  sozlesme: ["protokol", "akit", "kontrat"],
+  tutanak: ["zabt", "tespit"],
+};
+
+// Şablon başına normalize edilmiş "haystack"i bir kez hesapla, WeakMap'te cache'le.
+const haystackCache = new WeakMap<DocumentTemplate, string>();
+const getHaystack = (t: DocumentTemplate): string => {
+  let h = haystackCache.get(t);
+  if (h === undefined) {
+    h = normalizeTr(
+      [t.title, t.description, t.specialization, t.subSpecialization || "", t.category, (t.legalBasis || []).join(" ")].join(" ")
+    );
+    haystackCache.set(t, h);
+  }
+  return h;
+};
+
 interface DocumentWizardProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
