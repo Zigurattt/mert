@@ -8,8 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, AlertTriangle, Search, RefreshCw, ExternalLink, TrendingUp, FileText, Calendar } from "lucide-react";
-import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
-import { buildAutoQuery } from "@/lib/yargi-mcp/autoSuggest";
+import { supabase } from "@/integrations/supabase/client";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { getPrecedentPack } from "@/lib/yargi-mcp/precedentMap";
 import { semanticSearchPrecedents } from "@/lib/yargi-mcp/semanticSearch";
@@ -37,8 +36,9 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
     () => getPrecedentPack(template.id, template.specialization, template.subSpecialization || template.caseSubType),
     [template.id, template.specialization, template.subSpecialization, template.caseSubType],
   );
-  const baseQuery = useMemo(() => buildAutoQuery(template, fieldValues), [template, fieldValues]);
-  const query = useMemo(() => (pack?.queries?.[0] || baseQuery), [pack, baseQuery]);
+  // Sadece şablon başlığı ile ara — avukat ismi/baro/müvekkil bilgisi karıştırma.
+  const query = useMemo(() => (template.title || "").trim(), [template.title]);
+  const baseQuery = query;
 
   const seedDecisions: PrecedentChoice[] = useMemo(() => {
     if (!pack?.keyDecisions?.length) return [];
@@ -106,24 +106,32 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
     // Seedleri ANINDA göster — kullanıcı boşa beklemesin
     if (seedDecisions.length) setResults(sortByScore(seedDecisions));
     try {
-      const list = await searchBedestenUnified({
-        query,
-        pageSize: 5,
-        birimAdi: pack?.birimAdi,
-        courtTypes: pack?.courtTypes as any,
+      // Emsal Karar Arama sayfasındaki sistemin AYNISI: search-precedents edge fn,
+      // sadece şablon başlığı ile manuel arama (avukat/müvekkil bilgisi geçmiyor).
+      const { data, error: fnErr } = await supabase.functions.invoke("search-precedents", {
+        body: {
+          mode: "manual",
+          query,
+          courtType: "all",
+          legalBranch: "all",
+          dateFrom: "",
+          dateTo: "",
+        },
       });
-      const live: PrecedentChoice[] = list.map((d) => ({
-        documentId: d.documentId ?? d.id,
+      if (fnErr) throw fnErr;
+      const decisions = (data?.decisions ?? []) as any[];
+      const live: PrecedentChoice[] = decisions.map((d) => ({
+        documentId: d.id,
         court: d.court,
         caseNumber: d.caseNumber ?? null,
         date: d.date ?? null,
-        title: d.title,
+        title: d.subject || d.title || d.court,
         summary: d.summary ?? null,
         sourceUrl: d.sourceUrl ?? null,
       }));
       const seen = new Set<string>();
       const merged: PrecedentChoice[] = [];
-      for (const p of [...seedDecisions, ...live]) {
+      for (const p of [...live, ...seedDecisions]) {
         const k = (p.caseNumber || p.documentId || p.title || "").toString();
         if (seen.has(k)) continue;
         seen.add(k);
@@ -234,7 +242,7 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
             {/* Sorgu satırı + yenile */}
             <div className="flex items-center gap-2 text-[11px] text-muted-foreground bg-muted/30 rounded-md px-2 py-1.5">
               <Search className="w-3 h-3 shrink-0" />
-              <span className="truncate flex-1" title={query}>MCP sorgusu: <code className="text-foreground/80">{query}</code></span>
+              <span className="truncate flex-1" title={query}>Arama başlığı: <code className="text-foreground/80">{query}</code></span>
               <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={run} disabled={loading}>
                 <RefreshCw className={`w-3 h-3 mr-1 ${loading ? "animate-spin" : ""}`} /> Yenile
               </Button>
