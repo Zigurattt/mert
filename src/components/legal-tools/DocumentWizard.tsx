@@ -89,10 +89,16 @@ export const DocumentWizard = ({
     return Array.from(new Set(subs)).sort((a, b) => a.localeCompare(b, "tr-TR"));
   }, [all, specFilter]);
 
+  const availableCategories = useMemo(() => {
+    const cats = all.filter((t) => (t.productionMode || "ai") === mode).map((t) => t.category).filter(Boolean) as string[];
+    return Array.from(new Set(cats)).sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), "tr-TR"));
+  }, [all, mode]);
+
   const filteredTemplates = useMemo(() => {
     let list = all.filter((t) => (t.productionMode || "ai") === mode);
     if (specFilter !== "all") list = list.filter((t) => t.specialization === specFilter);
     if (subFilter !== "all") list = list.filter((t) => t.subSpecialization === subFilter);
+    if (categoryFilter !== "all") list = list.filter((t) => t.category === categoryFilter);
 
     // Akıllı (RAG-benzeri) arama: Türkçe normalizasyon + token skoru + eş-anlamlı genişletme.
     const norm = (s: string) =>
