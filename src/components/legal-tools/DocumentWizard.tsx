@@ -37,6 +37,7 @@ interface DocumentWizardProps {
   clientId?: string;
   defaultSpecialization?: string;
   defaultSubSpecialization?: string;
+  defaultCategory?: string;
   defaultTemplateId?: string;
   defaultMode?: "ai" | "upload";
   prefilledFields?: Record<string, string>;
