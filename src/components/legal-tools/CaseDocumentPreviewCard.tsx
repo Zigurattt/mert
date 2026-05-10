@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FileText, Sparkles, Save, CheckCircle2, ListChecks, Upload, HelpCircle, Eye, Circle, Filter } from "lucide-react";
 import { CASE_TYPES, CASE_SUBTYPES, getWorkflowForCase, getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
-import { getAllTemplates, type DocumentTemplate } from "@/constants/documentTemplates";
+import { getAllTemplates, type DocumentTemplate, compareTemplates } from "@/constants/documentTemplates";
 import DocumentWizard from "./DocumentWizard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,19 +23,59 @@ interface Props {
   onUpdated?: () => void;
 }
 
+// Spesifik dava türü → varsayılan hukuk uzmanlık alanı (eski case_type'dan göç için)
 const CASE_TO_SPECIALIZATIONS: Record<string, string[]> = {
   civil_case: ["Aile Hukuku", "Borçlar Hukuku", "Tüketici Hukuku", "Miras Hukuku", "Gayrimenkul Hukuku", "İş Hukuku", "Kira Hukuku"],
-  execution: ["İcra ve İflas Hukuku"],
+  execution: ["İcra ve İflas Hukuku", "İcra İflas Hukuku"],
   criminal: ["Ceza Hukuku"],
   administrative: ["İdare Hukuku", "Vergi Hukuku"],
   mediation: ["İş Hukuku", "Aile Hukuku", "Ticaret Hukuku", "Tüketici Hukuku"],
   reconciliation: ["Ceza Hukuku"],
 };
 
+// Hukuk uzmanlık alanı → DB için case_type karşılığı (Davaya Kaydet için)
+const SPEC_TO_CASE_TYPE: Record<string, string> = {
+  "Aile Hukuku": "civil_case",
+  "Borçlar Hukuku": "civil_case",
+  "Tüketici Hukuku": "civil_case",
+  "Miras Hukuku": "civil_case",
+  "Gayrimenkul Hukuku": "civil_case",
+  "İş Hukuku": "civil_case",
+  "Kira Hukuku": "civil_case",
+  "Ticaret Hukuku": "civil_case",
+  "Medeni Hukuku": "civil_case",
+  "Sağlık Hukuku": "civil_case",
+  "Sigorta Hukuku": "civil_case",
+  "İnşaat Hukuku": "civil_case",
+  "Bilişim Hukuku": "civil_case",
+  "Bankacılık Hukuku": "civil_case",
+  "Finans Hukuku": "civil_case",
+  "Marka Hukuku": "civil_case",
+  "Patent Hukuku": "civil_case",
+  "Telif Hukuku": "civil_case",
+  "Rekabet Hukuku": "civil_case",
+  "Spor Hukuku": "civil_case",
+  "Çevre Hukuku": "civil_case",
+  "Enerji Hukuku": "civil_case",
+  "Ulaştırma Hukuku": "civil_case",
+  "Denizcilik Hukuku": "civil_case",
+  "Havacılık Hukuku": "civil_case",
+  "Gümrük Hukuku": "administrative",
+  "İcra İflas Hukuku": "execution",
+  "İcra ve İflas Hukuku": "execution",
+  "Ceza Hukuku": "criminal",
+  "İdare Hukuku": "administrative",
+  "Vergi Hukuku": "administrative",
+  "Anayasa Hukuku": "administrative",
+  "İnsan Hakları": "administrative",
+  "Arabuluculuk": "mediation",
+  "Uzlaştırma": "reconciliation",
+};
+
 type Status = { ready: boolean; createdAt?: string; fileName?: string };
 type Row = {
   name: string;
-  order: number;          // sütun-içi 1..N sıra
+  order: number;
   template?: DocumentTemplate;
   mode: "ai" | "upload";
   status: Status;
@@ -54,8 +94,22 @@ function matchTemplate(name: string, pool: DocumentTemplate[]): DocumentTemplate
 }
 
 export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated }: Props) => {
-  const [type, setType] = useState(caseFile.case_type);
-  const [subtype, setSubtype] = useState(caseFile.case_subtype || "");
+  // Tüm şablonlardan mevcut hukuk uzmanlık alanları
+  const allSpecs = useMemo(() => {
+    return Array.from(new Set(getAllTemplates().map((t) => t.specialization)))
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, "tr-TR"));
+  }, []);
+
+  // Başlangıç uzmanlık alanı: case_type'tan türet
+  const initialSpec = useMemo(() => {
+    const candidates = CASE_TO_SPECIALIZATIONS[caseFile.case_type] || [];
+    return candidates.find((s) => allSpecs.includes(s)) || allSpecs[0] || "";
+  }, [caseFile.case_type, allSpecs]);
+
+  const [specialization, setSpecialization] = useState<string>(initialSpec);
+  const [subSpecialization, setSubSpecialization] = useState<string>("");
+
   const [saving, setSaving] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [presetSpec, setPresetSpec] = useState<string | undefined>();
@@ -68,7 +122,21 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [showOnlyMissing, setShowOnlyMissing] = useState(false);
   const [statusMap, setStatusMap] = useState<Record<string, Status>>({});
 
-  const workflow = useMemo(() => getWorkflowForCase(type, subtype), [type, subtype]);
+  // Seçilen uzmanlık için alt alanlar
+  const subSpecs = useMemo(() => {
+    if (!specialization) return [];
+    const subs = getAllTemplates()
+      .filter((t) => t.specialization === specialization && t.subSpecialization)
+      .map((t) => t.subSpecialization as string);
+    return Array.from(new Set(subs)).sort((a, b) => a.localeCompare(b, "tr-TR"));
+  }, [specialization]);
+
+  // Türetilen case_type (iş akışı + DB için)
+  const derivedCaseType = useMemo(() => {
+    return SPEC_TO_CASE_TYPE[specialization] || caseFile.case_type || "civil_case";
+  }, [specialization, caseFile.case_type]);
+
+  const workflow = useMemo(() => getWorkflowForCase(derivedCaseType, ""), [derivedCaseType]);
 
   // Mevcut belge durumlarını çek
   useEffect(() => {
@@ -93,34 +161,49 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   }, [caseFile.id, isDemo, wizardOpen]);
 
   const { aiRows, uploadRows } = useMemo(() => {
-    const allTpls = getAllTemplates();
-    const specs = CASE_TO_SPECIALIZATIONS[type] || [];
-    const inSpec = specs.length ? allTpls.filter((t) => specs.includes(t.specialization)) : allTpls;
+    // 1) Seçili uzmanlık + alt alana göre tüm şablonları çek
+    let pool = getAllTemplates().filter((t) => t.specialization === specialization);
+    if (subSpecialization) pool = pool.filter((t) => t.subSpecialization === subSpecialization);
+    pool = [...pool].sort(compareTemplates);
 
     const ai: Row[] = [];
     const up: Row[] = [];
-    const seen = new Set<string>();
+    const seenTplIds = new Set<string>();
+    const seenNames = new Set<string>();
 
+    // 2) Şablon havuzundan satırları üret
+    for (const tpl of pool) {
+      if (seenTplIds.has(tpl.id)) continue;
+      seenTplIds.add(tpl.id);
+      seenNames.add(tr(tpl.title));
+      const mode = (tpl.productionMode || "ai") as "ai" | "upload";
+      const status = statusMap[tpl.id] || { ready: false };
+      const row: Row = { name: tpl.title, order: 0, template: tpl, mode, status };
+      (mode === "upload" ? up : ai).push(row);
+    }
+
+    // 3) İş akışından gelen ek "gerekli belgeler" — şablon havuzunda yoksa eksik olarak ekle
     for (const step of workflow) {
       for (const docName of step.requiredDocuments) {
         const key = tr(docName);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const tpl = matchTemplate(docName, inSpec);
-        const looksLikeUpload = /vekaletname|nüfus|tapu|fatura|dekont|sgk|tebligat|rapor|belge|kimlik|sözleşme örneği|noter/i.test(docName);
+        if (seenNames.has(key)) continue;
+        const tpl = matchTemplate(docName, pool);
+        if (tpl && seenTplIds.has(tpl.id)) continue;
+        seenNames.add(key);
+        const looksLikeUpload = /vekaletname|nüfus|tapu|fatura|dekont|sgk|tebligat|rapor|belge|kimlik|sözleşme örneği|noter|tebliğ/i.test(docName);
         const mode: "ai" | "upload" = tpl ? (tpl.productionMode || "ai") : (looksLikeUpload ? "upload" : "ai");
         const status = (tpl && statusMap[tpl.id]) || { ready: false };
+        if (tpl) seenTplIds.add(tpl.id);
         const row: Row = { name: docName, order: 0, template: tpl, mode, status };
-        if (mode === "upload") up.push(row); else ai.push(row);
+        (mode === "upload" ? up : ai).push(row);
       }
     }
-    // Bağımsız sıralama: her sütun kendi 1..N
+
     ai.forEach((r, i) => (r.order = i + 1));
     up.forEach((r, i) => (r.order = i + 1));
     return { aiRows: ai, uploadRows: up };
-  }, [type, workflow, statusMap]);
+  }, [specialization, subSpecialization, workflow, statusMap]);
 
-  const subtypes = CASE_SUBTYPES[type] || [];
 
   const aiDone = aiRows.filter((r) => r.status.ready).length;
   const upDone = uploadRows.filter((r) => r.status.ready).length;
@@ -132,12 +215,14 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
     if (isDemo) { toast.info("Demo modunda dava türü değiştirilemez"); setDirty(false); return; }
     setSaving(true);
     try {
+      const newCaseType = SPEC_TO_CASE_TYPE[specialization] || caseFile.case_type || "civil_case";
+      const newSubtype = subSpecialization || null;
       const { error } = await supabase
         .from("lawyer_case_files" as any)
-        .update({ case_type: type, case_subtype: subtype || null })
+        .update({ case_type: newCaseType, case_subtype: newSubtype })
         .eq("id", caseFile.id);
       if (error) throw error;
-      toast.success("Dava türü güncellendi");
+      toast.success("Hukuk alanı güncellendi");
       setDirty(false);
       onUpdated?.();
     } catch (e: any) { toast.error("Güncellenemedi: " + (e?.message || "")); }
@@ -221,7 +306,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           <div className="min-w-0">
             <div className="text-xs font-semibold text-foreground">Otomatik Belge Üretim Önizlemesi</div>
             <div className="text-[10px] text-muted-foreground truncate">
-              {getCaseTypeLabel(type)}{subtype && ` · ${getCaseSubtypeLabel(type, subtype)}`} · {totalDone}/{total} belge hazır
+              {specialization}{subSpecialization && ` · ${subSpecialization}`} · {totalDone}/{total} belge hazır
             </div>
           </div>
         </div>
@@ -235,20 +320,24 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
       <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-2 mb-3 p-2 bg-background/60 rounded-md border">
         <div>
           <Label className="text-[10px] text-muted-foreground">Ana hukuk alanı</Label>
-          <Select value={type} onValueChange={(v) => { setType(v); setSubtype(""); setDirty(true); }}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {CASE_TYPES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+          <Select value={specialization} onValueChange={(v) => { setSpecialization(v); setSubSpecialization(""); setDirty(true); }}>
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Hukuk alanı seçin" /></SelectTrigger>
+            <SelectContent className="max-h-72">
+              {allSpecs.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
         <div>
           <Label className="text-[10px] text-muted-foreground">Alt alan</Label>
-          <Select value={subtype || "none"} onValueChange={(v) => { setSubtype(v === "none" ? "" : v); setDirty(true); }}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Tümü" /></SelectTrigger>
-            <SelectContent>
+          <Select
+            value={subSpecialization || "none"}
+            onValueChange={(v) => { setSubSpecialization(v === "none" ? "" : v); setDirty(true); }}
+            disabled={subSpecs.length === 0}
+          >
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={subSpecs.length === 0 ? "—" : "Tümü"} /></SelectTrigger>
+            <SelectContent className="max-h-72">
               <SelectItem value="none">Tümü</SelectItem>
-              {subtypes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+              {subSpecs.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
