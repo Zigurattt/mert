@@ -14,14 +14,15 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Loader2, Search, BookMarked, FileText, AlertTriangle, ExternalLink,
   RefreshCw, Library, Plus, Filter, Sparkles, Calendar, TrendingUp, BookOpen,
+  X, Eye,
 } from "lucide-react";
-import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
+import { searchBedestenUnified, getBedestenDocument } from "@/lib/yargi-mcp/client";
 import { listFavorites, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { formatCitation, validateCitations, type CitationLike } from "@/lib/yargi-mcp/citations";
-import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
