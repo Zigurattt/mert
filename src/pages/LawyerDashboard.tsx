@@ -47,7 +47,7 @@ import { LawyerClientsGrid } from "@/components/LawyerClientsGrid";
 import { LawyerPairingPanel } from "@/components/pairing/LawyerPairingPanel";
 import { usePairingAutoConsume } from "@/hooks/usePairingAutoConsume";
 import { LawyerMessagesPanel } from "@/components/LawyerMessagesPanel";
-import { ClientDetailPanel } from "@/components/ClientDetailPanel";
+import { ClientFullDetailView } from "@/components/lawyer-clients/ClientFullDetailView";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
 import LawyerPendingDocuments from "@/components/LawyerPendingDocuments";
 import { HelpCenter } from "@/components/HelpCenter";
