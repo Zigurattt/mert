@@ -188,10 +188,11 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   }, [caseFile.id, isDemo, wizardOpen]);
 
   const { aiRows, uploadRows } = useMemo(() => {
-    // 1) Seçili uzmanlık + alt alana göre tüm şablonları çek
-    let pool = getAllTemplates().filter((t) => t.specialization === specialization);
-    if (subSpecialization) pool = pool.filter((t) => t.subSpecialization === subSpecialization);
-    pool = [...pool].sort(compareTemplates);
+    // 1) Cache'ten doğrudan al (her renderda 6400+ tarama YOK)
+    const base = SPEC_INDEX.bySpec.get(specialization) || [];
+    const pool = subSpecialization
+      ? base.filter((t) => t.subSpecialization === subSpecialization)
+      : base;
 
     const ai: Row[] = [];
     const up: Row[] = [];
