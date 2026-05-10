@@ -148,6 +148,14 @@ export const DocumentWizard = ({
     return list.sort(compareTemplates);
   }, [all, mode, specFilter, subFilter, categoryFilter, query]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedTemplates = useMemo(
+    () => filteredTemplates.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [filteredTemplates, currentPage]
+  );
+  useEffect(() => { setPage(1); }, [mode, specFilter, subFilter, categoryFilter, query]);
+
   // Diyalog her açıldığında preset'i uygula (Üret/Yükle butonundan gelen şablona göre)
   useEffect(() => {
     if (!open) return;
