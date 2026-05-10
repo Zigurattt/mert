@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Sparkles,
   KeyRound,
+  ArrowRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { NotificationButton } from "@/components/ui/notification-button";
