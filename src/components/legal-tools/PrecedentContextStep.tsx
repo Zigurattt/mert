@@ -66,7 +66,7 @@ const LEGAL_BRANCHES = [
   { value: "tuketici", label: "Tüketici Hukuku" },
 ];
 
-export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
+export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected = [] }: Props) => {
   // Tab: "auto" (MCP otomatik) | "manual" | "semantic"
   const [tab, setTab] = useState<"auto" | "manual" | "semantic">("auto");
 
