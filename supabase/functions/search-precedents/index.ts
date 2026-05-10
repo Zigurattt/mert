@@ -184,7 +184,7 @@ async function searchViaMcp(body: SearchBody): Promise<PrecedentDecision[]> {
         relevanceScore: Math.max(60, 100 - i * 5),
         keywords: [],
         branch: body.legalBranch ?? "all",
-        sourceUrl: d.url ?? `https://yargimcp.surucu.dev/document/${encodeURIComponent(String(docId))}`,
+        sourceUrl: ensureOfficialUrl(d.url, birim ? `${court} ${birim}` : court, caseNum),
         sourceTitle: birim ? `${court} ${birim}` : court,
       } as PrecedentDecision;
     });
