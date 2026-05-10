@@ -96,22 +96,30 @@ export async function searchBedestenUnified(
   const cached = _searchCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < SEARCH_TTL_MS) return cached.data;
 
-  // Try DB-backed cache first (24h TTL across users), then MCP.
-  let parsed: unknown = null;
-  try {
-    const { data: dbResp } = await supabase.functions.invoke("precedent-search", { body: { args } });
-    if (dbResp && (dbResp as any).result) parsed = (dbResp as any).result;
-  } catch (e) {
-    console.warn("[precedent-search] cache call failed, falling back:", e);
-  }
-  if (!parsed) {
-    const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_SEARCH, args);
-    if (!resp.ok) throw new Error(resp.error || "Yargı MCP arama hatası");
-    parsed = parseToolResult(resp.result);
-  }
-  const out = normalizeBedestenResults(parsed);
-  _searchCache.set(cacheKey, { ts: Date.now(), data: out });
-  return out;
+  // Search-level in-flight dedup
+  const searchKey = `search:${cacheKey}`;
+  const inflightSearch = _toolInflight.get(searchKey);
+  if (inflightSearch) return inflightSearch as Promise<NormalizedDecision[]>;
+
+  const p = (async () => {
+    let parsed: unknown = null;
+    try {
+      const { data: dbResp } = await supabase.functions.invoke("precedent-search", { body: { args } });
+      if (dbResp && (dbResp as any).result) parsed = (dbResp as any).result;
+    } catch (e) {
+      console.warn("[precedent-search] cache call failed, falling back:", e);
+    }
+    if (!parsed) {
+      const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_SEARCH, args);
+      if (!resp.ok) throw new Error(resp.error || "Yargı MCP arama hatası");
+      parsed = parseToolResult(resp.result);
+    }
+    const out = normalizeBedestenResults(parsed);
+    _searchCache.set(cacheKey, { ts: Date.now(), data: out });
+    return out;
+  })().finally(() => _toolInflight.delete(searchKey));
+  _toolInflight.set(searchKey, p);
+  return p;
 }
 
 // In-memory cache: tam metin çekimi yavaş; aynı oturumda aynı belgeyi tekrar çağırma.
