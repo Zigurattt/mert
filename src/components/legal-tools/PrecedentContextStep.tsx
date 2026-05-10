@@ -789,18 +789,22 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
                 </div>
               </ScrollArea>
 
-              {previewDoc.sourceUrl && (
-                <div className="px-3 py-2 border-t bg-background">
-                  <a
-                    href={previewDoc.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-primary hover:underline inline-flex items-center gap-1"
-                  >
-                    <ExternalLink className="w-3 h-3" /> Resmi kaynakta aç
-                  </a>
-                </div>
-              )}
+              {(() => {
+                const u = ensureOfficialSourceUrl(previewDoc.sourceUrl, previewDoc.court, previewDoc.caseNumber);
+                const lbl = officialSourceLabel(previewDoc.court);
+                return (
+                  <div className="px-3 py-2 border-t bg-background">
+                    <a
+                      href={u}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                    >
+                      <ExternalLink className="w-3 h-3" /> {lbl}'da aç
+                    </a>
+                  </div>
+                );
+              })()}
             </div>
           )}
         </Card>
