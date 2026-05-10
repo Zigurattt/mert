@@ -94,7 +94,10 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
   const [selected, setSelected] = useState<Record<string, PrecedentChoice>>(
     () => Object.fromEntries(initialSelected.map((p) => [p.documentId, p])),
   );
-  const [previewDoc, setPreviewDoc] = useState<PrecedentChoice | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<PrecedentChoice | null>(initialSelected[0] ?? null);
+  const [previewMarkdown, setPreviewMarkdown] = useState<string>("");
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
 
   const runAutoSearch = async () => {
     if (!query.trim()) return;
