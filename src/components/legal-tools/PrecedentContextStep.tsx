@@ -23,6 +23,7 @@ import {
 import { searchBedestenUnified, getBedestenDocument } from "@/lib/yargi-mcp/client";
 import { listFavorites, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { formatCitation, validateCitations, type CitationLike } from "@/lib/yargi-mcp/citations";
+import { ensureOfficialSourceUrl, officialSourceLabel } from "@/lib/yargi-mcp/officialSource";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
