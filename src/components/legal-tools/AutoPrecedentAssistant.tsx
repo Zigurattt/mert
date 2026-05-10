@@ -36,8 +36,9 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
     () => getPrecedentPack(template.id, template.specialization, template.subSpecialization || template.caseSubType),
     [template.id, template.specialization, template.subSpecialization, template.caseSubType],
   );
-  const baseQuery = useMemo(() => buildAutoQuery(template, fieldValues), [template, fieldValues]);
-  const query = useMemo(() => (pack?.queries?.[0] || baseQuery), [pack, baseQuery]);
+  // Sadece şablon başlığı ile ara — avukat ismi/baro/müvekkil bilgisi karıştırma.
+  const query = useMemo(() => (template.title || "").trim(), [template.title]);
+  const baseQuery = query;
 
   const seedDecisions: PrecedentChoice[] = useMemo(() => {
     if (!pack?.keyDecisions?.length) return [];
