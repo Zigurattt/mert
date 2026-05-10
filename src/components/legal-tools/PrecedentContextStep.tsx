@@ -194,6 +194,40 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
 
   useEffect(() => { onChange(Object.values(selected)); }, [selected, onChange]);
 
+  // previewDoc değişince Yargı MCP'den tam metni çek (inline detay paneli için)
+  useEffect(() => {
+    if (!previewDoc) {
+      setPreviewMarkdown("");
+      setPreviewError(null);
+      return;
+    }
+    const docId = previewDoc.documentId;
+    // seed-... gibi yerel kararlarda MCP'de karşılığı olmayabilir
+    if (!docId || docId.startsWith("seed-")) {
+      setPreviewMarkdown("");
+      setPreviewError(null);
+      return;
+    }
+    let cancelled = false;
+    setPreviewLoading(true);
+    setPreviewError(null);
+    setPreviewMarkdown("");
+    getBedestenDocument(docId)
+      .then((md) => { if (!cancelled) setPreviewMarkdown(md || ""); })
+      .catch((e: Error) => { if (!cancelled) setPreviewError(e.message); })
+      .finally(() => { if (!cancelled) setPreviewLoading(false); });
+    return () => { cancelled = true; };
+  }, [previewDoc]);
+
+  // Seçim listesi değişince, açık önizleme listeden çıkarıldıysa kapat
+  useEffect(() => {
+    if (previewDoc && !selected[previewDoc.documentId]) {
+      // listeden çıkarıldı → otomatik olarak ilk seçili karara geç ya da kapat
+      const first = Object.values(selected)[0] ?? null;
+      setPreviewDoc(first);
+    }
+  }, [selected, previewDoc]);
+
   const toggle = (p: PrecedentChoice) => {
     setSelected((s) => {
       const copy = { ...s };
