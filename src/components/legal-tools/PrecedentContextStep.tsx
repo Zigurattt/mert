@@ -242,8 +242,13 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
   const toggle = (p: PrecedentChoice) => {
     setSelected((s) => {
       const copy = { ...s };
-      if (copy[p.documentId]) delete copy[p.documentId];
-      else copy[p.documentId] = p;
+      if (copy[p.documentId]) {
+        delete copy[p.documentId];
+      } else {
+        copy[p.documentId] = p;
+        // Yeni seçim: önizleme açıksa otomatik olarak yeni karara geç
+        setPreviewDoc(p);
+      }
       return copy;
     });
   };
