@@ -87,7 +87,7 @@ li{font-size:10pt;margin:2pt 0;}
 </style></head><body>
 <div class="page">
 <div class="banner">(Önizleme — örnek niteliğindedir, üretim sırasında müvekkil bilgileri ve AI ile güncellenir.)</div>
-<div style="text-align:center;"><span class="cat-chip">${theme.emoji} ${catLabel}</span></div>
+<div style="text-align:center;"><span class="cat-chip">${catLabel}</span></div>
 <p class="court-top">${tpl.courtType ? `${courtTop}'NE` : `[GÖREVLİ MAHKEME]`}<br/>${"&nbsp;".repeat(40)}</p>
 <h1>${tpl.title}</h1>
 <div class="meta"><b>Hukuk Alanı:</b> ${tpl.specialization}${tpl.subSpecialization ? " · " + tpl.subSpecialization : ""} &nbsp;|&nbsp; <b>Belge Türü:</b> ${catLabel} &nbsp;|&nbsp; <b>Düzenleme Tarihi:</b> ${today}</div>
