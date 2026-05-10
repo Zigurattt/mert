@@ -8,13 +8,43 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Sparkles, Save, CheckCircle2, ListChecks, Upload, HelpCircle, Eye, Circle, Filter } from "lucide-react";
+import { FileText, Sparkles, Save, CheckCircle2, ListChecks, Upload, HelpCircle, Eye, Circle, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 import { CASE_TYPES, CASE_SUBTYPES, getWorkflowForCase, getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
 import { getAllTemplates, type DocumentTemplate, compareTemplates } from "@/constants/documentTemplates";
 import DocumentWizard from "./DocumentWizard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+// Module-level cache: tüm şablonları bir kez tara, spec→[], spec→sub→[] indekslerini oluştur.
+// 6400+ şablon olduğu için her render'da getAllTemplates().filter() çağırmak ciddi kasma yaratıyor.
+let _SPEC_INDEX: { specs: string[]; bySpec: Map<string, DocumentTemplate[]>; subBySpec: Map<string, string[]> } | null = null;
+function getSpecIndex() {
+  if (_SPEC_INDEX) return _SPEC_INDEX;
+  const all = getAllTemplates();
+  const bySpec = new Map<string, DocumentTemplate[]>();
+  const subSetBySpec = new Map<string, Set<string>>();
+  for (const t of all) {
+    if (!t.specialization) continue;
+    let arr = bySpec.get(t.specialization);
+    if (!arr) { arr = []; bySpec.set(t.specialization, arr); }
+    arr.push(t);
+    if (t.subSpecialization) {
+      let s = subSetBySpec.get(t.specialization);
+      if (!s) { s = new Set(); subSetBySpec.set(t.specialization, s); }
+      s.add(t.subSpecialization);
+    }
+  }
+  for (const arr of bySpec.values()) arr.sort(compareTemplates);
+  const subBySpec = new Map<string, string[]>();
+  for (const [k, s] of subSetBySpec) {
+    subBySpec.set(k, Array.from(s).sort((a, b) => a.localeCompare(b, "tr-TR")));
+  }
+  const specs = Array.from(bySpec.keys()).sort((a, b) => a.localeCompare(b, "tr-TR"));
+  _SPEC_INDEX = { specs, bySpec, subBySpec };
+  return _SPEC_INDEX;
+}
+
 
 interface Props {
   caseFile: { id: string; title: string; case_type: string; case_subtype?: string | null };
