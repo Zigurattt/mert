@@ -215,12 +215,14 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
     if (isDemo) { toast.info("Demo modunda dava türü değiştirilemez"); setDirty(false); return; }
     setSaving(true);
     try {
+      const newCaseType = SPEC_TO_CASE_TYPE[specialization] || caseFile.case_type || "civil_case";
+      const newSubtype = subSpecialization || null;
       const { error } = await supabase
         .from("lawyer_case_files" as any)
-        .update({ case_type: type, case_subtype: subtype || null })
+        .update({ case_type: newCaseType, case_subtype: newSubtype })
         .eq("id", caseFile.id);
       if (error) throw error;
-      toast.success("Dava türü güncellendi");
+      toast.success("Hukuk alanı güncellendi");
       setDirty(false);
       onUpdated?.();
     } catch (e: any) { toast.error("Güncellenemedi: " + (e?.message || "")); }
