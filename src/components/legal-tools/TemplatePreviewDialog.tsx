@@ -57,26 +57,27 @@ function buildPreviewHtml(tpl: DocumentTemplate): string {
   const sections = tpl.sections.map((s) => enrich(s.heading, s.body, s.aiExpand)).join("");
   const today = new Date().toLocaleDateString("tr-TR", { day: "2-digit", month: "long", year: "numeric" });
   const courtTop = tpl.courtType ? tpl.courtType.toLocaleUpperCase("tr-TR") : "MAHKEMESİ";
-  const theme = categoryTheme(tpl.category);
   const catLabel = categoryLabel(tpl.category);
 
+  // Nötr, ciddi gri-siyah palet — mavi yok. Tek su damgası: ÖRNEKTİR.
   return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${tpl.title}</title>
 <style>
 @page { size: A4; margin: 2.5cm; }
 html,body{background:#e5e7eb;margin:0;padding:24px;font-family:'Times New Roman',Georgia,serif;color:#111;}
-.page{background:#fff;max-width:21cm;margin:0 auto 20px;padding:2.5cm;box-sizing:border-box;box-shadow:0 8px 28px rgba(0,0,0,.18);min-height:29.7cm;position:relative;border-top:6px solid ${theme.hex};}
-.page::after{content:"${theme.watermark}";position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:80pt;color:${theme.hex}0F;font-weight:900;letter-spacing:8pt;pointer-events:none;}
-h1{font-size:15pt;text-align:center;margin:0 0 6pt;text-transform:uppercase;letter-spacing:.5pt;color:${theme.hex};}
-.cat-chip{display:inline-block;font-size:9pt;background:${theme.bg};color:${theme.hex};border:1px solid ${theme.hex}40;padding:2pt 8pt;border-radius:10pt;margin-bottom:8pt;}
+.page{background:#fff;max-width:21cm;margin:0 auto 20px;padding:2.5cm;box-sizing:border-box;box-shadow:0 8px 28px rgba(0,0,0,.18);min-height:29.7cm;position:relative;border-top:3px solid #111;overflow:hidden;}
+.page::before{content:"ÖRNEKTİR";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:120pt;color:rgba(17,17,17,0.07);font-weight:900;letter-spacing:14pt;pointer-events:none;white-space:nowrap;z-index:0;font-family:'Arial Black',Impact,sans-serif;}
+.page > *{position:relative;z-index:1;}
+h1{font-size:15pt;text-align:center;margin:0 0 6pt;text-transform:uppercase;letter-spacing:.5pt;color:#111;}
+.cat-chip{display:inline-block;font-size:9pt;background:#f3f4f6;color:#111;border:1px solid #d1d5db;padding:2pt 8pt;border-radius:2pt;margin-bottom:8pt;text-transform:uppercase;letter-spacing:.5pt;}
 .court-top{text-align:center;font-size:12pt;font-weight:bold;margin:0 0 18pt;text-decoration:underline;}
-h3{font-size:11pt;text-transform:uppercase;letter-spacing:.4px;margin:14pt 0 4pt;color:${theme.hex};border-bottom:1px solid ${theme.hex}40;padding-bottom:2pt;}
+h3{font-size:11pt;text-transform:uppercase;letter-spacing:.4px;margin:14pt 0 4pt;color:#111;border-bottom:1px solid #9ca3af;padding-bottom:2pt;}
 .sec{margin-bottom:10pt;}
 p{margin:3pt 0;font-size:11pt;line-height:1.65;text-align:justify;text-indent:0;}
-.banner{background:#F3F4F6;border-left:3px solid ${theme.hex};color:#374151;padding:5pt 9pt;margin-bottom:12pt;font-size:8.5pt;border-radius:3px;font-style:italic;}
-.ai-note{color:#7c3aed;font-style:italic;font-size:10pt;background:#f5f3ff;padding:6pt 10pt;border-left:3px solid #7c3aed;margin-top:6pt;}
+.banner{background:#f9fafb;border-left:3px solid #6b7280;color:#374151;padding:5pt 9pt;margin-bottom:12pt;font-size:8.5pt;border-radius:2px;font-style:italic;}
+.ai-note{color:#374151;font-style:italic;font-size:10pt;background:#f3f4f6;padding:6pt 10pt;border-left:3px solid #6b7280;margin-top:6pt;}
 .meta{color:#374151;font-size:10pt;text-align:center;margin-bottom:14pt;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;padding:6pt 0;}
-.attach{background:${theme.bg};border-left:3px solid ${theme.hex};padding:8pt 12pt;margin-top:18pt;font-size:10pt;}
-.attach b{display:block;margin-bottom:4pt;color:${theme.hex};}
+.attach{background:#f9fafb;border-left:3px solid #4b5563;padding:8pt 12pt;margin-top:18pt;font-size:10pt;}
+.attach b{display:block;margin-bottom:4pt;color:#111;}
 ul{margin:4pt 0;padding-left:18pt;}
 li{font-size:10pt;margin:2pt 0;}
 .signature{margin-top:36pt;text-align:right;font-size:11pt;}
@@ -86,7 +87,7 @@ li{font-size:10pt;margin:2pt 0;}
 </style></head><body>
 <div class="page">
 <div class="banner">(Önizleme — örnek niteliğindedir, üretim sırasında müvekkil bilgileri ve AI ile güncellenir.)</div>
-<div style="text-align:center;"><span class="cat-chip">${theme.emoji} ${catLabel}</span></div>
+<div style="text-align:center;"><span class="cat-chip">${catLabel}</span></div>
 <p class="court-top">${tpl.courtType ? `${courtTop}'NE` : `[GÖREVLİ MAHKEME]`}<br/>${"&nbsp;".repeat(40)}</p>
 <h1>${tpl.title}</h1>
 <div class="meta"><b>Hukuk Alanı:</b> ${tpl.specialization}${tpl.subSpecialization ? " · " + tpl.subSpecialization : ""} &nbsp;|&nbsp; <b>Belge Türü:</b> ${catLabel} &nbsp;|&nbsp; <b>Düzenleme Tarihi:</b> ${today}</div>
