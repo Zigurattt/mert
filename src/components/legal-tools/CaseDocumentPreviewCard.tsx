@@ -306,7 +306,7 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           <div className="min-w-0">
             <div className="text-xs font-semibold text-foreground">Otomatik Belge Üretim Önizlemesi</div>
             <div className="text-[10px] text-muted-foreground truncate">
-              {getCaseTypeLabel(type)}{subtype && ` · ${getCaseSubtypeLabel(type, subtype)}`} · {totalDone}/{total} belge hazır
+              {specialization}{subSpecialization && ` · ${subSpecialization}`} · {totalDone}/{total} belge hazır
             </div>
           </div>
         </div>
