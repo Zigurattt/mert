@@ -463,7 +463,8 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
                 </div>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </StaggerList>
       )}
     </div>
