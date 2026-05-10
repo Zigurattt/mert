@@ -728,6 +728,24 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
                 </div>
               )}
 
+              <div className="px-3 py-2 border-b bg-background/60 flex items-center gap-2">
+                <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                <Input
+                  value={previewSearch}
+                  onChange={(e) => setPreviewSearch(e.target.value)}
+                  placeholder="Tam metinde ara…"
+                  className="h-7 text-xs"
+                />
+                {previewSearch && (
+                  <>
+                    <span className="text-[10px] text-muted-foreground whitespace-nowrap">{matchCount} eşleşme</span>
+                    <Button size="icon" variant="ghost" className="h-6 w-6 shrink-0" onClick={() => setPreviewSearch("")} title="Temizle">
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </>
+                )}
+              </div>
+
               <ScrollArea className="max-h-[480px]">
                 <div className="px-3 py-2.5">
                   <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1.5">Tam Metin</p>
@@ -750,7 +768,7 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
                   )}
                   {!previewLoading && !previewError && previewMarkdown && (
                     <pre className="whitespace-pre-wrap font-serif text-[11px] leading-relaxed text-foreground/90">
-                      {previewMarkdown}
+                      {renderHighlighted(previewMarkdown, previewSearch)}
                     </pre>
                   )}
                   {!previewLoading && !previewError && !previewMarkdown && (
