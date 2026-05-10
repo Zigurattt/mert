@@ -40,6 +40,8 @@ export interface PrecedentChoice {
 interface Props {
   initialQuery: string;
   onChange: (selected: PrecedentChoice[]) => void;
+  /** Önceki adımdan (Otomatik Emsal Asistanı) gelen seçili kararlar — burada da seçili görünür ve listelenir */
+  initialSelected?: PrecedentChoice[];
 }
 
 const COURT_TYPES = [
