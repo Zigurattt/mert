@@ -346,7 +346,7 @@ export const DocumentWizard = ({
 
               <TabsContent value="ai" className="m-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                  {filteredTemplates.map((tpl) => (
+                  {pagedTemplates.map((tpl) => (
                     <Card key={tpl.id} className="p-4 hover:border-primary transition-colors flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <h3 className="font-medium text-sm cursor-pointer hover:text-primary line-clamp-2" onClick={() => handleSelect(tpl)}>{tpl.title}</h3>
@@ -369,6 +369,9 @@ export const DocumentWizard = ({
                   ))}
                   {filteredTemplates.length === 0 && <p className="text-sm text-muted-foreground col-span-2 text-center py-8">Bu filtre için şablon yok.</p>}
                 </div>
+                {totalPages > 1 && (
+                  <PaginationBar page={currentPage} totalPages={totalPages} total={filteredTemplates.length} pageSize={PAGE_SIZE} onChange={setPage} />
+                )}
               </TabsContent>
 
               <TabsContent value="upload" className="m-0">
