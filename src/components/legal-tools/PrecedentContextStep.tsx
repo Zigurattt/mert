@@ -449,7 +449,7 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
         )}
       </div>
 
-      {/* Sağ: kaynakça önizleme + uyarılar */}
+      {/* Sağ: seçili kararlar + inline detay görüntüleyici */}
       <div className="lg:col-span-2 space-y-3">
         <Card className="p-3">
           <div className="flex items-center gap-2 mb-2">
@@ -462,28 +462,124 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
               Henüz emsal seçmediniz. Sol panelden işaretleyin — atıflar belgenize <code>[K1]</code>, <code>[K2]</code> formatında eklenir.
             </p>
           ) : (
-            <ScrollArea className="max-h-[420px] pr-2">
-              <ol className="space-y-2 text-xs">
-                {selectedList.map((d, i) => (
-                  <li key={d.documentId} className="leading-relaxed flex items-start gap-1.5">
-                    <button type="button" onClick={() => setPreviewDoc(d)} className="text-left hover:text-primary transition-colors flex-1">
-                      {formatCitation(d, i + 1)}
-                    </button>
-                    {d.sourceUrl && (
-                      <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary shrink-0">
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      className="text-muted-foreground hover:text-destructive shrink-0 text-[10px]"
-                      onClick={() => toggle(d)}
-                      title="Kaldır"
-                    >✕</button>
-                  </li>
-                ))}
+            <ScrollArea className="max-h-[200px] pr-2">
+              <ol className="space-y-1.5 text-xs">
+                {selectedList.map((d, i) => {
+                  const isActive = previewDoc?.documentId === d.documentId;
+                  return (
+                    <li
+                      key={d.documentId}
+                      className={`leading-relaxed flex items-start gap-1.5 rounded-md px-1.5 py-1 transition-colors ${isActive ? "bg-primary/10" : "hover:bg-muted/40"}`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDoc(d)}
+                        className={`text-left flex-1 transition-colors ${isActive ? "text-primary font-medium" : "hover:text-primary"}`}
+                        title="Detayını sağda göster"
+                      >
+                        {formatCitation(d, i + 1)}
+                      </button>
+                      {d.sourceUrl && (
+                        <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="text-muted-foreground hover:text-destructive shrink-0 text-[10px]"
+                        onClick={() => {
+                          if (previewDoc?.documentId === d.documentId) setPreviewDoc(null);
+                          toggle(d);
+                        }}
+                        title="Kaldır"
+                      >✕</button>
+                    </li>
+                  );
+                })}
               </ol>
             </ScrollArea>
+          )}
+        </Card>
+
+        {/* İnline Detay Paneli — pop-up yerine sağ tarafta */}
+        <Card className="p-0 overflow-hidden">
+          {!previewDoc ? (
+            <div className="p-4 text-center text-xs text-muted-foreground">
+              <Eye className="w-5 h-5 mx-auto mb-1.5 opacity-60" />
+              Detayını görmek istediğiniz kararı yukarıdan ya da soldan seçin.
+            </div>
+          ) : (
+            <div className="flex flex-col">
+              <div className="px-3 py-2 border-b bg-muted/30 flex items-start gap-2">
+                <FileText className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold line-clamp-2">{previewDoc.title}</p>
+                  <div className="flex items-center gap-1 flex-wrap mt-1">
+                    <Badge variant="secondary" className="text-[10px]">{previewDoc.court}</Badge>
+                    {previewDoc.caseNumber && <Badge variant="outline" className="text-[10px]">{previewDoc.caseNumber}</Badge>}
+                    {previewDoc.date && (
+                      <Badge variant="outline" className="text-[10px] inline-flex items-center gap-0.5">
+                        <Calendar className="w-2.5 h-2.5" />{previewDoc.date}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+                <Button size="icon" variant="ghost" className="h-6 w-6 shrink-0" onClick={() => setPreviewDoc(null)} title="Kapat">
+                  <X className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+
+              {previewDoc.summary && (
+                <div className="px-3 py-2 border-b bg-background">
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-0.5">Özet</p>
+                  <p className="text-xs leading-relaxed">{previewDoc.summary}</p>
+                </div>
+              )}
+
+              <ScrollArea className="max-h-[480px]">
+                <div className="px-3 py-2.5">
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1.5">Tam Metin</p>
+                  {previewLoading && (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+                        <Loader2 className="w-3 h-3 animate-spin" /> Yargı MCP'den yükleniyor…
+                      </div>
+                      <Skeleton className="h-2.5 w-full" />
+                      <Skeleton className="h-2.5 w-11/12" />
+                      <Skeleton className="h-2.5 w-10/12" />
+                      <Skeleton className="h-2.5 w-9/12" />
+                    </div>
+                  )}
+                  {previewError && (
+                    <div className="text-xs text-destructive flex items-start gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                      <span>{previewError}</span>
+                    </div>
+                  )}
+                  {!previewLoading && !previewError && previewMarkdown && (
+                    <pre className="whitespace-pre-wrap font-serif text-[11px] leading-relaxed text-foreground/90">
+                      {previewMarkdown}
+                    </pre>
+                  )}
+                  {!previewLoading && !previewError && !previewMarkdown && (
+                    <p className="text-xs text-muted-foreground italic">Bu karar için tam metin bulunamadı.</p>
+                  )}
+                </div>
+              </ScrollArea>
+
+              {previewDoc.sourceUrl && (
+                <div className="px-3 py-2 border-t bg-background">
+                  <a
+                    href={previewDoc.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    <ExternalLink className="w-3 h-3" /> Resmi kaynakta aç
+                  </a>
+                </div>
+              )}
+            </div>
           )}
         </Card>
 
@@ -501,22 +597,6 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
           </Alert>
         )}
       </div>
-
-      <DecisionDetailDialog
-        open={!!previewDoc}
-        onOpenChange={(o) => { if (!o) setPreviewDoc(null); }}
-        decision={previewDoc ? {
-          id: previewDoc.documentId,
-          documentId: previewDoc.documentId,
-          title: previewDoc.title,
-          court: previewDoc.court,
-          caseNumber: previewDoc.caseNumber ?? undefined,
-          date: previewDoc.date ?? undefined,
-          sourceUrl: previewDoc.sourceUrl ?? undefined,
-          summary: previewDoc.summary ?? undefined,
-          source: "yargi-mcp",
-        } : null}
-      />
     </div>
   );
 };
