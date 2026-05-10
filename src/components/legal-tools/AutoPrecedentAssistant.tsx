@@ -207,29 +207,38 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
     }
   };
 
+  const headerTitle = loading
+    ? "Yargı MCP'den emsal kararlar taranıyor…"
+    : error
+    ? "Emsal araması yapılamadı"
+    : results.length > 0
+    ? `${results.length} ilgili emsal karar bulundu`
+    : "Otomatik Emsal Karar Asistanı";
+
   return (
     <Card className="overflow-hidden border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent animate-fade-in">
+      {/* Ayrı üst başlık bandı — emojisiz, büyük punto */}
+      <div className="px-4 pt-4 pb-3 border-b border-border/60 bg-background/40">
+        <h3 className="text-lg md:text-xl font-bold tracking-tight leading-tight">
+          {headerTitle}
+        </h3>
+        <p className="text-xs text-muted-foreground mt-1">
+          {loading
+            ? "Yargıtay · Danıştay · Anayasa Mahkemesi · KVKK · Sayıştay…"
+            : results.length > 0
+            ? `${selected.length}/${results.length} seçili — savunmanızı güçlendirmek için aşağıdaki bölümlere otomatik atıf yapılır`
+            : "Şablon türünüze göre içtihat tarama"}
+        </p>
+      </div>
+
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger asChild>
-          <button className="w-full flex items-center justify-between gap-2 px-4 py-3 hover:bg-primary/5 transition-colors">
+          <button className="w-full flex items-center justify-between gap-2 px-4 py-2.5 hover:bg-primary/5 transition-colors text-sm">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="relative shrink-0">
-                <Sparkles className={`w-5 h-5 text-primary ${loading ? "animate-spin" : "animate-pulse"}`} />
-                {loading && <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full animate-ping" />}
-              </div>
-              <div className="text-left min-w-0">
-                <div className="text-sm font-semibold truncate">
-                  {loading ? "Yargı MCP'den emsal kararlar taranıyor…" :
-                   error ? "Emsal araması yapılamadı" :
-                   results.length > 0 ? `✨ ${results.length} ilgili emsal karar bulundu` :
-                   "Otomatik Emsal Karar Asistanı"}
-                </div>
-                <div className="text-[11px] text-muted-foreground truncate">
-                  {loading ? "Yargıtay · Danıştay · Anayasa Mahkemesi · KVKK · Sayıştay…" :
-                   results.length > 0 ? `${selected.length}/${results.length} seçili — savunmanızı güçlendirmek için aşağıdaki bölümlere otomatik atıf yapılır` :
-                   "Şablon türünüze göre içtihat tarama"}
-                </div>
-              </div>
+              <Sparkles className={`w-4 h-4 text-primary ${loading ? "animate-spin" : ""}`} />
+              <span className="text-muted-foreground">
+                {open ? "Detayları gizle" : "Detayları göster"}
+              </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {selected.length > 0 && <Badge variant="default" className="text-[10px]">{selected.length} seçili</Badge>}
