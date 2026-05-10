@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -190,6 +190,11 @@ export const DocumentWizard = ({
     setStep("fill");
   };
 
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [step]);
+
   const handleGenerate = async () => {
     if (!selectedTemplate) return;
     setGenerating(true); setGenError(null); setShowSuccess(false);
@@ -272,7 +277,7 @@ export const DocumentWizard = ({
         </DialogHeader>
 
         {/* Scrollable middle */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6">
+        <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-8 py-6">
           {step === "select" && (
             <Tabs value={mode} onValueChange={(v) => { setMode(v as any); setSelectedTemplate(null); }}>
               <TabsList className="mb-4">
