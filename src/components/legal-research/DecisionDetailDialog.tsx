@@ -251,13 +251,17 @@ export const DecisionDetailDialog = ({ open, onOpenChange, decision }: Props) =>
         <div className="flex items-center justify-between px-6 py-3 border-t shrink-0 bg-background gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Kapat</Button>
           <div className="flex gap-2 flex-wrap">
-            {decision.sourceUrl && (
-              <Button variant="outline" size="sm" asChild>
-                <a href={decision.sourceUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="w-4 h-4 mr-1.5" /> Resmi Kaynak
-                </a>
-              </Button>
-            )}
+            {(() => {
+              const officialUrl = ensureOfficialSourceUrl(decision.sourceUrl, decision.court, decision.caseNumber);
+              const label = officialSourceLabel(decision.court);
+              return (
+                <Button variant="outline" size="sm" asChild>
+                  <a href={officialUrl} target="_blank" rel="noopener noreferrer" title={`Resmi kaynakta aç: ${label}`}>
+                    <ExternalLink className="w-4 h-4 mr-1.5" /> {label}
+                  </a>
+                </Button>
+              );
+            })()}
             <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!markdown}>
               <Copy className="w-4 h-4 mr-1.5" /> Kopyala
             </Button>
