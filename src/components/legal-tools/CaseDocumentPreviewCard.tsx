@@ -320,20 +320,24 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
       <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-2 mb-3 p-2 bg-background/60 rounded-md border">
         <div>
           <Label className="text-[10px] text-muted-foreground">Ana hukuk alanı</Label>
-          <Select value={type} onValueChange={(v) => { setType(v); setSubtype(""); setDirty(true); }}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {CASE_TYPES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+          <Select value={specialization} onValueChange={(v) => { setSpecialization(v); setSubSpecialization(""); setDirty(true); }}>
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Hukuk alanı seçin" /></SelectTrigger>
+            <SelectContent className="max-h-72">
+              {allSpecs.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
         <div>
           <Label className="text-[10px] text-muted-foreground">Alt alan</Label>
-          <Select value={subtype || "none"} onValueChange={(v) => { setSubtype(v === "none" ? "" : v); setDirty(true); }}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Tümü" /></SelectTrigger>
-            <SelectContent>
+          <Select
+            value={subSpecialization || "none"}
+            onValueChange={(v) => { setSubSpecialization(v === "none" ? "" : v); setDirty(true); }}
+            disabled={subSpecs.length === 0}
+          >
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={subSpecs.length === 0 ? "—" : "Tümü"} /></SelectTrigger>
+            <SelectContent className="max-h-72">
               <SelectItem value="none">Tümü</SelectItem>
-              {subtypes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+              {subSpecs.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
