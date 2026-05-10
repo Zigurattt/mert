@@ -443,13 +443,6 @@ export const DocumentWizard = ({
 
           {step === "fill" && selectedTemplate && (
             <div className="space-y-4">
-              {/* 👤 Müvekkil bilgilerini hızlı aktarım + demo */}
-              <ClientImportPanel
-                currentClientId={clientId}
-                fieldKeys={selectedTemplate.requiredFields.map((f) => f.key)}
-                onApply={(patch) => setFieldValues((p) => ({ ...p, ...patch }))}
-              />
-
               {/* 🎯 Otomatik Emsal Karar Asistanı */}
               <AutoPrecedentAssistant
                 template={selectedTemplate}
@@ -461,6 +454,14 @@ export const DocumentWizard = ({
               {(generating || genError) && (
                 <AiGenerationProgress active={generating} error={genError} />
               )}
+
+              {/* 👤 Müvekkil bilgilerini hızlı aktarım + demo — kaynak uyarısının hemen üstünde */}
+              <ClientImportPanel
+                currentClientId={clientId}
+                fieldKeys={selectedTemplate.requiredFields.map((f) => f.key)}
+                onApply={(patch) => setFieldValues((p) => ({ ...p, ...patch }))}
+              />
+
               {selectedTemplate.externalDocuments.length > 0 && (
                 <Card className="p-3 bg-amber-500/5 border-amber-500/30">
                   <div className="flex items-start gap-2">
