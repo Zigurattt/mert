@@ -601,6 +601,17 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
             <BookMarked className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium">İlgili Emsal Kararlar</span>
             <Badge variant="secondary" className="ml-auto">{selectedList.length}</Badge>
+            {selectedList.length >= 2 && (
+              <Button
+                size="sm"
+                variant={compareMode ? "default" : "outline"}
+                className="h-6 px-2 text-[10px] gap-1"
+                onClick={() => setCompareMode((v) => !v)}
+                title="Seçili kararları yan yana karşılaştır"
+              >
+                <Columns2 className="w-3 h-3" />{compareMode ? "Karşılaştırma açık" : "Karşılaştır"}
+              </Button>
+            )}
           </div>
           {selectedList.length === 0 ? (
             <p className="text-xs text-muted-foreground">
@@ -645,6 +656,42 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
             </ScrollArea>
           )}
         </Card>
+
+        {/* KARŞILAŞTIRMA MODU — yan yana */}
+        {compareMode && selectedList.length >= 2 && (
+          <Card className="p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Columns2 className="w-4 h-4 text-primary" />
+              <span className="text-sm font-medium">Yan Yana Karşılaştırma</span>
+              <Button size="icon" variant="ghost" className="h-6 w-6 ml-auto" onClick={() => setCompareMode(false)} title="Kapat">
+                <X className="w-3.5 h-3.5" />
+              </Button>
+            </div>
+            <ScrollArea className="max-h-[420px]">
+              <div className={`grid gap-2 ${selectedList.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+                {selectedList.slice(0, 3).map((d, i) => {
+                  const cache = compareCache[d.documentId];
+                  return (
+                    <div key={d.documentId} className="border rounded-md p-2 bg-muted/20">
+                      <div className="text-[10px] font-semibold text-primary mb-1">[K{i + 1}] {d.court}</div>
+                      <div className="text-[10px] text-muted-foreground mb-1.5 line-clamp-1">{d.caseNumber} {d.date && `• ${d.date}`}</div>
+                      {d.summary && <p className="text-[10px] mb-1.5 line-clamp-3 italic">{d.summary}</p>}
+                      <div className="border-t pt-1.5">
+                        {cache?.loading && <div className="flex items-center gap-1 text-[10px] text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin" />Yükleniyor</div>}
+                        {cache?.error && <div className="text-[10px] text-destructive">{cache.error}</div>}
+                        {cache?.md && <pre className="whitespace-pre-wrap font-serif text-[10px] leading-snug max-h-64 overflow-auto">{cache.md.slice(0, 1500)}{cache.md.length > 1500 ? "…" : ""}</pre>}
+                        {!cache && <div className="text-[10px] text-muted-foreground italic">Tam metin yok</div>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </ScrollArea>
+            {selectedList.length > 3 && (
+              <p className="text-[10px] text-muted-foreground mt-1.5 italic">İlk 3 karar gösteriliyor.</p>
+            )}
+          </Card>
+        )}
 
         {/* İnline Detay Paneli — pop-up yerine sağ tarafta */}
         <Card className="p-0 overflow-hidden">
