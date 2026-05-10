@@ -11,17 +11,49 @@ import type {
   YargiSearchFilters,
 } from "./types";
 
+// In-flight dedup: aynı tool+args için aynı anda çoklu çağrı tek isteğe birleşir.
+const _toolInflight = new Map<string, Promise<any>>();
+
+async function _invokeWithBackoff(tool: string, args: Record<string, unknown>): Promise<any> {
+  let lastErr: any = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await supabase.functions.invoke("yargi-mcp-proxy", { body: { tool, args } });
+    if (!error) return data;
+    lastErr = error;
+    // Retry only on 429 with Retry-After
+    const ctx: any = (error as any)?.context;
+    const status = ctx?.status ?? ctx?.response?.status;
+    if (status === 429 && attempt === 0) {
+      let waitMs = 1500;
+      try {
+        const ra = ctx?.response?.headers?.get?.("Retry-After");
+        if (ra) waitMs = Math.min(8000, Math.max(500, Number(ra) * 1000));
+      } catch { /* noop */ }
+      await new Promise((r) => setTimeout(r, waitMs + Math.floor(Math.random() * 250)));
+      continue;
+    }
+    break;
+  }
+  throw lastErr;
+}
+
 export async function callYargiTool<T = unknown>(
   tool: YargiToolName | string,
   args: Record<string, unknown> = {},
 ): Promise<YargiCallResponse<T>> {
-  const { data, error } = await supabase.functions.invoke("yargi-mcp-proxy", {
-    body: { tool, args },
-  });
-  if (error) {
-    return { ok: false, tool, latency_ms: 0, error: error.message };
-  }
-  return data as YargiCallResponse<T>;
+  const key = `${tool}:${JSON.stringify(args)}`;
+  const existing = _toolInflight.get(key);
+  if (existing) return existing as Promise<YargiCallResponse<T>>;
+  const p = (async () => {
+    try {
+      const data = await _invokeWithBackoff(tool, args);
+      return data as YargiCallResponse<T>;
+    } catch (err: any) {
+      return { ok: false, tool, latency_ms: 0, error: err?.message ?? "MCP çağrı hatası" } as YargiCallResponse<T>;
+    }
+  })().finally(() => _toolInflight.delete(key));
+  _toolInflight.set(key, p);
+  return p;
 }
 
 /** MCP tools/call sonucundaki text payload'ı JSON'a açar. */
