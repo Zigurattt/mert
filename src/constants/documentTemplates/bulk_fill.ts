@@ -851,7 +851,7 @@ function f(o: F): DocumentTemplate {
   });
 }
 
-registerTemplates(FILL.map(f));
+registerTemplates(...FILL.map(f));
 // Ek doldurucu — bazı kategorilerde slug çakışması nedeniyle 100'ün altında kalan girdileri tamamlamak için
 const EXTRA: F[] = [
   { id:'f_tkp_extra_001', title:'Reasürans Alacağı İçin İcra Takip Talebi', spec:'Sigorta Hukuku', cat:'takip_talebi', court:'İcra Müdürlüğü', courtTitle:'İCRA MÜDÜRLÜĞÜ', basis:['İİK 58'] },
@@ -866,4 +866,4 @@ const EXTRA: F[] = [
   { id:'f_itr_extra_005', title:'Yurt Dışı Çıkış Yasağına İtiraz', spec:'Ceza Hukuku', cat:'itiraz', court:'Sulh Ceza Hâkimliği', courtTitle:'SULH CEZA HÂKİMLİĞİ', basis:['CMK 109'] },
 ];
 
-registerTemplates(EXTRA.map(f));
+registerTemplates(...EXTRA.map(f));
