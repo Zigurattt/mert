@@ -190,6 +190,11 @@ export const DocumentWizard = ({
     setStep("fill");
   };
 
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [step]);
+
   const handleGenerate = async () => {
     if (!selectedTemplate) return;
     setGenerating(true); setGenError(null); setShowSuccess(false);
