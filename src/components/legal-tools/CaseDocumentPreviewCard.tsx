@@ -230,7 +230,10 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
     ai.forEach((r, i) => (r.order = i + 1));
     up.forEach((r, i) => (r.order = i + 1));
     return { aiRows: ai, uploadRows: up };
-  }, [specialization, subSpecialization, workflow, statusMap]);
+  }, [specialization, subSpecialization, workflow, statusMap, SPEC_INDEX]);
+
+  // Filtre/uzmanlık değişince sayfayı sıfırla
+  useEffect(() => { setAiPage(1); setUpPage(1); }, [specialization, subSpecialization, showOnlyMissing]);
 
 
   const aiDone = aiRows.filter((r) => r.status.ready).length;
