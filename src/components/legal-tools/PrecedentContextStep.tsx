@@ -74,7 +74,7 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
   const [query, setQuery] = useState(initialQuery);
   const [autoLoading, setAutoLoading] = useState(false);
   const [autoError, setAutoError] = useState<string | null>(null);
-  const [suggestions, setSuggestions] = useState<PrecedentChoice[]>([]);
+  const [suggestions, setSuggestions] = useState<PrecedentChoice[]>(initialSelected);
 
   // Manual / Semantic (search-precedents edge fn)
   const [manualQuery, setManualQuery] = useState(initialQuery);
