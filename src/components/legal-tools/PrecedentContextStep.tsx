@@ -408,15 +408,20 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
                 ))}
               </div>
               <div className="flex items-center gap-2">
-                {p.sourceUrl && (
-                  <a
-                    href={p.sourceUrl} target="_blank" rel="noopener noreferrer"
-                    className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <ExternalLink className="w-2.5 h-2.5" />Kaynak
-                  </a>
-                )}
+                {(() => {
+                  const u = ensureOfficialSourceUrl(p.sourceUrl, p.court, p.caseNumber);
+                  const lbl = officialSourceLabel(p.court);
+                  return (
+                    <a
+                      href={u} target="_blank" rel="noopener noreferrer"
+                      className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5"
+                      onClick={(e) => e.stopPropagation()}
+                      title={`Resmi kaynakta aç: ${lbl}`}
+                    >
+                      <ExternalLink className="w-2.5 h-2.5" />{lbl}
+                    </a>
+                  );
+                })()}
                 {p.date && (
                   <span className="text-[10px] text-muted-foreground inline-flex items-center gap-0.5">
                     <Calendar className="w-2.5 h-2.5" />{p.date}
