@@ -181,7 +181,9 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
   };
 
   useEffect(() => {
-    runAutoSearch();
+    // Önceki adımdan seçili karar yoksa MCP'den otomatik öneri çek;
+    // varsa onları olduğu gibi göster (kullanıcı yine de yenileyebilir).
+    if (initialSelected.length === 0) runAutoSearch();
     listFavorites().then(setFavorites).catch(() => setFavorites([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
