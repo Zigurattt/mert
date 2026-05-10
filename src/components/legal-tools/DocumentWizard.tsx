@@ -60,6 +60,7 @@ export const DocumentWizard = ({
   const [mode, setMode] = useState<"ai" | "upload">(defaultMode);
   const [specFilter, setSpecFilter] = useState<string>(defaultSpecialization || "all");
   const [subFilter, setSubFilter] = useState<string>(defaultSubSpecialization || "all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selectedTemplate, setSelectedTemplate] = useState<DocumentTemplate | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(prefilledFields);
   const [tone, setTone] = useState<"kisa" | "teknik" | "akademik">("teknik");
@@ -88,10 +89,16 @@ export const DocumentWizard = ({
     return Array.from(new Set(subs)).sort((a, b) => a.localeCompare(b, "tr-TR"));
   }, [all, specFilter]);
 
+  const availableCategories = useMemo(() => {
+    const cats = all.filter((t) => (t.productionMode || "ai") === mode).map((t) => t.category).filter(Boolean) as string[];
+    return Array.from(new Set(cats)).sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), "tr-TR"));
+  }, [all, mode]);
+
   const filteredTemplates = useMemo(() => {
     let list = all.filter((t) => (t.productionMode || "ai") === mode);
     if (specFilter !== "all") list = list.filter((t) => t.specialization === specFilter);
     if (subFilter !== "all") list = list.filter((t) => t.subSpecialization === subFilter);
+    if (categoryFilter !== "all") list = list.filter((t) => t.category === categoryFilter);
 
     // Akıllı (RAG-benzeri) arama: Türkçe normalizasyon + token skoru + eş-anlamlı genişletme.
     const norm = (s: string) =>
@@ -137,7 +144,7 @@ export const DocumentWizard = ({
       return scored;
     }
     return list.sort(compareTemplates);
-  }, [all, mode, specFilter, subFilter, query]);
+  }, [all, mode, specFilter, subFilter, categoryFilter, query]);
 
   // Diyalog her açıldığında preset'i uygula (Üret/Yükle butonundan gelen şablona göre)
   useEffect(() => {
@@ -313,6 +320,18 @@ export const DocumentWizard = ({
                     </Select>
                   </div>
                 )}
+                <div className="flex items-center gap-1.5">
+                  <Label className="text-xs">Belge Türü:</Label>
+                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                    <SelectTrigger className="h-9 w-48 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tümü</SelectItem>
+                      {availableCategories.map((c) => (
+                        <SelectItem key={c} value={c}>{categoryLabel(c)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <TabsContent value="ai" className="m-0">
