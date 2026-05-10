@@ -94,8 +94,22 @@ function matchTemplate(name: string, pool: DocumentTemplate[]): DocumentTemplate
 }
 
 export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated }: Props) => {
-  const [type, setType] = useState(caseFile.case_type);
-  const [subtype, setSubtype] = useState(caseFile.case_subtype || "");
+  // Tüm şablonlardan mevcut hukuk uzmanlık alanları
+  const allSpecs = useMemo(() => {
+    return Array.from(new Set(getAllTemplates().map((t) => t.specialization)))
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, "tr-TR"));
+  }, []);
+
+  // Başlangıç uzmanlık alanı: case_type'tan türet
+  const initialSpec = useMemo(() => {
+    const candidates = CASE_TO_SPECIALIZATIONS[caseFile.case_type] || [];
+    return candidates.find((s) => allSpecs.includes(s)) || allSpecs[0] || "";
+  }, [caseFile.case_type, allSpecs]);
+
+  const [specialization, setSpecialization] = useState<string>(initialSpec);
+  const [subSpecialization, setSubSpecialization] = useState<string>("");
+
   const [saving, setSaving] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [presetSpec, setPresetSpec] = useState<string | undefined>();
@@ -108,7 +122,21 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [showOnlyMissing, setShowOnlyMissing] = useState(false);
   const [statusMap, setStatusMap] = useState<Record<string, Status>>({});
 
-  const workflow = useMemo(() => getWorkflowForCase(type, subtype), [type, subtype]);
+  // Seçilen uzmanlık için alt alanlar
+  const subSpecs = useMemo(() => {
+    if (!specialization) return [];
+    const subs = getAllTemplates()
+      .filter((t) => t.specialization === specialization && t.subSpecialization)
+      .map((t) => t.subSpecialization as string);
+    return Array.from(new Set(subs)).sort((a, b) => a.localeCompare(b, "tr-TR"));
+  }, [specialization]);
+
+  // Türetilen case_type (iş akışı + DB için)
+  const derivedCaseType = useMemo(() => {
+    return SPEC_TO_CASE_TYPE[specialization] || caseFile.case_type || "civil_case";
+  }, [specialization, caseFile.case_type]);
+
+  const workflow = useMemo(() => getWorkflowForCase(derivedCaseType, ""), [derivedCaseType]);
 
   // Mevcut belge durumlarını çek
   useEffect(() => {
@@ -133,34 +161,49 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   }, [caseFile.id, isDemo, wizardOpen]);
 
   const { aiRows, uploadRows } = useMemo(() => {
-    const allTpls = getAllTemplates();
-    const specs = CASE_TO_SPECIALIZATIONS[type] || [];
-    const inSpec = specs.length ? allTpls.filter((t) => specs.includes(t.specialization)) : allTpls;
+    // 1) Seçili uzmanlık + alt alana göre tüm şablonları çek
+    let pool = getAllTemplates().filter((t) => t.specialization === specialization);
+    if (subSpecialization) pool = pool.filter((t) => t.subSpecialization === subSpecialization);
+    pool = [...pool].sort(compareTemplates);
 
     const ai: Row[] = [];
     const up: Row[] = [];
-    const seen = new Set<string>();
+    const seenTplIds = new Set<string>();
+    const seenNames = new Set<string>();
 
+    // 2) Şablon havuzundan satırları üret
+    for (const tpl of pool) {
+      if (seenTplIds.has(tpl.id)) continue;
+      seenTplIds.add(tpl.id);
+      seenNames.add(tr(tpl.title));
+      const mode = (tpl.productionMode || "ai") as "ai" | "upload";
+      const status = statusMap[tpl.id] || { ready: false };
+      const row: Row = { name: tpl.title, order: 0, template: tpl, mode, status };
+      (mode === "upload" ? up : ai).push(row);
+    }
+
+    // 3) İş akışından gelen ek "gerekli belgeler" — şablon havuzunda yoksa eksik olarak ekle
     for (const step of workflow) {
       for (const docName of step.requiredDocuments) {
         const key = tr(docName);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const tpl = matchTemplate(docName, inSpec);
-        const looksLikeUpload = /vekaletname|nüfus|tapu|fatura|dekont|sgk|tebligat|rapor|belge|kimlik|sözleşme örneği|noter/i.test(docName);
+        if (seenNames.has(key)) continue;
+        const tpl = matchTemplate(docName, pool);
+        if (tpl && seenTplIds.has(tpl.id)) continue;
+        seenNames.add(key);
+        const looksLikeUpload = /vekaletname|nüfus|tapu|fatura|dekont|sgk|tebligat|rapor|belge|kimlik|sözleşme örneği|noter|tebliğ/i.test(docName);
         const mode: "ai" | "upload" = tpl ? (tpl.productionMode || "ai") : (looksLikeUpload ? "upload" : "ai");
         const status = (tpl && statusMap[tpl.id]) || { ready: false };
+        if (tpl) seenTplIds.add(tpl.id);
         const row: Row = { name: docName, order: 0, template: tpl, mode, status };
-        if (mode === "upload") up.push(row); else ai.push(row);
+        (mode === "upload" ? up : ai).push(row);
       }
     }
-    // Bağımsız sıralama: her sütun kendi 1..N
+
     ai.forEach((r, i) => (r.order = i + 1));
     up.forEach((r, i) => (r.order = i + 1));
     return { aiRows: ai, uploadRows: up };
-  }, [type, workflow, statusMap]);
+  }, [specialization, subSpecialization, workflow, statusMap]);
 
-  const subtypes = CASE_SUBTYPES[type] || [];
 
   const aiDone = aiRows.filter((r) => r.status.ready).length;
   const upDone = uploadRows.filter((r) => r.status.ready).length;
