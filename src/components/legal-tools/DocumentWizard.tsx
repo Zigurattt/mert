@@ -457,7 +457,8 @@ export const DocumentWizard = ({
 
           {step === "precedents" && selectedTemplate && (
             <PrecedentContextStep
-              initialQuery={[selectedTemplate.specialization, selectedTemplate.category, ...Object.values(fieldValues).slice(0, 2)].filter(Boolean).join(" ").slice(0, 200)}
+              initialQuery={(selectedTemplate.title || "").trim()}
+              initialSelected={selectedPrecedents}
               onChange={setSelectedPrecedents}
             />
           )}
