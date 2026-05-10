@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Loader2, Search, BookMarked, FileText, AlertTriangle, ExternalLink,
   RefreshCw, Library, Plus, Filter, Sparkles, Calendar, TrendingUp, BookOpen,
-  X, Eye,
+  X, Eye, Columns2, Quote, Wand2, Copy, Check,
 } from "lucide-react";
 import { searchBedestenUnified, getBedestenDocument } from "@/lib/yargi-mcp/client";
 import { listFavorites, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
