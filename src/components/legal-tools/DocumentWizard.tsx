@@ -60,6 +60,7 @@ export const DocumentWizard = ({
   const [mode, setMode] = useState<"ai" | "upload">(defaultMode);
   const [specFilter, setSpecFilter] = useState<string>(defaultSpecialization || "all");
   const [subFilter, setSubFilter] = useState<string>(defaultSubSpecialization || "all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selectedTemplate, setSelectedTemplate] = useState<DocumentTemplate | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(prefilledFields);
   const [tone, setTone] = useState<"kisa" | "teknik" | "akademik">("teknik");
