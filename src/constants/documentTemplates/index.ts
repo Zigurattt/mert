@@ -19,5 +19,6 @@ import './uploads';
 import './bulk';
 import './bulk2';
 import './bulk3';
+import './bulk_fill';
 
 export * from './types';
