@@ -270,9 +270,13 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   };
 
   const Column = ({
-    title, icon, rows, mode, done, accent, emptyText,
-  }: { title: string; icon: React.ReactNode; rows: Row[]; mode: "ai" | "upload"; done: number; accent: string; emptyText: string }) => {
+    title, icon, rows, mode, done, accent, emptyText, page, setPage,
+  }: { title: string; icon: React.ReactNode; rows: Row[]; mode: "ai" | "upload"; done: number; accent: string; emptyText: string; page: number; setPage: (n: number) => void }) => {
     const visible = showOnlyMissing ? rows.filter((r) => !r.status.ready) : rows;
+    const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * PAGE_SIZE;
+    const pageRows = visible.slice(start, start + PAGE_SIZE);
     return (
       <div className="rounded-md border bg-background/60 p-2 flex flex-col min-h-[140px]">
         <div className="flex items-center gap-1.5 px-1 pb-1.5 mb-1.5 border-b">
@@ -288,42 +292,57 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
             {rows.length === 0 ? emptyText : "Eksik kalan belge yok 🎉"}
           </p>
         ) : (
-          <ul className="space-y-1">
-            {visible.map((r) => (
-              <li key={`${r.order}-${r.name}`} className={`flex items-center justify-between gap-2 px-1.5 py-1 rounded transition-colors ${r.status.ready ? "bg-emerald-500/5" : "hover:bg-muted/40"}`}>
-                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                  <span className="text-[10px] text-muted-foreground tabular-nums w-5 shrink-0 font-mono">{r.order}.</span>
-                  {r.status.ready
-                    ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    : r.template
-                      ? <Circle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                      : <HelpCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-                  <div className="min-w-0 flex-1">
-                    <div className={`text-[11px] truncate ${r.status.ready ? "line-through text-muted-foreground" : ""}`} title={r.name}>{r.name}</div>
-                    {r.status.ready && r.status.fileName && (
-                      <div className="text-[9px] text-emerald-700 truncate">✓ {r.status.fileName}</div>
-                    )}
+          <>
+            <ul className="space-y-1">
+              {pageRows.map((r) => (
+                <li key={`${r.order}-${r.name}`} className={`flex items-center justify-between gap-2 px-1.5 py-1 rounded transition-colors ${r.status.ready ? "bg-emerald-500/5" : "hover:bg-muted/40"}`}>
+                  <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                    <span className="text-[10px] text-muted-foreground tabular-nums w-5 shrink-0 font-mono">{r.order}.</span>
+                    {r.status.ready
+                      ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      : r.template
+                        ? <Circle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        : <HelpCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                    <div className="min-w-0 flex-1">
+                      <div className={`text-[11px] truncate ${r.status.ready ? "line-through text-muted-foreground" : ""}`} title={r.name}>{r.name}</div>
+                      {r.status.ready && r.status.fileName && (
+                        <div className="text-[9px] text-emerald-700 truncate">✓ {r.status.fileName}</div>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className="flex gap-0.5 shrink-0">
-                  {r.template && (
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setPreviewTpl(r.template!)} title="Önizle">
-                      <Eye className="w-3 h-3" />
+                  <div className="flex gap-0.5 shrink-0">
+                    {r.template && (
+                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setPreviewTpl(r.template!)} title="Önizle">
+                        <Eye className="w-3 h-3" />
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant={r.status.ready ? "outline" : (r.template ? "default" : "outline")}
+                      className="h-6 text-[10px] px-2"
+                      onClick={() => open(r, mode)}
+                    >
+                      {mode === "ai" ? <Sparkles className="w-3 h-3 mr-1" /> : <Upload className="w-3 h-3 mr-1" />}
+                      {r.status.ready ? "Yeniden" : (mode === "ai" ? "Üret" : "Yükle")}
                     </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant={r.status.ready ? "outline" : (r.template ? "default" : "outline")}
-                    className="h-6 text-[10px] px-2"
-                    onClick={() => open(r, mode)}
-                  >
-                    {mode === "ai" ? <Sparkles className="w-3 h-3 mr-1" /> : <Upload className="w-3 h-3 mr-1" />}
-                    {r.status.ready ? "Yeniden" : (mode === "ai" ? "Üret" : "Yükle")}
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t">
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>
+                  <ChevronLeft className="w-3 h-3" />
+                </Button>
+                <span className="text-[10px] text-muted-foreground tabular-nums">
+                  {start + 1}-{Math.min(start + PAGE_SIZE, visible.length)} / {visible.length}
+                </span>
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" disabled={safePage >= totalPages} onClick={() => setPage(safePage + 1)}>
+                  <ChevronRight className="w-3 h-3" />
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
     );
