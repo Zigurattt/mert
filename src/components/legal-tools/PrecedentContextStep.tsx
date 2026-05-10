@@ -793,6 +793,50 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
           )}
         </Card>
 
+        {/* ATIF YERLEŞTİRME */}
+        {selectedList.length > 0 && (
+          <Card className="p-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <Quote className="w-4 h-4 text-primary" />
+              <span className="text-sm font-medium">Atıf Yerleştirme</span>
+              <Badge variant="outline" className="ml-auto text-[10px]">{citationSuggestions.length} öneri</Badge>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Belge taslağını yapıştırın — sistem her seçili kararın anahtar kelimelerini cümlelerle eşleştirip <code>[Ki]</code> atıflarını otomatik öneren yerlere yerleştirir.
+            </p>
+            <Textarea
+              value={citationDraft}
+              onChange={(e) => setCitationDraft(e.target.value)}
+              placeholder="Belge metnini buraya yapıştırın…"
+              className="min-h-[100px] text-xs"
+            />
+            {citationSuggestions.length > 0 && (
+              <div className="space-y-1.5 border-t pt-2">
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground flex items-center gap-1">
+                  <Wand2 className="w-3 h-3" /> Önerilen yerleşimler
+                </p>
+                <ul className="space-y-1 text-[11px] max-h-32 overflow-auto">
+                  {citationSuggestions.map((s, k) => (
+                    <li key={k} className="leading-snug">
+                      <span className="font-semibold text-primary">[K{s.idx}]</span>
+                      <span className="text-muted-foreground"> ({s.matchedKeyword}) → </span>
+                      <span className="italic">"{s.sentence.slice(0, 90)}{s.sentence.length > 90 ? "…" : ""}"</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-t pt-2">
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">Atıflı önizleme</p>
+                  <pre className="whitespace-pre-wrap text-[11px] bg-muted/40 rounded p-2 max-h-40 overflow-auto">{annotatedDraft}</pre>
+                  <Button size="sm" variant="outline" className="w-full mt-2 h-7 text-[11px] gap-1" onClick={copyAnnotated}>
+                    {draftCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    {draftCopied ? "Kopyalandı" : "Atıflı metni kopyala"}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </Card>
+        )}
+
         {issues.length > 0 && (
           <Alert>
             <AlertTriangle className="w-4 h-4" />
