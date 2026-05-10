@@ -8,7 +8,19 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const TTL_DAYS = 90;
+const TTL_DAYS = 365;
+const STALE_MAX_DAYS = 730;
+const INFLIGHT_TTL_SEC = 30;
+const INFLIGHT_POLL_MS = 200;
+const INFLIGHT_MAX_WAIT_MS = 8000;
+
+function waitUntil(p: Promise<unknown>): void {
+  // @ts-ignore
+  if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) {
+    // @ts-ignore
+    EdgeRuntime.waitUntil(p.catch(() => {}));
+  } else { p.catch(() => {}); }
+}
 
 function extractMarkdown(parsed: any): string {
   if (parsed == null) return "";
