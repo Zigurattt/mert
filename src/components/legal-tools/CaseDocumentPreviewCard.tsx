@@ -8,13 +8,43 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Sparkles, Save, CheckCircle2, ListChecks, Upload, HelpCircle, Eye, Circle, Filter } from "lucide-react";
+import { FileText, Sparkles, Save, CheckCircle2, ListChecks, Upload, HelpCircle, Eye, Circle, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 import { CASE_TYPES, CASE_SUBTYPES, getWorkflowForCase, getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
 import { getAllTemplates, type DocumentTemplate, compareTemplates } from "@/constants/documentTemplates";
 import DocumentWizard from "./DocumentWizard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+// Module-level cache: tüm şablonları bir kez tara, spec→[], spec→sub→[] indekslerini oluştur.
+// 6400+ şablon olduğu için her render'da getAllTemplates().filter() çağırmak ciddi kasma yaratıyor.
+let _SPEC_INDEX: { specs: string[]; bySpec: Map<string, DocumentTemplate[]>; subBySpec: Map<string, string[]> } | null = null;
+function getSpecIndex() {
+  if (_SPEC_INDEX) return _SPEC_INDEX;
+  const all = getAllTemplates();
+  const bySpec = new Map<string, DocumentTemplate[]>();
+  const subSetBySpec = new Map<string, Set<string>>();
+  for (const t of all) {
+    if (!t.specialization) continue;
+    let arr = bySpec.get(t.specialization);
+    if (!arr) { arr = []; bySpec.set(t.specialization, arr); }
+    arr.push(t);
+    if (t.subSpecialization) {
+      let s = subSetBySpec.get(t.specialization);
+      if (!s) { s = new Set(); subSetBySpec.set(t.specialization, s); }
+      s.add(t.subSpecialization);
+    }
+  }
+  for (const arr of bySpec.values()) arr.sort(compareTemplates);
+  const subBySpec = new Map<string, string[]>();
+  for (const [k, s] of subSetBySpec) {
+    subBySpec.set(k, Array.from(s).sort((a, b) => a.localeCompare(b, "tr-TR")));
+  }
+  const specs = Array.from(bySpec.keys()).sort((a, b) => a.localeCompare(b, "tr-TR"));
+  _SPEC_INDEX = { specs, bySpec, subBySpec };
+  return _SPEC_INDEX;
+}
+
 
 interface Props {
   caseFile: { id: string; title: string; case_type: string; case_subtype?: string | null };
@@ -94,12 +124,9 @@ function matchTemplate(name: string, pool: DocumentTemplate[]): DocumentTemplate
 }
 
 export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated }: Props) => {
-  // Tüm şablonlardan mevcut hukuk uzmanlık alanları
-  const allSpecs = useMemo(() => {
-    return Array.from(new Set(getAllTemplates().map((t) => t.specialization)))
-      .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b, "tr-TR"));
-  }, []);
+  // Tüm şablonlardan mevcut hukuk uzmanlık alanları (modül-seviyesi cache)
+  const SPEC_INDEX = getSpecIndex();
+  const allSpecs = SPEC_INDEX.specs;
 
   // Başlangıç uzmanlık alanı: case_type'tan türet
   const initialSpec = useMemo(() => {
@@ -109,6 +136,9 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
 
   const [specialization, setSpecialization] = useState<string>(initialSpec);
   const [subSpecialization, setSubSpecialization] = useState<string>("");
+  const [aiPage, setAiPage] = useState(1);
+  const [upPage, setUpPage] = useState(1);
+  const PAGE_SIZE = 5;
 
   const [saving, setSaving] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -122,14 +152,11 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   const [showOnlyMissing, setShowOnlyMissing] = useState(false);
   const [statusMap, setStatusMap] = useState<Record<string, Status>>({});
 
-  // Seçilen uzmanlık için alt alanlar
+  // Seçilen uzmanlık için alt alanlar (cache'ten)
   const subSpecs = useMemo(() => {
     if (!specialization) return [];
-    const subs = getAllTemplates()
-      .filter((t) => t.specialization === specialization && t.subSpecialization)
-      .map((t) => t.subSpecialization as string);
-    return Array.from(new Set(subs)).sort((a, b) => a.localeCompare(b, "tr-TR"));
-  }, [specialization]);
+    return SPEC_INDEX.subBySpec.get(specialization) || [];
+  }, [specialization, SPEC_INDEX]);
 
   // Türetilen case_type (iş akışı + DB için)
   const derivedCaseType = useMemo(() => {
@@ -161,10 +188,11 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   }, [caseFile.id, isDemo, wizardOpen]);
 
   const { aiRows, uploadRows } = useMemo(() => {
-    // 1) Seçili uzmanlık + alt alana göre tüm şablonları çek
-    let pool = getAllTemplates().filter((t) => t.specialization === specialization);
-    if (subSpecialization) pool = pool.filter((t) => t.subSpecialization === subSpecialization);
-    pool = [...pool].sort(compareTemplates);
+    // 1) Cache'ten doğrudan al (her renderda 6400+ tarama YOK)
+    const base = SPEC_INDEX.bySpec.get(specialization) || [];
+    const pool = subSpecialization
+      ? base.filter((t) => t.subSpecialization === subSpecialization)
+      : base;
 
     const ai: Row[] = [];
     const up: Row[] = [];
@@ -202,7 +230,10 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
     ai.forEach((r, i) => (r.order = i + 1));
     up.forEach((r, i) => (r.order = i + 1));
     return { aiRows: ai, uploadRows: up };
-  }, [specialization, subSpecialization, workflow, statusMap]);
+  }, [specialization, subSpecialization, workflow, statusMap, SPEC_INDEX]);
+
+  // Filtre/uzmanlık değişince sayfayı sıfırla
+  useEffect(() => { setAiPage(1); setUpPage(1); }, [specialization, subSpecialization, showOnlyMissing]);
 
 
   const aiDone = aiRows.filter((r) => r.status.ready).length;
@@ -239,9 +270,13 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
   };
 
   const Column = ({
-    title, icon, rows, mode, done, accent, emptyText,
-  }: { title: string; icon: React.ReactNode; rows: Row[]; mode: "ai" | "upload"; done: number; accent: string; emptyText: string }) => {
+    title, icon, rows, mode, done, accent, emptyText, page, setPage,
+  }: { title: string; icon: React.ReactNode; rows: Row[]; mode: "ai" | "upload"; done: number; accent: string; emptyText: string; page: number; setPage: (n: number) => void }) => {
     const visible = showOnlyMissing ? rows.filter((r) => !r.status.ready) : rows;
+    const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * PAGE_SIZE;
+    const pageRows = visible.slice(start, start + PAGE_SIZE);
     return (
       <div className="rounded-md border bg-background/60 p-2 flex flex-col min-h-[140px]">
         <div className="flex items-center gap-1.5 px-1 pb-1.5 mb-1.5 border-b">
@@ -257,42 +292,57 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
             {rows.length === 0 ? emptyText : "Eksik kalan belge yok 🎉"}
           </p>
         ) : (
-          <ul className="space-y-1">
-            {visible.map((r) => (
-              <li key={`${r.order}-${r.name}`} className={`flex items-center justify-between gap-2 px-1.5 py-1 rounded transition-colors ${r.status.ready ? "bg-emerald-500/5" : "hover:bg-muted/40"}`}>
-                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                  <span className="text-[10px] text-muted-foreground tabular-nums w-5 shrink-0 font-mono">{r.order}.</span>
-                  {r.status.ready
-                    ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    : r.template
-                      ? <Circle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                      : <HelpCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-                  <div className="min-w-0 flex-1">
-                    <div className={`text-[11px] truncate ${r.status.ready ? "line-through text-muted-foreground" : ""}`} title={r.name}>{r.name}</div>
-                    {r.status.ready && r.status.fileName && (
-                      <div className="text-[9px] text-emerald-700 truncate">✓ {r.status.fileName}</div>
-                    )}
+          <>
+            <ul className="space-y-1">
+              {pageRows.map((r) => (
+                <li key={`${r.order}-${r.name}`} className={`flex items-center justify-between gap-2 px-1.5 py-1 rounded transition-colors ${r.status.ready ? "bg-emerald-500/5" : "hover:bg-muted/40"}`}>
+                  <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                    <span className="text-[10px] text-muted-foreground tabular-nums w-5 shrink-0 font-mono">{r.order}.</span>
+                    {r.status.ready
+                      ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      : r.template
+                        ? <Circle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        : <HelpCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                    <div className="min-w-0 flex-1">
+                      <div className={`text-[11px] truncate ${r.status.ready ? "line-through text-muted-foreground" : ""}`} title={r.name}>{r.name}</div>
+                      {r.status.ready && r.status.fileName && (
+                        <div className="text-[9px] text-emerald-700 truncate">✓ {r.status.fileName}</div>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className="flex gap-0.5 shrink-0">
-                  {r.template && (
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setPreviewTpl(r.template!)} title="Önizle">
-                      <Eye className="w-3 h-3" />
+                  <div className="flex gap-0.5 shrink-0">
+                    {r.template && (
+                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setPreviewTpl(r.template!)} title="Önizle">
+                        <Eye className="w-3 h-3" />
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant={r.status.ready ? "outline" : (r.template ? "default" : "outline")}
+                      className="h-6 text-[10px] px-2"
+                      onClick={() => open(r, mode)}
+                    >
+                      {mode === "ai" ? <Sparkles className="w-3 h-3 mr-1" /> : <Upload className="w-3 h-3 mr-1" />}
+                      {r.status.ready ? "Yeniden" : (mode === "ai" ? "Üret" : "Yükle")}
                     </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant={r.status.ready ? "outline" : (r.template ? "default" : "outline")}
-                    className="h-6 text-[10px] px-2"
-                    onClick={() => open(r, mode)}
-                  >
-                    {mode === "ai" ? <Sparkles className="w-3 h-3 mr-1" /> : <Upload className="w-3 h-3 mr-1" />}
-                    {r.status.ready ? "Yeniden" : (mode === "ai" ? "Üret" : "Yükle")}
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t">
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>
+                  <ChevronLeft className="w-3 h-3" />
+                </Button>
+                <span className="text-[10px] text-muted-foreground tabular-nums">
+                  {start + 1}-{Math.min(start + PAGE_SIZE, visible.length)} / {visible.length}
+                </span>
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" disabled={safePage >= totalPages} onClick={() => setPage(safePage + 1)}>
+                  <ChevronRight className="w-3 h-3" />
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
     );
@@ -368,6 +418,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           done={aiDone}
           accent="border-primary/40 text-primary"
           emptyText="Bu dava türü için AI ile üretilecek belge yok."
+          page={aiPage}
+          setPage={setAiPage}
         />
         <Column
           title="Sisteme Yüklenecek"
@@ -377,6 +429,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           done={upDone}
           accent="border-amber-500/40 text-amber-700"
           emptyText="Bu dava türü için yüklenecek dış belge yok."
+          page={upPage}
+          setPage={setUpPage}
         />
       </div>
 
