@@ -100,7 +100,7 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
     setAutoLoading(true); setAutoError(null);
     try {
       const list = await searchBedestenUnified({ query, pageSize: 5 });
-      setSuggestions(list.map((d) => ({
+      const fetched: PrecedentChoice[] = list.map((d) => ({
         documentId: d.documentId ?? d.id,
         court: d.court,
         caseNumber: d.caseNumber ?? null,
@@ -108,7 +108,16 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
         title: d.title,
         summary: d.summary ?? null,
         sourceUrl: d.sourceUrl ?? null,
-      })));
+      }));
+      // Önceki adımdan/seçili olanları korumak için en üste ekle, dedupe et
+      const carry = [...Object.values(selected), ...suggestions];
+      const seen = new Set<string>();
+      const merged = [...carry, ...fetched].filter((p) => {
+        if (seen.has(p.documentId)) return false;
+        seen.add(p.documentId);
+        return true;
+      });
+      setSuggestions(merged);
     } catch (e: any) {
       setAutoError(e.message);
     } finally {
