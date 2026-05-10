@@ -40,6 +40,8 @@ export interface PrecedentChoice {
 interface Props {
   initialQuery: string;
   onChange: (selected: PrecedentChoice[]) => void;
+  /** Önceki adımdan (Otomatik Emsal Asistanı) gelen seçili kararlar — burada da seçili görünür ve listelenir */
+  initialSelected?: PrecedentChoice[];
 }
 
 const COURT_TYPES = [
@@ -64,7 +66,7 @@ const LEGAL_BRANCHES = [
   { value: "tuketici", label: "Tüketici Hukuku" },
 ];
 
-export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
+export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected = [] }: Props) => {
   // Tab: "auto" (MCP otomatik) | "manual" | "semantic"
   const [tab, setTab] = useState<"auto" | "manual" | "semantic">("auto");
 
@@ -72,7 +74,7 @@ export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
   const [query, setQuery] = useState(initialQuery);
   const [autoLoading, setAutoLoading] = useState(false);
   const [autoError, setAutoError] = useState<string | null>(null);
-  const [suggestions, setSuggestions] = useState<PrecedentChoice[]>([]);
+  const [suggestions, setSuggestions] = useState<PrecedentChoice[]>(initialSelected);
 
   // Manual / Semantic (search-precedents edge fn)
   const [manualQuery, setManualQuery] = useState(initialQuery);
@@ -88,7 +90,9 @@ export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
 
   // Common
   const [favorites, setFavorites] = useState<FavoriteDecision[]>([]);
-  const [selected, setSelected] = useState<Record<string, PrecedentChoice>>({});
+  const [selected, setSelected] = useState<Record<string, PrecedentChoice>>(
+    () => Object.fromEntries(initialSelected.map((p) => [p.documentId, p])),
+  );
   const [previewDoc, setPreviewDoc] = useState<PrecedentChoice | null>(null);
 
   const runAutoSearch = async () => {
@@ -96,7 +100,7 @@ export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
     setAutoLoading(true); setAutoError(null);
     try {
       const list = await searchBedestenUnified({ query, pageSize: 5 });
-      setSuggestions(list.map((d) => ({
+      const fetched: PrecedentChoice[] = list.map((d) => ({
         documentId: d.documentId ?? d.id,
         court: d.court,
         caseNumber: d.caseNumber ?? null,
@@ -104,7 +108,16 @@ export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
         title: d.title,
         summary: d.summary ?? null,
         sourceUrl: d.sourceUrl ?? null,
-      })));
+      }));
+      // Önceki adımdan/seçili olanları korumak için en üste ekle, dedupe et
+      const carry = [...Object.values(selected), ...suggestions];
+      const seen = new Set<string>();
+      const merged = [...carry, ...fetched].filter((p) => {
+        if (seen.has(p.documentId)) return false;
+        seen.add(p.documentId);
+        return true;
+      });
+      setSuggestions(merged);
     } catch (e: any) {
       setAutoError(e.message);
     } finally {
@@ -168,7 +181,9 @@ export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
   };
 
   useEffect(() => {
-    runAutoSearch();
+    // Önceki adımdan seçili karar yoksa MCP'den otomatik öneri çek;
+    // varsa onları olduğu gibi göster (kullanıcı yine de yenileyebilir).
+    if (initialSelected.length === 0) runAutoSearch();
     listFavorites().then(setFavorites).catch(() => setFavorites([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
