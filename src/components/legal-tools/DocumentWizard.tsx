@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useDeferredValue } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,42 @@ import PrecedentContextStep, { type PrecedentChoice } from "./PrecedentContextSt
 import AutoPrecedentAssistant from "./AutoPrecedentAssistant";
 import ClientImportPanel from "./ClientImportPanel";
 import { categoryLabel } from "@/constants/documentTemplates/categoryLabels";
+
+// ── Module-scope arama yardımcıları (her render'da yeniden tanımlanmasın) ──
+const normalizeTr = (s: string) =>
+  s.toLocaleLowerCase("tr-TR")
+    .replace(/ı/g, "i").replace(/İ/g, "i")
+    .replace(/ç/g, "c").replace(/ş/g, "s").replace(/ğ/g, "g")
+    .replace(/ü/g, "u").replace(/ö/g, "o")
+    .replace(/[^a-z0-9\s]/g, " ");
+
+const SYNONYMS: Record<string, string[]> = {
+  bosanma: ["ayrilik", "tmk166", "anlasmali"],
+  tahliye: ["cikarma", "tahliye", "kira"],
+  kira: ["kiraci", "kiralayan", "ev sahibi"],
+  icra: ["takip", "haciz", "iik"],
+  tazminat: ["alacak", "zarar", "manevi", "maddi"],
+  ihtarname: ["uyari", "ihtar", "noter"],
+  vekalet: ["vekaletname", "vekil", "noter"],
+  nafaka: ["yoksulluk", "istirak", "tedbir"],
+  sikayet: ["suc duyurusu", "ihbar", "savcilik"],
+  itiraz: ["temyiz", "istinaf", "karara"],
+  sozlesme: ["protokol", "akit", "kontrat"],
+  tutanak: ["zabt", "tespit"],
+};
+
+// Şablon başına normalize edilmiş "haystack"i bir kez hesapla, WeakMap'te cache'le.
+const haystackCache = new WeakMap<DocumentTemplate, string>();
+const getHaystack = (t: DocumentTemplate): string => {
+  let h = haystackCache.get(t);
+  if (h === undefined) {
+    h = normalizeTr(
+      [t.title, t.description, t.specialization, t.subSpecialization || "", t.category, (t.legalBasis || []).join(" ")].join(" ")
+    );
+    haystackCache.set(t, h);
+  }
+  return h;
+};
 
 interface DocumentWizardProps {
   open: boolean;
@@ -80,6 +116,7 @@ export const DocumentWizard = ({
   const [genError, setGenError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
 
   const all = useMemo(() => getAllTemplates(), []);
 
@@ -98,57 +135,42 @@ export const DocumentWizard = ({
     return Array.from(new Set(cats)).sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), "tr-TR"));
   }, [all, mode]);
 
-  const filteredTemplates = useMemo(() => {
+  // Önce filtreleri uygula (ucuz), sonra arama (pahalı) sadece daraltılmış liste üzerinde çalışsın.
+  const baseFiltered = useMemo(() => {
     let list = all.filter((t) => (t.productionMode || "ai") === mode);
     if (specFilter !== "all") list = list.filter((t) => t.specialization === specFilter);
     if (subFilter !== "all") list = list.filter((t) => t.subSpecialization === subFilter);
     if (categoryFilter !== "all") list = list.filter((t) => t.category === categoryFilter);
+    return list;
+  }, [all, mode, specFilter, subFilter, categoryFilter]);
 
-    // Akıllı (RAG-benzeri) arama: Türkçe normalizasyon + token skoru + eş-anlamlı genişletme.
-    const norm = (s: string) =>
-      s.toLocaleLowerCase("tr-TR")
-        .replace(/ı/g, "i").replace(/İ/g, "i")
-        .replace(/ç/g, "c").replace(/ş/g, "s").replace(/ğ/g, "g")
-        .replace(/ü/g, "u").replace(/ö/g, "o")
-        .replace(/[^a-z0-9\s]/g, " ");
-    const SYN: Record<string, string[]> = {
-      bosanma: ["ayrilik", "tmk166", "anlasmali"],
-      tahliye: ["cikarma", "tahliye", "kira"],
-      kira: ["kiraci", "kiralayan", "ev sahibi"],
-      icra: ["takip", "haciz", "iik"],
-      tazminat: ["alacak", "zarar", "manevi", "maddi"],
-      ihtarname: ["uyari", "ihtar", "noter"],
-      vekalet: ["vekaletname", "vekil", "noter"],
-      nafaka: ["yoksulluk", "istirak", "tedbir"],
-      sikayet: ["suc duyurusu", "ihbar", "savcilik"],
-      itiraz: ["temyiz", "istinaf", "karara"],
-      sozlesme: ["protokol", "akit", "kontrat"],
-      tutanak: ["zabt", "tespit"],
-    };
-    const q = query.trim();
-    if (q) {
-      const tokens = norm(q).split(/\s+/).filter((t) => t.length >= 2);
-      const expand = new Set<string>(tokens);
-      tokens.forEach((t) => SYN[t]?.forEach((s) => expand.add(s)));
-      const scored = list.map((t) => {
-        const hay = norm(
-          [t.title, t.description, t.specialization, t.subSpecialization || "", t.category, (t.legalBasis || []).join(" ")].join(" ")
-        );
-        let score = 0;
-        for (const tk of expand) {
-          if (!tk) continue;
-          if (hay.includes(tk)) score += tk.length >= 4 ? 3 : 2;
-        }
-        // Tam başlık eşleşmesine bonus
-        if (norm(t.title).includes(norm(q))) score += 5;
-        return { t, score };
-      }).filter((x) => x.score > 0)
-        .sort((a, b) => b.score - a.score || compareTemplates(a.t, b.t))
-        .map((x) => x.t);
-      return scored;
+  const filteredTemplates = useMemo(() => {
+    const q = deferredQuery.trim();
+    if (!q) return [...baseFiltered].sort(compareTemplates);
+
+    const tokens = normalizeTr(q).split(/\s+/).filter((t) => t.length >= 2);
+    if (tokens.length === 0) return [...baseFiltered].sort(compareTemplates);
+
+    const expand = new Set<string>(tokens);
+    tokens.forEach((t) => SYNONYMS[t]?.forEach((s) => expand.add(s)));
+    const expandArr = Array.from(expand);
+    const normQ = normalizeTr(q);
+
+    const scored: { t: DocumentTemplate; score: number }[] = [];
+    for (const t of baseFiltered) {
+      const hay = getHaystack(t);
+      let score = 0;
+      for (const tk of expandArr) {
+        if (hay.includes(tk)) score += tk.length >= 4 ? 3 : 2;
+      }
+      if (score > 0) {
+        if (hay.includes(normQ)) score += 5;
+        scored.push({ t, score });
+      }
     }
-    return list.sort(compareTemplates);
-  }, [all, mode, specFilter, subFilter, categoryFilter, query]);
+    scored.sort((a, b) => b.score - a.score || compareTemplates(a.t, b.t));
+    return scored.map((x) => x.t);
+  }, [baseFiltered, deferredQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -156,7 +178,7 @@ export const DocumentWizard = ({
     () => filteredTemplates.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
     [filteredTemplates, currentPage]
   );
-  useEffect(() => { setPage(1); }, [mode, specFilter, subFilter, categoryFilter, query]);
+  useEffect(() => { setPage(1); }, [mode, specFilter, subFilter, categoryFilter, deferredQuery]);
 
   // Diyalog her açıldığında preset'i uygula (Üret/Yükle butonundan gelen şablona göre)
   useEffect(() => {
@@ -165,7 +187,6 @@ export const DocumentWizard = ({
     if (defaultTemplateId) {
       const tpl = all.find((t) => t.id === defaultTemplateId);
       if (tpl) {
-        // Filtreleri her zaman şablonun kendi alanlarına göre senkronize et
         setSpecFilter(tpl.specialization || "all");
         setSubFilter(tpl.subSpecialization || "all");
         setCategoryFilter(tpl.category || "all");
@@ -176,7 +197,6 @@ export const DocumentWizard = ({
         return;
       }
     }
-    // Şablon eşleşmediyse: dışarıdan gelen filtreleri uygula
     if (defaultSpecialization) setSpecFilter(defaultSpecialization);
     if (defaultSubSpecialization) setSubFilter(defaultSubSpecialization);
     if (defaultCategory) setCategoryFilter(defaultCategory);
