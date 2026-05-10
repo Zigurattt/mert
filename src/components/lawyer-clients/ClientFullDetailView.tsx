@@ -100,6 +100,9 @@ export const ClientFullDetailView = ({
   const [hearingModalOpen, setHearingModalOpen] = useState(false);
   const [editingHearing, setEditingHearing] = useState<any>(null);
   const [demoApptOpen, setDemoApptOpen] = useState(false);
+  const [casesStatusFilter, setCasesStatusFilter] = useState<string>("all");
+  const [casesTypeFilter, setCasesTypeFilter] = useState<string>("all");
+  const [casesSortBy, setCasesSortBy] = useState<"recent" | "status" | "type">("recent");
 
   const data: any =
     isDemo && demoData
