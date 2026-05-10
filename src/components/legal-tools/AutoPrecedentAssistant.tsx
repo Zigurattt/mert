@@ -242,7 +242,7 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
             {/* Sorgu satırı + yenile */}
             <div className="flex items-center gap-2 text-[11px] text-muted-foreground bg-muted/30 rounded-md px-2 py-1.5">
               <Search className="w-3 h-3 shrink-0" />
-              <span className="truncate flex-1" title={query}>MCP sorgusu: <code className="text-foreground/80">{query}</code></span>
+              <span className="truncate flex-1" title={query}>Arama başlığı: <code className="text-foreground/80">{query}</code></span>
               <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={run} disabled={loading}>
                 <RefreshCw className={`w-3 h-3 mr-1 ${loading ? "animate-spin" : ""}`} /> Yenile
               </Button>
