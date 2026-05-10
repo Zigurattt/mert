@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Sparkles,
   KeyRound,
+  ArrowRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { NotificationButton } from "@/components/ui/notification-button";
@@ -382,9 +383,20 @@ export const LawyerClientsGrid = ({ lawyerId, onSelectClient }: LawyerClientsGri
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground truncate">
-                      {client.name}
-                    </h3>
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-semibold text-foreground truncate">
+                        {client.name}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); onSelectClient(client.id); }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                        title="360° Müvekkil Görünümü"
+                      >
+                        360°
+                        <ArrowRight className="h-2.5 w-2.5" />
+                      </button>
+                    </div>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <span className="truncate">{client.email}</span>
                       <CopyButton value={client.email} tooltipText="E-postayı kopyala" />
