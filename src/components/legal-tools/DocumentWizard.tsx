@@ -52,6 +52,7 @@ export const DocumentWizard = ({
   clientId,
   defaultSpecialization,
   defaultSubSpecialization,
+  defaultCategory,
   defaultTemplateId,
   defaultMode = "ai",
   prefilledFields = {},
@@ -61,7 +62,7 @@ export const DocumentWizard = ({
   const [mode, setMode] = useState<"ai" | "upload">(defaultMode);
   const [specFilter, setSpecFilter] = useState<string>(defaultSpecialization || "all");
   const [subFilter, setSubFilter] = useState<string>(defaultSubSpecialization || "all");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>(defaultCategory || "all");
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 25;
   const [selectedTemplate, setSelectedTemplate] = useState<DocumentTemplate | null>(null);
