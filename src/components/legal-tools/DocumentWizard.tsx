@@ -601,4 +601,31 @@ export const DocumentWizard = ({
   );
 };
 
+const PaginationBar: React.FC<{ page: number; totalPages: number; total: number; pageSize: number; onChange: (p: number) => void }> = ({ page, totalPages, total, pageSize, onChange }) => {
+  const start = (page - 1) * pageSize + 1;
+  const end = Math.min(page * pageSize, total);
+  const pages: (number | "…")[] = [];
+  const push = (n: number | "…") => { if (pages[pages.length - 1] !== n) pages.push(n); };
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || Math.abs(i - page) <= 1) push(i);
+    else if (Math.abs(i - page) === 2) push("…");
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t">
+      <p className="text-[11px] text-muted-foreground">
+        {start}-{end} / {total} şablon · Sayfa {page}/{totalPages}
+      </p>
+      <div className="flex items-center gap-1">
+        <Button size="sm" variant="outline" className="h-8 px-2 text-xs" disabled={page <= 1} onClick={() => onChange(page - 1)}>Önceki</Button>
+        {pages.map((p, idx) => p === "…" ? (
+          <span key={`e${idx}`} className="px-1.5 text-xs text-muted-foreground">…</span>
+        ) : (
+          <Button key={p} size="sm" variant={p === page ? "default" : "outline"} className="h-8 min-w-8 px-2 text-xs" onClick={() => onChange(p as number)}>{p}</Button>
+        ))}
+        <Button size="sm" variant="outline" className="h-8 px-2 text-xs" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>Sonraki</Button>
+      </div>
+    </div>
+  );
+};
+
 export default DocumentWizard;
