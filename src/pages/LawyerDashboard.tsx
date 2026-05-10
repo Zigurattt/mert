@@ -107,7 +107,9 @@ const LawyerDashboardInner = () => {
   const { isTestMode, toggleTestMode } = useTestMode();
   const [activeTab, setActiveTab] = useState("overview");
   const [lawyerData, setLawyerData] = useState<any>(null);
-  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(() => {
+    try { return sessionStorage.getItem("lawyer:selectedClientId") || null; } catch { return null; }
+  });
   const [hubAppointmentId, setHubAppointmentId] = useState<string | "all">("all");
   const [mfaSetupDone, setMfaSetupDone] = useState(false);
   const [showMFAForDemoExit, setShowMFAForDemoExit] = useState(false);
