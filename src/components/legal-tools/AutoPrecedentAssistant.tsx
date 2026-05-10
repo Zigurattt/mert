@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, AlertTriangle, Search, RefreshCw } from "lucide-react";
+import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, AlertTriangle, Search, RefreshCw, ExternalLink, TrendingUp, FileText, Calendar } from "lucide-react";
 import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
 import { buildAutoQuery } from "@/lib/yargi-mcp/autoSuggest";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
