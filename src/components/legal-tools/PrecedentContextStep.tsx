@@ -266,6 +266,101 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
     sourceUrl: f.source_url,
   });
 
+  // ====== YENİ YARDIMCILAR ======
+
+  // Tam metin içinde arama vurgusu
+  const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const renderHighlighted = (text: string, term: string) => {
+    if (!term.trim()) return text;
+    try {
+      const re = new RegExp(`(${escapeRegex(term.trim())})`, "gi");
+      const parts = text.split(re);
+      return parts.map((part, i) =>
+        re.test(part) ? <mark key={i} className="bg-yellow-300/60 text-foreground rounded px-0.5">{part}</mark> : <span key={i}>{part}</span>
+      );
+    } catch { return text; }
+  };
+  const matchCount = useMemo(() => {
+    if (!previewSearch.trim() || !previewMarkdown) return 0;
+    try {
+      const re = new RegExp(escapeRegex(previewSearch.trim()), "gi");
+      return (previewMarkdown.match(re) ?? []).length;
+    } catch { return 0; }
+  }, [previewSearch, previewMarkdown]);
+
+  // Karşılaştırma için seçili kararların tam metnini lazy yükle
+  useEffect(() => {
+    if (!compareMode) return;
+    selectedList.forEach((d) => {
+      const id = d.documentId;
+      if (!id || id.startsWith("seed-")) return;
+      if (compareCache[id]?.md || compareCache[id]?.loading || compareCache[id]?.error) return;
+      setCompareCache((c) => ({ ...c, [id]: { loading: true } }));
+      getBedestenDocument(id)
+        .then((md) => setCompareCache((c) => ({ ...c, [id]: { md: md || "" } })))
+        .catch((e: Error) => setCompareCache((c) => ({ ...c, [id]: { error: e.message } })));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compareMode, selectedList.length]);
+
+  // Atıf yerleştirme — basit anahtar kelime çıkarımı
+  const STOPWORDS = new Set(["ve","veya","ile","için","bir","bu","şu","da","de","ki","mi","mı","mu","mü","ama","ancak","ne","ya","gibi","kadar","göre","olarak","olan","olup","olmuş","olmuştur","sayılı","madde","mahkeme","karar","kararın","kararı","dava","davacı","davalı"]);
+  const extractKeywords = (p: PrecedentChoice): string[] => {
+    if (p.keywords && p.keywords.length) return p.keywords.slice(0, 5);
+    const src = `${p.title ?? ""} ${p.summary ?? ""}`.toLowerCase();
+    const words = src
+      .replace(/[^a-zçğıöşü0-9\s-]/gi, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 5 && !STOPWORDS.has(w));
+    const freq = new Map<string, number>();
+    words.forEach((w) => freq.set(w, (freq.get(w) ?? 0) + 1));
+    return [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map((e) => e[0]);
+  };
+  const citationSuggestions = useMemo(() => {
+    if (!citationDraft.trim() || selectedList.length === 0) return [] as { idx: number; sentence: string; matchedKeyword: string }[];
+    const sentences = citationDraft.split(/(?<=[.!?])\s+/);
+    const out: { idx: number; sentence: string; matchedKeyword: string }[] = [];
+    selectedList.forEach((p, i) => {
+      const kws = extractKeywords(p);
+      let best: { sentence: string; kw: string } | null = null;
+      for (const s of sentences) {
+        const lower = s.toLowerCase();
+        const hit = kws.find((k) => lower.includes(k));
+        if (hit) { best = { sentence: s.trim(), kw: hit }; break; }
+      }
+      if (best) out.push({ idx: i + 1, sentence: best.sentence, matchedKeyword: best.kw });
+    });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [citationDraft, selectedList]);
+
+  const annotatedDraft = useMemo(() => {
+    if (!citationDraft.trim() || citationSuggestions.length === 0) return citationDraft;
+    let text = citationDraft;
+    const bySentence = new Map<string, number[]>();
+    citationSuggestions.forEach((s) => {
+      const arr = bySentence.get(s.sentence) ?? [];
+      arr.push(s.idx);
+      bySentence.set(s.sentence, arr);
+    });
+    bySentence.forEach((idxs, sentence) => {
+      const tag = idxs.map((i) => `[K${i}]`).join("");
+      const replaced = sentence.replace(/([.!?])?$/, (m) => ` ${tag}${m ?? ""}`);
+      text = text.replace(sentence, replaced);
+    });
+    return text;
+  }, [citationDraft, citationSuggestions]);
+
+  const copyAnnotated = async () => {
+    try {
+      await navigator.clipboard.writeText(annotatedDraft);
+      setDraftCopied(true);
+      toast.success("Atıflı metin panoya kopyalandı");
+      setTimeout(() => setDraftCopied(false), 1500);
+    } catch { toast.error("Kopyalanamadı"); }
+  };
+
+
   const renderResultCard = (p: PrecedentChoice) => (
     <Card
       key={p.documentId}
