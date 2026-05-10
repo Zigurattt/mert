@@ -1,17 +1,29 @@
 // DocumentWizard'ın "İçtihat Bağlamı" adımı.
-// Otomatik MCP önerileri + favoriler + manuel ekleme + kaynakça önizleme + doğrulama.
+// LegalResearch sayfasındaki arama sisteminin (Manuel + AI Semantik + filtreler) aynısını
+// burada da sunar; bulunan kararlar checkbox ile seçilip belgeye [K1], [K2] olarak eklenir.
 import { useEffect, useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Loader2, Search, BookMarked, FileText, AlertTriangle, ExternalLink, RefreshCw, Library, Plus } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Progress } from "@/components/ui/progress";
+import {
+  Loader2, Search, BookMarked, FileText, AlertTriangle, ExternalLink,
+  RefreshCw, Library, Plus, Filter, Sparkles, Calendar, TrendingUp, BookOpen,
+} from "lucide-react";
 import { searchBedestenUnified } from "@/lib/yargi-mcp/client";
 import { listFavorites, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { formatCitation, validateCitations, type CitationLike } from "@/lib/yargi-mcp/citations";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export interface PrecedentChoice {
   documentId: string;
@@ -21,6 +33,8 @@ export interface PrecedentChoice {
   title: string;
   summary?: string | null;
   sourceUrl?: string | null;
+  relevanceScore?: number;
+  keywords?: string[];
 }
 
 interface Props {
@@ -28,18 +42,58 @@ interface Props {
   onChange: (selected: PrecedentChoice[]) => void;
 }
 
+const COURT_TYPES = [
+  { value: "all", label: "Tüm Mahkemeler" },
+  { value: "yargitay", label: "Yargıtay" },
+  { value: "danistay", label: "Danıştay" },
+  { value: "anayasa", label: "Anayasa Mahkemesi" },
+  { value: "bam", label: "Bölge Adliye Mahkemesi" },
+  { value: "bidm", label: "Bölge İdare Mahkemesi" },
+];
+
+const LEGAL_BRANCHES = [
+  { value: "all", label: "Tüm Hukuk Dalları" },
+  { value: "ceza", label: "Ceza Hukuku" },
+  { value: "medeni", label: "Medeni Hukuk" },
+  { value: "is", label: "İş Hukuku" },
+  { value: "ticaret", label: "Ticaret Hukuku" },
+  { value: "idare", label: "İdare Hukuku" },
+  { value: "vergi", label: "Vergi Hukuku" },
+  { value: "aile", label: "Aile Hukuku" },
+  { value: "icra", label: "İcra İflas Hukuku" },
+  { value: "tuketici", label: "Tüketici Hukuku" },
+];
+
 export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
+  // Tab: "auto" (MCP otomatik) | "manual" | "semantic"
+  const [tab, setTab] = useState<"auto" | "manual" | "semantic">("auto");
+
+  // Auto MCP
   const [query, setQuery] = useState(initialQuery);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [autoLoading, setAutoLoading] = useState(false);
+  const [autoError, setAutoError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<PrecedentChoice[]>([]);
+
+  // Manual / Semantic (search-precedents edge fn)
+  const [manualQuery, setManualQuery] = useState(initialQuery);
+  const [semanticQuery, setSemanticQuery] = useState("");
+  const [courtType, setCourtType] = useState("all");
+  const [legalBranch, setLegalBranch] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState<PrecedentChoice[]>([]);
+  const [progress, setProgress] = useState(0);
+  const [progressLabel, setProgressLabel] = useState("");
+
+  // Common
   const [favorites, setFavorites] = useState<FavoriteDecision[]>([]);
   const [selected, setSelected] = useState<Record<string, PrecedentChoice>>({});
   const [previewDoc, setPreviewDoc] = useState<PrecedentChoice | null>(null);
 
-  const runSearch = async () => {
+  const runAutoSearch = async () => {
     if (!query.trim()) return;
-    setLoading(true); setError(null);
+    setAutoLoading(true); setAutoError(null);
     try {
       const list = await searchBedestenUnified({ query, pageSize: 5 });
       setSuggestions(list.map((d) => ({
@@ -52,15 +106,69 @@ export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
         sourceUrl: d.sourceUrl ?? null,
       })));
     } catch (e: any) {
-      setError(e.message);
+      setAutoError(e.message);
     } finally {
-      setLoading(false);
+      setAutoLoading(false);
     }
   };
 
-  // İlk açılışta otomatik arama + favori listele
+  const runRemoteSearch = async (mode: "manual" | "semantic") => {
+    const q = mode === "manual" ? manualQuery : semanticQuery;
+    if (!q.trim()) {
+      toast.error(mode === "manual" ? "Anahtar kelime gerekli" : "Olay açıklaması gerekli");
+      return;
+    }
+    if (mode === "semantic" && q.length < 50) {
+      toast.error("Semantik arama için en az 50 karakter yazın");
+      return;
+    }
+    setSearching(true);
+    setSearchResults([]);
+    setProgress(8);
+    setProgressLabel("Sorgu hazırlanıyor…");
+    const stages = ["Yargıtay aranıyor…", "Danıştay aranıyor…", "BAM/İstinaf taranıyor…", "AI alaka skorlanıyor…"];
+    let s = 0;
+    const tick = setInterval(() => {
+      setProgress((p) => Math.min(85, p + 7));
+      setProgressLabel(stages[s % stages.length]);
+      s++;
+    }, 700);
+    try {
+      const { data, error } = await supabase.functions.invoke("search-precedents", {
+        body: { mode, query: q, courtType, legalBranch, dateFrom, dateTo },
+      });
+      if (error) throw error;
+      const decisions = (data?.decisions ?? []) as any[];
+      const mapped: PrecedentChoice[] = decisions.map((d) => ({
+        documentId: d.id,
+        court: d.court,
+        caseNumber: d.caseNumber,
+        date: d.date,
+        title: d.subject || d.title || d.court,
+        summary: d.summary,
+        sourceUrl: d.sourceUrl,
+        relevanceScore: d.relevanceScore,
+        keywords: d.keywords,
+      }));
+      setSearchResults(mapped);
+      setProgress(100);
+      setProgressLabel("Tamamlandı");
+      if (mapped.length === 0) {
+        toast.message("Sonuç bulunamadı", { description: "Sorguyu daha spesifik veya geniş tutun." });
+      } else {
+        toast.success(`${mapped.length} emsal karar bulundu`);
+      }
+    } catch (e: any) {
+      toast.error("Arama başarısız", { description: e?.message ?? "Bilinmeyen hata" });
+    } finally {
+      clearInterval(tick);
+      setSearching(false);
+      setTimeout(() => { setProgress(0); setProgressLabel(""); }, 800);
+    }
+  };
+
   useEffect(() => {
-    runSearch();
+    runAutoSearch();
     listFavorites().then(setFavorites).catch(() => setFavorites([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -89,57 +197,220 @@ export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
     sourceUrl: f.source_url,
   });
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-      {/* Sol: arama + öneriler + favoriler */}
-      <div className="lg:col-span-3 space-y-3">
-        <div className="flex gap-2">
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="MCP sorgusu — varsayılan otomatik dolduruldu"
-            onKeyDown={(e) => { if (e.key === "Enter") runSearch(); }}
+  const renderResultCard = (p: PrecedentChoice) => (
+    <Card
+      key={p.documentId}
+      className={`transition-all hover:shadow-md ${selected[p.documentId] ? "ring-2 ring-primary" : ""}`}
+    >
+      <CardContent className="p-3">
+        <div className="flex items-start gap-2">
+          <Checkbox
+            checked={!!selected[p.documentId]}
+            onCheckedChange={() => toggle(p)}
+            className="mt-1"
           />
-          <Button onClick={runSearch} disabled={loading} size="sm">
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-          </Button>
-        </div>
-        {error && (
-          <Alert variant="destructive"><AlertTriangle className="w-4 h-4" /><AlertDescription>{error}</AlertDescription></Alert>
-        )}
-
-        <div className="space-y-2">
-          <div className="text-xs font-medium flex items-center gap-1.5 text-muted-foreground">
-            <Search className="w-3.5 h-3.5" /> MCP Önerileri ({suggestions.length})
-          </div>
-          {loading && <p className="text-xs text-muted-foreground">Yargı MCP'den 5 ilgili karar getiriliyor…</p>}
-          {suggestions.map((p) => (
-            <Card key={p.documentId} className={`p-3 ${selected[p.documentId] ? "ring-2 ring-primary" : ""}`}>
-              <div className="flex items-start gap-2">
-                <Checkbox checked={!!selected[p.documentId]} onCheckedChange={() => toggle(p)} className="mt-1" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <Badge variant="secondary" className="text-[10px]">{p.court}</Badge>
-                    {p.caseNumber && <Badge variant="outline" className="text-[10px]">{p.caseNumber}</Badge>}
-                    {p.date && <Badge variant="outline" className="text-[10px]">{p.date}</Badge>}
-                  </div>
-                  <p className="text-sm font-medium mt-1 line-clamp-1">{p.title}</p>
-                  {p.summary && <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{p.summary}</p>}
-                </div>
-                <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setPreviewDoc(p)}>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2 mb-1">
+              <div className="min-w-0">
+                <p className="font-semibold text-sm truncate">{p.court}</p>
+                {p.caseNumber && (
+                  <p className="text-xs text-muted-foreground truncate">{p.caseNumber}</p>
+                )}
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                {typeof p.relevanceScore === "number" && (
+                  <Badge variant={p.relevanceScore >= 90 ? "default" : "secondary"} className="text-[10px] flex items-center gap-0.5">
+                    <TrendingUp className="w-2.5 h-2.5" />%{p.relevanceScore}
+                  </Badge>
+                )}
+                <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setPreviewDoc(p)} title="Tam metin">
                   <FileText className="w-3.5 h-3.5" />
                 </Button>
               </div>
-            </Card>
-          ))}
+            </div>
+            {p.title && p.title !== p.court && (
+              <p className="text-xs text-primary font-medium line-clamp-1 mb-1">{p.title}</p>
+            )}
+            {p.summary && (
+              <p className="text-xs text-muted-foreground line-clamp-2 mb-1.5">{p.summary}</p>
+            )}
+            <div className="flex items-center justify-between flex-wrap gap-1">
+              <div className="flex gap-1 flex-wrap">
+                {(p.keywords ?? []).slice(0, 3).map((k, i) => (
+                  <Badge key={i} variant="outline" className="text-[10px] py-0">{k}</Badge>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                {p.sourceUrl && (
+                  <a
+                    href={p.sourceUrl} target="_blank" rel="noopener noreferrer"
+                    className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <ExternalLink className="w-2.5 h-2.5" />Kaynak
+                  </a>
+                )}
+                {p.date && (
+                  <span className="text-[10px] text-muted-foreground inline-flex items-center gap-0.5">
+                    <Calendar className="w-2.5 h-2.5" />{p.date}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
+      </CardContent>
+    </Card>
+  );
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      {/* Sol: arama sistemi */}
+      <div className="lg:col-span-3 space-y-3">
+        <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="auto" className="text-xs gap-1"><Sparkles className="w-3.5 h-3.5" />Otomatik</TabsTrigger>
+            <TabsTrigger value="manual" className="text-xs gap-1"><Filter className="w-3.5 h-3.5" />Manuel</TabsTrigger>
+            <TabsTrigger value="semantic" className="text-xs gap-1"><Sparkles className="w-3.5 h-3.5" />AI Semantik</TabsTrigger>
+          </TabsList>
+
+          {/* AUTO */}
+          <TabsContent value="auto" className="space-y-2 mt-3">
+            <div className="flex gap-2">
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="MCP sorgusu — şablon bazlı otomatik dolduruldu"
+                onKeyDown={(e) => { if (e.key === "Enter") runAutoSearch(); }}
+              />
+              <Button onClick={runAutoSearch} disabled={autoLoading} size="sm">
+                {autoLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+              </Button>
+            </div>
+            {autoError && (
+              <Alert variant="destructive"><AlertTriangle className="w-4 h-4" /><AlertDescription>{autoError}</AlertDescription></Alert>
+            )}
+            <div className="text-xs font-medium flex items-center gap-1.5 text-muted-foreground">
+              <Search className="w-3.5 h-3.5" /> MCP Önerileri ({suggestions.length})
+            </div>
+            {autoLoading && <p className="text-xs text-muted-foreground">Yargı MCP'den ilgili kararlar getiriliyor…</p>}
+            <ScrollArea className="h-[420px] pr-2">
+              <div className="space-y-2">
+                {suggestions.map(renderResultCard)}
+              </div>
+            </ScrollArea>
+          </TabsContent>
+
+          {/* MANUAL */}
+          <TabsContent value="manual" className="space-y-3 mt-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Anahtar Kelime</Label>
+              <Input
+                placeholder="İşe iade, tazminat, boşanma..."
+                value={manualQuery}
+                onChange={(e) => setManualQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") runRemoteSearch("manual"); }}
+              />
+            </div>
+            <div className="grid md:grid-cols-2 gap-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs">Mahkeme</Label>
+                <Select value={courtType} onValueChange={setCourtType}>
+                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {COURT_TYPES.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Hukuk Dalı</Label>
+                <Select value={legalBranch} onValueChange={setLegalBranch}>
+                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {LEGAL_BRANCHES.map(b => <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs">Başlangıç</Label>
+                <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-9" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Bitiş</Label>
+                <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-9" />
+              </div>
+            </div>
+            <Button className="w-full" size="sm" onClick={() => runRemoteSearch("manual")} disabled={searching}>
+              {searching ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Search className="w-4 h-4 mr-1.5" />}
+              {searching ? "Aranıyor…" : "İçtihat Ara"}
+            </Button>
+            {(searching || progress > 0) && (
+              <div className="space-y-1">
+                <Progress value={progress} className="h-1.5" />
+                <p className="text-[11px] text-muted-foreground">{progressLabel}</p>
+              </div>
+            )}
+            {searchResults.length > 0 && (
+              <>
+                <div className="text-xs font-medium flex items-center gap-1.5 text-muted-foreground pt-1">
+                  <BookOpen className="w-3.5 h-3.5" /> Arama Sonuçları ({searchResults.length})
+                </div>
+                <ScrollArea className="h-[320px] pr-2">
+                  <div className="space-y-2">{searchResults.map(renderResultCard)}</div>
+                </ScrollArea>
+              </>
+            )}
+          </TabsContent>
+
+          {/* SEMANTIC */}
+          <TabsContent value="semantic" className="space-y-3 mt-3">
+            <Alert className="bg-primary/5 border-primary/20 py-2">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <AlertDescription className="text-xs">
+                Olayı kendi kelimelerinizle anlatın. AI benzer olayları içeren içtihatları alaka düzeyine göre getirir.
+              </AlertDescription>
+            </Alert>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Olay Anlatımı</Label>
+              <Textarea
+                placeholder="Örnek: Müvekkilim 5 yıldır çalıştığı şirketten performans gerekçesiyle çıkarıldı, ancak son değerlendirmede başarılı bulunmuştu..."
+                className="min-h-[120px] text-sm"
+                value={semanticQuery}
+                onChange={(e) => setSemanticQuery(e.target.value)}
+              />
+              <p className="text-[11px] text-muted-foreground">{semanticQuery.length}/50 karakter (min)</p>
+            </div>
+            <Button className="w-full" size="sm" onClick={() => runRemoteSearch("semantic")} disabled={searching || semanticQuery.length < 50}>
+              {searching ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Sparkles className="w-4 h-4 mr-1.5" />}
+              {searching ? "AI Analiz Ediyor…" : "Semantik Arama Yap"}
+            </Button>
+            {(searching || progress > 0) && (
+              <div className="space-y-1">
+                <Progress value={progress} className="h-1.5" />
+                <p className="text-[11px] text-muted-foreground">{progressLabel}</p>
+              </div>
+            )}
+            {searchResults.length > 0 && (
+              <>
+                <div className="text-xs font-medium flex items-center gap-1.5 text-muted-foreground pt-1">
+                  <BookOpen className="w-3.5 h-3.5" /> Arama Sonuçları ({searchResults.length})
+                </div>
+                <ScrollArea className="h-[300px] pr-2">
+                  <div className="space-y-2">{searchResults.map(renderResultCard)}</div>
+                </ScrollArea>
+              </>
+            )}
+          </TabsContent>
+        </Tabs>
 
         {favorites.length > 0 && (
           <div className="space-y-2 pt-2 border-t">
             <div className="text-xs font-medium flex items-center gap-1.5 text-muted-foreground">
               <Library className="w-3.5 h-3.5" /> Kütüphanemden ekle
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-40 overflow-auto">
               {favorites.map((f) => (
                 <button
                   key={f.id}
@@ -164,31 +435,41 @@ export const PrecedentContextStep = ({ initialQuery, onChange }: Props) => {
         <Card className="p-3">
           <div className="flex items-center gap-2 mb-2">
             <BookMarked className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium">Kaynakça Önizleme</span>
+            <span className="text-sm font-medium">İlgili Emsal Kararlar</span>
             <Badge variant="secondary" className="ml-auto">{selectedList.length}</Badge>
           </div>
           {selectedList.length === 0 ? (
-            <p className="text-xs text-muted-foreground">Henüz emsal seçmediniz. Sol panelden işaretleyin — atıflar belgenize <code>[K1]</code>, <code>[K2]</code> formatında eklenir.</p>
+            <p className="text-xs text-muted-foreground">
+              Henüz emsal seçmediniz. Sol panelden işaretleyin — atıflar belgenize <code>[K1]</code>, <code>[K2]</code> formatında eklenir.
+            </p>
           ) : (
-            <ol className="space-y-2 text-xs">
-              {selectedList.map((d, i) => (
-                <li key={d.documentId} className="leading-relaxed">
-                  <button type="button" onClick={() => setPreviewDoc(d)} className="text-left hover:text-primary transition-colors">
-                    {formatCitation(d, i + 1)}
-                  </button>
-                  {d.sourceUrl && (
-                    <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center text-primary">
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ol>
+            <ScrollArea className="max-h-[420px] pr-2">
+              <ol className="space-y-2 text-xs">
+                {selectedList.map((d, i) => (
+                  <li key={d.documentId} className="leading-relaxed flex items-start gap-1.5">
+                    <button type="button" onClick={() => setPreviewDoc(d)} className="text-left hover:text-primary transition-colors flex-1">
+                      {formatCitation(d, i + 1)}
+                    </button>
+                    {d.sourceUrl && (
+                      <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary shrink-0">
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="text-muted-foreground hover:text-destructive shrink-0 text-[10px]"
+                      onClick={() => toggle(d)}
+                      title="Kaldır"
+                    >✕</button>
+                  </li>
+                ))}
+              </ol>
+            </ScrollArea>
           )}
         </Card>
 
         {issues.length > 0 && (
-          <Alert variant="default">
+          <Alert>
             <AlertTriangle className="w-4 h-4" />
             <AlertTitle className="text-xs">Eksik alanlar ({issues.length})</AlertTitle>
             <AlertDescription>
