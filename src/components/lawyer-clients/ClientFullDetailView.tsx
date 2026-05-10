@@ -608,20 +608,83 @@ export const ClientFullDetailView = ({
                 </p>
               </CardContent>
             </Card>
-          ) : (
-            appointments.map((apt) => {
-              const cf = caseFiles[0]; // basit eşleştirme — geliştirilebilir
-              return (
-                <CaseStageCard
-                  key={apt.id}
-                  appointment={apt}
-                  caseFile={cf}
-                  steps={caseFileSteps}
-                  isDemo={isDemo}
-                />
-              );
-            })
-          )}
+          ) : (() => {
+            const typeOptions = Array.from(new Set(
+              appointments.map((a: any) => a.case_type || caseFiles[0]?.case_type).filter(Boolean)
+            ));
+            const statusOptions = Array.from(new Set(
+              appointments.map((a: any) => a.workflow_status || a.status).filter(Boolean)
+            ));
+            const filtered = appointments.filter((a: any) => {
+              if (casesStatusFilter !== "all" && (a.workflow_status || a.status) !== casesStatusFilter) return false;
+              const t = a.case_type || caseFiles[0]?.case_type;
+              if (casesTypeFilter !== "all" && t !== casesTypeFilter) return false;
+              return true;
+            });
+            const sorted = [...filtered].sort((a: any, b: any) => {
+              if (casesSortBy === "status") return String(a.workflow_status || a.status || "").localeCompare(String(b.workflow_status || b.status || ""));
+              if (casesSortBy === "type") {
+                const ta = a.case_type || caseFiles[0]?.case_type || "";
+                const tb = b.case_type || caseFiles[0]?.case_type || "";
+                return String(ta).localeCompare(String(tb));
+              }
+              // recent
+              const da = new Date(a.appointment_date || a.created_at || 0).getTime();
+              const db = new Date(b.appointment_date || b.created_at || 0).getTime();
+              return db - da;
+            });
+            return (
+              <>
+                <Card className="bg-muted/30">
+                  <CardContent className="p-3 flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted-foreground">Filtrele:</span>
+                    <Select value={casesStatusFilter} onValueChange={setCasesStatusFilter}>
+                      <SelectTrigger className="h-8 w-[160px] text-xs"><SelectValue placeholder="Durum" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tüm Durumlar</SelectItem>
+                        {statusOptions.map((s: any) => (
+                          <SelectItem key={String(s)} value={String(s)}>{String(s)}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={casesTypeFilter} onValueChange={setCasesTypeFilter}>
+                      <SelectTrigger className="h-8 w-[180px] text-xs"><SelectValue placeholder="Dosya Türü" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tüm Türler</SelectItem>
+                        {typeOptions.map((t: any) => (
+                          <SelectItem key={String(t)} value={String(t)}>{getCaseTypeLabel(String(t))}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <span className="text-xs text-muted-foreground ml-auto">Sırala:</span>
+                    <Select value={casesSortBy} onValueChange={(v) => setCasesSortBy(v as any)}>
+                      <SelectTrigger className="h-8 w-[150px] text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="recent">Güncellik</SelectItem>
+                        <SelectItem value="status">Duruma göre</SelectItem>
+                        <SelectItem value="type">Dosya türüne göre</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Badge variant="outline" className="text-[10px]">{sorted.length} / {appointments.length}</Badge>
+                  </CardContent>
+                </Card>
+                {sorted.length === 0 ? (
+                  <p className="text-xs text-muted-foreground text-center py-6">Filtreye uyan dava bulunamadı.</p>
+                ) : sorted.map((apt: any) => {
+                  const cf = caseFiles[0];
+                  return (
+                    <CaseStageCard
+                      key={apt.id}
+                      appointment={apt}
+                      caseFile={cf}
+                      steps={caseFileSteps}
+                      isDemo={isDemo}
+                    />
+                  );
+                })}
+              </>
+            );
+          })()}
         </TabsContent>
 
         {/* ÖDEMELER */}
