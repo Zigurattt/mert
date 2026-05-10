@@ -106,24 +106,32 @@ export const AutoPrecedentAssistant = ({ template, fieldValues, selected, onSele
     // Seedleri ANINDA göster — kullanıcı boşa beklemesin
     if (seedDecisions.length) setResults(sortByScore(seedDecisions));
     try {
-      const list = await searchBedestenUnified({
-        query,
-        pageSize: 5,
-        birimAdi: pack?.birimAdi,
-        courtTypes: pack?.courtTypes as any,
+      // Emsal Karar Arama sayfasındaki sistemin AYNISI: search-precedents edge fn,
+      // sadece şablon başlığı ile manuel arama (avukat/müvekkil bilgisi geçmiyor).
+      const { data, error: fnErr } = await supabase.functions.invoke("search-precedents", {
+        body: {
+          mode: "manual",
+          query,
+          courtType: "all",
+          legalBranch: "all",
+          dateFrom: "",
+          dateTo: "",
+        },
       });
-      const live: PrecedentChoice[] = list.map((d) => ({
-        documentId: d.documentId ?? d.id,
+      if (fnErr) throw fnErr;
+      const decisions = (data?.decisions ?? []) as any[];
+      const live: PrecedentChoice[] = decisions.map((d) => ({
+        documentId: d.id,
         court: d.court,
         caseNumber: d.caseNumber ?? null,
         date: d.date ?? null,
-        title: d.title,
+        title: d.subject || d.title || d.court,
         summary: d.summary ?? null,
         sourceUrl: d.sourceUrl ?? null,
       }));
       const seen = new Set<string>();
       const merged: PrecedentChoice[] = [];
-      for (const p of [...seedDecisions, ...live]) {
+      for (const p of [...live, ...seedDecisions]) {
         const k = (p.caseNumber || p.documentId || p.title || "").toString();
         if (seen.has(k)) continue;
         seen.add(k);
