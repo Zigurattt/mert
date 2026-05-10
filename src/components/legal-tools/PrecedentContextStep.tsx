@@ -99,6 +99,17 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
+  // YENİ: tam metin içinde arama / vurgulama
+  const [previewSearch, setPreviewSearch] = useState("");
+
+  // YENİ: karşılaştırma modu (yan yana)
+  const [compareMode, setCompareMode] = useState(false);
+  const [compareCache, setCompareCache] = useState<Record<string, { md?: string; loading?: boolean; error?: string }>>({});
+
+  // YENİ: atıf yerleştirme — kullanıcı taslağını yapıştırır, [Ki] önerileri çıkar
+  const [citationDraft, setCitationDraft] = useState("");
+  const [draftCopied, setDraftCopied] = useState(false);
+
   const runAutoSearch = async () => {
     if (!query.trim()) return;
     setAutoLoading(true); setAutoError(null);
