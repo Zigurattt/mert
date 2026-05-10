@@ -146,6 +146,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
 
   const open = (row: Row, mode: "ai" | "upload") => {
     setPresetSpec(row.template?.specialization);
+    setPresetSub(row.template?.subSpecialization);
+    setPresetCat(row.template?.category);
     setPresetTpl(row.template?.id);
     setPresetMode(mode);
     setWizardOpen(true);
