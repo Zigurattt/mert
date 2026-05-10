@@ -320,6 +320,18 @@ export const DocumentWizard = ({
                     </Select>
                   </div>
                 )}
+                <div className="flex items-center gap-1.5">
+                  <Label className="text-xs">Belge Türü:</Label>
+                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                    <SelectTrigger className="h-9 w-48 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tümü</SelectItem>
+                      {availableCategories.map((c) => (
+                        <SelectItem key={c} value={c}>{categoryLabel(c)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <TabsContent value="ai" className="m-0">
