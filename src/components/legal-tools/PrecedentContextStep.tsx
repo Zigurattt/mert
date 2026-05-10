@@ -273,10 +273,12 @@ export const PrecedentContextStep = ({ initialQuery, onChange, initialSelected =
   const renderHighlighted = (text: string, term: string) => {
     if (!term.trim()) return text;
     try {
-      const re = new RegExp(`(${escapeRegex(term.trim())})`, "gi");
+      const t = term.trim();
+      const re = new RegExp(`(${escapeRegex(t)})`, "gi");
+      const lower = t.toLowerCase();
       const parts = text.split(re);
       return parts.map((part, i) =>
-        re.test(part) ? <mark key={i} className="bg-yellow-300/60 text-foreground rounded px-0.5">{part}</mark> : <span key={i}>{part}</span>
+        part.toLowerCase() === lower ? <mark key={i} className="bg-yellow-300/60 text-foreground rounded px-0.5">{part}</mark> : <span key={i}>{part}</span>
       );
     } catch { return text; }
   };
