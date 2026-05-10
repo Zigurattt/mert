@@ -1,107 +1,117 @@
-# Hukuk Otomasyon Süper-Entegrasyon Planı
 
-Bu plan, dış GitHub kaynaklarını + Yargıtay/Bedesten verisini + semantik (vektör) emsal eşleştirmesini + UDF çıktısını + gelişmiş web editörünü mevcut sisteme bağlar. Mevcut altyapıyı (yargi-mcp-proxy, generate-case-document, AutoPrecedentAssistant, documentTemplates, precedentMap, docModel) **bozmadan**, üzerine 6 modül halinde inşa edilir.
+# Yargı MCP — Binlerce Eşzamanlı Avukat İçin Dayanıklılık Katmanı
 
-## 1) Şablon Havuzu Genişletme (GitHub kaynakları → iç format)
+Şu an `yargi-mcp-proxy` her istek için upstream `yargimcp.surucu.dev/mcp` adresine yeni bir oturum açıyor (initialize → tools/call). Rate limit yalnız bellek-içi, isolate başına. Cache (24 saat) var ama eşzamanlı çağrı patlamasında her isolate ayrı ayrı upstream'e gider. Binlerce avukat aynı anda çalıştığında bu kombinasyon hem upstream'i hem fonksiyon kotasını çökertir.
 
-**Amaç:** v-lawyer-docs, snturk/petition-generator, legalmarkdown, Anayasa-Repo verilerini tek seferlik build script ile çekip mevcut `DocumentTemplate` şemasına dönüştürmek ve hespinden yararlanip en mükemme l belge olusturma sistemini entegre sekilde kullanmak.
+Aşağıdaki katmanları ekliyoruz (öncelik sırasıyla).
 
-- `scripts/import-templates/` (Node, repoda durur, runtime değil):
-  - `fetch-v-lawyer-docs.ts` — raw GitHub'dan `.docx/.md` indir, mammoth/markdown-it ile section parse, `buildTemplate(...)` çağrısına serileştir.
-  - `fetch-petition-generator.ts` — Java şablonlarındaki placeholder'ları (`${person.name}` vb.) `fields[]` üret.
-  - `fetch-legalmarkdown.ts` — YAML/JSON front-matter → `fields` + body → `sectionsBlueprint`.
-  - `fetch-anayasa.ts` — Anayasa maddelerini `src/constants/legalCorpus/anayasa.json` olarak indir; `legalBasis` autocomplete ve "Anayasal Dayanak Ekle" butonunu besler.
-- Çıktı: `src/constants/documentTemplates/imported/*.ts` — mevcut `getAllTemplates()` aynı yoldan toplar.
-- Lisans uyumu: her import kaydının `source`, `license`, `sourceUrl` alanları tutulur (UI'da küçük "kaynak" rozeti).
+## 1. Veritabanı tabanlı kullanıcı + global rate limit
 
-## 2) Bedesten + Yargı-MCP Veri Tarafı (cache + arşiv)
+**Yeni tablo `mcp_rate_state`** (atomik sayım için):
+```text
+user_id uuid, window_start timestamptz, count int, tier text
+```
+**Yeni SQL fonksiyonu `mcp_check_and_increment(user_id, tier)`**: tek `INSERT ... ON CONFLICT DO UPDATE RETURNING` ile sliding-window sayar. Edge function bunu çağırır, dönüşe göre 429 üretir.
 
-**Amaç:** "yavaş + tekrarlı" MCP çağrılarını veritabanı destekli kalıcı cache + arka plan ısıtma ile hızlandırmak; ileride vektör arama için ham metin biriktirmek.
+Hibrit limit:
+- Free: 10/dk · Basic: 30/dk · Pro/Pro+: 120/dk (kullanıcının `subscription_tier` alanından okunur, yoksa Free)
+- **Global tavan**: tüm sistem için saniyede 20 upstream isteği — `mcp_global_token_bucket` tablosu (1 satır), atomik `UPDATE ... RETURNING` ile token tüketimi. Boşsa istek 50–500 ms backoff ile bekletilir, hâlâ boşsa 429.
 
-Yeni tablolar (Supabase migration):
+## 2. Single-flight / istek birleştirme
 
-- `precedent_cache` — `document_id PK, court, chamber, case_number, decision_date, court_type, raw_md, summary, fetched_at, embedding vector(768)?`
-- `precedent_search_cache` — `query_hash PK, args jsonb, result jsonb, fetched_at` (TTL 24h)
-- `corpus_documents` — Anayasa/Kanun maddeleri (RAG için).
+Aynı `query_hash` için aynı anda 50 avukat arama yaparsa upstream'e **bir** istek gitmeli.
 
-Yeni edge functions:
+**Yeni tablo `precedent_inflight`**:
+```text
+query_hash text PK, started_at timestamptz, ttl_seconds int (varsayılan 30)
+```
+- `precedent-search`: önce cache → miss → `INSERT ... ON CONFLICT DO NOTHING`. Eklediyse upstream çağırır, sonucu cache'e yazıp `precedent_inflight`'tan siler.
+- Ekleyemediyse 200 ms aralıkla cache'i yoklar, sonucu döner. 8 saniye sonra hâlâ yoksa kendi çağrısını yapar (failsafe).
 
-- `precedent-fetch` — `documentId` alır → cache miss ise `yargi-mcp-proxy` çağırır, parse edip `precedent_cache`'e yazar; her zaman temiz markdown döner. Mevcut `getBedestenDocument` client fn bunu çağırır (MCP fallback korunur).
-- `precedent-search` — `searchBedestenUnified` argümanları → cache → MCP. 5 dk TTL.
-- `precedent-warm` (cron, gece) — `precedentMap.ts`'teki tüm seed kararları arka planda çekip cache'e basar; "yavaş ilk açılış" sorunu kalkar.
+## 3. Cache stratejisi — uzun TTL + Stale-While-Revalidate
 
-## 3) Semantik Emsal Eşleştirme (HukukBERT yerine pgvector + Lovable AI embeddings)
+Mahkeme kararları değişmez. TTL'leri uzatıyoruz:
+- `precedent_search_cache`: **7 gün taze**, **30 güne kadar bayat servis** + arka planda yenile (`EdgeRuntime.waitUntil`).
+- `precedent_cache` (tam belge): **365 gün** (zaten 90 gündü).
+- Edge isolate başına LRU (Map, ~200 girişlik) — sıcak sorgular DB'ye bile gitmesin.
 
-HukukBERT'i kendi sunucumuzda host etmek pahalı; aynı sonucu **Lovable AI Gateway embedding modeli + pgvector** ile alırız. (Kullanıcı isterse ileride HF inference endpoint'e geçilebilir; kontrat aynı kalır.)
+Yanıtlara `Cache-Control: public, max-age=300, stale-while-revalidate=86400` başlığı.
 
-- `pgvector` extension aç, `precedent_cache.embedding vector(1536)` ekle.
-- Edge fn `precedent-embed` — yeni cache satırına trigger ile embedding üretir (`text-embedding` çağrısı).
-- Edge fn `precedent-semantic-search` — kullanıcı dilekçe taslağı (olaylar + talep) → embedding → `<=>` cosine search → top-K + mevcut keyword skoru ile **hibrit re-rank**.
-- `AutoPrecedentAssistant` mevcut Jaccard skoruna ek olarak "anlamsal %" rozeti gösterir; final skor = 0.6·semantic + 0.4·jaccard.
-- "Ratio decidendi" çıkarımı: `generate-case-document` zaten emsalleri prompt'a koyuyor; bunun öncesinde küçük bir LLM çağrısı (`extract-ratio`) her seçili emsalden 2-3 cümlelik gerekçe özeti çıkarır → token tasarrufu + alıntı kalitesi.
+## 4. Circuit breaker (devre kesici)
 
-## 4) UDF Export (UYAP uyumu)
+**Yeni tablo `mcp_circuit_state`** (1 satır): `state` (`closed`/`open`/`half_open`), `failure_count`, `opened_at`, `next_probe_at`.
+- 1 dakika içinde 10 ardışık MCP hatası → **OPEN** (60 sn). Tüm istekler upstream'i atlar, doğrudan **bayat cache** veya **portal yönlendirme** döner.
+- 60 sn sonra **HALF_OPEN** — tek sondaj isteği. Başarılıysa CLOSED, değilse OPEN'ı 60 sn daha uzat.
 
-**Amaç:** Üretilen `docModel`'i `.udf` paketine çevirmek.
+## 5. Failover — bayat cache + resmi portal yönlendirme
 
-- Yeni edge fn `export-udf` (Deno):
-  - `docModel` → minimal UDF XML (paragraf/run/tablo/imza) üretir.
-  - `content.xml` + `META-INF/...` ile ZIP'ler (Deno `zip` esm).
-  - UDF-Toolkit Python tarafı **çalıştırılmaz** (Edge'de Python yok); mantığı TS'e port edilir; karmaşık bileşenler (resim, tablo) için minimal şema yeterli — UYAP Editör açar.
-- `exportService.ts`'e `exportUdf(docModel)` eklenir; mevcut DOCX/PDF/HTML butonlarının yanına "UYAP (.udf)" butonu.
+Cache miss + circuit open + global tavan dolu durumlarında:
+1. 30 güne kadar bayat sonuç varsa onu döner (`stale: true` bayrağıyla).
+2. Yoksa `src/lib/yargi-mcp/officialSource.ts` üretici kullanılarak Yargıtay/Danıştay/UYAP **arama URL'si** + kullanıcı dostu mesaj döner. İstemci bunu "Resmi kaynakta aç" linkine dönüştürür.
 
-## 5) Gelişmiş Web Editör (TipTap, A4)
+## 6. Cron tabanlı ön-ısıtma
 
-Syncfusion ve Nutrient lisanslı/ağır. **TipTap (MIT)** + özel A4 CSS ile aynı UX'i ücretsiz veriyoruz; mevcut `docModel` şemasıyla iki yönlü çevrim:
+`pg_cron` ile her gece 03:00'te `precedent-warm` çağrılır (anon key + service header ile). Ek olarak haftalık adaptif ısıtma: `mcp_query_log`'taki son 7 günün **en sık 200** sorgusunu ısıtır. Böylece avukatların açtığı popüler sorgular hep cache'de.
 
-- `src/components/legal-tools/RichDocEditor.tsx` — TipTap StarterKit + Table + Image + PageBreak.
-- `docModel ⇄ TipTap JSON` adapter (`src/lib/documents/tiptapAdapter.ts`).
-- A4 görünüm: 21cm genişlik, sayfa kenarlıkları, baskıda `@page A4`.
-- Mevcut basit textarea editörü feature-flag ile değiştirilir; geri dönüş garantili.
+## 7. yargi-mcp-proxy yeniden yazımı
 
-## 6) Hukuki & Etik Kalkan (TBB 2024 uyumu — mevcut kalkana ek)
+Mevcut bellek-içi `rateBuckets` ve `RATE_MAX = 30` kaldırılır. Yeni akış:
+1. JWT doğrula → `tier` çek
+2. `mcp_check_and_increment(user, tier)` → 429 ya da geç
+3. `mcp_global_token_bucket` → token al ya da kısa backoff
+4. `mcp_circuit_state` aç → kapalıysa şort-devre
+5. Upstream çağrı (timeout 25 sn). Hata → circuit'a fail say.
+6. **MCP session keep-alive** — initialize edilmiş `Mcp-Session-Id`'yi 5 dakika cache'le; her istekte initialize çağrısı tekrarlanmasın (gereksiz 2× round-trip kalkar).
+7. `mcp_query_log` ve breaker güncelleme **`EdgeRuntime.waitUntil`** ile asenkron — yanıt yolu bloklanmaz.
 
-- "Yapay Zekâ ile üretilmiştir — avukat onayı gerekir" şeridi **PDF/DOCX/UDF** çıktılarında zorunlu (zaten DocModel banner'ı var; UDF/PDF'te de garanti et).
-- Şablonlardan otomatik çıkan metinde `validateLawyerText` filtresi (mevcut TBB kalkanı) uygulanır.
-- "Aracılık/iş getirme" izlenimi vermeyen UI dili korunur (mevcut Core memory).
+## 8. İstemci tarafı (src/lib/yargi-mcp/client.ts)
 
----
+- Modül seviyesinde `Map<queryHash, Promise>` ile in-flight dedup (aynı sayfada 3 bileşen aynı sorguyu yaparsa tek fetch).
+- 429 alınca `Retry-After` başlığını okuyup 1 deneme daha (exp. backoff, jitter).
+- 503 + `stale: true` durumlarında UI'da küçük "Sonuçlar X dakika önce alındı" rozeti.
+- Circuit OPEN yanıtlarında "Resmi kaynakta aç" CTA'sı (zaten `officialSource.ts` mevcut).
 
-## Teknik Detaylar (kısa)
+## 9. Telemetri ve admin görünürlük
 
-**Yeni dosyalar (özet):**
+`admin_mcp_metrics` SECURITY DEFINER view:
+- Son 24 saat: toplam istek, cache hit oranı, p50/p95 gecikme, hata oranı, en sık 20 sorgu, en aktif 20 kullanıcı, breaker geçmişi.
+Mevcut admin paneline küçük "MCP sağlığı" kartı.
 
-- `scripts/import-templates/*.ts` (build-time)
-- `src/constants/documentTemplates/imported/*.ts` (üretilmiş)
-- `src/constants/legalCorpus/anayasa.json`
-- `supabase/migrations/<ts>_precedent_cache.sql` (pgvector + 3 tablo + RLS: lawyer-only read, service-role write)
-- `supabase/functions/precedent-fetch/index.ts`
-- `supabase/functions/precedent-search/index.ts`
-- `supabase/functions/precedent-warm/index.ts` (cron)
-- `supabase/functions/precedent-embed/index.ts`
-- `supabase/functions/precedent-semantic-search/index.ts`
-- `supabase/functions/extract-ratio/index.ts`
-- `supabase/functions/export-udf/index.ts`
-- `src/lib/yargi-mcp/cache.ts` (client → yeni edge fn'ler)
-- `src/lib/yargi-mcp/semanticSearch.ts`
-- `src/lib/documents/renderers/udfRenderer.ts` (UDF XML — mevcut dosyayı genişlet)
-- `src/lib/documents/tiptapAdapter.ts`
-- `src/components/legal-tools/RichDocEditor.tsx`
+## 10. Yapılacaklar — Dosya listesi
 
-**Değiştirilen:**
+**Migration (yeni)**
+- `mcp_rate_state`, `mcp_global_token_bucket` (tek satır seed), `mcp_circuit_state` (tek satır seed), `precedent_inflight` tabloları
+- `mcp_check_and_increment(uuid, text)`, `mcp_take_global_token()`, `mcp_circuit_record_failure()`, `mcp_circuit_record_success()`, `mcp_circuit_can_request()` SQL fonksiyonları
+- `precedent_search_cache.fetched_at` üzerinde indeks
+- `admin_mcp_metrics` view
 
-- `src/lib/yargi-mcp/client.ts` → cache uçlarını çağır
-- `src/components/legal-tools/AutoPrecedentAssistant.tsx` → hibrit skor
-- `supabase/functions/generate-case-document/index.ts` → ratio decidendi enjeksiyonu
-- `src/lib/documents/exportService.ts` → UDF butonu
-- `src/pages/LawyerDocumentAutomation.tsx` → yeni editör
+**Edge functions**
+- `supabase/functions/yargi-mcp-proxy/index.ts` — yeniden yazım (rate/circuit/global/session-keepalive/async log)
+- `supabase/functions/precedent-search/index.ts` — single-flight + SWR + bayat fallback + portal fallback
+- `supabase/functions/precedent-fetch/index.ts` — TTL 365g + single-flight
+- `supabase/functions/precedent-warm/index.ts` — adaptif (mcp_query_log top-N) + chunked
 
-**Sırayla uygulama:** 1 → 2 → 4 → 6 → 3 → 5 (her adım bağımsız çalışır; 3 ve 5 daha büyük olduğu için sona).
+**İstemci**
+- `src/lib/yargi-mcp/client.ts` — in-flight dedup + 429 backoff + stale rozet sinyali + circuit fallback yönetimi
+- `src/components/legal-research/*` — "Resmi kaynakta aç" / "Bayat sonuç" rozetleri (UI sadece)
 
-**Riskler / kabuller:**
+**pg_cron schedule (insert)**
+- Her gece 03:00 → `precedent-warm` (cron secret ile)
+- Saatte bir → `mcp_circuit_state` half-open kontrolü (gerekmez, in-line halletiliyor) — atlanır
 
-- Dış GitHub repolarının lisansı çoğunlukla MIT/CC; her belge için kaynak rozet zorunlu.
-- pgvector + embedding maliyeti: sadece **cache'e ilk yazımda** üretilir, tekrar tekrar değil.
-- UDF: minimal şema UYAP Editör'de açılır; karmaşık tablo/imza için sonraki sprintte zenginleştirilir.
+## Teknik notlar
 
-Onaylarsan 1. modülden başlayıp her tamamlanan modül için kısa özet vereceğim.
+- Tüm yeni tablolar RLS açık, sadece SECURITY DEFINER fonksiyonlar üzerinden yazılır; client doğrudan erişemez.
+- Global token bucket güncellemeleri `UPDATE ... RETURNING` ile satır kilidi altında — race-free.
+- Single-flight tablosunda `started_at + ttl < now()` olan girdiler edge function tarafından tembel temizlenir (cron gerekmez).
+- Session keep-alive: `Mcp-Session-Id` Map<sid, expiresAt> isolate-içi; isolate ölünce yeniden init edilir, sorun değil.
+- `EdgeRuntime.waitUntil` Deno Deploy'da mevcut — log/metrik yazımı yanıt sonrası tamamlanır.
+- Hiçbir mevcut iş mantığı değişmiyor; sadece yol-üstü koruma katmanları ekleniyor — mevcut UI/akışlar olduğu gibi çalışmaya devam eder.
+
+## Kabul kriterleri
+
+- 1000 eşzamanlı sahte avukat senaryosunda upstream MCP'ye saniyede ≤20 istek gider.
+- Aynı sorgunun 50 paralel çağrısı tek upstream isteğine birleşir.
+- Upstream 60 sn boyunca down olduğunda kullanıcı 25 sn değil <500 ms içinde bayat sonuç ya da portal linki alır.
+- Free kullanıcı 11. istekte 429 + Retry-After alır; Pro 121. istekte alır.
+- Admin paneli "MCP sağlığı" kartı son 24 saatlik p95 gecikme ve cache hit oranını gösterir.

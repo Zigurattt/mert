@@ -4234,6 +4234,60 @@ export type Database = {
         }
         Relationships: []
       }
+      mcp_circuit_state: {
+        Row: {
+          failure_count: number
+          failure_window_start: string
+          id: number
+          last_changed_at: string
+          next_probe_at: string | null
+          opened_at: string | null
+          state: string
+        }
+        Insert: {
+          failure_count?: number
+          failure_window_start?: string
+          id?: number
+          last_changed_at?: string
+          next_probe_at?: string | null
+          opened_at?: string | null
+          state?: string
+        }
+        Update: {
+          failure_count?: number
+          failure_window_start?: string
+          id?: number
+          last_changed_at?: string
+          next_probe_at?: string | null
+          opened_at?: string | null
+          state?: string
+        }
+        Relationships: []
+      }
+      mcp_global_token_bucket: {
+        Row: {
+          capacity: number
+          id: number
+          last_refill: string
+          refill_rate_per_sec: number
+          tokens: number
+        }
+        Insert: {
+          capacity?: number
+          id?: number
+          last_refill?: string
+          refill_rate_per_sec?: number
+          tokens?: number
+        }
+        Update: {
+          capacity?: number
+          id?: number
+          last_refill?: string
+          refill_rate_per_sec?: number
+          tokens?: number
+        }
+        Relationships: []
+      }
       mcp_query_log: {
         Row: {
           args_hash: string | null
@@ -4267,6 +4321,30 @@ export type Database = {
           status?: string
           tool?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      mcp_rate_state: {
+        Row: {
+          count: number
+          tier: string
+          updated_at: string
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          tier?: string
+          updated_at?: string
+          user_id: string
+          window_start?: string
+        }
+        Update: {
+          count?: number
+          tier?: string
+          updated_at?: string
+          user_id?: string
+          window_start?: string
         }
         Relationships: []
       }
@@ -5312,6 +5390,24 @@ export type Database = {
         }
         Relationships: []
       }
+      precedent_inflight: {
+        Row: {
+          query_hash: string
+          started_at: string
+          ttl_seconds: number
+        }
+        Insert: {
+          query_hash: string
+          started_at?: string
+          ttl_seconds?: number
+        }
+        Update: {
+          query_hash?: string
+          started_at?: string
+          ttl_seconds?: number
+        }
+        Relationships: []
+      }
       precedent_search_cache: {
         Row: {
           args: Json
@@ -6214,6 +6310,17 @@ export type Database = {
       }
     }
     Views: {
+      admin_mcp_metrics: {
+        Row: {
+          error_rate_24h: number | null
+          latency_p50_ms: number | null
+          latency_p95_ms: number | null
+          req_1h: number | null
+          req_24h: number | null
+          unique_users_24h: number | null
+        }
+        Relationships: []
+      }
       lawyer_client_appointments: {
         Row: {
           appointment_date: string | null
@@ -6603,7 +6710,36 @@ export type Database = {
           summary: string
         }[]
       }
+      mcp_check_and_increment: {
+        Args: { _user_id: string }
+        Returns: {
+          allowed: boolean
+          max_count: number
+          reset_in_seconds: number
+          tier: string
+          used: number
+        }[]
+      }
+      mcp_circuit_can_request: {
+        Args: never
+        Returns: {
+          allowed: boolean
+          state: string
+        }[]
+      }
+      mcp_circuit_record_failure: { Args: never; Returns: undefined }
+      mcp_circuit_record_success: { Args: never; Returns: undefined }
+      mcp_get_user_tier: { Args: { _user_id: string }; Returns: string }
+      mcp_take_global_token: { Args: never; Returns: boolean }
       owns_storage_path: { Args: { _path: string }; Returns: boolean }
+      precedent_inflight_acquire: {
+        Args: { _query_hash: string; _ttl_seconds?: number }
+        Returns: boolean
+      }
+      precedent_inflight_release: {
+        Args: { _query_hash: string }
+        Returns: undefined
+      }
       propose_consultation_fee: {
         Args: { p_amount: number; p_application_id: string }
         Returns: {
