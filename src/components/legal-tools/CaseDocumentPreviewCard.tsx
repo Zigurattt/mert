@@ -124,12 +124,21 @@ function matchTemplate(name: string, pool: DocumentTemplate[]): DocumentTemplate
 }
 
 export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated }: Props) => {
-  // Tüm şablonlardan mevcut hukuk uzmanlık alanları
-  const allSpecs = useMemo(() => {
-    return Array.from(new Set(getAllTemplates().map((t) => t.specialization)))
-      .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b, "tr-TR"));
-  }, []);
+  // Tüm şablonlardan mevcut hukuk uzmanlık alanları (modül-seviyesi cache)
+  const SPEC_INDEX = getSpecIndex();
+  const allSpecs = SPEC_INDEX.specs;
+
+  // Başlangıç uzmanlık alanı: case_type'tan türet
+  const initialSpec = useMemo(() => {
+    const candidates = CASE_TO_SPECIALIZATIONS[caseFile.case_type] || [];
+    return candidates.find((s) => allSpecs.includes(s)) || allSpecs[0] || "";
+  }, [caseFile.case_type, allSpecs]);
+
+  const [specialization, setSpecialization] = useState<string>(initialSpec);
+  const [subSpecialization, setSubSpecialization] = useState<string>("");
+  const [aiPage, setAiPage] = useState(1);
+  const [upPage, setUpPage] = useState(1);
+  const PAGE_SIZE = 5;
 
   // Başlangıç uzmanlık alanı: case_type'tan türet
   const initialSpec = useMemo(() => {
