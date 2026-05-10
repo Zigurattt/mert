@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getBedestenDocument } from "@/lib/yargi-mcp/client";
 import { openPrintablePdf } from "@/lib/yargi-mcp/export";
 import { addFavorite, removeFavorite, isFavorite } from "@/lib/yargi-mcp/favorites";
+import { ensureOfficialSourceUrl, officialSourceLabel } from "@/lib/yargi-mcp/officialSource";
 
 interface Props {
   open: boolean;
