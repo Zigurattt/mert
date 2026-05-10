@@ -11,6 +11,7 @@ import { Loader2, Sparkles, Star, Eye, ChevronDown, ChevronUp, BookMarked, Alert
 import { supabase } from "@/integrations/supabase/client";
 import { listFavorites, addFavorite, removeFavorite, type FavoriteDecision } from "@/lib/yargi-mcp/favorites";
 import { getPrecedentPack } from "@/lib/yargi-mcp/precedentMap";
+import { ensureOfficialSourceUrl, officialSourceLabel } from "@/lib/yargi-mcp/officialSource";
 import { semanticSearchPrecedents } from "@/lib/yargi-mcp/semanticSearch";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
 import type { DocumentTemplate } from "@/constants/documentTemplates";
