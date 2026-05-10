@@ -144,7 +144,7 @@ export const DocumentWizard = ({
       return scored;
     }
     return list.sort(compareTemplates);
-  }, [all, mode, specFilter, subFilter, query]);
+  }, [all, mode, specFilter, subFilter, categoryFilter, query]);
 
   // Diyalog her açıldığında preset'i uygula (Üret/Yükle butonundan gelen şablona göre)
   useEffect(() => {
