@@ -418,6 +418,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           done={aiDone}
           accent="border-primary/40 text-primary"
           emptyText="Bu dava türü için AI ile üretilecek belge yok."
+          page={aiPage}
+          setPage={setAiPage}
         />
         <Column
           title="Sisteme Yüklenecek"
@@ -427,6 +429,8 @@ export const CaseDocumentPreviewCard = ({ caseFile, clientId, isDemo, onUpdated 
           done={upDone}
           accent="border-amber-500/40 text-amber-700"
           emptyText="Bu dava türü için yüklenecek dış belge yok."
+          page={upPage}
+          setPage={setUpPage}
         />
       </div>
 
