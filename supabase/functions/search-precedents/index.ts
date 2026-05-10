@@ -355,8 +355,8 @@ En fazla 8 karar döndür, alaka düzeyine göre sırala. URL'si olmayan kararı
       if (c.includes("anayasa")) {
         return `https://kararlarbilgibankasi.anayasa.gov.tr/?KararAra=${q}`;
       }
-      // Generic Google search fallback restricted to trusted Turkish legal sources
-      return `https://www.google.com/search?q=${q}+site:yargitay.gov.tr+OR+site:danistay.gov.tr+OR+site:anayasa.gov.tr`;
+      // Diğer mahkemeler (BAM, istinaf, yerel) → UYAP Emsal
+      return `https://emsal.uyap.gov.tr/#search/${q}`;
     };
 
     const tryMatchCitation = (caseNumber: string): { uri: string; title?: string } | undefined => {
