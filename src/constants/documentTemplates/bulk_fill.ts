@@ -852,3 +852,18 @@ function f(o: F): DocumentTemplate {
 }
 
 registerTemplates(FILL.map(f));
+// Ek doldurucu — bazı kategorilerde slug çakışması nedeniyle 100'ün altında kalan girdileri tamamlamak için
+const EXTRA: F[] = [
+  { id:'f_tkp_extra_001', title:'Reasürans Alacağı İçin İcra Takip Talebi', spec:'Sigorta Hukuku', cat:'takip_talebi', court:'İcra Müdürlüğü', courtTitle:'İCRA MÜDÜRLÜĞÜ', basis:['İİK 58'] },
+  { id:'f_tkp_extra_002', title:'Müşavirlik Alacağı İçin İcra Takip Talebi', spec:'Borçlar Hukuku', cat:'takip_talebi', court:'İcra Müdürlüğü', courtTitle:'İCRA MÜDÜRLÜĞÜ', basis:['İİK 58'] },
+  { id:'f_tkp_extra_003', title:'Eğitim Hizmet Bedeli İçin İcra Takip Talebi', spec:'Borçlar Hukuku', cat:'takip_talebi', court:'İcra Müdürlüğü', courtTitle:'İCRA MÜDÜRLÜĞÜ', basis:['İİK 58'] },
+  { id:'f_tkp_extra_004', title:'Yazılım Lisans Bedeli İçin İcra Takip Talebi', spec:'Bilişim Hukuku', cat:'takip_talebi', court:'İcra Müdürlüğü', courtTitle:'İCRA MÜDÜRLÜĞÜ', basis:['İİK 58'] },
+  { id:'f_tkp_extra_005', title:'Bulut Hizmet Bedeli İçin İcra Takip Talebi', spec:'Bilişim Hukuku', cat:'takip_talebi', court:'İcra Müdürlüğü', courtTitle:'İCRA MÜDÜRLÜĞÜ', basis:['İİK 58'] },
+  { id:'f_itr_extra_001', title:'Tahliye Kararına İtiraz', spec:'Kira Hukuku', cat:'itiraz', court:'Sulh Hukuk Mahkemesi', courtTitle:'SULH HUKUK MAHKEMESİ', basis:['HMK','İİK'] },
+  { id:'f_itr_extra_002', title:'Müsadere Kararına İtiraz', spec:'Ceza Hukuku', cat:'itiraz', court:'Asliye Ceza Mahkemesi', courtTitle:'ASLİYE CEZA MAHKEMESİ', basis:['CMK','TCK 54'] },
+  { id:'f_itr_extra_003', title:'Zorla Getirme Kararına İtiraz', spec:'Ceza Hukuku', cat:'itiraz', court:'Asliye Ceza Mahkemesi', courtTitle:'ASLİYE CEZA MAHKEMESİ', basis:['CMK 146'] },
+  { id:'f_itr_extra_004', title:'Telekomünikasyon Tedbirine İtiraz', spec:'Ceza Hukuku', cat:'itiraz', court:'Ağır Ceza Mahkemesi', courtTitle:'AĞIR CEZA MAHKEMESİ', basis:['CMK 135'] },
+  { id:'f_itr_extra_005', title:'Yurt Dışı Çıkış Yasağına İtiraz', spec:'Ceza Hukuku', cat:'itiraz', court:'Sulh Ceza Hâkimliği', courtTitle:'SULH CEZA HÂKİMLİĞİ', basis:['CMK 109'] },
+];
+
+registerTemplates(EXTRA.map(f));
