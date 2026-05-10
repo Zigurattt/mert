@@ -61,6 +61,8 @@ export const DocumentWizard = ({
   const [specFilter, setSpecFilter] = useState<string>(defaultSpecialization || "all");
   const [subFilter, setSubFilter] = useState<string>(defaultSubSpecialization || "all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 25;
   const [selectedTemplate, setSelectedTemplate] = useState<DocumentTemplate | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(prefilledFields);
   const [tone, setTone] = useState<"kisa" | "teknik" | "akademik">("teknik");
@@ -145,6 +147,14 @@ export const DocumentWizard = ({
     }
     return list.sort(compareTemplates);
   }, [all, mode, specFilter, subFilter, categoryFilter, query]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedTemplates = useMemo(
+    () => filteredTemplates.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [filteredTemplates, currentPage]
+  );
+  useEffect(() => { setPage(1); }, [mode, specFilter, subFilter, categoryFilter, query]);
 
   // Diyalog her açıldığında preset'i uygula (Üret/Yükle butonundan gelen şablona göre)
   useEffect(() => {
@@ -336,7 +346,7 @@ export const DocumentWizard = ({
 
               <TabsContent value="ai" className="m-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                  {filteredTemplates.map((tpl) => (
+                  {pagedTemplates.map((tpl) => (
                     <Card key={tpl.id} className="p-4 hover:border-primary transition-colors flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <h3 className="font-medium text-sm cursor-pointer hover:text-primary line-clamp-2" onClick={() => handleSelect(tpl)}>{tpl.title}</h3>
@@ -359,11 +369,14 @@ export const DocumentWizard = ({
                   ))}
                   {filteredTemplates.length === 0 && <p className="text-sm text-muted-foreground col-span-2 text-center py-8">Bu filtre için şablon yok.</p>}
                 </div>
+                {totalPages > 1 && (
+                  <PaginationBar page={currentPage} totalPages={totalPages} total={filteredTemplates.length} pageSize={PAGE_SIZE} onChange={setPage} />
+                )}
               </TabsContent>
 
               <TabsContent value="upload" className="m-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                  {filteredTemplates.map((tpl) => (
+                  {pagedTemplates.map((tpl) => (
                     <Card key={tpl.id} className="p-4 hover:border-primary transition-colors flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <h3 className="font-medium text-sm flex items-start gap-1.5 cursor-pointer hover:text-primary line-clamp-2" onClick={() => handleSelect(tpl)}>
@@ -385,6 +398,9 @@ export const DocumentWizard = ({
                   ))}
                   {filteredTemplates.length === 0 && <p className="text-sm text-muted-foreground col-span-2 text-center py-8">Bu filtre için yüklenecek belge yok.</p>}
                 </div>
+                {totalPages > 1 && (
+                  <PaginationBar page={currentPage} totalPages={totalPages} total={filteredTemplates.length} pageSize={PAGE_SIZE} onChange={setPage} />
+                )}
               </TabsContent>
             </Tabs>
           )}
@@ -582,6 +598,33 @@ export const DocumentWizard = ({
         onGenerate={(tpl) => { handleSelect(tpl); }}
       />
     </Dialog>
+  );
+};
+
+const PaginationBar: React.FC<{ page: number; totalPages: number; total: number; pageSize: number; onChange: (p: number) => void }> = ({ page, totalPages, total, pageSize, onChange }) => {
+  const start = (page - 1) * pageSize + 1;
+  const end = Math.min(page * pageSize, total);
+  const pages: (number | "…")[] = [];
+  const push = (n: number | "…") => { if (pages[pages.length - 1] !== n) pages.push(n); };
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || Math.abs(i - page) <= 1) push(i);
+    else if (Math.abs(i - page) === 2) push("…");
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t">
+      <p className="text-[11px] text-muted-foreground">
+        {start}-{end} / {total} şablon · Sayfa {page}/{totalPages}
+      </p>
+      <div className="flex items-center gap-1">
+        <Button size="sm" variant="outline" className="h-8 px-2 text-xs" disabled={page <= 1} onClick={() => onChange(page - 1)}>Önceki</Button>
+        {pages.map((p, idx) => p === "…" ? (
+          <span key={`e${idx}`} className="px-1.5 text-xs text-muted-foreground">…</span>
+        ) : (
+          <Button key={p} size="sm" variant={p === page ? "default" : "outline"} className="h-8 min-w-8 px-2 text-xs" onClick={() => onChange(p as number)}>{p}</Button>
+        ))}
+        <Button size="sm" variant="outline" className="h-8 px-2 text-xs" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>Sonraki</Button>
+      </div>
+    </div>
   );
 };
 
