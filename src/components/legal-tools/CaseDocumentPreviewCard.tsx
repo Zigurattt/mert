@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FileText, Sparkles, Save, CheckCircle2, ListChecks, Upload, HelpCircle, Eye, Circle, Filter } from "lucide-react";
 import { CASE_TYPES, CASE_SUBTYPES, getWorkflowForCase, getCaseTypeLabel, getCaseSubtypeLabel } from "@/constants/caseWorkflows";
-import { getAllTemplates, type DocumentTemplate } from "@/constants/documentTemplates";
+import { getAllTemplates, type DocumentTemplate, compareTemplates } from "@/constants/documentTemplates";
 import DocumentWizard from "./DocumentWizard";
 import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,19 +23,59 @@ interface Props {
   onUpdated?: () => void;
 }
 
+// Spesifik dava türü → varsayılan hukuk uzmanlık alanı (eski case_type'dan göç için)
 const CASE_TO_SPECIALIZATIONS: Record<string, string[]> = {
   civil_case: ["Aile Hukuku", "Borçlar Hukuku", "Tüketici Hukuku", "Miras Hukuku", "Gayrimenkul Hukuku", "İş Hukuku", "Kira Hukuku"],
-  execution: ["İcra ve İflas Hukuku"],
+  execution: ["İcra ve İflas Hukuku", "İcra İflas Hukuku"],
   criminal: ["Ceza Hukuku"],
   administrative: ["İdare Hukuku", "Vergi Hukuku"],
   mediation: ["İş Hukuku", "Aile Hukuku", "Ticaret Hukuku", "Tüketici Hukuku"],
   reconciliation: ["Ceza Hukuku"],
 };
 
+// Hukuk uzmanlık alanı → DB için case_type karşılığı (Davaya Kaydet için)
+const SPEC_TO_CASE_TYPE: Record<string, string> = {
+  "Aile Hukuku": "civil_case",
+  "Borçlar Hukuku": "civil_case",
+  "Tüketici Hukuku": "civil_case",
+  "Miras Hukuku": "civil_case",
+  "Gayrimenkul Hukuku": "civil_case",
+  "İş Hukuku": "civil_case",
+  "Kira Hukuku": "civil_case",
+  "Ticaret Hukuku": "civil_case",
+  "Medeni Hukuku": "civil_case",
+  "Sağlık Hukuku": "civil_case",
+  "Sigorta Hukuku": "civil_case",
+  "İnşaat Hukuku": "civil_case",
+  "Bilişim Hukuku": "civil_case",
+  "Bankacılık Hukuku": "civil_case",
+  "Finans Hukuku": "civil_case",
+  "Marka Hukuku": "civil_case",
+  "Patent Hukuku": "civil_case",
+  "Telif Hukuku": "civil_case",
+  "Rekabet Hukuku": "civil_case",
+  "Spor Hukuku": "civil_case",
+  "Çevre Hukuku": "civil_case",
+  "Enerji Hukuku": "civil_case",
+  "Ulaştırma Hukuku": "civil_case",
+  "Denizcilik Hukuku": "civil_case",
+  "Havacılık Hukuku": "civil_case",
+  "Gümrük Hukuku": "administrative",
+  "İcra İflas Hukuku": "execution",
+  "İcra ve İflas Hukuku": "execution",
+  "Ceza Hukuku": "criminal",
+  "İdare Hukuku": "administrative",
+  "Vergi Hukuku": "administrative",
+  "Anayasa Hukuku": "administrative",
+  "İnsan Hakları": "administrative",
+  "Arabuluculuk": "mediation",
+  "Uzlaştırma": "reconciliation",
+};
+
 type Status = { ready: boolean; createdAt?: string; fileName?: string };
 type Row = {
   name: string;
-  order: number;          // sütun-içi 1..N sıra
+  order: number;
   template?: DocumentTemplate;
   mode: "ai" | "upload";
   status: Status;
