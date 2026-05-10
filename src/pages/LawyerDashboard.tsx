@@ -627,10 +627,14 @@ const LawyerDashboardInner = () => {
                 >
                   <SectionTabPanel value="workspace-clients">
                     {selectedClientId ? (
-                      <ClientDetailPanel
+                      <ClientFullDetailView
                         clientId={selectedClientId}
                         lawyerId={lawyerData?.id}
-                        onBack={() => setSelectedClientId(null)}
+                        isDemo={isTestMode}
+                        onBack={() => {
+                          try { sessionStorage.removeItem("lawyer:selectedClientId"); } catch {}
+                          setSelectedClientId(null);
+                        }}
                       />
                     ) : (
                       <div className="space-y-6">
@@ -640,7 +644,10 @@ const LawyerDashboardInner = () => {
                         <LawyerClientsGrid
                           key={`clients-${latestPairing?.pairing_id ?? "init"}`}
                           lawyerId={lawyerData?.id}
-                          onSelectClient={(clientId) => setSelectedClientId(clientId)}
+                          onSelectClient={(clientId) => {
+                            try { sessionStorage.setItem("lawyer:selectedClientId", clientId); } catch {}
+                            setSelectedClientId(clientId);
+                          }}
                         />
                       </div>
                     )}
