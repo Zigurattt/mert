@@ -20,5 +20,6 @@ import './bulk';
 import './bulk2';
 import './bulk3';
 import './bulk_fill';
+import './bulk_fill2';
 
 export * from './types';
