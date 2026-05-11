@@ -452,6 +452,14 @@ export const DocumentWizard = ({
                 onSelectedChange={setSelectedPrecedents}
               />
 
+              {/* 🎙️ Müvekkile/dava dosyasına özgü duruşma kayıtları — belgeye atıf */}
+              <HearingCitationPanel
+                caseFileId={caseFileId}
+                clientId={clientId}
+                selected={selectedPrecedents}
+                onSelectedChange={setSelectedPrecedents}
+              />
+
               {(generating || genError) && (
                 <AiGenerationProgress active={generating} error={genError} />
               )}
