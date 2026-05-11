@@ -2,14 +2,15 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, FileText, Wand2, Clock, ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Sparkles, FileText, Wand2, Clock, ShieldCheck, ArrowRight, CheckCircle2, Network } from "lucide-react";
 import { Link } from "react-router-dom";
 import DocumentWizard from "@/components/legal-tools/DocumentWizard";
+import DocumentNeuralGraph from "@/components/legal-tools/DocumentNeuralGraph";
 
 const HIGHLIGHTS = [
   { icon: FileText, title: "150+ Belge Şablonu", desc: "Aile, İş, İcra, Ceza, İdare, Ticaret ve daha fazlası" },
   { icon: Wand2, title: "Otomatik Doldurma", desc: "Taraf bilgileri & olgular → tüm bölümler hazır" },
-  { icon: Clock, title: "8 Saniyede Taslak", desc: "AI dilekçenizi saniyeler içinde yazar" },
+  { icon: Network, title: "Katmanlı Bağlam", desc: "İçtihat + duruşma + önceki belge tek belgede bağlı" },
   { icon: ShieldCheck, title: "AAÜT & UYAP Uyumlu", desc: "HMK, CMK, İİK, TMK madde referanslı" },
 ];
 
