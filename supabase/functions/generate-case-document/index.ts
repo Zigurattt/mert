@@ -365,12 +365,15 @@ ${body.aiPromptHint}
 TARAFLAR VE OLAYLAR:
 ${fieldsTxt}
 
-${precedentsTxt ? `İLGİLİ EMSAL KARARLAR (Yargı MCP — gerçek, uydurma değil):
+${precedentsTxt ? `KATMANLI BAĞLAM (gerçek kaynaklar — uydurma değil):
 ${precedentsTxt}
 
-KURALLAR:
-- Hukuki gerekçe paragraflarında ilgili kararlara [K1], [K2]… formatıyla atıf koy.
-- Belgenin sonuna "EMSAL KARARLAR / KAYNAKÇA" başlıklı bir bölüm ekle ve YALNIZCA yukarıdaki kararları sırasıyla [K1], [K2]… olarak yaz (mahkeme + esas/karar no + tarih). Ek karar uydurma.
+KURALLAR (atıf etiketleri):
+- [K#] = Emsal mahkeme kararları → hukuki gerekçe paragraflarında atıf yap.
+- [D#] = Müvekkile ait duruşma kayıtları → "Müvekkilin … tarihli duruşmadaki beyanı [D1]" şeklinde olgu/açıklama bölümünde kullan.
+- [B#] = Bu davada/müvekkilde daha önce üretilmiş belgeler → "İşbu talebimizin dayanağı, daha önce sunulan [B1] sayılı belgemizdir" şeklinde tutarlı atıf yap; çelişme.
+- [N#] = Müvekkil notları/olguları → açıklamalar bölümünde olgu olarak işle.
+- Belgenin sonuna "KAYNAKÇA" başlıklı bölüm ekle ve YALNIZCA yukarıdaki kaynakları sırasıyla [K#], [D#], [B#], [N#] gruplarıyla listele. Ek kaynak uydurma.
 
 ` : ""}DOLDURULACAK BÖLÜMLER:
 ${sectionsTxt}
