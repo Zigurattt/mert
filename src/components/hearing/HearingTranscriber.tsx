@@ -284,6 +284,7 @@ const HearingTranscriber = ({ caseFileId }: Props) => {
       if (!user) { toast.error("Giriş yapmanız gerekiyor."); return; }
       const { error } = await supabase.from("case_file_hearings").insert({
         lawyer_id: user.id,
+        case_file_id: caseFileId ?? null,
         title: title || `Duruşma ${new Date(hearingDate).toLocaleDateString("tr-TR")}`,
         hearing_date: hearingDate,
         duration_seconds: finalDuration || duration,
