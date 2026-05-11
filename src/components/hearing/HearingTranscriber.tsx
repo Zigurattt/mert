@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import {
   Mic, MicOff, Square, Plus, Trash2, Pencil, FileDown, FileText, FileType2,
   AlertTriangle, Sparkles, Save, RotateCcw, AudioLines, Pause, Play, Loader2,
+  Wand2,
 } from "lucide-react";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useHearingRecorder } from "@/hooks/useHearingRecorder";
@@ -22,6 +23,8 @@ import {
   exportHearing, exportHearingTxt, downloadAudio, type HearingSegment,
 } from "@/lib/hearing/exportHearing";
 import { supabase } from "@/integrations/supabase/client";
+import HearingDocumentDraftDialog from "./HearingDocumentDraftDialog";
+import RoleSuggestDialog from "./RoleSuggestDialog";
 
 const STORAGE_KEY = "hearing-transcriber:autosave-v1";
 
