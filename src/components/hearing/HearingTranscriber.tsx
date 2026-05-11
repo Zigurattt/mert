@@ -44,7 +44,12 @@ function fmtTime(s: number) {
   return h > 0 ? `${pad(h)}:${pad(m)}:${pad(ss)}` : `${pad(m)}:${pad(ss)}`;
 }
 
-const HearingTranscriber = () => {
+interface Props {
+  /** Belirtilirse her kayıt otomatik olarak bu dava dosyasına bağlanır. */
+  caseFileId?: string;
+}
+
+const HearingTranscriber = ({ caseFileId }: Props) => {
   const [title, setTitle] = useState("");
   const [customRoles, setCustomRoles] = useState<SpeakerRole[]>([]);
   const [activeRoleId, setActiveRoleId] = useState<string>("hakim");
@@ -63,6 +68,8 @@ const HearingTranscriber = () => {
   const [docSuggestions, setDocSuggestions] = useState<string[]>([]);
   const [roadmap, setRoadmap] = useState<string[]>([]);
   const [hearingDate, setHearingDate] = useState<string>(new Date().toISOString());
+  const [showDraft, setShowDraft] = useState(false);
+  const [showRoleSuggest, setShowRoleSuggest] = useState(false);
 
   const allRoles = useMemo<SpeakerRole[]>(() => [...FIXED_ROLES, ...customRoles], [customRoles]);
   const activeRoleIdRef = useRef(activeRoleId);
