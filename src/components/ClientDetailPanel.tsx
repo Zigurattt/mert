@@ -37,6 +37,9 @@ import { VideoCallModal } from "./VideoCallModal";
 import { DocumentPreviewModal } from "./DocumentPreviewModal";
 import { CaseFilesList } from "./lawyer-case-files/CaseFilesList";
 import { CaseWorkflowList } from "./CaseWorkflowTimeline";
+import HearingTranscriber from "./hearing/HearingTranscriber";
+import HearingHistoryList from "./hearing/HearingHistoryList";
+import { Mic, History as HistoryIcon } from "lucide-react";
 
 interface ClientDetailPanelProps {
   clientId: string;
