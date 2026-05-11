@@ -37,7 +37,7 @@ import { VideoCallModal } from "./VideoCallModal";
 import { DocumentPreviewModal } from "./DocumentPreviewModal";
 import { CaseFilesList } from "./lawyer-case-files/CaseFilesList";
 import { CaseWorkflowList } from "./CaseWorkflowTimeline";
-import HearingTranscriber from "./hearing/HearingTranscriber";
+import CollapsibleHearingPanel from "./hearing/CollapsibleHearingPanel";
 import HearingHistoryList from "./hearing/HearingHistoryList";
 import { Mic } from "lucide-react";
 
@@ -475,8 +475,8 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
         >
           {activeTab === "workflow" && (
             <div className="space-y-4">
-              {/* Duruşma Dinleyici — yapılacaklar/hatırlatmaların ÜSTÜNDE yer alır */}
-              <HearingTranscriber />
+              {/* Duruşma Dinleyici — yapılacaklar/hatırlatmaların ÜSTÜNDE, açılır-kapanır hafif kart */}
+              <CollapsibleHearingPanel />
               <CaseWorkflowList
                 appointments={appointments.map(apt => ({ ...apt, clients: { name: client.name } }))}
                 userType="lawyer"
