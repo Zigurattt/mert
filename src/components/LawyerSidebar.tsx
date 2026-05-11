@@ -230,6 +230,7 @@ export function LawyerSidebar({ activeTab, setActiveTab }: LawyerSidebarProps) {
                 { label: "Emsal Karar Arama", icon: <BookOpen className={subIconClass} />, action: () => setActiveTab("tools-hub-research"), active: isActive("tools-hub-research") },
                 { label: "Sözleşme Analizi", icon: <FileText className={subIconClass} />, action: () => setActiveTab("tools-hub-contract"), active: isActive("tools-hub-contract") },
                 { label: "Transkript Doğrula", icon: <ShieldCheck className={subIconClass} />, action: () => setActiveTab("tools-hub-transcript"), active: isActive("tools-hub-transcript") },
+                { label: "Duruşma Dinleyici", icon: <Mic className={subIconClass} />, action: () => setActiveTab("tools-hub-hearing"), active: isActive("tools-hub-hearing") },
                 { label: "Akademik Bilgi Notu", icon: <MoreHorizontal className={subIconClass} />, action: () => setActiveTab("tools-hub-academic"), active: isActive("tools-hub-academic") },
                 { label: "Arabuluculuk", icon: <MoreHorizontal className={subIconClass} />, action: () => setActiveTab("tools-hub-mediation"), active: isActive("tools-hub-mediation") },
               ]}
