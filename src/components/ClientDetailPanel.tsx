@@ -474,10 +474,18 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
           className="mt-4"
         >
           {activeTab === "workflow" && (
-            <CaseWorkflowList
-              appointments={appointments.map(apt => ({ ...apt, clients: { name: client.name } }))}
-              userType="lawyer"
-            />
+            <div className="space-y-4">
+              {/* Duruşma Dinleyici — yapılacaklar/hatırlatmaların ÜSTÜNDE yer alır */}
+              <HearingTranscriber />
+              <CaseWorkflowList
+                appointments={appointments.map(apt => ({ ...apt, clients: { name: client.name } }))}
+                userType="lawyer"
+              />
+            </div>
+          )}
+
+          {activeTab === "hearings" && (
+            <HearingHistoryList />
           )}
 
           {activeTab === "case-info" && (
