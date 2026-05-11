@@ -93,6 +93,7 @@ const LawyerMyCasesEmbedded = lazy(() => import("@/pages/LawyerMyCases"));
 const LegalResearch = lazy(() => import("@/pages/LegalResearch"));
 const DocumentGenerator = lazy(() => import("@/pages/DocumentGenerator"));
 const TranscriptVerification = lazy(() => import("@/pages/TranscriptVerification"));
+const HearingTranscriber = lazy(() => import("@/components/hearing/HearingTranscriber"));
 const SettingsPage = lazy(() => import("@/pages/Settings"));
 
 const EmbeddedLoader = () => (
