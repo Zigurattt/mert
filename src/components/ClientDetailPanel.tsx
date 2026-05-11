@@ -39,7 +39,7 @@ import { CaseFilesList } from "./lawyer-case-files/CaseFilesList";
 import { CaseWorkflowList } from "./CaseWorkflowTimeline";
 import HearingTranscriber from "./hearing/HearingTranscriber";
 import HearingHistoryList from "./hearing/HearingHistoryList";
-import { Mic, History as HistoryIcon } from "lucide-react";
+import { Mic } from "lucide-react";
 
 interface ClientDetailPanelProps {
   clientId: string;
@@ -175,7 +175,8 @@ type DetailTab =
   | "appointments"
   | "messages"
   | "documents"
-  | "notes";
+  | "notes"
+  | "hearings";
 
 export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPanelProps) => {
   const { user } = useAuth();
@@ -373,6 +374,7 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
 
   const navItems = [
     { value: "workflow", label: "Genel Bakış", icon: <Scale className="h-4 w-4" /> },
+    { value: "hearings", label: "Duruşma", icon: <Mic className="h-4 w-4" /> },
     { value: "case-info", label: "Davalar", icon: <FileText className="h-4 w-4" />, badge: appointments.length || undefined },
     { value: "case-files", label: "Dosyalar", icon: <FolderOpen className="h-4 w-4" /> },
     { value: "appointments", label: "Seanslar", icon: <Calendar className="h-4 w-4" />, badge: appointments.length || undefined },
