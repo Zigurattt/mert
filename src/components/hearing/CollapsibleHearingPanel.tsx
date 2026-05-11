@@ -17,11 +17,11 @@ const CollapsibleHearingPanel = ({ caseFileId, defaultOpen = false }: Props) => 
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="rounded-lg border border-border/60 bg-background/40 backdrop-blur-sm overflow-hidden">
+    <div className="rounded-lg border border-border/40 bg-transparent overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/30 transition-colors text-left"
+        className="w-full flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-muted/20 transition-colors text-left"
         aria-expanded={open}
       >
         <div className="flex items-center gap-2.5 min-w-0">
@@ -48,7 +48,7 @@ const CollapsibleHearingPanel = ({ caseFileId, defaultOpen = false }: Props) => 
         )}
       >
         <div className="overflow-hidden">
-          <div className="p-3 border-t border-border/60 animate-fade-in">
+          <div className="px-3 pb-3 border-t border-border/40 animate-fade-in">
             <HearingTranscriber caseFileId={caseFileId} />
           </div>
         </div>
