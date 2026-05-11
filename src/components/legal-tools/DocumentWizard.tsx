@@ -25,6 +25,7 @@ import AiGenerationProgress from "./AiGenerationProgress";
 import AiGenerationSuccess from "./AiGenerationSuccess";
 import PrecedentContextStep, { type PrecedentChoice } from "./PrecedentContextStep";
 import AutoPrecedentAssistant from "./AutoPrecedentAssistant";
+import HearingCitationPanel from "./HearingCitationPanel";
 import ClientImportPanel from "./ClientImportPanel";
 import { categoryLabel } from "@/constants/documentTemplates/categoryLabels";
 
@@ -447,6 +448,14 @@ export const DocumentWizard = ({
               <AutoPrecedentAssistant
                 template={selectedTemplate}
                 fieldValues={fieldValues}
+                selected={selectedPrecedents}
+                onSelectedChange={setSelectedPrecedents}
+              />
+
+              {/* 🎙️ Müvekkile/dava dosyasına özgü duruşma kayıtları — belgeye atıf */}
+              <HearingCitationPanel
+                caseFileId={caseFileId}
+                clientId={clientId}
                 selected={selectedPrecedents}
                 onSelectedChange={setSelectedPrecedents}
               />
