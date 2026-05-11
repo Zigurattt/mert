@@ -657,6 +657,26 @@ const HearingTranscriber = ({ caseFileId }: Props) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Belge taslağı üretimi */}
+      <HearingDocumentDraftDialog
+        open={showDraft}
+        onClose={() => setShowDraft(false)}
+        title={title || `Duruşma ${new Date(hearingDate).toLocaleDateString("tr-TR")}`}
+        segments={segments}
+        roleLabel={(id) => findRole(allRoles, id)?.label || id}
+      />
+
+      {/* Rol önerisi */}
+      <RoleSuggestDialog
+        open={showRoleSuggest}
+        onClose={() => setShowRoleSuggest(false)}
+        segments={segments}
+        roles={allRoles}
+        onApply={(mapping) => {
+          setSegments((prev) => prev.map((s) => (mapping[s.id] ? { ...s, role: mapping[s.id] } : s)));
+        }}
+      />
     </div>
   );
 };
