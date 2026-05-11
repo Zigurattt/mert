@@ -29,7 +29,8 @@ import {
   CalendarClock,
   ListTodo,
   StickyNote,
-  History
+  History,
+  Mic
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -92,6 +93,7 @@ const LawyerMyCasesEmbedded = lazy(() => import("@/pages/LawyerMyCases"));
 const LegalResearch = lazy(() => import("@/pages/LegalResearch"));
 const DocumentGenerator = lazy(() => import("@/pages/DocumentGenerator"));
 const TranscriptVerification = lazy(() => import("@/pages/TranscriptVerification"));
+const HearingTranscriber = lazy(() => import("@/components/hearing/HearingTranscriber"));
 const SettingsPage = lazy(() => import("@/pages/Settings"));
 
 const EmbeddedLoader = () => (
@@ -420,6 +422,7 @@ const LawyerDashboardInner = () => {
             "tools-hub-mediation": { title: "Arabuluculuk", description: "Arabuluculuk süreçlerinizi yönetin" },
             "tools-hub-contract": { title: "Sözleşme Analizi", description: "Sözleşmeleri AI destekli analiz edin ve risk değerlendirmesi yapın" },
             "tools-hub-transcript": { title: "Transkript Doğrulama", description: "Görüşme transkriptlerini doğrulayın ve arşivleyin" },
+            "tools-hub-hearing": { title: "Duruşma Dinleyici", description: "Canlı Türkçe transkripsiyon — konuşmacıyı işaretle, AI özet ve PDF çıkarın" },
             clients: { title: "Mesajlar", description: "Müvekkillerinizle güvenli mesajlaşın" },
             finance: { title: "Finans", description: "Kazanç, kesinti ve ödeme geçmişinizi görüntüleyin" },
             "finance-payouts": { title: "Haftalık Hakediş", description: "Cuma günleri otomatik IBAN transferleriniz" },
@@ -744,6 +747,7 @@ const LawyerDashboardInner = () => {
                   { value: "tools-hub-mediation", label: "Arabuluculuk", icon: <Scale className="w-4 h-4" /> },
                   { value: "tools-hub-contract", label: "Sözleşme Analizi", icon: <FileText className="w-4 h-4" /> },
                   { value: "tools-hub-transcript", label: "Transkript", icon: <ShieldCheck className="w-4 h-4" /> },
+                  { value: "tools-hub-hearing", label: "Duruşma Dinleyici", icon: <Mic className="w-4 h-4" /> },
                 ]}
                 value={activeTab === "tools-hub-docs" ? "tools-hub" : activeTab}
                 onValueChange={(val) => setActiveTab(val)}
@@ -770,6 +774,11 @@ const LawyerDashboardInner = () => {
                 <SectionTabPanel value="tools-hub-transcript">
                   <Suspense fallback={<EmbeddedLoader />}>
                     <TranscriptVerification embedded />
+                  </Suspense>
+                </SectionTabPanel>
+                <SectionTabPanel value="tools-hub-hearing">
+                  <Suspense fallback={<EmbeddedLoader />}>
+                    <HearingTranscriber />
                   </Suspense>
                 </SectionTabPanel>
               </SectionTabs>

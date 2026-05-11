@@ -845,6 +845,65 @@ export type Database = {
           },
         ]
       }
+      case_file_hearings: {
+        Row: {
+          action_items: Json | null
+          case_file_id: string | null
+          created_at: string
+          document_suggestions: Json | null
+          duration_seconds: number
+          hearing_date: string
+          id: string
+          lawyer_id: string
+          roadmap: Json | null
+          roles: Json
+          segments: Json
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          action_items?: Json | null
+          case_file_id?: string | null
+          created_at?: string
+          document_suggestions?: Json | null
+          duration_seconds?: number
+          hearing_date?: string
+          id?: string
+          lawyer_id: string
+          roadmap?: Json | null
+          roles?: Json
+          segments?: Json
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          action_items?: Json | null
+          case_file_id?: string | null
+          created_at?: string
+          document_suggestions?: Json | null
+          duration_seconds?: number
+          hearing_date?: string
+          id?: string
+          lawyer_id?: string
+          roadmap?: Json | null
+          roles?: Json
+          segments?: Json
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_file_hearings_case_file_id_fkey"
+            columns: ["case_file_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_case_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       case_file_notes: {
         Row: {
           case_file_id: string
