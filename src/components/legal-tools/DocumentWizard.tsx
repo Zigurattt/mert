@@ -444,16 +444,10 @@ export const DocumentWizard = ({
 
           {step === "fill" && selectedTemplate && (
             <div className="space-y-4">
-              {/* 🎯 Otomatik Emsal Karar Asistanı */}
-              <AutoPrecedentAssistant
+              {/* 🧠 Katmanlı Bağlam Merkezi — içtihat + duruşma + önceki belge + not */}
+              <ContextHubPanel
                 template={selectedTemplate}
                 fieldValues={fieldValues}
-                selected={selectedPrecedents}
-                onSelectedChange={setSelectedPrecedents}
-              />
-
-              {/* 🎙️ Müvekkile/dava dosyasına özgü duruşma kayıtları — belgeye atıf */}
-              <HearingCitationPanel
                 caseFileId={caseFileId}
                 clientId={clientId}
                 selected={selectedPrecedents}
