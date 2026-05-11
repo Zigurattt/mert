@@ -25,6 +25,7 @@ import {
   Zap,
   FileText,
   MoreHorizontal,
+  Mic,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
