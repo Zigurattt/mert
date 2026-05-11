@@ -24,8 +24,8 @@ import TemplatePreviewDialog from "./TemplatePreviewDialog";
 import AiGenerationProgress from "./AiGenerationProgress";
 import AiGenerationSuccess from "./AiGenerationSuccess";
 import PrecedentContextStep, { type PrecedentChoice } from "./PrecedentContextStep";
-import AutoPrecedentAssistant from "./AutoPrecedentAssistant";
-import HearingCitationPanel from "./HearingCitationPanel";
+import ContextHubPanel from "./ContextHubPanel";
+import DocumentNeuralGraph from "./DocumentNeuralGraph";
 import ClientImportPanel from "./ClientImportPanel";
 import { categoryLabel } from "@/constants/documentTemplates/categoryLabels";
 
@@ -444,16 +444,10 @@ export const DocumentWizard = ({
 
           {step === "fill" && selectedTemplate && (
             <div className="space-y-4">
-              {/* 🎯 Otomatik Emsal Karar Asistanı */}
-              <AutoPrecedentAssistant
+              {/* 🧠 Katmanlı Bağlam Merkezi — içtihat + duruşma + önceki belge + not */}
+              <ContextHubPanel
                 template={selectedTemplate}
                 fieldValues={fieldValues}
-                selected={selectedPrecedents}
-                onSelectedChange={setSelectedPrecedents}
-              />
-
-              {/* 🎙️ Müvekkile/dava dosyasına özgü duruşma kayıtları — belgeye atıf */}
-              <HearingCitationPanel
                 caseFileId={caseFileId}
                 clientId={clientId}
                 selected={selectedPrecedents}
@@ -542,6 +536,18 @@ export const DocumentWizard = ({
 
           {step === "result" && (
             <div className="space-y-3">
+              {selectedPrecedents.length > 0 && (
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Bu belge kimlerle bağlantılı — nöral bağlam haritası
+                  </p>
+                  <DocumentNeuralGraph
+                    selected={selectedPrecedents}
+                    documentTitle={selectedTemplate?.title || "Üretilen Belge"}
+                    height={220}
+                  />
+                </div>
+              )}
               {showSuccess && selectedTemplate && (
                 <AiGenerationSuccess
                   title={selectedTemplate.title}

@@ -2,14 +2,15 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, FileText, Wand2, Clock, ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Sparkles, FileText, Wand2, ShieldCheck, ArrowRight, CheckCircle2, Network } from "lucide-react";
 import { Link } from "react-router-dom";
 import DocumentWizard from "@/components/legal-tools/DocumentWizard";
+import DocumentNeuralGraph from "@/components/legal-tools/DocumentNeuralGraph";
 
 const HIGHLIGHTS = [
   { icon: FileText, title: "150+ Belge Şablonu", desc: "Aile, İş, İcra, Ceza, İdare, Ticaret ve daha fazlası" },
   { icon: Wand2, title: "Otomatik Doldurma", desc: "Taraf bilgileri & olgular → tüm bölümler hazır" },
-  { icon: Clock, title: "8 Saniyede Taslak", desc: "AI dilekçenizi saniyeler içinde yazar" },
+  { icon: Network, title: "Katmanlı Bağlam", desc: "İçtihat + duruşma + önceki belge tek belgede bağlı" },
   { icon: ShieldCheck, title: "AAÜT & UYAP Uyumlu", desc: "HMK, CMK, İİK, TMK madde referanslı" },
 ];
 
@@ -76,6 +77,18 @@ export const DocumentAutomationShowcase = () => {
             </Button>
           </Card>
         </div>
+
+        <Card className="p-6 mb-10 bg-gradient-to-br from-primary/10 via-background to-background border-primary/30">
+          <div className="flex items-center gap-2 mb-3">
+            <Network className="w-5 h-5 text-primary" />
+            <h3 className="font-semibold">Nöral Bağlam Motoru</h3>
+            <Badge variant="outline" className="text-[10px]">Yeni</Badge>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Her yeni belge; içtihatları, duruşma kayıtlarını, önceki ürettiğiniz belgeleri ve müvekkil notlarını tek bir nöral grafta birleştirir. AI bu bağlamdan faydalanarak [K#], [D#], [B#], [N#] etiketleriyle atıf yapar.
+          </p>
+          <DocumentNeuralGraph selected={[]} demo height={240} documentTitle="Yeni Dilekçe" />
+        </Card>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
           {HIGHLIGHTS.map((h) => (

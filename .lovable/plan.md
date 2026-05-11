@@ -1,129 +1,73 @@
-## Duruşma Dinleyici — Avukat Paneli
+## Hedef
 
-Avukatın telefonunu/laptopunu duruşma masasına koyup tek mikrofonla tüm salonu kaydedeceği, **maliyetsiz** çalışan bir canlı transkripsiyon sistemi. Konuşmacı ayrımı için "tek tıkla etiketle" UX'i (otomatik diarization değil — pahalı API gerektirir).
+Belge üretim sihirbazını, **aynı uzmanlık/alt alandaki önceki belgelerin, duruşma kayıtlarının, içtihatların ve notların** seçilip yeni belgeye atıf olarak gömülebildiği **katmanlı bir bağlam sistemine** dönüştürmek. Her yeni belge önceki belgelere `[B#]`, içtihatlara `[E#]`, duruşmalara `[K#]`, notlara `[N#]` ile referans verir. Tüm ilişkiler **animasyonlu nöral graf** olarak görünür ve aynı görsel ana sayfadaki "Avukatın iş yükünü sıfıra indiren sistem" bölümüne de yerleşir. AI tüketimi minimumda — sadece üretim adımında tek çağrı, bağlam derlemesi tamamen istemcide/SQL ile yapılır.
 
-### Çalışma mantığı (maliyet kontrolü)
+## 1. Yeni: Katmanlı Bağlam Merkezi (`ContextHubPanel`)
 
-| Katman | Teknoloji | Maliyet |
-|---|---|---|
-| Canlı yazıya dökme | Tarayıcı **Web Speech API** (`webkitSpeechRecognition`, `lang="tr-TR"`) | **0 ₺** — tamamen tarayıcıda |
-| Ses kaydı (yedek) | `MediaRecorder` (webm/opus) — sadece local indir | 0 ₺ |
-| Konuşmacı ayrımı | **Manuel "Şu an konuşan: …" butonu** (1-tık) + klavye kısayolları (1=Hâkim, 2=Savcı, 3=Ben, 4=Karşı Avukat…) | 0 ₺ |
-| Duruşma sonu özet + yol haritası | Lovable AI Gateway, `google/gemini-3.1-flash-lite-preview` (en ucuz), tek istek | ~1 kredi/duruşma |
-| PDF çıktısı | Mevcut `window.print()` HTML hattı (`exportService.ts`) | 0 ₺ |
+`src/components/legal-tools/ContextHubPanel.tsx` (yeni). Sihirbazda `AutoPrecedentAssistant` + `HearingCitationPanel` yerine **tek birleşik akordion** olarak konumlanır. 4 sekme:
 
-> Web Speech API Chrome/Edge/Safari'de çalışır. Firefox'ta degrade — kullanıcıya uyarı banner'ı.
+1. **İçtihat** — mevcut `AutoPrecedentAssistant` yeniden kullanılır (değişiklik yok).
+2. **Duruşma kayıtları** — mevcut `HearingCitationPanel` yeniden kullanılır.
+3. **Önceki Belgeler** — yeni `PriorDocumentsPanel`. `documents` tablosundan **aynı `client_id` veya aynı `case_file_id`** + (yoksa) **aynı `specialization` + `subSpecialization`** filtresiyle son 30 belgeyi listeler. Seçilenler `selectedPrecedents` dizisine `documentId: "seed-prior-{id}"`, `court: "Önceki Belge #N"`, `title`, `summary` (ilk 400 karakter) olarak eklenir.
+4. **Notlar / Olgular** — `case_file_notes` (varsa) + serbest yapıştırma alanı; `seed-note-{id}` ile aynı şemaya enjekte edilir.
 
-### Konuşmacı rolleri
+Tek seçim listesi (`selectedPrecedents`) üç kaynak için ortak — mevcut `seed-hearing-` prefix mantığı korunur, `seed-prior-` ve `seed-note-` eklenir. `AutoPrecedentAssistant`'taki "skip if startsWith seed-" kontrolüne yeni prefix'ler dahil edilir.
 
-Sabit (her zaman görünür): **Hâkim, Savcı, Ben (Avukat), Karşı Avukat, Müvekkil, Karşı Müvekkil, Tanık, Sanık, Bilirkişi, Kâtip**.
+## 2. Edge Function: `generate-case-document` güncellemesi
 
-"+ Rol Ekle" butonuyla custom rol (ör. "2. Karşı Avukat", "Tercüman"). Her rol için renk + tek harf rozet otomatik atanır.
+`pushPrecedent` döngüsünde kaynak tipine göre AI prompt'una farklı işaretleyici basılır:
+- `seed-prior-*` → `[B{n}] Önceki belge: {title}\nÖzet: {summary}` ve "Bu davada daha önce üretilen X belgesinde 'şu talep' yapılmıştır — yeni belgede tutarlı kalın ve gerektiğinde 'işbu talebimizin dayanağı …' diyerek atıf yapın." talimatı.
+- `seed-hearing-*` → `[K{n}] Duruşma kaydı …`
+- `seed-note-*` → `[N{n}] Müvekkil notu …`
+- diğerleri → mevcut `[E{n}]` içtihat formatı.
 
-### Sayfa: `/avukat/durusma-dinleyici` (LawyerHearingTranscriber)
+Tek AI çağrısı, ek token: ortalama +400 token. Embed çağrısı **yok**.
 
-```text
-┌─────────────────────────────────────────────────────────┐
-│ Duruşma Dinleyici · [Dava seç ▾]   ⏺ Kaydı Başlat      │
-├─────────────────────────────────────────────────────────┤
-│ ŞU AN KONUŞAN:                                          │
-│  [H Hâkim] [S Savcı] [B Ben] [K Karşı Av.] [M Müv.] +   │
-│  ⌨ Kısayol: 1-9                                         │
-├─────────────────────────────────────────────────────────┤
-│ Canlı Transkript                              ⏱ 12:34   │
-│  [H 12:31] Davacı vekili söz alabilir.                  │
-│  [B 12:32] Sayın hâkim, müvekkilim adına…  [✏][🗑]      │
-│  [K 12:33] İtiraz ediyoruz, bu beyan…                   │
-│  ▸ (canlı, soluk metin) ben şunu belirtmek isterim…     │
-├─────────────────────────────────────────────────────────┤
-│ ⏸ Duraklat   ⏹ Bitir & Özet Çıkar   💾 Otomatik kayıt   │
-└─────────────────────────────────────────────────────────┘
-```
+## 3. Animasyonlu Nöral Graf (`DocumentNeuralGraph`)
 
-Bitir → modal:
-- Kısa özet (3-5 cümle)
-- Kim ne dedi (rol bazlı çıkarımlar)
-- **Yapılacaklar listesi** (ör. "10 gün içinde bilirkişi raporuna itiraz dilekçesi")
-- **Belge önerileri** (ör. "Tanık beyanı tutanağı eklenmeli")
-- Yol haritası (sıradaki celse için adımlar)
-- İndir: **PDF** · **DOCX** · **TXT** · **Ses (.webm)**
+`src/components/legal-tools/DocumentNeuralGraph.tsx` — saf SVG, animasyon `framer-motion` (zaten projede). Merkez düğüm = üretilen belge; çevresinde içtihat / duruşma / önceki belge / not düğümleri yarıçap üzerinde. Bağlantı çizgileri `pathLength` animasyonu ile akıyor (sürekli kayan dash). Hover'da düğüm yakalar, tıklayınca ilgili sekmeye scroll eder. Performans: max 24 düğüm; üzerinde "+N daha" rozeti.
 
-### Veri saklama
+İki kullanım:
+- **Sihirbaz `result` adımı** — üst kısımda 220px yüksek graf; başlık: "Bu belge kimlerle bağlantılı".
+- **Sihirbaz `fill` adımı** — bağlam merkezinin yanında küçük (160px) önizleme; seçim ekledikçe düğüm ışıyarak büyür.
 
-Tek dava-bağlı kayıt → `case_file_hearings` tablosu:
+## 4. Ana sayfa entegrasyonu
 
-```sql
-create table public.case_file_hearings (
-  id uuid pk default gen_random_uuid(),
-  case_file_id uuid references lawyer_case_files(id) on delete cascade,
-  lawyer_id uuid not null,
-  title text,                       -- "1. Celse - 15.05.2026"
-  hearing_date timestamptz default now(),
-  duration_seconds int,
-  segments jsonb,                   -- [{t, role, color, text}]
-  roles jsonb,                      -- custom rol listesi
-  summary text,
-  action_items jsonb,
-  document_suggestions jsonb,
-  roadmap jsonb,
-  created_at timestamptz default now()
-);
--- RLS: lawyer_id = auth.uid() (select/insert/update/delete)
-```
+`DocumentAutomationShowcase.tsx`:
+- Sağdaki "Örnek: İşe İade Davası" kartının altına yeni `<DocumentNeuralGraph demo />` (sahte 6 düğümlü statik veri) konur — sürekli akan bağlantılarla "Nöral bağlam motoru" başlığı altında.
+- Yeni HIGHLIGHT kartı: "Katmanlı Bağlam — duruşma + içtihat + önceki belge tek belgede".
 
-Ses dosyası **yüklenmez** (gizlilik + maliyet). Sadece local indirme. KVKK uyarı banner'ı: "Kayıt cihazınızda kalır, sunucuya gönderilmez. Duruşma kaydı için duruşma başkanından izin alınız (CMK m.183)."
+## 5. Veri & sorgu
 
-### Teknik bileşenler (yeni)
+- `documents` tablosundan listeleme: mevcut `DocumentHistoryList` query mantığı yeniden kullanılacak; tek RPC/select, 30 satır, no embed.
+- `case_file_hearings` zaten kullanılıyor.
+- `case_file_notes` tablosu yoksa o sekme "Serbest metin yapıştır" şeklinde gösterilir (DB değişikliği yok).
 
-```text
-src/pages/LawyerHearingTranscriber.tsx        # ana sayfa
-src/components/hearing/
-  ├─ SpeakerRoleBar.tsx                       # rol seçici + kısayollar
-  ├─ LiveTranscriptStream.tsx                 # canlı segment listesi
-  ├─ HearingSummaryModal.tsx                  # bitir → özet/PDF
-  ├─ AddCustomRoleDialog.tsx
-  └─ HearingHistoryList.tsx                   # geçmiş duruşmalar
-src/hooks/
-  ├─ useSpeechRecognition.ts                  # Web Speech API wrapper (tr-TR, continuous, interim)
-  └─ useHearingRecorder.ts                    # MediaRecorder + segment store
-src/lib/hearing/
-  ├─ roles.ts                                 # sabit rol listesi + renk paleti
-  ├─ exportHearingPdf.ts                      # DocModel → PDF (mevcut renderer'ı reuse)
-  └─ summarizePrompt.ts                       # AI prompt builder
-supabase/functions/hearing-summary/index.ts   # tek AI çağrısı (gemini-flash-lite)
-supabase/migrations/…_case_file_hearings.sql
-```
+## 6. Token/maliyet kontrolü
 
-Avukat sidebar'a yeni menü: **🎙 Duruşma Dinleyici**. `LawyerSidebar.tsx`'e eklenir, `LawyerDashboard` route'una `switchTab('hearing-transcriber')` event'iyle bağlanır (mevcut SPA hub navigasyon kuralına uygun).
+- Bağlam derlemesi tamamen client-side; AI yok.
+- Üretimde tek çağrı; ek bağlam karakter sınırı: önceki belge başına 400, duruşma 500, not 300 karakter ile kırpılır (`generate-case-document` içinde).
+- Embedding/semantik arama eklenmez — yalnızca SQL filtresi.
 
-### UX detayları
+## 7. Teknik dosya değişiklikleri
 
-- **Mikrofon izni** ilk girişte istenir, reddedilirse açıklayıcı boş durum.
-- **Otomatik segment kesimi**: 1.5sn sessizlik veya rol değişimi yeni baloncuk açar.
-- **Inline düzenleme**: her segmentte ✏ ile metni/rolü düzelt, 🗑 sil.
-- **Otomatik kayıt**: her 10sn `localStorage`'a snapshot (sekme kazası).
-- **Karanlık tema uyumlu**, `pt-20`, `MeshGradientBackground` (proje memory kuralları).
-- **TBB reklam yasağı filtresi**: özet metni `validateLawyerText` ile geçirilmez (kişisel kayıt, yayın değil) — sadece XSS sanitize.
+| Dosya | Değişiklik |
+|---|---|
+| `src/components/legal-tools/ContextHubPanel.tsx` | yeni — 4 sekmeli birleşik panel |
+| `src/components/legal-tools/PriorDocumentsPanel.tsx` | yeni — önceki belge seçimi |
+| `src/components/legal-tools/NotesContextPanel.tsx` | yeni — not / serbest metin |
+| `src/components/legal-tools/DocumentNeuralGraph.tsx` | yeni — SVG + framer-motion graf |
+| `src/components/legal-tools/DocumentWizard.tsx` | `AutoPrecedentAssistant` + `HearingCitationPanel` çağrılarını `ContextHubPanel` ile değiştir, `result` ekranına graf ekle |
+| `src/components/legal-tools/AutoPrecedentAssistant.tsx` | `seed-` prefix skip listesini güncelle |
+| `supabase/functions/generate-case-document/index.ts` | `pushPrecedent` içinde tip-bazlı etiketleme + kırpma |
+| `src/components/home/DocumentAutomationShowcase.tsx` | demo graf + yeni highlight |
 
-### AI özet prompt (tek çağrı, ~500-1500 token)
+DB migration **yok**. Yeni secret **yok**.
 
-Sistem: "Türk hukukunda deneyimli asistan avukatsın. Aşağıdaki duruşma transkriptinden 3-5 cümle özet, yapılacaklar listesi (madde madde), eklenmesi/düzeltilmesi gereken belgeler ve sonraki celseye yol haritası çıkar. JSON döndür."
+## 8. Kabul kriterleri
 
-`generate-case-document`'tekiyle aynı 429/402 hata yönetimi.
-
-### Uygulama sırası
-
-1. Migration: `case_file_hearings` + RLS
-2. `useSpeechRecognition` hook + tarayıcı uyumluluk uyarısı
-3. `LawyerHearingTranscriber` sayfası + `SpeakerRoleBar` + `LiveTranscriptStream`
-4. Otomatik kayıt + inline düzenleme
-5. `hearing-summary` edge function (AI özet)
-6. PDF/DOCX dışa aktarım (`exportService` reuse)
-7. Geçmiş duruşmalar listesi + dava dosyasına bağla
-8. Sidebar entegrasyonu + KVKK banner
-
-### Açık karar gereken noktalar
-
-Onaylarsan bu planla ilerlerim. Aşağıdaki 2 detayı net cevaplarsan tek seferde bitiririm:
-- **Ses dosyası**: sadece local indirme mi, yoksa Supabase Storage'a opsiyonel yükleme de eklensin mi? (yükleme = depolama maliyeti)
-- **Tarayıcı desteği**: Firefox kullanıcısına "Chrome/Edge ile açın" uyarısı yeterli mi, yoksa fallback olarak sadece ses kaydedip duruşma sonunda batch transkripsiyon (ücretli) seçeneği koyalım mı?
+- Sihirbaz `fill` adımında tek "Bağlam Merkezi" akordionu görünür; 4 sekme çalışır.
+- Aynı müvekkil için önceki üretilmiş bir dilekçe seçildiğinde, üretilen ihtarnamede `[B1]` referansı ve "önceki dilekçemizde …" cümlesi gözlemlenebilir.
+- `result` adımında nöral graf seçilen tüm kaynakları gösterir, bağlantılar akar.
+- Ana sayfadaki bölümde animasyonlu demo graf 60fps akıcı çalışır, ek API çağrısı yapmaz.
+- Sıfır yeni AI çağrısı; üretim hâlâ tek `generate-case-document` çağrısıyla tamamlanır.

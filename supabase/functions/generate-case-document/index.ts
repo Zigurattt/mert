@@ -253,15 +253,34 @@ Deno.serve(async (req: Request) => {
       return `### Bölüm ${i + 1}: ${s.heading} ${expand}\nŞablon: ${s.body}`;
     }).join("\n\n");
 
-    // ----- Yargı MCP: ilgili emsal kararları çek (best-effort) -----
+    // ----- Bağlam (içtihat / duruşma / önceki belge / not) -----
     let precedentsTxt = "";
     interface PrecedentRow {
-      index: number; documentId?: string; court: string; caseNumber?: string;
+      tag: "K" | "D" | "B" | "N"; index: number; documentId?: string; court: string; caseNumber?: string;
       date?: string; sourceUrl?: string; title?: string; excerpt?: string;
     }
     const precedentsForLog: PrecedentRow[] = [];
+    const counters: Record<PrecedentRow["tag"], number> = { K: 0, D: 0, B: 0, N: 0 };
 
-    const pushPrecedent = (d: any, idx: number) => {
+    const tagFor = (id: string): PrecedentRow["tag"] => {
+      if (typeof id === "string") {
+        if (id.startsWith("seed-hearing-")) return "D";
+        if (id.startsWith("seed-prior-")) return "B";
+        if (id.startsWith("seed-note-")) return "N";
+      }
+      return "K";
+    };
+
+    const trimFor = (tag: PrecedentRow["tag"], s: string): string => {
+      const limits = { K: 320, D: 500, B: 400, N: 300 } as const;
+      return (s || "").toString().slice(0, limits[tag]);
+    };
+
+    const pushPrecedent = (d: any) => {
+      const documentId = d.documentId || d.id || undefined;
+      const tag = tagFor(documentId || "");
+      counters[tag] += 1;
+      const idx = counters[tag];
       const court = d.court || d.itemType || d.kararTuru || "Mahkeme";
       const birim = d.birim || d.birimAdi || d.daire || "";
       const courtFull = birim && !String(court).includes(birim) ? `${court} ${birim}`.trim() : String(court);
@@ -269,17 +288,16 @@ Deno.serve(async (req: Request) => {
       const karar = d.kararNo ? `${d.kararNo} K.` : "";
       const caseNumber = d.caseNumber || [esas, karar].filter(Boolean).join(" - ") || undefined;
       const date = d.date || d.kararTarihi || d.tarih || undefined;
-      const documentId = d.documentId || d.id || undefined;
       const sourceUrl = d.sourceUrl || d.url || undefined;
       const title = d.title || undefined;
-      const excerpt = (d.excerpt || d.summary || d.ozet || d.snippet || "").toString().slice(0, 320);
-      precedentsForLog.push({ index: idx, documentId, court: courtFull, caseNumber, date, sourceUrl, title, excerpt });
+      const excerpt = trimFor(tag, d.excerpt || d.summary || d.ozet || d.snippet || "");
+      precedentsForLog.push({ tag, index: idx, documentId, court: courtFull, caseNumber, date, sourceUrl, title, excerpt });
     };
 
     try {
       // 1) Avukat seçtiyse onları kullan
       if (Array.isArray(body.selectedPrecedents) && body.selectedPrecedents.length > 0) {
-        body.selectedPrecedents.slice(0, 10).forEach((p, i) => pushPrecedent(p, i + 1));
+        body.selectedPrecedents.slice(0, 18).forEach((p) => pushPrecedent(p));
       } else {
         // 2) Otomatik MCP araması
         const mcpQuery = [
@@ -289,7 +307,6 @@ Deno.serve(async (req: Request) => {
         ].filter(Boolean).join(" ").slice(0, 220);
 
         if (mcpQuery && mcpQuery.length > 4) {
-          // Use DB-backed cache (precedent-search) — falls through to MCP on miss.
           const cacheUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/precedent-search`;
           const args = {
             phrase: mcpQuery,
@@ -309,19 +326,31 @@ Deno.serve(async (req: Request) => {
               : Array.isArray(parsed?.decisions) ? parsed.decisions
               : Array.isArray(parsed?.items) ? parsed.items
               : [];
-            list.slice(0, 5).forEach((d, i) => pushPrecedent(d, i + 1));
+            list.slice(0, 5).forEach((d) => pushPrecedent(d));
           }
         }
       }
 
       if (precedentsForLog.length) {
-        precedentsTxt = precedentsForLog.map((p) => {
-          const meta = [p.court, p.caseNumber, p.date].filter(Boolean).join(", ");
-          return `[K${p.index}] ${meta}\n   ${p.excerpt || p.title || ""}`;
-        }).join("\n");
+        const groupLabel: Record<PrecedentRow["tag"], string> = {
+          K: "EMSAL KARARLAR",
+          D: "MÜVEKKİL DURUŞMA KAYITLARI",
+          B: "ÖNCEKİ ÜRETİLEN BELGELER (Bu davada/müvekkilde — tutarlı kalın, gerektiğinde 'işbu talebimiz, daha önce sunulan belgemizle…' diyerek atıf yapın)",
+          N: "MÜVEKKİL NOTLARI / OLGULAR",
+        };
+        const groups = (["K", "D", "B", "N"] as const).map((g) => {
+          const items = precedentsForLog.filter((p) => p.tag === g);
+          if (!items.length) return "";
+          const lines = items.map((p) => {
+            const meta = [p.court, p.caseNumber, p.date].filter(Boolean).join(", ");
+            return `[${p.tag}${p.index}] ${meta}\n   ${p.excerpt || p.title || ""}`;
+          }).join("\n");
+          return `### ${groupLabel[g]}\n${lines}`;
+        }).filter(Boolean).join("\n\n");
+        precedentsTxt = groups;
       }
     } catch (e) {
-      console.warn("MCP precedent fetch failed:", e);
+      console.warn("context fetch failed:", e);
     }
 
     const userPrompt = `BELGE: ${body.templateTitle}
@@ -336,12 +365,15 @@ ${body.aiPromptHint}
 TARAFLAR VE OLAYLAR:
 ${fieldsTxt}
 
-${precedentsTxt ? `İLGİLİ EMSAL KARARLAR (Yargı MCP — gerçek, uydurma değil):
+${precedentsTxt ? `KATMANLI BAĞLAM (gerçek kaynaklar — uydurma değil):
 ${precedentsTxt}
 
-KURALLAR:
-- Hukuki gerekçe paragraflarında ilgili kararlara [K1], [K2]… formatıyla atıf koy.
-- Belgenin sonuna "EMSAL KARARLAR / KAYNAKÇA" başlıklı bir bölüm ekle ve YALNIZCA yukarıdaki kararları sırasıyla [K1], [K2]… olarak yaz (mahkeme + esas/karar no + tarih). Ek karar uydurma.
+KURALLAR (atıf etiketleri):
+- [K#] = Emsal mahkeme kararları → hukuki gerekçe paragraflarında atıf yap.
+- [D#] = Müvekkile ait duruşma kayıtları → "Müvekkilin … tarihli duruşmadaki beyanı [D1]" şeklinde olgu/açıklama bölümünde kullan.
+- [B#] = Bu davada/müvekkilde daha önce üretilmiş belgeler → "İşbu talebimizin dayanağı, daha önce sunulan [B1] sayılı belgemizdir" şeklinde tutarlı atıf yap; çelişme.
+- [N#] = Müvekkil notları/olguları → açıklamalar bölümünde olgu olarak işle.
+- Belgenin sonuna "KAYNAKÇA" başlıklı bölüm ekle ve YALNIZCA yukarıdaki kaynakları sırasıyla [K#], [D#], [B#], [N#] gruplarıyla listele. Ek kaynak uydurma.
 
 ` : ""}DOLDURULACAK BÖLÜMLER:
 ${sectionsTxt}
