@@ -781,6 +781,7 @@ const LawyerDashboardInner = () => {
                     <HearingTranscriber />
                   </Suspense>
                 </SectionTabPanel>
+              </SectionTabs>
             </div>
           )}
 
