@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, FileText, Wand2, Clock, ShieldCheck, ArrowRight, CheckCircle2, Network } from "lucide-react";
+import { Sparkles, FileText, Wand2, ShieldCheck, ArrowRight, CheckCircle2, Network } from "lucide-react";
 import { Link } from "react-router-dom";
 import DocumentWizard from "@/components/legal-tools/DocumentWizard";
 import DocumentNeuralGraph from "@/components/legal-tools/DocumentNeuralGraph";
