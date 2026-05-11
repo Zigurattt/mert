@@ -1,117 +1,129 @@
+## Duruşma Dinleyici — Avukat Paneli
 
-# Yargı MCP — Binlerce Eşzamanlı Avukat İçin Dayanıklılık Katmanı
+Avukatın telefonunu/laptopunu duruşma masasına koyup tek mikrofonla tüm salonu kaydedeceği, **maliyetsiz** çalışan bir canlı transkripsiyon sistemi. Konuşmacı ayrımı için "tek tıkla etiketle" UX'i (otomatik diarization değil — pahalı API gerektirir).
 
-Şu an `yargi-mcp-proxy` her istek için upstream `yargimcp.surucu.dev/mcp` adresine yeni bir oturum açıyor (initialize → tools/call). Rate limit yalnız bellek-içi, isolate başına. Cache (24 saat) var ama eşzamanlı çağrı patlamasında her isolate ayrı ayrı upstream'e gider. Binlerce avukat aynı anda çalıştığında bu kombinasyon hem upstream'i hem fonksiyon kotasını çökertir.
+### Çalışma mantığı (maliyet kontrolü)
 
-Aşağıdaki katmanları ekliyoruz (öncelik sırasıyla).
+| Katman | Teknoloji | Maliyet |
+|---|---|---|
+| Canlı yazıya dökme | Tarayıcı **Web Speech API** (`webkitSpeechRecognition`, `lang="tr-TR"`) | **0 ₺** — tamamen tarayıcıda |
+| Ses kaydı (yedek) | `MediaRecorder` (webm/opus) — sadece local indir | 0 ₺ |
+| Konuşmacı ayrımı | **Manuel "Şu an konuşan: …" butonu** (1-tık) + klavye kısayolları (1=Hâkim, 2=Savcı, 3=Ben, 4=Karşı Avukat…) | 0 ₺ |
+| Duruşma sonu özet + yol haritası | Lovable AI Gateway, `google/gemini-3.1-flash-lite-preview` (en ucuz), tek istek | ~1 kredi/duruşma |
+| PDF çıktısı | Mevcut `window.print()` HTML hattı (`exportService.ts`) | 0 ₺ |
 
-## 1. Veritabanı tabanlı kullanıcı + global rate limit
+> Web Speech API Chrome/Edge/Safari'de çalışır. Firefox'ta degrade — kullanıcıya uyarı banner'ı.
 
-**Yeni tablo `mcp_rate_state`** (atomik sayım için):
+### Konuşmacı rolleri
+
+Sabit (her zaman görünür): **Hâkim, Savcı, Ben (Avukat), Karşı Avukat, Müvekkil, Karşı Müvekkil, Tanık, Sanık, Bilirkişi, Kâtip**.
+
+"+ Rol Ekle" butonuyla custom rol (ör. "2. Karşı Avukat", "Tercüman"). Her rol için renk + tek harf rozet otomatik atanır.
+
+### Sayfa: `/avukat/durusma-dinleyici` (LawyerHearingTranscriber)
+
 ```text
-user_id uuid, window_start timestamptz, count int, tier text
+┌─────────────────────────────────────────────────────────┐
+│ Duruşma Dinleyici · [Dava seç ▾]   ⏺ Kaydı Başlat      │
+├─────────────────────────────────────────────────────────┤
+│ ŞU AN KONUŞAN:                                          │
+│  [H Hâkim] [S Savcı] [B Ben] [K Karşı Av.] [M Müv.] +   │
+│  ⌨ Kısayol: 1-9                                         │
+├─────────────────────────────────────────────────────────┤
+│ Canlı Transkript                              ⏱ 12:34   │
+│  [H 12:31] Davacı vekili söz alabilir.                  │
+│  [B 12:32] Sayın hâkim, müvekkilim adına…  [✏][🗑]      │
+│  [K 12:33] İtiraz ediyoruz, bu beyan…                   │
+│  ▸ (canlı, soluk metin) ben şunu belirtmek isterim…     │
+├─────────────────────────────────────────────────────────┤
+│ ⏸ Duraklat   ⏹ Bitir & Özet Çıkar   💾 Otomatik kayıt   │
+└─────────────────────────────────────────────────────────┘
 ```
-**Yeni SQL fonksiyonu `mcp_check_and_increment(user_id, tier)`**: tek `INSERT ... ON CONFLICT DO UPDATE RETURNING` ile sliding-window sayar. Edge function bunu çağırır, dönüşe göre 429 üretir.
 
-Hibrit limit:
-- Free: 10/dk · Basic: 30/dk · Pro/Pro+: 120/dk (kullanıcının `subscription_tier` alanından okunur, yoksa Free)
-- **Global tavan**: tüm sistem için saniyede 20 upstream isteği — `mcp_global_token_bucket` tablosu (1 satır), atomik `UPDATE ... RETURNING` ile token tüketimi. Boşsa istek 50–500 ms backoff ile bekletilir, hâlâ boşsa 429.
+Bitir → modal:
+- Kısa özet (3-5 cümle)
+- Kim ne dedi (rol bazlı çıkarımlar)
+- **Yapılacaklar listesi** (ör. "10 gün içinde bilirkişi raporuna itiraz dilekçesi")
+- **Belge önerileri** (ör. "Tanık beyanı tutanağı eklenmeli")
+- Yol haritası (sıradaki celse için adımlar)
+- İndir: **PDF** · **DOCX** · **TXT** · **Ses (.webm)**
 
-## 2. Single-flight / istek birleştirme
+### Veri saklama
 
-Aynı `query_hash` için aynı anda 50 avukat arama yaparsa upstream'e **bir** istek gitmeli.
+Tek dava-bağlı kayıt → `case_file_hearings` tablosu:
 
-**Yeni tablo `precedent_inflight`**:
+```sql
+create table public.case_file_hearings (
+  id uuid pk default gen_random_uuid(),
+  case_file_id uuid references lawyer_case_files(id) on delete cascade,
+  lawyer_id uuid not null,
+  title text,                       -- "1. Celse - 15.05.2026"
+  hearing_date timestamptz default now(),
+  duration_seconds int,
+  segments jsonb,                   -- [{t, role, color, text}]
+  roles jsonb,                      -- custom rol listesi
+  summary text,
+  action_items jsonb,
+  document_suggestions jsonb,
+  roadmap jsonb,
+  created_at timestamptz default now()
+);
+-- RLS: lawyer_id = auth.uid() (select/insert/update/delete)
+```
+
+Ses dosyası **yüklenmez** (gizlilik + maliyet). Sadece local indirme. KVKK uyarı banner'ı: "Kayıt cihazınızda kalır, sunucuya gönderilmez. Duruşma kaydı için duruşma başkanından izin alınız (CMK m.183)."
+
+### Teknik bileşenler (yeni)
+
 ```text
-query_hash text PK, started_at timestamptz, ttl_seconds int (varsayılan 30)
+src/pages/LawyerHearingTranscriber.tsx        # ana sayfa
+src/components/hearing/
+  ├─ SpeakerRoleBar.tsx                       # rol seçici + kısayollar
+  ├─ LiveTranscriptStream.tsx                 # canlı segment listesi
+  ├─ HearingSummaryModal.tsx                  # bitir → özet/PDF
+  ├─ AddCustomRoleDialog.tsx
+  └─ HearingHistoryList.tsx                   # geçmiş duruşmalar
+src/hooks/
+  ├─ useSpeechRecognition.ts                  # Web Speech API wrapper (tr-TR, continuous, interim)
+  └─ useHearingRecorder.ts                    # MediaRecorder + segment store
+src/lib/hearing/
+  ├─ roles.ts                                 # sabit rol listesi + renk paleti
+  ├─ exportHearingPdf.ts                      # DocModel → PDF (mevcut renderer'ı reuse)
+  └─ summarizePrompt.ts                       # AI prompt builder
+supabase/functions/hearing-summary/index.ts   # tek AI çağrısı (gemini-flash-lite)
+supabase/migrations/…_case_file_hearings.sql
 ```
-- `precedent-search`: önce cache → miss → `INSERT ... ON CONFLICT DO NOTHING`. Eklediyse upstream çağırır, sonucu cache'e yazıp `precedent_inflight`'tan siler.
-- Ekleyemediyse 200 ms aralıkla cache'i yoklar, sonucu döner. 8 saniye sonra hâlâ yoksa kendi çağrısını yapar (failsafe).
 
-## 3. Cache stratejisi — uzun TTL + Stale-While-Revalidate
+Avukat sidebar'a yeni menü: **🎙 Duruşma Dinleyici**. `LawyerSidebar.tsx`'e eklenir, `LawyerDashboard` route'una `switchTab('hearing-transcriber')` event'iyle bağlanır (mevcut SPA hub navigasyon kuralına uygun).
 
-Mahkeme kararları değişmez. TTL'leri uzatıyoruz:
-- `precedent_search_cache`: **7 gün taze**, **30 güne kadar bayat servis** + arka planda yenile (`EdgeRuntime.waitUntil`).
-- `precedent_cache` (tam belge): **365 gün** (zaten 90 gündü).
-- Edge isolate başına LRU (Map, ~200 girişlik) — sıcak sorgular DB'ye bile gitmesin.
+### UX detayları
 
-Yanıtlara `Cache-Control: public, max-age=300, stale-while-revalidate=86400` başlığı.
+- **Mikrofon izni** ilk girişte istenir, reddedilirse açıklayıcı boş durum.
+- **Otomatik segment kesimi**: 1.5sn sessizlik veya rol değişimi yeni baloncuk açar.
+- **Inline düzenleme**: her segmentte ✏ ile metni/rolü düzelt, 🗑 sil.
+- **Otomatik kayıt**: her 10sn `localStorage`'a snapshot (sekme kazası).
+- **Karanlık tema uyumlu**, `pt-20`, `MeshGradientBackground` (proje memory kuralları).
+- **TBB reklam yasağı filtresi**: özet metni `validateLawyerText` ile geçirilmez (kişisel kayıt, yayın değil) — sadece XSS sanitize.
 
-## 4. Circuit breaker (devre kesici)
+### AI özet prompt (tek çağrı, ~500-1500 token)
 
-**Yeni tablo `mcp_circuit_state`** (1 satır): `state` (`closed`/`open`/`half_open`), `failure_count`, `opened_at`, `next_probe_at`.
-- 1 dakika içinde 10 ardışık MCP hatası → **OPEN** (60 sn). Tüm istekler upstream'i atlar, doğrudan **bayat cache** veya **portal yönlendirme** döner.
-- 60 sn sonra **HALF_OPEN** — tek sondaj isteği. Başarılıysa CLOSED, değilse OPEN'ı 60 sn daha uzat.
+Sistem: "Türk hukukunda deneyimli asistan avukatsın. Aşağıdaki duruşma transkriptinden 3-5 cümle özet, yapılacaklar listesi (madde madde), eklenmesi/düzeltilmesi gereken belgeler ve sonraki celseye yol haritası çıkar. JSON döndür."
 
-## 5. Failover — bayat cache + resmi portal yönlendirme
+`generate-case-document`'tekiyle aynı 429/402 hata yönetimi.
 
-Cache miss + circuit open + global tavan dolu durumlarında:
-1. 30 güne kadar bayat sonuç varsa onu döner (`stale: true` bayrağıyla).
-2. Yoksa `src/lib/yargi-mcp/officialSource.ts` üretici kullanılarak Yargıtay/Danıştay/UYAP **arama URL'si** + kullanıcı dostu mesaj döner. İstemci bunu "Resmi kaynakta aç" linkine dönüştürür.
+### Uygulama sırası
 
-## 6. Cron tabanlı ön-ısıtma
+1. Migration: `case_file_hearings` + RLS
+2. `useSpeechRecognition` hook + tarayıcı uyumluluk uyarısı
+3. `LawyerHearingTranscriber` sayfası + `SpeakerRoleBar` + `LiveTranscriptStream`
+4. Otomatik kayıt + inline düzenleme
+5. `hearing-summary` edge function (AI özet)
+6. PDF/DOCX dışa aktarım (`exportService` reuse)
+7. Geçmiş duruşmalar listesi + dava dosyasına bağla
+8. Sidebar entegrasyonu + KVKK banner
 
-`pg_cron` ile her gece 03:00'te `precedent-warm` çağrılır (anon key + service header ile). Ek olarak haftalık adaptif ısıtma: `mcp_query_log`'taki son 7 günün **en sık 200** sorgusunu ısıtır. Böylece avukatların açtığı popüler sorgular hep cache'de.
+### Açık karar gereken noktalar
 
-## 7. yargi-mcp-proxy yeniden yazımı
-
-Mevcut bellek-içi `rateBuckets` ve `RATE_MAX = 30` kaldırılır. Yeni akış:
-1. JWT doğrula → `tier` çek
-2. `mcp_check_and_increment(user, tier)` → 429 ya da geç
-3. `mcp_global_token_bucket` → token al ya da kısa backoff
-4. `mcp_circuit_state` aç → kapalıysa şort-devre
-5. Upstream çağrı (timeout 25 sn). Hata → circuit'a fail say.
-6. **MCP session keep-alive** — initialize edilmiş `Mcp-Session-Id`'yi 5 dakika cache'le; her istekte initialize çağrısı tekrarlanmasın (gereksiz 2× round-trip kalkar).
-7. `mcp_query_log` ve breaker güncelleme **`EdgeRuntime.waitUntil`** ile asenkron — yanıt yolu bloklanmaz.
-
-## 8. İstemci tarafı (src/lib/yargi-mcp/client.ts)
-
-- Modül seviyesinde `Map<queryHash, Promise>` ile in-flight dedup (aynı sayfada 3 bileşen aynı sorguyu yaparsa tek fetch).
-- 429 alınca `Retry-After` başlığını okuyup 1 deneme daha (exp. backoff, jitter).
-- 503 + `stale: true` durumlarında UI'da küçük "Sonuçlar X dakika önce alındı" rozeti.
-- Circuit OPEN yanıtlarında "Resmi kaynakta aç" CTA'sı (zaten `officialSource.ts` mevcut).
-
-## 9. Telemetri ve admin görünürlük
-
-`admin_mcp_metrics` SECURITY DEFINER view:
-- Son 24 saat: toplam istek, cache hit oranı, p50/p95 gecikme, hata oranı, en sık 20 sorgu, en aktif 20 kullanıcı, breaker geçmişi.
-Mevcut admin paneline küçük "MCP sağlığı" kartı.
-
-## 10. Yapılacaklar — Dosya listesi
-
-**Migration (yeni)**
-- `mcp_rate_state`, `mcp_global_token_bucket` (tek satır seed), `mcp_circuit_state` (tek satır seed), `precedent_inflight` tabloları
-- `mcp_check_and_increment(uuid, text)`, `mcp_take_global_token()`, `mcp_circuit_record_failure()`, `mcp_circuit_record_success()`, `mcp_circuit_can_request()` SQL fonksiyonları
-- `precedent_search_cache.fetched_at` üzerinde indeks
-- `admin_mcp_metrics` view
-
-**Edge functions**
-- `supabase/functions/yargi-mcp-proxy/index.ts` — yeniden yazım (rate/circuit/global/session-keepalive/async log)
-- `supabase/functions/precedent-search/index.ts` — single-flight + SWR + bayat fallback + portal fallback
-- `supabase/functions/precedent-fetch/index.ts` — TTL 365g + single-flight
-- `supabase/functions/precedent-warm/index.ts` — adaptif (mcp_query_log top-N) + chunked
-
-**İstemci**
-- `src/lib/yargi-mcp/client.ts` — in-flight dedup + 429 backoff + stale rozet sinyali + circuit fallback yönetimi
-- `src/components/legal-research/*` — "Resmi kaynakta aç" / "Bayat sonuç" rozetleri (UI sadece)
-
-**pg_cron schedule (insert)**
-- Her gece 03:00 → `precedent-warm` (cron secret ile)
-- Saatte bir → `mcp_circuit_state` half-open kontrolü (gerekmez, in-line halletiliyor) — atlanır
-
-## Teknik notlar
-
-- Tüm yeni tablolar RLS açık, sadece SECURITY DEFINER fonksiyonlar üzerinden yazılır; client doğrudan erişemez.
-- Global token bucket güncellemeleri `UPDATE ... RETURNING` ile satır kilidi altında — race-free.
-- Single-flight tablosunda `started_at + ttl < now()` olan girdiler edge function tarafından tembel temizlenir (cron gerekmez).
-- Session keep-alive: `Mcp-Session-Id` Map<sid, expiresAt> isolate-içi; isolate ölünce yeniden init edilir, sorun değil.
-- `EdgeRuntime.waitUntil` Deno Deploy'da mevcut — log/metrik yazımı yanıt sonrası tamamlanır.
-- Hiçbir mevcut iş mantığı değişmiyor; sadece yol-üstü koruma katmanları ekleniyor — mevcut UI/akışlar olduğu gibi çalışmaya devam eder.
-
-## Kabul kriterleri
-
-- 1000 eşzamanlı sahte avukat senaryosunda upstream MCP'ye saniyede ≤20 istek gider.
-- Aynı sorgunun 50 paralel çağrısı tek upstream isteğine birleşir.
-- Upstream 60 sn boyunca down olduğunda kullanıcı 25 sn değil <500 ms içinde bayat sonuç ya da portal linki alır.
-- Free kullanıcı 11. istekte 429 + Retry-After alır; Pro 121. istekte alır.
-- Admin paneli "MCP sağlığı" kartı son 24 saatlik p95 gecikme ve cache hit oranını gösterir.
+Onaylarsan bu planla ilerlerim. Aşağıdaki 2 detayı net cevaplarsan tek seferde bitiririm:
+- **Ses dosyası**: sadece local indirme mi, yoksa Supabase Storage'a opsiyonel yükleme de eklensin mi? (yükleme = depolama maliyeti)
+- **Tarayıcı desteği**: Firefox kullanıcısına "Chrome/Edge ile açın" uyarısı yeterli mi, yoksa fallback olarak sadece ses kaydedip duruşma sonunda batch transkripsiyon (ücretli) seçeneği koyalım mı?
