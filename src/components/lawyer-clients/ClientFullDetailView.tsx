@@ -53,6 +53,7 @@ import { ClientActivityTimeline } from "./ClientActivityTimeline";
 import { MonthlyPaymentChart } from "./MonthlyPaymentChart";
 import { PaymentFlowInfo } from "./PaymentFlowInfo";
 import { UpcomingDeadlines } from "./UpcomingDeadlines";
+import CollapsibleHearingPanel from "@/components/hearing/CollapsibleHearingPanel";
 import { ClientSourceBadge } from "./ClientSourceBadge";
 import { HearingDateModal } from "./HearingDateModal";
 import { DemoAppointmentCreatorModal } from "./DemoAppointmentCreatorModal";
@@ -454,7 +455,10 @@ export const ClientFullDetailView = ({
             </CardContent>
           </Card>
 
-          {/* Blok 2 — Yapılacaklar */}
+          {/* Blok 2 — Duruşma Dinleyici (açılır-kapanır, light) */}
+          <CollapsibleHearingPanel caseFileId={caseFiles?.[0]?.id} />
+
+          {/* Blok 3 — Yapılacaklar */}
           <UpcomingDeadlines appointments={appointments} hearings={hearings} />
 
           {/* Blok 3 — Finansal Şeffaflık + Aylık Grafik */}
