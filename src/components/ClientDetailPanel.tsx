@@ -37,6 +37,9 @@ import { VideoCallModal } from "./VideoCallModal";
 import { DocumentPreviewModal } from "./DocumentPreviewModal";
 import { CaseFilesList } from "./lawyer-case-files/CaseFilesList";
 import { CaseWorkflowList } from "./CaseWorkflowTimeline";
+import HearingTranscriber from "./hearing/HearingTranscriber";
+import HearingHistoryList from "./hearing/HearingHistoryList";
+import { Mic } from "lucide-react";
 
 interface ClientDetailPanelProps {
   clientId: string;
@@ -172,7 +175,8 @@ type DetailTab =
   | "appointments"
   | "messages"
   | "documents"
-  | "notes";
+  | "notes"
+  | "hearings";
 
 export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPanelProps) => {
   const { user } = useAuth();
@@ -370,6 +374,7 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
 
   const navItems = [
     { value: "workflow", label: "Genel Bakış", icon: <Scale className="h-4 w-4" /> },
+    { value: "hearings", label: "Duruşma", icon: <Mic className="h-4 w-4" /> },
     { value: "case-info", label: "Davalar", icon: <FileText className="h-4 w-4" />, badge: appointments.length || undefined },
     { value: "case-files", label: "Dosyalar", icon: <FolderOpen className="h-4 w-4" /> },
     { value: "appointments", label: "Seanslar", icon: <Calendar className="h-4 w-4" />, badge: appointments.length || undefined },
@@ -469,10 +474,18 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
           className="mt-4"
         >
           {activeTab === "workflow" && (
-            <CaseWorkflowList
-              appointments={appointments.map(apt => ({ ...apt, clients: { name: client.name } }))}
-              userType="lawyer"
-            />
+            <div className="space-y-4">
+              {/* Duruşma Dinleyici — yapılacaklar/hatırlatmaların ÜSTÜNDE yer alır */}
+              <HearingTranscriber />
+              <CaseWorkflowList
+                appointments={appointments.map(apt => ({ ...apt, clients: { name: client.name } }))}
+                userType="lawyer"
+              />
+            </div>
+          )}
+
+          {activeTab === "hearings" && (
+            <HearingHistoryList />
           )}
 
           {activeTab === "case-info" && (

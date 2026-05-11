@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import {
   Mic, MicOff, Square, Plus, Trash2, Pencil, FileDown, FileText, FileType2,
   AlertTriangle, Sparkles, Save, RotateCcw, AudioLines, Pause, Play, Loader2,
+  Wand2,
 } from "lucide-react";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useHearingRecorder } from "@/hooks/useHearingRecorder";
@@ -22,6 +23,8 @@ import {
   exportHearing, exportHearingTxt, downloadAudio, type HearingSegment,
 } from "@/lib/hearing/exportHearing";
 import { supabase } from "@/integrations/supabase/client";
+import HearingDocumentDraftDialog from "./HearingDocumentDraftDialog";
+import RoleSuggestDialog from "./RoleSuggestDialog";
 
 const STORAGE_KEY = "hearing-transcriber:autosave-v1";
 
@@ -41,7 +44,12 @@ function fmtTime(s: number) {
   return h > 0 ? `${pad(h)}:${pad(m)}:${pad(ss)}` : `${pad(m)}:${pad(ss)}`;
 }
 
-const HearingTranscriber = () => {
+interface Props {
+  /** Belirtilirse her kayıt otomatik olarak bu dava dosyasına bağlanır. */
+  caseFileId?: string;
+}
+
+const HearingTranscriber = ({ caseFileId }: Props) => {
   const [title, setTitle] = useState("");
   const [customRoles, setCustomRoles] = useState<SpeakerRole[]>([]);
   const [activeRoleId, setActiveRoleId] = useState<string>("hakim");
@@ -60,6 +68,8 @@ const HearingTranscriber = () => {
   const [docSuggestions, setDocSuggestions] = useState<string[]>([]);
   const [roadmap, setRoadmap] = useState<string[]>([]);
   const [hearingDate, setHearingDate] = useState<string>(new Date().toISOString());
+  const [showDraft, setShowDraft] = useState(false);
+  const [showRoleSuggest, setShowRoleSuggest] = useState(false);
 
   const allRoles = useMemo<SpeakerRole[]>(() => [...FIXED_ROLES, ...customRoles], [customRoles]);
   const activeRoleIdRef = useRef(activeRoleId);
@@ -274,6 +284,7 @@ const HearingTranscriber = () => {
       if (!user) { toast.error("Giriş yapmanız gerekiyor."); return; }
       const { error } = await supabase.from("case_file_hearings").insert({
         lawyer_id: user.id,
+        case_file_id: caseFileId ?? null,
         title: title || `Duruşma ${new Date(hearingDate).toLocaleDateString("tr-TR")}`,
         hearing_date: hearingDate,
         duration_seconds: finalDuration || duration,
@@ -297,9 +308,9 @@ const HearingTranscriber = () => {
     <div className="space-y-4">
       {/* Browser uyarısı */}
       {!speech.isSupported && (
-        <Card className="border-destructive/40 bg-destructive/10">
-          <CardContent className="pt-4 flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+        <Card className="bg-background border-foreground/30">
+          <CardContent className="pt-4 flex items-start gap-3 text-foreground">
+            <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5" />
             <div className="text-sm">
               <strong>Tarayıcı desteklemiyor.</strong> Canlı transkripsiyon için lütfen Google Chrome,
               Microsoft Edge veya Safari kullanın.
@@ -309,9 +320,9 @@ const HearingTranscriber = () => {
       )}
 
       {/* KVKK uyarısı */}
-      <Card className="border-amber-500/30 bg-amber-500/5">
-        <CardContent className="pt-4 flex items-start gap-3 text-xs text-amber-200/90">
-          <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0 mt-0.5" />
+      <Card className="bg-foreground text-background border-foreground">
+        <CardContent className="pt-4 flex items-start gap-3 text-xs">
+          <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
           <div>
             <strong>Gizlilik:</strong> Ses kaydı ve transkript yalnızca cihazınızda işlenir.
             Sunucuya yalnızca siz "Kaydı Sakla" derseniz yüklenir. Mahkeme salonunda kayıt için
@@ -321,37 +332,41 @@ const HearingTranscriber = () => {
       </Card>
 
       {/* Başlık + kontrol bar */}
-      <Card>
+      <Card className="bg-background border-foreground/20">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="flex-1 min-w-[200px]">
-              <CardTitle className="text-lg">Duruşma Dinleyici</CardTitle>
-              <CardDescription className="text-xs">
+              <CardTitle className="text-lg text-foreground">Duruşma Dinleyici</CardTitle>
+              <CardDescription className="text-xs text-foreground/70">
                 Tek mikrofonla canlı Türkçe transkripsiyon · Konuşmacıyı tıklayarak veya 1-9 tuşlarıyla seçin
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
               {!isRecording && !startedAt && (
-                <Button onClick={handleStart} className="gap-2" disabled={!speech.isSupported}>
+                <Button
+                  onClick={handleStart}
+                  className="gap-2 bg-foreground text-background hover:bg-foreground/90"
+                  disabled={!speech.isSupported}
+                >
                   <Mic className="h-4 w-4" /> Kaydı Başlat
                 </Button>
               )}
               {startedAt && speech.isListening && (
-                <Button onClick={handlePause} variant="outline" className="gap-2">
+                <Button onClick={handlePause} variant="outline" className="gap-2 bg-background text-foreground border-foreground/30">
                   <Pause className="h-4 w-4" /> Duraklat
                 </Button>
               )}
               {startedAt && !speech.isListening && (
-                <Button onClick={handleResume} variant="outline" className="gap-2">
+                <Button onClick={handleResume} variant="outline" className="gap-2 bg-background text-foreground border-foreground/30">
                   <Play className="h-4 w-4" /> Devam
                 </Button>
               )}
               {startedAt && (
-                <Button onClick={handleStop} variant="destructive" className="gap-2">
+                <Button onClick={handleStop} className="gap-2 bg-foreground text-background hover:bg-foreground/90">
                   <Square className="h-4 w-4" /> Bitir
                 </Button>
               )}
-              <Button onClick={handleReset} variant="ghost" size="icon" title="Sıfırla">
+              <Button onClick={handleReset} variant="ghost" size="icon" title="Sıfırla" className="text-foreground hover:bg-foreground/10">
                 <RotateCcw className="h-4 w-4" />
               </Button>
             </div>
@@ -362,11 +377,11 @@ const HearingTranscriber = () => {
             placeholder="Duruşma başlığı (ör. 2024/123 E. – 1. Celse)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="text-sm"
+            className="text-sm bg-background text-foreground border-foreground/30 placeholder:text-foreground/40"
           />
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className={`inline-flex items-center gap-1.5 ${isRecording ? "text-destructive" : ""}`}>
-              <span className={`w-2 h-2 rounded-full ${isRecording ? "bg-destructive animate-pulse" : "bg-muted-foreground/40"}`} />
+          <div className="flex items-center gap-3 text-xs text-foreground/70 flex-wrap">
+            <span className="inline-flex items-center gap-1.5">
+              <span className={`w-2 h-2 rounded-full ${isRecording ? "bg-foreground animate-pulse" : "bg-foreground/30"}`} />
               {isRecording ? "Dinleniyor" : startedAt ? "Duraklatıldı" : "Hazır"}
             </span>
             <span>⏱ {fmtTime(duration)}</span>
@@ -377,12 +392,25 @@ const HearingTranscriber = () => {
       </Card>
 
       {/* Konuşmacı seçim bar */}
-      <Card>
+      <Card className="bg-background border-foreground/20">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Şu an konuşan</CardTitle>
-          <CardDescription className="text-[11px]">
-            Klavye kısayolları: 1-9. Yeni rol eklemek için "+ Rol Ekle".
-          </CardDescription>
+          <div className="flex items-start justify-between gap-2 flex-wrap">
+            <div>
+              <CardTitle className="text-sm text-foreground">Şu an konuşan</CardTitle>
+              <CardDescription className="text-[11px] text-foreground/70">
+                Klavye kısayolları: 1-9. Yeni rol eklemek için "+ Rol Ekle".
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowRoleSuggest(true)}
+              disabled={segments.length === 0}
+              className="gap-1.5 bg-background text-foreground border-foreground/30 hover:bg-foreground/5"
+            >
+              <Wand2 className="h-3.5 w-3.5" /> Rol Öner
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">
@@ -392,13 +420,19 @@ const HearingTranscriber = () => {
                 <button
                   key={r.id}
                   onClick={() => setActiveRoleId(r.id)}
-                  className={`group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${r.color} ${
-                    active ? "ring-2 ring-primary scale-105" : "opacity-70 hover:opacity-100"
+                  className={`group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${
+                    active
+                      ? "bg-foreground text-background border-foreground"
+                      : "bg-background text-foreground border-foreground/30 hover:bg-foreground/5"
                   }`}
                 >
                   <span className="font-bold">{r.badge}</span>
                   <span>{r.label}</span>
-                  {r.shortcut && <kbd className="ml-1 px-1 py-0.5 text-[10px] bg-background/40 rounded border border-border">{r.shortcut}</kbd>}
+                  {r.shortcut && (
+                    <kbd className={`ml-1 px-1 py-0.5 text-[10px] rounded border ${
+                      active ? "border-background/40 bg-background/15" : "border-foreground/30 bg-background"
+                    }`}>{r.shortcut}</kbd>
+                  )}
                   {!r.fixed && (
                     <span
                       role="button"
@@ -408,7 +442,7 @@ const HearingTranscriber = () => {
                         setCustomRoles((prev) => prev.filter((x) => x.id !== r.id));
                         if (activeRoleId === r.id) setActiveRoleId("hakim");
                       }}
-                      className="ml-1 opacity-50 hover:opacity-100"
+                      className="ml-1 opacity-70 hover:opacity-100"
                       title="Rolü sil"
                     >
                       ×
@@ -421,7 +455,7 @@ const HearingTranscriber = () => {
               variant="outline"
               size="sm"
               onClick={() => setShowAddRole(true)}
-              className="gap-1 h-auto py-1.5 px-3 text-xs"
+              className="gap-1 h-auto py-1.5 px-3 text-xs bg-background text-foreground border-foreground/30 hover:bg-foreground/5"
             >
               <Plus className="h-3.5 w-3.5" /> Rol Ekle
             </Button>
@@ -430,19 +464,30 @@ const HearingTranscriber = () => {
       </Card>
 
       {/* Transkript */}
-      <Card>
+      <Card className="bg-background border-foreground/20">
         <CardHeader className="pb-2 flex-row items-center justify-between space-y-0">
           <div>
-            <CardTitle className="text-sm flex items-center gap-2">
+            <CardTitle className="text-sm flex items-center gap-2 text-foreground">
               <AudioLines className="h-4 w-4" /> Canlı Transkript
             </CardTitle>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={segments.length === 0}
+              onClick={() => setShowDraft(true)}
+              className="gap-1.5 bg-background text-foreground border-foreground/30 hover:bg-foreground/5"
+            >
+              <FileText className="h-3.5 w-3.5" /> Belge Üret
+            </Button>
           </div>
         </CardHeader>
         <CardContent>
           <ScrollArea className="h-[420px] pr-3">
             <div className="space-y-2">
               {segments.length === 0 && !interim && (
-                <div className="text-center text-muted-foreground text-sm py-12">
+                <div className="text-center text-foreground/60 text-sm py-12">
                   Henüz kayıt yok. <strong>Kaydı Başlat</strong> butonuna tıklayın ve konuşmaya başlayın.
                 </div>
               )}
@@ -450,27 +495,29 @@ const HearingTranscriber = () => {
                 const role = findRole(allRoles, seg.role);
                 const editing = editingId === seg.id;
                 return (
-                  <div key={seg.id} className={`group rounded-lg border p-2.5 ${role?.color || "border-border bg-muted/20"}`}>
+                  <div key={seg.id} className="group rounded-lg border border-foreground/20 bg-background p-2.5 text-foreground">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[11px] opacity-80">
-                        <span className="font-bold">{role?.badge || "?"}</span>
+                      <div className="flex items-center gap-2 text-[11px] text-foreground/70">
+                        <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-sm bg-foreground text-background text-[10px] font-bold">
+                          {role?.badge || "?"}
+                        </span>
                         <select
                           value={seg.role}
                           onChange={(e) => setSegmentRole(seg.id, e.target.value)}
-                          className="bg-transparent border-none text-xs font-medium cursor-pointer hover:underline"
+                          className="bg-background border-none text-xs font-medium cursor-pointer hover:underline text-foreground"
                         >
                           {allRoles.map((r) => (
-                            <option key={r.id} value={r.id} className="bg-background">{r.label}</option>
+                            <option key={r.id} value={r.id} className="bg-background text-foreground">{r.label}</option>
                           ))}
                         </select>
                         <span className="opacity-60">·</span>
                         <span className="font-mono">{fmtTime(seg.t)}</span>
                       </div>
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => startEditSegment(seg)} title="Düzenle">
+                        <Button size="icon" variant="ghost" className="h-6 w-6 text-foreground hover:bg-foreground/10" onClick={() => startEditSegment(seg)} title="Düzenle">
                           <Pencil className="h-3 w-3" />
                         </Button>
-                        <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={() => deleteSegment(seg.id)} title="Sil">
+                        <Button size="icon" variant="ghost" className="h-6 w-6 text-foreground hover:bg-foreground/10" onClick={() => deleteSegment(seg.id)} title="Sil">
                           <Trash2 className="h-3 w-3" />
                         </Button>
                       </div>
@@ -480,21 +527,21 @@ const HearingTranscriber = () => {
                         <textarea
                           value={editText}
                           onChange={(e) => setEditText(e.target.value)}
-                          className="w-full min-h-[60px] rounded border border-border bg-background/60 p-2 text-sm"
+                          className="w-full min-h-[60px] rounded border border-foreground/30 bg-background text-foreground p-2 text-sm"
                         />
                         <div className="flex gap-1.5">
-                          <Button size="sm" onClick={saveEdit}>Kaydet</Button>
+                          <Button size="sm" onClick={saveEdit} className="bg-foreground text-background hover:bg-foreground/90">Kaydet</Button>
                           <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>İptal</Button>
                         </div>
                       </div>
                     ) : (
-                      <p className="text-sm mt-1 leading-relaxed">{seg.text}</p>
+                      <p className="text-sm mt-1 leading-relaxed text-foreground">{seg.text}</p>
                     )}
                   </div>
                 );
               })}
               {interim && (
-                <div className="rounded-lg border border-dashed border-border/60 p-2.5 opacity-60 italic text-sm">
+                <div className="rounded-lg border border-dashed border-foreground/30 bg-background p-2.5 italic text-sm text-foreground/70">
                   <span className="text-[11px] font-bold">{findRole(allRoles, activeRoleId)?.badge}</span>{" "}
                   {interim}…
                 </div>
@@ -610,6 +657,26 @@ const HearingTranscriber = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Belge taslağı üretimi */}
+      <HearingDocumentDraftDialog
+        open={showDraft}
+        onClose={() => setShowDraft(false)}
+        title={title || `Duruşma ${new Date(hearingDate).toLocaleDateString("tr-TR")}`}
+        segments={segments}
+        roleLabel={(id) => findRole(allRoles, id)?.label || id}
+      />
+
+      {/* Rol önerisi */}
+      <RoleSuggestDialog
+        open={showRoleSuggest}
+        onClose={() => setShowRoleSuggest(false)}
+        segments={segments}
+        roles={allRoles}
+        onApply={(mapping) => {
+          setSegments((prev) => prev.map((s) => (mapping[s.id] ? { ...s, role: mapping[s.id] } : s)));
+        }}
+      />
     </div>
   );
 };
