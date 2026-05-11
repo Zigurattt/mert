@@ -776,7 +776,11 @@ const LawyerDashboardInner = () => {
                     <TranscriptVerification embedded />
                   </Suspense>
                 </SectionTabPanel>
-              </SectionTabs>
+                <SectionTabPanel value="tools-hub-hearing">
+                  <Suspense fallback={<EmbeddedLoader />}>
+                    <HearingTranscriber />
+                  </Suspense>
+                </SectionTabPanel>
             </div>
           )}
 
