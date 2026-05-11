@@ -475,8 +475,8 @@ export const ClientDetailPanel = ({ clientId, lawyerId, onBack }: ClientDetailPa
         >
           {activeTab === "workflow" && (
             <div className="space-y-4">
-              {/* Duruşma Dinleyici — yapılacaklar/hatırlatmaların ÜSTÜNDE yer alır */}
-              <HearingTranscriber />
+              {/* Duruşma Dinleyici — yapılacaklar/hatırlatmaların ÜSTÜNDE, açılır-kapanır hafif kart */}
+              <CollapsibleHearingPanel caseFileId={client.case_id} />
               <CaseWorkflowList
                 appointments={appointments.map(apt => ({ ...apt, clients: { name: client.name } }))}
                 userType="lawyer"
