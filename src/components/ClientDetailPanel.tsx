@@ -37,7 +37,7 @@ import { VideoCallModal } from "./VideoCallModal";
 import { DocumentPreviewModal } from "./DocumentPreviewModal";
 import { CaseFilesList } from "./lawyer-case-files/CaseFilesList";
 import { CaseWorkflowList } from "./CaseWorkflowTimeline";
-import HearingTranscriber from "./hearing/HearingTranscriber";
+import CollapsibleHearingPanel from "./hearing/CollapsibleHearingPanel";
 import HearingHistoryList from "./hearing/HearingHistoryList";
 import { Mic } from "lucide-react";
 
