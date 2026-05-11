@@ -536,6 +536,18 @@ export const DocumentWizard = ({
 
           {step === "result" && (
             <div className="space-y-3">
+              {selectedPrecedents.length > 0 && (
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Bu belge kimlerle bağlantılı — nöral bağlam haritası
+                  </p>
+                  <DocumentNeuralGraph
+                    selected={selectedPrecedents}
+                    documentTitle={selectedTemplate?.title || "Üretilen Belge"}
+                    height={220}
+                  />
+                </div>
+              )}
               {showSuccess && selectedTemplate && (
                 <AiGenerationSuccess
                   title={selectedTemplate.title}
