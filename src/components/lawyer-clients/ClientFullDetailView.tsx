@@ -53,6 +53,7 @@ import { ClientActivityTimeline } from "./ClientActivityTimeline";
 import { MonthlyPaymentChart } from "./MonthlyPaymentChart";
 import { PaymentFlowInfo } from "./PaymentFlowInfo";
 import { UpcomingDeadlines } from "./UpcomingDeadlines";
+import CollapsibleHearingPanel from "@/components/hearing/CollapsibleHearingPanel";
 import { ClientSourceBadge } from "./ClientSourceBadge";
 import { HearingDateModal } from "./HearingDateModal";
 import { DemoAppointmentCreatorModal } from "./DemoAppointmentCreatorModal";
