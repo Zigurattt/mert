@@ -13,6 +13,7 @@ import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, Che
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DocumentTemplate, getAllTemplates, compareTemplates } from "@/constants/documentTemplates";
+import RegenerateBar from "./RegenerateBar";
 import "@/constants/documentTemplates"; // register
 import { exportDocument, type ExportFormat } from "@/lib/documents/exportService";
 import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
@@ -538,6 +539,15 @@ export const DocumentWizard = ({
 
           {step === "result" && (
             <div className="space-y-3">
+              {selectedTemplate && (
+                <RegenerateBar
+                  currentTemplate={selectedTemplate}
+                  generating={generating}
+                  contextCount={selectedPrecedents.length}
+                  onRegenerateSame={() => handleGenerate()}
+                  onPickTemplate={(t) => handleGenerate(t)}
+                />
+              )}
               {selectedPrecedents.length > 0 && (
                 <div>
                   <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5">
