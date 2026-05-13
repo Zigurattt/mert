@@ -650,39 +650,36 @@ export const ClientFullDetailView = ({
             });
             return (
               <>
-                <Card className="bg-muted/30">
-                  <CardContent className="p-3 flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-muted-foreground">Filtrele:</span>
-                    <Select value={casesStatusFilter} onValueChange={setCasesStatusFilter}>
-                      <SelectTrigger className="h-8 w-[160px] text-xs"><SelectValue placeholder="Durum" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Tüm Durumlar</SelectItem>
-                        {statusOptions.map((s: any) => (
-                          <SelectItem key={String(s)} value={String(s)}>{String(s)}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select value={casesTypeFilter} onValueChange={setCasesTypeFilter}>
-                      <SelectTrigger className="h-8 w-[180px] text-xs"><SelectValue placeholder="Dosya Türü" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Tüm Türler</SelectItem>
-                        {typeOptions.map((t: any) => (
-                          <SelectItem key={String(t)} value={String(t)}>{getCaseTypeLabel(String(t))}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <span className="text-xs text-muted-foreground ml-auto">Sırala:</span>
-                    <Select value={casesSortBy} onValueChange={(v) => setCasesSortBy(v as any)}>
-                      <SelectTrigger className="h-8 w-[150px] text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="recent">Güncellik</SelectItem>
-                        <SelectItem value="status">Duruma göre</SelectItem>
-                        <SelectItem value="type">Dosya türüne göre</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Badge variant="outline" className="text-[10px]">{sorted.length} / {appointments.length}</Badge>
-                  </CardContent>
-                </Card>
+                <div className="flex flex-wrap items-center gap-2 px-1 py-1.5 border-b border-border/40">
+                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Filtrele</span>
+                  <Select value={casesStatusFilter} onValueChange={setCasesStatusFilter}>
+                    <SelectTrigger className="h-7 w-[130px] text-xs"><SelectValue placeholder="Durum" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tüm Durumlar</SelectItem>
+                      {statusOptions.map((s: any) => (
+                        <SelectItem key={String(s)} value={String(s)}>{String(s)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={casesTypeFilter} onValueChange={setCasesTypeFilter}>
+                    <SelectTrigger className="h-7 w-[150px] text-xs"><SelectValue placeholder="Tür" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tüm Türler</SelectItem>
+                      {typeOptions.map((t: any) => (
+                        <SelectItem key={String(t)} value={String(t)}>{getCaseTypeLabel(String(t))}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={casesSortBy} onValueChange={(v) => setCasesSortBy(v as any)}>
+                    <SelectTrigger className="h-7 w-[130px] text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="recent">Güncellik</SelectItem>
+                      <SelectItem value="status">Duruma göre</SelectItem>
+                      <SelectItem value="type">Dosya türüne göre</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Badge variant="outline" className="text-[10px] ml-auto">{sorted.length} / {appointments.length}</Badge>
+                </div>
                 {sorted.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-6">Filtreye uyan dava bulunamadı.</p>
                 ) : sorted.map((apt: any) => {
