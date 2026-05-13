@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MobileDock } from "@/components/ui/mobile-dock";
 import { HeaderClock } from "@/components/ui/header-clock";
 import { supabase } from "@/integrations/supabase/client";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 import {
   Accordion,
@@ -406,11 +407,13 @@ const LegalNavbar = ({
               <LanguageSelector variant="default" />
               {showUserProfile ? (
                 <>
+                  <ThemeToggle />
                   <NotificationBell />
                   <UserProfileMenu />
                 </>
               ) : (
                 <>
+                  <ThemeToggle />
                   <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                     <Link to={auth.login.url}>{auth.login.text}</Link>
                   </Button>
@@ -435,6 +438,7 @@ const LegalNavbar = ({
               <div className="flex items-center gap-2">
                 <HeaderClock />
                 <LanguageSelector variant="icon-only" />
+                <ThemeToggle />
                 {showUserProfile && <NotificationBell />}
               </div>
             </div>
