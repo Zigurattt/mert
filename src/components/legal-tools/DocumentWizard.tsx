@@ -616,7 +616,7 @@ export const DocumentWizard = ({
               </Button>
             )}
             {step === "precedents" && (
-              <Button onClick={handleGenerate} disabled={generating} className="gap-2">
+              <Button onClick={() => handleGenerate()} disabled={generating} className="gap-2">
                 {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {generating ? "AI üretiyor..." : `AI ile Üret${selectedPrecedents.length ? ` (${selectedPrecedents.length} emsal)` : ""}`}
               </Button>
