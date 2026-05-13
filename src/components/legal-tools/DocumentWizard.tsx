@@ -223,21 +223,23 @@ export const DocumentWizard = ({
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [step]);
 
-  const handleGenerate = async () => {
-    if (!selectedTemplate) return;
+  const handleGenerate = async (overrideTemplate?: DocumentTemplate) => {
+    const tpl = overrideTemplate || selectedTemplate;
+    if (!tpl) return;
+    if (overrideTemplate) setSelectedTemplate(overrideTemplate);
     setGenerating(true); setGenError(null); setShowSuccess(false);
     try {
       const { data, error } = await supabase.functions.invoke("generate-case-document", {
         body: {
-          templateId: selectedTemplate.id,
-          templateTitle: selectedTemplate.title,
-          templateCategory: selectedTemplate.category,
-          specialization: selectedTemplate.specialization,
+          templateId: tpl.id,
+          templateTitle: tpl.title,
+          templateCategory: tpl.category,
+          specialization: tpl.specialization,
           caseListingId, caseFileId, appointmentId, clientId,
           fieldValues,
-          sectionsBlueprint: selectedTemplate.sections,
-          legalBasis: selectedTemplate.legalBasis,
-          aiPromptHint: selectedTemplate.aiPromptHint,
+          sectionsBlueprint: tpl.sections,
+          legalBasis: tpl.legalBasis,
+          aiPromptHint: tpl.aiPromptHint,
           tone,
           selectedPrecedents,
         },
@@ -246,7 +248,7 @@ export const DocumentWizard = ({
       if (!data?.success) throw new Error(data?.error || "Üretim başarısız");
       setGeneratedHtml(data.html);
       setGeneratedDocId(data.document?.id || "");
-      const dm: DocModel = data.docModel ?? plainTextToDocModel(data.markdown || "", selectedTemplate.title);
+      const dm: DocModel = data.docModel ?? plainTextToDocModel(data.markdown || "", tpl.title);
       setDocModel(dm);
       const serverWarnings: ValidationIssue[] = [
         ...(data.validation?.issues || []),
@@ -257,7 +259,7 @@ export const DocumentWizard = ({
       setWarnings([...serverWarnings, ...localIssues]);
       setStep("result");
       setShowSuccess(true);
-      toast.success("Belge taslağı oluşturuldu");
+      toast.success(overrideTemplate ? `Şablon değiştirildi: ${tpl.title}` : "Belge taslağı oluşturuldu");
     } catch (e: any) {
       setGenError(e?.message || "Belge üretilemedi");
       toast.error(e.message || "Belge üretilemedi");
