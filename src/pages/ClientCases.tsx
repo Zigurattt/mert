@@ -81,15 +81,15 @@ const ClientCases = () => {
             {tab === "strateji" && (
               <div className="rounded-lg border bg-muted/20 p-8 text-center">
                 <Sparkles className="w-10 h-10 text-primary/60 mx-auto mb-3" />
-                <h3 className="text-base font-semibold mb-1">Stratejik Görüşmelerim</h3>
+                <h3 className="text-base font-semibold mb-1">Hukuki Danışmanlık Taleplerim</h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Stratejik görüşmeleriniz "Stratejik Görüşmelerim" sayfasında ayrıntılı olarak yer alır.
+                  Tüm danışmanlık talepleriniz ve stratejik görüşmeleriniz tek sayfada birleştirildi.
                 </p>
                 <a
-                  href="/stratejik-gorusmelerim"
+                  href="/musvekkil-hukuki-talepler"
                   className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
                 >
-                  Tüm stratejik görüşmelere git →
+                  Hukuki danışmanlık taleplerime git →
                 </a>
               </div>
             )}
