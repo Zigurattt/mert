@@ -79,60 +79,78 @@
     --ds-gray-alpha-400: 0 0% 0% / 0.08;
   }
 
-  /* Eski .dark sınıfı root ile aynı — tek ve tutarlı editöryel tema */
+  /* ============================================================
+     Koyu Mod — Cal.com inspired (gerçek dark theme)
+     ============================================================ */
   .dark {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 10%;
+    --background: 0 0% 7%;
+    --foreground: 0 0% 95%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 0 0% 10%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 0 0% 95%;
+    --primary-foreground: 0 0% 10%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 10%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 0 0% 95%;
 
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 1% 25%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 65%;
 
-    --accent: 0 0% 96%;
-    --accent-foreground: 0 0% 10%;
+    --accent: 0 0% 16%;
+    --accent-foreground: 0 0% 95%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 78%;
-    --input: 0 0% 72%;
-    --ring: 0 0% 10%;
+    --border: 0 0% 18%;
+    --input: 0 0% 22%;
+    --ring: 0 0% 80%;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 25%;
-    --sidebar-primary: 0 0% 10%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 96%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 0 0% 10%;
+    --chart-1: 0 0% 95%;
+    --chart-2: 0 0% 75%;
+    --chart-3: 0 0% 55%;
+    --chart-4: 0 0% 35%;
+    --chart-5: 0 0% 22%;
 
-    --highlight: 0 0% 10%;
-    --highlight-foreground: 0 0% 100%;
+    --sidebar-background: 0 0% 9%;
+    --sidebar-foreground: 0 0% 75%;
+    --sidebar-primary: 0 0% 95%;
+    --sidebar-primary-foreground: 0 0% 10%;
+    --sidebar-accent: 0 0% 14%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 0 0% 80%;
 
-    --hero-accent: 354 100% 12%;
+    --brand: 0 0% 95%;
+    --brand-foreground: 0 0% 10%;
+    --success: 142 60% 45%;
+    --warning: 38 92% 55%;
+    --info: 214 84% 60%;
 
-    --bordo: 354 100% 12%;
-    --bordo-foreground: 0 0% 100%;
-    --bordo-soft: 354 40% 94%;
+    --highlight: 0 0% 95%;
+    --highlight-foreground: 0 0% 10%;
 
-    --charcoal: 0 1% 25%;
-    --charcoal-foreground: 0 0% 100%;
+    --hero-accent: 354 70% 55%;
 
-    --ds-gray-1000: 0 0% 9%;
-    --ds-gray-alpha-400: 0 0% 0% / 0.08;
+    --bordo: 354 70% 55%;
+    --bordo-foreground: 0 0% 98%;
+    --bordo-soft: 354 30% 18%;
+
+    --charcoal: 0 0% 75%;
+    --charcoal-foreground: 0 0% 10%;
+
+    --ds-gray-1000: 0 0% 95%;
+    --ds-gray-alpha-400: 0 0% 100% / 0.08;
   }
+
+  /* Renk şemasını tarayıcıya bildir (formlar, scrollbar) */
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
 
   * {
     border-color: hsl(var(--border));

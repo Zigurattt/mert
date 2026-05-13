@@ -139,7 +139,7 @@ const ClientLawyerPicker = () => {
         description:
           "Strateji Görüşmesi Talebiniz seçtiğiniz avukata iletildi. 72 saat içinde yanıt gelecek.",
       });
-      navigate("/stratejik-gorusmelerim");
+      navigate("/musvekkil-hukuki-talepler");
     } catch (e: any) {
       const msg = String(e?.message ?? e);
       const dup = msg.toLowerCase().includes("duplicate") || msg.toLowerCase().includes("unique");

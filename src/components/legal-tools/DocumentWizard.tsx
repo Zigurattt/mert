@@ -13,6 +13,7 @@ import { Sparkles, Loader2, FileText, Download, ExternalLink, AlertTriangle, Che
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DocumentTemplate, getAllTemplates, compareTemplates } from "@/constants/documentTemplates";
+import RegenerateBar from "./RegenerateBar";
 import "@/constants/documentTemplates"; // register
 import { exportDocument, type ExportFormat } from "@/lib/documents/exportService";
 import { plainTextToDocModel, type DocModel } from "@/lib/documents/docModel";
@@ -223,21 +224,23 @@ export const DocumentWizard = ({
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [step]);
 
-  const handleGenerate = async () => {
-    if (!selectedTemplate) return;
+  const handleGenerate = async (overrideTemplate?: DocumentTemplate) => {
+    const tpl = overrideTemplate || selectedTemplate;
+    if (!tpl) return;
+    if (overrideTemplate) setSelectedTemplate(overrideTemplate);
     setGenerating(true); setGenError(null); setShowSuccess(false);
     try {
       const { data, error } = await supabase.functions.invoke("generate-case-document", {
         body: {
-          templateId: selectedTemplate.id,
-          templateTitle: selectedTemplate.title,
-          templateCategory: selectedTemplate.category,
-          specialization: selectedTemplate.specialization,
+          templateId: tpl.id,
+          templateTitle: tpl.title,
+          templateCategory: tpl.category,
+          specialization: tpl.specialization,
           caseListingId, caseFileId, appointmentId, clientId,
           fieldValues,
-          sectionsBlueprint: selectedTemplate.sections,
-          legalBasis: selectedTemplate.legalBasis,
-          aiPromptHint: selectedTemplate.aiPromptHint,
+          sectionsBlueprint: tpl.sections,
+          legalBasis: tpl.legalBasis,
+          aiPromptHint: tpl.aiPromptHint,
           tone,
           selectedPrecedents,
         },
@@ -246,7 +249,7 @@ export const DocumentWizard = ({
       if (!data?.success) throw new Error(data?.error || "Üretim başarısız");
       setGeneratedHtml(data.html);
       setGeneratedDocId(data.document?.id || "");
-      const dm: DocModel = data.docModel ?? plainTextToDocModel(data.markdown || "", selectedTemplate.title);
+      const dm: DocModel = data.docModel ?? plainTextToDocModel(data.markdown || "", tpl.title);
       setDocModel(dm);
       const serverWarnings: ValidationIssue[] = [
         ...(data.validation?.issues || []),
@@ -257,7 +260,7 @@ export const DocumentWizard = ({
       setWarnings([...serverWarnings, ...localIssues]);
       setStep("result");
       setShowSuccess(true);
-      toast.success("Belge taslağı oluşturuldu");
+      toast.success(overrideTemplate ? `Şablon değiştirildi: ${tpl.title}` : "Belge taslağı oluşturuldu");
     } catch (e: any) {
       setGenError(e?.message || "Belge üretilemedi");
       toast.error(e.message || "Belge üretilemedi");
@@ -536,6 +539,15 @@ export const DocumentWizard = ({
 
           {step === "result" && (
             <div className="space-y-3">
+              {selectedTemplate && (
+                <RegenerateBar
+                  currentTemplate={selectedTemplate}
+                  generating={generating}
+                  contextCount={selectedPrecedents.length}
+                  onRegenerateSame={() => handleGenerate()}
+                  onPickTemplate={(t) => handleGenerate(t)}
+                />
+              )}
               {selectedPrecedents.length > 0 && (
                 <div>
                   <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5">
@@ -614,7 +626,7 @@ export const DocumentWizard = ({
               </Button>
             )}
             {step === "precedents" && (
-              <Button onClick={handleGenerate} disabled={generating} className="gap-2">
+              <Button onClick={() => handleGenerate()} disabled={generating} className="gap-2">
                 {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {generating ? "AI üretiyor..." : `AI ile Üret${selectedPrecedents.length ? ` (${selectedPrecedents.length} emsal)` : ""}`}
               </Button>

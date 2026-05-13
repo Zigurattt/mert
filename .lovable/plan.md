@@ -1,73 +1,55 @@
-## Hedef
+# Revizyon Planı — 4 Modül
 
-Belge üretim sihirbazını, **aynı uzmanlık/alt alandaki önceki belgelerin, duruşma kayıtlarının, içtihatların ve notların** seçilip yeni belgeye atıf olarak gömülebildiği **katmanlı bir bağlam sistemine** dönüştürmek. Her yeni belge önceki belgelere `[B#]`, içtihatlara `[E#]`, duruşmalara `[K#]`, notlara `[N#]` ile referans verir. Tüm ilişkiler **animasyonlu nöral graf** olarak görünür ve aynı görsel ana sayfadaki "Avukatın iş yükünü sıfıra indiren sistem" bölümüne de yerleşir. AI tüketimi minimumda — sadece üretim adımında tek çağrı, bağlam derlemesi tamamen istemcide/SQL ile yapılır.
+## 1) Global Açık/Koyu Mod Toggle
+**Durum:** `index.css` şu an tek bir aydınlık (Aksan editorial) tema; `.dark` da aynı değerlere yönlendirilmiş. Gerçek bir tema değişimi yok.
 
-## 1. Yeni: Katmanlı Bağlam Merkezi (`ContextHubPanel`)
+**Yapılacak:**
+- `src/index.css` içinde `.dark` bloğunu gerçek koyu temayla doldur: `--background 0 0% 7%`, `--foreground 0 0% 95%`, `--card 0 0% 9%`, `--border 0 0% 18%`, `--muted 0 0% 14%`, `--popover 0 0% 9%`, `--primary 0 0% 95% / --primary-foreground 0 0% 10%`, sidebar tokenları + bordo `354 70% 55%`. (Memory'deki Cal.com dark spec ile uyumlu.)
+- Yeni `src/contexts/ThemeContext.tsx`: `theme: "light"|"dark"`, `localStorage("lp-theme")`, `system` fallback, `<html>` üzerinde `.dark` toggle.
+- `src/main.tsx` veya `App.tsx` üst seviyede `<ThemeProvider>` ile sar.
+- `src/components/ui/legal-navbar.tsx` — kullanıcı avatar dropdown'una "Tema: Açık/Koyu" switch satırı ekle (Sun/Moon ikonu); avatar yoksa public navbar'a da küçük bir toggle butonu.
+- `MeshGradientBackground` bileşenini koyu temada saydamlığı azaltacak şekilde `useTheme()` ile koşullu (yoksa sadece bg fallback).
 
-`src/components/legal-tools/ContextHubPanel.tsx` (yeni). Sihirbazda `AutoPrecedentAssistant` + `HearingCitationPanel` yerine **tek birleşik akordion** olarak konumlanır. 4 sekme:
+## 2) "Ön Değerlendirmelerim" → "Hukuki Danışmanlık Talepleri" (birleşik)
+**Durum:** `MyApplications.tsx` (ön değerlendirme listesi) ve `ClientStrategySessions.tsx` ayrı sayfalar. Sidebar'da iki kayıt var.
 
-1. **İçtihat** — mevcut `AutoPrecedentAssistant` yeniden kullanılır (değişiklik yok).
-2. **Duruşma kayıtları** — mevcut `HearingCitationPanel` yeniden kullanılır.
-3. **Önceki Belgeler** — yeni `PriorDocumentsPanel`. `documents` tablosundan **aynı `client_id` veya aynı `case_file_id`** + (yoksa) **aynı `specialization` + `subSpecialization`** filtresiyle son 30 belgeyi listeler. Seçilenler `selectedPrecedents` dizisine `documentId: "seed-prior-{id}"`, `court: "Önceki Belge #N"`, `title`, `summary` (ilk 400 karakter) olarak eklenir.
-4. **Notlar / Olgular** — `case_file_notes` (varsa) + serbest yapıştırma alanı; `seed-note-{id}` ile aynı şemaya enjekte edilir.
+**Yapılacak:**
+- Yeni `src/pages/ClientLegalRequests.tsx` — tek sayfa, üst başlık "Hukuki Danışmanlık Talepleri", kısa TBB-uyumlu açıklama (ilan/başvuru kelimesi yok).
+- Sayfa, mevcut `CaseApplications` (ön değerlendirmeler) + stratejik görüşme listesini **tek liste** halinde birleştirir: her satır `kind: "evaluation" | "strategy"` etiketli rozetle gösterilir; üst kısımda hızlı filtre chip'i ("Tümü / Ön değerlendirme / Stratejik görüşme").
+- `ClientSidebar.tsx` — "Ön Değerlendirmelerim" + "Stratejik Görüşmelerim" iki kaydını tek "Hukuki Danışmanlık Talepleri" altında birleştir; eski path'ler (`/on-degerlendirmelerim`, `/stratejik-gorusmelerim`) yeni sayfaya redirect.
+- `App.tsx` route eklenir, eski iki route Navigate ile yönlendirilir (geri uyumluluk).
+- Tüm UI metinlerinde "ön değerlendirme" → "hukuki danışmanlık talebi"; avukat tarafında benzer dil revize edilir (ilgili 5–6 dosya: `LawyerIncomingRequests`, `CaseApplications`, `MyApplications`, sidebar, dashboard widget).
 
-Tek seçim listesi (`selectedPrecedents`) üç kaynak için ortak — mevcut `seed-hearing-` prefix mantığı korunur, `seed-prior-` ve `seed-note-` eklenir. `AutoPrecedentAssistant`'taki "skip if startsWith seed-" kontrolüne yeni prefix'ler dahil edilir.
+## 3) Müvekkillerim — Müvekkil Kartı İçi 2 Tab/Selector Birleşimi
+**Durum:** `ClientFullDetailView.tsx` üstte 6'lı `TabsList` (overview/cases/payments/messages/documents/notes) + ayrıca dava seçici/state filtresi var → görsel kalabalık.
 
-## 2. Edge Function: `generate-case-document` güncellemesi
+**Yapılacak:**
+- Üst tab sayısını **3'e indir**: `Genel Bakış`, `Davalar & Belgeler` (cases+documents+notes birleşik akordeon), `İletişim & Ödeme` (messages+payments).
+- "Plan önerisi" widget'ını da bu sekmede **Müvekkil 360 üst kısmına** kart olarak çıkar (eski yerinden taşı). Hangi davaya ait olduğu rozetle gösterilir.
+- Kart içindeki ikinci dropdown/selector kaldırılır; aktif dava bağlamı sol listeden veya breadcrumb'dan gelir.
 
-`pushPrecedent` döngüsünde kaynak tipine göre AI prompt'una farklı işaretleyici basılır:
-- `seed-prior-*` → `[B{n}] Önceki belge: {title}\nÖzet: {summary}` ve "Bu davada daha önce üretilen X belgesinde 'şu talep' yapılmıştır — yeni belgede tutarlı kalın ve gerektiğinde 'işbu talebimizin dayanağı …' diyerek atıf yapın." talimatı.
-- `seed-hearing-*` → `[K{n}] Duruşma kaydı …`
-- `seed-note-*` → `[N{n}] Müvekkil notu …`
-- diğerleri → mevcut `[E{n}]` içtihat formatı.
+## 4) Belge Sihirbazı — "Şablonla Yine Üret" + Sistem İyileştirme
+**Durum:** `DocumentWizard.tsx` sonuç ekranında sadece "indir/kaydet" var; tek belge bir şablona kilitli.
 
-Tek AI çağrısı, ek token: ortalama +400 token. Embed çağrısı **yok**.
+**Yapılacak:**
+- Sonuç adımına `RegenerateBar` bileşeni ekle:
+  - Solda mevcut şablon adı, sağda **"Başka şablonla üret"** butonu → `TemplatePickerDialog` açılır (aynı uzmanlık alanından şablon listesi öncelikli).
+  - Şablon seçildiğinde: `fieldValues`, `selectedPrecedents` (Context Hub seçimleri), `caseFileId`, `clientId` korunur; sadece `template` değişir → `generate-case-document` edge function tekrar çağrılır.
+  - Yanında "Aynı şablonla yenile" (regenerate, aynı parametreler, AI'ye yeni varyasyon) butonu.
+- Üretilen yeni belge mevcut belgeyi **değiştirmek yerine** sağ panelde versiyon olarak biriktirilir (DocumentHistoryList içine ekle); kullanıcı versiyonlar arası geçiş yapar. Token korunması için `selectedPrecedents` aynen iletilir, yeni AI çağrısı tek seferdir.
+- AiGenerationProgress'e küçük durum metni ("Bağlam korundu — şablon değişti").
 
-## 3. Animasyonlu Nöral Graf (`DocumentNeuralGraph`)
+## Teknik Detaylar
+- ThemeProvider: `useEffect` ile system color-scheme dinler, `prefers-color-scheme: dark` fallback.
+- Talepler birleştirme tek sorgu hook'u: `useLegalRequests()` (ön değerlendirme + stratejik queries paralel `Promise.all`, normalize edilir).
+- ClientFullDetailView refactor sadece JSX katmanı; veri kancaları aynı kalır.
+- DocumentWizard regenerate akışı: mevcut `generateDocument()` fonksiyonu parametrize, yeni `templateOverride` argümanı.
 
-`src/components/legal-tools/DocumentNeuralGraph.tsx` — saf SVG, animasyon `framer-motion` (zaten projede). Merkez düğüm = üretilen belge; çevresinde içtihat / duruşma / önceki belge / not düğümleri yarıçap üzerinde. Bağlantı çizgileri `pathLength` animasyonu ile akıyor (sürekli kayan dash). Hover'da düğüm yakalar, tıklayınca ilgili sekmeye scroll eder. Performans: max 24 düğüm; üzerinde "+N daha" rozeti.
+## Dosyalar
+**Yeni:** `src/contexts/ThemeContext.tsx`, `src/components/ui/theme-toggle.tsx`, `src/pages/ClientLegalRequests.tsx`, `src/hooks/useLegalRequests.ts`, `src/components/legal-tools/RegenerateBar.tsx`, `src/components/legal-tools/TemplatePickerDialog.tsx`.
 
-İki kullanım:
-- **Sihirbaz `result` adımı** — üst kısımda 220px yüksek graf; başlık: "Bu belge kimlerle bağlantılı".
-- **Sihirbaz `fill` adımı** — bağlam merkezinin yanında küçük (160px) önizleme; seçim ekledikçe düğüm ışıyarak büyür.
+**Düzenlenecek:** `src/index.css`, `src/App.tsx`, `src/main.tsx`, `src/components/ui/legal-navbar.tsx`, `src/components/ClientSidebar.tsx`, `src/components/lawyer-clients/ClientFullDetailView.tsx`, `src/components/legal-tools/DocumentWizard.tsx`, `src/components/legal-tools/DocumentHistoryList.tsx`, dil değişiklikleri için 4–5 yardımcı dosya.
 
-## 4. Ana sayfa entegrasyonu
-
-`DocumentAutomationShowcase.tsx`:
-- Sağdaki "Örnek: İşe İade Davası" kartının altına yeni `<DocumentNeuralGraph demo />` (sahte 6 düğümlü statik veri) konur — sürekli akan bağlantılarla "Nöral bağlam motoru" başlığı altında.
-- Yeni HIGHLIGHT kartı: "Katmanlı Bağlam — duruşma + içtihat + önceki belge tek belgede".
-
-## 5. Veri & sorgu
-
-- `documents` tablosundan listeleme: mevcut `DocumentHistoryList` query mantığı yeniden kullanılacak; tek RPC/select, 30 satır, no embed.
-- `case_file_hearings` zaten kullanılıyor.
-- `case_file_notes` tablosu yoksa o sekme "Serbest metin yapıştır" şeklinde gösterilir (DB değişikliği yok).
-
-## 6. Token/maliyet kontrolü
-
-- Bağlam derlemesi tamamen client-side; AI yok.
-- Üretimde tek çağrı; ek bağlam karakter sınırı: önceki belge başına 400, duruşma 500, not 300 karakter ile kırpılır (`generate-case-document` içinde).
-- Embedding/semantik arama eklenmez — yalnızca SQL filtresi.
-
-## 7. Teknik dosya değişiklikleri
-
-| Dosya | Değişiklik |
-|---|---|
-| `src/components/legal-tools/ContextHubPanel.tsx` | yeni — 4 sekmeli birleşik panel |
-| `src/components/legal-tools/PriorDocumentsPanel.tsx` | yeni — önceki belge seçimi |
-| `src/components/legal-tools/NotesContextPanel.tsx` | yeni — not / serbest metin |
-| `src/components/legal-tools/DocumentNeuralGraph.tsx` | yeni — SVG + framer-motion graf |
-| `src/components/legal-tools/DocumentWizard.tsx` | `AutoPrecedentAssistant` + `HearingCitationPanel` çağrılarını `ContextHubPanel` ile değiştir, `result` ekranına graf ekle |
-| `src/components/legal-tools/AutoPrecedentAssistant.tsx` | `seed-` prefix skip listesini güncelle |
-| `supabase/functions/generate-case-document/index.ts` | `pushPrecedent` içinde tip-bazlı etiketleme + kırpma |
-| `src/components/home/DocumentAutomationShowcase.tsx` | demo graf + yeni highlight |
-
-DB migration **yok**. Yeni secret **yok**.
-
-## 8. Kabul kriterleri
-
-- Sihirbaz `fill` adımında tek "Bağlam Merkezi" akordionu görünür; 4 sekme çalışır.
-- Aynı müvekkil için önceki üretilmiş bir dilekçe seçildiğinde, üretilen ihtarnamede `[B1]` referansı ve "önceki dilekçemizde …" cümlesi gözlemlenebilir.
-- `result` adımında nöral graf seçilen tüm kaynakları gösterir, bağlantılar akar.
-- Ana sayfadaki bölümde animasyonlu demo graf 60fps akıcı çalışır, ek API çağrısı yapmaz.
-- Sıfır yeni AI çağrısı; üretim hâlâ tek `generate-case-document` çağrısıyla tamamlanır.
+## Kapsam Dışı
+- Yeni DB tablosu yok; mevcut `case_applications` + strateji sorguları yeniden kullanılır.
+- Avukat panelindeki "gelen talepler" sayfası TBB dili açısından küçük metin revizyonu alır, akış değişmez.

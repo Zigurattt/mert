@@ -143,8 +143,7 @@ export function ClientSidebar() {
               highlight
               children={[
                 { label: "Aktif Davalarım", icon: <Scale className={subIconClass} />, action: () => navigate("/musvekkil-davalarim?tab=aktif") },
-                { label: "Talep & Ön Değerlendirmeler", icon: <FileText className={subIconClass} />, action: () => navigate("/musvekkil-davalarim?tab=ilanlarim") },
-                { label: "Stratejik Görüşmelerim", icon: <Sparkles className={subIconClass} />, action: () => navigate("/stratejik-gorusmelerim") },
+                { label: "Hukuki Danışmanlık Taleplerim", icon: <Briefcase className={subIconClass} />, action: () => navigate("/musvekkil-hukuki-talepler") },
                 { label: "Yeni Talep Oluştur", icon: <PlusCircle className={subIconClass} />, action: () => navigate("/musvekkil-dava-talebi") },
               ]}
             />

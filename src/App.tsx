@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { TestModeProvider } from "@/contexts/TestModeContext";
@@ -63,6 +63,7 @@ import PaymentRequest from "./pages/PaymentRequest";
 import ClientPaymentPlans from "./pages/ClientPaymentPlans";
 import LegalLiteracy from "./pages/LegalLiteracy";
 import ClientStrategySessions from "./pages/ClientStrategySessions";
+import ClientLegalRequests from "./pages/ClientLegalRequests";
 import { CookiePanel } from "./components/ui/cookie-banner";
 import ClientLayout from "./components/ClientLayout";
 import ScrollToTop from "./components/ScrollToTop";
@@ -72,7 +73,7 @@ const queryClient = new QueryClient();
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false}>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem storageKey="lp-theme">
         <LanguageProvider>
           <AuthProvider>
             <TestModeProvider>
@@ -128,11 +129,12 @@ const App = () => (
                     <Route path="/musvekkil-takvim" element={<ClientCalendarPage />} />
                     <Route path="/musvekkil-yardim" element={<ClientHelp />} />
                     <Route path="/musvekkil-avukat-ara" element={<ClientLawyerSearch />} />
-                    {/* Faz 6: /basvurularim kaldırıldı; yerine taleplerim */}
-                    <Route path="/musvekkil-taleplerim" element={<ClientMyRequests />} />
+                    {/* Faz 6: /basvurularim kaldırıldı; yerine birleşik talepler sayfası */}
+                    <Route path="/musvekkil-hukuki-talepler" element={<ClientLegalRequests />} />
+                    <Route path="/musvekkil-taleplerim" element={<Navigate to="/musvekkil-hukuki-talepler" replace />} />
                     <Route path="/musvekkil-avukat-sec/:caseId" element={<ClientLawyerPicker />} />
                     <Route path="/odeme-planlarim" element={<ClientPaymentPlans />} />
-                    <Route path="/stratejik-gorusmelerim" element={<ClientStrategySessions />} />
+                    <Route path="/stratejik-gorusmelerim" element={<Navigate to="/musvekkil-hukuki-talepler" replace />} />
                     <Route path="/dava-takip" element={<MyCaseTracker />} />
                     <Route path="/randevularim" element={<MyAppointments />} />
                   </Route>

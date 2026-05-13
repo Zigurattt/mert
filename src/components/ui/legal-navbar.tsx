@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MobileDock } from "@/components/ui/mobile-dock";
 import { HeaderClock } from "@/components/ui/header-clock";
 import { supabase } from "@/integrations/supabase/client";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 import {
   Accordion,
@@ -106,7 +107,7 @@ const clientDashboardItems: { title: string; action?: string; url?: string; icon
   { title: "Mesajlar", url: "/musvekkil-mesajlar", icon: <MessageSquare className="size-5 shrink-0" /> },
   { title: "Avukat Ara", url: "/musvekkil-avukat-ara", icon: <Search className="size-5 shrink-0" /> },
   { title: "Finans", url: "/musvekkil-finans", icon: <CreditCard className="size-5 shrink-0" /> },
-  { title: "Strateji Görüşmesi Talepleri", url: "/musvekkil-taleplerim", icon: <Briefcase className="size-5 shrink-0" /> },
+  { title: "Hukuki Danışmanlık Taleplerim", url: "/musvekkil-hukuki-talepler", icon: <Briefcase className="size-5 shrink-0" /> },
   { title: "Takvim", url: "/musvekkil-takvim", icon: <CalendarDays className="size-5 shrink-0" /> },
   { title: "Yardım", url: "/musvekkil-yardim", icon: <Search className="size-5 shrink-0" /> },
   { title: "Profil", url: "/profil", icon: <User className="size-5 shrink-0" /> },
@@ -361,8 +362,8 @@ const LegalNavbar = ({
         icon: <PlusCircle className="size-5 shrink-0" />,
       },
       {
-        title: "Strateji Görüşmesi Talepleri",
-        url: "/musvekkil-taleplerim",
+        title: "Hukuki Danışmanlık Taleplerim",
+        url: "/musvekkil-hukuki-talepler",
         icon: <Briefcase className="size-5 shrink-0" />,
       },
       {
@@ -406,11 +407,13 @@ const LegalNavbar = ({
               <LanguageSelector variant="default" />
               {showUserProfile ? (
                 <>
+                  <ThemeToggle />
                   <NotificationBell />
                   <UserProfileMenu />
                 </>
               ) : (
                 <>
+                  <ThemeToggle />
                   <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                     <Link to={auth.login.url}>{auth.login.text}</Link>
                   </Button>
@@ -435,6 +438,7 @@ const LegalNavbar = ({
               <div className="flex items-center gap-2">
                 <HeaderClock />
                 <LanguageSelector variant="icon-only" />
+                <ThemeToggle />
                 {showUserProfile && <NotificationBell />}
               </div>
             </div>
@@ -571,7 +575,7 @@ const LegalNavbar = ({
                       icon={<Scale className="size-5" />}
                       items={[
                         { label: "Aktif Davalar", icon: <Scale className="h-4 w-4" />, action: () => { setSheetOpen(false); } },
-                        { label: "Taleplerim", icon: <Briefcase className="h-4 w-4" />, action: () => { setSheetOpen(false); window.location.href = "/musvekkil-taleplerim"; } },
+                        { label: "Hukuki Danışmanlık Taleplerim", icon: <Briefcase className="h-4 w-4" />, action: () => { setSheetOpen(false); window.location.href = "/musvekkil-hukuki-talepler"; } },
                       ]}
                     />
 

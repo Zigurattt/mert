@@ -349,28 +349,39 @@ export const ClientFullDetailView = ({
       {/* KPI Bar */}
       <ClientKPIBar kpis={kpis} isDemo={isDemo} />
 
-      {/* Tabs */}
+      {/* Tabs — sadeleştirilmiş 3 üst grup; alt sekmeler içeride çıkar */}
       <Tabs defaultValue="overview">
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="overview">
-            <Activity className="h-4 w-4 mr-1.5" /> Genel Bakış
-          </TabsTrigger>
-          <TabsTrigger value="cases">
-            <Briefcase className="h-4 w-4 mr-1.5" /> Davalar & Aşama
-          </TabsTrigger>
-          <TabsTrigger value="payments">
-            <CreditCard className="h-4 w-4 mr-1.5" /> Ödemeler
-          </TabsTrigger>
-          <TabsTrigger value="messages">
-            <MessageSquare className="h-4 w-4 mr-1.5" /> Mesajlar
-          </TabsTrigger>
-          <TabsTrigger value="documents">
-            <FileText className="h-4 w-4 mr-1.5" /> Belgeler
-          </TabsTrigger>
-          <TabsTrigger value="notes">
-            <StickyNote className="h-4 w-4 mr-1.5" /> Notlar
-          </TabsTrigger>
-        </TabsList>
+        {(() => {
+          // Üst grup → alt sekmeler eşlemesi
+          const groups: { id: "overview" | "matters" | "comms"; label: string; icon: JSX.Element; subs: { value: string; label: string; icon: JSX.Element }[] }[] = [
+            { id: "overview", label: "Genel Bakış", icon: <Activity className="h-4 w-4 mr-1.5" />, subs: [] },
+            { id: "matters", label: "Davalar & Belgeler", icon: <Briefcase className="h-4 w-4 mr-1.5" />, subs: [
+              { value: "cases", label: "Davalar", icon: <Briefcase className="h-3.5 w-3.5 mr-1" /> },
+              { value: "documents", label: "Belgeler", icon: <FileText className="h-3.5 w-3.5 mr-1" /> },
+              { value: "notes", label: "Notlar", icon: <StickyNote className="h-3.5 w-3.5 mr-1" /> },
+            ] },
+            { id: "comms", label: "İletişim & Ödeme", icon: <CreditCard className="h-4 w-4 mr-1.5" />, subs: [
+              { value: "messages", label: "Mesajlar", icon: <MessageSquare className="h-3.5 w-3.5 mr-1" /> },
+              { value: "payments", label: "Ödemeler", icon: <CreditCard className="h-3.5 w-3.5 mr-1" /> },
+            ] },
+          ];
+          return (
+            <TabsList className="flex-wrap">
+              {groups.map((g) => (
+                <TabsTrigger key={g.id} value={g.subs[0]?.value || g.id}>
+                  {g.icon} {g.label}
+                </TabsTrigger>
+              ))}
+              {/* Alt sekmeler için ek tetikleyiciler — küçük secondary chip olarak görünür */}
+              <span className="basis-full" />
+              {groups.flatMap((g) => g.subs.length > 1 ? g.subs.map((s) => (
+                <TabsTrigger key={s.value} value={s.value} className="text-xs h-7 opacity-80 data-[state=active]:opacity-100">
+                  {s.icon} {s.label}
+                </TabsTrigger>
+              )) : [])}
+            </TabsList>
+          );
+        })()}
 
         {/* GENEL BAKIŞ — Komut Merkezi */}
         <TabsContent value="overview" className="space-y-4 mt-4">
@@ -639,39 +650,36 @@ export const ClientFullDetailView = ({
             });
             return (
               <>
-                <Card className="bg-muted/30">
-                  <CardContent className="p-3 flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-muted-foreground">Filtrele:</span>
-                    <Select value={casesStatusFilter} onValueChange={setCasesStatusFilter}>
-                      <SelectTrigger className="h-8 w-[160px] text-xs"><SelectValue placeholder="Durum" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Tüm Durumlar</SelectItem>
-                        {statusOptions.map((s: any) => (
-                          <SelectItem key={String(s)} value={String(s)}>{String(s)}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select value={casesTypeFilter} onValueChange={setCasesTypeFilter}>
-                      <SelectTrigger className="h-8 w-[180px] text-xs"><SelectValue placeholder="Dosya Türü" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Tüm Türler</SelectItem>
-                        {typeOptions.map((t: any) => (
-                          <SelectItem key={String(t)} value={String(t)}>{getCaseTypeLabel(String(t))}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <span className="text-xs text-muted-foreground ml-auto">Sırala:</span>
-                    <Select value={casesSortBy} onValueChange={(v) => setCasesSortBy(v as any)}>
-                      <SelectTrigger className="h-8 w-[150px] text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="recent">Güncellik</SelectItem>
-                        <SelectItem value="status">Duruma göre</SelectItem>
-                        <SelectItem value="type">Dosya türüne göre</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Badge variant="outline" className="text-[10px]">{sorted.length} / {appointments.length}</Badge>
-                  </CardContent>
-                </Card>
+                <div className="flex flex-wrap items-center gap-2 px-1 py-1.5 border-b border-border/40">
+                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Filtrele</span>
+                  <Select value={casesStatusFilter} onValueChange={setCasesStatusFilter}>
+                    <SelectTrigger className="h-7 w-[130px] text-xs"><SelectValue placeholder="Durum" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tüm Durumlar</SelectItem>
+                      {statusOptions.map((s: any) => (
+                        <SelectItem key={String(s)} value={String(s)}>{String(s)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={casesTypeFilter} onValueChange={setCasesTypeFilter}>
+                    <SelectTrigger className="h-7 w-[150px] text-xs"><SelectValue placeholder="Tür" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tüm Türler</SelectItem>
+                      {typeOptions.map((t: any) => (
+                        <SelectItem key={String(t)} value={String(t)}>{getCaseTypeLabel(String(t))}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={casesSortBy} onValueChange={(v) => setCasesSortBy(v as any)}>
+                    <SelectTrigger className="h-7 w-[130px] text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="recent">Güncellik</SelectItem>
+                      <SelectItem value="status">Duruma göre</SelectItem>
+                      <SelectItem value="type">Dosya türüne göre</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Badge variant="outline" className="text-[10px] ml-auto">{sorted.length} / {appointments.length}</Badge>
+                </div>
                 {sorted.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-6">Filtreye uyan dava bulunamadı.</p>
                 ) : sorted.map((apt: any) => {

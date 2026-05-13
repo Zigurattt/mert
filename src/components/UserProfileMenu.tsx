@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { UserCircle, Settings, User, LogOut, Shield, Calendar, CreditCard, ShieldCheck } from "lucide-react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -188,9 +189,15 @@ const UserProfileMenu: React.FC = () => {
             <span>Ayarlar</span>
           </Link>
         </DropdownMenuItem>
-        
+
         <DropdownMenuSeparator />
-        
+
+        <div className="px-1 py-0.5">
+          <ThemeToggle variant="menu-item" />
+        </div>
+
+        <DropdownMenuSeparator />
+
         <DropdownMenuItem 
           className="text-destructive focus:text-destructive cursor-pointer"
           onClick={() => setShowLogoutDialog(true)}
