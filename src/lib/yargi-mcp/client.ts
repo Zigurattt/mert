@@ -103,17 +103,38 @@ export async function searchBedestenUnified(
 
   const p = (async () => {
     let parsed: unknown = null;
+    let activeProvider: string | null = null;
+    // 1) DB cache
     try {
       const { data: dbResp } = await supabase.functions.invoke("precedent-search", { body: { args } });
-      if (dbResp && (dbResp as any).result) parsed = (dbResp as any).result;
+      if (dbResp && (dbResp as any).result) {
+        parsed = (dbResp as any).result;
+        activeProvider = "cache";
+      }
     } catch (e) {
       console.warn("[precedent-search] cache call failed, falling back:", e);
     }
+    // 2) Hibrit orkestratör (yargi-mcp + Veni v2 + Veni v1, fallback zinciri)
+    if (!parsed) {
+      try {
+        const { data: hyb, error: hybErr } = await supabase.functions.invoke("precedent-hybrid-search", { body: args });
+        if (!hybErr && (hyb as any)?.ok) {
+          parsed = parseToolResult((hyb as any).result);
+          activeProvider = (hyb as any).provider ?? "hybrid";
+          (globalThis as any).__lastPrecedentProvider = activeProvider;
+        }
+      } catch (e) {
+        console.warn("[precedent-hybrid-search] failed, falling back to direct MCP:", e);
+      }
+    }
+    // 3) Son çare: doğrudan yargi-mcp
     if (!parsed) {
       const resp = await callYargiTool(YARGI_MCP_TOOLS.BEDESTEN_SEARCH, args);
       if (!resp.ok) throw new Error(resp.error || "Yargı MCP arama hatası");
       parsed = parseToolResult(resp.result);
+      activeProvider = "yargi-mcp-direct";
     }
+    (globalThis as any).__lastPrecedentProvider = activeProvider;
     const out = normalizeBedestenResults(parsed);
     _searchCache.set(cacheKey, { ts: Date.now(), data: out });
     return out;
