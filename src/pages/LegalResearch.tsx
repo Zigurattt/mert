@@ -36,6 +36,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { DecisionDetailDialog } from "@/components/legal-research/DecisionDetailDialog";
 import { MCPStatusCard } from "@/components/legal-research/MCPStatusCard";
+import { MCPProvidersCard } from "@/components/legal-research/MCPProvidersCard";
 import { ExportReportDialog } from "@/components/legal-research/ExportReportDialog";
 import { Progress } from "@/components/ui/progress";
 
@@ -750,6 +751,7 @@ const LegalResearch = ({ embedded = false }: { embedded?: boolean }) => {
             )}
 
             {/* Yargı MCP Status */}
+            <MCPProvidersCard />
             <MCPStatusCard />
           </div>
         </div>

@@ -1,55 +1,85 @@
-# Revizyon Planı — 4 Modül
+# Hibrit Emsal Karar Arama Sistemi (3 Sağlayıcı)
 
-## 1) Global Açık/Koyu Mod Toggle
-**Durum:** `index.css` şu an tek bir aydınlık (Aksan editorial) tema; `.dark` da aynı değerlere yönlendirilmiş. Gerçek bir tema değişimi yok.
+Mevcut `yargi-mcp` (yargimcp.surucu.dev) yanına iki Veni AI MCP sunucusunu **fallback zinciri** olarak ekleyeceğiz. Kullanıcı sadece "ara" der → sistem en hızlı/sağlıklı sağlayıcıyı seçer, çökerse diğerine geçer, belge üreticisi de bu zinciri kullanır.
 
-**Yapılacak:**
-- `src/index.css` içinde `.dark` bloğunu gerçek koyu temayla doldur: `--background 0 0% 7%`, `--foreground 0 0% 95%`, `--card 0 0% 9%`, `--border 0 0% 18%`, `--muted 0 0% 14%`, `--popover 0 0% 9%`, `--primary 0 0% 95% / --primary-foreground 0 0% 10%`, sidebar tokenları + bordo `354 70% 55%`. (Memory'deki Cal.com dark spec ile uyumlu.)
-- Yeni `src/contexts/ThemeContext.tsx`: `theme: "light"|"dark"`, `localStorage("lp-theme")`, `system` fallback, `<html>` üzerinde `.dark` toggle.
-- `src/main.tsx` veya `App.tsx` üst seviyede `<ThemeProvider>` ile sar.
-- `src/components/ui/legal-navbar.tsx` — kullanıcı avatar dropdown'una "Tema: Açık/Koyu" switch satırı ekle (Sun/Moon ikonu); avatar yoksa public navbar'a da küçük bir toggle butonu.
-- `MeshGradientBackground` bileşenini koyu temada saydamlığı azaltacak şekilde `useTheme()` ile koşullu (yoksa sadece bg fallback).
+## 1) Sağlayıcı Mimarisi
 
-## 2) "Ön Değerlendirmelerim" → "Hukuki Danışmanlık Talepleri" (birleşik)
-**Durum:** `MyApplications.tsx` (ön değerlendirme listesi) ve `ClientStrategySessions.tsx` ayrı sayfalar. Sidebar'da iki kayıt var.
+```text
+                  ┌─ Provider A: yargi-mcp (mevcut, Bedesten birleşik) ──┐
+SearchOrchestrator┼─ Provider B: Veni MCP v2 (aliozkanozdurmus) ─────────┤→ ilk başarılı
+                  └─ Provider C: Veni MCP v1 (bayyyyyuuu) ───────────────┘
+```
 
-**Yapılacak:**
-- Yeni `src/pages/ClientLegalRequests.tsx` — tek sayfa, üst başlık "Hukuki Danışmanlık Talepleri", kısa TBB-uyumlu açıklama (ilan/başvuru kelimesi yok).
-- Sayfa, mevcut `CaseApplications` (ön değerlendirmeler) + stratejik görüşme listesini **tek liste** halinde birleştirir: her satır `kind: "evaluation" | "strategy"` etiketli rozetle gösterilir; üst kısımda hızlı filtre chip'i ("Tümü / Ön değerlendirme / Stratejik görüşme").
-- `ClientSidebar.tsx` — "Ön Değerlendirmelerim" + "Stratejik Görüşmelerim" iki kaydını tek "Hukuki Danışmanlık Talepleri" altında birleştir; eski path'ler (`/on-degerlendirmelerim`, `/stratejik-gorusmelerim`) yeni sayfaya redirect.
-- `App.tsx` route eklenir, eski iki route Navigate ile yönlendirilir (geri uyumluluk).
-- Tüm UI metinlerinde "ön değerlendirme" → "hukuki danışmanlık talebi"; avukat tarafında benzer dil revize edilir (ilgili 5–6 dosya: `LawyerIncomingRequests`, `CaseApplications`, `MyApplications`, sidebar, dashboard widget).
+- Her sağlayıcı **adapter** sınıfı: `search(query, filters)`, `getDocument(id)`, `health()`.
+- Ortak normalize edilmiş çıktı: mevcut `NormalizedDecision` tipine map'lenir.
+- **Veni sunucuları stdio tabanlı** olduğundan Supabase edge'de doğrudan çalıştırılamaz. İki seçenek sunarız:
+  - **(önerilen)** Kullanıcı Veni sunucularını kendi VPS'inde küçük bir HTTP shim ile (Express/Fastify, ~30 satır) açar; biz URL'i `VENI_MCP_V2_URL` / `VENI_MCP_V1_URL` secret'larına yazarız.
+  - **(alternatif)** MIT lisansı altında Veni v2'nin tarama mantığını **clean-room HTTP edge function** olarak yeniden yazarız (Browserless + Postgres opsiyonel). Bu seçenek lisans atıfını korur ama daha uzun sürer.
 
-## 3) Müvekkillerim — Müvekkil Kartı İçi 2 Tab/Selector Birleşimi
-**Durum:** `ClientFullDetailView.tsx` üstte 6'lı `TabsList` (overview/cases/payments/messages/documents/notes) + ayrıca dava seçici/state filtresi var → görsel kalabalık.
+## 2) Orkestratör (yeni edge function: `precedent-hybrid-search`)
 
-**Yapılacak:**
-- Üst tab sayısını **3'e indir**: `Genel Bakış`, `Davalar & Belgeler` (cases+documents+notes birleşik akordeon), `İletişim & Ödeme` (messages+payments).
-- "Plan önerisi" widget'ını da bu sekmede **Müvekkil 360 üst kısmına** kart olarak çıkar (eski yerinden taşı). Hangi davaya ait olduğu rozetle gösterilir.
-- Kart içindeki ikinci dropdown/selector kaldırılır; aktif dava bağlamı sol listeden veya breadcrumb'dan gelir.
+- Sıralı strateji: A → B → C (her biri için 6 sn timeout, hata/empty → sonraki).
+- Performans modu: ilk N=2 sağlayıcıyı **paralel** çağırır, ilk geçerli sonuç kazanır, diğeri iptal (`AbortController`).
+- Sağlayıcı seçimi DB'deki son 5 dk skor (latency_p95 + success_rate) ile sıralanır → sürekli en iyiyi başa alır.
+- Mevcut `precedent-search` ve `yargi-mcp-proxy` korunur; yeni orkestratör onları sarar.
+- **Devre kesici** her sağlayıcı için ayrı (`mcp_circuit_state` tablosuna `provider` kolonu eklenir).
 
-## 4) Belge Sihirbazı — "Şablonla Yine Üret" + Sistem İyileştirme
-**Durum:** `DocumentWizard.tsx` sonuç ekranında sadece "indir/kaydet" var; tek belge bir şablona kilitli.
+## 3) Yeni Tablolar (migration)
 
-**Yapılacak:**
-- Sonuç adımına `RegenerateBar` bileşeni ekle:
-  - Solda mevcut şablon adı, sağda **"Başka şablonla üret"** butonu → `TemplatePickerDialog` açılır (aynı uzmanlık alanından şablon listesi öncelikli).
-  - Şablon seçildiğinde: `fieldValues`, `selectedPrecedents` (Context Hub seçimleri), `caseFileId`, `clientId` korunur; sadece `template` değişir → `generate-case-document` edge function tekrar çağrılır.
-  - Yanında "Aynı şablonla yenile" (regenerate, aynı parametreler, AI'ye yeni varyasyon) butonu.
-- Üretilen yeni belge mevcut belgeyi **değiştirmek yerine** sağ panelde versiyon olarak biriktirilir (DocumentHistoryList içine ekle); kullanıcı versiyonlar arası geçiş yapar. Token korunması için `selectedPrecedents` aynen iletilir, yeni AI çağrısı tek seferdir.
-- AiGenerationProgress'e küçük durum metni ("Bağlam korundu — şablon değişti").
+- `precedent_provider_health(provider, status, last_success_at, latency_p95_ms, error_count_1h, updated_at)` — UI'da canlı durum.
+- `mcp_circuit_state` mevcut kayıtlara `provider TEXT NOT NULL DEFAULT 'yargi-mcp'` kolonu + composite PK.
+- `mcp_query_log`'a `provider TEXT` kolonu (audit).
 
-## Teknik Detaylar
-- ThemeProvider: `useEffect` ile system color-scheme dinler, `prefers-color-scheme: dark` fallback.
-- Talepler birleştirme tek sorgu hook'u: `useLegalRequests()` (ön değerlendirme + stratejik queries paralel `Promise.all`, normalize edilir).
-- ClientFullDetailView refactor sadece JSX katmanı; veri kancaları aynı kalır.
-- DocumentWizard regenerate akışı: mevcut `generateDocument()` fonksiyonu parametrize, yeni `templateOverride` argümanı.
+## 4) Frontend Değişiklikleri
 
-## Dosyalar
-**Yeni:** `src/contexts/ThemeContext.tsx`, `src/components/ui/theme-toggle.tsx`, `src/pages/ClientLegalRequests.tsx`, `src/hooks/useLegalRequests.ts`, `src/components/legal-tools/RegenerateBar.tsx`, `src/components/legal-tools/TemplatePickerDialog.tsx`.
+- `src/lib/yargi-mcp/client.ts`: `searchBedestenUnified` ve `getBedestenDocument` artık `precedent-hybrid-search` / `precedent-hybrid-fetch` çağırır. Eski tek-sağlayıcı yolu fallback olarak kalır.
+- `MCPStatusCard.tsx` → `MCPProvidersCard.tsx`: 3 sağlayıcının canlı dot/latency/son sorgu sayısını yan yana gösterir; aktif sağlayıcı highlight edilir.
+- Belge üreticisi (`fetchPrecedentsForDocument`): aynı orkestratörü kullanır, değişiklik şeffaf.
+- LegalResearch sayfasında "Aktif kaynak: …" küçük rozet (hangi sağlayıcı yanıtladı).
 
-**Düzenlenecek:** `src/index.css`, `src/App.tsx`, `src/main.tsx`, `src/components/ui/legal-navbar.tsx`, `src/components/ClientSidebar.tsx`, `src/components/lawyer-clients/ClientFullDetailView.tsx`, `src/components/legal-tools/DocumentWizard.tsx`, `src/components/legal-tools/DocumentHistoryList.tsx`, dil değişiklikleri için 4–5 yardımcı dosya.
+## 5) MIT Lisans Uyumu
+
+- `THIRD_PARTY_NOTICES.md` dosyası oluşturulur:
+  - "VeniAI-Hukuk-EmsalKarar-MCPServer — © Veni AI — MIT License" tam metni + repo linkleri.
+- Edge function dosyalarının başına kısa atıf yorumu: `// Adapted concepts from Veni AI MCP (MIT). See THIRD_PARTY_NOTICES.md`.
+- Settings → Hakkında bölümüne "Açık Kaynak Lisansları" linki (THIRD_PARTY_NOTICES.md'ye yönlenir).
+
+## 6) Secrets (kullanıcıdan istenecek)
+
+Onayladıktan sonra:
+- `VENI_MCP_V2_URL` (zorunlu, Veni v2 HTTP endpoint)
+- `VENI_MCP_V2_TOKEN` (varsa)
+- `VENI_MCP_V1_URL` (opsiyonel, sadece varsa kullanılır)
+- `VENI_MCP_V1_TOKEN` (opsiyonel)
+
+Eksik secret olan sağlayıcı otomatik **devre dışı** sayılır, zincir kalan sağlayıcılarla çalışır.
+
+## 7) Dosya Listesi
+
+**Yeni:**
+- `supabase/functions/precedent-hybrid-search/index.ts`
+- `supabase/functions/precedent-hybrid-fetch/index.ts`
+- `supabase/functions/_shared/providers/yargiMcpAdapter.ts`
+- `supabase/functions/_shared/providers/veniMcpAdapter.ts`
+- `supabase/functions/_shared/providers/orchestrator.ts`
+- `src/components/legal-research/MCPProvidersCard.tsx`
+- `THIRD_PARTY_NOTICES.md`
+
+**Düzenlenecek:**
+- `src/lib/yargi-mcp/client.ts` (orkestratöre yönlendir)
+- `src/lib/yargi-mcp/tools.ts` (provider sabitleri)
+- `src/pages/LegalResearch.tsx` (yeni status kartı)
+- `src/components/legal-tools/DocumentWizard.tsx` (aktif kaynak rozeti)
+- DB migration (3 tablo değişikliği)
+
+## 8) Doğrulama
+
+- `precedent-hybrid-search` her sağlayıcı için curl testi.
+- A sağlayıcısı kasıtlı 503 → B'nin devraldığı doğrulanır.
+- Belge üreticisinde aynı sorgu → sonuç tutarlı, latency log'lara yansır.
+- Status kartında 3 dot canlı.
 
 ## Kapsam Dışı
-- Yeni DB tablosu yok; mevcut `case_applications` + strateji sorguları yeniden kullanılır.
-- Avukat panelindeki "gelen talepler" sayfası TBB dili açısından küçük metin revizyonu alır, akış değişmez.
+
+- Veni sunucularının kendi hosting/deploy'u (kullanıcı tarafı).
+- Yeni semantik arama / re-ranking (mevcut `precedent-semantic-search` korunur).
